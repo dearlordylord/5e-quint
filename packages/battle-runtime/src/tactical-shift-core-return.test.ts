@@ -671,10 +671,15 @@ test.for(["miss", "unasked damage"] as const)(
     );
     const execute = attackExecution.executeCandidateAttack;
     type Program = Parameters<typeof execute>[0];
-    const callerReads: unknown[] = [];
-    function* caller(child: Program): Program {
+    const attempts: {
+      child: Program;
+      reads: unknown[];
+      result: ReturnType<typeof execute>["tag"];
+    }[] = [];
+    const released = { ready: false, concentrating: false, reaction: false };
+    function* caller(child: Program, reads: unknown[]): Program {
       const completion = yield* child;
-      callerReads.push(
+      reads.push(
         yield {
           kind: "read",
           query: (state) => {
@@ -691,29 +696,89 @@ test.for(["miss", "unasked damage"] as const)(
     }
     const host = vi
       .spyOn(attackExecution, "executeCandidateAttack")
-      .mockImplementation((child, state, settle) =>
-        execute(caller(child), state, settle),
-      );
+      .mockImplementation((child, state, settle) => {
+        const reads: unknown[] = [];
+        const result = execute(caller(child, reads), state, settle);
+        attempts.push({ child, reads, result: result.tag });
+        return result;
+      });
     onTestFinished(() => host.mockRestore());
     const miss = attackRollFill(attack, {
       total: 1 + Number(attack.attackBonus),
       naturalD20: 1,
     });
+    let owner = transactionNextAnswerForTest(targeted);
     if (scenario === "unasked damage") {
-      const refused = answer(targeted, ray, miss, unaskedDamage);
-      expect(refused.tag).toBe("invalid");
-      expect(callerReads).toEqual([]);
-      return;
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(owner.session, owner.transaction),
+      );
+      expect(owner.session.state.readiedSpells.has(wizardId)).toBe(true);
+      expect(
+        requireCombatant(owner.session.state, wizardId).concentration,
+      ).not.toBeNull();
+      expect(fighterState(owner.session.state)).toMatchObject({
+        hp: 18,
+        speed: 30,
+      });
+      const refused = settleBattleRuntimeTransaction({
+        ...owner,
+        operation: ordinary(ray, miss, unaskedDamage),
+      });
+      if (refused.tag !== "invalid" || refused.transaction === null)
+        throw new Error("Expected the unasked Ray damage to leave a retry.");
+      expect(refused.resolution.session).toBe(owner.session);
+      expect(refused.transaction).toBe(owner.transaction);
+      expect(
+        Result.getOrThrow(
+          retainBattleRuntimeContinuation(
+            refused.resolution.session,
+            refused.transaction,
+          ),
+        ),
+      ).toEqual(retained);
+      const invalid = attempts.filter(({ result }) => result === "invalid");
+      expect(invalid.length).toBeGreaterThan(0);
+      expect(invalid.flatMap(({ reads }) => reads)).toEqual([]);
+      const probesThatReturned = attempts.filter(({ reads }) => reads.length > 0);
+      expect(new Set(attempts.map(({ child }) => child)).size).toBe(
+        attempts.length,
+      );
+      for (const { result, reads } of probesThatReturned) {
+        expect(result).toBe("resolved");
+        expect(reads).toEqual([released]);
+      }
+      owner = {
+        session: refused.resolution.session,
+        transaction: refused.transaction,
+      };
+      attempts.length = 0;
     }
-    const finished = requireSettled(answer(targeted, ray, miss));
+    const finished = requireSettled(
+      settleBattleRuntimeTransaction({
+        ...owner,
+        operation: ordinary(ray, miss),
+      }),
+    );
     expect(fighterState(finished.session.state)).toMatchObject({
       hp: 26,
       speed: 30,
     });
-    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
-    expect(callerReads).toEqual([
-      { ready: false, concentrating: false, reaction: false },
+    expect(secondWindUses(finished.session)).toBe(2);
+    expect(finished.resolution.movements).toEqual([
+      expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
     ]);
+    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+    expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+      reactionAvailable: false,
+      concentration: null,
+    });
+    expect(
+      requireCombatant(finished.session.state, fighterId).reactionAvailable,
+    ).toBe(true);
+    expect(attempts.flatMap(({ reads }) => reads)).toEqual([released]);
+    expect(
+      snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+    ).toBe(druidId);
   },
 );
 
