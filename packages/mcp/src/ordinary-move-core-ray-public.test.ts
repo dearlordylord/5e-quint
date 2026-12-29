@@ -47,6 +47,16 @@ import {
 
 const MOVER = combatantId("mover");
 const MOVER_HP = 20;
+const readyWizard: CharacterWishes = {
+  ...rayWizard,
+  options: [
+    "background_criminal",
+    "species_human",
+    "two_and_one:con:int",
+    "option_b",
+    "ray_of_frost",
+  ],
+};
 const moverWizard: CharacterWishes = {
   name: MOVER,
   classPath: ["class_wizard", "class_wizard", "class_wizard"],
@@ -169,7 +179,7 @@ function expectMover(
 
 async function openMoveRay(table: Table, surface: Surface, path: string) {
   const druidId = await createsCharacter(table, spikeDruid);
-  const wizardId = await createsCharacter(table, rayWizard);
+  const wizardId = await createsCharacter(table, readyWizard);
   const moverId = await createsCharacter(table, moverWizard);
   const moverSheet = await characterSheet(table, moverId);
   expect(moverSheet).toMatchObject({
@@ -194,6 +204,9 @@ async function openMoveRay(table: Table, surface: Surface, path: string) {
     })),
   });
   const initial = savedState(inspectSaved(path, playSessionId));
+  const caster = initial.combatants.get(WIZARD_A);
+  assert(caster?.origin.kind === "character");
+  expect(caster.origin.d20Statistics.abilityScores.int).toBe(16);
   const mover = initial.combatants.get(MOVER);
   assert(mover);
   expect(collectedArmorClass(initial, mover)).toBe(13);
