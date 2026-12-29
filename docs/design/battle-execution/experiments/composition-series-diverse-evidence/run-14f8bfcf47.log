@@ -1,0 +1,59 @@
+Revision: 14f8bfcf474d000c2d0b37031f4ebe9720e2720f
+v22.22.2
+Local shared ordered hit: /workspace/typescript/dnd-1349-diverse-pending/packages/battle-runtime/src/ordered-hit.ts
+Checking formatting...
+All matched files use Prettier code style!
+Focused strict TypeScript check passed.
+{
+  "seed": 1349,
+  "scheduledRepeats": 32,
+  "variants": 9,
+  "trials": 41,
+  "allExecutedVariantsPassedSets": 4,
+  "sets": [
+    {
+      "layer": "fixture primitives",
+      "configured": "falling+heal+massiveDamage",
+      "weight": 100,
+      "trials": 9
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+heal+rebuke",
+      "weight": 100,
+      "trials": 13
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+burn+sameTurnAttacks+shield",
+      "weight": 100,
+      "trials": 10
+    },
+    {
+      "layer": "fixture primitives",
+      "configured": "aura+replacement+spikeDamage",
+      "weight": 70.53,
+      "trials": 9
+    }
+  ]
+}
+{
+  "priorConfiguredSets": {
+    "ordered-hit": 32,
+    "fixture primitives": 6
+  },
+  "priorAllVariantsPassedSets": {
+    "ordered-hit": 32,
+    "fixture primitives": 5
+  },
+  "newConfiguredKeys": [
+    "attack+burn+sameTurnAttacks+shield",
+    "attack+heal+rebuke",
+    "aura+replacement+spikeDamage",
+    "falling+heal+massiveDamage"
+  ],
+  "configuredKeysInCommon": []
+}
+Error: Variant aura-replacement diverged
+  [cause]: AssertionError [ERR_ASSERTION]: stale cleanup of Aura I must preserve Aura II
+The same cleanup mutation still passes when replacement is declined.
