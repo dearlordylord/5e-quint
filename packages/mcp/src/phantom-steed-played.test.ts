@@ -182,7 +182,9 @@ describe.each(SURFACES)(
         expect(creatureOf(ridden, STEED)?.movement.spentFeet).toBe(10);
 
         const struck = await ogreHitsSteed(table);
-        expect(creatureOf(struck, STEED)?.fadesUntilRound).toBeDefined();
+        expect(creatureOf(struck, STEED)?.fadesUntilRound).toBe(
+          checkpointOf(struck).round + 10,
+        );
         await untilOffered(table, "Dismount");
         const onFoot = await does(table, "Dismount");
         expect(creatureOf(onFoot, APPRENTICE)?.mountId).toBeUndefined();

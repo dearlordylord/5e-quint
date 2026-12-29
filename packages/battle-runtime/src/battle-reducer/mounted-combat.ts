@@ -42,7 +42,7 @@ import { subjectIsInProgress } from "./subject-in-progress.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   initiativeOrder,
-  insertAtOrderIndex,
+  insertDirectlyAfter,
   removeFromInitiative,
 } from "@dnd/shared-algebras/initiative-algebra";
 import { Option } from "effect";
@@ -259,11 +259,10 @@ function battleWithMountOnRidersCount(
   );
   return {
     ...state,
-    initiative: insertAtOrderIndex(
-      withoutMount,
-      initiativeOrder(withoutMount).indexOf(rider.combatantId) + 1,
-      { creature: mount.combatantId, initiative: rider.initiative },
-    ),
+    initiative: insertDirectlyAfter(withoutMount, rider.combatantId, {
+      creature: mount.combatantId,
+      initiative: rider.initiative,
+    }),
   };
 }
 

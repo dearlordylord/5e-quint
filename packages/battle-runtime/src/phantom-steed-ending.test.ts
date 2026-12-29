@@ -169,6 +169,15 @@ describe("damage to the steed", () => {
   });
 });
 
+// Such as by Power Word Kill. Its spell goes on, but nobody can ride a corpse.
+test("a steed that dies without damage carries nobody, and doesn't fade", () => {
+  const dead = openedPlay(withKilledCreature(beside.session, phantomId));
+  expect(spellLasts(dead)).toBe(true);
+  expect(fadesUntil(dead)).toBeUndefined();
+  expect(commandAct(dead, "mountCreature")).toBeUndefined();
+  expect(commandAct(beside, "mountCreature")).toBeDefined();
+});
+
 describe("a fading steed", () => {
   const fading = untilTurnOf(struck(mounted, 1), spellCasterId);
 

@@ -173,7 +173,8 @@ export type MistCloudFormEffect = BattleSpellEffectBase & {
 };
 /**
  * The spell that keeps a creature it brought into the battle there, on that
- * creature. The creature disappears once this effect is gone.
+ * creature. Once this effect is gone the creature disappears, at once or after it
+ * has faded.
  */
 export type SpellBroughtCreatureEffect = BattleSpellEffectBase &
   Partial<OutlivesSource> & {

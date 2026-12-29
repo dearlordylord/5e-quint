@@ -127,7 +127,8 @@ module battleRuntimeFadingMountMbt {
     goesOn({ ...qState, qRider: NOBODY, qSeatChanges: qState.qSeatChanges + 1 }),
   }
 
-  // 13 Hit Points: the second blow is one it doesn't survive.
+  // A blow that kills the steed, for its 13 Hit Points, or one that it survives.
+  // Either ends the spell.
   action doStrikeSteed = all {
     qState.qTurnOf == FOE,
     not(qState.qActed),
