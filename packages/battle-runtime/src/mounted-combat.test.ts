@@ -24,7 +24,11 @@ import {
 import {
   attackExecutionSelectionForSubjectForTest,
   characterAttackSubjectForTest,
+  heightenedStepOfTheWindCarryFillsForTest,
+  monksFocusResource,
   savingThrowOutcomeFill,
+  supportedBattleUnitRef,
+  testMovementPath,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -34,12 +38,14 @@ import {
 import {
   attacked,
   damaged,
+  actOf,
   findSteedUnitId,
   has,
   snapshotOf,
   steedId,
 } from "./find-steed.test-support.ts";
 import {
+  battleTablePositionId,
   discoverBattleActs,
   snapshotBattle,
   type BattleFill,
@@ -575,6 +581,68 @@ describe("falling off", () => {
     expect(isRiding(gone)).toBe(false);
     expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
   });
+
+  // "You can choose a willing creature within 5 feet of yourself that is Large or
+  // smaller. You move the creature with you until the end of your turn." (Step of
+  // the Wind, Heightened Focus)
+  test.each([
+    { carriedId: riderId, ridesOn: false },
+    { carriedId: steedId, ridesOn: true },
+  ])(
+    "a Monk that carries $carriedId along leaves the rider on its steed: $ridesOn",
+    ({ carriedId, ridesOn }) => {
+      const focus = monksFocusResource({ usesRemaining: 10 });
+      const monksTurn = commanded(
+        commanded(
+          onSteed({
+            targetClassLevels: [{ className: "monk", level: 10 }],
+            targetResources: [focus],
+            targetUnitRefs: [supportedBattleUnitRef(focus.unit)],
+          }),
+          "endTurn",
+        ),
+        "endTurn",
+      );
+      const step = actOf(
+        monksTurn.session,
+        ({ subject }) =>
+          subject.tag === "monkFocusOption" &&
+          subject.option === "stepOfTheWind" &&
+          subject.mode === "focusDisengageDash" &&
+          subject.speedKind === "walk",
+      );
+      if (step.subject.tag !== "monkFocusOption")
+        throw new Error("Expected Step of the Wind.");
+      const { procedureRef } = step.subject;
+      const carry = heightenedStepOfTheWindCarryFillsForTest(
+        { state: monksTurn.session.state, subject: step.subject },
+        carriedId,
+      );
+      const stepped = carry.reduce(answered, begun(monksTurn, step));
+      expect(isRiding(stepped)).toBe(true);
+      const moved = playedThrough(
+        stepped,
+        offered(stepped, "move"),
+        (hole) => ({
+          kind: "movement",
+          holeId: hole.holeId,
+          value: {
+            speedKind: "walk",
+            path: testMovementPath({ distanceFeet: 10 }),
+            provokedOpportunityAttacks: [],
+            carriedCreaturePlacement: {
+              combatantId: carriedId,
+              sourceProcedureRef: procedureRef,
+              destinationId: battleTablePositionId("carried"),
+              areaCrossing: "none",
+            },
+          },
+        }),
+      );
+      expect(isRiding(moved)).toBe(ridesOn);
+      expect(commandAct(moved, "saveToStayMounted")).toBeUndefined();
+    },
+  );
 
   // "On a roll of 4–6, you vanish from your current plane of existence" (Blink).
   describe("a rider that vanishes as its turn ends", () => {

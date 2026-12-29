@@ -13,6 +13,7 @@ import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
+  BattleResolvedMovement,
   BattleRiding,
   BattleShovePushOutcome,
   BattleSpellAreaChoice,
@@ -300,30 +301,38 @@ export function currentActorHadTurnAsMount(state: BattleState): boolean {
   );
 }
 
-/** The battle once the mover has moved itself, and dragged others along. */
+/**
+ * The battle once the mover has moved itself, dragged others along, and carried
+ * a willing one (Heightened Focus). A rider that is carried leaves its mount. A
+ * mount that is carried goes willingly, with its rider on it.
+ */
 export function battleAfterOwnMovement(
   state: BattleState,
   {
     moverId,
-    draggedCreatureIds = [],
-  }: {
-    readonly moverId: CombatantId;
-    readonly draggedCreatureIds?: readonly CombatantId[];
-  },
+    draggedCreatureIds,
+    carriedCreaturePlacement,
+  }: Pick<
+    BattleResolvedMovement,
+    "moverId" | "draggedCreatureIds" | "carriedCreaturePlacement"
+  >,
 ): BattleState {
   const mover = state.combatants.get(moverId);
   const turn = mover?.turnAsMount;
+  const moved = battleWithRiderOnFoot(
+    mover === undefined || turn === undefined
+      ? state
+      : battleWithCreature(state, {
+          ...mover,
+          turnAsMount: { ...turn, used: true },
+        }),
+    moverId,
+  );
   return battleAfterCreaturesWereMoved(
-    battleWithRiderOnFoot(
-      mover === undefined || turn === undefined
-        ? state
-        : battleWithCreature(state, {
-            ...mover,
-            turnAsMount: { ...turn, used: true },
-          }),
-      moverId,
-    ),
-    draggedCreatureIds,
+    carriedCreaturePlacement === undefined
+      ? moved
+      : battleWithRiderOnFoot(moved, carriedCreaturePlacement.combatantId),
+    draggedCreatureIds ?? [],
   );
 }
 

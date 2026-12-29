@@ -163,7 +163,6 @@ module battleRuntimeMountedCombatMbt {
   action doReleaseMovement = {
     nondet feet = Set(5, 15, 30).oneOf()
     all {
-      feet > 0,
       movementCostFeet(feet, qState.qPair.rider.prone)
         <= qState.qOffers.readiedMovementFeet,
       goesOnWith(
