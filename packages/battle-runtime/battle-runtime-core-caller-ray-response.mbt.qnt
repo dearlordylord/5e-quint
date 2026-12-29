@@ -6,6 +6,7 @@ module battleRuntimeCoreCallerRayResponse {
 
   type Phase = RayDamage | Rebuke | Restored | Refused | ShiftComplete | DruidTurn
   type FighterWorld = { hp: int, speed: int, movementSpent: int }
+  type DamageReceipt = { source: str, target: str, amount: int, hpLoss: int, hit: bool }
   type View = {
     actor: str,
     frontier: str,
@@ -17,11 +18,14 @@ module battleRuntimeCoreCallerRayResponse {
     bonusAvailable: bool,
     secondWindUses: int,
     damageApplications: int,
+    currentDamage: DamageReceipt,
     parentReads: List[FighterWorld],
   }
 
   var phase: Phase
   var view: View
+
+  pure val noDamage = { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
 
   pure def vitals(hp: int): CreatureVitals = {
     kind: PlayerCharacter, hitPoints: hp, hitPointMaximum: 40,
@@ -40,6 +44,7 @@ module battleRuntimeCoreCallerRayResponse {
       movementCount: 0, movementCost: 0, normalMoveBudget: 0,
       bonusAvailable: false, secondWindUses: 2,
       damageApplications: 0, parentReads: [],
+      currentDamage: { source: "Druid", target: "Fighter", amount: 4, hpLoss: 4, hit: false },
     },
   }
 
@@ -59,6 +64,9 @@ module battleRuntimeCoreCallerRayResponse {
       ...view, hp: after.hitPoints, speed: view.speed - 10,
       frontier: "afterDamage:Fighter:castTriggeredReactionSpell",
       damageApplications: view.damageApplications + 1,
+      currentDamage: {
+        source: "Wizard", target: "Fighter", amount: cold, hpLoss: view.hp - after.hitPoints, hit: true,
+      },
     })
   }
 
@@ -79,6 +87,7 @@ module battleRuntimeCoreCallerRayResponse {
       ...view, frontier: "settled", hp: healed.vitals.hitPoints,
       movementCount: 1, movementCost: movementCostFeet({ distanceFeet: 5, extraCostFeet: 5 }),
       normalMoveBudget: view.speed,
+      currentDamage: noDamage,
       parentReads: [parentRead],
     })
   }

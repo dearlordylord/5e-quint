@@ -14,6 +14,7 @@ import {
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
@@ -58,6 +59,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   interruptChoiceResponderId,
+  type BattleDamageResult,
   type BattleFill,
   type BattleHole,
   type BattleState,
@@ -142,6 +144,18 @@ function role(id: CombatantId | undefined) {
   if (id === W) return "Wizard";
   if (id === F) return "Fighter";
   throw new Error(`Unknown battle participant ${id}.`);
+}
+
+function damageReceipt(damage: BattleDamageResult | undefined) {
+  return damage === undefined
+    ? { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
+    : {
+        source: role(damage.sourceId),
+        target: role(damage.targetId),
+        amount: damage.amount,
+        hpLoss: damage.hpLoss,
+        hit: damage.hit !== undefined,
+      };
 }
 
 function initialBattle(
@@ -641,6 +655,11 @@ function tacticalShiftFixture(withDamageReaction = false) {
         });
       },
       doFighterEndTurn: () => endTurn(F),
+      getCurrentDamageReceipt() {
+        return damageReceipt(
+          currentInterruptCheckpoint(session.state)?.damageResult,
+        );
+      },
       getState(): TacticalShiftView {
         const state = session.state;
         const snapshot = snapshotBattle(state);
@@ -727,16 +746,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
           druidConcentrating: druid.concentration !== null,
           druidSlotsSpent: slots(druid),
           wizardSlotsSpent: slots(wizard),
-          receipt:
-            damage === undefined
-              ? { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
-              : {
-                  source: role(damage.sourceId),
-                  target: role(damage.targetId),
-                  amount: damage.amount,
-                  hpLoss: damage.hpLoss,
-                  hit: damage.hit !== undefined,
-                },
+          receipt: damageReceipt(damage),
         };
       },
     };
@@ -754,10 +764,19 @@ function stringField(
   return value;
 }
 
+function decodeDamageReceipt(receipt: Readonly<Record<string, unknown>>) {
+  return {
+    source: stringField(receipt, "source"),
+    target: stringField(receipt, "target"),
+    hit: booleanField(receipt, "hit"),
+    amount: numberFromQuintInt(receipt.amount, "amount"),
+    hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
+  };
+}
+
 function decodeView(raw: unknown): TacticalShiftView {
   const scene = quintRecordField(quintStateRecord(raw), "scene");
   const view = quintRecordField(scene, "view");
-  const receipt = quintRecordField(view, "receipt");
   const count = (field: string) => numberFromQuintInt(view[field], field);
   return {
     actor: stringField(view, "actor"),
@@ -779,13 +798,7 @@ function decodeView(raw: unknown): TacticalShiftView {
     druidConcentrating: booleanField(view, "druidConcentrating"),
     druidSlotsSpent: count("druidSlotsSpent"),
     wizardSlotsSpent: count("wizardSlotsSpent"),
-    receipt: {
-      source: stringField(receipt, "source"),
-      target: stringField(receipt, "target"),
-      hit: booleanField(receipt, "hit"),
-      amount: numberFromQuintInt(receipt.amount, "amount"),
-      hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
-    },
+    receipt: decodeDamageReceipt(quintRecordField(view, "receipt")),
   };
 }
 
@@ -848,6 +861,7 @@ function decodeCallerView(raw: unknown) {
     bonusAvailable: booleanField(view, "bonusAvailable"),
     secondWindUses: count("secondWindUses"),
     damageApplications: count("damageApplications"),
+    currentDamage: decodeDamageReceipt(quintRecordField(view, "currentDamage")),
     parentReads: quintList(view.parentReads, "parentReads").map((read) => {
       const fields = quintStateRecord(read);
       return {
@@ -948,6 +962,7 @@ it(
               bonusAvailable,
               secondWindUses,
               damageApplications,
+              currentDamage: fixture.getCurrentDamageReceipt(),
               parentReads,
             };
           },
