@@ -37,6 +37,8 @@ Required final gates still include 53 real Rust replays, full Runtime types/test
 
 ## Shutdown evidence
 
-The current MCP command was terminated through its own Vitest coordinator; offload `--pull` completed. Its interrupted receipt is archived beside this handoff. The first e04 regeneration shutdown result is recorded below when received; the second was held and never authorized to start after the closure failure. Raw `/srv/logs` files are copied into [server-logs](server-logs/), separate from behavior receipts. No credentials or environment files are included.
+The current MCP command was terminated through its own Vitest coordinator; offload `--pull` completed. Its interrupted receipt is archived beside this handoff. The first e04 regeneration was interrupted during the authored-ID certificate writer; it did not report completion of all fourteen writers. Its automatic pull failed because the offload-out ref was absent. A separate SSH inspection found the remote tracked/untracked status clean and no remaining remote-run, Vitest or regenerate process; the local worktree also remained clean at e04/tree b246. The partial [raw log](regeneration/first-interrupted-arm.log) is retained. No successful byte-stability result is claimed. The second regeneration was held and never started. Raw `/srv/logs` files are copied into [server-logs](server-logs/), separate from behavior receipts. No credentials or environment files are included.
 
 No production switch, new family migration or user decision is pending. After final qualification, continue general Core composition and remaining admission/Spark counterexamples under ROADMAP and migration.md. Do not expand the old route matrix merely to increase counts.
+
+At shutdown, local process inspection found no remaining offload command or SSH remote-run. All worker tasks are being stopped; the coordinator will not start more work before reboot.

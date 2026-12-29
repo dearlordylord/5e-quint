@@ -1,0 +1,122 @@
+[offload] dependencies installed in 4s
+BEFORE
+e04b43de28e2e031ece5e3f1a43280ca0b15a24b
+b2463575679eca9f573af5e4ab6ab10ddd6df86b
+v24.22.3
+10.29.3
+aarch64
+
+> @ regenerate /tmp/1349-final-stable-regeneration-e04-luna
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run regenerate:body
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T15:36:01Z holder: 2026-12-29T15:35:02Z pid=1875200 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T15:36:02Z after 293ms
+
+> @ regenerate:body /tmp/1349-final-stable-regeneration-e04-luna
+> scripts/assert-resource-lock.sh broad && node scripts/regenerate.mjs
+
+[regenerate] Surface Dhall JSON peers
+
+> @ generate:surface-content-json /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm exec tsx scripts/generate-surface-content-json.ts
+
+Surface content JSON regenerated: 1006 canonical Dhall peers.
+[regenerate] Surface aggregates and publications
+
+> @ generate:surface-publication /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication /tmp/1349-final-stable-regeneration-e04-luna/packages/surface
+> tsx src/mushroom-publication.ts --write
+
+[regenerate] Surface portable cases
+
+> @ generate:surface-portable-cases /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm exec tsx scripts/generate-surface-portable-cases.ts
+
+Wrote /tmp/1349-final-stable-regeneration-e04-luna/packages/surface/portable-cases/srd-surface-cases.json
+[regenerate] MCP continuation descriptor
+
+> @dnd/mcp@ generate:continuation-codec /tmp/1349-final-stable-regeneration-e04-luna/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+[regenerate] Opaque Oracle schemas
+
+> @ generate:opaque-oracle-schemas /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas /tmp/1349-final-stable-regeneration-e04-luna/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+[regenerate] Opaque Oracle corpus
+
+> @ write:opaque-oracle-corpus /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm --filter @dnd/opaque-oracle write:corpus
+
+
+> @dnd/opaque-oracle@0.0.0 write:corpus /tmp/1349-final-stable-regeneration-e04-luna/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts write
+
+Opaque Oracle corpus written: corpus/oracle-evaluation-corpus.json
+[regenerate] Stat-block procedure pressure
+
+> @ generate:stat-block-procedure-pressure /tmp/1349-final-stable-regeneration-e04-luna
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
+[regenerate] Stat-block execution reconciliation
+
+> @ generate:stat-block-execution-reconciliation /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/stat-block-execution-reconciliation.cjs --write
+
+Stat Block execution reconciliation current: 2728 rows across 34 families.
+[regenerate] RAW coverage reports
+RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.
+[regenerate] Rules-kernel coverage reports
+
+> @ rules-kernel-coverage:check /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/rules-kernel-coverage-check.cjs --self-test && node scripts/rules-kernel-coverage-check.cjs --write
+
+Rules kernel coverage self-test OK.
+Rules kernel coverage OK: 299 obligations.
+[regenerate] Unit-profile coverage reports
+
+> @ unit-profile-coverage:check /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs --write
+
+Unit profile coverage self-test OK.
+Unit profile coverage OK: 599 Units, 376 profiles.
+[regenerate] SDK/RAW integration inventory
+
+> @ sdk-raw-integration-inventory:check /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/sdk-raw-integration-inventory.cjs --write
+
+[regenerate] Spell lifecycle owner manifest
+
+> @ spell-lifecycle-owner-manifest:write /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/spell-lifecycle-owner-manifest.cjs --write
+
+Wrote plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json.
+[regenerate] Authored-id site certificate
+
+> @ check:authored-id-dispatch /tmp/1349-final-stable-regeneration-e04-luna
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+fatal: couldn't find remote ref refs/offload-out/_tmp_1349_final_stable_regeneration_e04_luna
+fatal: ambiguous argument 'refs/offload-out/_tmp_1349_final_stable_regeneration_e04_luna': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+[offload] could not bring files back
