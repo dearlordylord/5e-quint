@@ -1,3 +1,4 @@
+import { initialReadyLedger, advanceReadyLedger, assertReadyLedger } from "./ready-ledger.mjs";
 import { isDeepStrictEqual as same } from "node:util";
 import { initialReactions, advanceReactions, assertReactions } from "./reaction-ledger.mjs";
 import { secondWindBinding, openResourceLedger, advanceResourceLedger, assertResourceLedger } from "./resource-ledger.mjs";
@@ -72,7 +73,7 @@ function initialResource(roster, sheets, state, snapshot, opening) {
 }
 
 export function initialAcceptedLedgers(roster, sheets, state, snapshot, admissions, opening) {
-  return freeze({ reaction: initialReactions(roster, sheets, state, snapshot, admissions),
+  return freeze({ ready: initialReadyLedger(roster, sheets, state, snapshot), reaction: initialReactions(roster, sheets, state, snapshot, admissions),
     resource: initialResource(roster, sheets, state, snapshot, opening),
     duration: initialDuration(roster.map(({ id }) => id), state, opening?.snapshot),
     cast: initialAcceptedCast(roster, sheets, state) });
@@ -113,11 +114,12 @@ function advanceResource(resource, transition) {
 }
 
 export function advanceAcceptedLedgers(value, transition) {
-  return freeze({ reaction: advanceReactions(value.reaction, transition), resource: advanceResource(value.resource, transition),
+  return freeze({ ready: advanceReadyLedger(value.ready, transition), reaction: advanceReactions(value.reaction, transition), resource: advanceResource(value.resource, transition),
     duration: advanceAcceptedDuration(value.duration, transition), cast: advanceAcceptedCast(value.cast, transition) });
 }
 
 export function assertAcceptedLedgers(value) {
+  assertReadyLedger(value.ready);
   assertReactions(value.reaction);
   if (value.resource.ledger) assertResourceLedger(value.resource.ledger);
   assertDuration(value.duration);
