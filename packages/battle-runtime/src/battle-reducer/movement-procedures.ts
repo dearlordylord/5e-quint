@@ -1540,6 +1540,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     };
   }
 
+  const prepareDamage = movementDamagePreparation(input, requests);
   let nextState = movedState;
   const damageResults: BattleDamageResult[] = [];
   for (const request of requests) {
@@ -1652,51 +1653,23 @@ export function resolveMovementEffectsAfterMovement(input: {
     );
     if (dispositions.tag !== "answered") return dispositions;
 
-    const sourceId = request.effect.sourceCombatantId;
-    const { targetId } = request;
-    const damageState = nextState;
-    const apply = () => {
-      const applied = applyPreparedSlotSpellDamageWithResult(
-        damageState,
-        targetId,
-        damage,
-        {
-          damageSourceId: sourceId,
-          ...concentration.answers,
-          ...dispositions.answers,
-          saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
-          spatialFacts: [],
-        },
-      );
-      return {
-        ...applied,
-        state: stateWithLaterSpellDamageRollAbilityModifierUses(
-          applied.state,
-          request.effect,
-          damageFill,
-        ),
-      };
-    };
-    if (
-      input.prepareDamage &&
-      requests.length === 1 &&
-      targetId === input.movement.moverId
-    ) {
-      input.prepareDamage({
-        request: { sourceId, targetId, amount: toDamageAmount(damageAmount) },
-        apply() {
-          const { state, damageResult } = apply();
-          if (damageResult === undefined || damageResult.sourceId !== sourceId)
-            return undefined;
-          return { state, receipt: { ...damageResult, sourceId } };
-        },
-      });
-    } else {
-      const applied = apply();
-      if (applied.damageResult !== undefined)
-        damageResults.push(applied.damageResult);
-      nextState = applied.state;
-    }
+    const applied = applyOrPrepareMovementDamage({
+      state: nextState,
+      request,
+      damage,
+      damageFill,
+      context: {
+        damageSourceId: request.effect.sourceCombatantId,
+        ...concentration.answers,
+        ...dispositions.answers,
+        saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
+        spatialFacts: [],
+      },
+      ...optionalProperty("prepareDamage", prepareDamage),
+    });
+    if (applied.damageResult !== undefined)
+      damageResults.push(applied.damageResult);
+    nextState = applied.state;
   }
   return finishMovementDamage({
     state: input.state,
@@ -1705,6 +1678,62 @@ export function resolveMovementEffectsAfterMovement(input: {
     consumedFills,
     damageResults,
   });
+}
+
+function movementDamagePreparation(
+  input: Parameters<typeof resolveMovementEffectsAfterMovement>[0],
+  requests: readonly AreaMovementDistanceDamageRequest[],
+) {
+  return requests.length === 1 &&
+    requests[0]?.targetId === input.movement.moverId
+    ? input.prepareDamage
+    : undefined;
+}
+
+function applyOrPrepareMovementDamage(input: {
+  readonly state: BattleState;
+  readonly request: AreaMovementDistanceDamageRequest;
+  readonly damage: LoweredDamageTaken;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  readonly context: Parameters<
+    typeof applyPreparedSlotSpellDamageWithResult
+  >[3];
+  readonly prepareDamage?: (damage: PreparedMoveDamage) => void;
+}) {
+  const { state, request, damage, context, damageFill } = input;
+  const sourceId = request.effect.sourceCombatantId;
+  const { targetId } = request;
+  const apply = () => {
+    const applied = applyPreparedSlotSpellDamageWithResult(
+      state,
+      targetId,
+      damage,
+      context,
+    );
+    return {
+      ...applied,
+      state: stateWithLaterSpellDamageRollAbilityModifierUses(
+        applied.state,
+        request.effect,
+        damageFill,
+      ),
+    };
+  };
+  if (!input.prepareDamage) return apply();
+  input.prepareDamage({
+    request: {
+      sourceId,
+      targetId,
+      amount: toDamageAmount(damage.damageAmount),
+    },
+    apply() {
+      const { state, damageResult } = apply();
+      if (damageResult === undefined || damageResult.sourceId !== sourceId)
+        return undefined;
+      return { state, receipt: { ...damageResult, sourceId } };
+    },
+  });
+  return { state, damageResult: undefined };
 }
 
 function finishMovementDamage(input: {
@@ -1747,13 +1776,7 @@ export function resolveMoveAfterMovement(input: {
   const preparation: { damage?: PreparedMoveDamage } = {};
   const { subject, movement, moveDamageCallee } = input;
   const prepareDamage =
-    moveDamageCallee !== undefined &&
-    subject.tag === "runtimeCommand" &&
-    subject.command === "move" &&
-    movement.carriedCreaturePlacement === undefined &&
-    movement.provokedOpportunityAttacks.length === 0 &&
-    movement.spendsTurnMovement &&
-    movement.movementCostFeet > 0
+    moveDamageCallee && supportsScopedMoveDamage(subject, movement)
       ? (damage: PreparedMoveDamage) => {
           preparation.damage = damage;
         }
@@ -1779,6 +1802,20 @@ export function resolveMoveAfterMovement(input: {
     );
   }
   return settledMoveResult({ ...input, movementEffects });
+}
+
+function supportsScopedMoveDamage(
+  subject: BattleSubject,
+  movement: BattleResolvedMovement,
+) {
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "move" &&
+    movement.carriedCreaturePlacement === undefined &&
+    movement.provokedOpportunityAttacks.length === 0 &&
+    movement.spendsTurnMovement &&
+    movement.movementCostFeet > 0
+  );
 }
 
 function settlePreparedMoveDamage(

@@ -2098,15 +2098,8 @@ export function restoreBattleRuntimeContinuation(
   string
 > {
   return Result.gen(function* () {
-    const moveDamageImplementationId =
-      continuation.pendingReplay?.operations[0]?.moveDamageImplementationId;
-    const moveDamageCallee = yield* boundMoveDamageCallee(
-      moveDamageImplementationId,
-      moveDamageDependencies,
-    );
-    for (const retained of continuation.sessions) {
-      yield* validateRetainedSession(retained);
-    }
+    const { moveDamageDeployment, moveDamageCallee } =
+      yield* restoreMoveDamageDependency(continuation, moveDamageDependencies);
     const sessions = continuation.sessions.map(restoreBattleRuntimeSession);
     const session = sessions[continuation.currentSession];
     if (session === undefined)
@@ -2348,15 +2341,7 @@ export function restoreBattleRuntimeContinuation(
         rootSession,
         operations,
         procedureDependencies,
-        ...optionalProperty(
-          "moveDamageDeployment",
-          moveDamageImplementationId === undefined
-            ? undefined
-            : {
-                implementationId: moveDamageImplementationId,
-                dependencies: moveDamageDependencies,
-              },
-        ),
+        ...optionalProperty("moveDamageDeployment", moveDamageDeployment),
         ...optionalProperty("statBlockCatalog", statBlockCatalog),
       });
     }
@@ -2368,6 +2353,22 @@ export function restoreBattleRuntimeContinuation(
       return yield* Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
     return { session, transaction: null };
   });
+}
+
+function restoreMoveDamageDependency(
+  continuation: BattleRuntimeContinuation,
+  dependencies: MoveDamageDependencies,
+) {
+  const implementationId =
+    continuation.pendingReplay?.operations[0]?.moveDamageImplementationId;
+  const moveDamageDeployment =
+    implementationId === undefined
+      ? undefined
+      : { implementationId, dependencies };
+  return Result.map(
+    boundMoveDamageCallee(implementationId, dependencies),
+    (moveDamageCallee) => ({ moveDamageDeployment, moveDamageCallee }),
+  );
 }
 
 function restoredProcedureRoute(
@@ -3365,30 +3366,16 @@ function settleTransactionOperation(
   const admission = admitTransactionOperationForSettlement(input);
   if (Result.isFailure(admission)) return admission.failure;
   const { operation, pendingData } = admission.success;
-  const moveDamageImplementationId = moveDamageImplementationForOperation(
-    input,
-    operation,
-  );
-  const moveDamage = boundMoveDamageCallee(
-    moveDamageImplementationId,
-    input.moveDamageDeployment?.dependencies,
-  );
-  if (Result.isFailure(moveDamage))
-    return transactionDefectResult(
-      invalidTransactionResolution(input.session, moveDamage.failure),
-      { tag: "selectedProcedureDependencyUnavailable" },
-    );
-  const selected = selectInterruptProcedure(input, operation);
+  const selected = settlementProcedureDependencies(input, operation);
   if (Result.isFailure(selected))
     return transactionDefectResult(
       invalidTransactionResolution(input.session, selected.failure),
       { tag: "selectedProcedureDependencyUnavailable" },
     );
+  const { moveDamageImplementationId, moveDamageCallee, interruptRoute } =
+    selected.success;
   if (
-    !selectedCoreChildCanBegin(
-      coreWait,
-      input.procedureRoute ?? selected.success,
-    )
+    !selectedCoreChildCanBegin(coreWait, input.procedureRoute ?? interruptRoute)
   ) {
     return selectedCoreWaitDefect(
       input.session,
@@ -3398,7 +3385,7 @@ function settleTransactionOperation(
   const routedInput = transactionOperationWithProcedureRoute(
     input,
     pendingRoute,
-    selected.success,
+    interruptRoute,
   );
   return settleAdmittedOperation(
     {
@@ -3408,12 +3395,30 @@ function settleTransactionOperation(
         "moveDamageImplementationId",
         moveDamageImplementationId,
       ),
-      ...optionalProperty("moveDamageCallee", moveDamage.success),
+      ...optionalProperty("moveDamageCallee", moveDamageCallee),
     },
     operation,
     invocation,
     coreWait,
   );
+}
+
+function settlementProcedureDependencies(
+  input: Omit<OperationToResolve, "pendingData">,
+  operation: BattleRuntimeTransactionOperation,
+) {
+  return Result.gen(function* () {
+    const moveDamageImplementationId = moveDamageImplementationForOperation(
+      input,
+      operation,
+    );
+    const moveDamageCallee = yield* boundMoveDamageCallee(
+      moveDamageImplementationId,
+      input.moveDamageDeployment?.dependencies,
+    );
+    const interruptRoute = yield* selectInterruptProcedure(input, operation);
+    return { moveDamageImplementationId, moveDamageCallee, interruptRoute };
+  });
 }
 
 function moveDamageImplementationForOperation(
