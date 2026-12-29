@@ -365,6 +365,22 @@ function* attackValue<T>(
   throw new Error("A suspended attack cannot advance without an answer.");
 }
 
+function* finishCoreAttack(
+  result: BattleResolutionResult,
+): Generator<CandidateAttackRequest, BattleResolutionResult, unknown> {
+  if (
+    result.tag === "needsHoles" &&
+    result.frontier.kind !== "interruptDecision"
+  ) {
+    yield { kind: "return", result };
+    throw new Error("A suspended attack cannot advance without an answer.");
+  }
+  return (yield {
+    kind: "awaitNativeWindow",
+    result,
+  }) as BattleResolutionResult;
+}
+
 function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
   let settledHit: BattleResolutionResult | undefined;
   let preparedDamage: PreparedAttackDamage | undefined;
@@ -386,7 +402,7 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
     *miss(roll) {
       const missed = prepareAttackSettlement(release, roll, false);
       if (missed.tag === "ready") throw new Error("A miss prepared damage.");
-      return missed.result;
+      return yield* finishCoreAttack(missed.result);
     },
     *items(roll) {
       return [
@@ -410,17 +426,7 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
     },
     *finish() {
       if (settledHit === undefined) throw new Error("Damage was not settled.");
-      if (
-        settledHit.tag === "needsHoles" &&
-        settledHit.frontier.kind !== "interruptDecision"
-      ) {
-        yield { kind: "return", result: settledHit };
-        throw new Error("A suspended attack cannot advance without an answer.");
-      }
-      return (yield {
-        kind: "awaitNativeWindow",
-        result: settledHit,
-      }) as BattleResolutionResult;
+      return yield* finishCoreAttack(settledHit);
     },
   });
   return executeCandidateAttack(program, release.input.state, (request) => {

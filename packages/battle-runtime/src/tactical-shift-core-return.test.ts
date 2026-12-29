@@ -895,6 +895,27 @@ test.for(["decline", "rebuke", "throw"] as const)(
           },
         }),
       };
+      const secondSelected = vi.fn<BattleProcedureRoute["resolve"]>(() => {
+        throw new Error("The second selected procedure must not execute.");
+      });
+      const unsupported = settleBattleRuntimeTransaction({
+        ...retry,
+        operation: selection,
+        interruptProcedureDeployment: {
+          selectOfferedInterruptProcedure: () => "lab1349/second-selected",
+          dependencies: new Map([["lab1349/second-selected", secondSelected]]),
+        },
+      });
+      expect(unsupported).toMatchObject({
+        tag: "defect",
+        resolution: {
+          message: expect.stringContaining(
+            "A second selected procedure cannot begin",
+          ),
+        },
+      });
+      expect(unsupported.resolution.session).toBe(retrySession);
+      expect(secondSelected).not.toHaveBeenCalled();
       const rebukePending = settleBattleRuntimeTransaction({
         ...retry,
         operation: selection,
@@ -916,16 +937,78 @@ test.for(["decline", "rebuke", "throw"] as const)(
         rebukePending,
         "savingThrowOutcome",
       );
-      const saved = answer(
+      const save = savingThrowOutcomeFill(savingThrow, [
+        { targetId: wizardId, succeeded: true, withoutRoll: true },
+      ]);
+      const fire = findHole(rebuke.initialHoles, "rolledDice");
+      const refusedFire = answer(
         rebukePending,
         rebuke.subject,
-        savingThrowOutcomeFill(savingThrow, [
-          { targetId: wizardId, succeeded: true, withoutRoll: true },
-        ]),
+        save,
+        damageRollFillWithGroups(fire, [[4, 11]]),
       );
-      const fire = transactionHoleForTest(saved, "rolledDice");
+      if (refusedFire.tag !== "invalid" || refusedFire.transaction === null)
+        throw new Error(
+          `Expected invalid Rebuke damage with a retry, got ${refusedFire.tag}`,
+        );
+      const retryFire = {
+        session: refusedFire.resolution.session,
+        transaction: refusedFire.transaction,
+      };
+      expect(retryFire.transaction).not.toBe(rebukeOwner.transaction);
+      const staleSave = answer(rebukePending, rebuke.subject, save);
+      expect(staleSave).toMatchObject({
+        tag: "defect",
+        issue: { tag: "foreignTransaction" },
+      });
+      expect(attempts).toEqual([]);
+      expect(
+        Number(requireCombatant(retryFire.session.state, wizardId).hp),
+      ).toBe(wizardBefore);
+      const retainedFire = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          retryFire.session,
+          retryFire.transaction,
+        ),
+      );
+      stage = "restore";
+      const restoredFire = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(
+          structuredClone(retainedFire),
+          undefined,
+          new Map([[rayImplementationId, coreRay]]),
+        ),
+      );
+      if (restoredFire.transaction === null)
+        throw new Error("Expected the restored Rebuke roll.");
+      const offeredFire = battlePendingTransactionEnvelopeForSession(
+        restoredFire.transaction,
+        restoredFire.session,
+      );
+      if (
+        offeredFire.tag !== "valid" ||
+        offeredFire.envelope.frontier.kind !== "holes"
+      )
+        throw new Error("Expected only the rest of Hellish Rebuke.");
+      expect(offeredFire.envelope.frontier.replaySubject).toEqual(
+        rebuke.subject,
+      );
+      expect(
+        offeredFire.envelope.frontier.holes.map(({ kind }) => kind),
+      ).toEqual(["rolledDice"]);
+      expect(attempts).toEqual([]);
+      stage = "response";
       finished = requireSettled(
-        answer(saved, rebuke.subject, damageRollFillWithGroups(fire, [[4, 6]])),
+        settleBattleRuntimeTransaction({
+          ...restoredFire,
+          operation: ordinary(
+            rebuke.subject,
+            damageRollFillWithGroups(
+              findHole(offeredFire.envelope.frontier.holes, "rolledDice"),
+              [[4, 6]],
+            ),
+          ),
+        }),
       );
     } else {
       if (reply === "throw") {
@@ -994,9 +1077,9 @@ test.for(["decline", "rebuke", "throw"] as const)(
       reply === "throw" ? ["response", "response"] : ["response"],
     );
     expect(damageApplications).toEqual(
-      reply === "throw"
-        ? ["damage", "restore", "restore"]
-        : ["damage", "restore"],
+      reply === "decline"
+        ? ["damage", "restore"]
+        : ["damage", "restore", "restore"],
     );
     expect(fighterState(finished.session.state)).toMatchObject({
       hp: 22,
@@ -1017,6 +1100,15 @@ test.for(["decline", "rebuke", "throw"] as const)(
     expect(
       requireCombatant(finished.session.state, fighterId).reactionAvailable,
     ).toBe(reply !== "rebuke");
+    if (reply === "rebuke") {
+      const fighter = requireCombatant(finished.session.state, fighterId);
+      expect(
+        fighter.origin.kind === "character" &&
+          fighter.origin.spellcasting?.spellSlots.find(
+            ({ slotPool }) => slotPool === "pactMagic",
+          )?.expended,
+      ).toBe(1);
+    }
     expect(
       snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
     ).toBe(druidId);
