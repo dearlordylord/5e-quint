@@ -10,6 +10,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import type {
+  BattleDamageResult,
   BattleFill,
   BattleMovementHole,
   BattleResolutionResult,
@@ -69,6 +70,7 @@ type HealingMovementResult =
       readonly tag: "moved";
       readonly state: BattleState;
       readonly movement: BattleResolvedMovement;
+      readonly damageResults: readonly BattleDamageResult[];
       readonly order: BonusActionHealingMovementOrder;
     }
   | {
@@ -386,7 +388,13 @@ function resolveHealingMovementFill(
     };
   }
   return effects.remainingFills.length === 0
-    ? { tag: "moved", state: effects.state, movement: parsed.movement, order }
+    ? {
+        tag: "moved",
+        state: effects.state,
+        movement: parsed.movement,
+        damageResults: effects.damageResults,
+        order,
+      }
     : invalidHealingMovement(
         input.state,
         "Healing movement received an unrelated effect fill.",

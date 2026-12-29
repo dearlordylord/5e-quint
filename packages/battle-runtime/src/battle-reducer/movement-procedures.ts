@@ -40,6 +40,7 @@ import type {
   BattleCompelledFleeMovementFact,
   BattleCreatureSpaceTraversalMovementFact,
   BattleCreatureState,
+  BattleDamageResult,
   BattleDirectedMoveMovementFact,
   BattleFill,
   BattleFixedCostMovementReplacementFact,
@@ -146,7 +147,7 @@ import { grappleMovementEscape } from "./grapple-movement-escape.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
+import { applyPreparedSlotSpellDamageWithResult } from "./spells-damage-fills.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { attackTargetIsLegal } from "./attack-spatial.ts";
@@ -1330,6 +1331,7 @@ type MovementEffectsAfterMovementResult =
       readonly tag: "resolved";
       readonly state: BattleState;
       readonly remainingFills: readonly BattleFill[];
+      readonly damageResults: readonly BattleDamageResult[];
     }
   | Extract<BattleResolutionResult, { readonly tag: "invalid" | "needsHoles" }>;
 
@@ -1508,10 +1510,12 @@ export function resolveMovementEffectsAfterMovement(input: {
       tag: "resolved",
       state: movedState,
       remainingFills: input.extraFills,
+      damageResults: [],
     };
   }
 
   let nextState = movedState;
+  const damageResults: BattleDamageResult[] = [];
   for (const request of requests) {
     const target = nextState.combatants.get(request.targetId);
     /* v8 ignore start -- @preserve -- Internal resolved-movement invariant: callers admit movement while its mover exists, applyBattleMovement preserves combatant keys, and area movement-distance damage damage never removes a combatant. This fallback only protects a direct malformed continuation call. */
@@ -1519,6 +1523,7 @@ export function resolveMovementEffectsAfterMovement(input: {
       return {
         tag: "resolved",
         state: nextState,
+        damageResults,
         remainingFills: input.extraFills.filter(
           (fill) => !consumedFills.has(fill),
         ),
@@ -1621,14 +1626,22 @@ export function resolveMovementEffectsAfterMovement(input: {
     );
     if (dispositions.tag !== "answered") return dispositions;
 
-    nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
-      applyPreparedSlotSpellDamage(nextState, request.targetId, damage, {
+    const applied = applyPreparedSlotSpellDamageWithResult(
+      nextState,
+      request.targetId,
+      damage,
+      {
         damageSourceId: request.effect.sourceCombatantId,
         ...concentration.answers,
         ...dispositions.answers,
         saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
         spatialFacts: [],
-      }),
+      },
+    );
+    if (applied.damageResult !== undefined)
+      damageResults.push(applied.damageResult);
+    nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
+      applied.state,
       request.effect,
       damageFill,
     );
@@ -1652,6 +1665,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     tag: "resolved",
     state: nextState,
     remainingFills,
+    damageResults,
   };
 }
 

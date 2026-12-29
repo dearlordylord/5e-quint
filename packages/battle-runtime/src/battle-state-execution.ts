@@ -1324,6 +1324,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
       }
     | {
         readonly kind: "afterDamageSequence";
+        readonly completion?: BattleAfterDamageCompletion;
         /** Continue an already cast spell after this damage's Reactions finish. */
         readonly resumeSpellFills?: readonly BattleFill[];
         readonly resumeGlyphStoredSpellReleaseReplay?: GlyphStoredSpellReleaseReplayContext;
@@ -1470,6 +1471,12 @@ export type BattleDamageResult = {
   /** Reduction in ordinary Hit Points from this damage application. */
   readonly hpLoss: DamageAmount;
   readonly hit?: BattleAttackRollResult;
+};
+
+export type BattleAfterDamageCompletion = {
+  readonly kind: "bonusActionHealingMovement";
+  readonly movement: BattleMovementOutcome;
+  readonly healingRoll?: BattleRolledDiceFill;
 };
 
 export type BattleAfterDamageEvent = {

@@ -91,6 +91,9 @@ import {
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
+  battleDamageResult,
+  finishBattleHitPointDamage,
+  prepareBattleHitPointDamage,
   type SaveGatedConditionDamageRepeatSaveContext,
   type SharedDamageDispositions,
 } from "./damage-apply.ts";
@@ -2635,27 +2638,64 @@ export function spellDamageApplication(
 
 type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
 
+type PreparedSlotSpellDamage = DamageTaken & {
+  readonly spellDamageReductionConsumption?: SpellDamageReductionConsumption;
+};
+
 export function applyPreparedSlotSpellDamage(
   state: BattleState,
   targetId: CombatantId,
-  damage: DamageTaken & {
-    readonly spellDamageReductionConsumption?: SpellDamageReductionConsumption;
-  },
+  damage: PreparedSlotSpellDamage,
   context: PreparedSlotSpellDamageContext,
 ): BattleState {
-  const target = state.combatants.get(targetId);
-  if (target == null) {
-    return state;
-  }
-  return applyResolvedSpellDamage(
+  const application = preparedSlotSpellDamageApplication(
+    state,
+    targetId,
+    damage,
+    context,
+  );
+  return application === undefined
+    ? state
+    : applyBattleHitPointDamage(application);
+}
+
+export function applyPreparedSlotSpellDamageWithResult(
+  state: BattleState,
+  targetId: CombatantId,
+  damage: PreparedSlotSpellDamage,
+  context: PreparedSlotSpellDamageContext,
+) {
+  const application = preparedSlotSpellDamageApplication(
+    state,
+    targetId,
+    damage,
+    context,
+  );
+  if (application === undefined) return { state, damageResult: undefined };
+  const prepared = prepareBattleHitPointDamage(application);
+  return {
+    state: finishBattleHitPointDamage(
+      prepared,
+      application.relationshipDecisions,
+    ),
+    damageResult: battleDamageResult(prepared),
+  };
+}
+
+function preparedSlotSpellDamageApplication(
+  state: BattleState,
+  targetId: CombatantId,
+  damage: PreparedSlotSpellDamage,
+  context: PreparedSlotSpellDamageContext,
+) {
+  if (!state.combatants.has(targetId)) return undefined;
+  return resolvedSpellDamageApplication(
     state,
     {
       ...damage,
       targetId,
       spellDamageReductionConsumption:
-        damage.spellDamageReductionConsumption ?? {
-          kind: "none",
-        },
+        damage.spellDamageReductionConsumption ?? { kind: "none" },
     },
     false,
     context,

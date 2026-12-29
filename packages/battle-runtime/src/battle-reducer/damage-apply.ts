@@ -113,6 +113,7 @@ import {
   type BattleFlySpeedGrantEndFallCleanupFrame,
   type BattleFill,
   type BattleHoleId,
+  type BattleDamageResult,
   type BattleDamageRelationshipDecision,
   type BattleDamageRelationshipDecisionFacts,
   type BattleDamageRelationshipDecisions,
@@ -663,6 +664,18 @@ export type PreparedBattleHitPointDamage = {
   readonly targetHpAfterDamage: Hp;
   readonly targetReducedToZeroHitPoints: boolean;
 };
+
+export function battleDamageResult(
+  prepared: PreparedBattleHitPointDamage,
+): BattleDamageResult {
+  const { damageSourceId, target, damageAmount } = prepared.application;
+  return {
+    sourceId: damageSourceId,
+    targetId: target.combatantId,
+    amount: toDamageAmount(damageAmount),
+    hpLoss: toDamageAmount(target.hp - prepared.targetHpAfterDamage),
+  };
+}
 
 export function prepareBattleHitPointDamage(
   input: BattleHitPointDamageFactsApplication,
