@@ -23,6 +23,7 @@ import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-a
 import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
 import { soundlessAreaProfile } from "./soundless-area.ts";
 import { movementCostAreaProfile } from "./movement-cost-area.ts";
+import { illusoryImageProfile } from "./illusory-image.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
@@ -972,6 +973,14 @@ const soundlessAreaRegistration: SoundlessAreaRegistration =
     soundlessAreaProfile,
   );
 
+type IllusoryImageRegistration = RegisteredProfileDeclaration<
+  typeof illusoryImageProfile
+>;
+const illusoryImageRegistration: IllusoryImageRegistration =
+  registeredSpellProcedureDeclaration<typeof illusoryImageProfile>(
+    illusoryImageProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1196,6 +1205,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   sunlightEmission: sunlightEmissionRegistration,
   soundlessArea: soundlessAreaRegistration,
   movementCostArea: movementCostAreaRegistration,
+  illusoryImage: illusoryImageRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

@@ -97,6 +97,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
   ),
   soundlessArea: refineOperations("spellOperations", "soundlessArea"),
   movementCostArea: refineOperations("spellOperations", "movementCostArea"),
+  illusoryImage: refineOperations("spellOperations", "illusoryImage"),
   damageReduction: refineOperations("spellOperations", "damageReduction"),
   directCondition: refineOperations("spellOperations", "directCondition"),
   directConditionRemoval: refineOperations(
@@ -342,6 +343,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   creatureTypeWardedArea: tool("cast_spell"),
   soundlessArea: tool("cast_spell"),
   movementCostArea: tool("cast_spell"),
+  illusoryImage: tool("cast_spell"),
   damageReduction: tool("cast_spell"),
   directCondition: tool("cast_spell"),
   directConditionRemoval: tool("cast_spell"),

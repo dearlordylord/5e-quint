@@ -35,7 +35,8 @@ type TrackedOngoingSpellActiveEffect =
           | "phantasm"
           | "enclosingBarrier"
           | "creatureTypeWardedArea"
-          | "soundlessArea";
+          | "soundlessArea"
+          | "illusoryImage";
       }
     >
   | (BattleActiveEffect & { readonly kind: "condition" });

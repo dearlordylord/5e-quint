@@ -741,6 +741,7 @@ const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   actorId: true,
   companionId: true,
   creatureId: true,
+  discernedByIds: true,
   effectOwnerId: true,
   fallingCreatureId: true,
   familiarId: true,

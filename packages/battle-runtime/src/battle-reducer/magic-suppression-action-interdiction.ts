@@ -148,6 +148,7 @@ function runtimeCommandSubjectSpendsMagicAction(
     subject.command === "activateHeldItemCharge" ||
     subject.command === "grantedAreaSaveDamageAction" ||
     subject.command === "controlledVerticalSuspensionAltitudeControl" ||
+    subject.command === "moveIllusoryImage" ||
     subject.command === "replaceSelfTransformationMode"
   ) {
     return true;

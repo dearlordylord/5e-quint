@@ -35,6 +35,7 @@ import magicWeaponInput from "../../content/magic_weapon.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import moonbeamInput from "../../content/moonbeam.json";
 import paladinWeaponMasteryInput from "../../content/paladin_weapon_mastery.json";
+import majorImageInput from "../../content/major_image.json";
 import phantasmalForceInput from "../../content/phantasmal_force.json";
 import prayerOfHealingInput from "../../content/prayer_of_healing.json";
 import protectionFromEvilAndGoodInput from "../../content/protection_from_evil_and_good.json";
@@ -2305,6 +2306,17 @@ describe("Surface trace interpreter", () => {
     expect(authoredConditionalMechanic?.label).toContain("(non-executable)");
     expect(authoredConditionalMechanic?.label).not.toContain("(table-owned)");
     expect(authoredConditionalMechanic?.category).toBe("effect");
+  });
+
+  test("shows both ways to see through Major Image", () => {
+    const trace = traceUnit(decodeUnitRecordSync(majorImageInput));
+    const discernments = trace.nodes.filter(
+      (node) => node.atomKind === "creature_discerns_illusion",
+    );
+    expect(discernments).toHaveLength(2);
+    const labels = trace.nodes.map(({ label }) => label).join("\n");
+    expect(labels).toContain("origin: visible point within 120 ft");
+    expect(labels).toContain("physical interaction with attachment");
   });
 
   test("preserves camouflaged-area recognition as table-owned trace evidence", () => {

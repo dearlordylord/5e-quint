@@ -140,6 +140,16 @@ const areasOf = (
         { kind: "anchoredPointOriginWallArea" as const, ...placed },
       ],
       creatureTypeWardedCylinder: (ward) => wards(ward, sight),
+      visibleSpotCube: ({ rangeFeet }) => [
+        {
+          kind: "illusoryImage" as const,
+          areaId: AREA_ID,
+          casterSightFacts: {
+            ...viewOfPoint(sight),
+            distanceFeet: nearWithin(rangeFeet),
+          },
+        },
+      ],
       selfOriginEmanation: selfEmanations,
       unoccupiedSpaceOriginEmanation: () => [
         {

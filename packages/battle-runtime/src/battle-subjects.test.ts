@@ -237,6 +237,11 @@ describe("BattleSubject identity", () => {
         effectRef,
         insideIds: [actorId],
       },
+      reportIllusoryImageDiscerners: {
+        effectOwnerId: targetId,
+        effectRef,
+        discernedByIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,
@@ -328,6 +333,7 @@ describe("BattleSubject identity", () => {
       endBurningForEnvironment: { targetId },
       dealPhantasmDamage: { targetId },
       orderSummonedCreatures: {},
+      moveIllusoryImage: { areaId, effectRef },
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
       completeSuggestedActivity: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
@@ -436,6 +442,7 @@ describe("BattleSubject identity", () => {
       endMistCloudForm: {},
       rollEnclosingBarrier: {},
       studyPhantasm: { effectRef },
+      studyIllusoryImage: { effectOwnerId: targetId, effectRef },
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

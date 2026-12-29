@@ -368,6 +368,7 @@ function actionSubjectKind(
       { action: "shakeAwakeFromAreaControl" },
       { action: "stanchWound" },
       { action: "studyPhantasm" },
+      { action: "studyIllusoryImage" },
       { action: "detachCreature" },
       { action: "extinguishFire" },
       { action: "endMistCloudForm" },
@@ -564,6 +565,7 @@ function runtimeCommandSubjectKind(
         () => "runtimeMovement" as const,
       ),
       byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
+      byCommand("moveIllusoryImage", () => "runtimeEffectControl" as const),
       byCommand(
         "orderSummonedCreatures",
         () => "runtimeEffectControl" as const,
@@ -611,6 +613,10 @@ function runtimeCommandSubjectKind(
       ),
       byCommand(
         "reportSoundlessAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
+      byCommand(
+        "reportIllusoryImageDiscerners",
         () => "runtimeTableDecision" as const,
       ),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),

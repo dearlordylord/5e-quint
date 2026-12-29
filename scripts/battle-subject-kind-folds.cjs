@@ -91,6 +91,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportLightExposure":
     case "reportCreatureTypeWardedAreaOccupants":
     case "reportSoundlessAreaOccupants":
+    case "reportIllusoryImageDiscerners":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":
@@ -124,6 +125,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "movableZoneRam":
     case "dealPhantasmDamage":
     case "orderSummonedCreatures":
+    case "moveIllusoryImage":
       return "runtimeEffectControl";
     case "releaseSpellCreatedHeldObject":
       return "runtimeHeldObjectRelease";
@@ -192,6 +194,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "shakeAwakeFromAreaControl":
         case "stanchWound":
         case "studyPhantasm":
+        case "studyIllusoryImage":
         case "detachCreature":
         case "extinguishFire":
         case "endMistCloudForm":

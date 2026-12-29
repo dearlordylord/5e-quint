@@ -2007,6 +2007,7 @@ export function spellAreaTargetingLabel(
       { kind: "creatureTypeWardedCylinder" },
       () => "point-origin Cylinder",
     ),
+    Match.when({ kind: "visibleSpotCube" }, () => "visible-spot Cube"),
     Match.when({ kind: "targetList" }, () => "target-list"),
     Match.exhaustive,
   );

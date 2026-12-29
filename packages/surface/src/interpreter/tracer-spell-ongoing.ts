@@ -440,6 +440,22 @@ function describeAreaProximity(
     : `in area or ${within} the side chosen at casting`;
 }
 
+const POST_ACTION_WINDOW_CAUSES = {
+  on_creature_exits_area: "creature exits area",
+  on_object_section_destroyed: "object section destroyed",
+  on_physical_interaction: "physical interaction with attachment",
+} as const;
+
+type PostActionTrigger = Extract<
+  import("../surface/types.ts").OngoingTrigger,
+  { readonly kind: keyof typeof POST_ACTION_WINDOW_CAUSES }
+>;
+
+const opensPlainPostActionWindow = (
+  trigger: import("../surface/types.ts").OngoingTrigger,
+): trigger is PostActionTrigger =>
+  Object.hasOwn(POST_ACTION_WINDOW_CAUSES, trigger.kind);
+
 export function traceOngoingTrigger(
   trigger: import("../surface/types.ts").OngoingTrigger,
   procId: TraceNodeId,
@@ -447,6 +463,17 @@ export function traceOngoingTrigger(
   edges: TraceEdge[],
   ids: IdGen,
 ): OngoingTriggerCtx {
+  if (opensPlainPostActionWindow(trigger)) {
+    const winId = ids("win");
+    nodes.push({
+      id: winId,
+      category: "window",
+      atomKind: "post_action_window",
+      label: `post_action_window\n(${POST_ACTION_WINDOW_CAUSES[trigger.kind]})`,
+    });
+    edges.push({ from: procId, to: winId, relation: "opens_window" });
+    return { hostId: winId, hostRelation: "grants" };
+  }
   switch (trigger.kind) {
     case "passive":
       // No event window — the effect is granted directly by the
@@ -659,17 +686,6 @@ export function traceOngoingTrigger(
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };
     }
-    case "on_object_section_destroyed": {
-      const winId = ids("win");
-      nodes.push({
-        id: winId,
-        category: "window",
-        atomKind: "post_action_window",
-        label: "post_action_window\n(object section destroyed)",
-      });
-      edges.push({ from: procId, to: winId, relation: "opens_window" });
-      return { hostId: winId, hostRelation: "grants" };
-    }
     case "on_area_moves_into_creature_space": {
       const winId = ids("win");
       const size =
@@ -695,17 +711,6 @@ export function traceOngoingTrigger(
         category: "window",
         atomKind: "post_action_window",
         label: `post_action_window\n(${describeSpatialManifestationTrigger(trigger)})`,
-      });
-      edges.push({ from: procId, to: winId, relation: "opens_window" });
-      return { hostId: winId, hostRelation: "grants" };
-    }
-    case "on_creature_exits_area": {
-      const winId = ids("win");
-      nodes.push({
-        id: winId,
-        category: "window",
-        atomKind: "post_action_window",
-        label: "post_action_window\n(creature exits area)",
       });
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };
