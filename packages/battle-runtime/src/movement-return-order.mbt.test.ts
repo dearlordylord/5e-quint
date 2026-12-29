@@ -244,6 +244,7 @@ function createDriver() {
   let raySubject: RayRelease | undefined;
   let selectedRay = false;
   let rayCalls = 0;
+  let hpAfterCoreRay: number | undefined;
 
   function creature(id: CombatantId) {
     const value = session.state.combatants.get(id);
@@ -304,10 +305,17 @@ function createDriver() {
         "Expected the offered Ready Ray in the selected Core resolver.",
       );
     rayCalls++;
-    return resolveCoreReadiedSpell(
+    const result = resolveCoreReadiedSpell(
       { ...input, subject },
       interruptRouteOptions,
     );
+    if (
+      result.tag === "resolved" &&
+      input.fills.some((fill) => fill.kind === "rolledDice")
+    ) {
+      hpAfterCoreRay = result.state.combatants.get(FIGHTER)?.hp;
+    }
+    return result;
   };
   const dependencies = new Map([[rayImplementation, resolveRay]]);
 
@@ -812,6 +820,7 @@ function createDriver() {
     },
     rollCold({ cold }: { readonly cold: number }) {
       answer(damageRollFillWithGroups(hole("rolledDice"), [[cold]]));
+      expect(hpAfterCoreRay).toBe(tactical ? 17 : 15);
       expect(transaction).toBeNull();
       expect(session.state.readiedSpells.has(RAY)).toBe(false);
     },
