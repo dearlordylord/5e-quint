@@ -1,0 +1,38 @@
+eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe 1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82 822b65e5d7f3d407da07ce1b04589af0aa1dac74 df708aa7badfe2e6c1c61d5ee66100bda201f9cd
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:36:59Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:36:59Z after 251ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-catchup-153-822/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 11964[2mms[22m[39m
+   [33m[2m✓[22m[39m native action Ray offers Shield and the same 14 misses AC 15 [33m 423[2mms[22m[39m
+   [33m[2m✓[22m[39m restored direct Ready Ray pays to release and offers Shield [33m 344[2mms[22m[39m
+   [33m[2m✓[22m[39m 'Core' Ready Ray keeps a 15 hit after Shield response 'accept' [33m 701[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 892[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 966[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 703[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1728[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 385[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 402[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 951[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 577[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 753[2mms[22m[39m
+   [33m[2m✓[22m[39m native and selected Ready Ray remove actual Darkness before Tactical Shift heals [33m 638[2mms[22m[39m
+ [32m✓[39m src/unit-profile-admission-levitate.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 768[2mms[22m[39m
+ [32m✓[39m src/unit-profile-admission-blink.test.ts [2m([22m[2m55 tests[22m[2m)[22m[33m 2580[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-deflect-attacks.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1026[2mms[22m[39m
+ [32m✓[39m src/dragonborn-breath-weapon-runtime.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 446[2mms[22m[39m
+ [32m✓[39m src/lab1349-paid-owner/ready-defense-two-responders.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 152[2mms[22m[39m
+ [32m✓[39m src/total-cover-refusals.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 227[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m143 passed[39m[22m[90m (143)[39m
+[2m   Start at [22m 13:37:01
+[2m   Duration [22m 40.74s[2m (transform 16.79s, setup 0ms, import 23.35s, tests 17.16s, environment 0ms)[22m
+
+[offload] exit 0 after 44s on 16-core server
+[offload] changed files brought back
