@@ -26,6 +26,8 @@ import {
   MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
+  ILLUSORY_IMAGE_MOVE_INSTRUCTION,
+  ILLUSORY_IMAGE_SPOT_INSTRUCTION,
   PHANTASM_REACH_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
   OBJECT_IGNITION_INSTRUCTION,
@@ -85,6 +87,15 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) => "phantasmReachRequest" in hole,
     instruction: PHANTASM_REACH_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" && hole.area.kind === "visibleSpotCube",
+    instruction: ILLUSORY_IMAGE_SPOT_INSTRUCTION,
+  },
+  {
+    applies: (hole) => "illusoryImageMoveRequest" in hole,
+    instruction: ILLUSORY_IMAGE_MOVE_INSTRUCTION,
   },
   {
     applies: (hole) =>

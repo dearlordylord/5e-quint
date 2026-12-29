@@ -148,6 +148,7 @@ import {
   detachMonsterReachFactsHoleKey,
   stanchWoundAbilityCheckHoleKey,
   studyPhantasmAbilityCheckHoleKey,
+  studyIllusoryImageAbilityCheckHoleKey,
   grantedAreaSaveDamageActionHoleKey,
 } from "./selected-effect-hole-key.ts";
 import {
@@ -1115,6 +1116,12 @@ const PhantasmReachRequestFields = {
   targetId: CombatantId,
   sourceProcedureRef: BattleProcedureExecutionRef,
 };
+const IllusoryImageMoveRequestFields = {
+  kind: Schema.Literal("illusoryImageMove"),
+  casterId: CombatantId,
+  areaId: BattleAreaId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+};
 const GrappleRangeAfterPushRequestSchema = Schema.Struct({
   kind: Schema.Literal("grappleRangeAfterPush"),
   grapplerId: CombatantId,
@@ -1280,6 +1287,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     ...PhantasmReachRequestFields,
     dangerous: Schema.Boolean,
     distanceFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    ...IllusoryImageMoveRequestFields,
+    imageDistanceFeet: MovementFeet,
+    newSpotDistanceFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("linkedEffectCreaturesDistance"),
@@ -1960,6 +1972,7 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
     ...EffectKindsDispelledFromTheirTarget,
     "creatureTypeWardedArea",
     "soundlessArea",
+    "illusoryImage",
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
@@ -4001,6 +4014,12 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
+    illusoryImageMoveRequest: Schema.Struct(IllusoryImageMoveRequestFields),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
     linkedEffectSeparation: Schema.Struct({
       kind: Schema.Literal("linkedEffectCreaturesDistance"),
       casterId: CombatantId,
@@ -4957,6 +4976,11 @@ const BattleHolePayloadMembers = [
         creatureTypeChoices: Schema.NonEmptyArray(
           Schema.Literals(CREATURE_TYPES),
         ),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("visibleSpotCube"),
+        sideFeet: MovementFeet,
+        rangeFeet: MovementFeet,
       }),
       Schema.Struct({
         kind: Schema.Literal("pointOriginCube"),
@@ -7058,6 +7082,11 @@ const battleFillUnionSchema = () =>
           kind: Schema.Literal("soundlessArea"),
           areaId: BattleAreaId,
           insideIds: Schema.Array(CombatantId),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("illusoryImage"),
+          areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
@@ -10680,6 +10709,12 @@ function serializedBattleHoleExecutionReferences(
               hole.phantasmReachRequest.casterId,
             ),
           ]),
+          Match.when({ illusoryImageMoveRequest: Match.any }, (hole) => [
+            source(
+              hole.illusoryImageMoveRequest.sourceProcedureRef,
+              hole.illusoryImageMoveRequest.casterId,
+            ),
+          ]),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
@@ -11188,6 +11223,7 @@ function serializedRuntimeCommandReferencePolicy(
       endPersistentAreaTraitForEnvironment: actorOwned,
       endBurningForEnvironment: actorOwned,
       dealPhantasmDamage: actorOwned,
+      moveIllusoryImage: actorOwned,
       detachFromCreature: actorOwned,
       endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
@@ -11244,6 +11280,8 @@ function serializedRuntimeCommandReferencePolicy(
         combatantOwned(command.effectOwnerId),
       creatureTypeWardedAreaCrossingSave: actorOwned,
       reportSoundlessAreaOccupants: (command) =>
+        combatantOwned(command.effectOwnerId),
+      reportIllusoryImageDiscerners: (command) =>
         combatantOwned(command.effectOwnerId),
       retaliationAttack: (
         command,
@@ -12023,6 +12061,12 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
         studyPhantasmAbilityCheckHoleKey(study.effectRef),
       ),
     ),
+    Match.when({ tag: "action", action: "studyIllusoryImage" }, (study) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        studyIllusoryImageAbilityCheckHoleKey(study.effectRef),
+      ),
+    ),
     Match.when(
       { tag: "action", action: "detachCreature" },
       (detach) =>
@@ -12275,6 +12319,13 @@ function serializedBattleSubjectMatchesActiveEffectOccurrence(
           kind: "area",
           areaId,
         }),
+    ),
+    Match.when({ command: "moveIllusoryImage" }, ({ areaId }) =>
+      serializedActiveEffectMatchesSubjectLocation(
+        occurrence,
+        "illusoryImage",
+        { kind: "area", areaId },
+      ),
     ),
     Match.when({ command: "movableZoneRam" }, ({ areaId }) =>
       serializedActiveEffectMatchesSubjectLocation(
@@ -12610,6 +12661,14 @@ const BattleSnapshotCommonFields = {
       effectRef: BattleEffectExecutionRef,
       areaId: BattleAreaId,
       insideIds: Schema.Array(CombatantId),
+    }),
+  ),
+  illusoryImages: Schema.Array(
+    Schema.Struct({
+      sourceCombatantId: CombatantId,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      discernedByIds: Schema.Array(CombatantId),
     }),
   ),
 };

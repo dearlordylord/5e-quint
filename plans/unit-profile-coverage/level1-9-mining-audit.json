@@ -19,8 +19,8 @@
       "spell-level-5": 88
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 86,
-      "catalog-only/dead-for-now": 23,
+      "catalog-installed-owner-evidence-present": 87,
+      "catalog-only/dead-for-now": 22,
       "missing-authored-runtime-closed": 5
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -35,8 +35,8 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 752,
-      "accepted-no-battle-effect": 299,
+      "accepted": 756,
+      "accepted-no-battle-effect": 295,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
@@ -55,9 +55,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 756,
+      "catalog-installed-owner-evidence-present": 760,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 179,
+      "catalog-only/dead-for-now": 175,
       "missing-authored-runtime-closed": 8,
       "non-runtime": 108
     },
@@ -94,9 +94,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 241,
+      "profile-subset-supported": 245,
       "supported-profile": 384,
-      "unsupported-profile": 418
+      "unsupported-profile": 414
     }
   },
   "rows": [
@@ -38141,22 +38141,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42124,22 +42124,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42996,22 +42996,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44033,22 +44033,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55650,22 +55650,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

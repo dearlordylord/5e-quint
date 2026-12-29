@@ -256,6 +256,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a creature whose trait names a light enters or leaves that light: sunlight for a trait such as Sunlight Sensitivity, Bright Light for one such as Light Sensitivity. Report whether the creature is in the light the act names. A battle starts with no creature reported in either, so report it at the start when it already is. Report between actions, before a roll the light changes.",
   },
+  report_revealed_illusion: {
+    family: "events",
+    description:
+      "Use when physical interaction reveals that an image such as Major Image's is an illusion, for things can pass through it, or when a creature with Truesight sees it. Report every creature that sees through it: those already reported, those that touched the image or saw something pass through it, and those whose Truesight reaches it. It costs no action.",
+  },
   report_ready_trigger: {
     family: "events",
     description:
@@ -312,10 +317,10 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
   },
-  study_phantasm: {
+  study_illusion: {
     family: "battleActions",
     description:
-      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. The check that the hole names, against the caster's spell save DC, sees through it, which ends the spell.",
+      "Use when a combatant takes the Study action to examine an illusion that a spell made: a phantasm in its own mind, or an image that others see too. The check that the hole names, against the caster's spell save DC, sees through it. That ends a phantasm's spell; an image stays for the other creatures.",
   },
   deal_phantasm_damage: {
     family: "battleActions",

@@ -25,6 +25,7 @@ import {
 } from "./battle-subjects.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+import { illusoryImages } from "./battle-reducer/illusory-image.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { spellCastingCost } from "./spell-casting-cost.ts";
@@ -899,6 +900,9 @@ function intrinsicActPresentationText(
     );
     if (presentation !== undefined) return presentation;
   }
+  if (isIllusoryImageSubject(subject)) {
+    return illusoryImagePresentationText(state, context, subject);
+  }
   if (subject.tag === "runtimeCommand") {
     const presentation = runtimeCommandPresentationText(
       state,
@@ -1537,6 +1541,71 @@ function escapeSpellRestraintPresentationText(
   };
 }
 
+type IllusoryImageSubject = Extract<
+  IntrinsicBattleSubject,
+  | { readonly tag: "action"; readonly action: "studyIllusoryImage" }
+  | {
+      readonly tag: "runtimeCommand";
+      readonly command: "moveIllusoryImage" | "reportIllusoryImageDiscerners";
+    }
+>;
+
+function isIllusoryImageSubject(
+  subject: IntrinsicBattleSubject,
+): subject is IllusoryImageSubject {
+  return subject.tag === "action"
+    ? subject.action === "studyIllusoryImage"
+    : subject.tag === "runtimeCommand" &&
+        (subject.command === "moveIllusoryImage" ||
+          subject.command === "reportIllusoryImageDiscerners");
+}
+
+function imageName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  image: ReturnType<typeof illusoryImages>[number],
+): string {
+  return (
+    spellPresentationSourceForProcedure(
+      state,
+      context,
+      image.sourceCombatantId,
+      image.sourceProcedureRef,
+    )?.invocation.spell.name ?? "Image"
+  );
+}
+
+/**
+ * The text of what a creature does with an image. A caster can keep up several,
+ * so it says which: whose it is, and the id the table gave its area.
+ */
+function illusoryImagePresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IllusoryImageSubject,
+): { readonly label: string; readonly summary: string } {
+  const image = illusoryImages(state).find(
+    ({ effectRef }) => effectRef === subject.effectRef,
+  );
+  const spell =
+    image === undefined ? "Image" : imageName(state, context, image);
+  if (subject.tag === "action") {
+    return {
+      label: `See Through ${spell}`,
+      summary: `Study ${spell} (${image?.areaId}) of ${subject.effectOwnerId} to discern that it is an illusion.`,
+    };
+  }
+  return subject.command === "moveIllusoryImage"
+    ? {
+        label: `Move ${spell}`,
+        summary: `Use a Magic action to move ${spell} (${subject.areaId}) to another spot within ${image?.rangeFeet} feet of you.`,
+      }
+    : {
+        label: `Report Who Sees Through ${spell}`,
+        summary: `Report the creatures to which physical interaction reveals that ${spell} (${image?.areaId}) of ${subject.effectOwnerId} is an illusion. Last report: ${reportedCreatures(subject.discernedByIds)}.`,
+      };
+}
+
 type FixedCostMovementReplacementSubject = Extract<
   IntrinsicBattleSubject,
   {
@@ -1596,6 +1665,7 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
   studyPhantasm: "See Through Phantasm",
+  studyIllusoryImage: "See Through Image",
   detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
   endMistCloudForm: "End Misty Form",
@@ -1634,6 +1704,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   reportCreatureTypeWardedAreaOccupants: "Report Creatures in Warded Area",
   creatureTypeWardedAreaCrossingSave: "Crossing Saving Throw",
   reportSoundlessAreaOccupants: "Report Creatures in the Soundless Area",
+  reportIllusoryImageDiscerners: "Report Who Sees Through an Image",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",
   castTriggeredReactionSpell: "Cast Reaction Spell",
@@ -1660,6 +1731,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
   dealPhantasmDamage: "Phantasm Deals Damage",
+  moveIllusoryImage: "Move Image",
   endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   completeSuggestedActivity: "Suggested Activity Completed",

@@ -44,8 +44,9 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
   EnclosingBarrierActiveEffect,
   SpellCurse,
-  SpellCurseExpiration,
+  SpellSlotDurationExpiration,
   SpellPhantasmFacts,
+  SpellIllusoryImageFacts,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -475,7 +476,7 @@ export type SaveGatedCurseSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     /** The curses the caster chooses from when the target fails its save. */
     readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
-    readonly expiresAt: SpellCurseExpiration;
+    readonly expiresAt: SpellSlotDurationExpiration;
     /** The spell, since castings of one spell don't combine. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
@@ -1299,6 +1300,19 @@ export type SoundlessAreaSpellProcedureExecution =
       readonly radiusFeet: MovementFeet;
     };
   };
+
+export type IllusoryImageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner &
+    SpellIllusoryImageFacts & {
+      readonly access: LeveledSpellAccess;
+      readonly expiresAt: SpellSlotDurationExpiration;
+      readonly procedure: "illusoryImage";
+      readonly resource: LeveledSpellInvocationResource;
+      readonly targeting: {
+        readonly kind: "visibleSpotCube";
+        readonly sideFeet: MovementFeet;
+      };
+    };
 
 export type MagicalDarknessPointOriginSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -2340,6 +2354,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly creatureTypeWardedArea: CreatureTypeWardedAreaSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
+  readonly illusoryImage: IllusoryImageSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;

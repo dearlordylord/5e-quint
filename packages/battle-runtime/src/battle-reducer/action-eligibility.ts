@@ -423,7 +423,9 @@ function actionSubjectEligibilityFacts(
       () => ({ tag: "escapeGrappleAction" }) as const,
     ),
     Match.when("escapeSpellRestraint", () => standard("utilize")),
-    Match.when("studyPhantasm", () => standard("study")),
+    Match.whenOr("studyPhantasm", "studyIllusoryImage", () =>
+      standard("study"),
+    ),
     Match.whenOr(
       "shakeAwakeFromStagedCondition",
       "shakeAwakeFromAreaControl",

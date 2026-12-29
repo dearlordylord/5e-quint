@@ -225,7 +225,14 @@ import {
   resolveEndAttachment,
 } from "./detach-monster.ts";
 import { resolveDealPhantasmDamage } from "./phantasm.ts";
-import { resolveStudyPhantasm } from "./study-phantasm.ts";
+import {
+  resolveIllusoryImageDiscernersReport,
+  resolveMoveIllusoryImage,
+} from "./illusory-image-commands.ts";
+import {
+  resolveStudyIllusoryImage,
+  resolveStudyPhantasm,
+} from "./study-illusion.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
@@ -441,13 +448,14 @@ function resolveHelpAction(
   );
 }
 
-/** The actions that can end an effect on the actor or on another creature. */
+/** The actions that can end an effect, or what it does to the actor. */
 const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "escapeSpellRestraint",
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
   "studyPhantasm",
+  "studyIllusoryImage",
   "detachCreature",
   "extinguishFire",
   "endMistCloudForm",
@@ -551,6 +559,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "studyPhantasm" }, (study) =>
       resolveStudyPhantasm({ ...input, subject: study }),
+    ),
+    Match.when({ action: "studyIllusoryImage" }, (study) =>
+      resolveStudyIllusoryImage({ ...input, subject: study }),
     ),
     Match.when({ action: "detachCreature" }, (detach) =>
       resolveDetachMonster({ ...input, subject: detach }),
@@ -880,6 +891,7 @@ const TABLE_REPORT_COMMANDS = [
   "reportLightExposure",
   "reportCreatureTypeWardedAreaOccupants",
   "reportSoundlessAreaOccupants",
+  "reportIllusoryImageDiscerners",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -918,6 +930,8 @@ function resolveTableReport(
         }),
       reportSoundlessAreaOccupants: (report) =>
         resolveSoundlessAreaOccupantsReport({ ...input, subject: report }),
+      reportIllusoryImageDiscerners: (report) =>
+        resolveIllusoryImageDiscernersReport({ ...input, subject: report }),
     }),
   );
 }
@@ -2083,6 +2097,9 @@ function resolveBattleSubjectAfterD20TestRerolls(
       return Match.value(subject).pipe(
         Match.when({ command: "dealPhantasmDamage" }, (damage) =>
           resolveDealPhantasmDamage({ ...input, subject: damage }),
+        ),
+        Match.when({ command: "moveIllusoryImage" }, (move) =>
+          resolveMoveIllusoryImage({ ...input, subject: move }),
         ),
         Match.when({ command: "grantedAreaSaveDamageAction" }, (areaDamage) =>
           resolveGrantedAreaSaveDamageActionCommand({

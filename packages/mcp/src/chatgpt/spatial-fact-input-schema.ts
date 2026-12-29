@@ -31,14 +31,21 @@ function onlyFactRequest(hole: BattleHole) {
   if ("meleeAttackerDistanceRequest" in hole)
     return hole.meleeAttackerDistanceRequest;
   if ("noLeapTargetRequest" in hole) return hole.noLeapTargetRequest;
-  if ("attachedMonsterReachRequest" in hole)
-    return hole.attachedMonsterReachRequest;
-  if ("targetRangeFactRequest" in hole) return hole.targetRangeFactRequest;
   if ("linkedEffectSeparation" in hole) {
     const { maxDistanceFeet: _limit, ...request } = hole.linkedEffectSeparation;
     return request;
   }
-  return undefined;
+  return distanceFactRequest(hole);
+}
+
+/** The fact of a hole that asks only how far something is. */
+function distanceFactRequest(hole: BattleHole) {
+  if ("illusoryImageMoveRequest" in hole) return hole.illusoryImageMoveRequest;
+  if ("attachedMonsterReachRequest" in hole)
+    return hole.attachedMonsterReachRequest;
+  return "targetRangeFactRequest" in hole
+    ? hole.targetRangeFactRequest
+    : undefined;
 }
 
 /** The fact a hole asks for that others can come with in one answer. */

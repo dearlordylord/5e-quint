@@ -298,5 +298,6 @@
 {"profileId":"spell.invocation-sunlight-emission","obligationIds":["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"]}
 {"profileId":"spell.invocation-phantasm","obligationIds":["BATTLE.SPELL.PHANTASM"]}
 {"profileId":"spell.invocation-soundless-area","obligationIds":["BATTLE.SPELL.SOUNDLESS_AREA"]}
+{"profileId":"spell.invocation-illusory-image","obligationIds":["BATTLE.SPELL.ILLUSORY_IMAGE"]}
 {"profileId":"spell.invocation-accompanied-teleportation","obligationIds":["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"]}
 {"profileId":"spell.invocation-creature-type-warded-area","obligationIds":["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"]}

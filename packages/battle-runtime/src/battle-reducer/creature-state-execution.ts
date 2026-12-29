@@ -289,6 +289,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   magicalDarknessPointOrigin: areaActiveEffectOccurrence,
   creatureTypeWardedArea: areaActiveEffectOccurrence,
   soundlessArea: areaActiveEffectOccurrence,
+  illusoryImage: areaActiveEffectOccurrence,
   directionalPersistentArea: spatialProjectionHandler("line", (line) => ({
     spatialClass: "line" as const,
     location: {

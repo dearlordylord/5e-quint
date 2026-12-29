@@ -494,8 +494,9 @@ import type {
   SpellTurnStartDamageSave,
   SpellTurnStartDodgeSave,
   SpellCurse,
-  SpellCurseExpiration,
+  SpellSlotDurationExpiration,
   SpellPhantasmFacts,
+  SpellIllusoryImageFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./active-effect/types.ts";
@@ -622,8 +623,9 @@ export type {
   SpellTurnStartDamageSave,
   SpellTurnStartDodgeSave,
   SpellCurse,
-  SpellCurseExpiration,
+  SpellSlotDurationExpiration,
   SpellPhantasmFacts,
+  SpellIllusoryImageFacts,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
 } from "./active-effect/types.ts";
 
@@ -2700,6 +2702,18 @@ export type BattleTargetSpatialFact =
       readonly distanceFeet: MovementFeet;
     }
   | {
+      /**
+       * The table's answer how far an image is from its caster, and how far the
+       * spot is that the caster moves it to.
+       */
+      readonly kind: "illusoryImageMove";
+      readonly casterId: CombatantId;
+      readonly areaId: BattleAreaId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly imageDistanceFeet: MovementFeet;
+      readonly newSpotDistanceFeet: MovementFeet;
+    }
+  | {
       readonly kind: "linkedEffectCreaturesDistance";
       readonly casterId: CombatantId;
       readonly targetId: CombatantId;
@@ -3426,6 +3440,10 @@ export type BattleSoundlessAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "soundlessArea" }
 >;
+export type BattleIllusoryImageChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "illusoryImage" }
+>;
 export type BattleDirectionalPersistentAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "directionalPersistentAreaArea" }
@@ -3470,6 +3488,12 @@ export type BattleSpellAreaIdentityChoice =
       readonly kind: "soundlessArea";
       readonly areaId: BattleAreaId;
       readonly insideIds: readonly CombatantId[];
+    }
+  | {
+      // An illusory image, and what the caster sees of the spot it appears at.
+      readonly kind: "illusoryImage";
+      readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -3893,10 +3917,21 @@ type SaveGatedCurseSpellInvocationShape = {
   readonly rangeFeet: MovementFeet;
   /** The curses the caster chooses from when the target fails its save. */
   readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
-  readonly expiresAt: SpellCurseExpiration;
+  readonly expiresAt: SpellSlotDurationExpiration;
 };
 export type SaveGatedCurseSpellInvocation =
   CanonicalAuthoredSpellInvocation<SaveGatedCurseSpellInvocationShape>;
+type IllusoryImageSpellInvocationShape = SpellIllusoryImageFacts & {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "illusoryImage";
+  readonly spell: BattleSpellExecutionSource;
+  readonly targeting: Extract<
+    SpellTargeting,
+    { readonly kind: "visibleSpotCube" }
+  >;
+  readonly expiresAt: SpellSlotDurationExpiration;
+};
 type SaveGatedPhantasmSpellInvocationShape = SpellPhantasmFacts & {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -5276,6 +5311,7 @@ type SupportedSpellInvocationShape =
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
     }
+  | IllusoryImageSpellInvocationShape
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
@@ -5667,6 +5703,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "creatureTypeWardedArea"
       | "sunlightEmission"
       | "soundlessArea"
+      | "illusoryImage"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -7386,6 +7423,18 @@ export type BattlePhantasmReachFactsHole = {
   >;
   readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 };
+/** Asks the table for what lets a caster move its illusory image. */
+export type BattleIllusoryImageMoveFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly illusoryImageMoveRequest: Omit<
+    Extract<BattleTargetSpatialFact, { readonly kind: "illusoryImageMove" }>,
+    "imageDistanceFeet" | "newSpotDistanceFeet"
+  >;
+};
 export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7464,7 +7513,7 @@ export type BattleSpellAreaChoiceHole = {
 type BattleSpellAreaChoiceArea =
   | (Extract<
       SpellTargeting,
-      { readonly kind: "creatureTypeWardedCylinder" }
+      { readonly kind: "creatureTypeWardedCylinder" | "visibleSpotCube" }
     > & {
       /** How far from the caster the area's point can be. */
       readonly rangeFeet: MovementFeet;
@@ -11024,6 +11073,7 @@ export type BattleHole =
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleMeleeAttackerDistanceFactsHole
   | BattlePhantasmReachFactsHole
+  | BattleIllusoryImageMoveFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole
@@ -12168,6 +12218,13 @@ export type StudyPhantasmBattleResolutionInput =
       { readonly tag: "action"; readonly action: "studyPhantasm" }
     >
   >;
+export type StudyIllusoryImageBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "studyIllusoryImage" }
+    >
+  >;
 export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<
     BattleSubject,
@@ -12456,6 +12513,7 @@ export type BattleSnapshot = {
   readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
   readonly creatureTypeWardedAreas: readonly BattleCreatureTypeWardedAreaSnapshot[];
   readonly soundlessAreas: readonly BattleSoundlessAreaSnapshot[];
+  readonly illusoryImages: readonly BattleIllusoryImageSnapshot[];
 };
 
 /**
@@ -12481,6 +12539,17 @@ export type BattleSoundlessAreaSnapshot = {
   readonly effectRef: BattleEffectExecutionRef;
   readonly areaId: BattleAreaId;
   readonly insideIds: readonly CombatantId[];
+};
+
+/**
+ * One illusory image in the battle: whose spell it is, and the creatures that
+ * know it for an illusion and see through it.
+ */
+export type BattleIllusoryImageSnapshot = {
+  readonly sourceCombatantId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly areaId: BattleAreaId;
+  readonly discernedByIds: readonly CombatantId[];
 };
 
 /**

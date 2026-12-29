@@ -183,6 +183,11 @@ export type SpellTargeting =
       readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
     }
   | {
+      // A Cube at a spot the caster has to see.
+      readonly kind: "visibleSpotCube";
+      readonly sideFeet: MovementFeet;
+    }
+  | {
       readonly kind: "pointOriginCubeExcludingCaster";
       readonly sideFeet: MovementFeet;
     }

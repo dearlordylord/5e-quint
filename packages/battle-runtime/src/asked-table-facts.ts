@@ -493,6 +493,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   sizeChangeSpaceRequest: kindOf,
   meleeAttackerDistanceRequest: kindOf,
   phantasmReachRequest: kindOf,
+  illusoryImageMoveRequest: kindOf,
   targetRangeFactRequest: kindOf,
   helperReachRequest: kindOf,
   relationshipFactRequest: kindOf,

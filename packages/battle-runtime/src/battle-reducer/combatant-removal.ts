@@ -71,6 +71,9 @@ function effectWithoutRemovedMembers(
   ) {
     return { ...effect, insideIds: remaining(effect.insideIds) };
   }
+  if (effect.kind === "illusoryImage") {
+    return { ...effect, discernedByIds: remaining(effect.discernedByIds) };
+  }
   return effect.kind === "magicSuppressionEmanation"
     ? {
         ...effect,

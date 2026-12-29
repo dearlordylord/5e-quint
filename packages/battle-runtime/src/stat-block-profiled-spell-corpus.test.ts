@@ -95,7 +95,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     expect(started).toMatchObject({ _tag: "Success" });
   });
 
-  it("admits 122 profiled spell procedures and preserves three precise missing-caster-fact failures", () => {
+  it("admits 128 profiled spell procedures and preserves three precise missing-caster-fact failures", () => {
     const inventory = Schema.decodeUnknownSync(InventorySchema)(
       JSON.parse(
         readFileSync(
@@ -113,7 +113,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     const profiledRows = inventory.spellReferenceClassifications.filter(
       (row) => row.profileStatus === "profiled",
     );
-    expect(profiledRows).toHaveLength(125);
+    expect(profiledRows).toHaveLength(131);
     const failures: string[] = [];
     let executableCount = 0;
     let unprofiledUnsupportedCount = 0;
@@ -176,8 +176,8 @@ describe("profiled Stat Block spell corpus production admission", () => {
       failures.filter((failure) => !failure.includes("missingCaster")),
     ).toEqual([]);
     expect(failures).toHaveLength(3);
-    expect(executableCount).toBe(122);
-    expect(unprofiledUnsupportedCount).toBe(171);
+    expect(executableCount).toBe(128);
+    expect(unprofiledUnsupportedCount).toBe(165);
     expect(
       failures.filter((failure) =>
         failure.endsWith("missingCasterAttackBonus"),

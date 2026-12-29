@@ -112,7 +112,7 @@ export const CHATGPT_MAGIC_TOOLS = {
   move_spell_zone: {
     family: "spells",
     description:
-      "Use when a combatant repositions an existing movable spell area. Start its offered movement without choosing the separate ramming action.",
+      "Use when a combatant repositions an existing movable spell area, or moves the image of an illusion such as Major Image. Start its offered movement without choosing the separate ramming action.",
   },
   ram_with_spell_zone: {
     family: "spells",

@@ -15,6 +15,7 @@ import magicWeaponInput from "../../content/magic_weapon.json";
 import meldIntoStoneInput from "../../content/meld_into_stone.json";
 import moonbeamInput from "../../content/moonbeam.json";
 import phantomSteedInput from "../../content/phantom_steed.json";
+import majorImageInput from "../../content/major_image.json";
 import phantasmalForceInput from "../../content/phantasmal_force.json";
 import shieldOfFaithInput from "../../content/shield_of_faith.json";
 import spikeGrowthInput from "../../content/spike_growth.json";
@@ -833,6 +834,58 @@ describe("SRD Unit catalog boundary", () => {
     };
 
     expect(Result.isFailure(decodeUnitRecordResult(contradictory))).toBe(true);
+  });
+
+  test("installs Major Image with its spot, slot durations, move, and both ways to see through it", () => {
+    const decoded = decodeUnitRecordSync(majorImageInput);
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+    if (result.tag !== "ok") throw new Error("Expected a catalog.");
+    expect(result.catalog.requireUnit("major_image")).toEqual(decoded);
+    expect(decoded).toMatchObject({
+      mechanics: {
+        attachment: {
+          value: {
+            origin: { kind: "visible_point_within_range" },
+            shape: { kind: "cube", sideFeet: 20 },
+          },
+        },
+        duration: {
+          kind: "slot_tiered",
+          base: {
+            kind: "concentration",
+            upTo: { amount: 10, unit: "minute" },
+          },
+          tiers: [
+            { atSlot: 4, duration: { kind: "permanent", endsOn: ["dispel"] } },
+          ],
+        },
+        operations: [
+          { effect: { kind: "create_illusion" } },
+          {
+            effect: {
+              kind: "reposition_attachment",
+              destination: { kind: "spot_within_spell_range" },
+            },
+          },
+          {
+            trigger: { kind: "on_creature_studies" },
+            effect: { onPass: { kind: "creature_discerns_illusion" } },
+          },
+          {
+            trigger: { kind: "on_physical_interaction" },
+            effect: { kind: "creature_discerns_illusion" },
+          },
+        ],
+        range: { feet: 120, kind: "point" },
+      },
+    });
+    const excerpt = publishedRulesExcerpt(decoded.id);
+    for (const sentence of [
+      "The image appears at a spot that you can see within range",
+      "Physical interaction with the image reveals it to be an illusion",
+      "The spell lasts until dispelled, without requiring Concentration",
+    ])
+      expect(excerpt).toContain(sentence);
   });
 
   test("decodes camouflaged-area recognition as table-owned authored facts", () => {

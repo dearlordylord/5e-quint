@@ -158,6 +158,21 @@ export const DAMAGE_REACTION_INSTRUCTIONS = [
 export const PHANTASM_REACH_INSTRUCTION =
   "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. A phantasm that is harmless or too far away can't deal damage: the fill is refused, and cancel_battle_action drops the act.";
 
+/** The casting of SRD 5.2.1 "Major Image" (ASSUMPTIONS A218). */
+export const ILLUSORY_IMAGE_SPOT_INSTRUCTION =
+  "When a spellAreaChoice hole's area.kind is visibleSpotCube, an image appears that fits in a Cube with sides of area.sideFeet: value is {kind: illusoryImage, areaId, casterSightFacts}, with an areaId of the table's choosing that no other image has, and the caster's view of the spot, whose distanceFeet is at most area.rangeFeet.";
+
+/** The move of its image. */
+export const ILLUSORY_IMAGE_MOVE_INSTRUCTION =
+  "When a hole has illusoryImageMoveRequest, the caster moves its image: copy it into spatialFacts with two more fields, imageDistanceFeet, how far the image is from the caster now, and newSpotDistanceFeet, how far its new spot is from the caster. If either is beyond the spell's range the fill is refused, and cancel_battle_action drops the act.";
+
+/** What fill_battle_hole says about illusions. */
+export const ILLUSION_INSTRUCTIONS = [
+  PHANTASM_REACH_INSTRUCTION,
+  ILLUSORY_IMAGE_SPOT_INSTRUCTION,
+  ILLUSORY_IMAGE_MOVE_INSTRUCTION,
+] as const;
+
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";

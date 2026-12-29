@@ -1742,6 +1742,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      illusoryImage: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       creatureTypeWardedArea: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2346,6 +2358,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
+  "illusoryImage",
   "magicSuppressionEmanation",
   "persistentAreaSaveConditionEscape",
   "persistentAreaSaveComposite",
@@ -4552,6 +4565,7 @@ function spendSpellActResolutionResources(
       creatureTypeWardedArea: spendSpellCast,
       sunlightEmission: spendSpellCast,
       soundlessArea: spendSpellCast,
+      illusoryImage: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
       saveGatedCurse: spendSpellCast,

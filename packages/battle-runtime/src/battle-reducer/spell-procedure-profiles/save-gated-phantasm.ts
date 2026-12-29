@@ -4,7 +4,7 @@
 // SRD 5.2.1, spells.md, Phantasmal Force. One creature the caster can see
 // makes an Intelligence save. If it fails, a phantasm that only it perceives is
 // on it while the caster concentrates. What it can do about the phantasm, and
-// the caster with it, is in study-phantasm.ts and phantasm.ts.
+// the caster with it, is in study-illusion.ts and phantasm.ts.
 
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";

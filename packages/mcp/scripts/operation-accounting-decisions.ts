@@ -437,11 +437,20 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
+        "resolveStudyIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.studyPhantasm": account(
       "operation",
       "action.studyPhantasm",
       at(
-        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
         "resolveStudyPhantasm",
       ),
       REASONS.admittedSubject,
@@ -865,6 +874,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.moveIllusoryImage": account(
+      "operation",
+      "runtimeCommand.moveIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveMoveIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -1177,6 +1195,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
         "resolveSoundlessAreaOccupantsReport",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportIllusoryImageDiscerners": account(
+      "operation",
+      "runtimeCommand.reportIllusoryImageDiscerners",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveIllusoryImageDiscernersReport",
       ),
       REASONS.admittedSubject,
     ),
@@ -1583,6 +1610,15 @@ export const OPERATION_ACCOUNTING = {
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -3225,6 +3261,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    illusoryImage: account(
+      "dispatch",
+      "illusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     soundlessArea: account(
       "dispatch",
       "soundlessArea",
@@ -4049,6 +4094,15 @@ export const OPERATION_ACCOUNTING = {
     sunlightEmission: account(
       "operation",
       "cast:sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    illusoryImage: account(
+      "operation",
+      "cast:illusoryImage",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

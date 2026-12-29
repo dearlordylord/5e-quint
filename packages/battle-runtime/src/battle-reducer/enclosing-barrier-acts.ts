@@ -80,6 +80,7 @@ const RUNTIME_NEEDS = {
   movableZoneReposition: "crossing",
   movableZoneRam: "crossing",
   designateDirectedMove: "crossing",
+  moveIllusoryImage: "crossing",
   persistentAreaSaveDamageExit: null,
   endPersistentAreaSaveDamageForEnvironment: null,
   endPersistentAreaSaveConditionEscapeForDeparture: null,
@@ -107,6 +108,8 @@ const RUNTIME_NEEDS = {
   completeSuggestedActivity: null,
   // The report itself leaves out the creatures behind a barrier.
   reportSoundlessAreaOccupants: null,
+  // A creature learns it by sight too, as things pass through the image.
+  reportIllusoryImageDiscerners: null,
   // Physical membership reports stay possible when a creature is enclosed.
   reportCreatureTypeWardedAreaOccupants: null,
   creatureTypeWardedAreaCrossingSave: "crossing",
@@ -217,6 +220,7 @@ const LASTING_AREA_PROCEDURES: Readonly<
   persistentAreaTrait: true,
   repeatableAreaSaveDamage: true,
   soundlessArea: true,
+  illusoryImage: true,
 };
 
 /**

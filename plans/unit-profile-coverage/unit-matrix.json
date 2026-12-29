@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 258,
-      "numerator": 247,
-      "percent": "95.7%"
+      "denominator": 259,
+      "numerator": 248,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 304,
-      "numerator": 290,
+      "denominator": 305,
+      "numerator": 291,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 304,
-      "numerator": 302,
+      "denominator": 305,
+      "numerator": 303,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11580,7 +11580,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
         "packages/battle-runtime/src/battle-reducer/phantasm.ts",
-        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
       ],
       "sourceBoundary": "Battle runtime admits the authored ongoing Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose save, on a failure, creates a phantasmal illusion that only the target perceives, with one skill check on a Study action that ends it and fixed damage near it on the caster's turns. The range, duration, save ability, check, damage and its reach come from the record. The runtime owns the cast, the active effect, the Study action, the damage and its limit of once on each of the caster's turns. The table says what the phantasm looks like, whether it is dangerous and how far its target is from it (ASSUMPTIONS A207).",
       "taskRefs": [
@@ -11634,6 +11634,43 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-silence.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-illusory-image",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a Spell Slot spell cast with an action that puts an illusion, no larger than a Cube, at a spot the caster sees within a fixed range, for a time that the slot level decides. The range, the Cube, each slot's duration and the Study action's check come from the record. The runtime owns the casting, the stored image with its Concentration, the Magic action that moves it, the Study action, and which creatures see through it. The table says how far the image and its spots are, what the image shows, which creatures physical interaction reveals it to, and what creatures do about it (ASSUMPTIONS A218).",
+      "taskRefs": [
+        "SPELLS-L3-MAJOR-IMAGE-QNT",
+        "SPELLS-L3-MAJOR-IMAGE"
+      ],
+      "title": "Spell invocation puts an image that every creature perceives at a spot the caster sees; the caster moves it with a Magic action, and each creature can see through it on its own",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts"
         }
       ]
     },
@@ -11708,13 +11745,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 304,
-        "numerator": 290,
+        "denominator": 305,
+        "numerator": 291,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 304,
-        "numerator": 302,
+        "denominator": 305,
+        "numerator": 303,
         "percent": "99.3%"
       }
     },
@@ -16953,6 +16990,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.ILLUSORY_IMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell puts an image that every creature perceives at a spot its caster sees: the caster moves it with a Magic action, and each creature sees through it on its own after a Study action or physical interaction"
+          }
+        ],
+        "profileId": "spell.invocation-illusory-image",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
         ]
       },
       {
@@ -33601,6 +33654,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The model puts an image at a seen spot within range, for 100 rounds of Concentration or until dispelled by its slot level, keeps an image that needs no Concentration beside the others, moves it only within range, and lets each creature but its caster discern each image on its own by a Study check that meets the save DC or by physical interaction.",
+      "profileIds": [
+        "spell.invocation-illusory-image"
+      ],
+      "taskId": "SPELLS-L3-MAJOR-IMAGE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Major Image from its Surface record, and another spell of its shape with other numbers, and refuse records of another shape. They cast it at and beyond 120 feet, at unseen and covered spots, from level 3 and higher slots, move it at and beyond its range, study it at and below the save DC, report the creatures that physical interaction reveals it to, and end it with Concentration, after 10 minutes and with Dispel Magic.",
+      "profileIds": [
+        "spell.invocation-illusory-image"
+      ],
+      "taskId": "SPELLS-L3-MAJOR-IMAGE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The model rolls at the end of ten of the caster's turns, takes it to the Ethereal Plane on 4 to 6 and returns it as its next turn starts or as the minute ends after the last roll, and keeps creatures on different planes from affecting each other.",
       "profileIds": [
         "spell.invocation-turn-end-ethereal-phase"
@@ -33664,14 +33733,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 254,
-        "profileSubsetSupportedUnits": 92,
+        "profileFactDenominator": 255,
+        "profileSubsetSupportedUnits": 93,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 63
+        "unsupportedOrOtherUnits": 62
       },
       {
         "executableUnitDenominator": 157,
@@ -56984,19 +57053,140 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime illusory image owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the stored image with its duration, the Magic action that moves it, the Study action, and which creatures see through it. What the image shows, where it is, who touches it and what creatures do about it remain with the table."
         },
-        "reason": "Major Image is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 120-foot point range, V/S/M fleece component, Concentration up to 10 minutes, a visible point-origin 20-foot Cube illusion, visual/sound/smell/temperature sensory channels, and the no-damage/no-conditions limit. RAW also requires caster Magic Action repositioning and content changes while within range, physical-interaction reveal, Study action Intelligence (Investigation) discovery against Spell Save DC, per-creature see-through and faint sensory qualities after discernment, and level-4+ Spell Slot duration until dispelled without Concentration. No promoted battle-runtime profile is claimed because full support needs an illusion Spell Effect and table/presentation/perception owner for depicted content, sensory believability, image movement and conversation, physical interaction, per-observer discerned state, and duration-kind substitution rather than generic Spell Invocation reducers or duplicated battle map/perception state.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table presentation owner",
+              "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides."
+            },
+            "mechanic": "what the image shows, changes to it as it moves, its conversation, and what creatures do because of it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release owner",
+              "reason": "The glyph isn't offered Major Image to store."
+            },
+            "mechanic": "storing the spell in a Glyph of Warding"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table presentation owner",
+              "reason": "The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image."
+            },
+            "mechanic": "an Antimagic Field hiding the part of an image inside its aura"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image."
+            },
+            "mechanic": "Truesight seeing through an image by itself"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future shared Metamagic and Ready owners",
+              "reason": "Neither Quickened Spell nor Ready takes this spell procedure yet."
+            },
+            "mechanic": "a Quickened casting, and Readying the casting or the move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table presentation owner",
+              "reason": "The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183)."
+            },
+            "mechanic": "an image without Concentration outlasting its caster's removal from the battle"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-illusory-image"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Major Image admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting from the authored SRD Major Image Unit, spending a level-3-or-higher Spell Slot, at a spot within 120 feet that the caster sees",
+          "Concentration for up to 10 minutes from a level 3 slot, and an image that lasts until dispelled without Concentration from a level 4 or higher slot",
+          "images that need no Concentration stand side by side, each with its own name",
+          "the caster's Magic action to move an image to another spot within 120 feet, while within 120 feet of the image",
+          "a creature's Study action with an Intelligence (Investigation) check against the spell save DC, after which that creature sees through the image",
+          "the table's report of the creatures to which physical interaction reveals the image, on any creature's turn",
+          "Dispel Magic ends an image"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-MAJOR-IMAGE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-illusory-image",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/illusory-image.ts",
+            "packages/battle-runtime/src/battle-reducer/illusory-image.ts",
+            "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+            "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a Spell Slot spell cast with an action that puts an illusion, no larger than a Cube, at a spot the caster sees within a fixed range, for a time that the slot level decides. The range, the Cube, each slot's duration and the Study action's check come from the record. The runtime owns the casting, the stored image with its Concentration, the Magic action that moves it, the Study action, and which creatures see through it. The table says how far the image and its spots are, what the image shows, which creatures physical interaction reveals it to, and what creatures do about it (ASSUMPTIONS A218).",
+          "taskRefs": [
+            "SPELLS-L3-MAJOR-IMAGE-QNT",
+            "SPELLS-L3-MAJOR-IMAGE"
+          ],
+          "title": "Spell invocation puts an image that every creature perceives at a spot the caster sees; the caster moves it with a Magic action, and each creature can see through it on its own",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/illusory-image.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/illusory-image.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/major_image.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/major-image-played.test.ts"
+        ]
+      },
       "unitId": "major_image"
     },
     {
@@ -62463,6 +62653,7 @@
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/major-image-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
@@ -68420,7 +68611,7 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
             "packages/battle-runtime/src/battle-reducer/phantasm.ts",
-            "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+            "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
           ],
           "sourceBoundary": "Battle runtime admits the authored ongoing Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose save, on a failure, creates a phantasmal illusion that only the target perceives, with one skill check on a Study action that ends it and fixed damage near it on the caster's turns. The range, duration, save ability, check, damage and its reach come from the record. The runtime owns the cast, the active effect, the Study action, the damage and its limit of once on each of the caster's turns. The table says what the phantasm looks like, whether it is dangerous and how far its target is from it (ASSUMPTIONS A207).",
           "taskRefs": [
@@ -73411,6 +73602,7 @@
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/major-image-played.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",

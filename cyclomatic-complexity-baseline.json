@@ -790,7 +790,7 @@
       "module/binding:traceObjectAndBarrierEffectAtom": 59
     },
     "packages/surface/src/interpreter/tracer-effect-outcomes.ts": {
-      "module/binding:traceOutcomeEffectAtom": 62
+      "module/binding:traceOutcomeEffectAtom": 61
     },
     "packages/surface/src/interpreter/tracer-effect-scaling.ts": {
       "module/binding:traceOngoingChoiceEffectScaling": 16
@@ -824,7 +824,7 @@
       "module/binding:traceCastingTimeQuota": 11
     },
     "packages/surface/src/interpreter/tracer-spell-ongoing.ts": {
-      "module/binding:traceOngoingTrigger": 41
+      "module/binding:traceOngoingTrigger": 40
     },
     "packages/surface/src/surface/druid-wild-shape-readers.ts": {
       "module/binding:druidWildShapeKnownFormRosterFromPhase": 14,

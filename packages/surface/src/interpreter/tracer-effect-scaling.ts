@@ -130,6 +130,7 @@ export function traceEffectAtomScaling(
         "grant_resistance",
         "kill_target",
         "end_current_effect",
+        "creature_discerns_illusion",
         "effect_end_target_state",
         "repeat_save_for_condition",
         "condition_persists_after_full_duration",

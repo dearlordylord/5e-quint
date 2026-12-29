@@ -126,11 +126,25 @@
 - Added: Phantasmal Force runs in battle (new spell procedure `saveGatedPhantasm`, new
   active effect `phantasm`). A target that fails its Intelligence save perceives
   a phantasm while the caster concentrates. It can take the new action
-  `studyPhantasm` (MCP tool `study_phantasm`), whose Intelligence (Investigation)
+  `studyPhantasm` (MCP tool `study_illusion`), whose Intelligence (Investigation)
   check ends the spell. Once on each of its turns the caster can use the new
   command `dealPhantasmDamage` (MCP tool `deal_phantasm_damage`) for 2d8 Psychic
   damage, and the table says whether the phantasm is dangerous and how far the
   target is from it. Dispel Magic can end it. The readings are in ASSUMPTIONS A207.
+- Added: Major Image runs in battle (new spell procedure and active effect
+  `illusoryImage`). Its cast asks one `spellAreaChoice` for a `visibleSpotCube`,
+  answered with `kind: "illusoryImage"`, a name for the image (`areaId`) and the
+  caster's view of its spot (`casterSightFacts`). From a level 3 slot the image
+  needs Concentration for up to 10 minutes. From a higher slot it lasts until
+  dispelled, without Concentration, and stands beside the caster's other images.
+  The caster moves it with the `runtimeCommand` `moveIllusoryImage`
+  (`move_spell_zone` in ChatGPT), which takes a Magic action and asks how far the
+  image and its new spot are. Another creature can take the action
+  `studyIllusoryImage` (`study_illusion`) to see through it. When physical
+  interaction reveals an image, report who sees through it with
+  `reportIllusoryImageDiscerners` (`report_revealed_illusion`). The snapshot
+  lists the images in `illusoryImages`, each with the creatures that see through
+  it. What an image shows stays with the table (ASSUMPTIONS A218).
 - Fixed: a battle with Dispel Magic's ability check open on a creature with Death
   Ward couldn't be saved and opened again.
 - Breaking: a table fact that the open question doesn't ask for is refused by its

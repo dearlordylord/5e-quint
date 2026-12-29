@@ -211,6 +211,19 @@ The table answers what the battle can't know: the destination, whether the compa
 
 **Rules basis / gap:** `spells.md`, "Phantasmal Force": "On each of your turns, such a phantasm can deal 2d8 Psychic damage to the target if it is in the phantasm's area or within 5 feet of the phantasm." The text names no action for it and doesn't leave out the turn of the casting, so the model asks for none and allows that turn. "Combining Spell Effects" lets the most recent of equally potent castings apply; every casting deals the same damage, so the model counts them as equally potent even when the casters' save DCs differ.
 
+## A218: The table shows Major Image, and says whom physical interaction reveals it to
+
+**Assumption:** Battle owns the casting of Major Image, how long the image lasts, the caster's Magic action to move it, and which creatures see through it. The table owns the rest: what the image shows, whether it fits in the 20-foot Cube, where it is, and what a creature that takes it for real does. Battle never decides that a creature believes the image.
+
+- **Distances:** at the casting the table gives the caster's view of the spot, which must be in sight, within 120 feet and not behind Total Cover. For a move it gives the distance from the caster to the image and to its new spot. Each must be within 120 feet. The new spot need not be one that the caster sees, and battle doesn't ask about cover there.
+- **Seeing through it:** each creature discerns each image on its own, and keeps seeing through it as long as the image lasts, also after it moves. The image stays real to the others. A creature that succeeds on the Study check tells nobody else by it.
+- **Physical interaction:** the table reports the creatures to which it reveals the image, on any creature's turn and at no cost: those that touched the image, and those that saw something pass through it. The caster always knows what it made, so it has nothing to study.
+- **Senses:** to a creature with Truesight a visual illusion is transparent, within the range of that sense. Battle owns no positions, so the table reports such a creature in the same way once its Truesight reaches the image. Battle offers the Study action to every other creature that isn't known to see through the image. The table decides whether a creature that can't perceive it has anything to examine.
+- **Several images:** from a level 4 or higher Spell Slot an image needs no Concentration, so one caster can have several, each with its own name.
+- **Antimagic Field:** a caster in the aura can't move its image. The table decides what is seen of an image inside the aura.
+
+**Rules basis / gap:** `spells.md`, "Major Image": "The image appears at a spot that you can see within range", "cause the image to move to any other spot within range", which asks for no sight, the clear path that the casting needs is in `spells.md`, "Targets" ("A Clear Path to the Target"). `rules-glossary.md`, "Truesight": "Visual illusions appear transparent to you". "Physical interaction with the image reveals it to be an illusion, for things can pass through it" and "If a creature discerns the illusion for what it is, the creature can see through the image". The text doesn't say to whom physical interaction reveals the image: only to the creature that touches it, or to everyone who sees that. The table answers by naming the creatures.
+
 ### Magic Items, Potions, and Wands
 
 ## A117: A magic item that sets an ability score lends it, and Hit Points follow

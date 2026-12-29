@@ -22,6 +22,7 @@ import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condit
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
 import { soundlessAreaProfile } from "./soundless-area.ts";
+import { illusoryImageProfile } from "./illusory-image.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
@@ -954,6 +955,14 @@ const soundlessAreaRegistration: SoundlessAreaRegistration =
     soundlessAreaProfile,
   );
 
+type IllusoryImageRegistration = RegisteredProfileDeclaration<
+  typeof illusoryImageProfile
+>;
+const illusoryImageRegistration: IllusoryImageRegistration =
+  registeredSpellProcedureDeclaration<typeof illusoryImageProfile>(
+    illusoryImageProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1176,6 +1185,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   creatureTypeWardedArea: creatureTypeWardedAreaRegistration,
   sunlightEmission: sunlightEmissionRegistration,
   soundlessArea: soundlessAreaRegistration,
+  illusoryImage: illusoryImageRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

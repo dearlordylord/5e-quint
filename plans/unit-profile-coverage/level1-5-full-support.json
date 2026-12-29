@@ -3339,26 +3339,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-runtime-presentation-exploration"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
+      "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Major Image admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/major_image.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3367,14 +3368,14 @@
             "lineStart": 1296,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3383,14 +3384,14 @@
             "lineStart": 8220,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3399,14 +3400,14 @@
             "lineStart": 9472,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3415,10 +3416,10 @@
             "lineStart": 10819,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "major_image"
     },
@@ -6234,7 +6235,7 @@
       ]
     },
     {
-      "count": 55,
+      "count": 54,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6267,7 +6268,6 @@
         "locate_object",
         "mage_hand",
         "magic_mouth",
-        "major_image",
         "mending",
         "message",
         "mind_spike",
@@ -6296,7 +6296,7 @@
       ]
     },
     {
-      "count": 22,
+      "count": 23,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6312,6 +6312,7 @@
         "gaseous_form",
         "levitate",
         "magic_circle",
+        "major_image",
         "moonbeam",
         "prayer_of_healing",
         "remove_curse",
@@ -6373,8 +6374,8 @@
       "numerator": 788,
       "percent": "99.6%",
       "rowsByStatus": {
-        "accepted": 564,
-        "accepted-no-battle-effect": 224,
+        "accepted": 568,
+        "accepted-no-battle-effect": 220,
         "owner-evidence-required": 3
       }
     },
@@ -15598,17 +15599,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 229,
-      "numerator": 229,
+      "denominator": 230,
+      "numerator": 230,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 37,
+      "not-applicable": 38,
       "witness-present": 192
     },
     "rowsByStatus": {
-      "not-applicable": 37,
-      "not-required": 49,
+      "not-applicable": 38,
+      "not-required": 48,
       "witness-present": 192
     }
   },
@@ -17536,17 +17537,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
-      "profile-subset-supported": 42,
+      "profile-subset-supported": 43,
       "supported-profile": 187,
-      "unsupported-profile": 49
+      "unsupported-profile": 48
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 5,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 22,
-      "closed-runtime-detached-table-adjudication": 55,
+      "closed-outside-battle-runtime-boundary": 23,
+      "closed-runtime-detached-table-adjudication": 54,
       "supported-profile": 187
     },
     "nonSupportedFrontier": 91,
