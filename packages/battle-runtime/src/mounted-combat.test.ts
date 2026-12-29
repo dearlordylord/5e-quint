@@ -48,6 +48,7 @@ import {
 } from "./index.ts";
 import {
   besideSteed,
+  blinkingBesideSteedAndCaster,
   broughtAlong,
   dimensionDoorUnitId,
   commanded,
@@ -64,6 +65,7 @@ import {
   offered,
   readiedMovementOf,
   readiedMovementReleased,
+  nextRound,
   onSteedBesideCaster,
   onSteed,
   riderId,
@@ -106,9 +108,6 @@ const commandsOf = ({ session }: BattlePlay) =>
   );
 const monster = statBlockWithCreatureType("humanoid");
 /** To the rider's next turn, past the steed's place and the target's turn. */
-const nextRound = (play: BattlePlay) =>
-  commanded(commanded(commanded(play, "endTurn"), "endTurn"), "endTurn");
-
 describe("mounting and dismounting", () => {
   // "it costs an amount of movement equal to half your Speed (round down)"
   test("mounting costs half the rider's Speed, and so does dismounting", () => {
@@ -575,6 +574,36 @@ describe("falling off", () => {
     expect(turnOf(gone)).toBe(riderId);
     expect(isRiding(gone)).toBe(false);
     expect(commandAct(gone, "saveToStayMounted")).toBeUndefined();
+  });
+
+  // "On a roll of 4–6, you vanish from your current plane of existence" (Blink).
+  describe("a rider that vanishes as its turn ends", () => {
+    const ridersTurn = () =>
+      commanded(blinkingBesideSteedAndCaster(), "mountCreature");
+
+    test("leaves its steed, which has its own turn", () => {
+      const vanished = commanded(ridersTurn(), "endTurn", { vanishes: true });
+      expect(turnOf(vanished)).toBe(steedId);
+      expect(isRiding(vanished)).toBe(false);
+      expect(commandAct(vanished, "saveToStayMounted")).toBeUndefined();
+      expect(mountTakesAction(vanished)).toBe(true);
+      const back = commanded(commanded(vanished, "endTurn"), "endTurn");
+      expect(turnOf(back)).toBe(riderId);
+      expect(isRiding(back)).toBe(false);
+      expect(isProne(back, riderId)).toBe(false);
+      expect(isRiding(commanded(back, "mountCreature"))).toBe(true);
+    });
+
+    test("leaves it no turn when it has directed it", () => {
+      const directed = mountActed(ridersTurn(), "dash");
+      expect(
+        mountTakesAction(commanded(directed, "endTurn", { vanishes: true })),
+      ).toBe(false);
+    });
+
+    test("rides on when it stays", () => {
+      expect(isRiding(commanded(ridersTurn(), "endTurn"))).toBe(true);
+    });
   });
 
   test("a rider that a spell makes move by itself is off its steed", () => {
