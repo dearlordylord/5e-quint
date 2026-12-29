@@ -28,3 +28,5 @@ After the final passing phase, the dispatcher's EXIT trap referenced a function-
 The independent review allows this bounded 54-case checkpoint and repeated no tests. It confirms the trap defect and the separate postflight limit. This result is not an MCP or full qualification.
 
 `raw/executed-remote-bd51094b.sh` is the executed remote runner (SHA-256 `bd51094b5f8b71f99c0c4213563473ba295e29cc92818a282fa4d13ae15b85b2`). The original plan and independent review are preserved alongside the exact local runner and receipts. The executed script is retained as run; later proposed scripts are not substituted. `SHA256SUMS` covers every other file in this folder.
+
+Raw plan and receipt retain original bytes as `raw/next-mbt-plan.md.txt` and `raw/receipt.md.txt`, excluding them from Markdown reformatting.

@@ -11,14 +11,14 @@ All five Vitest phases exited 0 with strict Rust, Node 24.22.3, pnpm 10.29.3,
 Quint 0.35.1, Vitest 4.1.11, seed 1349, one sample and one trace per case.
 The run waited on and acquired the normal MBT lock inside the execution host.
 
-| Phase                | Native reach rows and passed cases |
-| -------------------- | ---------------------------------: |
-| Historical movement  |                                  1 |
-| Historical remainder |                                 38 |
-| Current              |                                  9 |
-| Movement             |                                  5 |
-| Scoped non-hit Move  |                                  1 |
-| Total                |                                 54 |
+| Phase | Native reach rows and passed cases |
+| --- | ---: |
+| Historical movement | 1 |
+| Historical remainder | 38 |
+| Current | 9 |
+| Movement | 5 |
+| Scoped non-hit Move | 1 |
+| Total | 54 |
 
 The scoped case reached init plus all 16 semantic actions in order. At 4
 damage and 0 ordinary HP loss, the first crossing consumed Temp HP and

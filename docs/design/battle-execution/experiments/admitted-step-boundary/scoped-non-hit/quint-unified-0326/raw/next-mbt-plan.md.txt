@@ -7,13 +7,13 @@ to the new result. This plan creates no freeze or worktree.
 
 ## Manifest
 
-| Phase                      | Runtime MBT files under packages/battle-runtime/src                                                                                                                                          | Cases |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----: |
-| Historical movement, first | rule-core-movement.mbt.test.ts                                                                                                                                                               |     1 |
-| Historical remainder       | cunning-strike-source-pools.mbt.test.ts (4), suspended-grease-shield.mbt.test.ts (6), touch-ray-touch.mbt.test.ts (24), trip-ray-rebuke.mbt.test.ts (3), rule-core-reactions.mbt.test.ts (1) |    38 |
-| Current                    | tactical-shift-core-return.mbt.test.ts (8), touch-ready-ray-shield.mbt.test.ts (1)                                                                                                           |     9 |
-| Movement                   | ordinary-move-spike-ray.mbt.test.ts (2), movement-return-order.mbt.test.ts (2), ready-movement-unopposed.mbt.test.ts (1)                                                                     |     5 |
-| Scoped non-hit             | scoped-nonhit-move.mbt.test.ts (1)                                                                                                                                                           |     1 |
+| Phase | Runtime MBT files under packages/battle-runtime/src | Cases |
+| --- | --- | ---: |
+| Historical movement, first | rule-core-movement.mbt.test.ts | 1 |
+| Historical remainder | cunning-strike-source-pools.mbt.test.ts (4), suspended-grease-shield.mbt.test.ts (6), touch-ray-touch.mbt.test.ts (24), trip-ray-rebuke.mbt.test.ts (3), rule-core-reactions.mbt.test.ts (1) | 38 |
+| Current | tactical-shift-core-return.mbt.test.ts (8), touch-ready-ray-shield.mbt.test.ts (1) | 9 |
+| Movement | ordinary-move-spike-ray.mbt.test.ts (2), movement-return-order.mbt.test.ts (2), ready-movement-unopposed.mbt.test.ts (1) | 5 |
+| Scoped non-hit | scoped-nonhit-move.mbt.test.ts (1) | 1 |
 
 The 0eb reach files contain these 53 existing rows, 39 historical, 9 current,
 5 movement. Their reached actions are nonempty valid subsets of their driver
