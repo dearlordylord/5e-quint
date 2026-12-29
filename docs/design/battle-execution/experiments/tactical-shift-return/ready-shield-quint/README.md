@@ -62,3 +62,9 @@ All eight traces passed with aarch64 Node 24.22.3 and the locked Rust backend, s
 This run checks the selected Ready Ray inside Tactical Shift with actual Runtime operations. It exercises free-cast and decline, checks the spell-slot offer, and leaves spell-slot expenditure and other encounter paths outside these two traces.
 
 Battle Runtime package typecheck passed on the same combined tree under the ARM workspace lock. The driver blob matches the one that passed focused lint and Prettier on the earlier candidate. [ARM typecheck log](candidate-e4ae-types.log)
+
+## Unified candidate c915
+
+All eight model traces passed directly on the clean merged tree `c9158d5670fce044e6c3f40aeaaaa260b817fff6`. The driver and model match the blobs recorded for the final Ready defense candidate. The six earlier tests reached 70 operations after initialization and the two Shield traces reached 12. All eight reached Fighter End Turn. The Shield traces cover restore, refused obsolete attack answer and then either free Shield or decline. Each transfers the turn to the Druid. [Locked ARM Rust log](unified-c915-arm.log) and [reach rows](unified-c915-reach.jsonl)
+
+Battle Runtime package typecheck passed on that same tree. ARM used Node 24.22.3, and the Rust run used seed 1349 with one trace and one sample per test. [Locked ARM typecheck](unified-c915-types.log)
