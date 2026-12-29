@@ -85,5 +85,5 @@ export function statBlockAmmunitionStocksIssue(
   );
   return missing === undefined
     ? null
-    : `Stat Block battle initialization requires an explicit ${missing} ammunition stock.`;
+    : `The creature needs an explicit ${missing} ammunition stock.`;
 }

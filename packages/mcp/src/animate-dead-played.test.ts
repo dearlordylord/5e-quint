@@ -233,7 +233,7 @@ const WRONG_CREATURES: WrongAnswers = [
   ],
   [
     makes((hole) => oneSkeleton(hole, { ammunitionStocks: [] })),
-    "requires an explicit arrow ammunition stock",
+    "The creature needs an explicit arrow ammunition stock",
   ],
   [
     makes((hole) => oneSkeleton(hole, { formOrdinal: 3 })),
