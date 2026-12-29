@@ -32,7 +32,7 @@ import {
   targetId,
 } from "../../../../../packages/battle-runtime/src/level1-buff-mark-smite.test-support";
 import { damageRollFillWithGroups } from "../../../../../packages/battle-runtime/src/unit-profile-admission-creature-fixture.test-support";
-import { spellTargetFill } from "../../../../../packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support";
+import { knownWillingSpellTargetFill } from "../../../../../packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support";
 
 function spellcasting(
   className: "bard" | "wizard",
@@ -59,7 +59,7 @@ function spellcasting(
 function resolved(result: BattleResolutionResult, step: string): BattleState {
   assert(
     result.tag === "resolved",
-    `${step}: expected resolved, got ${result.tag}`,
+    `${step}: expected resolved, got ${result.tag}${result.tag === "invalid" ? `: ${result.message}` : ""}`,
   );
   return result.state;
 }
@@ -139,7 +139,12 @@ test.each(["baseline", "cleanup", "two-spells", "minimal"] as const)(
         state,
         subject: act.subject,
         fills: [
-          spellTargetFill(choice, act.subject.procedureRef, casterId, targetId),
+          knownWillingSpellTargetFill(
+            choice,
+            act.subject.procedureRef,
+            casterId,
+            targetId,
+          ),
         ],
       }),
       "Heroism",
