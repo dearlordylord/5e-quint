@@ -2,7 +2,7 @@ diff --git a/packages/battle-runtime/src/battle-reducer/damage-relationship-deci
 index af8bc281ab..0d557f5d35 100644
 --- a/packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts
 +++ b/packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts
-@@ -644,7 +644,7 @@ function damageResult(
+@@ -644,6 +644,6 @@ function damageResult(
      sourceId: damageSourceId,
      targetId: target.combatantId,
      amount: toDamageAmount(damageAmount),

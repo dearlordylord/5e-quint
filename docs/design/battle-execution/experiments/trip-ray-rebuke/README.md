@@ -22,7 +22,7 @@ The [original script](mcp-causality/control.sh) records the exact commands and t
 
 The [two additional author-run regular TempHP games](mcp-temp-author.log) pass on frozen `05fa5d96c1c471ec1c84c600292d5623de11f741` under an isolated all-budget gate. With amount 13, initial TempHP 10 yields ordinary HP loss 3 and no TempHP left; initial 18 yields loss 0 and 5 TempHP left. The original Rebuke remains available after SQLite reopen and correction, and Pact expenditure is one after End Battle. Two ordinary games are filtered out in this command; this is not a four-case pass on one revision. Preserve the [first expanded-run timeout](mcp-expanded-first-timeout.log) separately. The unchanged 90-second limits also mean these functional successes establish no latency guarantee.
 
-The archived patches remove the whitespace prefix on otherwise empty context lines only; both still pass `git apply --check` against the frozen base. The original script retains its recorded temporary paths. The [typecheck configuration](quint-types-config.json) likewise identifies its exact original worktree and two new TypeScript roots; this is not a full combined-package typecheck.
+The archived patches remove the whitespace prefix on otherwise empty context lines only; the public patches pass `git apply --check` against frozen `f69c8661e6`. Both Quint patches pass against combined `eb4762dec7`; the amount/HP-loss patch omits its final empty context line and adjusts the hunk count accordingly. The original script retains its recorded temporary paths. The [typecheck configuration](quint-types-config.json) likewise identifies its exact original worktree and two new TypeScript roots; this is not a full combined-package typecheck.
 
 ## Combined qualification
 
