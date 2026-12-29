@@ -608,12 +608,29 @@ theorem launch_paid {a : CreatureId} {spec : ActionSpec} {ts : List CreatureId} 
 
 /-! ## Reactions -/
 
-/-- Whoever may react is alive (or has died of what happened, if the rule is about that), can pay, and the trigger is still true. In
+/-- Ordinary responses still need a living bearer; forced consequences can also apply while it is
+dying, and explicit posthumous responses require it to be down or dead. -/
+theorem ReactionSpec.ordinary_responder_life (spec : ReactionSpec) (life : Life)
+    (hf : spec.forced = false) :
+    spec.allowsResponderLife life = true ↔ (life = .alive ↔ spec.posthumous = false) := by
+  cases life <;> cases hp : spec.posthumous <;> simp [ReactionSpec.allowsResponderLife, hf, hp]
+
+theorem ReactionSpec.forced_responder_life (spec : ReactionSpec) (life : Life)
+    (hf : spec.forced = true) (hp : spec.posthumous = false) :
+    spec.allowsResponderLife life = true ↔ life ≠ .dead := by
+  simp [ReactionSpec.allowsResponderLife, hf, hp]
+
+theorem ReactionSpec.posthumous_responder_life (spec : ReactionSpec) (life : Life)
+    (hp : spec.posthumous = true) :
+    spec.allowsResponderLife life = true ↔ life ≠ .alive := by
+  simp [ReactionSpec.allowsResponderLife, hp]
+
+/-- Whoever may react meets its responder-life policy, can pay, and the trigger is still true. In
 particular nobody is asked about a hit that has become a miss. A condition that `spec` does not
 pose proves itself. -/
 structure MayReact (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec)
     (c d : Creature) : Prop where
-  alive : c.life = .alive ↔ spec.posthumous = false
+  lifeAllowed : spec.allowsResponderLife c.life = true
   role : s.inRole r c ctx spec.role = true
   hit : spec.trigger = .attackHit →
     rs.outcomeOf s ctx = some .hit ∨ rs.outcomeOf s ctx = some .critical := by nofun
@@ -657,6 +674,12 @@ structure MayReact (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec
   /-- It holds somebody. -/
   hangs : ∀ k, spec.aim = .bearer k → (s.bearer r k).isSome = true := by nofun
 
+/-- A response that is actually offered retains the original up-or-posthumous restriction.
+Forced ongoing consequences use the broader policy instead. -/
+theorem MayReact.alive (h : MayReact rs s ctx r spec c d) (hf : spec.forced = false) :
+    c.life = .alive ↔ spec.posthumous = false :=
+  (spec.ordinary_responder_life c.life hf).mp h.lifeAllowed
+
 theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : Creature}
     (hc : s.creature? r = some c) (hd : s.creature? ctx.source = some d) :
     eligible rs s ctx r spec = true ↔ MayReact rs s ctx r spec c d := by
@@ -664,14 +687,12 @@ theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : C
   constructor
   · intro h
     simp only [eligible, hc, hd, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true] at h
-    refine { alive := ?_, role := ?_, hit := ?_, miss := ?_, requires := ?_, sourceRequires := ?_
+    refine { lifeAllowed := ?_, role := ?_, hit := ?_, miss := ?_, requires := ?_, sourceRequires := ?_
              pays := ?_, bonusTurn := ?_, speaks := ?_, provoker := ?_, victim := ?_, placed := ?_, willing := ?_
              targetRequires := ?_, occasion := ?_, failed := ?_, unmade := ?_, struck := ?_, armed := ?_, fresh := ?_, foe := ?_, near := ?_, provoked := ?_, crowd := ?_, hangs := ?_ } <;>
       grind [RuleSet.stands, RuleSet.holds, State.standing, Option.any_eq_true, List.isEmpty_iff]
   · rintro ⟨hal, hrole, hhit, hmiss, hreq, hsreq, hpay, hbonus, hspeak, hprov, hvic, hplace, hwill, ht', hocc, hfail, hun, hstr, harm, hfresh, hfoe, hnear, hslip, hcrowd, hhang⟩
     have hslip : (!(spec.chases && rs.slips ctx d)) = true := by cases h : spec.chases <;> simp_all
-    have hal : ((c.life == .alive) != spec.posthumous) = true := by
-      cases hp : spec.posthumous <;> simp_all
     have hstands : rs.stands s ctx spec.trigger = true := by
       cases ht : spec.trigger <;> simp_all [RuleSet.stands, RuleSet.holds]
     have hstanding : s.standing ctx r spec = true := by
@@ -700,7 +721,8 @@ theorem offer_counterpart (h : s.Ready rs) {r : CreatureId} {spec : ReactionSpec
       (spec.aim = .target → s.lifeOf ctx.target ≠ .dead) := by
   cases h with
   | finished _ empty => rw [hs] at empty; cases empty
-  | pending _ _ hole =>
+  | pending live _ hole =>
+    have hf : spec.forced = false := (live.frames (.offer r spec ctx) (by simp [hs])).2.2.2.2
     simp only [State.AtHole, hs, Frame.need] at hole
     split at hole
     · rename_i he
@@ -709,7 +731,8 @@ theorem offer_counterpart (h : s.Ready rs) {r : CreatureId} {spec : ReactionSpec
         · exact ⟨_, _, ‹_›, ‹_›⟩
         · cases he
       have := (mayReact_iff hc hd).mp he
-      exact ⟨fun hp => by simpa [State.lifeOf, hc, hp] using this.alive,
+      have hal := this.alive hf
+      exact ⟨fun hp => by simpa [State.lifeOf, hc] using hal.mpr hp,
         fun ha => by simpa [State.lifeOf, hd] using this.provoker ha, this.victim⟩
     · cases hole
 

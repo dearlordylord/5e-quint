@@ -1667,8 +1667,8 @@ structure ReactionSpec where
   /-- It is offered, but it cannot be declined: something that has to happen, with a price that keeps it from
   happening for ever, or with facts that the caller has to give. -/
   compulsory : Bool := false
-  /-- The reactor is dead or down by now. Everybody else has to be up. Something that happens to it whether it survives or not
-  is two records. -/
+  /-- This response applies only after the reactor is down or dead. Ordinary responses require it to be
+  alive; forced consequences without this flag also apply while it is dying, but not dead. -/
   posthumous : Bool := false
   /-- The one that it happened to is an enemy of the reactor. -/
   foe : Bool := false
@@ -1681,6 +1681,14 @@ structure ReactionSpec where
   alters : List Alteration := []
   body : List Instr
   deriving DecidableEq, Repr
+
+/-- Whether this response can happen at the bearer's current life state. A forced consequence
+is not an action by its bearer: being unconscious does not stop an ongoing effect. Explicit
+posthumous responses keep their separate restriction to a bearer that is down or dead. -/
+def ReactionSpec.allowsResponderLife (spec : ReactionSpec) (life : Life) : Bool :=
+  if spec.posthumous then life != .alive
+  else if spec.forced then life != .dead
+  else life == .alive
 
 /-- Permanent benefits of a feature. -/
 structure Passive where

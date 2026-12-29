@@ -1118,7 +1118,7 @@ def eligible (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : Rea
     Bool :=
   match s.creature? r, s.creature? ctx.source with
   | some c, some d =>
-    (c.life == .alive) != spec.posthumous && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
+    spec.allowsResponderLife c.life && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
       s.standing ctx r spec && (spec.forced || !ctx.facts.says r (.cannotReact spec.id)) &&
       spec.requires.all (s.meets r c) && spec.sourceRequires.all (s.meets ctx.source d) &&
       (spec.targetRequires.isEmpty ||
