@@ -22,6 +22,26 @@ if fewer than 95% of the battles reached their last step with a command besides 
 A line says: seed, steps carried out of steps wanted, how it ended, who fought (`/p` party, `/f` foes), what was found. `won` is a battle that Lean has declared finished,
 `no way on` one in which twelve commands in a row did not work in both engines.
 
+## Concentration and Cutting Words qualification
+
+With the current bundle available as `ORACLE_ENGINE`, run from `formal/lean-battle-core`:
+
+```sh
+node oracle/fuzz/concentration-replacement.test.mjs --engine
+node oracle/fuzz/cutting-words-timing.test.mjs
+node oracle/fuzz/downed-source-engine.test.mjs
+```
+
+`DND_REPO` can name the frozen installed production checkout used to build the bundle. Keep the named revision, bundle and production package inputs together; a separately built bundle is not evidence for changed source. Run engine checks under the repository's shared resource guard.
+
+The first two commands are strict checks: on production `45e71b9e65` they exit 1 for existing [Concentration replacement #1454](https://github.com/dearlordylord/5e-quint/issues/1454) and [post-Cutting-Words defense #1453](https://github.com/dearlordylord/5e-quint/issues/1453), after their reached bundle-fault controls execute. A nonzero exit alone is not defect evidence: inspect each receipt for reached actions, complete consequences, violations and setup failures. Receipts, raw observations and planted bundles are retained in new directories under `oracle/.engine/`; the controls leave production source unchanged.
+
+Concentration checks nine replacement cast histories: first target save and surviving effect identities are independent assertions. Successful Counterspell prevents that target save. Non-Concentration casting and another caster's Bane preserve the original effect. The stale-die refusal is adapter validation, not a direct reducer invalid-input proof. The retained-effect bundle fault must newly fail a clean Reaction-window history; a baseline-red cast does not count as a newly detected fault.
+
+Cutting Words checks a converted miss and surviving-hit resolve/decline paths for both Shield and Uncanny Dodge. Each planted debit records its own reached counter delta and the actual reduced attack total against the defender's AC. Synthetic checker mutations remain separate from these real bundle faults. Exported cases and raw stepwise observations support differential replay; initial combined versus serial Reaction questions can differ before the disputed reduced-hit decision.
+
+The downed-source check covers HP 1 and 5 against failed and successful Hellish Rebuke saves. Both downed branches forbid a fresh Horde Breaker; both surviving branches actually finish the second attack against its target. Reaction payment is checked before automatic turn advancement can restore it. These are bounded action histories, not completed battles, MCP play, general rule qualification or Quint MBT.
+
 ## How it works
 
 | File | |
@@ -121,11 +141,11 @@ Current checks cover these parts of #1380:
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
 | Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
 | Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within the maximum, with what Aid and its like add | Damage conservation across a form, Temporary Hit Point replacement |
-| Downed creatures | No attack roll at 0 Hit Points. One fixed case checks that a Ranger whom Hellish Rebuke drops is not offered Horde Breaker | Other follow-up attacks and other Reactions that drop their attacker, in random battles |
+| Downed creatures | No attack roll at 0 Hit Points. Four bounded histories check failed/successful Hellish Rebuke saves: a downed Ranger gets no Horde Breaker, while a surviving Ranger completes the second attack | Other follow-up attacks and other Reactions that drop their attacker, in random battles |
 
 This table describes the predicates, not proof that random generation reached every branch. The planted predicate faults do not replace planted faults in the engine. Keep #1380 open until its requested laws and first full-run evidence are complete.
 
-The last recorded differential run failed before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. The current deadline head has not rerun that differential lane. Engine-only qualification does not qualify or replace it.
+Historical result at `5072ef73ab`: the differential run failed before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. That historical result is superseded for saved-case replay by the [29 December 2026 baseline](../reports/2026-12-29-baseline.md), which records 382 files at `45e71b9e65`. Random-play and rule-law results remain separately reported. Engine-only qualification does not replace the differential lane.
 
 
 ## Standalone controls
