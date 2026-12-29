@@ -40,6 +40,8 @@ import { isValidAbilityScoreAssignment } from "@dnd/shared-algebras/ability-scor
 import { traverseValidation } from "@dnd/shared/validation";
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import {
+  OwnedItemInstanceIdSchema,
+  resourceCount,
   NonNegativeInteger,
   PositiveInteger,
   abilityScore,
@@ -5483,7 +5485,7 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
   );
   const purchased = traverseValidation(
     selections.equipment.selectedUnitIds,
-    (unitId) => {
+    (unitId, purchaseIndex) => {
       const itemUnitId = characterEquipmentItemUnitId(unitId);
       const unit = unitLibrary.getUnit(unitId);
       /* v8 ignore start -- @preserve -- Supported equipment selections retain only ids accepted by the equipment-item id constructor. */
@@ -5495,10 +5497,19 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
+      const consumable =
+        unit.value.kind === "magic_item" &&
+        "mechanics" in unit.value &&
+        unit.value.mechanics.family === "consumable_healing" &&
+        "costGp" in unit.value &&
+        unit.value.costGp !== undefined
+          ? unit.value
+          : undefined;
       if (
         unit.value.kind !== "armor" &&
         unit.value.kind !== "shield" &&
-        unit.value.kind !== "weapon"
+        unit.value.kind !== "weapon" &&
+        consumable === undefined
       ) {
         return Result.fail(
           characterBuildProjectionIssue({
@@ -5507,25 +5518,50 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      const costCopperPieces = goldPieceValueInCopperPieces(unit.value.costGp);
+      const costGp =
+        consumable?.costGp ??
+        (unit.value.kind === "armor" ||
+        unit.value.kind === "shield" ||
+        unit.value.kind === "weapon"
+          ? unit.value.costGp
+          : undefined);
+      if (costGp === undefined) {
+        return Result.fail(
+          characterBuildProjectionIssue({
+            tag: "unsupportedEquipmentUnitId",
+            equipmentUnitId: unitId,
+          }),
+        );
+      }
+      const costCopperPieces = goldPieceValueInCopperPieces(costGp);
       return Option.isNone(costCopperPieces)
         ? Result.fail(
             characterBuildProjectionIssue({
               tag: "unsupportedEquipmentCost",
               equipmentUnitId: unitId,
-              costGp: unit.value.costGp,
+              costGp,
             }),
           )
         : Result.succeed({
             costCopperPieces: costCopperPieces.value,
-            item: {
-              kind: "catalogItem",
-              itemId: characterEquipmentItemId({
-                slot: ownedEquipmentDefaultSlot(unitLibrary, unitId),
-                unitId: itemUnitId.success,
-              }),
-              quantity: PositiveInteger(1),
-            } satisfies CharacterBuildOwnedEquipmentItem,
+            item:
+              consumable !== undefined
+                ? ({
+                    kind: "itemInstance",
+                    instanceId: OwnedItemInstanceIdSchema.make(
+                      `purchase:${purchaseIndex + 1}:${unitId}`,
+                    ),
+                    definitionId: unitId,
+                    remaining: resourceCount(1),
+                  } satisfies CharacterBuildOwnedEquipmentItem)
+                : ({
+                    kind: "catalogItem",
+                    itemId: characterEquipmentItemId({
+                      slot: ownedEquipmentDefaultSlot(unitLibrary, unitId),
+                      unitId: itemUnitId.success,
+                    }),
+                    quantity: PositiveInteger(1),
+                  } satisfies CharacterBuildOwnedEquipmentItem),
           });
       /* v8 ignore stop -- @preserve */
     },

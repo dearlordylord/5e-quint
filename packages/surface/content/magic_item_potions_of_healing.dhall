@@ -16,6 +16,8 @@ let potionOfHealing =
       , id = "potion_of_healing"
       , name = "Potion of Healing"
       , rarity = "common"
+      -- SRD 5.2.1 equipment.md:1092-1094 and 1594: 50 GP.
+      , costGp = 50.0
       , requiresAttunement = False
       , provenance =
           { kind = "srd-5.2.1"
