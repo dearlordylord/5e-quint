@@ -13,6 +13,7 @@ import {
   createsCharacter,
   type CharacterWishes,
 } from "./character-over-tools.test-support.ts";
+import { CharacterSessionQueryOutputSchema } from "./character-session-query-tool-output.ts";
 import { ReadyBattleInterruptCallSchema } from "./chatgpt/battle-interrupt-call-guidance.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import {
@@ -87,14 +88,7 @@ const fighterWishes: CharacterWishes = {
   ],
 };
 
-const ArmorClassQuerySchema = Schema.Struct({
-  query: Schema.Struct({
-    kind: Schema.Literal("armorClass"),
-    projection: Schema.Struct({ armorClass: Schema.Number }),
-  }),
-});
-
-async function startGame(table: Table) {
+async function startGame(table: Table, surface: Surface) {
   const druidId = await createsCharacter(table, spikeDruid);
   const wizardId = await createsCharacter(table, {
     ...rayWizard,
@@ -107,12 +101,14 @@ async function startGame(table: Table) {
   expect(sheet.currentHp).toBe(sheet.hitPointMaximum);
   expect(sheet.resources).toContainEqual(SHIELD_FREE_CAST);
   expect(sheet.spellSlots ?? []).toEqual([]);
-  const { query } = Schema.decodeUnknownSync(ArmorClassQuerySchema)(
-    await accepted(table, "query_character_session", {
-      characterId: fighterId,
-      query: { kind: "armorClass" },
-    }),
+  const { query } = Schema.decodeUnknownSync(CharacterSessionQueryOutputSchema)(
+    await accepted(
+      table,
+      surface === "chatgpt" ? "query_armor_class" : "query_character_session",
+      { characterId: fighterId, query: { kind: "armorClass" } },
+    ),
   );
+  assert(query.kind === "armorClass");
   await table.played("start_battle", {
     battleId: "battle:ready-ray-shield-public",
     initiativeMode: "direct",
@@ -358,7 +354,7 @@ async function playShield(surface: Surface, path: string) {
   await Table.open(
     surface,
     async (table) => {
-      const { armorClass, fighterId, maxHp } = await startGame(table);
+      const { armorClass, fighterId, maxHp } = await startGame(table, surface);
       const playSessionId = Schema.decodeUnknownSync(PlaySessionIdSchema)(
         table.connection.playSessionId,
       );
