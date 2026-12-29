@@ -34,9 +34,15 @@ The historical wrapper's exit trap restored the source. The pulled output `af973
 
 The [existing single-regular control](../controls.sh) also ran on `fd9a9015c7045caba41b5ff6a811b584fd4a9eda`. Forcing a miss inside shared Core returned directly to the pending heal with no Cold damage question. With the older resolver substituted under the same deployment ID, the first divergence was the restored attack asking `Spell damage (1d8-cold)`. The test stopped at that question. The control wrapper exited 0 after confirming both observations. The pulled output `20814add2bb2be8f95c5f6d4959ccfff8af8645f` has the same Git tree as `fd9a9015c7`. [Raw log](raw/fd9a9015c7-existing-controls-arm.log)
 
+## Unified qualification
+
+The dedicated ARM runner tested exact integrated revision `750f71ee264447397924e49d8f9c42153ba34dd1` with Node 24.22.3 and pnpm 10.29.3. The table-fact check, full MCP package typecheck and continuation descriptor check passed. One regular and one ChatGPT game each reopened at the readied Ray attack roll with a Human Fighter. One regular and one ChatGPT game each reopened at the Hellish Rebuke offer with an Infernal Fighter. All four reached End Battle. The output tree `bf61ae30c8e0fb3685af8adec759683c7d59a7f5` matches the tested source tree. [Raw log](raw/750f71ee26-unified-arm.log)
+
+The public games reopen SQLite under a new MCP host in the same process. The stale Ray damage reply is refused by public input admission and leaves the accepted SQLite history intact. The separate causal controls above retain their `fd9a9015c7` source and results.
+
 ## Reproduce
 
-Keep the [runner](run.sh) and [validator](validate-causal.py) accessible outside the isolated test checkout so they can be loaded while that checkout is on a source revision predating this receipt. On the exact `b2c76aee24` checkout, run the `baseline` mode. On `fd9a9015c7`, run `native` and `causal`.
+Keep the [runner](run.sh) and [validator](validate-causal.py) accessible outside the isolated test checkout so they can be loaded while that checkout is on a source revision predating this receipt. On either exact `b2c76aee24` or `750f71ee26` checkout, run the `baseline` mode. On `fd9a9015c7`, run `native` and `causal`.
 
 ```sh
 runner=/path/to/frozen-evidence/run.sh
