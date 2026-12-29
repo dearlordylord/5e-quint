@@ -1,0 +1,15 @@
+bfd0c748c96b13f2cb55b684549d1f56f1fd5ea963b4c2d1814ffd0558397813  ./README.md
+57e3595e82fc3f0f5ef38b8e3c3883f2bbffae48d15f78bc55d6093ef320c0f5  ./checks/archive.tar.gz
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./checks/client.exit
+759c018283a03983ccc330986b055b15d70701fd85747ff4cc339e03cf4e18f0  ./checks/dispatch.log
+4445f2353f5bdf4f11fd19cda0ce08ea2ad66b2b170765ad2f93f1d64276b249  ./checks/inner/after.txt
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./checks/inner/exit.txt
+51727cbebba5affd14832f7b1b5a87e5852b5b27f7c7b74599500f2516ffd723  ./checks/inner/mcp-typecheck.command
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./checks/inner/mcp-typecheck.exit
+4bed298490b146cb47a3283d370b818129316e804234ed1d40f270d87e691253  ./checks/inner/mcp-typecheck.log
+6e9d53c54825566f238e1ad8ff0fc74f6add9344d661473d1d6ba9e09bc6a51f  ./checks/inner/metadata.txt
+9fc6f4516047bc9a67616de50d43478d24c2b3def8f0c174ca483dc6f3526d41  ./checks/inner/regular-sqlite.command
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./checks/inner/regular-sqlite.exit
+9f42381656b5c620c3c4e666b6b095e19ca4c78287ddaa0caa7a9a69e6a3b849  ./checks/inner/regular-sqlite.log
+9dd61b2d11a998444c40ea4cfcaab826b7e3d17db4606176888a098f077da47e  ./checks/remote.sh
+3ac68582b2ec6a308fde04e69e009c64d23464158001654c0567017a62b018f2  ./original-receipt.md

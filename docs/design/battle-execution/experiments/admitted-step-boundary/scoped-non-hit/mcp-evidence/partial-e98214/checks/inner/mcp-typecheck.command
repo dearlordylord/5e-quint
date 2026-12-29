@@ -1,0 +1,1 @@
+pnpm --filter @dnd/mcp typecheck 

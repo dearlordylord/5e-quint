@@ -1,0 +1,10 @@
+Separate read-only receipt after main offload job
+/tmp/1349-mushroom-coinstall
+2026-12-29T20:24:25Z
+c70a08a63a41e41703543b36ec54a135298bde5e
+226607d60675a6e76f264f7e9c57f0c558dbe7ff
+HEAD detached from afbb3271b
+nothing to commit, working tree clean
+1497f0e8ed49ee47794f8b9fe5e851655880c049841b2ec5b15f12104f9e8383  packages/surface/src/surface/unit-catalog-core.ts
+2f2a6c4ae3c72610fcf7ed78f6f122d98ddae5a01021c9f6c55c1f42bb478f92  packages/surface/src/surface/mixed-unit-catalog.test.ts
+Original successful remote job exit: 0

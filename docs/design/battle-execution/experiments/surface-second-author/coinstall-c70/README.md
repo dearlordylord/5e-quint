@@ -1,0 +1,11 @@
+# Mixed collection installation on c70
+
+Isolated `c70a08a63a41e41703543b36ec54a135298bde5e`, tree `226607d60675a6e76f264f7e9c57f0c558dbe7ff`, extends existing `buildUnitCatalog` with a typed mixed-input overload. One Unit index contains ordinary SRD records and three unchanged Mushroom fixture members. Mixed lookup returns actual collection ownership and authored records, without manufactured member provenance. It is not yet a drop-in catalog for current Runtime consumers.
+
+The ARM run passes full Surface types, pinned Dhall 1.7.12, six mixed cases and 196 existing catalog cases. Tests resolve the follow-up's exact source and reject Unit/Unit and Unit/Stat Block collisions, malformed SRD provenance and a broken equipment reference without returning a catalog. Nonempty Mushroom Stat Blocks explicitly reject. Complexity remains 447 existing violations across 198 files; circular checks pass across eleven packages. These are installation cases, not 202 Core interactions.
+
+The [first archive](c70-owner-refusal.tar.gz) records lock exit125 before checks, caused by the wrapper's wrong parent process. The [successful archive](c70-owner-recovery.tar.gz) and [executed wrapper](c70-recovery.remote.sh) preserve the direct-parent setup recovery. No behavior check was retried. [Independent expectations](independent-expectations.md) and [review](independent-review.md) bound the result.
+
+The executed wrapper records exact clean source before checks but lacks a final HEAD/status guard. A [separate later SSH snapshot](c70-postrun-remote-readonly.txt) confirms the same clean commit/tree and both source hashes. It is not an in-run finish guard. The [future wrapper](c70-finish-guard.remote.sh) adds that guard and has only passed shell syntax checking.
+
+Exact committed [source](unit-catalog-core.ts.txt) and [tests](mixed-unit-catalog.test.ts.txt) are retained. One input ordering is executed. This does not prove a grant, mechanics admission, Runtime, public acquisition, MCP or nonempty Mushroom Stat Block support. It adds no Core mechanic set or nesting depth and changes no product corpus or deployment. The next boundary is lawful acquisition and consumption of the mixed catalog, without a shadow catalog or injected character grants.

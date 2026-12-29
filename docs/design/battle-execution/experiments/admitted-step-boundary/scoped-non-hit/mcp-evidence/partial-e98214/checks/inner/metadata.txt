@@ -1,0 +1,7 @@
+e982149d4dc219180d16dfa4ff57f4034a3e29ad
+3640a95885b14408975e16abd6edb40cac0faa63
+/home/node/.local/share/mise/installs/node/24/bin/node
+/home/node/.local/bin/pnpm
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64

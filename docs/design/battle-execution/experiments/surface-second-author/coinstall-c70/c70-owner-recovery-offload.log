@@ -1,0 +1,59 @@
+offload Bash PID=971353 PPID=971352 BASHPID=971353
+guarded Bash PID=971539 PPID=971534 owner=971353
+[broad-workspace-check] waiting: bash at 2026-12-29T20:19:02Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T20:19:03Z after 352ms
++ printf 'guarded Bash PID=%s PPID=%s owner=%s\n' 971539 971534 971353
+++ git rev-parse HEAD
++ test c70a08a63a41e41703543b36ec54a135298bde5e = c70a08a63a41e41703543b36ec54a135298bde5e
+++ git rev-parse 'HEAD^{tree}'
++ test 226607d60675a6e76f264f7e9c57f0c558dbe7ff = 226607d60675a6e76f264f7e9c57f0c558dbe7ff
+++ git status --porcelain
++ test -z ''
++ node --version
+v24.22.3
++ pnpm --filter @dnd/surface typecheck
+
+> @dnd/surface@0.0.0 typecheck /tmp/1349-mushroom-coinstall/packages/surface
+> tsc --noEmit
+
++ command -v dhall-to-json
+/home/node/.local/bin/dhall-to-json
++ dhall-to-json --version
+1.7.12
+++ dhall-to-json --version
++ test 1.7.12 = 1.7.12
++ pnpm --dir packages/surface exec vitest run src/surface/mixed-unit-catalog.test.ts src/surface/unit-catalog.test.ts --bail=1 --maxWorkers=1
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-mushroom-coinstall/packages/surface[39m
+
+ [32m✓[39m src/surface/unit-catalog.test.ts [2m([22m[2m196 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+ [32m✓[39m src/surface/mixed-unit-catalog.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m202 passed[39m[22m[90m (202)[39m
+[2m   Start at [22m 20:19:11
+[2m   Duration [22m 8.64s[2m (transform 3.40s, setup 0ms, import 7.81s, tests 430ms, environment 0ms)[22m
+
++ pnpm check:complexity
+
+> @ check:complexity /tmp/1349-mushroom-coinstall
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 447 existing violations across 198 files; new production functions must be at most 8.
++ pnpm circular
+
+> @ circular /tmp/1349-mushroom-coinstall
+> node scripts/workspace-quality-harness.mjs circular
+
+app: 0 circular dependencies (ceiling 0, target 0)
+battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-creation-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-sheet-runtime: 0 circular dependencies (ceiling 0, target 0)
+mcp: 0 circular dependencies (ceiling 0, target 0)
+opaque-oracle: 0 circular dependencies (ceiling 0, target 0)
+shared: 0 circular dependencies (ceiling 0, target 0)
+shared-algebras: 0 circular dependencies (ceiling 0, target 0)
+surface: 0 circular dependencies (ceiling 0, target 0)
+tactical-space: 0 circular dependencies (ceiling 0, target 0)
+[offload] exit 0 after 193s on 16-core server

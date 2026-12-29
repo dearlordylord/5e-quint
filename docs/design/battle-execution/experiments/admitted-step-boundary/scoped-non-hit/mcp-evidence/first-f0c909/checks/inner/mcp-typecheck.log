@@ -1,0 +1,25 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T20:09:42Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T20:09:42Z after 246ms
+
+> @dnd/mcp@ typecheck /tmp/1349-scoped-nonhit-mcp/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/1349-scoped-nonhit-mcp/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13780,"refinements":65,"bytes":2391007}
+src/scoped-nonhit-move-public.test.ts(127,36): error TS2345: Argument of type 'CharacterSheet<BattleSheetHistory>' is not assignable to parameter of type 'CharacterSession'.
+  Type '{ readonly tag: "available"; readonly characterId: string & Brand<"CharacterId">; readonly build: SpellcastingCharacterBuild<BattleSheetHistory>; ... 15 more ...; readonly pactSlotExpenditure: CharacterPactSlotExpenditure | undefined; }' is not assignable to type 'CharacterSession'.
+    Type '{ readonly tag: "available"; readonly characterId: string & Brand<"CharacterId">; readonly build: SpellcastingCharacterBuild<BattleSheetHistory>; ... 15 more ...; readonly pactSlotExpenditure: CharacterPactSlotExpenditure | undefined; }' is not assignable to type '{ readonly tag: "available"; readonly characterId: string & Brand<"CharacterId">; readonly build: SpellcastingCharacterBuild<CharacterDevelopment>; ... 15 more ...; readonly pactSlotExpenditure: CharacterPactSlotExpenditure | undefined; } & ...' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type '{ readonly tag: "available"; readonly characterId: string & Brand<"CharacterId">; readonly build: SpellcastingCharacterBuild<BattleSheetHistory>; ... 15 more ...; readonly pactSlotExpenditure: CharacterPactSlotExpenditure | undefined; }' is not assignable to type '{ readonly tag: "available"; readonly characterId: string & Brand<"CharacterId">; readonly build: SpellcastingCharacterBuild<CharacterDevelopment>; ... 15 more ...; readonly pactSlotExpenditure: CharacterPactSlotExpenditure | undefined; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Types of property 'build' are incompatible.
+          Type 'SpellcastingCharacterBuild<BattleSheetHistory>' is not assignable to type 'SpellcastingCharacterBuild<CharacterDevelopment>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+            Type 'SpellcastingCharacterBuild<BattleSheetHistory>' is not assignable to type '{ readonly development: CharacterDevelopment; }'.
+              Types of property 'development' are incompatible.
+                Type 'BattleSheetHistory' is not assignable to type 'CharacterDevelopment'.
+                  Type 'undefined' is not assignable to type 'CharacterDevelopment'.
+src/scoped-nonhit-move-public.test.ts(362,15): error TS2532: Object is possibly 'undefined'.
+/tmp/1349-scoped-nonhit-mcp/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ typecheck: `pnpm run check:continuation-codec && tsc --noEmit --singleThreaded`
+Exit status 2
