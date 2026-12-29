@@ -6795,7 +6795,7 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/active-effect/lifecycle.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from eligible selected rogue_sneak_attack damage riders, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
+      "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from the eligible selected damage rider named by the trigger, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
       "taskRefs": [
         "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
       ],
@@ -6812,6 +6812,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts"
         }
       ]
     },
@@ -44708,7 +44712,7 @@
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/active-effect/lifecycle.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from eligible selected rogue_sneak_attack damage riders, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface cunning_strike shape for Sneak Attack damage exchange, retaining option ids only as selection keys while projecting executable equipment-gated condition save, size-gated condition save, and post-damage movement facts. Battle runtime consumes the retained profile only from the eligible selected damage rider named by the trigger, subtracts the option die cost before validating the damage roll, and reuses existing Saving Throw, active condition/effect, end-turn lifecycle, movement, Opportunity Attack, and tool-possession witness owners for the post-damage option effects without duplicating Sneak Attack dice, condition, movement, or inventory state.",
           "taskRefs": [
             "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
           ],
@@ -44725,6 +44729,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/cunning-strike-source-pools.mbt.test.ts"
             }
           ]
         }
