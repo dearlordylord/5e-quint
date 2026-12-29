@@ -108,6 +108,7 @@ function initialBattle() {
   const initiate = unitLibrary.requireUnit("feat_magic_initiate_wizard");
   if (
     wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
     wizard.spellcasting?.kind !== "wizard_spellcasting_creation" ||
     initiate.kind !== "feat"
   ) {
