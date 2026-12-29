@@ -277,7 +277,11 @@ private theorem step_blows (hs : rs.SingleBlows) {i : Input} (h : s.Ready rs)
     refine key _ (fun f hf => ?_) ?_
     · rcases List.mem_cons.mp hf with rfl | hf
       · have := hsingle (.offer r spec ctx) (by simp)
-        unfold response; cases spec.aim <;> exact this
+        unfold response; split
+        · split
+          · exact this
+          · rfl
+        · cases spec.aim <;> exact this
       · have := alterRoll_all (φ := fun f => f.single = true) (ctx := ctx) (as := spec.alters)
           (fun _ _ => rfl) (fun _ _ _ => rfl) (fun f hf => hsingle f (List.mem_cons_of_mem _ hf))
         exact this f hf
@@ -285,7 +289,9 @@ private theorem step_blows (hs : rs.SingleBlows) {i : Input} (h : s.Ready rs)
         unfold due; rw [alterRoll_map ctx spec.alters
           (fun x _ => by simp only [Frame.due, (Ctx.alters_keep spec.alters x).2.2]) fun _ _ _ => rfl]
       have hd : (response s ctx r spec fs).due = 0 := by
-        unfold response; cases spec.aim <;> simp [Frame.due, reaction]
+        unfold response; split
+        · split <;> rfl
+        · cases spec.aim <;> simp [Frame.due, reaction]
       simp [State.asks, hole, due_cons, hd, this]
   | @decline r spec ctx rest hole _ =>
     rw [hole] at hsingle

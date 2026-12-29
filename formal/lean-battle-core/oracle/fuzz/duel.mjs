@@ -96,8 +96,10 @@ export class Duel {
     try { l = await this.lean.ask(testCase); }
     finally { await this.commandBoundary?.("resume"); }
     const found = compareCase(testCase, { log }, l);
-    this.leanState = l.log.at(-1)?.state;
+    this.lastComparison = { ts: { log }, lean: l, result: found };
+    this.leanState = Array.isArray(l?.log) ? l.log.at(-1)?.state : undefined;
     if (found.status === "ok") return { status: "ok", finished: l.log.at(-1).state.ask.kind === "finished" };
+    if (found.infrastructure || found.status === "SKIP") return { status: "infrastructure", infrastructure: true, comparisonStatus: found.status, text: found.error };
     const sides = found.verdict ?? { ts: ["runs"], lean: [l.error ?? "?"], raw: [] };
     return { status: "DIFF", text: found.text ?? `at input ${log.length - 1} "${command}": ${found.error}`, sig: signature(this.setup.roster, command, sides), raw: sides.raw, refused: sides.lean.some((x) => x.startsWith("rejected")) };
   }
@@ -183,6 +185,7 @@ export class Duel {
     const word = lines[0].split(" ")[0], diffs = [], differs = (got, own, block, sig = got.sig) => diffs.push({ sig, text: got.text, raw: got.raw, lines: own, block, context: got.context, facts: got.facts });
     const alone = await this.commit(by, lines, lines);
     if (alone.error) return this.crash(by, lines, alone.error);
+    if (alone.infrastructure) return { ...alone, diffs };
     if (this.engineOnly) {
       // Nothing to compare. But the engine may take the rolls for several targets only as one block, as they were given.
       const got = alone.accepted ? alone : await this.commit(by, [lines], lines);
@@ -195,6 +198,7 @@ export class Duel {
     for (let i = 0; i < 12; i++) {
       block = await this.commit(by, [now], now);
       if (block.error) return this.crash(by, now, block.error);
+      if (block.infrastructure) return { ...block, diffs };
       if (block.status === "ok") break;
       last = { block, lines: [...now] };
       const open = this.leanState?.ask;
@@ -218,6 +222,7 @@ export class Duel {
       for (let k = now.length - 1; k >= commands && !found && block.refused; k--) {
         if (now[k].startsWith("?") || k >= asked.length) continue;
         const less = now.map((x, n) => (n === k ? `?${x}` : x)), got = await this.commit(by, [less], less);
+        if (got.infrastructure) return { ...got, diffs };
         if (got.error instanceof LawViolation) return this.crash(by, less, got.error);
         if (got.status !== "ok" && (got.status !== "DIFF" || got.refused || this.leanState?.ask.kind !== "command")) continue;
         const ask = asked[k];
@@ -230,6 +235,7 @@ export class Duel {
       const names = [...new Set(now.flatMap((x) => /^dice .*(for=\S+)/.exec(x)?.[1] ?? []))];
       for (const name of found || !block.refused || !names.length ? [] : [...names, ""]) {
         const spare = now.map((x) => (x.startsWith("dice") && x.endsWith(name) ? `?${x}` : x)), got = await this.commit(by, [spare], spare);
+        if (got.infrastructure) return { ...got, diffs };
         if (got.error instanceof LawViolation) return this.crash(by, spare, got.error);
         if (got.status !== "ok") continue;
         differs(block, now, true, `${word}: the engine alone asks for dice`);

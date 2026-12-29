@@ -1,0 +1,226 @@
+[
+  {
+    "case": "ask-mutual-warding-bond",
+    "path": "oracle/cases/ask-mutual-warding-bond.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 9 \"greatclub a & d20 19 & dice 4 4 & warding-bond.suffer\": TS [a.hp: 122 -> 116; b.hp: 110 -> 104; turn.action: 1 -> 0; asks: command] Lean [asks: reaction by b warding-bond]",
+    "group": "formal-auto-alias",
+    "lastReached": "Input9: attack hit and damage dice reach the compulsory Warding Bond choice for b in Lean; TS has completed 6 damage to each bonded caster.",
+    "cause": "automaticWithoutOffer consumes warding-bond.suffer because reactionWord normalizes srd-warding-bond.suffer to warding-bond. The explicit answer never reaches step.",
+    "nextAction": "Route the exact reaction alias by resolved reaction identity; replay the original case, checking both HP changes and no pending offer.",
+    "srd": {
+      "reference": "spells.md:5880",
+      "sentence": "Also, each time it takes damage, you take the same amount of damage."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "ask-recast-warding-bond",
+    "path": "oracle/cases/ask-recast-warding-bond.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 4 \"greatclub fighter & d20 19 & dice 4 4 & warding-bond.suffer\": TS [cleric.hp: 122 -> 116; fighter.hp: 44 -> 38; turn.action: 1 -> 0; asks: command] Lean [asks: reaction by cleric warding-bond]",
+    "group": "formal-auto-alias",
+    "lastReached": "Input4: new bond was cast and greatclub reaches shared-damage choice; TS completes cleric122\u2192116 and fighter44\u219238; Lean waits for cleric warding-bond.",
+    "cause": "Same dotted-alias mismatch as mutual case; this signature does not establish an error in recasting.",
+    "nextAction": "Repair alias routing and replay; retain existing issue #1465 only for its separately demonstrated second-ally bond termination, not as proof from this case.",
+    "srd": {
+      "reference": "spells.md:5882",
+      "sentence": "It also ends if the spell is cast again on either of the connected creatures."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "ask-searing-smite",
+    "path": "oracle/cases/ask-searing-smite.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 1 \"attack ogre & d20 19 & searing-smite & dice 1 1\": TS [rejected: bad-dice; asks: dice 1d8 extra 2..14] Lean [accepted; + ogre has searing-smite; ogre.hp: 68 -> 66; paladin.slot1: 4 -> 3; turn.action: 1 -> 0; turn.attacks: 0 -> 1; turn.bonusAction: 1 -> 0; asks: command]",
+    "group": "fixture-class-feature-parity",
+    "lastReached": "Input1: TS reaches rolled damage and adapter refuses 2 dice because3 are asked; Lean accepts2 and deals2, starting Searing Smite.",
+    "cause": "caster-paladin is level17. Production character progression includes mandatory level11 Radiant Strikes1d8; Lean learns only explicit features [extra-attack]. Weapon1d8 + Radiant1d8 + Searing1d6 needs3 dice.",
+    "nextAction": "Use a lower-level Paladin fixture (e.g5 with matching HP/slots) if the intended test excludes Radiant Strikes, or explicitly model Radiant Strikes and supply its die on both sides. Rerun whole spell lifecycle; do not call current TS refusal a smite bug.",
+    "srd": {
+      "reference": "classes.md:5714",
+      "sentence": "When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "ask-shining-smite",
+    "path": "oracle/cases/ask-shining-smite.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 1 \"attack ogre & d20 19 & shining-smite & dice 1 1 1\": TS [rejected: bad-dice; asks: dice 1d8 extra 3..20] Lean [accepted; + ogre has shining-smite; ogre.hp: 68 -> 65; + paladin has concentrating; paladin.slot2: 3 -> 2; turn.action: 1 -> 0; turn.attacks: 0 -> 1; turn.bonusAction: 1 -> 0; asks: command]",
+    "group": "fixture-class-feature-parity",
+    "lastReached": "Input1: TS reaches rolled damage and adapter refuses3 dice because4 are asked; Lean accepts3 and deals3, applying Shining Smite/concentration.",
+    "cause": "Same level17 mandatory Radiant Strikes omission: weapon1d8 + Radiant1d8 + Shining2d6 needs4 dice.",
+    "nextAction": "Choose matched class-feature setup as searing case, then replay downstream Advantage attack; later rows currently remain at the unresolved initial damage roll.",
+    "srd": {
+      "reference": "classes.md:5714",
+      "sentence": "When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "extra-attack-interleaved",
+    "path": "oracle/cases/extra-attack-interleaved.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "skip",
+    "actualStatus": "SKIP",
+    "staleKnown": false,
+    "known": {
+      "finding": "not played",
+      "says": "TS unsupported: the engine makes an owed attack first, a new Attack action cannot be asked for"
+    },
+    "reason": "TS unsupported: the engine makes an owed attack first, a new Attack action cannot be asked for",
+    "group": "adapter-unsupported",
+    "lastReached": "Initial attack and Action Surge proceed; adapter refuses to express a new Attack action while an Extra Attack attack is still owed.",
+    "cause": "Explicit Unsupported at ts.mjs429. Engine discovery has one Attack subject and adapter cannot choose the new-action resource while an owed resource remains. This is the one historical skip, not a rules verdict.",
+    "nextAction": "Add a direct SDK/resource-selection probe or extend adapter only if supported; preserve SKIP until intended resource order is actually expressible. Do not count as battle agreement or production failure.",
+    "srd": {
+      "reference": "classes.md:4828",
+      "sentence": "You can attack twice instead of once whenever you take the Attack action on your turn."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "port-attached-shares",
+    "path": "oracle/cases/port-attached-shares.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 4 \"attack cloaker & d20 18 & dice 5 & share\": TS [cloaker.hp: 91 -> 87; fighter.hp: 32 -> 28; turn.action: 1 -> 0; asks: command] Lean [asks: reaction by cloaker cloaker]",
+    "group": "formal-auto-alias",
+    "lastReached": "Input4: hit/damage reaches attached cloaker share choice; TS completes cloaker91\u219287 and fighter32\u219228; Lean still asks cloaker.",
+    "cause": "automatic share is compared literally with reactionWord cloaker, so the compulsory answer is discarded.",
+    "nextAction": "Route actual reaction identity, rerun attached target and cloaker HP; do not suppress the pending choice.",
+    "srd": {
+      "reference": "monsters-A-Z.md:3886",
+      "sentence": "In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "port-confusion-monster",
+    "path": "oracle/cases/port-confusion-monster.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": true,
+    "known": {
+      "finding": "F35",
+      "says": "at input 2 \"end & dice 2\": TS [rejected: unexpected-input] Lean [accepted]"
+    },
+    "reason": "at input 5 \"end\": TS [the case ends at a question] Lean [asks: die by ogre 1d10]",
+    "group": "incomplete-fixture-stale-known",
+    "lastReached": "All real normalized rows agree. Both now ask the Confusion d10, obey roll2 no-action behavior, refuse the attempted greatclub, and reach a new ogre start-turn1d10 at final end.",
+    "cause": "Comparator deliberately reports unfinished final questions as DIFF. Historical F35 signature at input2 is absent; this is a new signature, not a new monster-spell production defect.",
+    "nextAction": "Answer final start-turn die and finish the desired end-turn save. Rerun, then retire stale F35 fixture text only if reached behavior still agrees. Closed #1283 covers original defect.",
+    "srd": {
+      "reference": "spells.md:1157",
+      "sentence": "Each creature in a 10-foot-radius Sphere centered on a point you choose within range must succeed on a Wisdom saving throw, or that target can't take Bonus Actions or Reactions and must roll 1d10 at the start of each of its turns to determine its behavior for that turn, consulting the table below."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "port-stake-charmed",
+    "path": "oracle/cases/port-stake-charmed.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": true,
+    "known": {
+      "finding": "F30",
+      "says": "at input 1 \"hypnotic-pattern fighter & d20 2 20\": TS [rejected: bad-roll-shape; asks: save by fighter wis] Lean [accepted; turn.action: 1 -> 0; wizard.slot3: 3 -> 2; asks: command]"
+    },
+    "reason": "at input 7 \"end\": TS [the case ends at a question] Lean [asks: save by fighter wis]",
+    "group": "incomplete-fixture-stale-known",
+    "lastReached": "All real normalized rows agree. Initial Hypnotic Pattern uses Elf Advantage2/20 and succeeds; Hold Person later uses single save2 and paralyzes; both refuse premature d20; final end asks fighter Wis save.",
+    "cause": "Historical F30 Advantage failure is absent. Comparator marks a fixture ending at the same unpaid end-turn save as DIFF.",
+    "nextAction": "Answer d20 after final end (keep earlier mistimed answer as negative control if useful), rerun and retire stale F30 text only with completed intended saves. Closed #1284 covers original defect.",
+    "srd": {
+      "reference": "character-origins.md:229; spells.md:3216",
+      "sentence": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "port-tactical-master",
+    "path": "oracle/cases/port-tactical-master.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": false,
+    "known": null,
+    "reason": "at input 1 \"attack ogre & d20 15 & fighter-tactical-master/sap-slow & dice 2 & mastery-slow\": TS [accepted; + ogre has mastery-slow; ogre.hp: 68 -> 63; turn.action: 1 -> 0; turn.attacks: 0 -> 1; asks: command] Lean [rejected: unexpected-input; asks: reaction by fighter tactical-master]",
+    "group": "formal-auto-alias",
+    "lastReached": "Input1: Lean attack reaches fighter tactical-master replacement choice; TS has resolved Slow and damage68\u219263.",
+    "cause": "automatic fighter-tactical-master is compared with normalized tactical-master; Lean discards the replacement answer then refuses mastery-slow at the wrong window.",
+    "nextAction": "Preserve explicit available Tactical Master answer, verify replacement and Slow follow-up both reach.",
+    "srd": {
+      "reference": "classes.md:4842",
+      "sentence": "When you attack with a weapon whose mastery property you can use, you can replace that property with the Push, Sap, or Slow property for that attack."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "F104-breath-weapon",
+    "path": "oracle/fuzz/found/F104-breath-weapon.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": true,
+    "known": {
+      "finding": "F104",
+      "says": "at input 3 \"attack-action & species-dragonborn-breath-weapon/green cleric & d20 1 +1 for=cleric.dex & dice 10 10 & ?d20 1 +1 for=cleric.concentration\": TS [] Lean [- cleric has bless; - cleric has concentrating]"
+    },
+    "reason": "at input 3 \"attack-action & species-dragonborn-breath-weapon/green cleric & d20 1 +1 for=cleric.dex & dice 10 10 & ?d20 1 +1 for=cleric.concentration\": TS [accepted; cleric.hp: 122 -> 102; turn.action: 1 -> 0; turn.attacks: 0 -> 1] Lean [rejected: not-available]",
+    "group": "formal-auto-command",
+    "lastReached": "Input3: TS opens Attack, replaces one attack with Breath Weapon, rolls save/damage, cleric122\u2192102; no Concentration save is asked. Lean rejects replacement before damage, with action1 and attacks0.",
+    "cause": "attack-action is in automatic list and gets skipped at command frontier, so Lean never creates the attack budget required by the replacement. The old Concentration disagreement is hidden by an earlier formal driver failure.",
+    "nextAction": "Preserve meaningful explicit attack-action before ignoring helper commands. Replay to damage/concentration frontier; original known production #1427 remains separate and must not be counted newly confirmed from the present unequal reach.",
+    "srd": {
+      "reference": "character-origins.md:152; rules-glossary.md:457",
+      "sentence": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time)."
+    },
+    "newConfirmedProductionDefect": false
+  },
+  {
+    "case": "F109-magic-missile",
+    "path": "oracle/fuzz/found/F109-magic-missile.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "new-divergence",
+    "actualStatus": "DIFF",
+    "staleKnown": true,
+    "known": {
+      "finding": "F109",
+      "says": "at input 1 \"magic-missile ogre ogre ogre & shield & dice 1 for=ogre & dice 1 for=ogre & dice 1 for=ogre & ?decline counterspell\": TS [accepted; + b has shield; b.ac: 12 -> 17; b.reaction: true -> false; b.slot1: 4 -> 3] Lean [rejected: unexpected-input]"
+    },
+    "reason": "at input 1 \"magic-missile ogre ogre ogre & shield & dice 1 for=ogre & dice 1 for=ogre & dice 1 for=ogre & ?decline counterspell\": TS [rejected: not-available; asks: reaction by b counterspell] Lean [rejected: unexpected-input; a.slot1: 4 -> 3; ogre.hp: 68 -> 62; turn.action: 1 -> 0; asks: command]",
+    "group": "obsolete-invalid-fixture-order",
+    "lastReached": "TS opens Counterspell window for bystander b and rejects requested Shield; b AC/reaction/slot remain unchanged, raw offered list contains only Counterspell. Lean reorders named optional decline, resolves darts then rejects leftover Shield; ogre68\u219262.",
+    "cause": "The historical bystander Shield defect was fixed by b3caef6a8. The saved block still demands unavailable Shield. Refusal stops blocks at different partial-progress frontiers because Lean prioritizes named answers. It is not a valid completed comparison of Magic Missile damage or Counterspell timing.",
+    "nextAction": "Split a negative refusal observation (Shield unavailable while only Counterspell offered) from a valid cast: decline Counterspell before dart dice and remove impossible Shield. Rerun both and preserve wrong-target Shield assertion. No new production issue demonstrated.",
+    "srd": {
+      "reference": "spells.md:4909; spells.md:1492",
+      "sentence": "Reaction, which you take when you are hit by an attack roll or targeted by the Magic Missile spell"
+    },
+    "newConfirmedProductionDefect": false
+  }
+]

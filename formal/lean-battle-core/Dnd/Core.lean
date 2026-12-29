@@ -1522,7 +1522,8 @@ inductive Others
 /-- Whom the reaction's body targets. Its source is the reactor. -/
 inductive Aim
   | self | source | target
-  /-- The body runs against each of them. Only for forced consequences. -/
+  /-- The body runs against each of them, either a forced consequence or a paid
+  response whose targets the caller names. -/
   | each (who : Others)
   /-- Whoever bears this effect from the reactor, such as the creature that it hangs on. There is one at most (`Weapon.grips`). -/
   | bearer (effect : EffectId)
@@ -1600,6 +1601,14 @@ inductive Occasion
   | notOutright
   deriving DecidableEq, Repr
 
+/-- Targets chosen when an optional response is submitted. Spatial eligibility
+is still a caller fact; these restrictions concern count and known identities. -/
+structure ResponseTargeting where
+  targeting : Targeting
+  /-- Participants of the triggering procedure that cannot be chosen. -/
+  except : List Subject := []
+  deriving DecidableEq, Repr
+
 /-- An answer to something that has just happened: a Reaction, a free consequence, or a choice of the
 roller about its own roll. The price tells them apart. -/
 structure ReactionSpec where
@@ -1625,6 +1634,9 @@ structure ReactionSpec where
   /-- `[[a, b], [c]]`: `a` and `b`, or `c`. `[]` asks for nothing. -/
   occasions : List (List Occasion) := []
   aim : Aim
+  /-- Validate the selected set before paying, without requiring target facts
+  to offer the optional response or to decline it. -/
+  responseTargeting : Option ResponseTargeting := none
   /-- What each of them must satisfy, if it is about several. -/
   eachRequires : List Requirement := []
   /-- Rolled once for all of them, before the first body. -/

@@ -1,7 +1,7 @@
 path	records	values
-(record)	1018	armor | armor_template | background | class | class_feature | feat | … (17)
-(record).provenance<srd-5.2.1>	1018	
-(record).provenance<srd-5.2.1>.section	1018	Classes/Barbarian#Primal Champion | Classes/Bard#Epic Boon | Classes/Bard#Words of Creation | Classes/Cleric#Epic Boon | Classes/Druid#Epic Boon | Classes/Fight
+(record)	1020	armor | armor_template | background | class | class_feature | feat | … (17)
+(record).provenance<srd-5.2.1>	1020	
+(record).provenance<srd-5.2.1>.section	1020	Classes/Barbarian#Primal Champion | Classes/Bard#Epic Boon | Classes/Bard#Words of Creation | Classes/Cleric#Epic Boon | Classes/Druid#Epic Boon | Classes/Fight
 armor:acFormula<heavy_fixed>	4	
 armor:acFormula<heavy_fixed>.ac	4	14 | 16 | 17 | 18
 armor:acFormula<light_dex>	3	
@@ -188,7 +188,7 @@ class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_sp
 class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_spellbook>.changeOn<long_rest>	1	
 class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_spellbook>.choose	1	4
 class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_spellbook>.spellIds	1	
-class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_spellbook>.spellIds[]	1	acid_arrow | alarm | alter_self | animate_dead | animate_objects | arcane_eye | … (140)
+class:spellcasting<wizard_spellcasting_creation>.preparedAccess<prepared_from_spellbook>.spellIds[]	1	acid_arrow | alarm | alter_self | animate_dead | animate_objects | arcane_eye | … (141)
 class:spellcasting<wizard_spellcasting_creation>.spellSlotProjection<leveled_spell_slots>	1	
 class:spellcasting<wizard_spellcasting_creation>.spellSlotProjection<leveled_spell_slots>.resetCadence<long_rest>	1	
 class:spellcasting<wizard_spellcasting_creation>.spellSlotProjection<leveled_spell_slots>.slots	1	
@@ -199,7 +199,7 @@ class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>	1
 class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.choose	1	6
 class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.spells	1	
 class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.spells[]	1	
-class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.spells[].spellId	1	acid_arrow | alarm | alter_self | animate_dead | animate_objects | arcane_eye | … (140)
+class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.spells[].spellId	1	acid_arrow | alarm | alter_self | animate_dead | animate_objects | arcane_eye | … (141)
 class:spellcasting<wizard_spellcasting_creation>.spellbookAccess<spellbook>.spells[].spellLevel	1	1 | 2 | 3 | 4 | 5
 class:spellcasting<wizard_spellcasting_creation>.spellcastingAbility	1	int
 class:spellcasting<wizard_spellcasting_creation>.spellcastingFocuses	1	
@@ -223,15 +223,15 @@ class:startingEquipment[]<item_bundle>.coinsGp	12	11 | 15 | 19 | 28 | 4 | 5 | �
 class:startingEquipment[]<item_bundle>.id	12	option_a | option_b
 class:startingEquipment[]<item_bundle>.items	12	
 class:startingEquipment[]<item_bundle>.items[]<draft_owned_item>	12	
-class:startingEquipment[]<item_bundle>.items[]<draft_owned_item>.itemName	12	Arcane Focus (crystal) | Arcane Focus (orb) | Arrows | Artisan's Tools or Musical Instrument | Book (occult lore) | Burglar's Pack | … (34)
-class:startingEquipment[]<item_bundle>.items[]<draft_owned_item>.quantity	7	2 | 20 | 5
-class:startingEquipment[]<item_bundle>.items[]<unit_ref>	8	
-class:startingEquipment[]<item_bundle>.items[]<unit_ref>.quantity	4	2 | 4 | 6 | 8
-class:startingEquipment[]<item_bundle>.items[]<unit_ref>.unitId	8	armor_chain_mail | armor_chain_shirt | armor_leather | armor_studded_leather_armor | equipment_shield | weapon_dagger | … (10)
-class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>	1	
-class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.authoredItemId	1	Arcane Focus (Quarterstaff)
-class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.spellcastingFocusKind	1	arcane
-class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.unitId	1	weapon_quarterstaff
+class:startingEquipment[]<item_bundle>.items[]<draft_owned_item>.itemName	12	Arcane Focus (crystal) | Arcane Focus (orb) | Arrows | Artisan's Tools or Musical Instrument | Book (occult lore) | Burglar's Pack | … (23)
+class:startingEquipment[]<item_bundle>.items[]<draft_owned_item>.quantity	3	20
+class:startingEquipment[]<item_bundle>.items[]<unit_ref>	12	
+class:startingEquipment[]<item_bundle>.items[]<unit_ref>.quantity	9	2 | 4 | 5 | 6 | 8
+class:startingEquipment[]<item_bundle>.items[]<unit_ref>.unitId	12	armor_chain_mail | armor_chain_shirt | armor_leather | armor_studded_leather_armor | equipment_shield | weapon_dagger | … (19)
+class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>	2	
+class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.authoredItemId	2	Arcane Focus (Quarterstaff) | Druidic Focus (Quarterstaff)
+class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.spellcastingFocusKind	2	arcane | druidic
+class:startingEquipment[]<item_bundle>.items[]<unit_ref_with_spellcasting_focus>.unitId	2	weapon_quarterstaff
 class:subclassChoices	12	
 class:subclassChoices[]	12	
 class:subclassChoices[].level	12	3
@@ -254,8 +254,8 @@ class:weaponProficiencies[]<weapon_category_with_properties>	2
 class:weaponProficiencies[]<weapon_category_with_properties>.anyOfProperties	2	
 class:weaponProficiencies[]<weapon_category_with_properties>.anyOfProperties[]	2	finesse | light
 class:weaponProficiencies[]<weapon_category_with_properties>.category	2	martial
-class_feature:acquiredAtLevel	166	1 | 10 | 11 | 12 | 13 | 15 | … (17)
-class_feature:className	166	barbarian | bard | cleric | druid | fighter | monk | … (12)
+class_feature:acquiredAtLevel	167	1 | 10 | 11 | 12 | 13 | 15 | … (17)
+class_feature:className	167	barbarian | bard | cleric | druid | fighter | monk | … (12)
 feat:abilityScoreIncreaseChoice	3	
 feat:abilityScoreIncreaseChoice.abilityScope<all_abilities>	2	
 feat:abilityScoreIncreaseChoice.abilityScope<specific_abilities>	1	
@@ -281,7 +281,7 @@ magic_item:destruction<none>	46
 magic_item:destruction<permanent_on_empty>	27	
 magic_item:rarity	83	common | legendary | rare | uncommon | very_rare
 magic_item:requiresAttunement	83	False | True
-mechanics	592	
+mechanics	594	
 mechanics.abilities	1	
 mechanics.abilities[]	1	cha | wis
 mechanics.ability	1	int
@@ -424,30 +424,32 @@ mechanics.attachment<held_weapon>.weaponIds	1
 mechanics.attachment<held_weapon>.weaponIds[]	1	weapon_club | weapon_quarterstaff
 mechanics.attachment<hole>	65	
 mechanics.attachment<hole>.holeId	65	animal_shapes_target | arcane_eye_location | arcane_sword | barkskin_target | beacon_of_hope_target | black_tentacles_square | … (65)
-mechanics.attachment<hole>.label	65	Large spectral guardian | Large spectral intangible animal pack | Moonbeam cylinder | Zone of Truth sphere | blade wall | chosen creatures in aura | … (44)
+mechanics.attachment<hole>.label	65	Large spectral guardian | Large spectral intangible animal pack | Moonbeam cylinder | Zone of Truth sphere | blade wall | chosen creatures in aura | … (45)
 mechanics.attachment<hole>.value<area>	37	
-mechanics.attachment<hole>.value<area>.origin<point_within_range>	33	
+mechanics.attachment<hole>.value<area>.origin<point_or_object_within_range>	1	
+mechanics.attachment<hole>.value<area>.origin<point_or_object_within_range>.objectTargetRelation	1	not_worn_or_carried
+mechanics.attachment<hole>.value<area>.origin<point_within_range>	32	
 mechanics.attachment<hole>.value<area>.origin<self>	4	
 mechanics.attachment<hole>.value<area>.shape<choice>	7	
 mechanics.attachment<hole>.value<area>.shape<choice>.options	7	
 mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cube>	1	
 mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cube>.sideFeet	1	10 | 20
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>	2	
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.heightFeet	2	20
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.radiusFeet	2	10 | 30
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>	2	
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>.lengthFeet	2	100 | 60
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>.widthFeet	2	5
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>	1	
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.heightFeet	1	20
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.radiusFeet	1	10
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>	1	
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>.lengthFeet	1	60
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<line>.widthFeet	1	5
 mechanics.attachment<hole>.value<area>.shape<choice>.options[]<sphere>	3	
 mechanics.attachment<hole>.value<area>.shape<choice>.options[]<sphere>.radiusFeet	3	10 | 15
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>	1	
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxDiameterFeet	1	20
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxHeightFeet	1	20
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.thicknessFeet	1	1
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>	4	
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxHeightFeet	4	10 | 20 | 30
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxLengthFeet	4	100 | 60 | 90
-mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.thicknessFeet	4	0.0208333 | 0.0833333 | 1
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>	2	
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxDiameterFeet	2	20 | 60
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxHeightFeet	2	20
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.thicknessFeet	2	1 | 5
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>	5	
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxHeightFeet	5	10 | 20 | 30
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxLengthFeet	5	100 | 60 | 90
+mechanics.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.thicknessFeet	5	0.0208333 | 0.0833333 | 1 | 5
 mechanics.attachment<hole>.value<area>.shape<circle>	1	
 mechanics.attachment<hole>.value<area>.shape<circle>.radiusFeet	1	100
 mechanics.attachment<hole>.value<area>.shape<cube>	3	
@@ -611,8 +613,8 @@ mechanics.bonus<flat_plus_spell_slot_level>	1
 mechanics.bonus<flat_plus_spell_slot_level>.flat	1	2
 mechanics.canStopInOccupiedSpace	1	False
 mechanics.capacity<caster_ability_modifier>	1	
-mechanics.capacity<caster_ability_modifier>.ability	1	cha
-mechanics.castingTime<action>	228	
+mechanics.capacity<caster_ability_modifier>.ability	1	caster_spellcasting_ability
+mechanics.castingTime<action>	229	
 mechanics.castingTime<action>.ritual	13	True
 mechanics.castingTime<bonus_action>	22	
 mechanics.castingTime<bonus_action>.trigger<attack_outcome>	4	
@@ -714,8 +716,8 @@ mechanics.companionLifecycle<bound_companion>.touchSpellDelivery.spellRange	1	to
 mechanics.companionLifecycle<bound_companion>.touchSpellDelivery.timing	1	when_caster_casts_spell
 mechanics.componentOverride	1	
 mechanics.componentOverride.material	1	not_required
-mechanics.components	290	
-mechanics.components.m	289	1 Copper Piece | 2 Copper Pieces | False | a Holy Symbol worth 5+ GP | a ball of bat guano and sulfur | a ball of wax | … (147)
+mechanics.components	291	
+mechanics.components.m	290	1 Copper Piece | 2 Copper Pieces | False | a Holy Symbol worth 5+ GP | a ball of bat guano and sulfur | a ball of wax | … (148)
 mechanics.components.m<paired_worn_items>	1	
 mechanics.components.m<paired_worn_items>.itemKind	1	ring
 mechanics.components.m<paired_worn_items>.material	1	platinum
@@ -724,9 +726,9 @@ mechanics.components.m<paired_worn_items>.requiredFor	1	spell_duration
 mechanics.components.m<paired_worn_items>.wornBy	1	
 mechanics.components.m<paired_worn_items>.wornBy[]	1	caster | target
 mechanics.components.materialConsumed	25	True
-mechanics.components.materialCostGp	33	10 | 100 | 1000 | 150 | 1500 | 200 | … (13)
-mechanics.components.s	290	False | True
-mechanics.components.v	290	False | True
+mechanics.components.materialCostGp	37	10 | 100 | 1000 | 150 | 1500 | 200 | … (14)
+mechanics.components.s	291	False | True
+mechanics.components.v	291	False | True
 mechanics.concurrentEffectLimit	1	
 mechanics.concurrentEffectLimit.appliesTo	1	spell_duration_modes
 mechanics.concurrentEffectLimit.maximumActive	1	3
@@ -979,6 +981,7 @@ mechanics.direction.reversedDirection<reversed>.protectedTargets.effects.sourceS
 mechanics.direction.reversedDirection<reversed>.protectedTargets.effects.sourceScopedPrevention.source	1	affected_creature
 mechanics.direction.reversedDirection<reversed>.protectedTargets.location	1	outside_cylinder
 mechanics.dismissal	7	
+mechanics.dismissal.casterDies	1	disappears
 mechanics.dismissal.leavesBehind	2	equipment
 mechanics.dismissal.manualDismiss	3	bonus_action
 mechanics.dismissal.onSpawnedCreatureDamage	1	spell_ends
@@ -1004,22 +1007,23 @@ mechanics.duration.amount	2	10
 mechanics.duration.endsOn	2	
 mechanics.duration.endsOn[]	2	dismiss_no_action | incapacitated | not_carrying_weapon | use_feature_again
 mechanics.duration.unit	2	minute
-mechanics.duration<concentration>	120	
-mechanics.duration<concentration>.earlyEnd	9	
-mechanics.duration<concentration>.earlyEnd[]<area_dispersed_by_strong_wind>	3	
+mechanics.duration<concentration>	121	
+mechanics.duration<concentration>.earlyEnd	10	
+mechanics.duration<concentration>.earlyEnd[]<area_dispersed_by_strong_wind>	4	
 mechanics.duration<concentration>.earlyEnd[]<target_casts_spell>	2	
+mechanics.duration<concentration>.earlyEnd[]<target_completes_suggested_activity>	1	
 mechanics.duration<concentration>.earlyEnd[]<target_damaged_by_caster_or_ally>	1	
 mechanics.duration<concentration>.earlyEnd[]<target_deals_damage>	2	
 mechanics.duration<concentration>.earlyEnd[]<target_makes_attack_roll>	2	
 mechanics.duration<concentration>.earlyEnd[]<target_takes_damage>	3	
 mechanics.duration<concentration>.permanentIfMaintainedFull	2	True
-mechanics.duration<concentration>.upTo	120	
-mechanics.duration<concentration>.upTo.amount	120	1 | 10 | 6 | 8
-mechanics.duration<concentration>.upTo.unit	120	day | hour | minute | round
-mechanics.duration<concentration>.upTo.upcastTiers	4	
-mechanics.duration<concentration>.upTo.upcastTiers[]	4	
-mechanics.duration<concentration>.upTo.upcastTiers[].amount	4	10 | 24 | 4 | 480 | 60 | 8
-mechanics.duration<concentration>.upTo.upcastTiers[].atSlot	4	2 | 3 | 5 | 6 | 7 | 9
+mechanics.duration<concentration>.upTo	121	
+mechanics.duration<concentration>.upTo.amount	121	1 | 10 | 6 | 8
+mechanics.duration<concentration>.upTo.unit	121	day | hour | minute | round
+mechanics.duration<concentration>.upTo.upcastTiers	5	
+mechanics.duration<concentration>.upTo.upcastTiers[]	5	
+mechanics.duration<concentration>.upTo.upcastTiers[].amount	5	10 | 24 | 4 | 480 | 60 | 8
+mechanics.duration<concentration>.upTo.upcastTiers[].atSlot	5	2 | 3 | 5 | 6 | 7 | 8 | … (7)
 mechanics.duration<instantaneous>	87	
 mechanics.duration<permanent>	7	
 mechanics.duration<permanent>.endsOn	6	
@@ -1080,14 +1084,16 @@ mechanics.duration<timed>.value.upcastTiers[]	3
 mechanics.duration<timed>.value.upcastTiers[].amount	3	120 | 168 | 2 | 216 | 264 | 3 | … (14)
 mechanics.duration<timed>.value.upcastTiers[].atSlot	3	3 | 4 | 5 | 6 | 7 | 8 | … (7)
 mechanics.duration<timed>.value<half_class_level_rounded_down_hours>	1	
-mechanics.effect<add_attack_damage_dice>	2	
+mechanics.effect<add_attack_damage_dice>	3	
 mechanics.effect<add_attack_damage_dice>.damageType	2	same_as_attack
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>	1	
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice	1	
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[]	1	
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[].atLevel	1	1 | 11 | 13 | 15 | 17 | 19 | … (10)
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[].count	1	1 | 10 | 2 | 3 | 4 | 5 | … (10)
-mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dieSize	1	6
+mechanics.effect<add_attack_damage_dice>.damageType<fixed>	1	
+mechanics.effect<add_attack_damage_dice>.damageType<fixed>.damageType	1	radiant
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>	2	
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice	2	
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[]	2	
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[].atLevel	2	1 | 11 | 13 | 15 | 17 | 19 | … (10)
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dice[].count	2	1 | 10 | 2 | 3 | 4 | 5 | … (10)
+mechanics.effect<add_attack_damage_dice>.dice<class_level_table>.dieSize	2	6 | 8
 mechanics.effect<add_attack_damage_dice>.dice<rage_damage_bonus>	1	
 mechanics.effect<add_attack_damage_dice>.dice<rage_damage_bonus>.dieSize	1	6
 mechanics.effect<deal_weapon_damage>	1	
@@ -1257,7 +1263,7 @@ mechanics.exchanges[].spend<one_class_feature_use>	1
 mechanics.exchanges[].spend<one_class_feature_use>.resourceUnitId	1	druid_wild_shape
 mechanics.exchanges[].spend<spell_slot>	3	
 mechanics.familiarDismissal<caster_finishes_long_rest>	1	
-mechanics.family	592	acrobatic_movement | activation | alternate_action_cost | anchored_trigger | attack_roll_defense_choice | bonus_action_delegated_standard_actions | … (100)
+mechanics.family	594	acrobatic_movement | activation | alternate_action_cost | anchored_trigger | attack_roll_defense_choice | bonus_action_delegated_standard_actions | … (100)
 mechanics.fastWrestler	1	
 mechanics.fastWrestler.movementCost	1	no_extra_grapple_drag_cost
 mechanics.fastWrestler.targetSize	1	your_size_or_smaller
@@ -1570,7 +1576,7 @@ mechanics.healing<restore_hit_points>	1
 mechanics.hitDamageType	1	
 mechanics.hitDamageType.choice	1	
 mechanics.hitDamageType.choice[]	1	normal | radiant
-mechanics.hitLimit	1	first_target_hit_this_turn
+mechanics.hitLimit	2	every_hit | first_target_hit_this_turn
 mechanics.inactiveWhileOriginHas	1	incapacitated
 mechanics.initialPhase<attack_roll>	2	
 mechanics.initialPhase<attack_roll>.attachment<hole>	2	
@@ -1579,11 +1585,11 @@ mechanics.initialPhase<attack_roll>.attachment<hole>.label	2	creature within 5 f
 mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>	2	
 mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection	2	
 mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.mode	2	one
-mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>	1	
-mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.attachmentHoleId	1	spiritual_weapon_force
-mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.feet	1	5
-mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.targetKinds	1	
-mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.targetKinds[]	1	creature
+mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>	2	
+mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.attachmentHoleId	2	arcane_sword | spiritual_weapon_force
+mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.feet	2	5
+mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.targetKinds	2	
+mechanics.initialPhase<attack_roll>.attachment<hole>.value<target>.selection.targetKinds[]	2	creature | object
 mechanics.initialPhase<attack_roll>.attackKind	2	melee_spell_attack
 mechanics.initialPhase<attack_roll>.onHit	2	
 mechanics.initialPhase<attack_roll>.onHit[]<damage>	2	
@@ -1646,9 +1652,9 @@ mechanics.initialPhase<direct>.effects[]<composite>.effects[]<create_object>.sha
 mechanics.initialPhase<direct>.effects[]<composite>.effects[]<create_object>.shape<choice>.options[]<wall_volume>.maxHeightFeet	1	10
 mechanics.initialPhase<direct>.effects[]<composite>.effects[]<create_object>.shape<choice>.options[]<wall_volume>.maxLengthFeet	1	100
 mechanics.initialPhase<direct>.effects[]<composite>.effects[]<create_object>.shape<choice>.options[]<wall_volume>.thicknessFeet	1	0.0208333
-mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>	2	
-mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>.distanceFeet	2	5
-mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>.movementKind	2	push
+mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>	1	
+mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>.distanceFeet	1	5
+mechanics.initialPhase<direct>.effects[]<composite>.effects[]<force_move>.movementKind	1	push
 mechanics.initialPhase<direct>.effects[]<create_object>	1	
 mechanics.initialPhase<direct>.effects[]<create_object>.durability	1	
 mechanics.initialPhase<direct>.effects[]<create_object>.durability.acValue	1	12
@@ -1745,20 +1751,20 @@ mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.origin<point_with
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.origin<self>	2	
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>	3	
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options	3	
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>	2	
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.heightFeet	2	20
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.radiusFeet	2	10 | 30
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>	2	
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>.lengthFeet	2	100 | 60
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>.widthFeet	2	5
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>	1	
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxDiameterFeet	1	20
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxHeightFeet	1	20
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.thicknessFeet	1	1
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>	1	
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxHeightFeet	1	20
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxLengthFeet	1	60
-mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.thicknessFeet	1	1
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>	1	
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.heightFeet	1	20
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<cylinder>.radiusFeet	1	10
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>	1	
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>.lengthFeet	1	60
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<line>.widthFeet	1	5
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>	2	
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxDiameterFeet	2	20 | 60
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.maxHeightFeet	2	20
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_ring>.thicknessFeet	2	1 | 5
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>	2	
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxHeightFeet	2	20
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.maxLengthFeet	2	100 | 60
+mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<choice>.options[]<wall_volume>.thicknessFeet	2	1 | 5
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<circle>	1	
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<circle>.radiusFeet	1	100
 mechanics.initialPhase<save_gate>.attachment<hole>.value<area>.shape<cylinder>	2	
@@ -1788,23 +1794,22 @@ mechanics.initialPhase<save_gate>.onFail<composite>	8
 mechanics.initialPhase<save_gate>.onFail<composite>.effects	8	
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<apply_condition>	6	
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<apply_condition>.condition	6	blinded | deafened | frightened | prone | restrained
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	2	spell_duration
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	3	spell_duration | start_of_caster_next_turn
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<break_concentration>	1	
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>	5	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>	3	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr	3	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dice	3	10 | 2 | 3
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dieSize	3	10 | 6
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>	4	
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr	4	
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dice	4	10 | 2 | 3 | 6
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dieSize	4	10 | 6 | 8
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.flat	2	0
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>	2	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.axis	2	slot
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base	2	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dice	2	2 | 6
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dieSize	2	10 | 8
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel	2	
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dice	2	1
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dieSize	1	8
-mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.startingAtLevel	2	1 | 2
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>	1	
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.axis	1	slot
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base	1	
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dice	1	2
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dieSize	1	10
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel	1	
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dice	1	1
+mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.startingAtLevel	1	2
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<damage>.damageType	5	bludgeoning | psychic | radiant | thunder
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<force_fall>	1	
 mechanics.initialPhase<save_gate>.onFail<composite>.effects[]<force_fall>.direction	1	upward
@@ -1850,12 +1855,12 @@ mechanics.initialPhase<save_gate>.onSuccess<end_current_effect>	1
 mechanics.initialPhase<save_gate>.onSuccess<grab_fixed_object>	1	
 mechanics.initialPhase<save_gate>.onSuccess<half_damage>	12	
 mechanics.initialPhase<save_gate>.onSuccess<none>	6	
-mechanics.initialPhase<save_gate>.usageLimit<once_per_turn>	4	
-mechanics.initialPhase<save_gate>.usageLimit<once_per_turn>.limitGroup	4	black_tentacles_save_per_turn | cloudkill_save_per_turn | insect_plague_save_per_turn | moonbeam_save_per_turn
+mechanics.initialPhase<save_gate>.usageLimit<once_per_turn>	6	
+mechanics.initialPhase<save_gate>.usageLimit<once_per_turn>.limitGroup	6	black_tentacles_save_per_turn | blade_barrier_save_per_turn | cloudkill_save_per_turn | incendiary_cloud_save_per_turn | insect_plague_save_per_turn | moonbeam_
 mechanics.initiative<roll_advantage>	1	
 mechanics.initiative<roll_advantage>.roll	1	initiative
 mechanics.interruptsTrigger	4	False | True
-mechanics.level	290	0 | 1 | 2 | 3 | 4 | 5 | … (10)
+mechanics.level	291	0 | 1 | 2 | 3 | 4 | 5 | … (10)
 mechanics.light	1	
 mechanics.light.brightRadiusFeet	1	20
 mechanics.light.dimAdditionalFeet	1	20
@@ -2181,7 +2186,7 @@ mechanics.operations[].effect<area_anchor_or_layering_requirement>.unmetOutcome<
 mechanics.operations[].effect<area_emits_dim_light>	1	
 mechanics.operations[].effect<area_has_strong_wind>	1	
 mechanics.operations[].effect<area_is_difficult_terrain>	7	
-mechanics.operations[].effect<area_is_heavily_obscured>	4	
+mechanics.operations[].effect<area_is_heavily_obscured>	5	
 mechanics.operations[].effect<area_is_lightly_obscured>	1	
 mechanics.operations[].effect<area_is_magical_darkness>	1	
 mechanics.operations[].effect<area_movement_cost_multiplier>	2	
@@ -2206,15 +2211,10 @@ mechanics.operations[].effect<area_section_burns_away>.creatureStartsTurnInFireD
 mechanics.operations[].effect<area_section_burns_away>.exposure	1	fire
 mechanics.operations[].effect<area_section_burns_away>.section<cube>	1	
 mechanics.operations[].effect<area_section_burns_away>.section<cube>.sideFeet	1	5
-mechanics.operations[].effect<attack_roll>	3	
-mechanics.operations[].effect<attack_roll>.attackKind	3	melee_spell_attack | ranged_spell_attack
-mechanics.operations[].effect<attack_roll>.onHit	3	
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>	3	
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<fixed>	1	
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<fixed>.expr	1	
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<fixed>.expr.dice	1	4
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<fixed>.expr.dieSize	1	12
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<fixed>.expr.spellcastingMod	1	True
+mechanics.operations[].effect<attack_roll>	2	
+mechanics.operations[].effect<attack_roll>.attackKind	2	melee_spell_attack | ranged_spell_attack
+mechanics.operations[].effect<attack_roll>.onHit	2	
+mechanics.operations[].effect<attack_roll>.onHit[]<damage>	2	
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<linear_per_level>	1	
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<linear_per_level>.axis	1	slot
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<linear_per_level>.base	1	
@@ -2235,9 +2235,9 @@ mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<threshold_tier
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<threshold_tiers>.tiers[].atLevel	1	11 | 17 | 5
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<threshold_tiers>.tiers[].override	1	
 mechanics.operations[].effect<attack_roll>.onHit[]<damage>.amount<threshold_tiers>.tiers[].override.dice	1	2 | 3 | 4
-mechanics.operations[].effect<attack_roll>.onHit[]<damage>.damageType	3	fire | force
-mechanics.operations[].effect<attack_roll>.onMiss	3	
-mechanics.operations[].effect<attack_roll>.onMiss[]<none>	3	
+mechanics.operations[].effect<attack_roll>.onHit[]<damage>.damageType	2	fire
+mechanics.operations[].effect<attack_roll>.onMiss	2	
+mechanics.operations[].effect<attack_roll>.onMiss[]<none>	2	
 mechanics.operations[].effect<block_ethereal_travel>	2	
 mechanics.operations[].effect<block_flying_movement>	1	
 mechanics.operations[].effect<block_flying_movement>.includesObjects	1	True
@@ -2307,23 +2307,28 @@ mechanics.operations[].effect<composite>.effects[]<damage_structure>.amount<fixe
 mechanics.operations[].effect<composite>.effects[]<damage_structure>.damageType	1	bludgeoning
 mechanics.operations[].effect<composite>.effects[]<damage_structure>.structureContact	1	ground_in_area
 mechanics.operations[].effect<composite>.effects[]<prevent_ranged_weapon_attacks>	1	
-mechanics.operations[].effect<composite_ongoing>	2	
-mechanics.operations[].effect<composite_ongoing>.effects	2	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.holeId	1	spiritual_weapon_attack_target
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.label	1	creature within 5 feet of the force
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.mode	1	one
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.attachmentHoleId	1	spiritual_weapon_force
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.feet	1	5
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.targetKinds	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.targetKinds[]	1	creature
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attackKind	1	melee_spell_attack
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>	1	
+mechanics.operations[].effect<composite_ongoing>	3	
+mechanics.operations[].effect<composite_ongoing>.effects	3	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.holeId	2	arcane_sword_attack_target | spiritual_weapon_attack_target
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.label	2	creature within 5 feet of the force | target within 5 feet of the sword
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.mode	2	one
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.attachmentHoleId	2	arcane_sword | spiritual_weapon_force
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.relativePosition<within_feet_of_attachment>.feet	2	5
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.targetKinds	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attachment<hole>.value<target>.selection.targetKinds[]	2	creature | object
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.attackKind	2	melee_spell_attack
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<fixed>	1	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<fixed>.expr	1	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<fixed>.expr.dice	1	4
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<fixed>.expr.dieSize	1	12
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<fixed>.expr.spellcastingMod	1	True
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>	1	
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>.axis	1	slot
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>.base	1	
@@ -2334,9 +2339,9 @@ mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>.perLevel.dice	1	1
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>.perLevel.dieSize	1	8
 mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.amount<linear_per_level>.startingAtLevel	1	2
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.damageType	1	force
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onMiss	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onMiss[]<none>	1	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onHit[]<damage>.damageType	2	force
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onMiss	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<attack_roll>.onMiss[]<none>	2	
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>	1	
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.amount<linear_per_level>	1	
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.amount<linear_per_level>.axis	1	slot
@@ -2348,8 +2353,10 @@ mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.amount<linear
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.amount<linear_per_level>.perLevel.dieSize	1	6
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.amount<linear_per_level>.startingAtLevel	1	1
 mechanics.operations[].effect<composite_ongoing>.effects[]<damage>.damageType	1	fire
-mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>	1	
-mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>.maxMoveFeet	1	20
+mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>	2	
+mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>.destination<visible_space>	1	
+mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>.destination<visible_space>.chooser	1	caster
+mechanics.operations[].effect<composite_ongoing>.effects[]<reposition_attachment>.maxMoveFeet	2	20 | 30
 mechanics.operations[].effect<composite_ongoing>.effects[]<save_gate>	1	
 mechanics.operations[].effect<composite_ongoing>.effects[]<save_gate>.ability	1	con
 mechanics.operations[].effect<composite_ongoing>.effects[]<save_gate>.dc<caster_spell_save_dc>	1	
@@ -2390,11 +2397,11 @@ mechanics.operations[].effect<creature_type_ward>.specialFunctions[]<end_source_
 mechanics.operations[].effect<creature_type_ward>.specialFunctions[]<end_source_scoped_relevant_effects>.conditions[]	1	charmed | frightened
 mechanics.operations[].effect<creature_type_ward>.specialFunctions[]<end_source_scoped_relevant_effects>.possession	1	included
 mechanics.operations[].effect<creature_type_ward>.specialFunctions[]<end_source_scoped_relevant_effects>.target<touched_creature>	1	
-mechanics.operations[].effect<damage>	9	
-mechanics.operations[].effect<damage>.amount<fixed>	6	
-mechanics.operations[].effect<damage>.amount<fixed>.expr	6	
-mechanics.operations[].effect<damage>.amount<fixed>.expr.dice	6	1 | 2 | 4 | 6
-mechanics.operations[].effect<damage>.amount<fixed>.expr.dieSize	6	10 | 4 | 6
+mechanics.operations[].effect<damage>	8	
+mechanics.operations[].effect<damage>.amount<fixed>	5	
+mechanics.operations[].effect<damage>.amount<fixed>.expr	5	
+mechanics.operations[].effect<damage>.amount<fixed>.expr.dice	5	1 | 2 | 4
+mechanics.operations[].effect<damage>.amount<fixed>.expr.dieSize	5	4 | 6
 mechanics.operations[].effect<damage>.amount<fixed>.expr.flat	1	0
 mechanics.operations[].effect<damage>.amount<linear_per_level>	3	
 mechanics.operations[].effect<damage>.amount<linear_per_level>.axis	3	slot
@@ -2405,7 +2412,7 @@ mechanics.operations[].effect<damage>.amount<linear_per_level>.perLevel	3
 mechanics.operations[].effect<damage>.amount<linear_per_level>.perLevel.dice	3	1
 mechanics.operations[].effect<damage>.amount<linear_per_level>.perLevel.dieSize	1	6
 mechanics.operations[].effect<damage>.amount<linear_per_level>.startingAtLevel	3	1 | 4
-mechanics.operations[].effect<damage>.damageType	8	acid | bludgeoning | fire | force | necrotic | piercing | … (7)
+mechanics.operations[].effect<damage>.damageType	7	acid | bludgeoning | fire | force | necrotic | piercing | … (7)
 mechanics.operations[].effect<damage>.damageType<hole>	1	
 mechanics.operations[].effect<damage>.damageType<hole>.holeId	1	conjure_minor_elementals_damage_type
 mechanics.operations[].effect<damage>.damageType<hole>.label	1	elemental damage type (chosen per attack)
@@ -2417,6 +2424,7 @@ mechanics.operations[].effect<douse_exposed_flames>	1
 mechanics.operations[].effect<emit_bright_and_dim_illumination>	7	
 mechanics.operations[].effect<emit_bright_and_dim_illumination>.brightRadiusFeet	7	10 | 100 | 20 | 30 | 60
 mechanics.operations[].effect<emit_bright_and_dim_illumination>.dimAdditionalFeet	7	10 | 100 | 20 | 30 | 60
+mechanics.operations[].effect<emit_bright_and_dim_illumination>.sunlight	1	True
 mechanics.operations[].effect<emit_bright_illumination>	1	
 mechanics.operations[].effect<emit_bright_illumination>.radiusFeet	1	5
 mechanics.operations[].effect<emit_dim_illumination>	1	
@@ -2425,6 +2433,8 @@ mechanics.operations[].effect<end_current_effect_at_area_height_zero>	1
 mechanics.operations[].effect<end_if_created_in_occupied_space>	1	
 mechanics.operations[].effect<end_overlapping_spell_created_bright_or_dim_light>	1	
 mechanics.operations[].effect<end_overlapping_spell_created_bright_or_dim_light>.maxSpellLevel	1	2
+mechanics.operations[].effect<end_overlapping_spell_created_darkness>	1	
+mechanics.operations[].effect<end_overlapping_spell_created_darkness>.maxSpellLevel	1	3
 mechanics.operations[].effect<fall_to_ground>	1	
 mechanics.operations[].effect<fall_when_effect_ends>	1	
 mechanics.operations[].effect<fall_when_effect_ends>.direction	1	downward
@@ -2526,9 +2536,9 @@ mechanics.operations[].effect<modify_roll_numeric>.skillFilter<choice>.options[]
 mechanics.operations[].effect<modify_roll_numeric>.skillFilter<fixed>	1	
 mechanics.operations[].effect<modify_roll_numeric>.skillFilter<fixed>.skills	1	
 mechanics.operations[].effect<modify_roll_numeric>.skillFilter<fixed>.skills[]	1	stealth
-mechanics.operations[].effect<move_area>	2	
-mechanics.operations[].effect<move_area>.direction	2	away_from_caster
-mechanics.operations[].effect<move_area>.distanceFeet	2	10 | 50
+mechanics.operations[].effect<move_area>	3	
+mechanics.operations[].effect<move_area>.direction	3	away_from_caster
+mechanics.operations[].effect<move_area>.distanceFeet	3	10 | 50
 mechanics.operations[].effect<move_area>.includeCreaturesInArea	1	True
 mechanics.operations[].effect<negate_instant_death>	1	
 mechanics.operations[].effect<negate_instant_death>.consumesEffect	1	True
@@ -2687,10 +2697,10 @@ mechanics.operations[].effect<remote_perception>.senses	1
 mechanics.operations[].effect<remote_perception>.senses[]	1	seeing
 mechanics.operations[].effect<replace_destroyed_object_section_with_area>	1	
 mechanics.operations[].effect<replace_destroyed_object_section_with_area>.areaLabel	1	sheet of frigid air
-mechanics.operations[].effect<reposition_attachment>	8	
+mechanics.operations[].effect<reposition_attachment>	7	
 mechanics.operations[].effect<reposition_attachment>.destination<visible_unoccupied_space>	1	
 mechanics.operations[].effect<reposition_attachment>.destination<visible_unoccupied_space>.chooser	1	caster
-mechanics.operations[].effect<reposition_attachment>.maxMoveFeet	6	30 | 60
+mechanics.operations[].effect<reposition_attachment>.maxMoveFeet	5	30 | 60
 mechanics.operations[].effect<retaliatory_damage>	1	
 mechanics.operations[].effect<retaliatory_damage>.amount<fixed>	1	
 mechanics.operations[].effect<retaliatory_damage>.amount<fixed>.expr	1	
@@ -2704,8 +2714,8 @@ mechanics.operations[].effect<retaliatory_damage>.damageType<same_table_choice_a
 mechanics.operations[].effect<retaliatory_damage>.damageType<same_table_choice_as>.options[].displayName	1	chill shield | warm shield
 mechanics.operations[].effect<retaliatory_damage>.damageType<same_table_choice_as>.options[].id	1	chill | warm
 mechanics.operations[].effect<retaliatory_damage>.target	1	triggering_attacker
-mechanics.operations[].effect<save_gate>	29	
-mechanics.operations[].effect<save_gate>.ability	29	cha | con | dex | str | wis
+mechanics.operations[].effect<save_gate>	30	
+mechanics.operations[].effect<save_gate>.ability	30	cha | con | dex | str | wis
 mechanics.operations[].effect<save_gate>.attachment<area>	1	
 mechanics.operations[].effect<save_gate>.attachment<area>.origin<on_attached_creature>	1	
 mechanics.operations[].effect<save_gate>.attachment<area>.shape<cone>	1	
@@ -2721,7 +2731,7 @@ mechanics.operations[].effect<save_gate>.attachment<hole>.value<area>.shape<line
 mechanics.operations[].effect<save_gate>.attachment<hole>.value<area>.shape<line>.widthFeet	1	10
 mechanics.operations[].effect<save_gate>.attachment<hole>.value<area>.shape<sphere>	1	
 mechanics.operations[].effect<save_gate>.attachment<hole>.value<area>.shape<sphere>.radiusFeet	1	2.5
-mechanics.operations[].effect<save_gate>.dc<caster_spell_save_dc>	29	
+mechanics.operations[].effect<save_gate>.dc<caster_spell_save_dc>	30	
 mechanics.operations[].effect<save_gate>.onFail<apply_condition>	3	
 mechanics.operations[].effect<save_gate>.onFail<apply_condition>.condition	3	blinded | prone
 mechanics.operations[].effect<save_gate>.onFail<apply_condition>.duration	1	end_of_next_turn
@@ -2733,7 +2743,7 @@ mechanics.operations[].effect<save_gate>.onFail<composite>	8
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects	8	
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<apply_condition>	5	
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<apply_condition>.condition	5	blinded | poisoned | prone | restrained
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	2	current_turn | spell_duration
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	3	current_turn | spell_duration | start_of_caster_next_turn
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<block_travel>	1	
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<block_travel>.scope	1	magical_escape_from_cage
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<break_concentration>	2	
@@ -2744,20 +2754,19 @@ mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<bury_in_rub
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<bury_in_rubble>.escape<ability_check>.dc	1	20
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<bury_in_rubble>.escape<ability_check>.skill	1	athletics
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>	4	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>	2	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr	2	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dice	2	12 | 3
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dieSize	2	6
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>	3	
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr	3	
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dice	3	12 | 3 | 6
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.dieSize	3	6 | 8
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<fixed>.expr.flat	1	0
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>	2	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.axis	2	slot
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base	2	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dice	2	2 | 6
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dieSize	2	10 | 8
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel	2	
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dice	2	1
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dieSize	1	8
-mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.startingAtLevel	2	1 | 2
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>	1	
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.axis	1	slot
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base	1	
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dice	1	2
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.base.dieSize	1	10
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel	1	
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.perLevel.dice	1	1
+mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.amount<linear_per_level>.startingAtLevel	1	2
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<damage>.damageType	4	bludgeoning | radiant
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<restrict_action_usage>	1	
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<restrict_action_usage>.actions	1	
@@ -2775,11 +2784,11 @@ mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<truthfulnes
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<truthfulness_constraint>.prohibitedCommunication	1	deliberate_lie
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<truthfulness_constraint>.targetAwareness	1	aware_of_spell
 mechanics.operations[].effect<save_gate>.onFail<composite>.effects[]<waste_triggering_spell_or_effect>	1	
-mechanics.operations[].effect<save_gate>.onFail<damage>	15	
-mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>	5	
-mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr	5	
-mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr.dice	5	0 | 10 | 5
-mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr.dieSize	5	1 | 10 | 6 | 8
+mechanics.operations[].effect<save_gate>.onFail<damage>	16	
+mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>	6	
+mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr	6	
+mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr.dice	6	0 | 10 | 5 | 6
+mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr.dieSize	6	1 | 10 | 6 | 8
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<fixed>.expr.flat	3	0 | 20
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>	10	
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>.axis	10	slot
@@ -2790,7 +2799,7 @@ mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>.perLevel.dice	10	1 | 2
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>.perLevel.dieSize	1	6
 mechanics.operations[].effect<save_gate>.onFail<damage>.amount<linear_per_level>.startingAtLevel	10	2 | 3 | 5 | 6
-mechanics.operations[].effect<save_gate>.onFail<damage>.damageType	13	bludgeoning | cold | fire | force | lightning | piercing | … (10)
+mechanics.operations[].effect<save_gate>.onFail<damage>.damageType	14	bludgeoning | cold | fire | force | lightning | piercing | … (10)
 mechanics.operations[].effect<save_gate>.onFail<damage>.damageType<hole>	2	
 mechanics.operations[].effect<save_gate>.onFail<damage>.damageType<hole>.holeId	2	dragons_breath_damage_type | spirit_guardians_damage_type
 mechanics.operations[].effect<save_gate>.onFail<damage>.damageType<hole>.label	2	damage type | radiant (good or neutral caster) or necrotic (evil caster)
@@ -2803,7 +2812,7 @@ mechanics.operations[].effect<save_gate>.onFail<force_move>.distanceFeet	1	15
 mechanics.operations[].effect<save_gate>.onFail<force_move>.movementKind	1	push
 mechanics.operations[].effect<save_gate>.onFail<force_move>.originDirection	1	away_from_caster
 mechanics.operations[].effect<save_gate>.onSuccess<end_current_effect>	1	
-mechanics.operations[].effect<save_gate>.onSuccess<half_damage>	15	
+mechanics.operations[].effect<save_gate>.onSuccess<half_damage>	16	
 mechanics.operations[].effect<save_gate>.onSuccess<none>	13	
 mechanics.operations[].effect<save_gate>.onSuccess<reveal_save_outcome_to_caster>	1	
 mechanics.operations[].effect<save_gate>.saveApplication<caster_may_force_target_save>	2	
@@ -2883,7 +2892,7 @@ mechanics.operations[].trigger<attack_outcome>.filter.anyOf[].target	1	creature
 mechanics.operations[].trigger<attack_outcome>.on	4	attack_hit
 mechanics.operations[].trigger<on_affected_creature_spends_action>	2	
 mechanics.operations[].trigger<on_affected_creature_spends_action>.cost<action>	2	
-mechanics.operations[].trigger<on_area_moves_into_creature_space>	6	
+mechanics.operations[].trigger<on_area_moves_into_creature_space>	7	
 mechanics.operations[].trigger<on_area_moves_into_creature_space>.maxCreatureSize	1	huge
 mechanics.operations[].trigger<on_attached_damaged>	1	
 mechanics.operations[].trigger<on_attached_hit_by_attack_roll>	2	
@@ -2899,15 +2908,15 @@ mechanics.operations[].trigger<on_attached_targeted>.excludes	1	area_of_effect
 mechanics.operations[].trigger<on_attached_targeted>.targeting	1	
 mechanics.operations[].trigger<on_attached_targeted>.targeting[]	1	attack_roll | damaging_spell
 mechanics.operations[].trigger<on_attached_turn_end>	1	
-mechanics.operations[].trigger<on_attached_turn_start>	5	
+mechanics.operations[].trigger<on_attached_turn_start>	4	
 mechanics.operations[].trigger<on_caster_moves_on_turn>	1	
 mechanics.operations[].trigger<on_caster_spends_action>	16	
 mechanics.operations[].trigger<on_caster_spends_action>.cost<bonus_action>	8	
 mechanics.operations[].trigger<on_caster_spends_action>.cost<standard_action>	8	
 mechanics.operations[].trigger<on_caster_spends_action>.cost<standard_action>.action	8	magic
-mechanics.operations[].trigger<on_caster_spends_action>.laterTurnsOnly	4	True
+mechanics.operations[].trigger<on_caster_spends_action>.laterTurnsOnly	5	True
 mechanics.operations[].trigger<on_caster_turn_end>	3	
-mechanics.operations[].trigger<on_caster_turn_start>	3	
+mechanics.operations[].trigger<on_caster_turn_start>	4	
 mechanics.operations[].trigger<on_caster_turn_start>.turnWindow<effect_turn>	1	
 mechanics.operations[].trigger<on_caster_turn_start>.turnWindow<effect_turn>.turn	1	2 | 3 | 4
 mechanics.operations[].trigger<on_caster_turn_start>.turnWindow<effect_turn_range>	1	
@@ -2916,14 +2925,14 @@ mechanics.operations[].trigger<on_caster_turn_start>.turnWindow<effect_turn_rang
 mechanics.operations[].trigger<on_creature_attempts_magical_escape>	1	
 mechanics.operations[].trigger<on_creature_attempts_magical_escape>.methods	1	
 mechanics.operations[].trigger<on_creature_attempts_magical_escape>.methods[]	1	interplanar_travel | teleportation
-mechanics.operations[].trigger<on_creature_ends_turn_in_area>	10	
+mechanics.operations[].trigger<on_creature_ends_turn_in_area>	11	
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_area>	2	
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_area>.distanceFeet	2	10 | 5
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_area>.side	1	chosen_at_casting
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_spatial_manifestation>	1	
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_spatial_manifestation>.distanceFeet	1	10
 mechanics.operations[].trigger<on_creature_ends_turn_within_distance_of_spatial_manifestation>.requiresVisibleCreature	1	True
-mechanics.operations[].trigger<on_creature_enters_area>	13	
+mechanics.operations[].trigger<on_creature_enters_area>	14	
 mechanics.operations[].trigger<on_creature_enters_distance_of_spatial_manifestation>	2	
 mechanics.operations[].trigger<on_creature_enters_distance_of_spatial_manifestation>.creatureDispositionFilter	1	hostile_to_source
 mechanics.operations[].trigger<on_creature_enters_distance_of_spatial_manifestation>.distanceFeet	2	10
@@ -2948,10 +2957,10 @@ mechanics.operations[].trigger<on_spatial_manifestation_moves_within_distance_of
 mechanics.operations[].trigger<on_spatial_manifestation_moves_within_distance_of_creature>.requiresVisibleCreature	1	True
 mechanics.operations[].trigger<on_structure_collapses>	1	
 mechanics.operations[].trigger<on_structure_collapses>.affectedWithin	1	half_structure_height
-mechanics.operations[].trigger<passive>	59	
+mechanics.operations[].trigger<passive>	60	
 mechanics.operations[].usageLimit<once_per_round>	1	
-mechanics.operations[].usageLimit<once_per_turn>	13	
-mechanics.operations[].usageLimit<once_per_turn>.limitGroup	10	black_tentacles_save_per_turn | cloudkill_save_per_turn | conjure_animals_save_per_turn | conjure_woodland_beings_save_per_turn | guardian_of_faith_save | insec
+mechanics.operations[].usageLimit<once_per_turn>	15	
+mechanics.operations[].usageLimit<once_per_turn>.limitGroup	12	black_tentacles_save_per_turn | blade_barrier_save_per_turn | cloudkill_save_per_turn | conjure_animals_save_per_turn | conjure_woodland_beings_save_per_turn | 
 mechanics.option	1	
 mechanics.option.cost<sneak_attack_damage_dice>	1	
 mechanics.option.cost<sneak_attack_damage_dice>.dice	1	1
@@ -2991,9 +3000,23 @@ mechanics.optionSet.timing	3	resource_use
 mechanics.optionSource<class_feature_options>	1	
 mechanics.optionSource<class_feature_options>.className	1	warlock
 mechanics.optionSource<class_feature_options>.optionKind	1	eldritch_invocation
-mechanics.optional	20	False | True
+mechanics.optional	21	False | True
 mechanics.options	16	
 mechanics.options[]	16	
+mechanics.options[].afterHit	1	
+mechanics.options[].afterHit.condition	1	
+mechanics.options[].afterHit.condition.condition	1	prone
+mechanics.options[].afterHit.condition.targetSizeAtMost	1	large
+mechanics.options[].afterHit.damage	1	
+mechanics.options[].afterHit.damage.damageType	1	cold | fire
+mechanics.options[].afterHit.damage.dice	1	
+mechanics.options[].afterHit.damage.dice.dice	1	1
+mechanics.options[].afterHit.damage.dice.dieSize	1	10 | 6
+mechanics.options[].afterHit.speed	1	
+mechanics.options[].afterHit.speed.change<reduce>	1	
+mechanics.options[].afterHit.speed.change<reduce>.feet	1	10
+mechanics.options[].afterHit.speed.expires	1	start_of_your_next_turn
+mechanics.options[].afterHit.trigger	1	attack_roll_hit_dealing_damage
 mechanics.options[].attackRoll	1	
 mechanics.options[].attackRoll.appliesTo	1	same_attacker_against_self
 mechanics.options[].attackRoll.mode	1	disadvantage
@@ -3045,6 +3068,13 @@ mechanics.options[].damage<add_attack_damage_dice>.damageType	1	same_as_attack
 mechanics.options[].damage<add_attack_damage_dice>.dice	1	
 mechanics.options[].damage<add_attack_damage_dice>.dice.dice	1	1
 mechanics.options[].damage<add_attack_damage_dice>.dice.dieSize	1	8
+mechanics.options[].damageTaken	1	
+mechanics.options[].damageTaken.reduction	1	
+mechanics.options[].damageTaken.reduction.abilityModifier	1	con
+mechanics.options[].damageTaken.reduction.dice	1	
+mechanics.options[].damageTaken.reduction.dice.dice	1	1
+mechanics.options[].damageTaken.reduction.dice.dieSize	1	12
+mechanics.options[].damageTaken.trigger	1	reaction_when_you_take_damage
 mechanics.options[].displayName	12	Abyssal | Acid | Blessed Warrior | Careful Spell | Chthonic | Cloud's Jaunt | … (39)
 mechanics.options[].effectKind	1	action_casting_time_to_bonus_action_with_spell_turn_limit | component_suppression | damage_dice_reroll | damage_type_substitution | duration_extension_and_conce
 mechanics.options[].followUpAttack<follow_up_attack>	1	
@@ -3337,7 +3367,7 @@ mechanics.parts[].resource<use_count>.cap<unlimited>	1
 mechanics.parts[].trigger<finish_rest>	1	
 mechanics.parts[].trigger<finish_rest>.rest	1	short
 mechanics.perTargetCap	1	half_hit_point_maximum
-mechanics.phases	229	
+mechanics.phases	230	
 mechanics.phases[]<ability_check_gate>	1	
 mechanics.phases[]<ability_check_gate>.ability	1	caster_spellcasting_ability
 mechanics.phases[]<ability_check_gate>.attachment<hole>	1	
@@ -3538,7 +3568,7 @@ mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.count<linear
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.count<linear>.baseLevel	7	1 | 2 | 3 | 4
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.count<linear>.perSlotAboveBase	7	1
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.creatureDisposition	2	willing
-mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.disposition	12	willing
+mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.disposition	13	willing
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.mode	51	choose_up_to | one
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.objectFilter	1	
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.objectFilter.targetRelation	1	not_worn_or_carried
@@ -3546,8 +3576,8 @@ mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.objectOrLoca
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.repeatsAllowed	1	True
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.stateFilter	6	
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.stateFilter[]	6	dead | falling | zero_hp_not_dead
-mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.targetKinds	28	
-mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.targetKinds[]	28	creature | location | magical_effect | object
+mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.targetKinds	29	
+mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.targetKinds[]	29	creature | location | magical_effect | object
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.typeFilter	1	
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.typeFilter[]	1	humanoid
 mechanics.phases[]<direct>.attachment<hole>.value<target>.selection.visibility	1	caster_can_see
@@ -3658,14 +3688,13 @@ mechanics.phases[]<direct>.effects[]<create_extradimensional_space>.entry.locati
 mechanics.phases[]<direct>.effects[]<create_extradimensional_space>.entry.visibility	1	invisible
 mechanics.phases[]<direct>.effects[]<create_extradimensional_space>.entry.widthFeet	1	3
 mechanics.phases[]<direct>.effects[]<create_extradimensional_space>.onEnd<drop_contents_out>	1	
-mechanics.phases[]<direct>.effects[]<create_object>	4	
-mechanics.phases[]<direct>.effects[]<create_object>.consumable	1	True
+mechanics.phases[]<direct>.effects[]<create_object>	3	
 mechanics.phases[]<direct>.effects[]<create_object>.durability	1	
 mechanics.phases[]<direct>.effects[]<create_object>.durability.acValue	1	20
 mechanics.phases[]<direct>.effects[]<create_object>.durability.damageImmunities	1	
 mechanics.phases[]<direct>.effects[]<create_object>.durability.damageImmunities[]	1	bludgeoning | piercing | slashing
 mechanics.phases[]<direct>.effects[]<create_object>.durability.hpPerSection	1	100
-mechanics.phases[]<direct>.effects[]<create_object>.maxSize	4	gargantuan | large | medium
+mechanics.phases[]<direct>.effects[]<create_object>.maxSize	3	gargantuan | large | medium
 mechanics.phases[]<direct>.effects[]<create_object>.shape<cube>	2	
 mechanics.phases[]<direct>.effects[]<create_object>.shape<cube>.sideFeet	2	20 | 5
 mechanics.phases[]<direct>.effects[]<create_sensor>	2	
@@ -4000,7 +4029,7 @@ mechanics.phases[]<direct>.effects[]<modify_speed>.unit	2	feet
 mechanics.phases[]<direct>.effects[]<negate_named_effect>	1	
 mechanics.phases[]<direct>.effects[]<negate_named_effect>.scope	1	damage_only
 mechanics.phases[]<direct>.effects[]<negate_named_effect>.spellId	1	magic_missile
-mechanics.phases[]<direct>.effects[]<none>	28	
+mechanics.phases[]<direct>.effects[]<none>	29	
 mechanics.phases[]<direct>.effects[]<object_location_sense>	1	
 mechanics.phases[]<direct>.effects[]<object_location_sense>.blockedBy	1	any_thickness_of_lead_direct_path
 mechanics.phases[]<direct>.effects[]<object_location_sense>.maxDistanceFeet	1	1000
@@ -4030,8 +4059,10 @@ mechanics.phases[]<direct>.effects[]<revive_dead_creature>	2
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.deathWindow	2	
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.deathWindow.amount	2	1 | 10
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.deathWindow.unit	2	day | minute
-mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedDeathCauses	2	
-mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedDeathCauses[]	2	old_age
+mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedCreatureTypes	1	
+mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedCreatureTypes[]	1	undead
+mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedDeathCauses	1	
+mechanics.phases[]<direct>.effects[]<revive_dead_creature>.excludedDeathCauses[]	1	old_age
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.hitPoints	2	1
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.missingBodyParts	2	not_restored
 mechanics.phases[]<direct>.effects[]<revive_dead_creature>.returningOngoingEffects	2	
@@ -4072,7 +4103,16 @@ mechanics.phases[]<direct>.effects[]<suppress_arcane_lock>.duration	1
 mechanics.phases[]<direct>.effects[]<suppress_arcane_lock>.duration.amount	1	10
 mechanics.phases[]<direct>.effects[]<suppress_arcane_lock>.duration.unit	1	minute
 mechanics.phases[]<direct>.effects[]<teleport>	2	
-mechanics.phases[]<direct>.effects[]<teleport>.destination	2	unoccupied_visible_space
+mechanics.phases[]<direct>.effects[]<teleport>.blockedArrivalDamage	1	
+mechanics.phases[]<direct>.effects[]<teleport>.blockedArrivalDamage.damageType	1	force
+mechanics.phases[]<direct>.effects[]<teleport>.blockedArrivalDamage.expr	1	
+mechanics.phases[]<direct>.effects[]<teleport>.blockedArrivalDamage.expr.dice	1	4
+mechanics.phases[]<direct>.effects[]<teleport>.blockedArrivalDamage.expr.dieSize	1	6
+mechanics.phases[]<direct>.effects[]<teleport>.companion	1	
+mechanics.phases[]<direct>.effects[]<teleport>.companion.arrivesWithinFeet	1	5
+mechanics.phases[]<direct>.effects[]<teleport>.companion.disposition	1	willing
+mechanics.phases[]<direct>.effects[]<teleport>.companion.withinFeet	1	5
+mechanics.phases[]<direct>.effects[]<teleport>.destination	2	seen_visualized_or_described_space | unoccupied_visible_space
 mechanics.phases[]<direct>.effects[]<teleport>.maxFeet	2	30 | 500
 mechanics.phases[]<direct>.effects[]<transform_target>	1	
 mechanics.phases[]<direct>.effects[]<transform_target>.actionRestriction	1	no_spellcasting
@@ -4136,8 +4176,8 @@ mechanics.phases[]<direct>.mode.options[].effects[]<natural_weapons>.damageType<
 mechanics.phases[]<direct>.mode.options[].effects[]<natural_weapons>.replacesAbility	1	str
 mechanics.phases[]<direct>.mode.options[].effects[]<water_breathing>	1	
 mechanics.phases[]<direct>.mode.options[].id	2	aquatic_adaptation | change_appearance | image | natural_weapons | sound
-mechanics.phases[]<save_gate>	74	
-mechanics.phases[]<save_gate>.ability	74	cha | con | dex | int | str | wis
+mechanics.phases[]<save_gate>	75	
+mechanics.phases[]<save_gate>.ability	75	cha | con | dex | int | str | wis
 mechanics.phases[]<save_gate>.attachment<area>	8	
 mechanics.phases[]<save_gate>.attachment<area>.origin<self>	8	
 mechanics.phases[]<save_gate>.attachment<area>.shape<choice>	1	
@@ -4154,9 +4194,9 @@ mechanics.phases[]<save_gate>.attachment<area>.shape<cube>.sideFeet	1	15
 mechanics.phases[]<save_gate>.attachment<area>.shape<line>	2	
 mechanics.phases[]<save_gate>.attachment<area>.shape<line>.lengthFeet	2	100 | 120
 mechanics.phases[]<save_gate>.attachment<area>.shape<line>.widthFeet	2	5
-mechanics.phases[]<save_gate>.attachment<hole>	65	
-mechanics.phases[]<save_gate>.attachment<hole>.holeId	65	acid_splash_point | animal_friendship_target | animal_messenger_target | bane_target | banishment_target | bestow_curse_target | … (65)
-mechanics.phases[]<save_gate>.attachment<hole>.label	65	Celestial, Elemental, Fey, or Fiend target | burst origin | burst sphere | chosen visible creatures | creature on same plane | creature or loose object | … (20)
+mechanics.phases[]<save_gate>.attachment<hole>	66	
+mechanics.phases[]<save_gate>.attachment<hole>.holeId	66	acid_splash_point | animal_friendship_target | animal_messenger_target | bane_target | banishment_target | bestow_curse_target | … (66)
+mechanics.phases[]<save_gate>.attachment<hole>.label	66	Celestial, Elemental, Fey, or Fiend target | Large or smaller creature or object | burst origin | burst sphere | chosen visible creatures | creature on same pla
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>	19	
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>.occupantPerceptionFilter	1	can_see_area_effect
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>.origin<on_primary_target>	1	
@@ -4190,8 +4230,9 @@ mechanics.phases[]<save_gate>.attachment<hole>.value<area>.shape<sphere_cluster>
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>.shape<sphere_cluster>.count	1	4
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>.shape<sphere_cluster>.overlapResolution	1	affect_once
 mechanics.phases[]<save_gate>.attachment<hole>.value<area>.shape<sphere_cluster>.radiusFeet	1	40
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>	46	
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection	46	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>	47	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection	47	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.comprehension	1	hears_and_understands_caster
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.count	2	12 | 3
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.count<linear>	11	
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.count<linear>.base	11	1 | 3 | 4
@@ -4199,16 +4240,18 @@ mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.count<lin
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.count<linear>.perSlotAboveBase	11	1
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.creatureSizeFilter<exact>	1	
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.creatureSizeFilter<exact>.creatureSize	1	tiny
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.mode	46	any_number | choose_up_to | one
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter	2	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.maxCreatureSize	1	large
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.mode	47	any_number | choose_up_to | one
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter	3	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter.maxSize	1	large
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter.maxWeightPounds	1	500
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter.targetRelation	2	loose | not_worn_or_carried
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.objectFilter.visibility	1	caster_can_see
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.targetKinds	19	
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.targetKinds[]	19	creature | object
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.targetKinds	20	
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.targetKinds[]	20	creature | object
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.typeFilter	8	
 mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.typeFilter[]	8	beast | celestial | elemental | fey | fiend | humanoid
-mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.visibility	2	caster_can_see
+mechanics.phases[]<save_gate>.attachment<hole>.value<target>.selection.visibility	4	caster_can_see
 mechanics.phases[]<save_gate>.attachment<self>	1	
 mechanics.phases[]<save_gate>.autoFailIfTarget<creature_type>	1	
 mechanics.phases[]<save_gate>.autoFailIfTarget<creature_type>.creatureType	1	plant
@@ -4219,7 +4262,7 @@ mechanics.phases[]<save_gate>.autoSuccessIfTarget<any>.predicates[]<has_conditio
 mechanics.phases[]<save_gate>.autoSuccessIfTarget<any>.predicates[]<has_condition_immunity>.condition	1	exhaustion
 mechanics.phases[]<save_gate>.autoSuccessIfTarget<challenge_rating_not_equal>	1	
 mechanics.phases[]<save_gate>.autoSuccessIfTarget<challenge_rating_not_equal>.challengeRating	1	0
-mechanics.phases[]<save_gate>.dc<caster_spell_save_dc>	68	
+mechanics.phases[]<save_gate>.dc<caster_spell_save_dc>	69	
 mechanics.phases[]<save_gate>.dc<fixed>	5	
 mechanics.phases[]<save_gate>.dc<fixed>.dc	5	13 | 15
 mechanics.phases[]<save_gate>.dc<innate_dc>	1	
@@ -4296,7 +4339,9 @@ mechanics.phases[]<save_gate>.onFail<composite>	24
 mechanics.phases[]<save_gate>.onFail<composite>.effects	24	
 mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>	10	
 mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>.condition	10	blinded | charmed | frightened | incapacitated | poisoned | prone | … (7)
-mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	1	until_long_rest_or_greater_restoration
+mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>.duration	2	until_long_rest_or_greater_restoration
+mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>.duration.amount	1	1
+mechanics.phases[]<save_gate>.onFail<composite>.effects[]<apply_condition>.duration.unit	1	minute
 mechanics.phases[]<save_gate>.onFail<composite>.effects[]<cap_attack_action_attacks>	1	
 mechanics.phases[]<save_gate>.onFail<composite>.effects[]<cap_attack_action_attacks>.maxAttacks	1	1
 mechanics.phases[]<save_gate>.onFail<composite>.effects[]<caster_directed_movement>	1	
@@ -4533,6 +4578,17 @@ mechanics.phases[]<save_gate>.onFail<damage>.amount<threshold_tiers>.tiers[].ove
 mechanics.phases[]<save_gate>.onFail<damage>.damageType	19	acid | cold | fire | force | lightning | necrotic | … (9)
 mechanics.phases[]<save_gate>.onFail<damage>.damageType<same_choice_as>	1	
 mechanics.phases[]<save_gate>.onFail<damage>.damageType<same_choice_as>.holeId	1	species_dragonborn_draconic_ancestry_damage_type
+mechanics.phases[]<save_gate>.onFail<enclose_target>	1	
+mechanics.phases[]<save_gate>.onFail<enclose_target>.barrierDamage	1	immune_to_all_damage
+mechanics.phases[]<save_gate>.onFail<enclose_target>.breathing	1	can_breathe_inside
+mechanics.phases[]<save_gate>.onFail<enclose_target>.damageAcrossBarrier	1	none
+mechanics.phases[]<save_gate>.onFail<enclose_target>.destroyedBySpellId	1	disintegrate
+mechanics.phases[]<save_gate>.onFail<enclose_target>.movableBy	1	other_creatures
+mechanics.phases[]<save_gate>.onFail<enclose_target>.passage	1	nothing_in_or_out
+mechanics.phases[]<save_gate>.onFail<enclose_target>.rolledByEnclosedCreature	1	
+mechanics.phases[]<save_gate>.onFail<enclose_target>.rolledByEnclosedCreature.cost	1	action
+mechanics.phases[]<save_gate>.onFail<enclose_target>.rolledByEnclosedCreature.maxDistance	1	half_speed
+mechanics.phases[]<save_gate>.onFail<enclose_target>.weight	1	weightless
 mechanics.phases[]<save_gate>.onFail<levitate_target>	1	
 mechanics.phases[]<save_gate>.onFail<levitate_target>.casterAltitudeControl	1	
 mechanics.phases[]<save_gate>.onFail<levitate_target>.casterAltitudeControl.cost	1	magic_action_on_caster_turn
@@ -4583,7 +4639,7 @@ mechanics.phases[]<save_gate>.onSuccess<modify_roll_advantage>.expiresOn<caster_
 mechanics.phases[]<save_gate>.onSuccess<modify_roll_advantage>.mode	1	disadvantage
 mechanics.phases[]<save_gate>.onSuccess<modify_roll_advantage>.on	1	
 mechanics.phases[]<save_gate>.onSuccess<modify_roll_advantage>.on[]	1	attack_roll
-mechanics.phases[]<save_gate>.onSuccess<none>	46	
+mechanics.phases[]<save_gate>.onSuccess<none>	47	
 mechanics.phases[]<save_gate>.onSuccess<planar_entity_answers>	1	
 mechanics.phases[]<save_gate>.onSuccess<planar_entity_answers>.answer	1	
 mechanics.phases[]<save_gate>.onSuccess<planar_entity_answers>.answer.fallback	1	short_phrase_if_one_word_misleading
@@ -4617,7 +4673,7 @@ mechanics.phases[]<save_gate>.repeatSaves[].onSuccess	16	ends_on_target
 mechanics.phases[]<save_gate>.repeatSaves[].onlyWhen	1	target_lacks_line_of_sight_to_caster
 mechanics.phases[]<save_gate>.repeatSaves[].rollMode	1	advantage
 mechanics.phases[]<save_gate>.repeatSaves[].successesRequired	1	3
-mechanics.phases[]<save_gate>.saveAppliesIf	4	unwilling_creature_target | unwilling_target
+mechanics.phases[]<save_gate>.saveAppliesIf	5	unwilling_creature_target | unwilling_target
 mechanics.phases[]<save_gate>.saveCoverBenefit	1	denied
 mechanics.pool<charge_pool>	6	
 mechanics.pool<charge_pool>.cap<fixed>	6	
@@ -4649,8 +4705,8 @@ mechanics.punchAndGrab.options[]	1	damage | grapple
 mechanics.punchAndGrab.trigger	1	attack_action_unarmed_strike_hit_on_turn
 mechanics.punchAndGrab.usageLimit<once_per_turn>	1	
 mechanics.radiusFeet	1	10
-mechanics.range<point>	175	
-mechanics.range<point>.feet	174	10 | 100 | 120 | 150 | 2640000 | 30 | … (12)
+mechanics.range<point>	176	
+mechanics.range<point>.feet	175	10 | 100 | 120 | 150 | 2640000 | 30 | … (12)
 mechanics.range<point>.feet<threshold_tiers>	1	
 mechanics.range<point>.feet<threshold_tiers>.axis	1	character
 mechanics.range<point>.feet<threshold_tiers>.base	1	15
@@ -4663,7 +4719,8 @@ mechanics.range<touch>	57
 mechanics.range<unlimited>	2	
 mechanics.reassertWindow	2	
 mechanics.reassertWindow.hours	2	24
-mechanics.reassertWindow.maxReassertPerCast	2	3 | 4
+mechanics.reassertWindow.maxReassertPerCast	1	4
+mechanics.reassertWindow.maxReassertPerCast<creation_menu>	1	
 mechanics.recipient<drink_or_administer>	21	
 mechanics.recipient<drink_or_administer>.administerRangeFeet	21	5
 mechanics.recipient<drink_or_administer>.requirement	21	swallow
@@ -4801,21 +4858,21 @@ mechanics.resource<use_count>	34
 mechanics.resource<use_count>.cap<ability_modifier>	2	
 mechanics.resource<use_count>.cap<ability_modifier>.ability	2	cha | wis
 mechanics.resource<use_count>.cap<ability_modifier>.minimum	2	1
-mechanics.resource<use_count>.cap<fixed>	19	
-mechanics.resource<use_count>.cap<fixed>.uses	19	1 | 2
+mechanics.resource<use_count>.cap<fixed>	18	
+mechanics.resource<use_count>.cap<fixed>.uses	18	1 | 2
 mechanics.resource<use_count>.cap<linear_per_level>	1	
 mechanics.resource<use_count>.cap<linear_per_level>.axis	1	class
 mechanics.resource<use_count>.cap<linear_per_level>.base	1	2
 mechanics.resource<use_count>.cap<linear_per_level>.perLevel	1	1
 mechanics.resource<use_count>.cap<linear_per_level>.startingAtLevel	1	2
 mechanics.resource<use_count>.cap<proficiency_bonus>	4	
-mechanics.resource<use_count>.cap<threshold_tiers>	6	
-mechanics.resource<use_count>.cap<threshold_tiers>.axis	6	class
-mechanics.resource<use_count>.cap<threshold_tiers>.base	6	1 | 2
-mechanics.resource<use_count>.cap<threshold_tiers>.tiers	6	
-mechanics.resource<use_count>.cap<threshold_tiers>.tiers[]	6	
-mechanics.resource<use_count>.cap<threshold_tiers>.tiers[].atLevel	6	10 | 12 | 13 | 17 | 18 | 3 | … (8)
-mechanics.resource<use_count>.cap<threshold_tiers>.tiers[].value	6	2 | 3 | 4 | 5 | 6
+mechanics.resource<use_count>.cap<threshold_tiers>	7	
+mechanics.resource<use_count>.cap<threshold_tiers>.axis	7	class
+mechanics.resource<use_count>.cap<threshold_tiers>.base	7	1 | 2
+mechanics.resource<use_count>.cap<threshold_tiers>.tiers	7	
+mechanics.resource<use_count>.cap<threshold_tiers>.tiers[]	7	
+mechanics.resource<use_count>.cap<threshold_tiers>.tiers[].atLevel	7	10 | 11 | 12 | 13 | 17 | 18 | … (9)
+mechanics.resource<use_count>.cap<threshold_tiers>.tiers[].value	7	2 | 3 | 4 | 5 | 6
 mechanics.resource<use_count>.cap<unlimited>	2	
 mechanics.resourceUnitId	1	bard_bardic_inspiration
 mechanics.revertOnZeroHp	1	True
@@ -4832,7 +4889,7 @@ mechanics.savingThrow.onFail<apply_condition>.duration<timed>	1
 mechanics.savingThrow.onFail<apply_condition>.duration<timed>.value	1	
 mechanics.savingThrow.onFail<apply_condition>.duration<timed>.value.amount	1	1
 mechanics.savingThrow.onFail<apply_condition>.duration<timed>.value.unit	1	hour
-mechanics.school	290	abjuration | conjuration | divination | enchantment | evocation | illusion | … (8)
+mechanics.school	291	abjuration | conjuration | divination | enchantment | evocation | illusion | … (8)
 mechanics.selectionRepeatability<unique>	1	
 mechanics.sense	1	
 mechanics.sense.creatureTypes	1	
@@ -5005,13 +5062,13 @@ mechanics.trigger	1	short_rest_completion
 mechanics.trigger<attack_damage_roll>	1	
 mechanics.trigger<attack_damage_roll>.attackWeapon<melee_weapon_held_with_two_hands>	1	
 mechanics.trigger<attack_damage_roll>.attackWeapon<melee_weapon_held_with_two_hands>.propertyGate	1	two_handed_or_versatile
-mechanics.trigger<attack_outcome>	15	
-mechanics.trigger<attack_outcome>.filter	14	
-mechanics.trigger<attack_outcome>.filter.anyOf	14	
-mechanics.trigger<attack_outcome>.filter.anyOf[]	14	
+mechanics.trigger<attack_outcome>	16	
+mechanics.trigger<attack_outcome>.filter	15	
+mechanics.trigger<attack_outcome>.filter.anyOf	15	
+mechanics.trigger<attack_outcome>.filter.anyOf[]	15	
 mechanics.trigger<attack_outcome>.filter.anyOf[].attackAbility	2	str
 mechanics.trigger<attack_outcome>.filter.anyOf[].attackRange	1	melee
-mechanics.trigger<attack_outcome>.filter.anyOf[].attackSource	11	unarmed_strike | weapon
+mechanics.trigger<attack_outcome>.filter.anyOf[].attackSource	12	unarmed_strike | weapon
 mechanics.trigger<attack_outcome>.filter.anyOf[].grantedBy	1	flurry_of_blows
 mechanics.trigger<attack_outcome>.filter.anyOf[].target	10	creature
 mechanics.trigger<attack_outcome>.filter.anyOf[].turn	2	your_turn
@@ -5019,8 +5076,8 @@ mechanics.trigger<attack_outcome>.filter.anyOf[].weaponCategory	1	martial | simp
 mechanics.trigger<attack_outcome>.filter.anyOf[].weaponMastery	1	usable
 mechanics.trigger<attack_outcome>.filter.anyOf[].weaponProperties	2	
 mechanics.trigger<attack_outcome>.filter.anyOf[].weaponProperties[]	2	finesse | light
-mechanics.trigger<attack_outcome>.filter.anyOf[].weaponUsage	2	melee | ranged
-mechanics.trigger<attack_outcome>.on	15	attack_damage_dealt | attack_hit | attack_made | attack_missed
+mechanics.trigger<attack_outcome>.filter.anyOf[].weaponUsage	3	melee | ranged
+mechanics.trigger<attack_outcome>.on	16	attack_damage_dealt | attack_hit | attack_made | attack_missed
 mechanics.trigger<caster_defined_glyph_trigger>	1	
 mechanics.trigger<caster_defined_glyph_trigger>.commonEvents	1	
 mechanics.trigger<caster_defined_glyph_trigger>.commonEvents.closeableObject	1	
@@ -5422,17 +5479,17 @@ statBlock.actions[]<executable>.procedure<save>.onFail<damage>.amount<fixed>.exp
 statBlock.actions[]<executable>.procedure<save>.onFail<damage>.amount<fixed>.static	48	14 | 16 | 17 | 18 | 21 | 22 | … (28)
 statBlock.actions[]<executable>.procedure<save>.onFail<damage>.damageType	48	acid | cold | fire | lightning | poison
 statBlock.actions[]<executable>.procedure<save>.onSuccess<half_damage>	48	
-statBlock.actions[]<executable>.procedure<spellcasting>	49	
-statBlock.actions[]<executable>.procedure<spellcasting>.ability	49	cha | int | wis
-statBlock.actions[]<executable>.procedure<spellcasting>.components	42	
-statBlock.actions[]<executable>.procedure<spellcasting>.components.m	42	False
-statBlock.actions[]<executable>.procedure<spellcasting>.components.s	42	False | True
-statBlock.actions[]<executable>.procedure<spellcasting>.components.v	42	False | True
-statBlock.actions[]<executable>.procedure<spellcasting>.groups	49	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.resourceRefs<none>	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[]	46	
+statBlock.actions[]<executable>.procedure<spellcasting>	51	
+statBlock.actions[]<executable>.procedure<spellcasting>.ability	51	cha | int | wis
+statBlock.actions[]<executable>.procedure<spellcasting>.components	44	
+statBlock.actions[]<executable>.procedure<spellcasting>.components.m	44	False
+statBlock.actions[]<executable>.procedure<spellcasting>.components.s	44	False | True
+statBlock.actions[]<executable>.procedure<spellcasting>.components.v	44	False | True
+statBlock.actions[]<executable>.procedure<spellcasting>.groups	51	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.resourceRefs<none>	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[]	48	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].castAtLevel	18	2 | 3 | 4 | 5
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].restriction	17	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].restriction.authoredExpression	17	24-hour duration | Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain
@@ -5464,13 +5521,13 @@ statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].restriction.deltas[]<transformation_form_creature_type_limit>	12	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].restriction.deltas[]<transformation_form_creature_type_limit>.creatureTypes	12	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].restriction.deltas[]<transformation_form_creature_type_limit>.creatureTypes[]	12	beast | humanoid
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].spellId	46	acid_arrow | animal_friendship | charm_monster | command | dancing_lights | darkness | … (37)
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>.ordinals	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>.ordinals[]	46	1 | 2
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells	46	
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[]	46	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<at_will>.spells[].spellId	48	acid_arrow | animal_friendship | charm_monster | command | dancing_lights | darkness | … (37)
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>.ordinals	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.resourceRefs<some>.ordinals[]	48	1 | 2
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[]	48	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].castAtLevel	12	2 | 3 | 4 | 5 | 6 | 7 | … (7)
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].restriction	3	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].restriction.authoredExpression	3	can create wine instead of water | cast before combat | self only
@@ -5482,26 +5539,26 @@ statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].restriction.deltas[]<created_substance_substitution>.substitute	1	wine
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].restriction.deltas[]<target_limit>	1	
 statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].restriction.deltas[]<target_limit>.target	1	self
-statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].spellId	46	animal_messenger | animate_dead | chain_lightning | charm_person | clairvoyance | command | … (71)
-statBlock.actions[]<executable>.procedure<spellcasting>.name	49	Fog Cloud (1/Day) | Read Thoughts | Sleep (1/Day) | Spellcasting
+statBlock.actions[]<executable>.procedure<spellcasting>.groups[]<limited>.spells[].spellId	48	animal_messenger | animate_dead | calm_emotions | chain_lightning | charm_person | clairvoyance | … (72)
+statBlock.actions[]<executable>.procedure<spellcasting>.name	51	Fog Cloud (1/Day) | Read Thoughts | Sleep (1/Day) | Spellcasting
 statBlock.actions[]<executable>.procedure<spellcasting>.spellAttackBonus<literal>	13	
 statBlock.actions[]<executable>.procedure<spellcasting>.spellAttackBonus<literal>.value	13	10 | 11 | 12 | 13 | 14 | 15 | … (9)
-statBlock.actions[]<executable>.procedure<spellcasting>.spellSaveDc<fixed>	47	
-statBlock.actions[]<executable>.procedure<spellcasting>.spellSaveDc<fixed>.dc	47	10 | 12 | 13 | 14 | 15 | 16 | … (15)
+statBlock.actions[]<executable>.procedure<spellcasting>.spellSaveDc<fixed>	48	
+statBlock.actions[]<executable>.procedure<spellcasting>.spellSaveDc<fixed>.dc	48	10 | 12 | 13 | 14 | 15 | 16 | … (15)
 statBlock.actions[]<executable>.procedureOrdinal	321	1 | 2 | 3 | 4 | 5
 statBlock.actions[]<executable>.resourceRefs<none>	321	
 statBlock.actions[]<executable>.resourceRefs<some>	50	
 statBlock.actions[]<executable>.resourceRefs<some>.ordinals	50	
 statBlock.actions[]<executable>.resourceRefs<some>.ordinals[]	50	1 | 2
-statBlock.actions[]<textOnly>	122	
-statBlock.actions[]<textOnly>.description	122	*Dexterity Saving Throw:* DC 13, one creature the spider can see within 60 feet. *Failure:* The target has the Restrained condition until the web is destroyed (
-statBlock.actions[]<textOnly>.name	122	Animate Trees | Antennae | Baleful Command | Bite | Bite (Bat or Vampire Form Only) | Bite (Bear or Hybrid Form Only) | … (96)
-statBlock.actions[]<textOnly>.procedureOrdinal	122	1 | 2 | 3 | 4 | 5
-statBlock.actions[]<textOnly>.reason	122	unsupported_action_shape | unsupported_procedure_family
-statBlock.actions[]<textOnly>.resourceRefs<none>	102	
-statBlock.actions[]<textOnly>.resourceRefs<some>	31	
-statBlock.actions[]<textOnly>.resourceRefs<some>.ordinals	31	
-statBlock.actions[]<textOnly>.resourceRefs<some>.ordinals[]	31	1 | 2
+statBlock.actions[]<textOnly>	120	
+statBlock.actions[]<textOnly>.description	120	*Dexterity Saving Throw:* DC 13, one creature the spider can see within 60 feet. *Failure:* The target has the Restrained condition until the web is destroyed (
+statBlock.actions[]<textOnly>.name	120	Animate Trees | Antennae | Baleful Command | Bite | Bite (Bat or Vampire Form Only) | Bite (Bear or Hybrid Form Only) | … (95)
+statBlock.actions[]<textOnly>.procedureOrdinal	120	1 | 2 | 3 | 4 | 5
+statBlock.actions[]<textOnly>.reason	120	unsupported_action_shape | unsupported_procedure_family
+statBlock.actions[]<textOnly>.resourceRefs<none>	101	
+statBlock.actions[]<textOnly>.resourceRefs<some>	30	
+statBlock.actions[]<textOnly>.resourceRefs<some>.ordinals	30	
+statBlock.actions[]<textOnly>.resourceRefs<some>.ordinals[]	30	1 | 2
 statBlock.alignment	330	unaligned
 statBlock.alignment.morality	205	evil | good | neutral
 statBlock.alignment.order	205	chaotic | lawful | neutral

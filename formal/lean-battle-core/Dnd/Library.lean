@@ -992,10 +992,20 @@ theorem react_asks (hr : s.Ready rs) {r : CreatureId} {spec : ReactionSpec} {ctx
     step rs s (.react spec.id fs) = .ok { s.updateCreature r (Creature.pay spec.price) with
       stack := response s ctx r spec fs :: alterRoll ctx spec.alters rest } := by
   obtain ⟨hw, ho, _, _, he, _⟩ := offered hr hs
-  rw [(step_ok_iff hw).mpr (.react hs he fits)]
+  have selected : (s.responseSelection ctx r spec).all (·.accepts fs) = true := by
+    cases hsel : s.responseSelection ctx r spec with
+    | none => rfl
+    | some selection =>
+      cases htargets : selection.checked fs with
+      | none => simp [response, hsel, htargets, Frame.need] at hn
+      | some targets => simp [ResponseSelection.accepts, htargets]
+  rw [(step_ok_iff hw).mpr (.react hs he fits selected)]
   congr 1
   refine settle_hole ((s.updateCreature_same r (f := Creature.pay spec.price) fun _ => rfl).outcome?.trans ho) rfl ?_
-  revert hn; unfold response; cases spec.aim <;> cases spec.body <;> exact id
+  revert hn; unfold response
+  split
+  · split <;> exact id
+  · cases spec.aim <;> cases spec.body <;> exact id
 
 /-! ## 5. What a trigger offers -/
 
@@ -1572,7 +1582,16 @@ private theorem step_kept (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : 
     simp only [State.paid, hole] at h
     refine key _ ⟨rfl, rfl⟩ ⟨rfl, by simp⟩ (fun f hf => ?_) h
     rcases List.mem_cons.mp hf with rfl | hf
-    · unfold response; cases spec.aim <;> exact fun i hi => hu spec hspec i hi _
+    · cases hsel : s.responseSelection ctx r spec with
+      | none =>
+        simp only [response, hsel]
+        cases spec.aim <;> exact fun i hi => hu spec hspec i hi _
+      | some selection =>
+        cases htargets : selection.checked fs with
+        | none => simp [response, hsel, htargets]
+        | some targets =>
+          simp only [response, hsel, htargets]
+          exact fun i hi => hu spec hspec i hi _
     · refine alterRoll_all (φ := fun f => Pending rs A { s with stack := [f] }) ?_ ?_ ?_ f hf f (by simp)
       · intro x todo
         simp only [Pending, List.mem_singleton, forall_eq, (Ctx.alters_keep spec.alters x).1]

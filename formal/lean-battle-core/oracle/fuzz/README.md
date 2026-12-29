@@ -14,13 +14,35 @@ ORACLE_CASES=oracle/fuzz/found oracle/run.sh --all   # all cases that were kept,
 ORACLE_CASES=oracle/fuzz/found VERBOSE=1 oracle/run.sh F74  # one of them, with each engine's own words
 ```
 
-It needs the engine of `oracle/setup-ts.sh`, or `ORACLE_ENGINE`. One line for each battle, then the new cases, then what the battles had in them, and the
-summary as the last line. The exit status is 0 if nothing is new, and 1 if something is new, if a battle broke or hit its limit of time (90 s; 80 answer batches for one command), or
-if fewer than 95% of the battles reached their last step with a command besides `end`. Seeds 1 to 300 have 298 of 300, seeds 5001 to 6000 have 993 of 1000. An engine that takes no roster or no command ends far below that. So one seed alone that gets stuck fails too.
-`FUZZ_AGAIN="F74 F75"` writes a small case for each of these too, though they are on record. `FUZZ_JOBS` (3) processes play at once, `FUZZ_SHRINK` (60) is the number of new disagreements that are shrunk, `FUZZ_SHRINK_SECONDS` (60) the time for each.
+It needs the engine of `oracle/setup-ts.sh`, or `ORACLE_ENGINE`. Output separates requested seeds, opening probes, admitted histories, command horizons and winners. A seed may try up to eight rosters. Every probe keeps its own setup, empty-input replay and raw opening diagnostics in its checkpoint directory. Only the admitted roster owns the flat history findings, failures and accepted steps; an earlier failed roster never becomes a defect in a later winning battle.
 
-A line says: seed, steps carried out of steps wanted, how it ended, who fought (`/p` party, `/f` foes), what was found. `won` is a battle that Lean has declared finished,
-`no way on` one in which twelve commands in a row did not work in both engines.
+The exit status is 1 for a new finding, infrastructure failure, elapsed timeout, or fewer than 95% of **requested seeds** reaching a native winner or their command horizon with a command besides `end`. Engine-only runs count engine winners separately and claim no Lean agreement. A typed unsupported/rejected roster may be retried; it is a setup refusal, without a rule-defect claim. Missing or malformed output and native process errors are infrastructure failures even if a later roster admits. A well-formed opening difference remains a finding, with its own replay; an independent opening law stops that seed immediately. Deduplicating equivalent opening signatures does not turn their probe count into a battle count.
+
+`FUZZ_AGAIN="F74 F75"` retains cases for those recorded findings too. `FUZZ_JOBS` (3) processes play at once, `FUZZ_SHRINK` (60) limits new disagreements to shrink, and `FUZZ_SHRINK_SECONDS` (60) limits each shrink. Opening reproductions keep zero accepted inputs and bypass command shrinking. The executable reproduction stays an ordinary case; the diagnostic receipt retains opening identity and raw records.
+
+A seed line records adopted steps/wanted steps, termination, roster (`/p` party, `/f` foes), and findings. `won` means the lane's engine declared a winner; a command horizon is not a finished battle. `no way on` means twelve command proposals in a row did not work. Historical counts of 298/300 and 993/1000 reaching their horizons used older inputs and reporting; they do not establish present agreement or completed-battle coverage.
+
+`pnpm exec node oracle/fuzz/opening-accounting.test.mjs` exercises actual Duel/comparator/CLI accounting with controlled adapter records. Checkpoint, deadline and opening-law controls cover durability and recovery. These protocol controls are separate from engine rule fault qualification. The diagnostic timing runner requires first-probe admission for a clean timing job; rejected setups remain visible without becoming law findings, and all measured durations remain in their original distributions.
+
+## Concentration and Cutting Words qualification
+
+With the current bundle available as `ORACLE_ENGINE`, run from `formal/lean-battle-core`:
+
+```sh
+node oracle/fuzz/concentration-replacement.test.mjs --engine
+node oracle/fuzz/cutting-words-timing.test.mjs
+node oracle/fuzz/downed-source-engine.test.mjs
+```
+
+`DND_REPO` can name the frozen installed production checkout used to build the bundle. Keep the named revision, bundle and production package inputs together; a separately built bundle is not evidence for changed source. Run engine checks under the repository's shared resource guard.
+
+The first two commands are strict checks: on production `45e71b9e65` they exit 1 for existing [Concentration replacement #1454](https://github.com/dearlordylord/5e-quint/issues/1454) and [post-Cutting-Words defense #1453](https://github.com/dearlordylord/5e-quint/issues/1453), after their reached bundle-fault controls execute. A nonzero exit alone is not defect evidence: inspect each receipt for reached actions, complete consequences, violations and setup failures. Receipts, raw observations and planted bundles are retained in new directories under `oracle/.engine/`; the controls leave production source unchanged.
+
+Concentration checks nine replacement cast histories: first target save and surviving effect identities are independent assertions. Successful Counterspell prevents that target save. Non-Concentration casting and another caster's Bane preserve the original effect. The stale-die refusal is adapter validation, not a direct reducer invalid-input proof. The retained-effect bundle fault must newly fail a clean Reaction-window history; a baseline-red cast does not count as a newly detected fault.
+
+Cutting Words checks a converted miss and surviving-hit resolve/decline paths for both Shield and Uncanny Dodge. Each planted debit records its own reached counter delta and the actual reduced attack total against the defender's AC. Synthetic checker mutations remain separate from these real bundle faults. Exported cases and raw stepwise observations support differential replay; the export groups through the reduction so intermediate combined versus serial questions do not hide the disputed after-cut offer; six fresh TS replays verify the grouped checkpoints and final resources.
+
+The downed-source check covers HP 1 and 5 against failed and successful Hellish Rebuke saves. Both downed branches forbid a fresh Horde Breaker; both surviving branches actually finish the second attack against its target. Reaction payment is checked before automatic turn advancement can restore it. These are bounded action histories, not completed battles, MCP play, general rule qualification or Quint MBT.
 
 ## How it works
 
@@ -121,11 +143,11 @@ Current checks cover these parts of #1380:
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
 | Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
 | Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within the maximum, with what Aid and its like add | Damage conservation across a form, Temporary Hit Point replacement |
-| Downed creatures | No attack roll at 0 Hit Points. One fixed case checks that a Ranger whom Hellish Rebuke drops is not offered Horde Breaker | Other follow-up attacks and other Reactions that drop their attacker, in random battles |
+| Downed creatures | No attack roll at 0 Hit Points. Four bounded histories check failed/successful Hellish Rebuke saves: a downed Ranger gets no Horde Breaker, while a surviving Ranger completes the second attack | Other follow-up attacks and other Reactions that drop their attacker, in random battles |
 
 This table describes the predicates, not proof that random generation reached every branch. The planted predicate faults do not replace planted faults in the engine. Keep #1380 open until its requested laws and first full-run evidence are complete.
 
-The last recorded differential run failed before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. The current deadline head has not rerun that differential lane. Engine-only qualification does not qualify or replace it.
+Historical result at `5072ef73ab`: the differential run failed before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. That historical result is superseded for saved-case replay by the [29 December 2026 baseline](../reports/2026-12-29-baseline.md), which records 382 files at `45e71b9e65`. Random-play and rule-law results remain separately reported. Engine-only qualification does not replace the differential lane.
 
 
 ## Standalone controls
@@ -147,16 +169,18 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 10. `deadline-engine.test.mjs`
 11. `downed-source-engine.test.mjs`
 12. `opening-law-report.test.mjs`
-13. `laws.test.mjs` (also `pnpm test:formal-laws`)
-14. `attack-surge-engine.test.mjs`
-15. `requested-facts-engine.test.mjs`
-16. `opposed-roll-adapter.test.mjs`
-17. `accepted-ledgers.test.mjs`
-18. `resource-ledger.test.mjs`
-19. `resource-ledger-source-plants.test.mjs`
-20. `resource-engine.test.mjs`
-21. `cast-ledger.test.mjs`
-22. `cast-engine.test.mjs full`
+13. `opening-accounting.test.mjs`
+14. `deadline-timing-outcomes.test.mjs`
+15. `laws.test.mjs` (also `pnpm test:formal-laws`)
+16. `attack-surge-engine.test.mjs`
+17. `requested-facts-engine.test.mjs`
+18. `opposed-roll-adapter.test.mjs`
+19. `accepted-ledgers.test.mjs`
+20. `resource-ledger.test.mjs`
+21. `resource-ledger-source-plants.test.mjs`
+22. `resource-engine.test.mjs`
+23. `cast-ledger.test.mjs`
+24. `cast-engine.test.mjs full`
 
 The Action Surge fixture checks one offered and paid Fighter5 Surge immediately
 after the ordinary action is exhausted. Four subprocesses compare the clean

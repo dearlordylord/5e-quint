@@ -1,0 +1,620 @@
+{
+  "scope": "Primary-hit Hellish Rebuke before fresh Cleave; focused run only.",
+  "status": "PASS",
+  "candidateCommit": "33838284488e6d9fc21ed5e292bd4a658e8f2f69",
+  "receiptFormalRevision": "58d64d1b13d29cb8c2b388adbcb6f3a93cfcbe49",
+  "receiptRevisionExplanation": "Run4 recorded parent58d64 while two new test files were uncommitted; committed hashes exactly match tested before/after hashes.",
+  "initialBase": "1cdc97eb66d9a5e8235582a3d92da24e3f4a809a",
+  "rootAdapterA": "0014064a8a",
+  "separateAdapterB": "b874501a9dc19f45982228c7a0c28047b4d63d44",
+  "localAdapterBCherryPick": "58d64d1b13d29cb8c2b388adbcb6f3a93cfcbe49",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "node": "v24.22.3",
+  "counts": {
+    "pairedQueries": 7,
+    "pairedComparisonsOk": 7,
+    "completeAttackRuleHistories": 5,
+    "hpSaveMatrix": 4,
+    "downedNoFreshCleave": 2,
+    "survivingCleaveCompleted": 2,
+    "declinedRebukeCleaveCompleted": 1,
+    "pairedWrongPhaseRollRefusalRecoveryVariants": 2,
+    "additionalTypescriptOnlyStaleCleaveVariants": 2,
+    "typescriptRefusals": 4,
+    "nativeOrdinaryRollRefusals": 2,
+    "successfulRecoveryEndsAcrossBothEnginesAndTsOnlyVariants": 6,
+    "terminalBattles": 0,
+    "nativeWinners": 0,
+    "runtimeFaultInjections": 0,
+    "newProductionDefects": 0
+  },
+  "results": [
+    {
+      "name": "hp1-save1",
+      "status": "PASS",
+      "initialHp": 1,
+      "saveFace": 1,
+      "remainingHp": 0,
+      "outcome": "downed-no-fresh-cleave"
+    },
+    {
+      "name": "hp1-save20",
+      "status": "PASS",
+      "initialHp": 1,
+      "saveFace": 20,
+      "remainingHp": 0,
+      "outcome": "downed-no-fresh-cleave"
+    },
+    {
+      "name": "hp5-save1",
+      "status": "PASS",
+      "initialHp": 5,
+      "saveFace": 1,
+      "remainingHp": 1,
+      "outcome": "surviving-cleave-completed"
+    },
+    {
+      "name": "hp5-save20",
+      "status": "PASS",
+      "initialHp": 5,
+      "saveFace": 20,
+      "remainingHp": 3,
+      "outcome": "surviving-cleave-completed"
+    },
+    {
+      "name": "downed-stale-save1",
+      "status": "PASS",
+      "pairedRollRefusal": [
+        {
+          "input": "d20 15",
+          "actor": "caster",
+          "reason": "unexpected-input",
+          "sameSession": true,
+          "samePending": true,
+          "fullStateUnchanged": true
+        }
+      ],
+      "tsOnlyStaleCleaveRefusal": [
+        {
+          "input": "mastery-cleave @second:near-mastery-cleave",
+          "actor": "caster",
+          "reason": "unexpected-input",
+          "sameSession": true,
+          "samePending": true,
+          "fullStateUnchanged": true
+        }
+      ],
+      "nativePreservation": "whole public observation only",
+      "recoveryActor": "ally"
+    },
+    {
+      "name": "downed-stale-save20",
+      "status": "PASS",
+      "pairedRollRefusal": [
+        {
+          "input": "d20 15",
+          "actor": "caster",
+          "reason": "unexpected-input",
+          "sameSession": true,
+          "samePending": true,
+          "fullStateUnchanged": true
+        }
+      ],
+      "tsOnlyStaleCleaveRefusal": [
+        {
+          "input": "mastery-cleave @second:near-mastery-cleave",
+          "actor": "caster",
+          "reason": "unexpected-input",
+          "sameSession": true,
+          "samePending": true,
+          "fullStateUnchanged": true
+        }
+      ],
+      "nativePreservation": "whole public observation only",
+      "recoveryActor": "ally"
+    },
+    {
+      "name": "declined-rebuke",
+      "status": "PASS",
+      "outcome": "legal-cleave-completed-with-caster-resources-preserved"
+    }
+  ],
+  "inputSha256Before": {
+    "/tmp/lean1229/cleave-rebuke-worktree/formal/lean-battle-core/oracle/fuzz/cleave-rebuke.test.mjs": "20b426b2a54d8ca1675e2680f5c216c2e86818ba96ee2bd6f866d3e6146bcea8",
+    "/tmp/lean1229/cleave-rebuke-worktree/formal/lean-battle-core/oracle/fuzz/test-support/cleave-rebuke-engine.mjs": "53cbd566fc3b24462062fe8efc2bbcfee1a16956eb54b716aaab2cdf002d337e",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+    "oracle/cases/port-cleave.json": "ffaa85b566d363e2d92ca54298517553961e2b989eb651e3c7f2703de0b48f9a",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672"
+  },
+  "inputSha256After": {
+    "/tmp/lean1229/cleave-rebuke-worktree/formal/lean-battle-core/oracle/fuzz/cleave-rebuke.test.mjs": "20b426b2a54d8ca1675e2680f5c216c2e86818ba96ee2bd6f866d3e6146bcea8",
+    "/tmp/lean1229/cleave-rebuke-worktree/formal/lean-battle-core/oracle/fuzz/test-support/cleave-rebuke-engine.mjs": "53cbd566fc3b24462062fe8efc2bbcfee1a16956eb54b716aaab2cdf002d337e",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+    "oracle/cases/port-cleave.json": "ffaa85b566d363e2d92ca54298517553961e2b989eb651e3c7f2703de0b48f9a",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672"
+  },
+  "unchangedInputHashes": 10,
+  "committedTestSha256": {
+    "formal/lean-battle-core/oracle/fuzz/cleave-rebuke.test.mjs": "20b426b2a54d8ca1675e2680f5c216c2e86818ba96ee2bd6f866d3e6146bcea8",
+    "formal/lean-battle-core/oracle/fuzz/test-support/cleave-rebuke-engine.mjs": "53cbd566fc3b24462062fe8efc2bbcfee1a16956eb54b716aaab2cdf002d337e"
+  },
+  "fixtures": {
+    "declined-rebuke": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "decline hellish-rebuke",
+          "mastery-cleave @second:near-mastery-cleave",
+          "d20 15",
+          "dice 5"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/declined-rebuke.json",
+      "rawSha256": "528b7e6672c8445bf12f9216cf892d3ede3ff966a80aaf19c886a854cc077fb2"
+    },
+    "downed-stale-save1": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 1",
+          "dice 2 2",
+          "d20 15",
+          "end"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/downed-stale-save1.json",
+      "rawSha256": "7a2fc4a88ac6f63b96269b644a284a7777c54ca02e21cd59c765f849d1680f0a"
+    },
+    "downed-stale-save20": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 20",
+          "dice 2 2",
+          "d20 15",
+          "end"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/downed-stale-save20.json",
+      "rawSha256": "10eeaf9bb0a249104cd4669435d4357a29215f0d784b26f78f94f5f93f1238f8"
+    },
+    "hp1-save1": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 1",
+          "dice 2 2"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/hp1-save1.json",
+      "rawSha256": "dc67a850a1f803b308d46db37135d674dd3e4416ee9527deca9351a159adb32d"
+    },
+    "hp1-save20": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 20",
+          "dice 2 2"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/hp1-save20.json",
+      "rawSha256": "e75a51811b5f4f46992defc3b62e53618715c5d66941ecb56805e86238d13123"
+    },
+    "hp5-save1": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 5,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 1",
+          "dice 2 2",
+          "mastery-cleave @second:near-mastery-cleave",
+          "d20 15",
+          "dice 5"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/hp5-save1.json",
+      "rawSha256": "77b163289b4dadc7c26eadd7b1dbcd9c75c5cf4071567cb7243cbd5e9e88f986"
+    },
+    "hp5-save20": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 5,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "fighter5",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 20",
+          "dice 2 2",
+          "mastery-cleave @second:near-mastery-cleave",
+          "d20 15",
+          "dice 5"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "rawPath": "/tmp/lean1229/cleave-rebuke/run-4/hp5-save20.json",
+      "rawSha256": "328ba40863b7f44bbc0dab5934b5af378955c1a14f40d9737816fc93d28e0911"
+    }
+  },
+  "artifacts": {
+    "/tmp/lean1229/cleave-rebuke/run-4.sh": "e48f61d0076019f2c56b6dcd9ebe710598b959ecfda71495f1074665feb64beb",
+    "/tmp/lean1229/cleave-rebuke/run-4.log": "3b83b59192b4da7de1d48f9bb49c37765654ced0a615bf2ee78f8bc04f4722d8",
+    "/tmp/lean1229/cleave-rebuke/run-4/receipt.json": "60517a42184fb0cb7b9084e6d267f6553bc7cf3f175a6a107ee1154d9198adbf",
+    "/tmp/lean1229/cleave-rebuke/final-files.json": "1a796bd959bf4499b91fd491af6d4e09f0b719db3807ecdd499918a28e83dd18",
+    "/tmp/lean1229/cleave-rebuke/run-4/declined-rebuke.json": "528b7e6672c8445bf12f9216cf892d3ede3ff966a80aaf19c886a854cc077fb2",
+    "/tmp/lean1229/cleave-rebuke/run-4/downed-stale-save1.json": "7a2fc4a88ac6f63b96269b644a284a7777c54ca02e21cd59c765f849d1680f0a",
+    "/tmp/lean1229/cleave-rebuke/run-4/downed-stale-save20.json": "10eeaf9bb0a249104cd4669435d4357a29215f0d784b26f78f94f5f93f1238f8",
+    "/tmp/lean1229/cleave-rebuke/run-4/hp1-save1.json": "dc67a850a1f803b308d46db37135d674dd3e4416ee9527deca9351a159adb32d",
+    "/tmp/lean1229/cleave-rebuke/run-4/hp1-save20.json": "e75a51811b5f4f46992defc3b62e53618715c5d66941ecb56805e86238d13123",
+    "/tmp/lean1229/cleave-rebuke/run-4/hp5-save1.json": "77b163289b4dadc7c26eadd7b1dbcd9c75c5cf4071567cb7243cbd5e9e88f986",
+    "/tmp/lean1229/cleave-rebuke/run-4/hp5-save20.json": "328ba40863b7f44bbc0dab5934b5af378955c1a14f40d9737816fc93d28e0911",
+    "/tmp/lean1229/cleave-rebuke/run-4/sheets.json": "5a2eedf039d2d8f4b7e65b3bc2ab0b1c7af62bb5ce054f92a8f2a6b1489e90b0",
+    "/tmp/lean1229/cleave-rebuke/run-1.log": "2b6107e0d062cfe41bade349a86cbf7fdc4de94bd90a5f8676cddd5fae5233f8",
+    "/tmp/lean1229/cleave-rebuke/run-2.log": "5c2897c3faa4597e932ebfce7c101451faaa8cabc9f5967590dacc6c2a767b65",
+    "/tmp/lean1229/cleave-rebuke/run-3.log": "6844fa4c54b6e0b79ced413e09d17b7c90c93427e9fb6c65eaef36eb6ec1a823"
+  },
+  "ruleSources": [
+    ".references/srd-5.2.1/equipment.md:98",
+    ".references/srd-5.2.1/spells.md:3129-3134",
+    ".references/srd-5.2.1/rules-glossary.md:927,1507",
+    "docs/assumptions/rolls-hits-and-reactions.md:A190"
+  ],
+  "command": {
+    "cwd": "/tmp/lean1229/cleave-rebuke-worktree",
+    "shell": ". scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/cleave-rebuke/run-4.sh > /tmp/lean1229/cleave-rebuke/run-4.log 2>&1",
+    "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/cleave-rebuke-worktree/formal/lean-battle-core\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport CLEAVE_REBUKE_QUALIFY=1\nexport CLEAVE_REBUKE_EVIDENCE_DIR=/tmp/lean1229/cleave-rebuke/run-4\npnpm exec node oracle/fuzz/cleave-rebuke.test.mjs\n",
+    "exit": 0
+  },
+  "retainedEarlierAttempts": [
+    {
+      "run": 1,
+      "exit": 1,
+      "kind": "Fixture team/native terminal limitation",
+      "meaning": "Allied legacy Skeleton is native foe; downing reached but nonterminal setup failed. No final agreement credit."
+    },
+    {
+      "run": 2,
+      "exit": 1,
+      "kind": "Formal observer target-label defect",
+      "meaning": "Both downed cases reach; survivor TS question names original caster while actual secondary damage is correct. Separate adapterB repairs label."
+    },
+    {
+      "run": 3,
+      "exit": 1,
+      "kind": "Unsupported native stale-Cleave command",
+      "meaning": "Four matrix histories pass afterB, then native has no standalone mastery-cleave word outside offer. Unsupported document is not an ordinary refusal."
+    }
+  ],
+  "limitations": [
+    "Negative ability modifier retention not qualified",
+    "Already-begun Cleave not qualified",
+    "Native refusal preservation covers public observation, not private native state identity",
+    "Stale commands occur after turn advancement to caster, not an offered action by dying Fighter",
+    "The exact tested bare mastery-cleave spelling outside its offer is native unsupported; other generated spellings are a separate pending probe, and this TS-only refusal gets no native credit",
+    "No MCP readiness, Quint MBT or full-inventory claim",
+    "No fault injection, unique detection, suppression retirement or default-pool expansion"
+  ],
+  "independentReview": {
+    "status": "PASS",
+    "commit": "33838284488e6d9fc21ed5e292bd4a658e8f2f69",
+    "report": "/tmp/lean1229/independent-review/cleave-rebuke-review.md",
+    "manifest": "/tmp/lean1229/independent-review/cleave-rebuke-reviewed.json"
+  }
+}
