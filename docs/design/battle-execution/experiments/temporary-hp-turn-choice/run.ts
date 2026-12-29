@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { Result } from "effect";
-import { Hp, abilityModifier, proficiencyBonus } from "@dnd/shared/types";
+import {
+  Hp,
+  abilityModifier,
+  proficiencyBonus,
+} from "../../../../../packages/shared/src/types";
 import { battleRuntimeSessionForTest } from "../../../../../packages/battle-runtime/src/battle-runtime-session.test-support";
 import { resolveBattleSubject } from "../../../../../packages/battle-runtime/src/battle-runtime.test-support";
 import {
