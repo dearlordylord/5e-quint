@@ -107,6 +107,23 @@ def RuleSet.passivesOf (rs : RuleSet) (c : Creature) : List Passive :=
 def EffectKind.barsOn (k : EffectKind) (c : Creature) : List Counter :=
   (if k.live c then k.bars else []) ++ (k.tagsOn c).flatMap (·.bars)
 
+/-- Current Speed after movement-preventing effects and numerical modifiers, not movement remaining. -/
+def Creature.effectiveSpeed (c : Creature) (kind : SpeedKind) : Nat :=
+  if c.effects.any (fun e => (e.kind.barsOn c).contains .movement) then 0 else c.speedOf kind
+
+/-- SRD "Dodge": its benefits are unavailable while Incapacitated or at Speed 0. -/
+def Dodge.benefits (c : Creature) : Bool :=
+  !c.has .incapacitated && 0 < c.effectiveSpeed .walk
+
+/-- Evaluated without changing which castings count, so Speed evaluation cannot recurse through itself. -/
+def ContributionRequirement.holds (c : Creature) : ContributionRequirement → Bool
+  | .positiveSpeed kind => 0 < c.effectiveSpeed kind
+  | .withoutCondition condition => !c.has condition
+
+/-- Whether the effect may add its own numbers right now. -/
+def EffectKind.benefits (k : EffectKind) (c : Creature) : Bool :=
+  k.contributionRequires.all (·.holds c)
+
 /-- SRD "Prone": it lasts until the creature stands up. An effect of its own, because it outlives
 what caused it. -/
 def prone : EffectKind where

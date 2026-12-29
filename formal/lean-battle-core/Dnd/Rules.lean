@@ -64,7 +64,7 @@ theorem save_outcome {ctx : Ctx} {a : Ability} {dc : DcSource} {g : Guard} {c d 
 /-- An effect that counts and hampers attacks against its bearer rules out Advantage, and
 gives Disadvantage unless something grants Advantage. -/
 theorem attackMode_hampered {c d : Creature} {m : Modes} {e : EffectInstance} (he : e ∈ d.counting)
-    (hdis : 0 < e.kind.contribution.defenseModes.dis) :
+    (hdis : 0 < (e.kind.ownContribution d).defenseModes.dis) :
     rs.attackMode c d m ≠ .advantage ∧
       ((rs.contribution c).attackModes.adv + (rs.contribution d).defenseModes.adv + m.adv = 0 →
         rs.attackMode c d m = .disadvantage) := by
@@ -117,13 +117,14 @@ theorem heeds_cons {c d : Creature} {e : EffectInstance} (h : d.effects = e :: c
 /-- What the same effect looks like among those of `c`. -/
 def newcomer (k : EffectKind) (x t : CreatureId) : EffectInstance := { kind := k, source := x, turnsLeft := k.expiry.turns, clock := t }
 
-/-- An effect that takes the place of none, that nothing else has waited for, and next to which the same castings count as before,
+/-- An effect that takes the place of none, that nothing else has waited for, and next to which the same castings count and retain their benefits as before,
 adds its own share and nothing else. -/
 theorem contribution_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x) (himm : k.conditionImmunities = [])
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
     (hlead : ∀ e ∈ c.effects, (c.gainEffect k x t).leads e = c.leads e)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + (newcomer k x t).share (c.gainEffect k x t) := by
   have : (c.effects.filter fun e => e.kind.id != k.id || k.stacks || (k.perSource && e.source != x)) = c.effects :=
     List.filter_eq_self.mpr fun e he => by
@@ -143,7 +144,7 @@ theorem contribution_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
   have hot : (c.gainEffect k x t).ownTags = c.ownTags := by simp only [Creature.ownTags, ha]; rfl
   have hsh : c.effects.map (·.share (c.gainEffect k x t)) = c.effects.map (·.share c) := List.map_congr_left fun e he => by
     have hd : (c.gainEffect k x t).heeds e = c.heeds e := by unfold Creature.heeds; rw [hh e he, hlead e he]
-    unfold EffectInstance.share; rw [hd]
+    unfold EffectInstance.share; rw [hd, hb e he]
     simp only [EffectKind.tagsOn, EffectKind.live, ha, hh e he]
   simp only [rs.contribution_effects, RuleSet.ownContribution, hown, hot]
   rw [hes, List.map_cons, Contribution.sum_cons, hsh, Contribution.add_comm (EffectInstance.share _ _), ← Contribution.add_assoc]
@@ -152,16 +153,17 @@ theorem ac_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x) (himm : k.conditionImmunities = [])
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
     (hlead : ∀ e ∈ c.effects, (c.gainEffect k x t).leads e = c.leads e)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) (ha : c.plainArmor)
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) (ha : c.plainArmor)
     (hk : k.armorBase = none ∧ k.armorFloor = none) :
-    rs.ac (c.gainEffect k x t) = rs.ac c + if (c.gainEffect k x t).heeds (newcomer k x t) then k.contribution.acBonus else 0 := by
+    rs.ac (c.gainEffect k x t) = rs.ac c + if (c.gainEffect k x t).heeds (newcomer k x t) then (k.ownContribution (c.gainEffect k x t)).acBonus else 0 := by
   have ha' : (c.gainEffect k x t).plainArmor := by
     intro e he
     simp only [Creature.gainEffect, List.mem_cons, List.mem_filter] at he
     rcases he with rfl | he
     · exact hk
     · exact ha e he.1
-  rw [rs.ac_plain ha, rs.ac_plain ha', contribution_beside hkeep himm hdep hlead hown, Contribution.add_acBonus, EffectInstance.share_ac]
+  rw [rs.ac_plain ha, rs.ac_plain ha', contribution_beside hkeep himm hdep hlead hown hb, Contribution.add_acBonus, EffectInstance.share_ac]
   simp only [Creature.gainEffect, newcomer]; omega
 
 /-- Nothing that has another name changes which castings count. -/
@@ -190,17 +192,19 @@ theorem admits_newcomer {k : EffectKind} {x t : CreatureId} {c : Creature} (h : 
 /-- A fresh effect adds its contribution, and that of its conditions, once. -/
 theorem contribution_gainEffect {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hnew : c.Fresh k) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c)
+    (hkbenefit : k.ownContribution (c.gainEffect k x t) = k.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + k.totalOn c := by
   obtain ⟨hes, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hnew.id hnew.name
   have ha := admits_newcomer hes himm
   have hh : (c.gainEffect k x t).heeds (newcomer k x t) = true := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; simp [EffectKind.hangs, newcomer, hnew.itself]
-  rw [contribution_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown,
+  rw [contribution_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown hb,
     EffectInstance.share_all hh]
   congr 1
   change k.totalOn _ = _
-  simp only [EffectKind.totalOn, EffectKind.tagsOn, EffectKind.live, ha, EffectKind.hangs, hnew.itself]
+  simp only [EffectKind.totalOn, hkbenefit, EffectKind.tagsOn, EffectKind.live, ha, EffectKind.hangs, hnew.itself]
   rfl
 
 /-- An effect that hangs on another one, such as being Unconscious while Poisoned, adds the same while the other one is there, and
@@ -208,17 +212,19 @@ nothing at all without it. -/
 theorem contribution_hanging {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hid : ∀ e ∈ c.effects, e.kind.id ≠ k.id) (hname : ∀ e ∈ c.effects, e.kind.name ≠ k.name)
     (halone : ∀ e ∈ c.effects, e.kind.during ≠ some k.id) (hself : k.during ≠ some k.id) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c)
+    (hkbenefit : k.ownContribution (c.gainEffect k x t) = k.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + if k.hangs c then k.totalOn c else {} := by
   obtain ⟨hes, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hid hname
   have ha := admits_newcomer hes himm
   have hg : k.hangs (c.gainEffect k x t) = k.hangs c := hangs_cons hes hself
-  rw [contribution_beside (fun e he h => absurd h (hid e he)) himm (fun e he h => absurd h (halone e he)) h₁ hown]
+  rw [contribution_beside (fun e he h => absurd h (hid e he)) himm (fun e he h => absurd h (halone e he)) h₁ hown hb]
   have hd : (c.gainEffect k x t).heeds (newcomer k x t) = k.hangs c := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; exact hg
   unfold EffectInstance.share; rw [hd]
-  change _ + ((if k.hangs c = true then k.contribution else {}) + .sum ((k.tagsOn _).map (·.contribution))) = _
-  simp only [EffectKind.totalOn, EffectKind.tagsOn, EffectKind.live, ha, hg]
+  change _ + ((if k.hangs c = true then k.ownContribution (c.gainEffect k x t) else {}) + .sum ((k.tagsOn _).map (·.contribution))) = _
+  simp only [EffectKind.totalOn, hkbenefit, EffectKind.tagsOn, EffectKind.live, ha, hg]
   have hz : ∀ l : List ConditionTag, l.filter (fun _ => false) = [] := fun l => List.filter_eq_nil_iff.mpr fun _ _ => by simp
   cases hc : k.hangs c <;> simp [Contribution.zero_add, hz]
 
@@ -228,7 +234,8 @@ theorem contribution_weaker {k : EffectKind} {x t : CreatureId} {c : Creature} {
     (hst : k.stacks = false) (hb : b ∈ c.effects) (hn : b.kind.name = k.name) (hp : k.potency < b.kind.potency)
     (hx : ∀ e ∈ c.effects, e.kind.id = k.id → e.source ≠ x) (himm : k.conditionImmunities = []) (hd : k.during ≠ some k.id)
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hbenefit : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + .sum ((k.tagsOn c).map (·.contribution)) ∧
       (c.plainArmor → k.armorBase = none ∧ k.armorFloor = none → rs.ac (c.gainEffect k x t) = rs.ac c) := by
   have hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x :=
@@ -253,19 +260,20 @@ theorem contribution_weaker {k : EffectKind} {x t : CreatureId} {c : Creature} {
     unfold Creature.heeds Creature.leads; rw [this]; simp [newcomer, hst, hps] at hne ⊢; exact fun _ => hne
   have had := admits_newcomer hes himm
   constructor
-  · rw [contribution_beside hkeep himm hdep hlead hown]
+  · rw [contribution_beside hkeep himm hdep hlead hown hbenefit]
     unfold EffectInstance.share; rw [hno]
     simp [newcomer, EffectKind.tagsOn, EffectKind.live, had, hangs_cons hes hd, Contribution.zero_add]
   · intro hpl hk
-    rw [ac_beside hkeep himm hdep hlead hown hpl hk, hno]; simp
+    rw [ac_beside hkeep himm hdep hlead hown hbenefit hpl hk, hno]; simp
 
 theorem ac_gainEffect {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hnew : c.Fresh k) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) (ha : c.plainArmor)
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) (ha : c.plainArmor)
     (hk : k.armorBase = none ∧ k.armorFloor = none := by exact ⟨rfl, rfl⟩) :
-    rs.ac (c.gainEffect k x t) = rs.ac c + k.contribution.acBonus := by
+    rs.ac (c.gainEffect k x t) = rs.ac c + (k.ownContribution (c.gainEffect k x t)).acBonus := by
   obtain ⟨_, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hnew.id hnew.name
-  rw [ac_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown ha hk]
+  rw [ac_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown hb ha hk]
   have : (c.gainEffect k x t).heeds (newcomer k x t) = true := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; simp [EffectKind.hangs, newcomer, hnew.itself]
   rw [this]; rfl

@@ -73,7 +73,7 @@ theorem mark_gives_advantage (he : e ∈ d.counting) (hk : e.kind = effect) :
     rs.attackMode c d ≠ .disadvantage ∧
       ((rs.contribution c).attackModes.dis + (rs.contribution d).defenseModes.dis = 0 →
         rs.attackMode c d = .advantage) :=
-  attackMode_favoured (.inr ⟨e, he, by rw [hk]; decide⟩)
+  attackMode_favoured (.inr ⟨e, he, by rw [hk]; change 0 < 1; decide⟩)
 
 /-- The next attack roll against the bearer, by anyone, hit or miss, removes the
 mark. -/
@@ -88,10 +88,10 @@ theorem attack_consumes_mark {via : AttackVia} {g : Guard} {first : D20} {second
 
 /-! ## With Dodge and Shield -/
 
-/-- Mark and Dodge on the target: every attacker rolls normally, whatever else is
+/-- Mark and available Dodge benefits on the target: every attacker rolls normally, whatever else is
 in effect. -/
 theorem mark_and_dodge_normal {e' : EffectInstance} (he : e ∈ d.counting) (hk : e.kind = effect)
-    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) : rs.attackMode c d = .normal :=
-  attackMode_cancels (.inr ⟨e, he, by rw [hk]; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk']; decide⟩)
+    (he' : e' ∈ d.effects) (hk' : e'.kind = Dodge.effect) (hb : Dodge.benefits d = true) : rs.attackMode c d = .normal :=
+  attackMode_cancels (.inr ⟨e, he, by rw [hk]; change 0 < 1; decide⟩) (.inr ⟨e', Dodge.counts he' hk', by rw [hk', Dodge.available d hb]; decide⟩)
 
 end Dnd.GuidingBolt

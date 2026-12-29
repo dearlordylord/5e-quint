@@ -38,10 +38,10 @@ variable {rs : RuleSet} {s : State} {ctx : Ctx} {c d : Creature}
 
 /-! ## What it does -/
 
-/-- With Dodge, or anything else that gives Advantage on Dexterity saves, the damager
+/-- With available Dodge benefits, or anything else that gives Advantage on Dexterity saves, the damager
 never saves at Disadvantage, and saves at Advantage unless something hampers it. -/
 theorem save_helped {e : EffectInstance} (he : e ∈ d.counting)
-    (hadv : 0 < e.kind.contribution.saveModes.dex.adv) :
+    (hadv : 0 < (e.kind.ownContribution d).saveModes.dex.adv) :
     rs.saveMode d .dex true ≠ .disadvantage ∧
       ((rs.saveTotals d .dex true).dis = 0 → rs.saveMode d .dex true = .advantage) :=
   saveMode_favoured (a := .dex) he hadv true

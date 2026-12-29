@@ -803,9 +803,17 @@ structure SpeedShift where
   only : Option (SpeedKind × Nat) := none
   deriving DecidableEq, Repr
 
+/-- A condition for an effect's own numerical contribution, not for its membership or conditions. -/
+inductive ContributionRequirement
+  | positiveSpeed (kind : SpeedKind)
+  | withoutCondition (condition : ConditionTag)
+  deriving DecidableEq, Repr
+
 structure EffectKind where
   id : EffectId
   contribution : Contribution := {}
+  /-- All must hold for its own contribution; its conditions still contribute independently. -/
+  contributionRequires : List ContributionRequirement := []
   /-- SRD "Grappling", "Escape DC". `none`: no test ends it. -/
   escape : Option Escape := none
   expiry : Expiry
