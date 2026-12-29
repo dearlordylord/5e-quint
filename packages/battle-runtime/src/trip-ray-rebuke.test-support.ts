@@ -3,6 +3,7 @@ import {
   difficultyClass,
   proficiencyBonus,
 } from "@dnd/shared/types";
+import type { WeaponProficiency } from "@dnd/surface/surface/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleId,
@@ -78,7 +79,7 @@ export function tripRayBattle(tempHp: number) {
           ...rogueSeed.creatureInit,
           weaponProficiencies: [
             { kind: "weapon_category", category: "simple" },
-          ],
+          ] satisfies readonly WeaponProficiency[],
         },
       },
       characterSeed({
