@@ -367,7 +367,7 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
       return (yield { kind: "read", query: wouldHit }) === true;
     },
     *defend() {
-      // Target admission already rejects a defense requiring another question.
+      // This bounded Ray route does not exercise an in-attack defense.
     },
     *miss(roll) {
       return finishAttack(release, roll, false);
