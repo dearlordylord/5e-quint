@@ -128,6 +128,10 @@ export function resumeInterruptedProcedure(
       continuation.objectOutcomes,
     );
   }
+  const handledBeforeNextDamage =
+    handledInterruptTrigger === "afterDamage"
+      ? undefined
+      : handledInterruptTrigger;
   if (continuation.kind === "afterDamageSequence") {
     return openAfterDamageSequenceInterruptWindow({
       state,
@@ -149,10 +153,7 @@ export function resumeInterruptedProcedure(
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
-      handledInterruptTrigger:
-        handledInterruptTrigger === "afterDamage"
-          ? undefined
-          : handledInterruptTrigger,
+      handledInterruptTrigger: handledBeforeNextDamage,
     });
   }
   if (continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp") {
@@ -178,10 +179,7 @@ export function resumeInterruptedProcedure(
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
-      handledInterruptTrigger:
-        handledInterruptTrigger === "afterDamage"
-          ? undefined
-          : handledInterruptTrigger,
+      handledInterruptTrigger: handledBeforeNextDamage,
       attackExecution,
       ...optionalProperty(
         "hitUsesAfterDamage",
@@ -205,10 +203,7 @@ export function resumeInterruptedProcedure(
         "hitUsesAfterDamage",
         continuation.hitUsesAfterDamage,
       ),
-      handledInterruptTrigger:
-        handledInterruptTrigger === "afterDamage"
-          ? undefined
-          : handledInterruptTrigger,
+      handledInterruptTrigger: handledBeforeNextDamage,
     });
   }
   if (continuation.kind === "huntersPreyHordeBreaker") {
@@ -224,10 +219,7 @@ export function resumeInterruptedProcedure(
           "hitUsesAfterDamage",
           continuation.hitUsesAfterDamage,
         ),
-        handledInterruptTrigger:
-          handledInterruptTrigger === "afterDamage"
-            ? undefined
-            : handledInterruptTrigger,
+        handledInterruptTrigger: handledBeforeNextDamage,
       },
     );
   }
@@ -246,10 +238,7 @@ export function resumeInterruptedProcedure(
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
-      handledInterruptTrigger:
-        handledInterruptTrigger === "afterDamage"
-          ? undefined
-          : handledInterruptTrigger,
+      handledInterruptTrigger: handledBeforeNextDamage,
     });
   }
   if (continuation.kind === "attackDamage") {

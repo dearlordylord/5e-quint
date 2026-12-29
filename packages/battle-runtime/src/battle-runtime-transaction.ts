@@ -2230,24 +2230,37 @@ function restoredProcedureRoute(
   dependencies: BattleProcedureDependencies,
 ): Result.Result<BattleProcedureRoute | undefined, string> {
   const checkpoint = currentInterruptCheckpoint(session.state);
-  const active = checkpoint?.activeInterrupt;
-  if (checkpoint === null || active?.procedureRouteId === undefined)
+  if (checkpoint?.activeInterrupt?.procedureRouteId === undefined)
     return Result.succeed(undefined);
+  const active = checkpoint.activeInterrupt;
   const selection = replay?.operations.find(
     (operation) => operation.procedureSelection?.id === active.procedureRouteId,
   )?.procedureSelection;
-  if (!selection || !sameBattleSubject(selection.subject, active.subject))
+  if (
+    selection === undefined ||
+    !sameBattleSubject(selection.subject, active.subject)
+  )
     return Result.fail(
       "The selected procedure has no matching accepted release.",
     );
-  const resolve = dependencies.get(selection.implementationId);
+  return Result.map(
+    selectedProcedureResolver(dependencies, selection.implementationId),
+    (resolve) => ({
+      ...selection,
+      checkpoint: interruptCheckpointIdentity(checkpoint),
+      resolve,
+    }),
+  );
+}
+
+function selectedProcedureResolver(
+  dependencies: BattleProcedureDependencies,
+  implementationId: string,
+): Result.Result<BattleProcedureRoute["resolve"], string> {
+  const resolve = dependencies.get(implementationId);
   return resolve === undefined
     ? Result.fail("The selected procedure dependency is unavailable.")
-    : Result.succeed({
-        ...selection,
-        checkpoint: interruptCheckpointIdentity(checkpoint),
-        resolve,
-      });
+    : Result.succeed(resolve);
 }
 
 function restorePendingReplayRoot(
@@ -2335,18 +2348,18 @@ function replaySelectedProcedureOperation(
   const selection = input.operation.procedureSelection;
   if (selection === undefined)
     return settleTransactionOperation({ ...input, isReplay: true });
-  const resolve = dependencies.get(selection.implementationId);
-  if (resolve === undefined)
+  const resolver = selectedProcedureResolver(
+    dependencies,
+    selection.implementationId,
+  );
+  if (Result.isFailure(resolver))
     return transactionDefectResult(
-      invalidTransactionResolution(
-        input.session,
-        "The selected procedure dependency is unavailable.",
-      ),
+      invalidTransactionResolution(input.session, resolver.failure),
       { tag: "foreignTransaction" },
     );
   return settleSelectedProcedureOperation(
     { ...input, isReplay: true },
-    { ...selection, resolve },
+    { ...selection, resolve: resolver.success },
   );
 }
 
@@ -3166,24 +3179,73 @@ function settleTransactionOperation(
     (input.transaction === null
       ? undefined
       : pendingProcedureRoutes.get(input.transaction));
+  const admission = admitTransactionOperationForSettlement(input);
+  if (Result.isFailure(admission)) return admission.failure;
+  const { operation, pendingData } = admission.success;
+  const selected = selectInterruptProcedure(input, operation);
+  if (Result.isFailure(selected))
+    return transactionDefectResult(
+      invalidTransactionResolution(input.session, selected.failure),
+      { tag: "selectedProcedureDependencyUnavailable" },
+    );
+  const routedInput = transactionOperationWithProcedureRoute(
+    input,
+    inheritedProcedureRoute,
+    selected.success,
+  );
+  const resolution = rebaseResolutionToSession(
+    resolveOperation({ ...routedInput, operation, pendingData }),
+    input.session,
+  );
+  if (
+    invocation &&
+    resolution.tag === "resolved" &&
+    resolution.session.state.interruptStack.length === 0
+  )
+    return settleInvocationReturn(resolution, invocation);
+  const result = rememberPendingTransactionStep(
+    routedInput,
+    operation,
+    settleValidatedBattleRuntimeResolution({
+      ...routedInput,
+      resolution,
+      pendingData,
+    }),
+  );
+  rememberPendingProcedureRoute(routedInput, result);
+  return result;
+}
+
+function admitTransactionOperationForSettlement(
+  input: Omit<OperationToResolve, "pendingData">,
+): Result.Result<
+  Pick<OperationToResolve, "operation" | "pendingData">,
+  BattleRuntimeTransactionResult
+> {
   const transactionValidation = validateTransaction(input);
   if (Result.isFailure(transactionValidation)) {
-    return transactionDefectResult(
-      invalidTransactionResolution(
-        input.session,
-        "The pending battle transaction does not belong to this runtime session.",
+    return Result.fail(
+      transactionDefectResult(
+        invalidTransactionResolution(
+          input.session,
+          "The pending battle transaction does not belong to this runtime session.",
+        ),
+        transactionValidation.failure,
       ),
-      transactionValidation.failure,
     );
   }
   const operationAdmission = admitBattleRuntimeTransactionOperation(input);
   if (operationAdmission.tag === "rejected") {
-    return transactionInvalidResult(
-      invalidTransactionRetryResolution(input.session, input.transaction, {
-        reason: "staleSubject",
-        message: transactionOperationAdmissionMessage(operationAdmission.issue),
-      }),
-      input.transaction,
+    return Result.fail(
+      transactionInvalidResult(
+        invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "staleSubject",
+          message: transactionOperationAdmissionMessage(
+            operationAdmission.issue,
+          ),
+        }),
+        input.transaction,
+      ),
     );
   }
   const { operation } = operationAdmission;
@@ -3193,87 +3255,77 @@ function settleTransactionOperation(
       operation.fills,
     );
     if (issue !== null) {
-      return transactionInvalidResult(
-        invalidTransactionRetryResolution(input.session, input.transaction, {
-          reason: "invalidFill",
-          message: issue,
-        }),
-        input.transaction,
+      return Result.fail(
+        transactionInvalidResult(
+          invalidTransactionRetryResolution(input.session, input.transaction, {
+            reason: "invalidFill",
+            message: issue,
+          }),
+          input.transaction,
+        ),
       );
     }
   }
-  const selected = selectInterruptProcedure(input, operation);
-  if (Result.isFailure(selected))
-    return transactionDefectResult(
-      invalidTransactionResolution(input.session, selected.failure),
-      { tag: "selectedProcedureDependencyUnavailable" },
-    );
-  const procedureRoute = selected.success ?? inheritedProcedureRoute;
-  input = {
+  return Result.succeed({
+    operation,
+    pendingData: transactionValidation.success,
+  });
+}
+
+function transactionOperationWithProcedureRoute(
+  input: Omit<OperationToResolve, "pendingData">,
+  inherited: BattleProcedureRoute | undefined,
+  selected: BattleProcedureRoute | undefined,
+): Omit<OperationToResolve, "pendingData"> {
+  if (selected === undefined) {
+    return { ...input, ...optionalProperty("procedureRoute", inherited) };
+  }
+  const { id, subject, implementationId } = selected;
+  return {
     ...input,
-    ...optionalProperty("procedureRoute", procedureRoute),
-    ...(selected.success === undefined
-      ? {}
-      : {
-          procedureSelection: {
-            id: selected.success.id,
-            subject: selected.success.subject,
-            implementationId: selected.success.implementationId,
-          },
-        }),
+    procedureRoute: selected,
+    procedureSelection: { id, subject, implementationId },
   };
-  const resolution = rebaseResolutionToSession(
-    resolveOperation({
-      ...input,
-      operation: operationAdmission.operation,
-      pendingData: transactionValidation.success,
-    }),
-    input.session,
-  );
+}
+
+function settleInvocationReturn(
+  resolution: Extract<
+    BattleRuntimeResolutionResult,
+    { readonly tag: "resolved" }
+  >,
+  { owner, invocation }: InvocationReturnOwner,
+): BattleRuntimeInvocationResult {
+  const phase = resolution.session.state.subjectResolutionPhase;
   if (
-    invocation &&
-    resolution.tag === "resolved" &&
-    resolution.session.state.interruptStack.length === 0
-  ) {
-    const phase = resolution.session.state.subjectResolutionPhase;
-    if (
-      resolution.completion?.kind !== "returnToInvocation" ||
-      !sameBattleSubject(
-        resolution.completion.subject,
-        invocation.owner.subject,
-      ) ||
-      phase.kind !== "subjectContinuation" ||
-      !sameBattleSubject(phase.subject, invocation.owner.subject)
-    )
-      return transactionDefectResult(resolution, {
-        tag: "unsettledSubjectContinuation",
-      });
-    invocation.owner.closed = true;
-    return {
-      tag: "returnedToInvocation",
-      invocation: invocation.invocation,
-      session: resolution.session,
-    };
-  }
-  const result = rememberPendingTransactionStep(
-    input,
-    operationAdmission.operation,
-    settleValidatedBattleRuntimeResolution({
-      ...input,
-      resolution,
-      pendingData: transactionValidation.success,
-    }),
-  );
-  if (procedureRoute !== undefined) {
-    if (input.transaction !== null)
-      pendingProcedureRoutes.set(input.transaction, procedureRoute);
-    if (
-      (result.tag === "needsHoles" || result.tag === "invalid") &&
-      result.transaction !== null
-    )
-      pendingProcedureRoutes.set(result.transaction, procedureRoute);
-  }
-  return result;
+    resolution.completion?.kind !== "returnToInvocation" ||
+    !sameBattleSubject(resolution.completion.subject, owner.subject) ||
+    phase.kind !== "subjectContinuation" ||
+    !sameBattleSubject(phase.subject, owner.subject)
+  )
+    return transactionDefectResult(resolution, {
+      tag: "unsettledSubjectContinuation",
+    });
+  owner.closed = true;
+  return {
+    tag: "returnedToInvocation",
+    invocation,
+    session: resolution.session,
+  };
+}
+
+function rememberPendingProcedureRoute(
+  input: Pick<OperationToResolve, "transaction" | "procedureRoute">,
+  result: BattleRuntimeTransactionResult,
+): void {
+  const route = input.procedureRoute;
+  if (route === undefined) return;
+  if (input.transaction !== null)
+    pendingProcedureRoutes.set(input.transaction, route);
+  if (
+    (result.tag === "needsHoles" || result.tag === "invalid") &&
+    result.transaction !== null
+  )
+    pendingProcedureRoutes.set(result.transaction, route);
 }
 
 function selectInterruptProcedure(
@@ -3296,15 +3348,10 @@ function selectInterruptProcedure(
     offered.subject,
   );
   if (implementationId === undefined) return Result.succeed(undefined);
-  const resolve = deployment.dependencies.get(implementationId);
-  return resolve === undefined
-    ? Result.fail("The selected procedure dependency is unavailable.")
-    : Result.succeed({
-        ...offered,
-        id: randomUUID(),
-        implementationId,
-        resolve,
-      });
+  return Result.map(
+    selectedProcedureResolver(deployment.dependencies, implementationId),
+    (resolve) => ({ ...offered, id: randomUUID(), implementationId, resolve }),
+  );
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */
