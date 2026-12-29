@@ -1,13 +1,17 @@
 # Command Drop across a selected Ready Ray
 
+A selected Ray can suspend the Command that dropped a weapon. The experiment
+checks that Command eventually delivers that drop and completes the turn.
+
 The [Runtime scenario](../../../../../packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts)
 starts with four prepared characters. A ninth-level Wizard casts Cloudkill.
 A Cleric casts Command, and the Warlock fails the Wisdom save against Drop.
 Another Wizard readies Ray of Frost. On the Warlock's turn, the discovered
 Drop action handles the longsword drop and delegates End Turn. At the start of
 the Cloudkill Wizard's next turn, the cloud moves into the Cleric's space and
-the Cleric fails the Constitution save. The declared cue at the table is
-the Cleric choking. Runtime offers Ready at the failed-save window. The two
+the Cleric fails the Constitution save. In the scripted scene, the Ready
+Wizard hears the Cleric choke. Runtime offers Ready at the failed-save
+window without asking for a separate perception fact. The two
 Wizards have separate Concentration. The Ready Wizard and Warlock are both
 outside the fog. The only sight fact supplied for Hellish Rebuke answers the
 Ray target question's damage-source request.
@@ -50,12 +54,28 @@ Drop without its required effect reference. The successful behavior run
 discovers the actual offered action. [Focused run](a1bc4ac806.log)
 · [Initial type diagnostic](a1b88d23a1.log)
 
+The same three cases passed on
+`3d0f9861ca31520b40ce58edf79f0ef3b726100b` with the
+`5c282372c1876c74ac3eb4d0ae78e4056902effe` settlement refactor and the same
+one-worker filter. Targeted lint reported zero diagnostics. The full package
+type check was run on the earlier diagnostic revision.
+[Refactored Runtime and substitution control](3d0f9861ca.log)
+
 ```sh
 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
   . scripts/resource-lock-owner.sh
   with_resource_lock_owner scripts/with-resource-lock.sh broad +    pnpm --filter @dnd/battle-runtime test +    src/cloudkill-turn-boundary-movement.test.ts +    -t "Command Drop returns through|preserves Command Drop outcomes through interrupted" +    --maxWorkers=1 --bail=1
 '
 ```
+
+In the substitution control, change the release selection's
+`dependencies === undefined` condition to `true` in a disposable copy and
+run the filter
+`Command Drop returns through a restored damage response \(selected Core Ray\)`.
+The native replacement still reached the Hellish Rebuke offer with the
+Warlock at 6 HP. The first failed assertion compared an empty request list
+with one expected Core request to apply 4 damage. Vitest exited 1. The
+test source was restored after the control.
 
 The rule sources are [Cloudkill], [Command], [Ready], [Ray of Frost] and
 [Hellish Rebuke]. The table determines whether the cue occurs and whether
