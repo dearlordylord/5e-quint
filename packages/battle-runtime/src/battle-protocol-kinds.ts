@@ -574,12 +574,12 @@ function runtimeCommandSubjectKind(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
-    )
-    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
