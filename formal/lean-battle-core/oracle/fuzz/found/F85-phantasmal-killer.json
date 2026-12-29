@@ -39,9 +39,5 @@
    "d20 1 for=fighter.wis",
    "dice 1 1 1 1"
   ]
- ],
- "known": {
-  "finding": "F85",
-  "says": "at input 2 \"end & d20 15 & d20 1 for=fighter.wis & dice 1 1 1 1\": TS [accepted] Lean [rejected: unexpected-input]"
- }
+ ]
 }
