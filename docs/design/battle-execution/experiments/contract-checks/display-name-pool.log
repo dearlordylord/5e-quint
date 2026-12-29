@@ -1,0 +1,32 @@
+sneak first shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot Trip? → shot damage weapon → shot damage Sneak Attack → shot damage Fire's Burn → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+trip registered first, fire contributed first shot attack (advantage) → shot Shield? → shot Fire's Burn? → shot Sneak Attack? → shot Trip? → shot damage weapon → shot damage Fire's Burn → shot damage Sneak Attack → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Unexpected question 5
++ actual - expected
+
++ 'shot Trip?'
+- 'shot damage weapon'
+        ^
+
+    at <anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:354:14)
+    at run (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/core.ts:110:9)
+    at playGoliathShot (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:349:10)
+    at assert (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:496:20)
+    at Object.<anonymous> (/tmp/dnd-1349-combined-independent/docs/design/battle-execution/experiments/ordered-hit/trial.ts:658:1)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object.transformer (/tmp/dnd-1349-combined-independent/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'shot Trip?',
+  expected: 'shot damage weapon',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2
