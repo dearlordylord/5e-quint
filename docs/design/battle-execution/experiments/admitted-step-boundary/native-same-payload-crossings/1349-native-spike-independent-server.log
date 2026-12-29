@@ -1,0 +1,17 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T17:33:47Z holder: 2026-12-29T17:31:19Z pid=7104 event=broad-workspace-check command=pnpm;2026-12-29T17:33:05Z pid=14705 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T17:35:05Z after 78467ms
+v24.22.3
+10.29.3
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-native-spike-repeat/packages/battle-runtime[39m
+
+ [32m✓[39m src/ordinary-move-spike-core-return.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 883[2mms[22m[39m
+   [33m[2m✓[22m[39m restores pending Spike before the same new crossing [33m 881[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 17:35:07
+[2m   Duration [22m 23.96s[2m (transform 16.51s, setup 0ms, import 22.88s, tests 883ms, environment 0ms)[22m
+
+[offload] exit 0 after 104s on 16-core server

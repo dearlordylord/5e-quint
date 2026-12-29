@@ -1,0 +1,42 @@
+commit 0e6d3d15f2c247a37ce74560d488dfbb13ee2de3
+Author:     Igor Loskutov <igor.loskutoff@gmail.com>
+AuthorDate: Tue Dec 29 12:32:42 2026 -0500
+Commit:     Igor Loskutov <igor.loskutoff@gmail.com>
+CommitDate: Tue Dec 29 12:34:44 2026 -0500
+
+    test(mcp): decline Uncanny Dodge after restored Ray hits
+
+diff --git a/packages/mcp/src/trip-ray-rebuke-public.test.ts b/packages/mcp/src/trip-ray-rebuke-public.test.ts
+index a6f4179480..76a590fc1d 100644
+--- a/packages/mcp/src/trip-ray-rebuke-public.test.ts
++++ b/packages/mcp/src/trip-ray-rebuke-public.test.ts
+@@ -376,9 +376,28 @@ async function playTripRayRebuke(surface: Surface, warlockTempHp: number) {
+     expect(retained.continuation).toEqual(savedRay.continuation);
+     expect(retained.operations).toEqual(savedRay.operations);
+     const correctedRoll = rayRoll(ask(rejected, "attackRoll"), 15);
+-    const rayDice = await reply(rejected, "attackRoll", () => ({
++    const rayHit = await reply(rejected, "attackRoll", () => ({
+       value: correctedRoll,
+     }));
++    const uncannyDodge = envelope(rayHit).frontier;
++    expect(uncannyDodge.decisionHole?.trigger).toBe("attackHit");
++    expect(uncannyDodge.choices).toMatchObject([
++      {
++        choice: {
++          modifier: {
++            kind: "attackDamageReduction",
++            reduction: { kind: "halfDamage" },
++          },
++        },
++      },
++    ]);
++    expect(creature(rayHit, ROGUE).reactionAvailable).toBe(true);
++    const rayDice = await decline(
++      rayHit,
++      ROGUE,
++      envelope(rayAttack).frontier.replaySubject,
++    );
++    expect(creature(rayDice, ROGUE).reactionAvailable).toBe(true);
+     const rayResponse = await reply(rayDice, "rolledDice", (hole) => {
+       expect(hole.label).toBe("Spell damage (2d8-cold)");
+       return { value: [{ results: [2, 2] }] };

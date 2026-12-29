@@ -1,0 +1,205 @@
+diff --git a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+index 23f0138130..8fad331256 100644
+--- a/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
++++ b/packages/battle-runtime/src/ordinary-move-spike-core-return.test.ts
+@@ -14,6 +14,7 @@ import type {
+ } from "./battle-procedure-route.ts";
+ import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+ import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
++import * as spellDamage from "./battle-reducer/spells-damage-fills.ts";
+ import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+ import {
+   battlePendingTransactionEnvelopeForSession,
+@@ -328,9 +329,10 @@ function throughSpike(
+   const hole = findHole(move.initialHoles, "movement");
+   const fill = moveThroughSpikeFill(hole, areaId);
+   const moved = act(session, move.subject, fill);
+-  const result = answerSpikeDamage(moved, areaId);
++  const damage = spikeDamageFill(moved, areaId);
+   return {
+-    result,
++    result: answer(moved, damage),
++    damage,
+     subject: move.subject,
+     terrain: fill.value.areaDifficultTerrain,
+   };
+@@ -356,6 +358,13 @@ function moveThroughSpikeFill(
+ function answerSpikeDamage(
+   moved: BattleRuntimeTransactionResult,
+   areaId: ReturnType<typeof setUpMove>["areaId"],
++) {
++  return answer(moved, spikeDamageFill(moved, areaId));
++}
++
++function spikeDamageFill(
++  moved: BattleRuntimeTransactionResult,
++  areaId: ReturnType<typeof setUpMove>["areaId"],
+ ) {
+   const dice = transactionHoleForTest(moved, "rolledDice");
+   expect(dice).toMatchObject({
+@@ -368,7 +377,7 @@ function answerSpikeDamage(
+       damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
+     },
+   });
+-  return answer(moved, damageRollFillWithGroups(dice, [[2, 2]]));
++  return damageRollFillWithGroups(dice, [[2, 2]]);
+ }
+ 
+ function rayOffer(result: BattleRuntimeTransactionResult) {
+@@ -769,6 +778,156 @@ test.for([
+   expectCastingCosts(ended.state);
+ });
+ 
++test("restores pending Spike before the same new crossing", () => {
++  const { session, areaId } = setUpMove(false);
++  const first = throughSpike(session, areaId);
++  const firstOffer = rayOffer(first.result);
++  const pending = transactionNextAnswerForTest(first.result);
++  const applied = pending.session.state;
++  expectMover(applied, 18, 10, 30);
++  const receipt = {
++    sourceId: druidId,
++    targetId: moverId,
++    amount: 4,
++    hpLoss: 4,
++  };
++  expect(currentInterruptCheckpoint(applied)).toMatchObject({
++    damageResult: receipt,
++    continuation: { kind: "afterDamageSequence", subject: first.subject },
++  });
++  expect(currentInterruptCheckpoint(applied)?.trigger).toBe("afterDamage");
++  expect(currentInterruptCheckpoint(applied)).not.toHaveProperty(
++    "damageResult.hit",
++  );
++
++  const retained = Result.getOrThrow(
++    retainBattleRuntimeContinuation(pending.session, pending.transaction),
++  );
++  const restore = () =>
++    restoreBattleRuntimeContinuation(structuredClone(retained));
++  const apply = spellDamage.applyPreparedSlotSpellDamageWithResult;
++  const applications: { before: number; substituted: number; after: number }[] =
++    [];
++  const appliedMover = requireCombatant(applied, moverId);
++  if (appliedMover.positiveHpUnconscious !== null)
++    throw new Error("Expected a conscious mover after Spike damage.");
++  const damageControl = vi
++    .spyOn(spellDamage, "applyPreparedSlotSpellDamageWithResult")
++    .mockImplementation((state, targetId, damage, context) => {
++      const before = requireCombatant(state, targetId).hp;
++      const combatants = new Map(state.combatants).set(targetId, {
++        ...requireCombatant(state, targetId),
++        positiveHpUnconscious: appliedMover.positiveHpUnconscious,
++        hp: appliedMover.hp,
++      });
++      const result = apply({ ...state, combatants }, targetId, damage, context);
++      applications.push({
++        before,
++        substituted: appliedMover.hp,
++        after: requireCombatant(result.state, targetId).hp,
++      });
++      return result;
++    });
++  try {
++    const controlled = restore();
++    expect(applications).toEqual([{ before: 22, substituted: 18, after: 14 }]);
++    expect(controlled).toEqual(
++      Result.fail(
++        "Saved pending Battle transaction differs from its replayed predecessor.",
++      ),
++    );
++  } finally {
++    damageControl.mockRestore();
++  }
++
++  const restored = Result.getOrThrow(restore());
++  if (restored.transaction === null)
++    throw new Error("Expected the restored Spike response.");
++  expect(restored.session.state).toEqual(applied);
++  const envelope = battlePendingTransactionEnvelopeForSession(
++    restored.transaction,
++    restored.session,
++  );
++  expect(envelope).toEqual(
++    battlePendingTransactionEnvelopeForSession(
++      pending.transaction,
++      pending.session,
++    ),
++  );
++
++  const refused = settleBattleRuntimeTransaction({
++    ...restored,
++    operation: ordinary(first.subject, first.damage),
++  });
++  if (refused.tag !== "invalid" || refused.transaction === null)
++    throw new Error(
++      "Expected the repeated Spike roll to leave the response pending.",
++    );
++  expect(refused.resolution.session.state).toEqual(applied);
++  const retry = battlePendingTransactionEnvelopeForSession(
++    refused.transaction,
++    refused.resolution.session,
++  );
++  expect(retry).toEqual(envelope);
++  if (
++    retry.tag !== "valid" ||
++    retry.envelope.frontier.kind !== "interruptDecision"
++  )
++    throw new Error("Expected the restored Ready decision.");
++  const declined = requireSettled(
++    settleBattleRuntimeTransaction({
++      session: refused.resolution.session,
++      transaction: refused.transaction,
++      operation: {
++        kind: "interruptDecision",
++        fill: interruptDecisionFill(retry.envelope.frontier.decisionHole, {
++          kind: "decline",
++          responderId: rayWizardId,
++        }),
++      },
++    }),
++  );
++  expectMover(declined.session.state, 18, 10, 30);
++  expect(
++    requireCombatant(declined.session.state, rayWizardId).reactionAvailable,
++  ).toBe(true);
++  expect(declined.session.state.readiedSpells.has(rayWizardId)).toBe(true);
++  const moverOutcome = expect.objectContaining({
++    moverId,
++    movementCostFeet: 10,
++    spendsTurnMovement: true,
++    areaDifficultTerrain: first.terrain,
++  });
++  expect(declined.resolution.movements).toEqual([moverOutcome]);
++
++  const second = throughSpike(declined.session, areaId);
++  const secondState = second.result.resolution.session.state;
++  expectMover(secondState, 14, 20, 30);
++  expect(second.subject).toEqual(first.subject);
++  expect(second.damage).toEqual(first.damage);
++  expect(rayOffer(second.result).subject).toEqual(firstOffer.subject);
++  expect(currentInterruptCheckpoint(secondState)).toMatchObject({
++    trigger: "afterDamage",
++    damageResult: receipt,
++    continuation: { kind: "afterDamageSequence", subject: second.subject },
++  });
++  expect(currentInterruptCheckpoint(secondState)).not.toHaveProperty(
++    "damageResult.hit",
++  );
++
++  const hit = correctRestoredRay(second.result);
++  expectMover(hit.resolution.session.state, 14, 20, 30);
++  const cold = transactionHoleForTest(hit, "rolledDice");
++  const returned = requireSettled(answer(hit, damageRollFill(cold, 4)));
++  expectMover(returned.session.state, 10, 20, 20);
++  expect(returned.resolution.movements).toEqual([moverOutcome]);
++  expectCastingCosts(returned.session.state);
++  const ended = endTurn(returned.session, moverId);
++  expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
++  expect(requireCombatant(ended.state, moverId).hp).toBe(10);
++  expectCastingCosts(ended.state);
++});
++
+ function tacticalShiftThroughSpike(
+   session: BattleRuntimeSession,
+   areaId: ReturnType<typeof setUpMove>["areaId"],

@@ -1,0 +1,7 @@
+# A lawful Uncanny Dodge decision before Ray damage
+
+Test-only source `0e6d3d15f2c247a37ce74560d488dfbb13ee2de3` repairs the omitted public decision in the [first 3be qualification stop](../../offload-qualification/3be-mcp-first-stop/README.md). The prepared Rogue has five Rogue levels. SRD `classes.md:7087` grants Uncanny Dodge when a visible attacker hits. The fixture now verifies the specific attack-hit half-damage offer, explicitly declines it on the public surface, and checks that the Reaction remains available. All later assertions remain. [Independent source review](independent-review.md) allows the decline-only scenario; accepting the reduction remains outside its scope.
+
+[The frozen diff](frozen.diff) changes only the MCP test. [The receipt](receipt.md) and [runner](run.sh) preserve exact commands. The ARM run observes passes for regular and ChatGPT games without temporary HP. SSH then exits 255 before either temporary-HP case reports a result. Those two outcomes are unobserved, not passing or behavioral failures. [The partial log](offload-disconnect.log) and [read-only remote investigation](remote-inspection.log) retain that limit. No automatic rerun was made.
+
+The earlier draft wrongly placed `initialHoles` in its test matcher and failed all four cases. Its revision, diff and log remain separate. The final matcher retains the specific offer, responder and spending checks. This corrects the fixture; it changes no Runtime rule or production route. The one-revision public qualification remains open.

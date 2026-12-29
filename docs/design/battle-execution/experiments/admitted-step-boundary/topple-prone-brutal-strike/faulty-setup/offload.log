@@ -1,0 +1,58 @@
+[offload] dependencies installed in 5s
+[broad-workspace-check] waiting: bash at 2026-12-29T17:35:30Z holder: 2026-12-29T17:31:19Z pid=7104 event=broad-workspace-check command=pnpm;2026-12-29T17:35:05Z pid=19331 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] acquired: bash at 2026-12-29T17:35:32Z after 1570ms
+SOURCE abe3d27632252a2ce7b288258c25890c40227ad3
+v24.22.3
+10.29.3
+d9909afa1fde9b166f071a3d5cc3479cf6ab8ca7d2eee11e5ef393f483816beb  docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts
+3d0764e5f31a0f94054baa3a062f561d7ce13ff72a3574e7c25c53fb5d30654a  docs/design/battle-execution/experiments/ordered-hit/rules.ts
+COMMAND pnpm exec tsx docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts
+{"variant":"failed Topple save","questions":["first forgo Advantage for Brutal Strike (Hamstring Blow)?","first attack (advantage)","first damage first?","first damage Lance","first Topple?","first Topple Constitution DC 16 fails?","second attack","second damage first?","second damage Lance","second Topple?"],"losses":{"first":4,"second":4},"hp":14,"prone":true,"hamstringSpeedReduction":null}
+{"variant":"successful Topple save","questions":["first forgo Advantage for Brutal Strike (Hamstring Blow)?","first attack (advantage)","first damage first?","first damage Lance","first Topple?","first Topple Constitution DC 16 fails?","second forgo Advantage for Brutal Strike (Hamstring Blow)?","second attack","second damage first?","second damage Lance","second damage Brutal Strike","second Topple?"],"losses":{"first":4,"second":10},"hp":8,"prone":false,"hamstringSpeedReduction":15}
+{"layer":"shared ordered-hit fixture","interactionSets":1,"variants":2,"nestedDepth":0,"mechanics":[["Attack",1],["Topple imposing Prone",1],["Reckless Attack",2],["Extra Attack",5],["Brutal Strike",9]],"weight":90.42}
+BASELINE FIXTURE EXIT 0
+c9fad4cecf09f80303b06d91443ad461ebe4df19fec8ae11ff37b854a679038b  docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts
+CONTROL COMMAND pnpm exec tsx docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: failed Topple save, question 7
++ actual - expected
+
++ 'second forgo Advantage for Brutal Strike (Hamstring Blow)?'
+- 'second attack'
+          ^
+
+    at observeQuestion (/tmp/1349-topple-prone-sol/docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts:111:16)
+    at execute (/tmp/1349-topple-prone-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:134:11)
+    at run (/tmp/1349-topple-prone-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:146:18)
+    at assert (/tmp/1349-topple-prone-sol/docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts:99:21)
+    at Object.<anonymous> (/tmp/1349-topple-prone-sol/docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts:148:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-topple-prone-sol/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'second forgo Advantage for Brutal Strike (Hamstring Blow)?',
+  expected: 'second attack',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+CONTROL FIXTURE EXIT 1
+AssertionError [ERR_ASSERTION]: failed Topple save, question 7
++ 'second forgo Advantage for Brutal Strike (Hamstring Blow)?'
+  actual: 'second forgo Advantage for Brutal Strike (Hamstring Blow)?',
+RESTORED SOURCE
+d9909afa1fde9b166f071a3d5cc3479cf6ab8ca7d2eee11e5ef393f483816beb  docs/design/battle-execution/experiments/composition-series/topple-prone-brutal-strike.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+a1193ee6187d7baa6b9b17204732283906f6f6678638eccc387895df7a19c684  docs/design/battle-execution/experiments/ordered-hit/core.ts
+3d0764e5f31a0f94054baa3a062f561d7ce13ff72a3574e7c25c53fb5d30654a  docs/design/battle-execution/experiments/ordered-hit/rules.ts
+[offload] exit 0 after 9s on 16-core server
