@@ -39,10 +39,7 @@ import type {
   BattleFill,
 } from "./battle-state-execution.ts";
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
-import {
-  resolveDamageRelationshipApplication,
-  type DamageRelationshipApplicationResolution,
-} from "./battle-reducer/damage-relationship-decisions.ts";
+import { resolveDamageRelationshipSequence } from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
@@ -207,19 +204,14 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         damageAmount: damageAmount(5),
       }));
       const fills: BattleFill[] = [];
-      const resolve = (): DamageRelationshipApplicationResolution => {
-        let current = state;
-        let result: DamageRelationshipApplicationResolution = {
-          tag: "ok",
+      const resolve = () =>
+        resolveDamageRelationshipSequence({
           state,
-          decisions: undefined,
-          consumedFills: [],
-        };
-        for (const { targetId, damageAmount } of targets) {
-          const target = current.combatants.get(targetId);
-          if (target === undefined) throw new Error("Expected target.");
-          result = resolveDamageRelationshipApplication({
-            application: {
+          items: targets,
+          application: (current, { targetId, damageAmount }) => {
+            const target = current.combatants.get(targetId);
+            if (target === undefined) throw new Error("Expected target.");
+            return {
               state: current,
               target,
               damageAmount,
@@ -227,19 +219,15 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
               deathFailuresAtZeroHp: 1,
               damageSourceId: allyId,
               saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-            },
-            damageEventHoleId: event,
-            fills,
-            scope: {
-              kind: "targets",
-              targetIds: targets.map(({ targetId }) => targetId),
-            },
-          });
-          if (result.tag !== "ok") return result;
-          current = result.state;
-        }
-        return result;
-      };
+            };
+          },
+          damageEventHoleId: event,
+          fills,
+          scope: {
+            kind: "targets",
+            targetIds: targets.map(({ targetId }) => targetId),
+          },
+        });
       const relationship = resolve();
       if (
         relationship.tag !== "needsHoles" ||
@@ -301,8 +289,15 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         value: secondChoice,
       });
       const accepted = resolve();
-      if (accepted.tag !== "ok" || accepted.decisions === undefined)
-        throw new Error("Expected admitted receipts.");
+      if (accepted.tag !== "ok") throw new Error("Expected admitted receipts.");
+      expect(accepted.damageResults).toEqual(
+        targets.map(({ targetId }) => ({
+          sourceId: allyId,
+          targetId,
+          amount: 5,
+          hpLoss: 5,
+        })),
+      );
       const result = accepted.state;
       expect(tempHp(result, warlockId)).toBe(expected);
       expect(

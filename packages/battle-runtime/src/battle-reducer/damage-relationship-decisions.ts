@@ -13,6 +13,7 @@ import {
 } from "@dnd/shared/types";
 
 import type {
+  BattleDamageResult,
   BattleDamageRelationshipDecisionFill,
   BattleDamageRelationshipDecisionFacts,
   BattleDamageRelationshipDecision,
@@ -296,6 +297,7 @@ export type DamageRelationshipApplicationResolution =
       readonly state: BattleState;
       readonly decisions: BattleDamageRelationshipDecisions | undefined;
       readonly consumedFills: readonly BattleFill[];
+      readonly damageResult: BattleDamageResult;
     };
 
 export function isDamageRelationshipAnswer(fill: BattleFill): boolean {
@@ -427,14 +429,13 @@ function resolveUnattributedDamage(
       tag: "invalid",
       message: "Damage relationships require an attributed damage source.",
     };
+  const prepared = prepareBattleHitPointDamage(application);
   return {
     tag: "ok",
-    state: finishBattleHitPointDamage(
-      prepareBattleHitPointDamage(application),
-      undefined,
-    ),
+    state: finishBattleHitPointDamage(prepared, undefined),
     decisions: undefined,
     consumedFills: fills,
+    damageResult: damageResult(prepared),
   };
 }
 
@@ -631,6 +632,19 @@ export function resolveDamageRelationshipApplication(
     state: finishBattleHitPointDamage(prepared, receipt.decisions),
     decisions: receipt.decisions,
     consumedFills: parsed.fills,
+    damageResult: damageResult(prepared),
+  };
+}
+
+function damageResult(
+  prepared: PreparedBattleHitPointDamage,
+): BattleDamageResult {
+  const { damageSourceId, target, damageAmount } = prepared.application;
+  return {
+    sourceId: damageSourceId,
+    targetId: target.combatantId,
+    amount: toDamageAmount(damageAmount),
+    hpLoss: toDamageAmount(target.hp - prepared.targetHpAfterDamage),
   };
 }
 
@@ -672,9 +686,18 @@ export function resolveDamageRelationshipSequence<Item>(input: {
   readonly damageEventHoleId: BattleHoleId;
   readonly fills: readonly BattleFill[];
   readonly scope: DamageRelationshipApplicationInput["scope"];
-}): DamageRelationshipApplicationResolution {
+}):
+  | Exclude<DamageRelationshipApplicationResolution, { readonly tag: "ok" }>
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly decisions: undefined;
+      readonly consumedFills: readonly BattleFill[];
+      readonly damageResults: readonly BattleDamageResult[];
+    } {
   let state = input.state;
   const consumed = new Set<BattleHoleId>();
+  const damageResults: BattleDamageResult[] = [];
   for (const [index, item] of input.items.entries()) {
     const application = input.application(state, item, index);
     if (application === undefined) continue;
@@ -689,6 +712,7 @@ export function resolveDamageRelationshipSequence<Item>(input: {
       consumed.add(fill.holeId);
     });
     state = resolved.state;
+    damageResults.push(resolved.damageResult);
   }
   if (
     input.fills.some(
@@ -707,6 +731,7 @@ export function resolveDamageRelationshipSequence<Item>(input: {
     state,
     decisions: undefined,
     consumedFills: input.fills.filter((fill) => consumed.has(fill.holeId)),
+    damageResults,
   };
 }
 

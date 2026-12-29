@@ -110,6 +110,7 @@ type TargetedRelease = CandidateRelease & {
 type ReleaseHit = TargetedRelease & {
   readonly rolledState: BattleState;
   readonly critical: boolean;
+  readonly hit: AssessedAttack["afterRoll"]["roll"];
 };
 type RolledDamage = ReleaseHit & {
   readonly damageState: BattleState;
@@ -500,7 +501,7 @@ function finishAttack(
     invocation: spell,
     targetSpatialFacts,
   });
-  return rollDamage({ ...release, rolledState, critical });
+  return rollDamage({ ...release, rolledState, critical, hit: afterRoll.roll });
 }
 
 function rollDamage(release: ReleaseHit): BattleResolutionResult {
@@ -743,6 +744,7 @@ function dealDamage(
       damageSourceId: casterId,
       damagedId: targetId,
       damageAmount: damageAmount(amount),
+      damageResult: { ...applied.damageResult, hit: release.hit },
       reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
         facts: targetSpatialFacts,
         damagedId: targetId,

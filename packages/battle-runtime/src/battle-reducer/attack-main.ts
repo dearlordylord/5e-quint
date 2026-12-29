@@ -364,6 +364,7 @@ import type {
   BattleAttackRollRecord,
   AttackSpellDamageAddition,
   BattleAfterDamageEvent,
+  BattleDamageResult,
   AttackDamageRider,
   OfferedAttackDamageRider,
   BattleCreatureState,
@@ -1281,6 +1282,7 @@ export function resolveSelectedAttackProcedure<
         state: finishAttackDamageApplication(damage, resolved.state),
         consumed: 0,
         consumedRelationships: resolved.consumedFills,
+        damageResult: resolved.damageResult,
       };
     },
   );
@@ -3541,6 +3543,10 @@ function resolveSelectedAttackBeforeDamage<
         damageSourceId: attackerId,
         damagedId: target.combatantId,
         damageAmount: toDamageAmount(reducedDamageAmount),
+        ...optionalProperty(
+          "damageResult",
+          attackDamageHitResult(rolledDamage.damageResult, effectiveAttackRoll),
+        ),
         reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
           facts: fillSet.targetSpatialFacts,
           damagedId: target.combatantId,
@@ -3663,6 +3669,13 @@ function weaponMasteryGrazeMissDamage(input: {
     byTag("notApplicable", () => ({ tag: "ok" as const, damageByType: null })),
     Match.exhaustive,
   );
+}
+
+function attackDamageHitResult(
+  damage: BattleDamageResult | undefined,
+  hit: BattleAttackRollResult,
+): BattleDamageResult | undefined {
+  return damage === undefined ? undefined : { ...damage, hit };
 }
 
 /**

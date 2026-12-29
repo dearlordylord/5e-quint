@@ -1462,10 +1462,21 @@ export type BattleCunningStrikeDamageContinuation = {
   readonly selected: BattleCunningStrikeSelectedOption;
   readonly fills: readonly BattleCunningStrikeContinuationFill[];
 };
+export type BattleDamageResult = {
+  readonly sourceId: CombatantId | undefined;
+  readonly targetId: CombatantId;
+  /** Damage taken, including damage absorbed by Temporary Hit Points. */
+  readonly amount: DamageAmount;
+  /** Reduction in ordinary Hit Points from this damage application. */
+  readonly hpLoss: DamageAmount;
+  readonly hit?: BattleAttackRollResult;
+};
+
 export type BattleAfterDamageEvent = {
   readonly damageSourceId: CombatantId;
   readonly damagedId: CombatantId;
   readonly damageAmount: DamageAmount;
+  readonly damageResult?: BattleDamageResult;
   /**
    * How far apart a push before the damage left the two creatures, when that is
    * known. The reported facts say where they stood at the hit.
@@ -1772,12 +1783,7 @@ export type BattleInterruptCheckpoint =
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "afterDamage";
-      readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
-      readonly damageSourceId: CombatantId;
-      readonly damagedId: CombatantId;
-      readonly damageAmount: DamageAmount;
-      readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
-    })
+    } & BattleAfterDamageEvent)
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "creatureFalls";
       readonly fallingCreatureId: CombatantId;
