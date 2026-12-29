@@ -5,7 +5,7 @@ functions against Quint. Production is the main repository in which this project
 `DND_REPO` names. It is only read. No commit is prescribed: a run prints the one it used and writes it to `oracle/.logs/commit`, and `bulk.py` puts it
 in the first line of `bulk.tsv`.
 
-Status: PASS. 62 findings, F1 to F66 below (F49 and F57 to F59 are not used), with what became of each at 9d9a6732a, the commit at which they were last replayed. Where the content records leave something out is in `tools/port/gaps.json`.
+Historical result at `9d9a6732a`: PASS, with 62 findings, F1 to F66 below (F49 and F57 to F59 are not used). This is not a current replay receipt. Where the content records leave something out is in `tools/port/gaps.json`. The [roadmap](../ROADMAP.md) tracks current replay work.
 
 ## Run
 
@@ -23,6 +23,10 @@ disagreement or a SKIP that is not on record, because a case that was not played
 compares nothing. That check found 10 cases here and 11 of `bulk.py` that had been `ok` for no reason. A case that ends at a question is a DIFF as well, "the case ends at a question":
 what the answer does was never compared. That found 11 more here. Normalized logs of both sides are in `oracle/.logs/<case>.ts.log`
 and `<case>.lean.log`; `diff` them to see more than the first disagreement.
+
+`oracle/.logs/manifest.json` lists the requested input files. The comparator writes one row per requested file to `oracle/.logs/ledger.ndjson`, with the checkout revision and one of `actual-agreement`, `known-divergence`, `new-divergence`, `skip` or `infrastructure-failure`. When `ORACLE_ENGINE` supplies another bundle, retain its own revision and hash alongside that checkout revision. A stale `known` text still fails the historical expectation check, but the ledger preserves actual agreement separately. Unsupported operations are skips; crashes, missing outputs, malformed states and incomplete replay evidence are infrastructure failures. Missing or mismatched input labels cannot establish agreement. A resource omitted by only one engine remains a visible difference.
+
+These counts describe saved case replays. Agreement covers the compared observations through the supplied inputs; it does not establish a completed battle or correct interpretation of every SRD rule. A setup failure provides no battle evidence. Run `node oracle/compare.test.mjs` to check missing-tail, missing-case, command-identity and malformed-output controls without running battles. See [#1754](https://github.com/dearlordylord/5e-quint/issues/1754).
 
 `run.sh` first writes what git ignores (`tools/port/port.py --generate`, 1 minute if something has changed) and bundles the engine of the checkout
 (`setup-ts.sh`, 1 second). `ORACLE_ENGINE` names a bundle that is there already, for a checkout without packages.
