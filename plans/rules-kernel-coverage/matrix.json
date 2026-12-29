@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 302,
-    "covered": 285,
+    "total": 303,
+    "covered": 286,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 254,
+      "battle": 255,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 285,
+      "covered": 286,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 273,
+    "total": 274,
     "bySubject": {
-      "battle-hole-family": 143,
+      "battle-hole-family": 144,
       "battle-fill-kind": 83,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 196,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 77,
+      "table-owned-fact": 78,
       "unsupported-dead-branch": 0
     }
   },
@@ -10644,7 +10644,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
         "packages/battle-runtime/src/battle-reducer/phantasm.ts",
-        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -10688,6 +10688,40 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
       "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+    },
+    {
+      "id": "BATTLE.SPELL.ILLUSORY_IMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-illusory-image.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-illusory-image"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Major Image"],
+      "title": "Battle spell puts an image that every creature perceives at a spot its caster sees: the caster moves it with a Magic action, and each creature sees through it on its own after a Study action or physical interaction"
     },
     {
       "id": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
@@ -11880,12 +11914,13 @@
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
         "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
-        "BATTLE.SPELL.PHANTASM"
+        "BATTLE.SPELL.PHANTASM",
+        "BATTLE.SPELL.ILLUSORY_IMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm or an image, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -13613,6 +13648,18 @@
     },
     {
       "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ILLUSORY_IMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleIllusoryImageMoveFactsHole",
+      "reason": "The table says how far the caster is from its image and from the image's new spot. The battle keeps no positions; it checks both distances against the spell's range.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "frightenedSourceSight",
@@ -15202,6 +15249,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "profileId": "spell.invocation-soundless-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ILLUSORY_IMAGE"],
+      "profileId": "spell.invocation-illusory-image"
     },
     {
       "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
@@ -20810,6 +20861,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for how long an image lasts by its Spell Slot, the spots it can appear at and move to, the images that a new Concentration ends, and which creatures see through an image after a Study check or physical interaction.",
+      "obligationIds": ["BATTLE.SPELL.ILLUSORY_IMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each slot level, spots at and beyond the range, two casters' Concentrations, images that stand side by side, a check at and below the save DC, touch by the caster and by others, a dispelled image, and the last round.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models which teleports the spell can make (its range, and a willing companion near the caster at both ends), that one blocked space fails both travellers' teleportation, and what each traveller comes out with: its destination, or its old place and the shared roll's damage, in the order the caster chooses and with a Warding Bond of the caster on its companion or without one.",
       "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-accompanied-teleportation.qnt",
@@ -23182,6 +23245,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-hit-point-restoration-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
       "role": "semantic-core"
     },
     {
@@ -32899,6 +32972,37 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "variant",
+        "pattern-match",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "membership",
+        "map",
+        "filter",
+        "let-binding",
+        "pure-def",
+        "constant-val",
+        "arithmetic",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.ILLUSORY_IMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "bool",
         "boolean-connective",
         "comparison",
@@ -33292,6 +33396,7 @@
     "spell.invocation-hideous-laughter-repeat-save-lifecycle",
     "spell.invocation-holy-aura-emanation-aura",
     "spell.invocation-hypnotic-pattern-control",
+    "spell.invocation-illusory-image",
     "spell.invocation-independent-attack-sequence",
     "spell.invocation-insect-plague-area-hazard",
     "spell.invocation-jump-movement-replacement",
