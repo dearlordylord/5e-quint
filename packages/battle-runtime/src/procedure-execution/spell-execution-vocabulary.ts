@@ -51,13 +51,22 @@ export type SummonedCreatureDeparture = {
   /** Its summoner has one at a time: another casting replaces it. */
   readonly whenSummonedAgain: boolean;
   readonly whenSpellEnds: boolean;
+  /** How long it takes to disappear from then on; absent when it does at once. */
+  readonly fadeTicks?: ElapsedTimeTicks;
+  readonly spellEndsWhenDamaged: boolean;
 };
 
-/** The duration of a spell whose creature disappears when the spell ends. */
-export type SummonedCreatureStay = {
-  readonly kind: "concentration";
-  readonly durationTicks: ElapsedTimeTicks;
-};
+/** How long a spell with a creature that disappears when it ends can last. */
+export const SUMMONED_CREATURE_STAY_KINDS = [
+  "concentration",
+  "duration",
+] as const;
+type StayOfKind<Kind extends string> = Kind extends string
+  ? { readonly kind: Kind; readonly durationTicks: ElapsedTimeTicks }
+  : never;
+export type SummonedCreatureStay = StayOfKind<
+  (typeof SUMMONED_CREATURE_STAY_KINDS)[number]
+>;
 
 /**
  * What one casting gives the Stat Block a spell prints in its own text: the
@@ -69,6 +78,22 @@ export type SummoningCast = {
   readonly proficiencyBonus: ProficiencyBonus;
 };
 
+/**
+ * Whose Initiative count a creature that a spell brings into the battle takes
+ * its turn on: its summoner's, or one it rolls when it appears.
+ */
+export const SUMMONED_CREATURE_INITIATIVES = ["summoners", "own"] as const;
+export type SummonedCreatureInitiative =
+  (typeof SUMMONED_CREATURE_INITIATIVES)[number];
+
+/** Whom a creature that a spell brought into the battle carries as its mount. */
+export const SUMMONED_MOUNT_RIDERS = [
+  "nobody",
+  "summoner",
+  "summonerOrChosenCreature",
+] as const;
+export type SummonedMountRiders = (typeof SUMMONED_MOUNT_RIDERS)[number];
+
 /** A spell that brings a creature with a Stat Block into the battle. */
 export type SpellCreatureSummoning = {
   readonly rangeFeet: MovementFeet;
@@ -78,11 +103,12 @@ export type SpellCreatureSummoning = {
     readonly creatureType: CreatureType;
     readonly size: Size;
   }>;
+  readonly initiative: SummonedCreatureInitiative;
   readonly departure: SummonedCreatureDeparture;
   /** How long it stays at most; absent for an Instantaneous spell. */
   readonly stay?: SummonedCreatureStay;
-  /** The creature is a controlled mount while its summoner rides it. */
-  readonly mountOfSummoner: boolean;
+  /** Who can ride the creature, as a controlled mount. */
+  readonly riders: SummonedMountRiders;
 };
 
 /** A spell that makes creatures with a Stat Block out of the remains of others. */

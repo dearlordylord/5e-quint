@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SUMMONING
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-summoning
 
-import { Hp } from "@dnd/shared/types";
+import { Hp, Initiative, type D20Roll } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import type {
@@ -11,7 +11,9 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   battleExecutionScopeInitialOrNextOrdinal,
+  initiativeScore,
   type CombatantId,
+  type InitiativeScore,
 } from "../identity.ts";
 import { admittedBattleStatBlockCombatantMaxHp } from "../stat-block-combatant-execution-state.ts";
 import {
@@ -25,6 +27,14 @@ import { creaturesReplacedBySummoning } from "./summoned-creatures.ts";
 type JoiningCombatant = Parameters<
   typeof addBattleStatBlockCombatant
 >[0]["combatant"];
+
+/** The count of a creature that rolls its Initiative as it joins the battle. */
+export function joiningInitiative(
+  d20: D20Roll,
+  { mechanics }: StatBlockCombatantTemplate,
+): InitiativeScore {
+  return initiativeScore(Initiative(d20 + mechanics.initiativeModifier));
+}
 
 /** The battle once a creature that a spell brings or makes joins it whole. */
 export function battleWithSpellCreature({
@@ -62,8 +72,8 @@ export function battleWithSpellCreature({
 
 /**
  * The battle as a spell brings a creature into it, in place of those the
- * casting replaces. The creature joins the battle whole, on its summoner's
- * Initiative count and with its turn directly after the summoner's
+ * casting replaces. The creature joins the battle whole. Without a count of its
+ * own it is on its summoner's, with its turn directly after the summoner's
  * (ASSUMPTIONS.md A215).
  */
 export function battleWithSummonedCreature({
@@ -71,10 +81,12 @@ export function battleWithSummonedCreature({
   summoner,
   combatantId,
   template,
+  ownInitiative,
   summoning,
 }: {
   readonly state: BattleState;
   readonly summoner: BattleCreatureState;
+  readonly ownInitiative: InitiativeScore | undefined;
   readonly combatantId: CombatantId;
   readonly template: StatBlockCombatantTemplate;
   readonly summoning: Omit<BattleCreatureSummoning, "summonerId">;
@@ -91,8 +103,9 @@ export function battleWithSummonedCreature({
         state: cleared,
         combatantId,
         template,
-        initiative: summoner.initiative,
-        directlyAfter: summonerId,
+        ...(ownInitiative === undefined
+          ? { initiative: summoner.initiative, directlyAfter: summonerId }
+          : { initiative: ownInitiative }),
         ammunitionStocks: [],
         summoning: { ...summoning, summonerId },
       }),

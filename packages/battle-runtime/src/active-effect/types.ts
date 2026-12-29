@@ -175,16 +175,17 @@ export type MistCloudFormEffect = BattleSpellEffectBase & {
  * The spell that keeps a creature it brought into the battle there, on that
  * creature. The creature disappears once this effect is gone.
  */
-export type SpellBroughtCreatureEffect = BattleSpellEffectBase & {
-  readonly kind: "spellBroughtCreature";
-  /** The level it was cast at, which Dispel Magic reads. */
-  readonly sourceSpellLevel: BattleSpellEffectLevel;
-  readonly spellCombiningKey: SpellCombiningKey;
-  readonly expiresAt: Extract<
-    BattleActiveEffectExpiration,
-    { readonly kind: "concentration" } | { readonly kind: "duration" }
-  >;
-};
+export type SpellBroughtCreatureEffect = BattleSpellEffectBase &
+  Partial<OutlivesSource> & {
+    readonly kind: "spellBroughtCreature";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly spellCombiningKey: SpellCombiningKey;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" } | { readonly kind: "duration" }
+    >;
+  };
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<

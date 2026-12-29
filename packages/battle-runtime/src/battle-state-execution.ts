@@ -49,6 +49,7 @@ import type {
   SpellCreatureReanimation,
   SpellRevival,
   SummonedCreatureDeparture,
+  SummonedMountRiders,
   SummoningCast,
   SpellAccompaniedTeleportation,
   SpellTeleportationCompanion,
@@ -2408,6 +2409,8 @@ export type BattleSummonedCreaturePlacement = {
   readonly positionId: BattleTablePositionId;
   readonly distanceFeet: MovementFeet;
   readonly occupancy: "unoccupied";
+  /** Its Initiative roll, when it has a count of its own. */
+  readonly initiativeD20?: D20Roll;
 };
 
 /**
@@ -3040,6 +3043,8 @@ export type BattleTargetSpatialFact =
       readonly kind: "mountWithin5Feet";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
+      /** Its summoner, who chose the rider, when that is somebody else. */
+      readonly chosenBySummonerId?: CombatantId;
     }
   | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
@@ -6174,7 +6179,9 @@ export type BattleCreatureSummoning = {
     readonly withinFeet: MovementFeet;
     readonly orders: SummonedCreatureOrdersStatus;
   };
-  readonly mountOfSummoner: boolean;
+  readonly riders: SummonedMountRiders;
+  /** Its spell is over, and it fades until it is gone. */
+  readonly fading?: { readonly goneInRound: RoundType; readonly gone: boolean };
 };
 
 /**
@@ -6197,6 +6204,8 @@ export type BattleRiding = {
  */
 export type BattleTurnAsMount = {
   readonly used: boolean;
+  /** Its place in this round had passed when it was mounted. */
+  readonly ownPlacePassed: boolean;
   readonly actionTaken: boolean;
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;
@@ -7670,7 +7679,12 @@ export type BattleSummonedCreaturePlacementHole = {
   readonly label: string;
   readonly summonerId: CombatantId;
   readonly rangeFeet: MovementFeet;
-  readonly forms: SpellCreatureSummoning["forms"];
+  readonly forms: ReadonlyNonEmptyArray<
+    SpellCreatureSummoning["forms"][number] & {
+      /** Present when the creature rolls an Initiative of its own. */
+      readonly initiativeModifier?: BattleStatBlockCombatantMechanics["initiativeModifier"];
+    }
+  >;
   readonly requiresTableSpatialFact: true;
 };
 /** Which creatures the spell makes, from what remains, and when they act. */
@@ -12754,6 +12768,8 @@ type BattleCreatureSnapshotCommon = {
   readonly summonerId?: CombatantId;
   /** What its summoner told it, for a creature that takes orders. */
   readonly orders?: SummonedCreatureOrdersStatus;
+  /** Its spell is over, and it disappears as this round starts. */
+  readonly fadesUntilRound?: RoundType;
   /** Its body became another creature. */
   readonly bodyReanimated?: true;
   /** The mount the creature rides, if any. */

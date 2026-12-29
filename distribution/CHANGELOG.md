@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Phantom Steed runs in battle, through the `creatureSummoning` procedure of Find
+  Steed. It is cast over ten turns. The form in its `summonedCreaturePlacement`
+  hole has an `initiativeModifier`: send the bare d20 as `initiativeD20`, since
+  this steed rolls an Initiative of its own. Find Steed's hole has no such
+  modifier and refuses a roll. Creatures other than its caster are offered
+  `mountCreature` for it too. The `mountReachRequest` then has
+  `chosenBySummonerId`; confirm it only when that caster lets the creature ride.
+  A mounted steed's Initiative becomes its rider's, so `turnOrder` can change.
+  The spell ends after 1 hour, by Dispel Magic, or when the steed takes damage.
+  The steed's snapshot then has `fadesUntilRound`, the round at whose start it
+  disappears, and it takes no new rider. The readings are in ASSUMPTIONS A223.
+- A character that casts Phantom Steed needs the Riding Horse among its
+  `summonableStatBlocks`. A character built from a build or sheet has it.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
   `reanimatedCreatures`: name each new creature with an id of your own, its form,

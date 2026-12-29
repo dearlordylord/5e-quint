@@ -23,8 +23,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 89,
-      "catalog-only/dead-for-now": 27,
+      "catalog-installed-owner-evidence-present": 90,
+      "catalog-only/dead-for-now": 26,
       "missing-authored-record": 15,
       "missing-authored-runtime-closed": 5
     },
@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 773,
-      "accepted-no-battle-effect": 333,
+      "accepted": 774,
+      "accepted-no-battle-effect": 332,
       "battle-runtime-required": 27,
       "owner-evidence-required": 28
     },
     "rowsByCatalogAdmission": {
-      "installed": 1077,
-      "not-installed": 84
+      "installed": 1078,
+      "not-installed": 83
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 777,
+      "catalog-installed-owner-evidence-present": 778,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 189,
+      "catalog-only/dead-for-now": 188,
       "class-progression-follow-up-required": 4,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 8,
@@ -107,9 +107,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 62,
-      "profile-subset-supported": 248,
+      "profile-subset-supported": 249,
       "supported-profile": 399,
-      "unsupported-profile": 452
+      "unsupported-profile": 451
     }
   },
   "rows": [
@@ -46946,22 +46946,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -61866,22 +61866,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

@@ -120,6 +120,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 - [A216](docs/assumptions/turns-conditions-and-life.md#a216-creatures-made-from-remains-wait-for-orders-and-dodge-until-they-get-them): Creatures made from remains wait for orders, and Dodge until they get them
 - [A222](docs/assumptions/turns-conditions-and-life.md#a222-a-summoned-creature-whose-spell-lasts-disappears-the-moment-that-spell-ends): A summoned creature whose spell lasts disappears the moment that spell ends
+- [A223](docs/assumptions/turns-conditions-and-life.md#a223-phantom-steeds-mount-rolls-its-own-initiative-and-fades-with-its-rider-on-it): Phantom Steed's mount rolls its own Initiative, and fades with its rider on it
 
 ### Compelled Turns, Restricted Actions, and Banishment
 

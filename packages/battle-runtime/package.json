@@ -24,6 +24,7 @@
     "test:qnt-proofs:body": "../../scripts/assert-resource-lock.sh mbt && RUN_QNT_PROOFS=1 vitest run src/battle-runtime-qnt-proofs.test.ts && RUN_QNT_INDUCTIVE_PROOFS=1 vitest run src/battle-runtime-qnt-inductive-proofs.test.ts",
     "proof:qnt:persistent-area-identity": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh pnpm run proof:qnt:persistent-area-identity:body",
     "proof:qnt:persistent-area-identity:body": "../../scripts/assert-resource-lock.sh mbt && RUN_QNT_INDUCTIVE_PROOFS=1 vitest run src/battle-runtime-qnt-inductive-proofs.test.ts",
+    "test:mbt:fading-mount": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/fading-mount.mbt.test.ts",
     "test:mbt:mounted-combat": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mounted-combat.mbt.test.ts",
     "test:mbt:accompanied-teleportation": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/accompanied-teleportation.mbt.test.ts",
     "test:mbt:turn-end-ethereal-phase": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/turn-end-ethereal-phase.mbt.test.ts",

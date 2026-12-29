@@ -51,6 +51,7 @@ import type {
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import { battleAfterDamageToSummonedCreature } from "./fading-summoned-creatures.ts";
 import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
@@ -892,7 +893,7 @@ function damageAttributedConditionEscapes(
 ): BattleState {
   if (!(input.damageAmount > 0)) return state;
   const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
-    state,
+    battleAfterDamageToSummonedCreature(state, input.target.combatantId),
     input.damageSourceId,
     input.target.combatantId,
     input.relationshipDecisions ?? [],

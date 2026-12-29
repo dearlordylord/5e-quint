@@ -34,6 +34,7 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import {
@@ -49,6 +50,7 @@ import {
   mountsFor,
   rideOf,
   ridesOwingFallSave,
+  type BattleAvailableMount,
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
@@ -158,19 +160,23 @@ function battleWithSeatChangePaid(
 
 function mountReachHole(
   riderId: CombatantId,
-  mountId: CombatantId,
+  { mount: { combatantId: mountId }, chosenBySummonerId }: BattleAvailableMount,
 ): BattleMountReachFactsHole {
   const key = `battle:mounted-combat:mount:${JSON.stringify([riderId, mountId])}`;
   return {
     kind: "targetSpatialFacts",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: "Is the rider within 5 feet of its mount",
+    label:
+      chosenBySummonerId === undefined
+        ? "Is the rider within 5 feet of its mount"
+        : "Is the rider within 5 feet of its mount, and chosen to ride it",
     requiresTableSpatialFact: true,
     mountReachRequest: {
       kind: "mountWithin5Feet",
       actorId: riderId,
       targetId: mountId,
+      ...optionalProperty("chosenBySummonerId", chosenBySummonerId),
     },
   };
 }
@@ -182,20 +188,20 @@ function mountingOf(
 ):
   | {
       readonly rider: BattleCreatureState;
-      readonly mount: BattleCreatureState;
+      readonly available: BattleAvailableMount;
       readonly costFeet: number;
     }
   | undefined {
   const rider = state.combatants.get(actorId);
   if (rider === undefined || rideOf(state, actorId) !== undefined)
     return undefined;
-  const mount = mountsFor(state, rider).find(
-    ({ combatantId }) => combatantId === mountId,
+  const available = mountsFor(state, rider).find(
+    ({ mount }) => mount.combatantId === mountId,
   );
   const costFeet = seatChangeCostFeet(state, rider);
-  return mount === undefined || costFeet === null
+  return available === undefined || costFeet === null
     ? undefined
-    : { rider, mount, costFeet };
+    : { rider, available, costFeet };
 }
 
 function confirmsMountReach(
@@ -209,7 +215,8 @@ function confirmsMountReach(
       (fact) =>
         fact.kind === kind &&
         fact.actorId === asked.actorId &&
-        fact.targetId === asked.targetId,
+        fact.targetId === asked.targetId &&
+        fact.chosenBySummonerId === asked.chosenBySummonerId,
     )
   );
 }
@@ -223,14 +230,14 @@ function resolveMountCreature({
   if (mounting === undefined) {
     return stale(state, "The creature can't be mounted now.");
   }
-  const hole = mountReachHole(subject.actorId, subject.mountId);
+  const hole = mountReachHole(subject.actorId, mounting.available);
   const [fill, ...extraFills] = fills;
   if (fill === undefined) return needsHolesResult(state, subject, [hole]);
   if (extraFills.length > 0 || !confirmsMountReach(hole, fill)) {
     return invalidResult(
       state,
       "invalidFill",
-      "Mounting takes only the table's fact that the mount is within 5 feet of its rider.",
+      "Mounting takes only the table's fact that the mount is within 5 feet of its rider, and whose choice the rider is when the question names its summoner.",
     );
   }
   const paid = battleWithSeatChangePaid(
@@ -239,7 +246,7 @@ function resolveMountCreature({
     mounting.costFeet,
   );
   return resolvedResult(
-    battleWithRiderMounted(paid.state, paid.rider, mounting.mount),
+    battleWithRiderMounted(paid.state, paid.rider, mounting.available.mount),
   );
 }
 
@@ -467,14 +474,14 @@ function seatChangeActs(
   const actorId = rider.combatantId;
   if (seatChangeCostFeet(state, rider) === null) return [];
   return rideOf(state, actorId) === undefined
-    ? mountsFor(state, rider).map(({ combatantId: mountId }) => ({
+    ? mountsFor(state, rider).map((available) => ({
         subject: {
           tag: "runtimeCommand",
           actorId,
           command: "mountCreature",
-          mountId,
+          mountId: available.mount.combatantId,
         },
-        initialHoles: [mountReachHole(actorId, mountId)],
+        initialHoles: [mountReachHole(actorId, available)],
       }))
     : [
         {

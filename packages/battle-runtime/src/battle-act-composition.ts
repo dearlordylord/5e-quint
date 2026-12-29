@@ -1004,6 +1004,7 @@ function tableReportSummary(
   if (subject.tag !== "runtimeCommand") return undefined;
   if (subject.command === "saveToStayMounted")
     return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
+  if (subject.command === "mountCreature") return `Mount ${subject.mountId}.`;
   if (subject.command === "reportLightExposure") {
     return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
   }

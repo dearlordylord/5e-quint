@@ -67,6 +67,7 @@ import {
 } from "./battle-reducer/battle-snapshot.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { subjectIsInProgress } from "./battle-reducer/subject-in-progress.ts";
+import { battleWithFadingCreatures } from "./battle-reducer/fading-summoned-creatures.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
@@ -578,7 +579,9 @@ function normalizeBattleHolds(state: BattleState): BattleState {
  * that kills a creature ends its attachments.
  */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  const ended = battleStateWithoutTerminalAttunementBenefits(state);
+  const ended = battleWithFadingCreatures(
+    battleStateWithoutTerminalAttunementBenefits(state),
+  );
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
       subjectIsInProgress(ended)
@@ -586,7 +589,8 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
         : battleWithRidesUpToDate(
             battleWithoutLeavingSummonedCreatures(
               battleStateWithRecordedDeaths(
-                advancePastActorWithoutTurns(ended),
+                // A round can start with the turn that comes next.
+                battleWithFadingCreatures(advancePastActorWithoutTurns(ended)),
               ),
             ),
           ),

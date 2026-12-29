@@ -10459,16 +10459,33 @@
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
-        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+        "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
@@ -10476,9 +10493,10 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/spells.md#Phantom Steed",
         ".references/srd-5.2.1/playing-the-game.md#Initiative"
       ],
-      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+      "title": "Battle spell brings a creature with a Stat Block into the battle on its caster's Initiative count or its own, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies, or at once or gradually when the spell ends"
     },
     {
       "id": "BATTLE.SPELL.CREATURE_REANIMATION",
@@ -20696,6 +20714,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, an ally, a foe and the caster's steed: Initiative rolls before, among and after the others', two riders that mount and dismount, blows that wound or kill the steed, dispelling, and rounds that pass until the spell and the fading are over, checked against the model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Random turns of a caster, the creatures it makes and a monster: a casting from each kind of remains and each wrong one, orders for one turn or until complete from near and too far away, hits that kill any of them, and the automatic Dodge, checked against the reanimation model through the acts that the battle offers.",
       "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
       "ownerPath": "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt",
@@ -20717,6 +20741,18 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models where a mount that a spell brings stands in the Initiative order when it appears and when it is mounted, who can mount it, and how long it lasts and fades, counted in starts of a round.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the place of a mount that rolls its Initiative, also on a tie, its place after it is mounted, who can mount it while the spell lasts and while it fades, and the ends of the hour, of the minute and by damage.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -23172,6 +23208,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
       "role": "semantic-core"
     },
     {
@@ -32736,10 +32782,12 @@
       ],
       "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
       ],
       "status": "generation-subset-clean"
     },

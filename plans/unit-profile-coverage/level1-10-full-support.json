@@ -7044,32 +7044,28 @@
       "unitId": "phantasmal_killer"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "companion-control-boundary"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-PHANTOM-STEED-MOUNT-LIFECYCLE: Promote spell-created mount occurrence creation from typed spawned-creature facts, caller-supplied unoccupied placement, Riding Horse catalog stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace on spell end. Owner: future spell-created mount companion lifecycle/control owner plus stat-block projection owner. Required output: Supported-profile or profile-subset-supported Phantom Steed claim, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for mount lifecycle/control without copying Riding Horse stat-block data or dispatching on Phantom Steed identity.; L3-FOLLOWUP-PHANTOM-STEED-CREATED-EQUIPMENT: Promote the saddle, bit, and bridle created by the spell as object/equipment occurrences that vanish when carried more than 10 feet from the steed, consuming explicit distance and carried-state witnesses. Owner: future object/equipment occurrence and distance witness owner. Required output: Supported-profile or profile-subset-supported object/equipment cleanup claim with focused tests after an object/equipment occurrence owner exists; no Phantom Steed-local inventory ledger or duplicated equipment state.; L3-FOLLOWUP-PHANTOM-STEED-TRAVEL-PACE: Promote the 13 miles/hour travel fact through a table travel owner that consumes the typed mount travel fact without deriving route, terrain, pace choice, or map distance in battle runtime. Owner: future table travel pace owner. Required output: Runtime-detached or supported travel-owner claim with focused tests after table travel facts are represented; no battle-map travel state or authored spell identity dispatch.",
+      "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Phantom Steed admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/phantom_steed.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Phantom Steed",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -7078,10 +7074,10 @@
             "lineStart": 10829,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-companion-control-boundary",
       "strictTargetClosed": true,
       "unitId": "phantom_steed"
     },
@@ -10733,7 +10729,7 @@
       ]
     },
     {
-      "count": 7,
+      "count": 8,
       "description": "Companion lifecycle and control residuals are closed at the companion control boundary.",
       "status": "closed-companion-control-boundary",
       "unitIds": [
@@ -10742,19 +10738,19 @@
         "druid_wild_companion",
         "find_steed",
         "paladin_faithful_steed",
+        "phantom_steed",
         "planar_binding",
         "summon_dragon"
       ]
     },
     {
-      "count": 5,
+      "count": 4,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "dispel_magic",
         "glyph_of_warding",
         "meld_into_stone",
-        "phantom_steed",
         "wizard_evocation_savant"
       ]
     },
@@ -10784,8 +10780,8 @@
       "numerator": 1092,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 784,
-        "accepted-no-battle-effect": 308,
+        "accepted": 785,
+        "accepted-no-battle-effect": 307,
         "owner-evidence-required": 3
       }
     },
@@ -22294,17 +22290,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 335,
-      "numerator": 335,
+      "denominator": 336,
+      "numerator": 336,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 82,
+      "not-applicable": 83,
       "witness-present": 253
     },
     "rowsByStatus": {
-      "not-applicable": 82,
-      "not-required": 54,
+      "not-applicable": 83,
+      "not-required": 53,
       "witness-present": 253
     }
   },
@@ -24592,14 +24588,14 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 107,
+      "profile-subset-supported": 108,
       "supported-profile": 228,
-      "unsupported-profile": 54
+      "unsupported-profile": 53
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 5,
+      "blocked-follow-up-split": 4,
       "closed-character-fact-and-runtime-detached-split": 4,
-      "closed-companion-control-boundary": 7,
+      "closed-companion-control-boundary": 8,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 49,
       "closed-runtime-detached-table-adjudication": 95,

@@ -412,6 +412,7 @@ describe("creatureSummoning admission", () => {
               whenSummonerDies: true,
               whenSummonedAgain: true,
               whenSpellEnds: false,
+              spellEndsWhenDamaged: false,
             },
           },
         },
@@ -444,13 +445,51 @@ describe("creatureSummoning admission", () => {
     });
   });
 
-  test("leaves a spell that lasts without Concentration to others", () => {
+  const untilDamaged = (duration: unknown) =>
+    admissionOf((mechanics) => ({
+      ...mechanics,
+      duration,
+      dismissal: {
+        onSpawnedCreatureDamage: "spell_ends",
+        onSpellEnd: {
+          kind: "gradual_fade",
+          riderDismountGrace: { unit: "minute", amount: 1 },
+        },
+      },
+    }));
+
+  test("admits a timed spell that damage ends and whose creature fades", () => {
     expect(
-      admissionOf((mechanics) => ({
-        ...lasting(mechanics, "disappears"),
-        duration: { kind: "timed", value: { unit: "hour", amount: 1 } },
-      })),
-    ).toEqual({ tag: "notRepresented" });
+      untilDamaged({ kind: "timed", value: { unit: "hour", amount: 1 } }),
+    ).toMatchObject({
+      tag: "supported",
+      admitted: {
+        facts: {
+          summoning: {
+            departure: {
+              atZeroHitPoints: false,
+              whenSpellEnds: true,
+              fadeTicks: 10,
+              spellEndsWhenDamaged: true,
+            },
+            stay: { kind: "duration", durationTicks: 600 },
+          },
+        },
+      },
+    });
+  });
+
+  // Such a spell can be prepared, and the battle starts without it.
+  test("leaves a spell whose creature battle can't run to others", () => {
+    expect(admissionOf((mechanics) => mechanics, "summon_dragon")).toEqual({
+      tag: "notRepresented",
+    });
+  });
+
+  test("leaves a spell that lasts until dispelled to others", () => {
+    expect(untilDamaged({ kind: "permanent" })).toEqual({
+      tag: "notRepresented",
+    });
   });
 
   test.each<[string, (mechanics: SummoningMechanics) => unknown]>([

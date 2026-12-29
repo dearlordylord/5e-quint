@@ -61,6 +61,7 @@ export const battleWith = (
     casterSummonableStatBlocks: [
       srdStatBlock(statBlockId("stat_block_skeleton")),
       srdStatBlock(statBlockId("stat_block_zombie")),
+      srdStatBlock(statBlockId("stat_block_riding_horse")),
     ],
     ...input,
   });

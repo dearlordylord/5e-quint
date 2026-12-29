@@ -13,6 +13,7 @@ import type { SpellBroughtCreatureEffect } from "../active-effect/types.ts";
 import type { StatBlockCombatantTemplate } from "../stat-block-combatant-template.ts";
 import type {
   BattleCreatureState,
+  BattleCreatureSummoning,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -41,8 +42,27 @@ export function summonedCreatureIsLeaving(
     (departure.whenSummonerDies &&
       summoner !== undefined &&
       zeroHpLifecycleIsTerminal(summoner)) ||
-    (departure.whenSpellEnds &&
-      spellBroughtCreatureEffect(creature) === undefined)
+    hasDisappearedWithItsSpell(creature, creature.summoning)
+  );
+}
+
+/** At once, or when it has faded. */
+function hasDisappearedWithItsSpell(
+  creature: BattleCreatureState,
+  { departure, fading }: BattleCreatureSummoning,
+): boolean {
+  return departure.fadeTicks === undefined
+    ? spellOfSummonedCreatureIsOver(creature)
+    : fading?.gone === true;
+}
+
+/** Whether the spell that has to last for the creature to stay has ended. */
+export function spellOfSummonedCreatureIsOver(
+  creature: BattleCreatureState,
+): boolean {
+  return (
+    creature.summoning?.departure.whenSpellEnds === true &&
+    spellBroughtCreatureEffect(creature) === undefined
   );
 }
 

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "schemaSha256": "c80f05f07b98fd19e537f6026eefc7018f9581039c48c0065fe80a3092b3f2b5",
-  "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
+  "dependencyContractSha256": "5793732cecf912436f90c2e05d37d25dc66ce64757c913c40c7f478af5f3245d",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "c6cb5312af4b7c5d4488c7f5b9174bbb8792bc9a5c2518dd89fa7467623c9173",
+      "inputSha256": "eda07e07c29b345c09fc1d9dfcb07da740b119e4a1445318091b87c3b9283e6f",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "021adb2ee78ba1354a8b881707ca9decdd9e33a58736c37299962fad21ab9916",
+      "inputSha256": "cae96e78dd794ee5dbfff1950e1977cb3faadf98d52358ddbb709e866b9ad1ed",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1385,6 +1385,13 @@
             "targetKind": "unit",
             "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.creature.monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_riding_horse",
+            "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -2744,6 +2751,22 @@
             "targetKind": "unit",
             "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.creature.monsterId",
+      "inputSha256": "5566f5a7ebc30a4e93c823e6a3e78b71f620915ac86aa9916eec39e080343dbe",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.creature.monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_riding_horse",
+            "relation": "monster-reference"
           }
         ]
       }

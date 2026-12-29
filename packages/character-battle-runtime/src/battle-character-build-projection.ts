@@ -2196,24 +2196,31 @@ function summonableStatBlockFields(
   return summonableStatBlocks.length === 0 ? {} : { summonableStatBlocks };
 }
 
-/** The Stat Blocks that these spells name for the creatures they make. */
+/** The Stat Blocks that these spells name for the creatures they make or bring. */
 function spellSummonableStatBlocks(
   spells: readonly SpellRecord[],
   statBlockCatalog: StatBlockCatalog | undefined,
 ): readonly StatBlockRecord[] {
   if (statBlockCatalog === undefined) return [];
   const monsterIds = new Set(
-    spells.flatMap(({ mechanics }) =>
-      mechanics.family === "reanimated_creature"
-        ? mechanics.menu.flatMap(({ options }) =>
-            options.map(({ monsterId }) => monsterId),
-          )
-        : [],
-    ),
+    spells.flatMap(({ mechanics }) => spellMonsterIds(mechanics)),
   );
   return [...monsterIds].flatMap((monsterId) =>
     Option.toArray(statBlockCatalog.getStatBlock(statBlockId(monsterId))),
   );
+}
+
+function spellMonsterIds(
+  mechanics: SpellRecord["mechanics"],
+): readonly string[] {
+  if (mechanics.family === "reanimated_creature")
+    return mechanics.menu.flatMap(({ options }) =>
+      options.map(({ monsterId }) => monsterId),
+    );
+  return mechanics.family === "spawned_creature" &&
+    mechanics.creature.kind === "catalog_ref"
+    ? [mechanics.creature.monsterId]
+    : [];
 }
 
 /** The Spell Slots the build gives after a Long Rest, from each slot pool. */
