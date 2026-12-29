@@ -1,0 +1,13 @@
+source snapshots
+5c6eddf60321ab8497f66b0097c22a16a1e7366854f89d61bca9beeb9603d5e0  docs/design/battle-execution/experiments/unified-series-final/e04b43de28/source-before.json
+5c6eddf60321ab8497f66b0097c22a16a1e7366854f89d61bca9beeb9603d5e0  docs/design/battle-execution/experiments/unified-series-final/e04b43de28/source-after.json
+cmp source-before.json source-after.json: exit 0 (byte-identical)
+raw logs versus archived eb1351d274 and 1060c7d88c
+cmp composition-series.log eb1351d274: exit 0 (byte-identical)
+cmp composition-series.log 1060c7d88c: exit 0 (byte-identical)
+cmp ordered-hit-pressure.log eb1351d274: exit 0 (byte-identical)
+cmp ordered-hit-pressure.log 1060c7d88c: exit 0 (byte-identical)
+cmp diverse-pending-work.log eb1351d274: exit 0 (byte-identical)
+cmp diverse-pending-work.log 1060c7d88c: exit 0 (byte-identical)
+cmp ordered-hit-authority.log eb1351d274: exit 0 (byte-identical)
+cmp ordered-hit-authority.log 1060c7d88c: exit 0 (byte-identical)
