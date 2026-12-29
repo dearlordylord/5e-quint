@@ -1,0 +1,9 @@
+{
+  "stage": "capture before strict compiler",
+  "exit": 1,
+  "cause": "caller copied candidate guard with fixed550 head instead of phase-confirm dynamic binding guard",
+  "compilerExecuted": false,
+  "sourceHead": "ae53bb2b1238c30e2fa9655d5fde19089fbcf4ee",
+  "sourceStillClean": true,
+  "originalRemoteEvidence": "/srv/evidence/a1649-api88-confirm-v1"
+}

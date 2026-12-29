@@ -1,0 +1,33 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "onlyReplacedPath": "packages/character-creation-runtime/src/fill-reducer.ts",
+  "retainedOldRuntime": {
+    "assertions": 5,
+    "failed": 4,
+    "passed": 1
+  },
+  "retainedOldMcp": {
+    "assertions": 6,
+    "failed": 6,
+    "passed": 0
+  },
+  "stages": [
+    {
+      "stage": "restored-runtime",
+      "exit": 0,
+      "assertions": 5,
+      "failed": 0,
+      "passed": 5
+    },
+    {
+      "stage": "restored-mcp",
+      "exit": 0,
+      "assertions": 6,
+      "failed": 0,
+      "passed": 6
+    }
+  ],
+  "restored": true,
+  "status": "CAUSAL_CONTRAST_PASS_RESTORED",
+  "oldTestsRerun": false
+}

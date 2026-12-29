@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "/srv/evidence/a1649-api88-confirm-v2/api/api-bundle"
+  ],
+  "cwd": "/srv/w/igor-1649-ability-score-refusals",
+  "exit": 0,
+  "TMPDIR": "/srv/evidence/a1649-api88-confirm-v2/api/tmp",
+  "elapsedSeconds": 100.17519211769104
+}

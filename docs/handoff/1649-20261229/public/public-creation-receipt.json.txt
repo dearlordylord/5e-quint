@@ -1,0 +1,38 @@
+[
+  {
+    "surface": "regular",
+    "status": "COMPLETE",
+    "refused": [
+      "pointBuyTotal",
+      "pointBuyBounds",
+      "standardArrayMultiplicity"
+    ],
+    "closed": true,
+    "scores": {
+      "str": 17,
+      "dex": 13,
+      "con": 15,
+      "int": 8,
+      "wis": 12,
+      "cha": 10
+    }
+  },
+  {
+    "surface": "chatgpt",
+    "status": "COMPLETE",
+    "refused": [
+      "pointBuyTotal",
+      "pointBuyBounds",
+      "standardArrayMultiplicity"
+    ],
+    "closed": true,
+    "scores": {
+      "str": 17,
+      "dex": 13,
+      "con": 15,
+      "int": 8,
+      "wis": 12,
+      "cha": 10
+    }
+  }
+]

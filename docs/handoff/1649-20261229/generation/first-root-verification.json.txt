@@ -1,0 +1,27 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "controllerExit": 78,
+  "publicChildExit": 0,
+  "actualSeconds": 341.5723385810852,
+  "steps": [
+    "Surface Dhall JSON peers",
+    "Surface aggregates and publications",
+    "Surface portable cases",
+    "MCP continuation descriptor",
+    "Opaque Oracle schemas",
+    "Opaque Oracle corpus",
+    "Stat-block procedure pressure",
+    "Stat-block execution reconciliation",
+    "RAW coverage reports",
+    "Rules-kernel coverage reports",
+    "Unit-profile coverage reports",
+    "SDK/RAW integration inventory",
+    "Spell lifecycle owner manifest",
+    "Authored-id site certificate"
+  ],
+  "changedPaths": [],
+  "physicalSourceBodiesVerified": 23024,
+  "retainedReports": 34,
+  "groups": [],
+  "candidateReviewPending": false
+}

@@ -1,0 +1,29 @@
+# #1649 public creation helper — independent contract carry
+
+Verdict: ACCEPT SOURCE ROUTE. No concrete assembly/schema/helper defect found. This is not an execution result. No SDK, compiler, Vitest, MBT, install or VM was run in this review.
+
+Binding: current normal head550aaf1e40b20dc099c4953152223cea45f89288/tree5893924e9064ca468b49402140834065ceb3d534, base72b30896660d410ac7bb71d8420520db7980595c. current72b-carry.json records five original reviewed source hashes unchanged and all other bodies equal current base. Public helper SHA256 independently checked: 2ac7e8779ce8eeea07cf97f8ca8887c8947f1b26cd5531f5743a914ab3d599ef. Previous contract-review.md remains intact.
+
+Actual source contracts read: character-advancement-acceptance.ts connectToSavedPlaySessions; mcp-acceptance-scenarios.ts callTool/acceptancePlaySessionRoutedArgs/operationPayload, iterative creation, Orc Barbarian preferences and ability-score fill constructor; character-tools.ts storedDraft behavior; current MBT runner/settings and the two existing driver owners.
+
+## Why the helper is a real public route
+
+connectToSavedPlaySessions creates the production protocol server with SQLite repository, an authenticated principal and the requested regular/chatgpt surface, connected to the MCP SDK Client through InMemoryTransport. This is SDK protocol execution, not handler invocation. The existing callTool helper obtains and retains a real playSessionId. Interception receives already-routed arguments, copies those exact request/session/draft/revision fields, and changes only fills for the three intended answers. The raw original client call is retained and invoked; no tool reply is fabricated.
+
+The first existing iterative-helper fill really follows create_character_draft and consumes its returned holes. The inserted refusals run before that valid batch. Their method names are checked against that actual ability-score hole. Their values are globally decodable integer scores while violating method policy, so they reach the new diagnostics rather than the generic raw parser boundary. The chosen envelope assertions match the actual playSessionAvailable/operation.name/result contract. storedDraft exists for rejected creation fills; full result.draft/holes checks and a public get_character_creation_choices reread establish unchanged refusal state. Original valid batch/revision then remains valid because nothing was accepted during the contrast.
+
+After correction the existing iterative helper fills current returned holes with offered options, asserts accepted results, and finalizes only once holes are empty. The final inspect_character_session is a public call. Thus, if it actually passes on both surfaces, this goes through the changed sheet and addresses the prior direct-handler qualification gap. The script fails before ChatGPT if regular fails; that is correct fail-first behavior, not coverage of both after failure. Status COMPLETE is separate from connection close, and real calls/results are written durably per surface.
+
+## Soldier score assertion
+
+Expected scores are correct for the selected actual helper preferences: base STR15/DEX13/CON14/INT8/WIS12/CHA10; background_soldier choice two_and_one:str:con grants STR+2 and CON+1. Therefore STR17/DEX13/CON15/INT8/WIS12/CHA10 is the appropriate final build and inspected build assertion. The helper explicitly selects that offered background increase rather than inferring an unasked modifier or injecting a finalized build. This is not an expectation that the rejected point-buy scores persist.
+
+## MBT packet
+
+mbt-focused-manifest.json names both existing creation production bridges: character-creation-runtime.mbt.test.ts and reducer-route-connectors.mbt.test.ts. scripts/run-mbt.mjs forwards file/worker arguments through the existing MBT route. QUINT_SEED accepts decimal or 0x integer; 0x164920261229 is valid. MBT_TRACES=4 and MBT_MAX_SAMPLES=200 are supported (samples >= traces). The declared --maxWorkers=1 / --no-file-parallelism options preserve finite single-worker execution. No new English-string model is necessary; these runs qualify the existing acceptance/state bridge, not the exact prose.
+
+Runtime boundaries: manifest does not explicitly set MBT_BACKEND, whose default is rust but can be inherited as typescript from the owner environment. Record actual backend/settings in execution evidence; do not call a result Rust merely because the manifest omits that variable. The declared underMbtOwnerArgv still needs the normal MBT owner/lock and available compiled-spec/toolchain setup. These are execution inputs, not source defects.
+
+## Finite remaining limits
+
+All authored helper/runtime assertions remain NOTRUN. Use a fresh owned output directory/database for the first execution; this script deliberately does not delete/reinitialize existing session databases. The script closes each live connection in finally after the play body, but a connection-construction failure before that try has no live-play completion receipt; treat it as setup failure. These do not justify another synthetic tape or a broader driver framework. Qualification comes from this actual bounded execution and the existing owning/MBT checks.

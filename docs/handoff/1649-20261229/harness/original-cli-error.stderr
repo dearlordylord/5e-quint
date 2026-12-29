@@ -1,0 +1,15 @@
+file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js:2193
+			throw new Error(`Expected a single value for option "${command}", received [${received}]`);
+			      ^
+
+Error: Expected a single value for option "--testTimeout <timeout>", received [300000, 300000]
+    at transform (file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js:2193:10)
+    at setDotProp (file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js:209:22)
+    at CAC.mri (file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js:593:9)
+    at CAC.parse (file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/chunks/cac.uFydS1Z4.js:510:27)
+    at file:///srv/w/igor-1649-ability-score-refusals/node_modules/.pnpm/vitest@4.1.11_@types+node@22.19.15_@vitest+coverage-v8@4.1.11_jsdom@28.1.0_@noble+hashe_3209a0f3ab1e80525ccb0b8b98d5a482/node_modules/vitest/dist/cli.js:11:13
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3

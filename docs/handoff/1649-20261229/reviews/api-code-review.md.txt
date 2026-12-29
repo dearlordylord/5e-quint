@@ -1,0 +1,24 @@
+# Independent actual declaration CODE review — 1649
+
+Verdict: ACCEPT the exact two declaration changes. No blocking declaration defect. This approves the candidate declaration diff only, not a ledger edit, strict confirmation or overall readiness.
+
+Source head: `550aaf1e40b20dc099c4953152223cea45f89288`.
+Diff SHA-256: `177d5fbfeb6227818354c1e573285c615e3f6bf6f672ebad1fb7b3f507eb3e2f`.
+
+Read both complete old/new declaration bodies and complete-declarations.diff against the previously reviewed source and repository callers. The new shared-algebras issue union preserves readonly tags and fields for range, budget and standard-array multiplicities; abilityScoreMethodIssues takes the existing method/assignment types and returns a readonly issue array. Existing boolean helper signatures remain unchanged.
+
+The fill-reducer declaration intentionally changes exported invalidAbilityScoresIssue from TWO required arguments to THREE: `message: string` is REQUIRED. This is a source-level signature change, not additive-only. It matches the implementation and both current workspace callers supply their method-specific diagnostic. The helper is exported from its source module and thus visible in the declaration inventory even though the package public index does not re-export it. External direct-source users would need to supply a message; no compatibility wrapper is required or proposed. The required argument prevents silently recreating a generic diagnostic and is appropriate for this change. Workspace typecheck success was supplied by the owner; I did not rerun it.
+
+The supplied paired inventory has 492 declarations: 490 byte-identical and exactly these two changed, no additions/removals, +681 bytes. Path ledger is unchanged. No comparisonBaseline change is approved or needed. Fresh ordinary emit child1 remains the expected unapproved review-manifest mismatch, not a compiler failure; this review does not turn that prior exit into success. No product edits, tests, compiler, installation or VM execution performed.
+
+## Exact body bindings
+
+`packages/character-creation-runtime/src/fill-reducer.d.ts`
+
+- BASE `22a0740b49a2b8f76004033c0e6d9e7c56b068c69886e05b4a29781fd4f4e72f`
+- HEAD `af30aa41d3ad19c94270f80c6a2c93b0c982a16b725be0d84792d5796ad0ce1a`
+
+`packages/shared-algebras/src/ability-score-algebra.d.ts`
+
+- BASE `1312042fd53faee07e6f0a4efe1e172627381781ec24089214a21efa98596c23`
+- HEAD `f3d0c6f25f212d12ee201b7bc27a29997f5b8e1a8116b875c240a89c515fde80`

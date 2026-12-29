@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-29T02:50:33.408312+00:00",
+  "unit": "88 author1649",
+  "reason": "sole orchestrator final strict API0; causal+GENpair+API raw exported and all source processes settled; early deletion BEFORE CI wait",
+  "resources": [
+    [
+      "server",
+      183485515
+    ],
+    [
+      "primary-ip",
+      174138137
+    ],
+    [
+      "primary-ip",
+      174138138
+    ],
+    [
+      "ssh-key",
+      134479608
+    ]
+  ],
+  "absence": [
+    {
+      "kind": "server",
+      "id": 183485515,
+      "provider404": true
+    },
+    {
+      "kind": "primary-ip",
+      "id": 174138137,
+      "provider404": true
+    },
+    {
+      "kind": "primary-ip",
+      "id": 174138138,
+      "provider404": true
+    },
+    {
+      "kind": "ssh-key",
+      "id": 134479608,
+      "provider404": true
+    }
+  ],
+  "invoice": "UNKNOWN",
+  "allFourAbsentVerified": true,
+  "localKeysAbsent": true,
+  "watchdogAbsent": true,
+  "finalHead": "ae53bb2b1238c30e2fa9655d5fde19089fbcf4ee",
+  "archiveHashes": {
+    "causal-runner/evidence.tar.gz": "51b17054597c096fe690181c813e74db93e09b5180f7b68243e55e0e29126bce",
+    "causal-runner/continuation/evidence.tar.gz": "3b3f18657c996db805585a8edd77d07907a6b6f8bf578d8aa09d77c7870b334b",
+    "causal-runner/continuation-v3/evidence.tar.gz": "f7229e12067f8bd4f12743f19b68505f22aa6ce1367f270664823c3f95193f7b",
+    "report-materialization/evidence.tar.gz": "216a59abc4b85d01d6d3aa70a62426606d5e97f2bc221f31da49e8a0dd804690",
+    "generation-prep/first-evidence.tar.gz": "ad4c60723a49bf6c6e213fdc9cd5a3faa75b63c8c8c4f34a25da625f53ae5d65",
+    "generation-prep/second-evidence.tar.gz": "9915cf84d1fa49e5c9f9a424392d45d68cd6f6e817b98f119ef381872fa0cd22",
+    "generation-prep/api-candidate/evidence.tar.gz": "a1a71c0dc509c6902cf39bda674675e070154ec05118ad90bb04c149a58d73f9",
+    "generation-prep/api-confirm/evidence.tar.gz": "80e7ae3ee6b6661418282109cf1c5ad7d32e63c7655ea581ac1b8f568cf485a1"
+  }
+}

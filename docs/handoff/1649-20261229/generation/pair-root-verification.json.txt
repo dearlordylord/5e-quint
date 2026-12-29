@@ -1,0 +1,15 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "firstSeconds": 341.5723385810852,
+  "secondSeconds": 316.92637395858765,
+  "firstPublicExit": 0,
+  "firstControllerExit": 78,
+  "secondPublicExit": 0,
+  "secondControllerExit": 0,
+  "changedPaths": [],
+  "physicalSourceBodiesVerified": 46048,
+  "reportsStable": 34,
+  "wholeMapsStable": true,
+  "groups": [],
+  "noEmptyGeneratedCommit": true
+}

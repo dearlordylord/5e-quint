@@ -1,0 +1,118 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ability-score-refusals.test.ts > ability score refusal and recovery > over-budget point buy
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "Point-buy assignment costs 54 points; the limit is 27.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:74:31
+     72|       expect(rejected.tag).toBe("rejected");
+     73|       if (rejected.tag !== "rejected") throw new Error("Expected a ref…
+     74|       expect(rejected.issues).toEqual(
+       |                               ^
+     75|         refusal.messages.map((message) => ({
+     76|           tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/ability-score-refusals.test.ts > ability score refusal and recovery > both point-buy bounds
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "STR score 7 must be an integer from 8 to 15 for this generation method.",
+-     "tag": "illegalFill",
+-   },
+-   {
+-     "code": "invalidAbilityScores",
+-     "fillIndex": 0,
+-     "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "CHA score 16 must be an integer from 8 to 15 for this generation method.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:74:31
+     72|       expect(rejected.tag).toBe("rejected");
+     73|       if (rejected.tag !== "rejected") throw new Error("Expected a ref…
+     74|       expect(rejected.issues).toEqual(
+       |                               ^
+     75|         refusal.messages.map((message) => ({
+     76|           tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/ability-score-refusals.test.ts > ability score refusal and recovery > missing and repeated standard-array values
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "Standard array must use each of 15, 14, 13, 12, 10, 8 once. Missing values: 14, 13. Extra or repeated values: 15, 15.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:74:31
+     72|       expect(rejected.tag).toBe("rejected");
+     73|       if (rejected.tag !== "rejected") throw new Error("Expected a ref…
+     74|       expect(rejected.issues).toEqual(
+       |                               ^
+     75|         refusal.messages.map((message) => ({
+     76|           tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/ability-score-refusals.test.ts > ability score refusal and recovery > distinguishes an unoffered method from invalid score values
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "Ability score method pointBuy is not offered for this choice. Offered methods: standardArray.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:155:7
+    153|         { ...hole, methods: ["standardArray"] },
+    154|       ),
+    155|     ).toEqual([
+       |       ^
+    156|       {
+    157|         tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

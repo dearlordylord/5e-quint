@@ -1,0 +1,47 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "oldRuntimeRetained": {
+    "assertions": 5,
+    "failed": 4,
+    "passed": 1
+  },
+  "oldMcpRetained": {
+    "assertions": 6,
+    "failed": 6,
+    "passed": 0
+  },
+  "restoredStages": [
+    {
+      "stage": "restored-runtime",
+      "exit": 0,
+      "assertions": 5,
+      "failed": 0,
+      "passed": 5
+    },
+    {
+      "stage": "restored-mcp",
+      "exit": 0,
+      "assertions": 6,
+      "failed": 0,
+      "passed": 6
+    }
+  ],
+  "restored": true,
+  "status": "CAUSAL_CONTRAST_PASS_RESTORED",
+  "settlement": {
+    "startedEpoch": 1798510776.5476847,
+    "endedEpoch": 1798510819.5898402,
+    "limitSeconds": 900,
+    "pid": 14367,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": "original=0 finalguard=0\n"
+  },
+  "originalHarnessFailuresRetained": [
+    "causal-runner/export: JSON omitted richdiff",
+    "causal-runner/continuation/export: grouped duplicate stderr FAIL headings"
+  ],
+  "oldTestReruns": false,
+  "wholeSourceDependencyMapsEqual": true
+}

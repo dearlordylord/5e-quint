@@ -1,0 +1,18 @@
+# #1649 actual declaration contract review
+
+Verdict: ACCEPT the two actual declaration changes. Inspected retained old/new bodies, complete-declarations.diff, comparison.json, physical-manifest.json, and exact550source/callers. No compiler, tests, remote operation or ledger edit performed. Strict confirmation remains pending.
+
+Source binding550aaf1e40b20dc099c4953152223cea45f89288/tree5893924e9064ca468b49402140834065ceb3d534; five authored bodies retain the prior independent contract acceptance.
+
+Actual file bindings (SHA256, bytes):
+
+- packages/character-creation-runtime/src/fill-reducer.d.ts BASE22a0740b49a2b8f76004033c0e6d9e7c56b068c69886e05b4a29781fd4f4e72f /8683; HEADaf30aa41d3ad19c94270f80c6a2c93b0c982a16b725be0d84792d5796ad0ce1a /8700.
+- packages/shared-algebras/src/ability-score-algebra.d.ts BASE1312042fd53faee07e6f0a4efe1e172627381781ec24089214a21efa98596c23 /2199; HEADf3d0c6f25f212d12ee201b7bc27a29997f5b8e1a8116b875c240a89c515fde80 /2863.
+
+I independently rehashed these four physical bodies and checked both HEAD entries against physical-manifest.json. Delta17+664=681bytes matches the retained comparison. Parent verified the whole492-file bundle; I do not claim another full-bundle audit. Comparison records490identical/twochanged/noadded/noremoved, identical pathledgercbb2e5880b0eb2752c34a4b5d7b70695aab16bd466bb86d10dfcb16c8e4ee9fa, total11405215→11405896bytes. Candidate contentledger3b749b494d80e24c311758786aa2c2b75b74b9ff763b8bc633bbabf962c4e82b replaces5821f7866e468a5ed653606b650d993228f6d06ced7938d05aac345fdd297b87 only when the independently approved manifest fields are adopted. Existing comparisonBaseline must remain unchanged.
+
+The new AbilityScoreMethodIssue union accurately exposes method-policy facts: named ability/value/min/max, point-buy total/budget, and standard-array missing/extra multiplicities. abilityScoreMethodIssues takes the existing method and assignment types and returns readonly issues. No English formatting moves into shared algebra; the source's private creation formatter consumes these facts and supplies the existing CreationFillIssue.message. Boolean helper signatures remain unchanged. This is the intentional #1649 explanation boundary, not a new score-generation rule or protocol question.
+
+invalidAbilityScoresIssue now requires message:string. This is an intentional source-level breaking helper signature, not merely additive API. At550the only production calls are the two fill-reducer call sites, both passing a message; its definition simply retains existing issue tag/code/hole/fill metadata and the provided text. No other caller in the repository requires repair. The source-level break is acknowledged and accepted; no old-save compatibility shim is requested. MCP protocol schemas and stored data shapes are unchanged.
+
+The exact diff contains no other declaration adjustment, widened admitted method, changed score bounds, changed cost table, new save representation or public formatter export. Acceptance applies to these reviewed bytes. It does not turn ordinary child's completed ledger-mismatch exit1 into a strict API pass; require the planned fresh strict confirmation after the manual two-field manifest update.

@@ -1,0 +1,49 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "tests": {
+    "shared-ability": {
+      "files": 1,
+      "passed": 7
+    },
+    "creation-refusals": {
+      "files": 2,
+      "passed": 13
+    },
+    "mcp-refusals": {
+      "files": 2,
+      "passed": 12
+    }
+  },
+  "totalPassed": 32,
+  "lintAndWorkspace": "original owning earlylint0/ONEworkspace0 99.323s reused exact550/fullmaps afterguard0",
+  "complexityExit": 0,
+  "originalCliFailureRetained": true,
+  "hashes": {
+    "stage.py": "947254b590d67bbfeaa0841e03fb52ac3b075a17c8ecde61efa36ca3c593ce36",
+    "run.sh": "0eecc80d5fe509edb4c7430186a381a35ba5ad3c1a2a3eb83c08debd8caa1910",
+    "supervisor-receipt.json": "360911bfeb5759536da490fe47324064bfdee85137dcc45722545ddb32f53cc1",
+    "capture-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "binding.json": "8813b877c68f9a61e49ce6603260024e5f4cf39dfc3fb9bb42377e6111849657",
+    "supervise.py": "93acdc3f1724d4d38cc2d34b634c1d5eed324b7c13c5098bf3fc8342ad0e7302",
+    "before-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "guard.py": "7a0ec848886669ab80fe8dd9221d1b8fd89d571120d7881d9fc1226fdf8524b4",
+    "commands.json": "b7423d3bc540d3823c7c55f5cf0f5764f1ac7239ed67ca1d715c4ea73b93d01a",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "after-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "stages/shared-ability.json": "6046dcfa2120a63a8cbfe744343ae0f1c1d5068dd375b80bd17267e0e0466654",
+    "stages/mcp-refusals.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/mcp-refusals.json": "fabc5f64906d40a0789b423e8337fe1487287c816065ef059eedbc0741053f67",
+    "stages/creation-refusals.vitest.json": "5dbe09bf62d61ca336ce059560d8fb602b459e7ab2adcd1d2cec690fc83d8008",
+    "stages/shared-ability.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/complexity.json": "efe64073c2c7e507eda70062f6f8bceec3b476f576858edfd6df2340808d0c5c",
+    "stages/creation-refusals.stdout": "7258e725f3f07583812584d217ac31a2f74709c5d286b4b369ba4fb11c2221f8",
+    "stages/creation-refusals.json": "9ec0341d9d9b2cc83ae160d9961b61112b576976282b443b26db3adf74118f4a",
+    "stages/mcp-refusals.vitest.json": "e5c168313ba204b29fd38cfcdb0eed481d030043d4f8193f21069a79dc55c5d5",
+    "stages/complexity.stdout": "317da9ba1146d02795e5c8a1871b170510e6f0dfc3460c71f8b9c43a909aad79",
+    "stages/shared-ability.stdout": "327a979a155b42e4dbe48536c49936fc6bce93f5a25fecd003f0373598262710",
+    "stages/complexity.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/creation-refusals.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/shared-ability.vitest.json": "d4a4ab56f55035798cefb383dcaf5a913f344acfc1b6c62f72745ed08520a97e",
+    "stages/mcp-refusals.stdout": "99e63d8d56b07aea1cd10a81e437fa9cd9c5e6da9e5c1e27166b2726d85ae524"
+  }
+}

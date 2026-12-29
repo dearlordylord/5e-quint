@@ -1,0 +1,37 @@
+--- BASE/packages/character-creation-runtime/src/fill-reducer.d.ts
++++ HEAD/packages/character-creation-runtime/src/fill-reducer.d.ts
+@@ -139,7 +139,7 @@
+ export declare function invalidChoiceIssue(fill: CreationFill, fillIndex: FillIndex, optionId: CreationChoiceOptionId): CreationFillIssue;
+ export declare function invalidAbilityScoresIssue(fill: Extract<CreationFill, {
+     readonly kind: "abilityScores";
+-}>, fillIndex: FillIndex): CreationFillIssue;
++}>, fillIndex: FillIndex, message: string): CreationFillIssue;
+ export declare function tooFewChoicesIssue(fill: CreationFill, fillIndex: FillIndex, expectedCount: number): CreationFillIssue;
+ export declare function tooManyChoicesIssue(fill: CreationFill, fillIndex: FillIndex, expectedCount: number): CreationFillIssue;
+ export declare function unsupportedChoiceIssue(fill: CreationFill, fillIndex: FillIndex, optionId: CreationChoiceOptionId): CreationFillIssue;
+--- BASE/packages/shared-algebras/src/ability-score-algebra.d.ts
++++ HEAD/packages/shared-algebras/src/ability-score-algebra.d.ts
+@@ -28,6 +28,23 @@
+ export declare function pointBuyCost(score: number): Option.Option<number>;
+ export declare function abilityScoreValues(scores: AbilityScoreAssignment): readonly number[];
+ export declare function totalPointBuyCost(scores: AbilityScoreAssignment): Option.Option<number>;
++export type AbilityScoreMethodIssue = {
++    readonly tag: "scoreOutsideMethodRange";
++    readonly ability: Ability;
++    readonly value: number;
++    readonly min: number;
++    readonly max: number;
++} | {
++    readonly tag: "pointBuyBudgetExceeded";
++    readonly total: number;
++    readonly budget: number;
++} | {
++    readonly tag: "standardArrayMismatch";
++    readonly missing: readonly number[];
++    readonly extra: readonly number[];
++};
++/** The reasons an assignment cannot be used with the selected method. */
++export declare function abilityScoreMethodIssues(method: SupportedAbilityScoreMethod, scores: AbilityScoreAssignment): readonly AbilityScoreMethodIssue[];
+ export declare function isStandardArrayAssignment(scores: AbilityScoreAssignment): boolean;
+ export declare function isRandomGenerationAssignment(scores: AbilityScoreAssignment): boolean;
+ export declare function isPointBuyAssignment(scores: AbilityScoreAssignment): boolean;

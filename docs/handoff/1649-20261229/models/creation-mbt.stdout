@@ -1,0 +1,59 @@
+[mbt] Repeat the whole run: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm mbt packages/character-creation-runtime/src/character-creation-runtime.mbt.test.ts packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts --maxWorkers=1 --no-file-parallelism --no-cache --testTimeout=300000 --reporter=default --reporter=json --outputFile=/srv/evidence/a1649-mbt-v1/stages/creation-mbt.vitest.json
+
+ RUN  v4.1.11 /srv/w/igor-1649-ability-score-refusals
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes draft fill batches through the creation reducer surface
+[mbt] character-creation-runtime.route.mbt.qnt: 4 traces, cache miss 1235 ms, simulation 50 ms, replay 80 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes the four fills of the manifest path in order
+[mbt] character-creation-runtime.route.mbt.qnt: 4 traces, cache miss 579 ms, simulation 35 ms, replay 41 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes the branches that leave an open draft, one draft for each
+[mbt] character-creation-runtime.route.mbt.qnt: 4 traces, cache miss 599 ms, simulation 39 ms, replay 20 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=4 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes class-feature build projections through the creation reducer surface
+[mbt] character-creation-class-feature-projections.route.mbt.qnt: 4 traces, cache miss 468 ms, simulation 39 ms, replay 76 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes class-feature selected references through the creation reducer surface
+[mbt] character-creation-class-feature-selected-identity.route.mbt.qnt: 4 traces, cache miss 492 ms, simulation 39 ms, replay 61 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes Cleric and Druid order selections through the creation reducer surface
+[mbt] character-creation-cleric-druid-order-selected-identity.route.mbt.qnt: 4 traces, cache miss 515 ms, simulation 38 ms, replay 53 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes Fighter Fighting Style selections through the creation reducer surface
+[mbt] character-creation-fighter-fighting-style-selected-identity.route.mbt.qnt: 4 traces, cache miss 485 ms, simulation 39 ms, replay 80 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes Rogue Expertise selections through the creation reducer surface
+[mbt] character-creation-rogue-expertise-selected-identity.route.mbt.qnt: 4 traces, cache miss 477 ms, simulation 39 ms, replay 109 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes Warlock invocation selections through the creation reducer surface
+[mbt] character-creation-warlock-eldritch-invocations-selected-identity.route.mbt.qnt: 4 traces, cache miss 535 ms, simulation 39 ms, replay 68 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+stdout | packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts > character creation reducer route connector MBT > routes Weapon Mastery selected weapon refs through the creation reducer surface
+[mbt] character-creation-weapon-mastery-containers-selected-identity.route.mbt.qnt: 4 traces, cache miss 475 ms, simulation 37 ms, replay 54 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/reducer-route-connectors.mbt.test.ts
+
+ ✓ packages/character-creation-runtime/src/reducer-route-connectors.mbt.test.ts (11 tests) 6927ms
+     ✓ routes draft fill batches through the creation reducer surface  1366ms
+     ✓ routes the four fills of the manifest path in order  656ms
+     ✓ routes the branches that leave an open draft, one draft for each  659ms
+     ✓ routes class-feature build projections through the creation reducer surface  584ms
+     ✓ routes class-feature selected references through the creation reducer surface  593ms
+     ✓ routes Cleric and Druid order selections through the creation reducer surface  606ms
+     ✓ routes Fighter Fighting Style selections through the creation reducer surface  604ms
+     ✓ routes Rogue Expertise selections through the creation reducer surface  626ms
+     ✓ routes Warlock invocation selections through the creation reducer surface  664ms
+     ✓ routes Weapon Mastery selected weapon refs through the creation reducer surface  567ms
+stdout | packages/character-creation-runtime/src/character-creation-runtime.mbt.test.ts > Character creation runtime MBT > replays character creation fill traces against the runtime reducer
+[mbt] character-creation-runtime.mbt.qnt: 4 traces, cache miss 1631 ms, simulation 202 ms, replay 76 ms. Repeat from the repository root: QUINT_SEED=0x164920261229 MBT_BACKEND=rust MBT_TRACES=4 MBT_MAX_SAMPLES=200 pnpm --dir packages/character-creation-runtime exec vitest run src/character-creation-runtime.mbt.test.ts
+
+ ✓ packages/character-creation-runtime/src/character-creation-runtime.mbt.test.ts (3 tests) 1958ms
+     ✓ replays character creation fill traces against the runtime reducer  1910ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  01:58:38
+   Duration  11.05s (transform 1.18s, setup 0ms, import 2.08s, tests 8.88s, environment 0ms)
+
+JSON report written to /srv/evidence/a1649-mbt-v1/stages/creation-mbt.vitest.json
+
+[mbt] The model-based suite passes.

@@ -1,0 +1,29 @@
+# Independent CODE review — issue 1649
+
+Verdict: ACCEPT for the exact SOURCE checkpoint below. No blocking code findings.
+
+Head: `5e5b39b6ec8ad0303177ca779b1445f8e67e20a1`
+Tree: `6c6547f07af694dae062b1fe0aad2f707a68c267`
+Base: `898272fae01ece8d8494ee1ba8219198feb4bdab`
+Reviewer wrote none of the candidate. Read CONTRIBUTING.md, ARCHITECTURE.md, CONTEXT-MAP.md, docs/agents/verification.md, creation runtime contract, committed diff, callers, package exports and authored tests. Five file SHA-256 values were independently read and match source-manifest.json.
+
+## Findings and concrete behavior
+
+- Shared algebra owns policy facts (ability-score-algebra.ts:168–257). Point-buy range issues short-circuit before price calculation, preserving refusal for fractional, nonfinite and out-of-range scores. Within integer 8..15 every score has a cost, so the subsequent budget test preserves admission, including under-budget assignments. Existing standard-array membership is now counted by consuming each expected occurrence; missing and repeated values retain their multiplicities without changing valid permutations. Random Generation remains integer 3..18.
+- Creation formatting at fill-reducer.ts:488–508 and :1431–1455 reports actual cost/budget, named abilities and bounds, and missing/extra standard-array occurrences. An unoffered method still refuses first. Every diagnostic retains illegalFill, invalidAbilityScores, holeId and fillIndex. Multiple out-of-range abilities now intentionally produce multiple ordered issues in ABILITIES order.
+- Rejection remains atomic: fillCreationHoles returns the original draft before applyCreationFills when any acceptance issue exists (:150–180). The mixed progression/invalid-score test exercises this boundary rather than merely calling the formatter. Correction reuses revision zero and requires revision one afterward.
+- MCP tests use actual regular handler and retained ChatGPT tool handlers, decode the real output schemas, assert exact refusal messages and unchanged draft/holes/creationInputs, then submit a corrected answer. Their scope is handler-level integration, not SDK or externally played proof.
+- The algebra subpath is already exported. New issue type/function are intentional additive exports. invalidAbilityScoresIssue now requires message, but all repository callers are the two updated local calls; fill-reducer is not itself an exported package subpath and the helper is not re-exported by index.ts. No stale internal caller found.
+- Existing tests already cover valid exact-budget/standard-array/random assignments. Added tests cover under-budget admission, fractions/NaN/Infinity, named bounds, actual 54/27 budget, repeated/missing multiplicities, method refusal and batch recovery. No expectation was mechanically derived from the implementation under review.
+
+## Limits
+
+Authored tests NOTRUN. No Vitest, TSC, installation, generator, SDK play, source-off experiment, CI, or resource allocation was performed. This review establishes source acceptance only; it does not establish execution success or readiness. No product files were edited.
+
+## Exact file bindings
+
+- `packages/character-creation-runtime/src/ability-score-refusals.test.ts`: `03ff0a4208f848c01fbf7eaae6df28f6be46fc672ec2fd56d9014b133f7a4252`
+- `packages/character-creation-runtime/src/fill-reducer.ts`: `3b906b5baf731d18279fdc84057b7c037861e17582bc61ba1366cc2869449fde`
+- `packages/mcp/src/ability-score-refusals.test.ts`: `7666acbbaa79e1ce6e6fefe5b4adb47ab326161f6d51c4809ce4f245ca50a1be`
+- `packages/shared-algebras/src/ability-score-algebra.test.ts`: `bb8afbcb64e4e2fb45d230f06b6dacd00d75bc19f3c2e796f5891b306a9697e7`
+- `packages/shared-algebras/src/ability-score-algebra.ts`: `34755066f573dcd6da71cbe19ce0bc113ea3fe4a378f5e47baa8f2687fc5bc7f`

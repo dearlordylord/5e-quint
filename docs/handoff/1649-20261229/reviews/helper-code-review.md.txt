@@ -1,0 +1,21 @@
+# Finite carry and external helper CODE review
+
+Verdict: ACCEPT, SOURCE ONLY. No blocking defects found in the reviewed assembled request/response route.
+
+Head `550aaf1e40b20dc099c4953152223cea45f89288`, tree `5893924e9064ca468b49402140834065ceb3d534`, current base `72b30896660d410ac7bb71d8420520db7980595c`. Independently verified actual HEAD/tree, exactly five paths differ from current base, and all five SHA-256 values equal the previously accepted bodies. All outside paths therefore match current base. Earlier code review carries for those five bodies.
+
+The external helper imports the actual connectToSavedPlaySessions signature (database, principal, surface), real creation preference helper and public call routing. Both regular/ChatGPT use their explicit surface. Interception occurs at the first actual apply request after real draft creation; it preserves the actual routed playSessionId, draftId and revision and replaces only fills with the offered ability-score hole/method. It calls the saved bound SDK method for injected calls, avoiding recursion. Public rereads use the existing callTool routing and are themselves logged by the same interceptor.
+
+creationPayload matches existing operationPayload: playSessionAvailable → operation.name → operation.result. CreationDraftOutputSchema provides draft/holes; FillCreationHolesOutputSchema provides result and storedDraft. Rejected result.draft/holes and separate storedDraft comparisons are correct. The original valid fill then proceeds intact at the original revision, followed by the existing iterative returned-hole algorithm and finalize_character. The helper’s Soldier +2 STR/+1 CON applied to 15/13/14/8/12/10 correctly predicts 17/13/15/8/12/10. Finalization.build and inspect_character_session detail.build are actual public shapes; testCharacterId uses the existing finalization identity convention. No assumed battle frontier, guessed geometry or fabricated downstream reply is introduced.
+
+Failure stops the surfaces loop and closes this connection in finally; receipt marks COMPLETE only after actual sheet assertions. close() itself uses existing Promise.allSettled and is not proof of battle cleanup; this creation-only scenario opens no battle. These are existing helper semantics, not new product behavior.
+
+MBT manifest names two existing complete MBT files. scripts/run-mbt.mjs passes file filters and --maxWorkers=1/--no-file-parallelism to the actual Vitest CLI; vitest.mbt.config.ts includes those files and uses forks. Both files call production drivers via runMbt. QUINT_SEED/MBT_TRACES/MBT_MAX_SAMPLES are supported by the existing runner/driver path. Manifest explicitly requires the MBT lock and normal owner; argv alone does not acquire those locks and must only be used under that owner as named. This remains regression coverage, not an English-message specification or new exact-trace proof.
+
+No SDK/public run, Vitest, TSC, MBT, install, VM or other heavy execution performed. All public and test execution remains NOTRUN. No product/helper edits made.
+
+## Artifact bindings
+- `public-creation-play.mjs`: `2ac7e8779ce8eeea07cf97f8ca8887c8947f1b26cd5531f5743a914ab3d599ef`
+- `public-creation-play-manifest.json`: `e7df6094d34aa553e818ee510134f87a17846655b0dcc4fd434fc38887feacc2`
+- `mbt-focused-manifest.json`: `24302e6cc2696024c075394622eaada9ca6373a4e4e79dff2473c4ece394b656`
+- `current72b-carry.json`: `c84062ea76d8e550418d092dcb2e503eb9611be56e5271c9eba93e620f852b92`

@@ -1,0 +1,19 @@
+{
+  "head": "ae53bb2b1238c30e2fa9655d5fde19089fbcf4ee",
+  "tree": "b372cbd7a91977b03d11116dab7a74f0b83b2218",
+  "controllerExit": 0,
+  "ordinaryChildExit": 0,
+  "actualSeconds": 100.17519211769104,
+  "cache": "miss",
+  "nativeVersion": "Version 7.0.2",
+  "physicalApprovedFiles": 492,
+  "measure": {
+    "files": 492,
+    "bytes": 11405896
+  },
+  "allPhysicalBodiesRehashedAndEqualApproved": true,
+  "fullBeforeCaptureAfterMapsEqual": true,
+  "groups": [],
+  "sourceProcesses": [],
+  "noFurtherPaidExecutionRequired": true
+}

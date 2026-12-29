@@ -1,0 +1,94 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ability-score-refusals.test.ts > regular ability score refusals > point-buy total reaches the caller and permits correction
+ FAIL  src/ability-score-refusals.test.ts > chatgpt ability score refusals > point-buy total reaches the caller and permits correction
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "Point-buy assignment costs 54 points; the limit is 27.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:85:40
+     83|         if (rejected.result.tag !== "rejected")
+     84|           throw new Error("Expected a public refusal.");
+     85|         expect(rejected.result.issues).toEqual(
+       |                                        ^
+     86|           refusal.messages.map((message) => ({
+     87|             tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/ability-score-refusals.test.ts > regular ability score refusals > named ability bounds reaches the caller and permits correction
+ FAIL  src/ability-score-refusals.test.ts > chatgpt ability score refusals > named ability bounds reaches the caller and permits correction
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "STR score 7 must be an integer from 8 to 15 for this generation method.",
+-     "tag": "illegalFill",
+-   },
+-   {
+-     "code": "invalidAbilityScores",
+-     "fillIndex": 0,
+-     "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "CHA score 16 must be an integer from 8 to 15 for this generation method.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:85:40
+     83|         if (rejected.result.tag !== "rejected")
+     84|           throw new Error("Expected a public refusal.");
+     85|         expect(rejected.result.issues).toEqual(
+       |                                        ^
+     86|           refusal.messages.map((message) => ({
+     87|             tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/ability-score-refusals.test.ts > regular ability score refusals > missing and repeated values reaches the caller and permits correction
+ FAIL  src/ability-score-refusals.test.ts > chatgpt ability score refusals > missing and repeated values reaches the caller and permits correction
+AssertionError: expected [ { tag: 'illegalFill', …(4) } ] to deeply equal [ { tag: 'illegalFill', …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "code": "invalidAbilityScores",
+      "fillIndex": 0,
+      "holeId": "cc:draft:draft.abilityScoreGeneration",
+-     "message": "Standard array must use each of 15, 14, 13, 12, 10, 8 once. Missing values: 14, 13. Extra or repeated values: 15, 15.",
++     "message": "Invalid ability score assignment for the selected generation method.",
+      "tag": "illegalFill",
+    },
+  ]
+
+ ❯ src/ability-score-refusals.test.ts:85:40
+     83|         if (rejected.result.tag !== "rejected")
+     84|           throw new Error("Expected a public refusal.");
+     85|         expect(rejected.result.issues).toEqual(
+       |                                        ^
+     86|           refusal.messages.map((message) => ({
+     87|             tag: "illegalFill",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+

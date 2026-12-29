@@ -1,0 +1,19 @@
+{
+  "finalHead": "ae53bb2b1238c30e2fa9655d5fde19089fbcf4ee",
+  "sourceReviewHead": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "sameFiveSourceBodies": {
+    "packages/character-creation-runtime/src/ability-score-refusals.test.ts": "03ff0a4208f848c01fbf7eaae6df28f6be46fc672ec2fd56d9014b133f7a4252",
+    "packages/character-creation-runtime/src/fill-reducer.ts": "3b906b5baf731d18279fdc84057b7c037861e17582bc61ba1366cc2869449fde",
+    "packages/mcp/src/ability-score-refusals.test.ts": "7666acbbaa79e1ce6e6fefe5b4adb47ab326161f6d51c4809ce4f245ca50a1be",
+    "packages/shared-algebras/src/ability-score-algebra.test.ts": "bb8afbcb64e4e2fb45d230f06b6dacd00d75bc19f3c2e796f5891b306a9697e7",
+    "packages/shared-algebras/src/ability-score-algebra.ts": "34755066f573dcd6da71cbe19ce0bc113ea3fe4a378f5e47baa8f2687fc5bc7f"
+  },
+  "onlyPostSourceReviewChange": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+  "onlyLedgerFieldsChanged": [
+    "measure.bytes",
+    "contentLedgerSha256"
+  ],
+  "comparisonBaselineUnchanged": true,
+  "normalHooks": 0,
+  "strictAPI": "passed on final head; all492equalapproved"
+}

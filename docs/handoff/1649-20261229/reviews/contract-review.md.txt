@@ -1,0 +1,34 @@
+# Independent issue/contract review — #1649
+
+Verdict: ACCEPT SOURCE, with qualification blockers before capability-ready / PR. No production correction requested from this review. The authored tests have NOT RUN; this review executed no Vitest, compiler, installation, model, SDK or VM work.
+
+Bound source: head `5e5b39b6ec8ad0303177ca779b1445f8e67e20a1`, tree `6c6547f07af694dae062b1fe0aad2f707a68c267`, base `898272fae01ece8d8494ee1ba8219198feb4bdab`. Independently read all five changed files and verified every SHA-256 against source-manifest.json:
+
+- shared-algebras/src/ability-score-algebra.ts: 34755066f573dcd6da71cbe19ce0bc113ea3fe4a378f5e47baa8f2687fc5bc7f
+- shared-algebras/src/ability-score-algebra.test.ts: bb8afbcb64e4e2fb45d230f06b6dacd00d75bc19f3c2e796f5891b306a9697e7
+- character-creation-runtime/src/fill-reducer.ts: 3b906b5baf731d18279fdc84057b7c037861e17582bc61ba1366cc2869449fde
+- character-creation-runtime/src/ability-score-refusals.test.ts: 03ff0a4208f848c01fbf7eaae6df28f6be46fc672ec2fd56d9014b133f7a4252
+- mcp/src/ability-score-refusals.test.ts: 7666acbbaa79e1ce6e6fefe5b4adb47ab326161f6d51c4809ce4f245ca50a1be
+
+## Issue and rule assessment
+
+The implementation meets the requested source behavior: six 15s explain cost 54 against budget 27; scores 7 and 16 explain STR/CHA and the 8–15 method range independently; the array with three 15s reports missing 14/13 and two extra 15s. Error code/hole/fill-index remain the existing structured contract. Unsupported offered-method handling precedes value-policy diagnostics. Shared policy owns the facts; creation formats them without recalculating acceptance.
+
+SRD anchors are `.references/srd-5.2.1/character-creation.md:304` (the six standard-array scores), :306 (highest three of four d6s, six times), :308 (27 points) and :310 onward (point-cost table). No unresolved D&D ruling is introduced. Existing under-budget acceptance is preserved; this patch does not newly decide whether all 27 points must be spent. Random Generation remains range admission, not proof that dice were actually rolled.
+
+For ordinary decoded six-score assignments, boolean admission remains equivalent: point buy first rejects noninteger/range violations and otherwise compares the same cost to 27; standard-array matching removes one required occurrence per actual score, preserving multiplicity; random scores retain integer 3–18 admission. Generic raw input parsing remains separate: MCP `decodeAbilityScoreFill` still rejects malformed/nonfinite/fractional/global-out-of-range values before method policy. Do not claim this patch improves those parser messages. No old-save compatibility work is needed.
+
+## Authored controls and their limits
+
+Existing algebra tests already cover exact-budget 27, a valid standard array, random 3/18, and parser errors. New algebra tests add zero-cost valid point buy, a permuted valid array, multiplicity, and fractional/nonfinite negatives. Runtime tests assert full draft/holes equality after refusal, corrected-fill revision advancement, mixed-batch atomic refusal, and a distinct unoffered-method message. These are meaningful controls; no missing source-level control blocks acceptance.
+
+The six MCP cases exercise actual regular handler dispatch and the retained ChatGPT creation definitions, output decoding, explanation forwarding, unchanged draft/holes/creationInputs, and successful correction. They are handler contract tests, not an actual public MCP creation play. They directly construct a composition root and stop at revision 1. They never finalize a character or read its changed sheet. Calling the ChatGPT retained handler also does not establish hosted transport/schema admission.
+
+## Required qualification before ready / PR
+
+1. CONTRIBUTING.md explicitly requires both tool surfaces through the changed sheet, and says a capability requiring a direct call or prepared draft is not ready. Therefore the current direct-handler tests alone CANNOT satisfy readiness. In an actual MCP session on each surface: create a draft, use the offered ability-score hole/methods, submit the three wrong assignments, observe the specific refusals and unchanged revision, correct the choice, answer remaining offered creation questions, finalize, and read the resulting sheet. Reuse the existing Table / character-over-tools support route where practical; retain actual calls/results. Do not substitute another direct handler assertion for this consequence.
+2. Run the planned owning lint/types and focused tests under the normal allocation, plus the required complexity check. Authored tests and source inspection prove no executed behavior yet.
+3. Preserve and run the existing character-creation MBT bridge. `character-creation-runtime.mbt.test.ts` replays `character-creation-runtime.mbt.qnt`; `reducer-route-connectors.mbt.test.ts` replays the route spec and calls the production fill route. The model has the existing InvalidAbilityScores classification and creation/refusal transitions. This patch changes explanations rather than introducing a new rule transition, so I do not require a new Quint message-string model or a replacement MBT driver. Existing MBT qualification remains necessary for unchanged acceptance/state claims; direct unit/MCP tests cannot replace it. Existing bridge coverage does not prove the new exact English messages, which the authored contract tests address.
+4. CONTRIBUTING requires a feature-off witness. Preserve admission/atomicity while restoring the old generic-message production behavior in an isolated bounded contrast: new diagnostic assertions must fail for the intended explanation mismatch, then restore and pass. Do not disable refusal entirely and count unrelated setup/state failures as proof.
+
+No capability-ready, actual-public-play, model-pass, typecheck-pass or PR-readiness claim is made here. Source accepted; execution and end-to-sheet public qualification are outstanding.

@@ -1,0 +1,107 @@
+{
+  "head": "550aaf1e40b20dc099c4953152223cea45f89288",
+  "result": [
+    {
+      "surface": "regular",
+      "status": "COMPLETE",
+      "refused": [
+        "pointBuyTotal",
+        "pointBuyBounds",
+        "standardArrayMultiplicity"
+      ],
+      "closed": true,
+      "scores": {
+        "str": 17,
+        "dex": 13,
+        "con": 15,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      }
+    },
+    {
+      "surface": "chatgpt",
+      "status": "COMPLETE",
+      "refused": [
+        "pointBuyTotal",
+        "pointBuyBounds",
+        "standardArrayMultiplicity"
+      ],
+      "closed": true,
+      "scores": {
+        "str": 17,
+        "dex": 13,
+        "con": 15,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      }
+    }
+  ],
+  "actualCalls": {
+    "regular": {
+      "actualToolCalls": 18,
+      "actualRefusals": 3,
+      "messages": [
+        [
+          "Point-buy assignment costs 54 points; the limit is 27."
+        ],
+        [
+          "STR score 7 must be an integer from 8 to 15 for this generation method.",
+          "CHA score 16 must be an integer from 8 to 15 for this generation method."
+        ],
+        [
+          "Standard array must use each of 15, 14, 13, 12, 10, 8 once. Missing values: 14, 13. Extra or repeated values: 15, 15."
+        ]
+      ]
+    },
+    "chatgpt": {
+      "actualToolCalls": 18,
+      "actualRefusals": 3,
+      "messages": [
+        [
+          "Point-buy assignment costs 54 points; the limit is 27."
+        ],
+        [
+          "STR score 7 must be an integer from 8 to 15 for this generation method.",
+          "CHA score 16 must be an integer from 8 to 15 for this generation method."
+        ],
+        [
+          "Standard array must use each of 15, 14, 13, 12, 10, 8 once. Missing values: 14, 13. Extra or repeated values: 15, 15."
+        ]
+      ]
+    }
+  },
+  "guardAndSettlement": {
+    "startedEpoch": 1798509360.0950527,
+    "endedEpoch": 1798509381.513152,
+    "limitSeconds": 900,
+    "pid": 14356,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": "original=0 finalguard=0\n"
+  },
+  "hashes": {
+    "stage.py": "d40833fb9628ac5c3e94d3174514535170538deef49e4b59fdb35053f670432e",
+    "run.sh": "efc1eb68d802118a3d29bb3d64854832538ddf6bfb535222ec4998efa2116e5a",
+    "supervisor-receipt.json": "a15a4610df3816e099744d33931859b9e01d23a3c872ae330e67824f1847ef27",
+    "capture-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "binding.json": "4c0e4b94f82ba176a1a8da8302d4e5f21a828507d25ae1dbe2f4a33578422281",
+    "supervise.py": "8747ecd15281730edbbb60c6f8b0c9bc826727206b20116e7200b4fac90b9529",
+    "before-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "guard.py": "e65d7a277ce76efea8041215fe18868336490f9d69951f3085dd687df643e43d",
+    "commands.json": "a4ffb54a5e38b8098cee8d2b71ac3ab15a5762edaf4aebd85bbbc2ad78be7377",
+    "settlement.exit": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+    "after-actual.json": "aaf518ab1b8110ec83d18c18f1f1b303c6bb81a8a89f8241a8c6e525688092d7",
+    "public-creation-play.mjs": "2ac7e8779ce8eeea07cf97f8ca8887c8947f1b26cd5531f5743a914ab3d599ef",
+    "actual/chatgpt-tool-calls.jsonl": "0a97337484eca2a83ac6321454f608b208b0c6cd1247ad7b92bf9b1b54996613",
+    "actual/chatgpt.sqlite": "0ca9c462f15e59e78a526726c894872ccb2c7261c10a9e693035c3c1765afa52",
+    "actual/public-creation-receipt.json": "d50be73b7c250631948dc05209161c4514e1fb658c808d6b92b56350f69255d9",
+    "actual/regular-tool-calls.jsonl": "6446d16fcdf3a1aefd0307c45f049aebd5140569f1e0856ae186dff774c98430",
+    "actual/regular.sqlite": "87df5c398d7eb78ac1b4b698b26f45021e4cf6b215a781d17d3e2bb0fa2ea526",
+    "stages/both-surfaces-public.json": "09b8a18663a2cc406d12ecde79fa873bc511386605e172eb0f93baaaf599f328",
+    "stages/both-surfaces-public.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stages/both-surfaces-public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

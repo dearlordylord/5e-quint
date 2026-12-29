@@ -1,0 +1,18 @@
+{
+  "sameSourceAndGenerated": true,
+  "sameGitAndVersions": true,
+  "oldModuleEntries": 52238,
+  "newModuleEntries": 52238,
+  "moduleContentDifferences": [
+    "node_modules/.modules.yaml",
+    "node_modules/.pnpm-workspace-state-v1.json"
+  ],
+  "node": {
+    "node": "v24.22.3",
+    "pnpm": "10.29.3"
+  },
+  "note": "Physical inode/dev identity is captured separately on each owned machine; this compares dependency bytes/symlink destinations.",
+  "dependencyCodeAndSymlinkEntriesEqual": 52236,
+  "pnpmManagedInstallMetadataDiffer": 2,
+  "limitation": "Do not claim byte equality for the two pnpm install metadata files across fresh machines. Within each execution machine, full captured maps were checked before and after. Source, generated inputs, lockfiles, Node/pnpm versions and all other dependency bytes/resolution targets match."
+}

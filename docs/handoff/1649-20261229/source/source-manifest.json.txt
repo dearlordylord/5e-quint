@@ -1,0 +1,38 @@
+{
+  "issue": 1649,
+  "head": "5e5b39b6ec8ad0303177ca779b1445f8e67e20a1",
+  "base": "898272fae01ece8d8494ee1ba8219198feb4bdab",
+  "branch": "igor/1649-ability-score-refusals",
+  "worktree": "/workspace/typescript/igor-1649-ability-score-refusals",
+  "files": {
+    "packages/character-creation-runtime/src/ability-score-refusals.test.ts": "03ff0a4208f848c01fbf7eaae6df28f6be46fc672ec2fd56d9014b133f7a4252",
+    "packages/character-creation-runtime/src/fill-reducer.ts": "3b906b5baf731d18279fdc84057b7c037861e17582bc61ba1366cc2869449fde",
+    "packages/mcp/src/ability-score-refusals.test.ts": "7666acbbaa79e1ce6e6fefe5b4adb47ab326161f6d51c4809ce4f245ca50a1be",
+    "packages/shared-algebras/src/ability-score-algebra.test.ts": "bb8afbcb64e4e2fb45d230f06b6dacd00d75bc19f3c2e796f5891b306a9697e7",
+    "packages/shared-algebras/src/ability-score-algebra.ts": "34755066f573dcd6da71cbe19ce0bc113ea3fe4a378f5e47baa8f2687fc5bc7f"
+  },
+  "state": "source checkpoint; independent reviews and runtime execution pending",
+  "hooks": {
+    "exit": 0,
+    "qntInventory": 0,
+    "lintStagedPrettier": 0,
+    "gitleaks": 0,
+    "node": "24.18.0",
+    "toolResolution": "Existing root node_modules/.bin on PATH for hooks only; no candidate dependency installation or package symlinks."
+  },
+  "checksExecuted": [
+    "prettier five authored paths",
+    "git diff --check",
+    "normal pre-commit QNT inventory / lint-staged / gitleaks",
+    "Node-only plan:verification (no checks executed)"
+  ],
+  "checksNotExecuted": [
+    "TSC",
+    "Vitest",
+    "source-off",
+    "actual SDK play",
+    "regeneration",
+    "API declarations",
+    "CI"
+  ]
+}
