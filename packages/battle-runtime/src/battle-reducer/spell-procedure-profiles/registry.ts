@@ -15,6 +15,7 @@ import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-atta
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
 import { meleeHitRetaliatoryDamageProfile } from "./melee-hit-retaliatory-damage.ts";
+import { turnEndEtherealPhaseProfile } from "./turn-end-ethereal-phase.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
@@ -554,6 +555,14 @@ type MeleeHitRetaliatoryDamageRegistration = RegisteredProfileDeclaration<
 const meleeHitRetaliatoryDamageRegistration: MeleeHitRetaliatoryDamageRegistration =
   registeredSpellProcedureDeclaration<typeof meleeHitRetaliatoryDamageProfile>(
     meleeHitRetaliatoryDamageProfile,
+  );
+
+type TurnEndEtherealPhaseRegistration = RegisteredProfileDeclaration<
+  typeof turnEndEtherealPhaseProfile
+>;
+const turnEndEtherealPhaseRegistration: TurnEndEtherealPhaseRegistration =
+  registeredSpellProcedureDeclaration<typeof turnEndEtherealPhaseProfile>(
+    turnEndEtherealPhaseProfile,
   );
 
 type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
@@ -1119,6 +1128,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
   meleeHitRetaliatoryDamage: meleeHitRetaliatoryDamageRegistration,
+  turnEndEtherealPhase: turnEndEtherealPhaseRegistration,
   spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,

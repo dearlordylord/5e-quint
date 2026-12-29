@@ -491,6 +491,7 @@ import type {
   SpellBonusActionStandardAction,
   SpellCurseDamageRider,
   SpellMeleeHitRetaliatoryDamage,
+  TurnEndEtherealPhaseRoll,
   SpellTargetDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -618,6 +619,7 @@ export type {
   EnclosingBarrierActiveEffect,
   SpellObjectContactDamageActiveEffect,
   SpellMeleeHitRetaliatoryDamage,
+  TurnEndEtherealPhaseRoll,
   SpellShapeShiftedFormActiveEffect,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -2346,12 +2348,24 @@ export type BattleControlledVerticalSuspensionMovementFact = {
   readonly effectRef: BattleEffectExecutionRef;
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly fixedObjectOrSurfaceWithinReach: true;
-  readonly altitudeChange?: {
-    readonly direction: BattleVerticalSuspensionAltitudeDirection;
-    readonly distanceFeet: MovementFeet;
-  };
-};
+} & (
+  | {
+      readonly movementMode?: never;
+      readonly fixedObjectOrSurfaceWithinReach: true;
+      readonly altitudeChange?: {
+        readonly direction: BattleVerticalSuspensionAltitudeDirection;
+        readonly distanceFeet: MovementFeet;
+      };
+    }
+  | {
+      readonly movementMode: "selfAltitude";
+      readonly fixedObjectOrSurfaceWithinReach?: never;
+      readonly altitudeChange: {
+        readonly direction: BattleVerticalSuspensionAltitudeDirection;
+        readonly distanceFeet: MovementFeet;
+      };
+    }
+);
 export type BattleJumpLandingFact =
   | {
       readonly kind: "legalLanding";
@@ -4004,6 +4018,21 @@ type MeleeHitRetaliatoryDamageSpellInvocationShape = {
 };
 export type MeleeHitRetaliatoryDamageSpellInvocation =
   CanonicalAuthoredSpellInvocation<MeleeHitRetaliatoryDamageSpellInvocationShape>;
+type TurnEndEtherealPhaseSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "turnEndEtherealPhase";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly phaseRoll: TurnEndEtherealPhaseRoll;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+};
+export type TurnEndEtherealPhaseSpellInvocation =
+  CanonicalAuthoredSpellInvocation<TurnEndEtherealPhaseSpellInvocationShape>;
 type ChosenDamageResistanceSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4756,6 +4785,7 @@ type SupportedSpellInvocationShape =
   | WeaponAttackOverrideSpellInvocation
   | ChosenDamageResistanceSpellInvocation
   | MeleeHitRetaliatoryDamageSpellInvocation
+  | TurnEndEtherealPhaseSpellInvocation
   | SpellEmanationAuraSpellInvocation
   | DamageReductionSpellInvocation
   | LinkedDefenseResistanceDamageShareSpellInvocation
@@ -5645,6 +5675,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "savingThrowAdvantageAndMaximizedHealing"
       | "chosenDamageResistance"
       | "meleeHitRetaliatoryDamage"
+      | "turnEndEtherealPhase"
       | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"
@@ -5795,6 +5826,8 @@ export type WeaponChangeAfterAttackState =
   (typeof WEAPON_CHANGE_AFTER_ATTACK_STATES)[number];
 
 export type BattleTurnResources = ActionEconomyState & {
+  /** Absolute magical self-altitude travel this turn, across replacement casts. */
+  readonly selfAltitudeMovementSpentFeet?: MovementFeet;
   readonly actionResources: readonly RuntimeActionResource[];
   readonly currentHasBonusAction: boolean;
   readonly compelledHalt: BattleCompelledHaltTurnSuppression | null;
@@ -8652,6 +8685,22 @@ export type BattleWoundHitPointLossRollHole = Extract<
     readonly expr: DiceExpr;
   };
 };
+/**
+ * The roll at the end of a creature's turn for whether its spell takes it to
+ * the Ethereal Plane.
+ */
+export type BattleTurnEndEtherealPhaseRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly turnEndEtherealPhase: {
+    readonly targetId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly roll: TurnEndEtherealPhaseRoll;
+  };
+};
 export type BattleMeleeHitRetaliatoryDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
@@ -10693,13 +10742,17 @@ export type BattleMovementFactRequest = MovementValueRequest<
       readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
     }
   | {
-      /** The mover hangs in the air and moves only along a surface in its reach. */
+      /** Surface climbing, or the caster's offered own-turn vertical movement. */
       readonly kind: "controlledVerticalSuspensionMovement";
       readonly required: true;
       readonly effectRef: BattleEffectExecutionRef;
       readonly sourceCombatantId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly maxAltitudeChangeFeet: MovementFeet;
+      readonly selfAltitude?: {
+        readonly remainingFeet: MovementFeet;
+        readonly altitudeFeet: MovementFeet;
+      };
     }
   | {
       readonly kind: "fixedCostMovementReplacement";
@@ -11116,6 +11169,7 @@ export type BattleHole =
   | BattleSpellTurnStartDamageRollHole
   | BattleSpellTurnEndDamageRollHole
   | BattleWoundHitPointLossRollHole
+  | BattleTurnEndEtherealPhaseRollHole
   | BattleMeleeHitRetaliatoryDamageRollHole
   | BattlePhantasmDamageRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
@@ -12581,9 +12635,11 @@ export type BattleInterruptDecisionFrontier = {
 
 /**
  * Where a creature that isn't on the battlefield is: in the demiplane a spell
- * holds it in, or on another plane for good.
+ * holds it in, on the Ethereal Plane until its next turn or the end of the
+ * spell, or on another plane for good.
  */
 export const BATTLE_CREATURE_AWAY_PLACES = [
+  "etherealPlane",
   "harmlessDemiplane",
   "anotherPlane",
 ] as const;
@@ -12715,6 +12771,7 @@ export type BattleTurnSnapshot = {
   /** Whether a weapon change is left from the last Attack action attack. */
   readonly weaponChangeAfterAttack: WeaponChangeAfterAttackState;
   readonly brutalStrikeChosenThisTurn: boolean;
+  readonly selfAltitudeMovementSpentFeet?: MovementFeet;
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
   readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];

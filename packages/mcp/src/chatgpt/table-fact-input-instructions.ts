@@ -15,6 +15,7 @@ import {
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  ETHEREAL_PHASE_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
@@ -165,6 +166,10 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       "compelledRoute" in hole && hole.compelledRoute !== undefined,
     instruction: COMPELLED_ROUTE_INSTRUCTION,
+  },
+  {
+    applies: (hole) => "turnEndEtherealPhase" in hole,
+    instruction: ETHEREAL_PHASE_INSTRUCTION,
   },
   {
     applies: (hole) =>

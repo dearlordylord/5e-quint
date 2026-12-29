@@ -125,7 +125,9 @@ import {
   type ActionSearchSubject,
 } from "../battle-subjects.ts";
 import { CombatantId } from "../identity.ts";
+import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { endTurnAdvance } from "./turn-order-advance.ts";
 import {
   battleSubjectActorId,
   combatantCanTakeActions,
@@ -1377,6 +1379,20 @@ function pendingTurnStartIssue(
     : null;
 }
 
+/** The creatures whose turn the subject ends or starts: End Turn does both. */
+function turnActorIdsOf({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): readonly CombatantId[] {
+  if (isStartTurnSubject(subject)) return [subject.actorId];
+  if (subject.tag !== "runtimeCommand" || subject.command !== "endTurn")
+    return [];
+  const next = endTurnAdvance(state);
+  return next.tag === "living"
+    ? [subject.actorId, currentActing(next.initiative)]
+    : [subject.actorId];
+}
+
 function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
@@ -1387,7 +1403,11 @@ function reachAdmissionResult(
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
   const fillIssue =
-    awayFromBattlefieldFillIssue(input) ?? enclosingBarrierFillIssue(input);
+    awayFromBattlefieldFillIssue({
+      state: input.state,
+      fills: input.fills,
+      turnActorIds: turnActorIdsOf(input),
+    }) ?? enclosingBarrierFillIssue(input);
   return fillIssue === null
     ? null
     : invalidResult(input.state, "invalidFill", fillIssue);

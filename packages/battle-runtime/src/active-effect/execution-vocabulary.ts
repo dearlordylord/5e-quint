@@ -123,6 +123,7 @@ type BattleSuppressionActiveEffectKind =
 export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
   "spellDamageZeroHitPointProtection",
   "mistCloudForm",
+  "turnEndEtherealPhase",
   "phantasm",
   "enclosingBarrier",
 ] as const;

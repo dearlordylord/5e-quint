@@ -83,9 +83,9 @@ export const MOVEMENT_FACT_INSTRUCTIONS = {
   // SRD 5.2.1 "Gust of Wind".
   directionalPersistentAreaMovement:
     "factRequests directionalPersistentAreaMovement: if the route moves closer to the caster inside one of its areas (a Line of wind), give those feet a path segment with movesCloserThroughDirectionalArea true, and value.directionalPersistentAreaMovement is a copy of that entry of areas.",
-  // SRD 5.2.1 "Levitate": the target moves "as if it were climbing", whoever cast it.
+  // SRD 5.2.1 "Levitate": the self-caster can move up or down as part of its move.
   controlledVerticalSuspensionMovement:
-    "factRequests controlledVerticalSuspensionMovement: the mover levitates and moves only by pushing or pulling against a fixed object or surface within its reach; with none it can't move. Every path segment has activity climbing, and value.controlledVerticalSuspensionMovement is {kind: controlledVerticalSuspensionMovement, effectRef, sourceCombatantId and sourceProcedureRef copied from the request, fixedObjectOrSurfaceWithinReach: true}. When the climb takes the mover up or down, add altitudeChange {direction: up or down, distanceFeet: at most maxAltitudeChangeFeet, and no more than the feet climbed}.",
+    "factRequests controlledVerticalSuspensionMovement: copy kind, effectRef, sourceCombatantId and sourceProcedureRef into value.controlledVerticalSuspensionMovement. Choose one route. When selfAltitude is offered, the caster can rise or sink without a surface as part of ordinary movement: add movementMode: selfAltitude and altitudeChange {direction: up or down, distanceFeet: positive whole feet no greater than selfAltitude.remainingFeet}; omit fixedObjectOrSurfaceWithinReach. Every segment has activity ordinary, and their total distance equals altitudeChange.distanceFeet. A descent cannot exceed selfAltitude.altitudeFeet. Both directions together spend the remaining vertical allowance this turn, as well as ordinary movement; recasting doesn't renew that allowance. This route supplies no horizontal flight. Alternatively, a fixed object or surface within reach permits climbing: omit movementMode, add fixedObjectOrSurfaceWithinReach: true, and every segment has activity climbing. When climbing changes altitude, add altitudeChange {direction: up or down, distanceFeet: at most maxAltitudeChangeFeet and no more than the feet climbed}. With no offered selfAltitude and no surface, the mover cannot move.",
   // SRD 5.2.1 "Jump" and "Long Jump".
   fixedCostMovementReplacement:
     "factRequests fixedCostMovementReplacement: this is a jump of up to maxDistanceFeet that costs movementCostFeet. value.fixedCostMovementReplacement is {kind: fixedCostMovementReplacement, landing: {kind: legalLanding, difficultTerrainAcrobatics}}, where difficultTerrainAcrobatics is notRequired, or, when the jump lands in Difficult Terrain, passed or failed for the jumper's DC 10 Dexterity (Acrobatics) check.",
@@ -173,6 +173,16 @@ export const NO_TARGET_INSTRUCTION =
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";
+
+/** What a fill answers about a Reaction that may have become impossible. */
+export const IMPOSSIBLE_REACTION_INSTRUCTIONS = [
+  IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
+  IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+] as const;
+
+/** SRD 5.2.1 "Blink" (ASSUMPTIONS A173). */
+export const ETHEREAL_PHASE_INSTRUCTION =
+  "When hole.turnEndEtherealPhase is present, a roll of roll.phasesOnAtLeast or higher takes the creature to the Ethereal Plane until the start of its next turn, or until the spell ends if that comes first. From there it sees the plane it left, in shades of gray, no farther than 60 feet. The table places it when it returns: in an unoccupied space of its choice that it can see within 10 feet of the space it left, or, if there is none, in the nearest unoccupied space.";
 
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =

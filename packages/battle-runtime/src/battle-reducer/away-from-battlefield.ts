@@ -1,17 +1,20 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-turn-end-ethereal-phase
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.TURN_END_ETHEREAL_PHASE
 //
 // A creature a spell took off the battlefield: held in a harmless demiplane
-// until the spell ends, or on another plane for good. Its turns still come,
-// but nothing on the battlefield reaches it, and it reaches nothing there
-// (ASSUMPTIONS.md A119).
+// until the spell ends, on the Ethereal Plane until its next turn or the end of
+// the spell, or on another plane for good. Nothing on the battlefield reaches
+// it, and it reaches nothing there (ASSUMPTIONS.md A119 and A173).
 // RAW: .references/srd-5.2.1/spells.md, "Banishment" ("One creature that you
 // can see within range must succeed on a Charisma saving throw or be
 // transported to a harmless demiplane for the duration. While there, the
 // target has the Incapacitated condition. When the spell ends, the target
 // reappears in the space it left ... If the target is an Aberration, a
 // Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the
-// spell lasts for 1 minute.").
+// spell lasts for 1 minute."); "Blink" ("You can affect and be affected only by
+// other creatures on the Ethereal Plane").
 import { Match } from "effect";
 import type {
   BattleActiveEffect,
@@ -37,10 +40,21 @@ export function awayFromBattlefieldPlace(
   combatant: BattleCreatureState,
 ): BattleCreatureAwayPlace | null {
   if (combatant.onAnotherPlane === true) return "anotherPlane";
+  if (combatantIsOnEtherealPlane(combatant)) return "etherealPlane";
   const transport = combatant.activeEffects
     .map(effectTransport)
     .find((candidate) => candidate !== undefined);
   return transport?.kind ?? null;
+}
+
+/** Whether a spell has the creature on the Ethereal Plane. */
+export function combatantIsOnEtherealPlane({
+  activeEffects,
+}: BattleCreatureState): boolean {
+  return activeEffects.some(
+    (effect) =>
+      effect.kind === "turnEndEtherealPhase" && effect.onEtherealPlane,
+  );
 }
 
 function effectTransport(effect: BattleActiveEffect) {
@@ -272,13 +286,13 @@ type SavingThrowOutcomeFill = Extract<
 // makes its own saves at the start and end of its turns.
 function savingThrowFillCreatureIds(
   { value }: SavingThrowOutcomeFill,
-  ownTurnActorId: CombatantId | null,
+  ownTurnActorIds: readonly CombatantId[],
 ): readonly CombatantId[] {
   return [
     ...("area" in value ? value.area.affectedTargetIds : []),
     ...value.outcomes
       .map(({ targetId }) => targetId)
-      .filter((targetId) => targetId !== ownTurnActorId),
+      .filter((targetId) => !ownTurnActorIds.includes(targetId)),
   ];
 }
 
@@ -295,7 +309,7 @@ export function subjectOwnTurnActorId(
 /** The creatures a fill picks to be targeted or affected. */
 export function fillCreatureIds(
   fill: BattleFill,
-  ownTurnActorId: CombatantId | null,
+  ownTurnActorIds: readonly CombatantId[],
 ): readonly CombatantId[] {
   return Match.value(fill).pipe(
     Match.discriminators("kind")({
@@ -322,23 +336,66 @@ export function fillCreatureIds(
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>
-        savingThrowFillCreatureIds(save, ownTurnActorId),
+        savingThrowFillCreatureIds(save, ownTurnActorIds),
     }),
     Match.orElse(() => []),
   );
 }
 
-/** Why the fills reach a creature that isn't on the battlefield, or null. */
+/** The creature as its spell takes it to the Ethereal Plane. */
+export function combatantTakenToEtherealPlane(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatantWithEtherealPhase(combatant, true);
+}
+
+/**
+ * The creature as the start of its next turn brings it back. The end of the
+ * spell needs no such step, since the spell is what has it there.
+ */
+export function combatantBackFromEtherealPlane(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatantWithEtherealPhase(combatant, false);
+}
+
+function combatantWithEtherealPhase(
+  combatant: BattleCreatureState,
+  onEtherealPlane: boolean,
+): BattleCreatureState {
+  return {
+    ...combatant,
+    activeEffects: combatant.activeEffects.map((effect) =>
+      effect.kind === "turnEndEtherealPhase"
+        ? { ...effect, onEtherealPlane }
+        : effect,
+    ),
+  };
+}
+
+/**
+ * Why the fills reach a creature that isn't on the battlefield, or null. Where
+ * the subject ends or starts a turn, its fills also answer what happens as the
+ * creature whose turn starts comes back.
+ */
 export function awayFromBattlefieldFillIssue(input: {
   readonly state: CombatantsBattle;
-  readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
+  /** The creatures whose turn the subject ends or starts. */
+  readonly turnActorIds: readonly CombatantId[];
 }): string | null {
-  const { state, subject, fills } = input;
-  const ownTurnActorId = subjectOwnTurnActorId(subject);
+  const { state, fills, turnActorIds } = input;
+  const isAway = (id: CombatantId) => {
+    const combatant = state.combatants.get(id);
+    return combatantIsAwayFromBattlefield(
+      combatant !== undefined && turnActorIds.includes(id)
+        ? combatantBackFromEtherealPlane(combatant)
+        : combatant,
+    );
+  };
   return fills
-    .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
-    .some((id) => combatantIsAwayFromBattlefield(state.combatants.get(id)))
+    .flatMap((fill) => fillCreatureIds(fill, turnActorIds))
+    .some(isAway)
     ? "A creature that isn't on the battlefield can't be targeted or affected."
     : null;
 }

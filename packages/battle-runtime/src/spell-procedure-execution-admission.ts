@@ -116,6 +116,13 @@ export function spellProcedureExecution(
         spellCombiningKey: value.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
+      turnEndEtherealPhase: (value) => ({
+        expiresAt: value.expiresAt,
+        phaseRoll: value.phaseRoll,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,

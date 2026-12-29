@@ -258,7 +258,9 @@ export function enclosingBarrierFillIssue(input: {
       : !combatantIsEnclosed(state, id);
   return fills
     .filter(({ holeId }) => holeId !== SEARCH_TARGET_HOLE_ID)
-    .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
+    .flatMap((fill) =>
+      fillCreatureIds(fill, ownTurnActorId === null ? [] : [ownTurnActorId]),
+    )
     .every(isReached)
     ? null
     : "Nothing passes the barrier around a creature to target or affect another.";
