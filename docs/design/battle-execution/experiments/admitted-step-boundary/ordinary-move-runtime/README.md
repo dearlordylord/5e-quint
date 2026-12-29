@@ -95,12 +95,9 @@ The mutation runs use the same lock and omit the Runtime typecheck. This
 qualification covers the in-memory retained Runtime transaction. The new
 movement outcomes still need codec regeneration and persistence checks on MCP,
 and the new composition still needs independent Quint MBT. The nested
-fixture covers a parent with an already collected movement. A separately
-reported movement under a Tactical Shift healing completion has a different
-ordering boundary. Tactical Shift publishes its own movement at its
-completion, so a generic prefix from a child could put the child's movement
-first. This is a source concern with no executed case in this receipt.
-The receipt qualifies the isolated Runtime candidate.
+fixture covers a parent with an already collected movement. The
+later Tactical Shift control reproduces and corrects the ordering
+concern for an existing healing completion. [Further order evidence][order]
 
 [earlier]: ../../spike-runtime-admission/README.md
 [direct]: ../ordinary-move-spike-ray-expectations.md
@@ -113,3 +110,4 @@ The receipt qualifies the isolated Runtime candidate.
 [complexity-first]: complexity-first-b9ea-arm.log
 [types-first]: type-first-19e8-arm.log
 [qualification]: qualification-5917-arm.log
+[order]: tactical-and-prepath-order.md
