@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { combatantId } from "@dnd/battle-runtime";
+import { combatantD20ProficiencyBonus, combatantId } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { collectedArmorClass } from "../../battle-runtime/src/battle-reducer/armor-class-collector.ts";
@@ -207,6 +207,10 @@ async function openMoveRay(table: Table, surface: Surface, path: string) {
   const caster = initial.combatants.get(WIZARD_A);
   assert(caster?.origin.kind === "character");
   expect(caster.origin.d20Statistics.abilityScores.int).toBe(16);
+  expect(caster.origin.classLevels).toEqual([
+    { className: "wizard", level: 1 },
+  ]);
+  expect(combatantD20ProficiencyBonus(caster)).toBe(2);
   const mover = initial.combatants.get(MOVER);
   assert(mover);
   expect(collectedArmorClass(initial, mover)).toBe(13);
@@ -279,14 +283,12 @@ async function finishMoveRay(
   const afterRefusal = inspectSaved(path, playSessionId);
   expect(afterRefusal.continuation).toEqual(beforeRefusal.continuation);
   expect(afterRefusal.operations).toEqual(beforeRefusal.operations);
-  const cold = await reply(table, refused, "attackRoll", (hole) =>
+  const returned = await reply(table, refused, "attackRoll", (hole) =>
     rayRoll(hole, 10),
   );
-  expect(question(cold, "rolledDice").label).toBe("Spell damage (1d8-cold)");
-  expectMover(cold, 16, 30, 10);
-  const returned = await reply(table, cold, "rolledDice", () => dice([3]));
+  expect(envelope(returned).frontier.kind).toBe("acts");
   expect(returned.operation.result.result?.tag).toBe("resolved");
-  expectMover(returned, 13, 20, 10);
+  expectMover(returned, 16, 30, 10);
   const done = savedState(inspectSaved(path, playSessionId));
   expect(done.interruptStack).toEqual([]);
   expect(done.readiedSpells.has(WIZARD_A)).toBe(false);
@@ -296,19 +298,19 @@ async function finishMoveRay(
   });
   expect(done.combatants.get(DRUID)?.concentration).not.toBeNull();
 
-  const second = await moveThroughSpikes(table, 10);
+  const second = await moveThroughSpikes(table, 20);
   expect(second.operation.result.result?.tag).toBe("resolved");
-  expectMover(second, 9, 20, 20);
+  expectMover(second, 12, 30, 20);
   expect(creature(second, WIZARD_A).reactionAvailable).toBe(false);
   await table.endTurn();
   const next = await table.played("read_battle_state", {});
   expect(envelope(next).checkpoint.currentActorId).toBe(DRUID);
   expect(creature(next, MOVER)).toMatchObject({
-    hp: 9,
-    movement: { speedFeet: 20 },
+    hp: 12,
+    movement: { speedFeet: 30 },
   });
   await accepted(table, "end_battle", {});
-  expect((await characterSheet(table, moverId)).currentHp).toBe(9);
+  expect((await characterSheet(table, moverId)).currentHp).toBe(12);
   expect((await characterSheet(table, druidId)).spellSlots).toEqual([
     { spellLevel: 1, count: 4, expended: 0 },
     { spellLevel: 2, count: 2, expended: 1 },
