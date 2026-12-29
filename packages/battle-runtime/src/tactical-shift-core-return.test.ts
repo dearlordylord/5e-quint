@@ -678,10 +678,9 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   const retained = Result.getOrThrow(
     retainBattleRuntimeContinuation(pending.session, pending.transaction),
   );
-  const saved = JSON.stringify(retained);
   const restore = () =>
     restoreBattleRuntimeContinuation(
-      JSON.parse(saved),
+      structuredClone(retained),
       undefined,
       new Map([[rayImplementationId, coreRay]]),
     );
