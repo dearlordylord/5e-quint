@@ -5447,6 +5447,13 @@ function unsupportedPurchasedEquipment(
   );
 }
 
+function purchasedUnitCost(
+  unit: PurchasedEquipmentUnit,
+  consumable: ReturnType<typeof purchasedHealingConsumable>,
+) {
+  return consumable?.costGp ?? purchasedEquipmentCost(unit);
+}
+
 function purchasedEquipmentCost(unit: PurchasedEquipmentUnit) {
   return unit.kind === "armor" ||
     unit.kind === "shield" ||
@@ -5540,7 +5547,7 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      const costGp = consumable?.costGp ?? purchasedEquipmentCost(unit.value);
+      const costGp = purchasedUnitCost(unit.value, consumable);
       if (costGp === undefined) {
         return Result.fail(
           characterBuildProjectionIssue({
