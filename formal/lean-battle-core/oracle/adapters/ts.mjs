@@ -1718,7 +1718,11 @@ function applyInput(battle, text) {
     battle.zoneDone = false;
   }
   if (word === "end") return battle.command("end", []);
-  if (word === "decline") return battle.decline();
+  if (word === "decline") {
+    if (!answers(battle.ask(), [word, ...args].join(" ")))
+      throw new Rejected("unexpected-input", `adapter: awaiting ${battle.ask().kind}, not ${text}`);
+    return battle.decline();
+  }
   // `dice 3 for=ogre`: the dart that hits the ogre. The engine has all darts at once, in the order of the targets of the case.
   if (word === "dice") return battle.dice(args.filter((a) => !a.startsWith("for=")).map(Number));
   if (word === "d20") {
@@ -1761,7 +1765,7 @@ const whoseSave = (ask) => `for=${ask.by}.${ask.concentration ? "concentration" 
 /** Whether a line answers what is asked. `decline shield` declines that one offer, and `d20 7 for=ogre.dex` is a saving throw of the ogre,
 `for=ogre.concentration` the one for its Concentration. */
 function answers(ask, line) {
-  const [word, ...rest] = line.split(" "), whose = rest.find((x) => x.startsWith("for="));
+  const [word, ...rest] = line.trim().split(/\s+/), whose = rest.find((x) => x.startsWith("for="));
   if (!ANSWERS[ask.kind]?.(word)) return false;
   if (whose) return ask.kind === "dice" || ask.kind === "save" && whose === whoseSave(ask);
   return word !== "decline" || !rest.length || ask.options.includes(rest[0]);
