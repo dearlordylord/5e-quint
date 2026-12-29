@@ -56,6 +56,8 @@ import type { BattleSubject } from "./battle-subjects.ts";
 import { combatantId } from "./identity.ts";
 import { initiativeScore, snapshotBattle } from "./index.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+import { resolveNonHitDamage } from "./non-hit-damage.ts";
 import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -804,13 +806,223 @@ test("offers Ready after Spike Growth consumes only Temporary HP in native Move"
     rayWizardId,
   ]);
   expect(pause.state.readiedSpells.has(rayWizardId)).toBe(true);
-  expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(true);
+  expect(requireCombatant(pause.state, rayWizardId).reactionAvailable).toBe(
+    true,
+  );
   const druid = requireCombatant(pause.state, druidId);
   expect(druid.concentration).not.toBeNull();
   if (druid.origin.kind !== "character") throw new Error("Expected the Druid.");
   expect(druid.origin.spellcasting?.spellSlots).toContainEqual(
     expect.objectContaining({ spellLevel: 2, expended: 1 }),
   );
+});
+
+test("retains the scoped Move damage callee through Ready and a fresh crossing", () => {
+  const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
+  const applications: { hp: number; tempHp: number }[] = [];
+  let poison = false;
+  let checkDuplicate = true;
+  const implementationId = "lab1349/non-hit-move-damage";
+  const callee: MoveDamageCallee = (request, host) => {
+    if (poison) return { tag: "rejected" };
+    return resolveNonHitDamage(request, {
+      ...host,
+      applyOnce(accepted) {
+        const applied = host.applyOnce(accepted);
+        if (applied !== undefined) {
+          const mover = requireCombatant(applied.state, moverId);
+          applications.push({ hp: mover.hp, tempHp: mover.tempHp });
+        }
+        if (checkDuplicate) expect(host.applyOnce(accepted)).toBeUndefined();
+        return applied;
+      },
+    });
+  };
+  const dependencies = new Map([[implementationId, callee]]);
+  const moveDamageDeployment = { implementationId, dependencies };
+  function settle(input: Parameters<typeof settleBattleRuntimeTransaction>[0]) {
+    return settleBattleRuntimeTransaction({ ...input, moveDamageDeployment });
+  }
+  function beginMove(current: BattleRuntimeSession) {
+    const move = findAct(current, {
+      tag: "runtimeCommand",
+      command: "move",
+      actorId: moverId,
+    });
+    const fill = moveThroughSpikeFill(
+      findHole(move.initialHoles, "movement"),
+      areaId,
+    );
+    return {
+      moved: settle({
+        session: current,
+        transaction: null,
+        operation: ordinary(move.subject, fill),
+      }),
+      subject: move.subject,
+    };
+  }
+  function reply(
+    result: BattleRuntimeTransactionResult,
+    ...fills: BattleFill[]
+  ) {
+    const { session, transaction } = transactionNextAnswerForTest(result);
+    const frontier = result.resolution.envelope.frontier;
+    if (frontier.kind !== "holes")
+      throw new Error("Expected an ordinary question.");
+    return settle({
+      session,
+      transaction,
+      operation: ordinary(frontier.replaySubject, ...fills),
+    });
+  }
+  const first = beginMove(session);
+  const dice = spikeDamageFill(first.moved, areaId);
+  const firstResponse = reply(first.moved, dice);
+  const firstOffer = rayOffer(firstResponse);
+  const firstPause = transactionNextAnswerForTest(firstResponse);
+  expectMover(firstPause.session.state, 22, 10, 30);
+  expect(requireCombatant(firstPause.session.state, moverId).tempHp).toBe(0);
+  expect(currentInterruptCheckpoint(firstPause.session.state)).toMatchObject({
+    damageResult: {
+      sourceId: druidId,
+      targetId: moverId,
+      amount: 4,
+      hpLoss: 0,
+    },
+  });
+  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  const saved = Result.getOrThrow(
+    retainBattleRuntimeContinuation(firstPause.session, firstPause.transaction),
+  );
+  expect(restoreBattleRuntimeContinuation(structuredClone(saved))).toEqual(
+    Result.fail("The selected Move damage dependency is unavailable."),
+  );
+  applications.length = 0;
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(saved),
+      undefined,
+      undefined,
+      dependencies,
+    ),
+  );
+  if (restored.transaction === null)
+    throw new Error("Expected the restored Ready decision.");
+  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(restored.session.state).toEqual(firstPause.session.state);
+  expect(
+    battlePendingTransactionEnvelopeForSession(
+      restored.transaction,
+      restored.session,
+    ),
+  ).toEqual(
+    battlePendingTransactionEnvelopeForSession(
+      firstPause.transaction,
+      firstPause.session,
+    ),
+  );
+  const refused = settle({
+    ...restored,
+    operation: ordinary(first.subject, dice),
+  });
+  if (refused.tag !== "invalid" || refused.transaction === null)
+    throw new Error(
+      "Expected the duplicate answer to preserve the Ready decision.",
+    );
+  const returned = requireSettled(
+    settle({
+      session: refused.resolution.session,
+      transaction: refused.transaction,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(firstOffer.decisionHole, {
+          kind: "decline",
+          responderId: rayWizardId,
+        }),
+      },
+    }),
+  );
+  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expectMover(returned.session.state, 22, 10, 30);
+  expect(returned.resolution.movements).toEqual([
+    expect.objectContaining({
+      moverId,
+      movementCostFeet: 10,
+      spendsTurnMovement: true,
+    }),
+  ]);
+  expect(returned.session.state.readiedSpells.has(rayWizardId)).toBe(true);
+  checkDuplicate = false;
+
+  const control = beginMove(returned.session);
+  poison = true;
+  const poisoned = reply(control.moved, spikeDamageFill(control.moved, areaId));
+  expect(poisoned.tag).toBe("invalid");
+  if (poisoned.resolution.tag !== "invalid")
+    throw new Error("Expected the poison callee to refuse.");
+  expect(poisoned.resolution.message).toBe(
+    "The prepared Move damage application was refused.",
+  );
+  expectMover(poisoned.resolution.session.state, 22, 10, 30);
+  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  poison = false;
+
+  const second = beginMove(returned.session);
+  const secondResponse = reply(
+    second.moved,
+    spikeDamageFill(second.moved, areaId),
+  );
+  const ray = rayOffer(secondResponse);
+  expectMover(secondResponse.resolution.session.state, 18, 20, 30);
+  expect(
+    currentInterruptCheckpoint(secondResponse.resolution.session.state),
+  ).toMatchObject({
+    damageResult: {
+      sourceId: druidId,
+      targetId: moverId,
+      amount: 4,
+      hpLoss: 4,
+    },
+  });
+  const release = settle({
+    ...transactionNextAnswerForTest(secondResponse),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(ray.decisionHole, {
+        kind: "resolve",
+        responderId: rayWizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: ray.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+  });
+  const target = transactionHoleForTest(release, "targetChoice");
+  const aimed = reply(
+    release,
+    spellTargetFill(target, "ray_of_frost", rayWizardId, moverId),
+  );
+  const attack = transactionHoleForTest(aimed, "attackRoll");
+  const hit = reply(
+    aimed,
+    attackRollFill(attack, { naturalD20: 10, total: 15 }),
+  );
+  const finished = requireSettled(
+    reply(hit, damageRollFill(transactionHoleForTest(hit, "rolledDice"), 4)),
+  );
+  expectMover(finished.session.state, 14, 20, 20);
+  expectCastingCosts(finished.session.state);
+  expect(finished.resolution.movements).toEqual(returned.resolution.movements);
+  expect(applications).toEqual([
+    { hp: 22, tempHp: 0 },
+    { hp: 18, tempHp: 0 },
+  ]);
+  expect(
+    snapshotBattle(endTurn(finished.session, moverId).state).currentActorId,
+  ).toBe(druidId);
 });
 
 test("restores pending Spike before the same new crossing", () => {

@@ -8,6 +8,10 @@ import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
 } from "./frightened-approach.ts";
+import type {
+  MoveDamageCallee,
+  MoveDamageHost,
+} from "../move-damage-deployment.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -22,7 +26,11 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { MovementFeet, movementFeet } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  MovementFeet,
+  movementFeet,
+} from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   attackExecutionSelectionForOption,
@@ -186,6 +194,7 @@ export function resolveMovementProcedure(
   > & {
     readonly subject: MovementProcedureSubject;
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly moveDamageCallee?: MoveDamageCallee;
   },
 ): BattleResolutionResult {
   return Match.value(input.subject).pipe(
@@ -221,6 +230,7 @@ function resolveMoveCommand(
       { readonly command: "move" }
     >;
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly moveDamageCallee?: MoveDamageCallee;
   },
 ): BattleResolutionResult {
   if (!canSpendMovement(input.state.currentTurnResources)) {
@@ -301,6 +311,7 @@ function resolveMoveCommand(
     subject: input.subject,
     movement: movement.movement,
     remainingFills: input.fills.slice(1),
+    ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
   });
 }
 
@@ -1480,11 +1491,17 @@ function settledMovementDamageRequests(
     : areaMovementDistanceDamageRequests(after, movement);
 }
 
+type PreparedMoveDamage = {
+  readonly request: Parameters<MoveDamageCallee>[0];
+  readonly apply: () => ReturnType<MoveDamageHost["applyOnce"]>;
+};
+
 export function resolveMovementEffectsAfterMovement(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly movement: BattleResolvedMovement;
   readonly extraFills: readonly BattleFill[];
+  readonly prepareDamage?: (damage: PreparedMoveDamage) => void;
 }): MovementEffectsAfterMovementResult {
   const rolledDiceFills = input.extraFills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
@@ -1635,25 +1652,51 @@ export function resolveMovementEffectsAfterMovement(input: {
     );
     if (dispositions.tag !== "answered") return dispositions;
 
-    const applied = applyPreparedSlotSpellDamageWithResult(
-      nextState,
-      request.targetId,
-      damage,
-      {
-        damageSourceId: request.effect.sourceCombatantId,
-        ...concentration.answers,
-        ...dispositions.answers,
-        saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
-        spatialFacts: [],
-      },
-    );
-    if (applied.damageResult !== undefined)
-      damageResults.push(applied.damageResult);
-    nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
-      applied.state,
-      request.effect,
-      damageFill,
-    );
+    const sourceId = request.effect.sourceCombatantId;
+    const { targetId } = request;
+    const damageState = nextState;
+    const apply = () => {
+      const applied = applyPreparedSlotSpellDamageWithResult(
+        damageState,
+        targetId,
+        damage,
+        {
+          damageSourceId: sourceId,
+          ...concentration.answers,
+          ...dispositions.answers,
+          saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
+          spatialFacts: [],
+        },
+      );
+      return {
+        ...applied,
+        state: stateWithLaterSpellDamageRollAbilityModifierUses(
+          applied.state,
+          request.effect,
+          damageFill,
+        ),
+      };
+    };
+    if (
+      input.prepareDamage &&
+      requests.length === 1 &&
+      targetId === input.movement.moverId
+    ) {
+      input.prepareDamage({
+        request: { sourceId, targetId, amount: toDamageAmount(damageAmount) },
+        apply() {
+          const { state, damageResult } = apply();
+          if (damageResult === undefined || damageResult.sourceId !== sourceId)
+            return undefined;
+          return { state, receipt: { ...damageResult, sourceId } };
+        },
+      });
+    } else {
+      const applied = apply();
+      if (applied.damageResult !== undefined)
+        damageResults.push(applied.damageResult);
+      nextState = applied.state;
+    }
   }
   return finishMovementDamage({
     state: input.state,
@@ -1699,21 +1742,131 @@ export function resolveMoveAfterMovement(input: {
   readonly subject: BattleSubject;
   readonly movement: BattleResolvedMovement;
   readonly remainingFills: readonly BattleFill[];
+  readonly moveDamageCallee?: MoveDamageCallee;
 }): BattleResolutionResult {
+  const preparation: { damage?: PreparedMoveDamage } = {};
+  const { subject, movement, moveDamageCallee } = input;
+  const prepareDamage =
+    moveDamageCallee !== undefined &&
+    subject.tag === "runtimeCommand" &&
+    subject.command === "move" &&
+    movement.carriedCreaturePlacement === undefined &&
+    movement.provokedOpportunityAttacks.length === 0 &&
+    movement.spendsTurnMovement &&
+    movement.movementCostFeet > 0
+      ? (damage: PreparedMoveDamage) => {
+          preparation.damage = damage;
+        }
+      : undefined;
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
-    subject: input.subject,
-    movement: input.movement,
+    subject,
+    movement,
     extraFills: input.remainingFills,
+    ...optionalProperty("prepareDamage", prepareDamage),
   });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
+  if (movementEffects.tag !== "resolved") return movementEffects;
+  if (preparation.damage && moveDamageCallee) {
+    const extraFills = remainingMoveFillIssue(
+      input.state,
+      movementEffects.remainingFills,
+    );
+    if (extraFills) return extraFills;
+    return settlePreparedMoveDamage(
+      input,
+      preparation.damage,
+      moveDamageCallee,
+    );
   }
-  return settledMoveResult({
-    state: input.state,
-    movement: input.movement,
-    movementEffects,
-    subject: input.subject,
+  return settledMoveResult({ ...input, movementEffects });
+}
+
+function settlePreparedMoveDamage(
+  {
+    state: initial,
+    subject,
+    movement,
+  }: Parameters<typeof resolveMoveAfterMovement>[0],
+  prepared: PreparedMoveDamage,
+  callee: MoveDamageCallee,
+): BattleResolutionResult {
+  let pending: PreparedMoveDamage | undefined = prepared;
+  const result = callee(prepared.request, {
+    applyOnce(request) {
+      const accepted = pending;
+      pending = undefined;
+      if (
+        accepted === undefined ||
+        request.sourceId !== accepted.request.sourceId ||
+        request.targetId !== accepted.request.targetId ||
+        request.amount !== accepted.request.amount
+      )
+        return undefined;
+      return accepted.apply();
+    },
+    withoutResponse({ state }) {
+      return settledMoveResult({
+        state: initial,
+        movement,
+        movementEffects: {
+          tag: "resolved",
+          state,
+          remainingFills: [],
+          damageResults: [],
+        },
+      });
+    },
+    respondToDamage({ state, receipt }) {
+      const [completedMovement] =
+        settledMoveOutcomes(initial, state, movement) ?? [];
+      return openMoveDamageResponse(state, subject, completedMovement, receipt);
+    },
+  });
+  return result.tag === "resolved"
+    ? result.result
+    : invalidResult(
+        initial,
+        "invalidFill",
+        "The prepared Move damage application was refused.",
+      );
+}
+
+function remainingMoveFillIssue(
+  state: BattleState,
+  fills: readonly BattleFill[],
+) {
+  return fills.length === 0
+    ? undefined
+    : invalidResult(
+        state,
+        "invalidFill",
+        "Move only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
+      );
+}
+
+function openMoveDamageResponse(
+  state: BattleState,
+  subject: BattleSubject,
+  movement: BattleMovementOutcome | undefined,
+  damage: BattleDamageResult & { sourceId: CombatantId },
+) {
+  return openAfterDamageSequenceInterruptWindow({
+    state,
+    subject,
+    ...optionalProperty("completedMovement", movement),
+    events: [
+      {
+        damageSourceId: damage.sourceId,
+        damagedId: damage.targetId,
+        damageAmount: damage.amount,
+        damageResult: damage,
+        reactionSpellTargetFacts: [],
+      },
+    ],
+    objectDamages: [],
+    objectIgnitions: [],
+    droppedObjects: [],
+    handledInterruptTrigger: undefined,
   });
 }
 
@@ -1731,15 +1884,13 @@ export function settledMoveResult(input: {
   >;
 }): BattleResolutionResult {
   const { movementEffects } = input;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (movementEffects.remainingFills.length > 0) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Move only accepts Movement, area movement-distance damage damage, Concentration, and damage disposition fills.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start @preserve -- Malformed resolution input. */
+  const issue = remainingMoveFillIssue(
+    input.state,
+    movementEffects.remainingFills,
+  );
+  if (issue) return issue;
+  /* v8 ignore stop @preserve */
   const movements = settledMoveOutcomes(
     input.state,
     movementEffects.state,

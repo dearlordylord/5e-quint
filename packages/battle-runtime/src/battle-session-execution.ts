@@ -1,3 +1,4 @@
+import type { MoveDamageCallee } from "./move-damage-deployment.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
@@ -86,6 +87,7 @@ import {
 } from "./d20-test-circumstance.ts";
 
 export type BattleRuntimeResolutionInput = {
+  readonly moveDamageCallee?: MoveDamageCallee;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
@@ -504,6 +506,7 @@ export function resolveBattleRuntimeSubject(
 
 /** Resolve the accepted prefix and new fills owned by a transaction layer. */
 type BattleRuntimeReplayInput = {
+  readonly moveDamageCallee?: MoveDamageCallee;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
@@ -577,6 +580,7 @@ export function evaluateBattleRuntimeSubjectForReplay(
       },
       input.handledInterruptOccurrence,
       input.procedureRoute,
+      input.moveDamageCallee,
     ),
     "ordinary",
     input,
@@ -1163,6 +1167,7 @@ function resolveBattleSubjectWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
   procedureRoute?: BattleProcedureRoute,
+  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   return resolveWithSavingThrowOutcomeCheck({
     fills: input.fills,
@@ -1171,6 +1176,7 @@ function resolveBattleSubjectWithInterruptRoute(
         { ...input, fills },
         handledInterruptOccurrence,
         procedureRoute,
+        moveDamageCallee,
       ),
     invalid: (message) => ({
       tag: "invalid",
@@ -1185,6 +1191,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
   input: BattleResolutionInput,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
   procedureRoute?: BattleProcedureRoute,
+  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   const phase = input.state.subjectResolutionPhase;
   const reportsReadyTrigger = isBattleReadyTriggerReportSubject(input.subject);
@@ -1210,6 +1217,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
     };
   }
   const mechanical = resolveSubjectMechanicalContinuation({
+    ...optionalProperty("moveDamageCallee", moveDamageCallee),
     ...optionalProperty("procedureRoute", procedureRoute),
     input: admission.input,
     phase,
@@ -1237,6 +1245,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
 }
 
 function resolveSubjectMechanicalContinuation(input: {
+  readonly moveDamageCallee?: MoveDamageCallee;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly input: Parameters<typeof resolveAdmittedBattleSubject>[0];
   readonly phase: BattleState["subjectResolutionPhase"];
@@ -1253,6 +1262,7 @@ function resolveSubjectMechanicalContinuation(input: {
       input.input,
       input.routeOptions,
       input.procedureRoute,
+      input.moveDamageCallee,
     );
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to

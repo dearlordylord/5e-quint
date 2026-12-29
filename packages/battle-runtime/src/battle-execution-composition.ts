@@ -1,3 +1,4 @@
+import type { MoveDamageCallee } from "./move-damage-deployment.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -90,6 +91,7 @@ export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
   options: BattleInterruptRouteOptions = {},
   procedureRoute?: BattleProcedureRoute,
+  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
@@ -100,6 +102,7 @@ export function resolveAdmittedBattleSubject(
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       options,
       procedureRoute,
+      moveDamageCallee,
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger

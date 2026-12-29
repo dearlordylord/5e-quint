@@ -1,3 +1,4 @@
+import type { MoveDamageCallee } from "../move-damage-deployment.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
@@ -325,6 +326,7 @@ import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
+  readonly moveDamageCallee?: MoveDamageCallee;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
   readonly attackResolvers: BattleAttackRouteResolvers;
@@ -588,8 +590,10 @@ export function resolveAdmittedBattleSubject(
   attackResolvers: BattleAttackRouteResolvers,
   interruptRouteOptions: BattleInterruptRouteOptions = {},
   procedureRoute?: BattleProcedureRoute,
+  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(input, {
+    ...optionalProperty("moveDamageCallee", moveDamageCallee),
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
@@ -2012,6 +2016,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
     if (isMovementSubject(subject)) {
       return resolveMovementSubject({
         ...input,
+        ...optionalProperty("moveDamageCallee", options.moveDamageCallee),
         subject,
         ...handledInterruptRouteOption,
       });
