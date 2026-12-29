@@ -10,6 +10,7 @@ export type Creature = Readonly<{
   hamstringSpeedReduction?: number;
   reaction?: boolean;
   slot?: boolean;
+  fireBurnUses?: number;
   aura?: { id: string; dc: number };
 }>;
 
@@ -66,6 +67,7 @@ export function run<A>(
   procedure: Procedure<A>,
   initial: World,
   answers: readonly unknown[],
+  observeQuestion?: (prompt: string, world: World, index: number) => void,
 ) {
   let world = initial;
   const questions = [];
@@ -84,6 +86,7 @@ export function run<A>(
       }
       case "ask": {
         const index = questions.length;
+        observeQuestion?.(operation.prompt, world, index);
         questions.push(operation.prompt);
         if (index >= answers.length)
           throw new Error(`Missing answer: ${operation.prompt}`);
@@ -130,16 +133,27 @@ export type Attack = Readonly<{
 }>;
 export type Hit = Readonly<{ attack: Attack; total: number }>;
 export type Dice = Readonly<{ count: number; sides: number }>;
-export type DamageSource = Readonly<{ name: string; dice: Dice }>;
-export type RolledSource = Readonly<{ name: string; dice: readonly number[] }>;
+export type DamageSource = Readonly<{
+  name: string;
+  dice: Dice;
+  poolGrant?: symbol;
+}>;
+export type RolledSource = Pick<DamageSource, "name" | "poolGrant"> &
+  Readonly<{ dice: readonly number[] }>;
 type Item = { name: string; resolve: () => Procedure<void> };
+type DamageConsequence = (loss: number) => Procedure<void>;
 type DamageRule = (hit: Hit) => Procedure<
   | {
       source: DamageSource;
-      afterDamage?: (loss: number) => Procedure<void>;
+      afterDamage?: DamageConsequence;
     }
   | undefined
 >;
+type DamageDieCost = Readonly<{
+  poolGrant: symbol;
+  count: number;
+  choose: (hit: Hit) => Procedure<DamageConsequence | undefined>;
+}>;
 export type Rules = Readonly<{
   beforeRoll?: (
     attack: Attack,
@@ -147,6 +161,7 @@ export type Rules = Readonly<{
   defend?: (attack: Attack) => Procedure<void>;
   offer?: (hit: Hit) => Procedure<Item | undefined>;
   damage?: DamageRule;
+  damageDieCost?: DamageDieCost;
   damageTaken?: (hit: Hit, loss: number) => Procedure<void>;
 }>;
 
@@ -200,14 +215,40 @@ export function* resolveAttack<A>(
           if (contribution.afterDamage)
             consequences.push(contribution.afterDamage);
         }
+        const poolIndexes = new Map<symbol, number>();
+        for (const [index, { poolGrant }] of sources.entries()) {
+          if (poolGrant === undefined) continue;
+          if (poolIndexes.has(poolGrant))
+            throw new Error("Duplicate damage pool grant");
+          poolIndexes.set(poolGrant, index);
+        }
+        for (const { damageDieCost } of rules) {
+          if (!damageDieCost) continue;
+          const { poolGrant, count, choose } = damageDieCost;
+          const index = poolIndexes.get(poolGrant);
+          if (index === undefined) continue;
+          const source = sources[index];
+          if (!Number.isInteger(count) || count < 1)
+            throw new Error("Invalid damage die cost");
+          if (count > source.dice.count) continue;
+          const consequence = yield* choose(hit);
+          if (!consequence) continue;
+          sources[index] = {
+            ...source,
+            dice: { ...source.dice, count: source.dice.count - count },
+          };
+          consequences.push(consequence);
+        }
         let amount = attack.flatDamage;
-        for (const source of sources) {
-          const dice = yield* roll(
-            `${attack.id} damage ${source.name}`,
-            source.dice.count,
-            source.dice.sides,
-          );
-          rolled.push({ name: source.name, dice });
+        for (const {
+          dice: { count, sides },
+          ...source
+        } of sources) {
+          const dice =
+            count === 0
+              ? []
+              : yield* roll(`${attack.id} damage ${source.name}`, count, sides);
+          rolled.push({ ...source, dice });
           amount += dice.reduce((sum, die) => sum + die, 0);
         }
         const loss = yield* applyDamage(hit, amount);
