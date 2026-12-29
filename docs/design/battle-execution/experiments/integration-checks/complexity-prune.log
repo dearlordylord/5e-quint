@@ -1,0 +1,11 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T02:05:56Z holder: 2026-12-29T02:04:22Z pid=3956821 event=mbt-proof-check command=pnpm;2026-12-29T02:05:44Z pid=3972982 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this worktree
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 44 of 44 GiB and 1 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T02:38:33Z after 1957342ms
+
+> @ check:complexity:prune /tmp/dnd-1349-current-replay
+> node scripts/workspace-quality-harness.mjs complexity:prune
+
+Pruned the cyclomatic complexity baseline.
