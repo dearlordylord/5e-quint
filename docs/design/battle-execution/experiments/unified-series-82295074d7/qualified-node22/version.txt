@@ -1,0 +1,4 @@
+PATH=/home/node/.local/share/mise/installs/node/22/bin:/home/node/.local/bin:/home/node/.bend/bin:/home/node/.elan/bin:/home/node/.cabal/bin:/home/node/.ghcup/bin:/home/node/.cargo/bin:/home/node/.local/bin:/home/node/bin:/home/node/.codex/packages/app-server-daemon/releases/0.180.0-aarch64-unknown-linux-musl/codex-path:/home/node/.codex/tmp/arg0-linux/codex-arg0ICfpfJ:/home/node/.codex/tmp/arg0-linux/codex-arg0Yq0E6B:/usr/local/share/npm-global/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/codex-path:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/share/npm-global/bin
+node_path=/home/node/.local/share/mise/installs/node/22/bin/node
+node_version=v22.22.2
+pnpm_exec_node=v22.22.2 /home/node/.local/share/mise/installs/node/22.22.2/bin/node

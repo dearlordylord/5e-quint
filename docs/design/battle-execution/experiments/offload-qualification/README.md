@@ -1,0 +1,15 @@
+# Dedicated-server qualification
+
+The user-provided `bedr-offload` server has 16 ARM cores and 30 GB. The repository's unchanged guard reports a 22-GiB budget and two simultaneous commands there. Each command acquires its resource owner and lock on that server. None of these results are relabeled as local runs.
+
+The [first container-to-server smoke](smoke-node22.log) passes all 13 ability-check/Cutting Words tests on source `82295074d7`, Node 22.22.2. It verifies the route and is not a new Core composition case.
+
+On source `093e632525`, the [server command](types-and-descriptor-node22.log) generates the MCP continuation descriptor, passes the full Runtime package typecheck, then passes the MCP descriptor check and full package typecheck. The generated file is returned with `--pull` and committed as `f6c736a1d6`. It contains 13,752 descriptors, 65 refinements and 2,380,790 bytes. This is one generated-file update, not full regeneration or byte-stability qualification. New public test files added later require their own type qualification.
+
+[Independent descriptor review](descriptor-review.txt) and its [comparison script](descriptor-compare.py) map all 13,748 former nodes across the four-node insertion. Only the expected optional completion on both after-damage sequence variants changes the former graph. Existing fields, references, predicates and strict extra-key rejection are preserved. This data review does not execute a game.
+
+The [first local full Runtime typecheck](first-local-runtime-types-822.log) failed on the missing Directed Move damage-result forwarding and two test type errors. Follow-ups `8abe4b15c7` and `005c97fdda` fix those three diagnostics; the server result is a later qualification, not a rewritten first run. No windows or other movement callers are migrated by the forwarding fix.
+
+The already-running [independent combined Rust check](independent-822-mbt.log) finishes locally on exact `82295074d7`: seven files, 42 scenarios, zero skips, one seed-1349 trace and production replay each. [Reach](independent-822-reach.jsonl) is archived. It includes the new three Tactical Shift walks and the two old Movement/Reactions lanes. It does not close the failed typecheck on that same revision. Future heavy runs use the dedicated server.
+
+Production defaults and family-migration gates remain unchanged. Full regeneration and a second byte-stable run on the final source, current combined MCP play and the remaining general-composition admission conditions stay separate.

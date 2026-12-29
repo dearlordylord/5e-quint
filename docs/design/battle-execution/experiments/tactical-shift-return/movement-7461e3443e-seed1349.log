@@ -1,0 +1,14 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:rule-core-movement /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-movement.mbt.test.ts --bail=1
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T05:45:08Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash
+[mbt-proof-check] acquired: vitest at 2026-12-29T05:45:08Z after 158ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:45:09
+   Duration  25.26s (transform 18.07s, setup 0ms, import 23.36s, tests 1.78s, environment 0ms)

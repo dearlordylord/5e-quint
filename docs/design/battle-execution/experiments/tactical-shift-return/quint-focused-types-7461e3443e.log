@@ -1,0 +1,12 @@
+[mbt-proof-check] waiting: bash at 2026-12-29T05:40:39Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash
+[mbt-proof-check] acquired: bash at 2026-12-29T05:40:39Z after 486ms
+Checking packages/battle-runtime/battle-runtime-tactical-shift-core-return.mbt.qnt
+Checking packages/battle-runtime/rule-core-movement.mbt.qnt
+Checking packages/battle-runtime/rule-core-reactions.mbt.qnt
+Checking packages/shared-algebras/proofs/rule-core/action-turn-procedures-tests.qnt
+Checking packages/shared-algebras/proofs/rule-core/action-turn-procedures-inductive-tests.qnt
+Checking packages/battle-runtime/rule-core-movement-grapple-owner-tests.qnt
+Checking packages/battle-runtime/battle-runtime-movement-tests.qnt
+Checking packages/shared-algebras/proofs/rule-core/movement-spatial-grapple-inductive-tests.qnt
+Checking packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration-examples.qnt
+Checking packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration-inductive.qnt

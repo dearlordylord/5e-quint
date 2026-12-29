@@ -1,0 +1,47 @@
+
+> @dnd/battle-runtime@0.0.0 test:mbt:tactical-shift-core-return /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+> . ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/tactical-shift-core-return.mbt.test.ts --bail=1
+
+[mbt-proof-check] waiting: vitest at 2026-12-29T05:36:18Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:35:22Z pid=1716506 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 3 in the queue of this machine
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 9 of 44 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: vitest at 2026-12-29T05:38:07Z after 108849ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime
+
+ ❯ src/tactical-shift-core-return.mbt.test.ts (3 tests | 1 failed) 2426ms
+   × matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit) 2364ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+QuintError: quint run failed with exit code 1:
+Error [QNT404]: Name 'ColdDamage' not found
+
+  at /tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime/battle-runtime-tactical-shift-core-return.mbt.qnt:164:45
+  164:       attackRoll: scene.attack, damageType: ColdDamage,
+                                                   ^^^^^^^^^^
+
+error: parsing failed
+ ❯ battle-runtime-tactical-shift-core-return.mbt.qnt:164:45
+ ❯ quintFailure ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/cli/quint-cli-adapter.ts:52:2
+ ❯ ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/cli/compiled-evaluator-cache.ts:197:20
+ ❯ IteratorImpl.~effect/Effect/successCont ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ FiberImpl.succeedWith ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:767:30
+ ❯ MatchImpl.~effect/Effect/failureCont ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:3716:15
+ ❯ ExitPrimitive.~effect/Effect/evaluate ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../../dnd-1349-spike-runtime-admission/node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (3)
+   Start at  21:38:07
+   Duration  41.76s (transform 31.70s, setup 0ms, import 39.17s, tests 2.43s, environment 0ms)
+
+/tmp/dnd-1349-tactical-shift-quint/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test:mbt:tactical-shift-core-return: `. ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/tactical-shift-core-return.mbt.test.ts --bail=1`
+Exit status 1
