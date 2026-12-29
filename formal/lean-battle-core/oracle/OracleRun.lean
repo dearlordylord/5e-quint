@@ -541,7 +541,7 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
     let input := parseInput named who groups line
     -- The answer to another question, in the words of somebody else.
     if let .error _ := input then
-      if (line.splitOn " ").headD "" == "dice" then
+      if ((line.splitOn " ").filter (· ≠ "")).headD "" == "dice" then
         if let some (.dice _) := s.stack.head?.bind (·.need allRules s) then
           return (s, some .diceOutOfBounds)
         return (s, some .unexpectedInput)

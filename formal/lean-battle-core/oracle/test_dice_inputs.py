@@ -54,6 +54,8 @@ console.log(JSON.stringify(compareCase(c, t, l)));'''
                 log = result[engine]['log']
                 before, refused, retried = log[malformed_at - 1:malformed_at + 2]
                 self.assertEqual(refused['result'], 'rejected')
+                if engine == 'native':
+                    self.assertEqual(refused['raw'], 'diceOutOfBounds')
                 self.assertEqual(refused['state'], before['state'])
                 self.assertEqual(refused['state']['ask']['kind'], 'dice')
                 self.assertEqual(refused['state']['ask']['dice'], dice)
@@ -74,23 +76,30 @@ console.log(JSON.stringify(compareCase(c, t, l)));'''
                 self.assert_rejected_retry(result)
 
     def test_tokens_are_not_silently_dropped(self):
-        for bad in ['dice 0 8', 'dice 8 bad 8', 'dice -1 8', 'dice 8.5 8']:
+        for bad in ['dice 0 8', 'dice 8 bad 8', 'dice -1 8', 'dice 8.5 8',
+                    ' dice junk', '  dice 8']:
             with self.subTest(line=bad):
                 result = self.replay('ask-spiritual-weapon-critical', [
                     'spiritual-weapon ogre', 'd20 20', bad, 'dice 8 8', 'end'], compare_ts=False)
                 self.assert_rejected_retry(result)
 
     def test_dice_at_wrong_question_is_refused_without_stopping_replay(self):
-        result = self.replay('ask-spiritual-weapon-critical', [
-            'dice 8', 'spiritual-weapon ogre', 'dice 8', 'd20 20', 'dice 8 8', 'end'])
-        for engine in ['native', 'ts']:
-            log = result[engine]['log']
-            for at in [1, 3]:
-                self.assertEqual(log[at]['result'], 'rejected')
-                self.assertEqual(log[at]['state'], log[at - 1]['state'])
-            self.assertEqual(log[5]['result'], 'accepted')
-            self.assertEqual(log[5]['state']['creatures']['ogre']['hp'], 49)
-        self.assertEqual(result['verdict']['status'], 'ok', result['verdict'].get('text'))
+        for bad, compare_ts in [('dice 8', True), (' dice junk', False), ('   dice junk', False)]:
+            with self.subTest(line=bad):
+                retry = 'dice 8 8' if compare_ts else '  dice 8 8'
+                result = self.replay('ask-spiritual-weapon-critical', [
+                    bad, 'spiritual-weapon ogre', bad, 'd20 20', retry, 'end'], compare_ts=compare_ts)
+                for engine in ['native', 'ts'] if compare_ts else ['native']:
+                    log = result[engine]['log']
+                    for at in [1, 3]:
+                        self.assertEqual(log[at]['result'], 'rejected')
+                        if engine == 'native':
+                            self.assertEqual(log[at]['raw'], 'unexpectedInput')
+                        self.assertEqual(log[at]['state'], log[at - 1]['state'])
+                    self.assertEqual(log[5]['result'], 'accepted')
+                    self.assertEqual(log[5]['state']['creatures']['ogre']['hp'], 49)
+                if compare_ts:
+                    self.assertEqual(result['verdict']['status'], 'ok', result['verdict'].get('text'))
 
     def test_normal_hit_still_needs_exactly_one_die(self):
         result = self.replay('ask-spiritual-weapon-critical', [
