@@ -1,4 +1,4 @@
-import { bonusActionHealingMovementOwner } from "./battle-reducer/self-bonus-action-healing.ts";
+import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-healing.ts";
 import { randomUUID } from "node:crypto";
 import type {
   BattleProcedureRoute,
@@ -168,6 +168,7 @@ import {
 import type {
   BattleCreatureState,
   BattleFill,
+  BattleMovementOutcome,
   BattleInterruptCheckpoint,
   BattleInterruptFrame,
   BattleSiphoningSpellCastCommitCheckpoint,
@@ -1861,6 +1862,7 @@ function validateRetainedSession(
     if (deferredMarkedIssue !== null)
       return yield* Result.fail(deferredMarkedIssue);
     yield* validateRetainedDamageConsequenceCheckpoints(retained.state);
+    yield* validateRetainedCompletedMovementCheckpoints(retained.state);
     yield* validateRetainedMartialArtsHealing(retained);
     yield* validateRetainedCreatureRevealPairs(retained);
     yield* validateRetainedSiphoningSpellAttacks(retained);
@@ -1916,18 +1918,90 @@ function retainedHealingMovementHasOwner(
   frame: RetainedInterruptFrame,
 ): boolean {
   if (frame.kind !== "interruptCheckpoint") return true;
-  const { continuation } = frame.frame;
+  const { continuation, objectOutcomes } = frame.frame;
   if (
     continuation.kind !== "afterDamageSequence" ||
     continuation.completion === undefined
   )
     return true;
+  const movements = objectOutcomes?.movements ?? [];
   return (
-    bonusActionHealingMovementOwner(
-      state,
-      continuation.subject,
-      continuation.completion,
-    ) !== undefined
+    movements.some(
+      (movement) =>
+        movement.moverId === continuation.subject.actorId &&
+        !movement.spendsTurnMovement,
+    ) && selfBonusActionHealingOwner(state, continuation.subject) !== undefined
+  );
+}
+
+function validateRetainedCompletedMovementCheckpoints(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  for (const entry of state.interruptStack) {
+    if (entry.kind !== "interruptCheckpoint") continue;
+    const { continuation, objectOutcomes } = entry.frame;
+    const movements = objectOutcomes?.movements ?? [];
+    if (movements.some((movement) => !retainedMovementIsKnown(state, movement)))
+      return Result.fail(
+        "Saved movement outcomes require known movers and valid costs.",
+      );
+    if (
+      continuation.kind === "afterDamageSequence" &&
+      !retainedOrdinaryMoveHasOutcome(state, continuation, movements)
+    )
+      return Result.fail(
+        "Saved movement outcomes require exactly one original Move for its actor and debit.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedMovementIsKnown(
+  state: RetainedBattleState,
+  movement: BattleMovementOutcome,
+): boolean {
+  return (
+    state.combatants.has(movement.moverId) &&
+    Number.isSafeInteger(movement.movementCostFeet) &&
+    movement.movementCostFeet >= 0
+  );
+}
+
+function retainedOrdinaryMoveHasOutcome(
+  state: RetainedBattleState,
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "afterDamageSequence" }
+  >,
+  movements: readonly BattleMovementOutcome[],
+): boolean {
+  const { subject } = continuation;
+  if (subject.tag !== "runtimeCommand" || subject.command !== "move")
+    return true;
+  return (
+    continuation.completion === undefined &&
+    continuation.resumeSpellFills === undefined &&
+    continuation.resumeGlyphStoredSpellReleaseReplay === undefined &&
+    movements.filter((movement) =>
+      retainedOriginalMoveMatchesDebit(state, subject.actorId, movement),
+    ).length === 1
+  );
+}
+
+function retainedOriginalMoveMatchesDebit(
+  state: RetainedBattleState,
+  moverId: CombatantId,
+  movement: BattleMovementOutcome,
+): boolean {
+  const mover = state.combatants.get(moverId);
+  return (
+    mover !== undefined &&
+    currentActorId(state) === moverId &&
+    movement.moverId === moverId &&
+    movement.spendsTurnMovement &&
+    movement.carriedCreature === undefined &&
+    movement.movementCostFeet > 0 &&
+    movement.movementCostFeet <= mover.movementSpentFeet
   );
 }
 

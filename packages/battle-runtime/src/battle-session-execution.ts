@@ -1277,7 +1277,9 @@ function resolveSubjectMechanicalContinuation(input: {
       movement,
       remainingFills: admitted.fills,
     });
-    return result.tag === "needsHoles"
+    // Keep the admitted path while asking for its remaining answers.
+    // A Reaction to the completed movement owns its own next question.
+    return result.tag === "needsHoles" && result.frontier.kind === "holes"
       ? mechanicalResultWithPreservedSubjectPhase(
           result,
           admitted.state.subjectResolutionPhase,

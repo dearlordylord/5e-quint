@@ -7,12 +7,11 @@ object outcomes. Tactical Shift still owns any Second Wind healing that is due
 after its move. This is a proposed Runtime shape for the
 [frozen ordinary Move scene](ordinary-move-spike-ray-expectations.md).
 
-The source comparison uses Runtime at
-`1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82`. The separate documentation
-checkout, based on `e14ef2d35103e110ae7d813cfc61cd1e88385183`, has identical
-`packages/battle-runtime/src` and `packages/mcp/src` trees. The earlier
-executable counterexample comes from the Spike Growth admission experiment.
-[Existing counterexample](same-source-existing-counterexample-7580.md)
+The implementation boundary is frozen against Runtime at
+`eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe`. The movement-admission
+changes since `1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82` leave the
+settlement gap intact. The earlier executable counterexample comes from
+the Spike Growth admission experiment. [Existing counterexample](same-source-existing-counterexample-7580.md)
 
 ## What each procedure owns today
 
@@ -33,38 +32,34 @@ Spike damage needs to return its outcome from the later side of the boundary.
 
 ## Smallest proposed result to retain
 
-Add an optional nonempty list of existing `BattleMovementOutcome` values
-to the ordinary damage sequence. The only new producer in this experiment
-is the original `runtimeCommand:move`. It supplies exactly one outcome,
-already normalized by the same settlement that handles an uninterrupted
-Move. Keep the original Move subject on the sequence. Runtime checkpoints
-already hold the moved, damaged state and the selected Reaction. The
-additional data is the result to give back when the Move settles.
+Retain a nonempty list of existing `BattleMovementOutcome` values in
+the reaction checkpoint's existing outcome accumulator. Ordinary
+`runtimeCommand:move` is the only new initial producer. It supplies one
+result from the same settlement that handles an uninterrupted Move.
+The damage sequence still identifies the original subject.
 [Existing resolved movement outcome][outcome], [Runtime continuation contract][adr]
 
-1. At ordinary Move settlement, validate the movement's remaining fills
-   first. When the movement has a settled result and exactly one sourced,
-   positive damage result, pass that damage and the movement outcome to
-   the existing damage-response sequence. Preserve `sourceId`, `targetId`,
-   `amount` and `hpLoss` from the damage application. The fixture's Spike
-   damage carries no hit. Pass the admitted state to Runtime's ordinary
-   Reaction discovery. If nobody can respond, the sequence resolves
-   immediately with the same move output. [Damage application and result][movement]
-2. Carry the outcome across each retained and reopened sequence. Publish
-   its movement once with the terminal resolved result and build the
-   snapshot from the current post-Reaction state. Leave admission,
-   target answers, Reaction spends, refusal and route restoration with
-   their existing Runtime owners. Validate the new saved payload as an
-   output of the retained ordinary Move, including the matching mover.
-   For this experiment keep it separate from spell replay and explicit
-   healing completion. The retained outcome grants no authority to
-   apply the movement a second time. [Sequence terminal][sequence],
-   [retention][retain], [resume][resume], [retained validation][validation]
-3. Scope publication to the Move's own result. The current reaction
-   lifecycle appends child object outcomes, which is a precedent for
-   retaining results, with its own merge contract. A response that also moves a creature needs its own aggregation and
-   ordering check. The Core Ray in the frozen scene returns spell effects
-   only. [Object-outcome accumulation][objects]
+1. After validating the remaining fills, start the existing damage
+   sequence from the moved state for a native Move with one sourced,
+   positive damage application to the mover. Preserve the damage amount
+   and HP loss separately, along with the absent hit in the Spike case.
+   If nobody can respond, Move returns its usual result immediately.
+   [Damage application and result][movement]
+2. The existing outcome accumulator appends completed child movements in
+   order, including when a separately reported Ready closes over the
+   inactive parent damage window. A closed child contributes its result
+   once, and that result is held until the parent settles. Use the
+   current post-Reaction state for the final snapshot. A saved original
+   Move can validate its first outcome against its subject and the debit
+   already in state. A later outcome identifies its own mover and can
+   describe off-turn movement. Validation does not recompute terrain,
+   reach or cost on the post-Reaction world. [Child lifecycle][objects]
+3. Tactical Shift continues through its own healing completion. It
+   supplies its movement there once. Generic collection adds only
+   movements already completed and reported by a distinct child.
+   Route authority, target answers, reaction spends, refusal and
+   restoration stay with the existing Runtime owners.
+   [Healing owner and finisher][heal], [selected route binding][route]
 
 An owner-specific `finishMove` variant could encode the same one outcome
 with a command-specific dispatch branch. That branch would only release
@@ -80,34 +75,42 @@ movement. The ordinary Wizard Move satisfies neither condition.
 
 ## A check that distinguishes return from replay
 
-Use the frozen single-recipient scene. The first path and its `[2, 2]`
-Spike dice leave the mover at 18 HP and 10 feet spent. At the selected Ray's
-attack roll, restore and refuse the unavailable Seeking Spell response,
-then submit the corrected roll through the returned question. Taking 3
-Cold damage leaves 15 HP, Speed 20 and still 10 feet spent. The original
-Move now publishes exactly one outcome. A second ordinary Move costs the
-remaining 10 feet and the second Spike roll leaves 11 HP. End Turn passes
-to the Druid. [Expected play](ordinary-move-spike-ray-expectations.md#expected-play)
+In the [frozen ordinary Move scene](ordinary-move-spike-ray-expectations.md#expected-play),
+restore at the selected Ray attack roll and refuse the unavailable
+Seeking Spell response. Correct through the returned question. Spike
+first leaves 18 HP and 10 feet spent, and taking 3 Cold leaves 15 HP,
+Speed 20 and still 10 feet spent. Assert one normalized movement result
+with a 10-foot charge and its admitted 5-foot area fact. A separately
+offered Move spends the other 10 feet and leaves 11 HP. End Turn
+passes to the Druid.
 
-A return that drops the movement outcome can still show the correct HP,
-Speed and turn debit. Make the first accepted return assert exactly one
-normalized movement result with cost 10 and retain the 5-foot distance
-inside the area from the admitted observation. Compare with the later
-Move's separate result. Reapplying that first path would consume the
-remaining 10 feet or reopen its Spike dice, so the second Move or the
-expected question sequence would fail. A control that removes just the
-deferred outcome should fail the result assertion even if HP and movement
-spent still match. No path length or position needs to be inferred by
-Core. [Runtime resolved result][runtime-result], [Spatial ownership][spatial]
+In the [frozen child control](ordinary-move-ready-child-expectations.md),
+report B's Ready trigger before choosing the Ray. Take B's offered
+movement, answer the clear 5-foot route and decline C's offered
+Opportunity Attack. The original Ray offer returns. Taking the Ray
+and finishing the outer Move must produce exactly two movements,
+Fighter then B, with costs 10 and 5 and turn-spend flags true and
+false. Assert B's spend, no extra damage or Fighter debit, the second
+Fighter Move and End Turn. The existing unwind witness shows the
+report-to-OA route under another pending interrupt. This control
+exercises it during Spike's damage response.
+
+For the negative control, drop only the movements contributed by the
+reported child at the inactive parent boundary. The direct Ray path
+still passes. The child path should reach the same HP and movement
+costs, then fail the result assertion because B's result disappeared.
+Reapplying the first path instead would consume the remaining 10 feet
+or reopen its Spike dice. Neither check requires Core to interpret
+movement or replay. [Runtime resolved result][runtime-result],
+[Spatial ownership][spatial]
 
 ## Scope of the proposal
 
-Keep the ordinary Move as the only new producer. The post-movement helper
-also serves feature activation and other callers with their own budgets
-and pending work. Carry, interruptions before the path happens, multiple
-damage recipients, held movement, forced movement and responses that move a
-creature require separate checks. In particular, a list of applied damage
-results supplies no rule for when several recipients' responses happen.
+Keep ordinary Move as the only new initial producer. Existing callers
+retain their own movement and completion behavior. The two checks cover
+one sourced damage application and one child movement admitted before
+Ray selection. Carry, several damage recipients, further depths,
+and other movement callers have separate timing and ownership questions.
 [Shared helper call][activation], [Existing single-application guard][tactical]
 
 Verify the exact movement outcome at Runtime. The existing MCP projection

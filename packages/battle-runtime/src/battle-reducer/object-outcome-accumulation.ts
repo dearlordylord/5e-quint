@@ -12,7 +12,11 @@ type ResolvedBattleResult = Extract<
 
 type ObjectOutcomeSource = Pick<
   ResolvedBattleResult,
-  "objectDamages" | "objectIgnitions" | "droppedObjects" | "shovePushes"
+  | "objectDamages"
+  | "objectIgnitions"
+  | "droppedObjects"
+  | "shovePushes"
+  | "movements"
 >;
 
 function appendNonEmpty<T>(
@@ -41,44 +45,33 @@ export function appendObjectOutcomeAccumulation(
   current: BattleObjectOutcomeAccumulation | undefined,
   source: ObjectOutcomeSource,
 ): BattleObjectOutcomeAccumulation | undefined {
+  const previous: Partial<BattleObjectOutcomeAccumulation> = current ?? {};
   const objectDamages = appendNonEmpty(
-    current?.objectDamages,
+    previous.objectDamages,
     source.objectDamages,
   );
   const objectIgnitions = appendNonEmpty(
-    current?.objectIgnitions,
+    previous.objectIgnitions,
     source.objectIgnitions,
   );
   const droppedObjects = appendKnownCollection(
-    current?.droppedObjects,
+    previous.droppedObjects,
     source.droppedObjects,
   );
-  const shovePushes = appendNonEmpty(current?.shovePushes, source.shovePushes);
-  const optionalOutcomes = {
+  const shovePushes = appendNonEmpty(previous.shovePushes, source.shovePushes);
+  const movements = appendNonEmpty(previous.movements, source.movements);
+  const outcomes = {
+    ...optionalProperty("objectDamages", objectDamages),
     ...optionalProperty("objectIgnitions", objectIgnitions),
     ...optionalProperty("droppedObjects", droppedObjects),
     ...optionalProperty("shovePushes", shovePushes),
+    ...optionalProperty("movements", movements),
   };
-  if (objectDamages !== undefined) {
-    return { ...optionalOutcomes, objectDamages };
-  }
-  if (objectIgnitions !== undefined) {
-    return { ...optionalOutcomes, objectIgnitions };
-  }
-  return accumulationWithoutObjectDamage(droppedObjects, shovePushes);
-}
-
-function accumulationWithoutObjectDamage(
-  droppedObjects: BattleObjectOutcomeAccumulation["droppedObjects"],
-  shovePushes: BattleObjectOutcomeAccumulation["shovePushes"],
-): BattleObjectOutcomeAccumulation | undefined {
-  if (shovePushes !== undefined) {
-    return {
-      ...optionalProperty("droppedObjects", droppedObjects),
-      shovePushes,
-    };
-  }
-  return droppedObjects === undefined ? undefined : { droppedObjects };
+  if (objectDamages !== undefined) return { ...outcomes, objectDamages };
+  if (objectIgnitions !== undefined) return { ...outcomes, objectIgnitions };
+  if (droppedObjects !== undefined) return { ...outcomes, droppedObjects };
+  if (shovePushes !== undefined) return { ...outcomes, shovePushes };
+  return movements === undefined ? undefined : { ...outcomes, movements };
 }
 
 /** Put outcomes kept from earlier work before the ones the result reports. */

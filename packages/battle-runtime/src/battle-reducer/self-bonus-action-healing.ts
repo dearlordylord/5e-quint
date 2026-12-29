@@ -48,18 +48,12 @@ export function applySelfBonusActionHealing(
   };
 }
 
-export function bonusActionHealingMovementOwner(
+export function selfBonusActionHealingOwner(
   state: Pick<BattleState, "combatants">,
   subject: BattleSubject,
-  { movement }: BattleAfterDamageCompletion,
 ) {
   const actor = state.combatants.get(subject.actorId);
-  if (
-    subject.tag !== "unitFeature" ||
-    !isCharacterBattleCreatureState(actor) ||
-    movement.moverId !== subject.actorId ||
-    movement.spendsTurnMovement
-  ) {
+  if (subject.tag !== "unitFeature" || !isCharacterBattleCreatureState(actor)) {
     return undefined;
   }
   const procedure = characterUnitProcedure(
@@ -78,7 +72,7 @@ export function finishBonusActionHealingMovement(
   subject: BattleSubject,
   completion: BattleAfterDamageCompletion,
 ) {
-  const owner = bonusActionHealingMovementOwner(state, subject, completion);
+  const owner = selfBonusActionHealingOwner(state, subject);
   if (owner === undefined) {
     return invalidResult(
       state,
@@ -86,7 +80,7 @@ export function finishBonusActionHealingMovement(
       "Healing movement requires the original self-healing feature.",
     );
   }
-  const { healingRoll, movement } = completion;
+  const { healingRoll } = completion;
   const healed =
     healingRoll === undefined
       ? state
@@ -100,6 +94,5 @@ export function finishBonusActionHealingMovement(
     tag: "resolved" as const,
     state: healed,
     snapshot: snapshotBattle(healed),
-    movements: [movement],
   };
 }
