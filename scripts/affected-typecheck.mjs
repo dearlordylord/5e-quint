@@ -191,6 +191,20 @@ export function verificationPlan(
                 "src/wand-of-paralysis-sdk-handoff.test.ts",
               ],
             },
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/starting-equipment-weapons-play.test.ts",
+                "src/potion-of-healing-created-play.test.ts",
+                "src/creation-fixture-options.test.ts",
+              ],
+            },
           ]
         : []),
       ...(changedToolCatalog

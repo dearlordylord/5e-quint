@@ -802,7 +802,7 @@ test("spell targeting changes require all three complete Total Cover play consum
     );
 });
 
-test("healing potion data requires the complete wand inventory consumer", () => {
+test("healing potion data requires complete inventory and character purchase consumers", () => {
   const plan = (paths) =>
     verificationPlan({
       base: "base",
@@ -823,6 +823,20 @@ test("healing potion data requires the complete wand inventory consumer", () => 
         "run",
         "test",
         "src/wand-of-paralysis-sdk-handoff.test.ts",
+      ],
+    },
+    {
+      package: "@dnd/mcp",
+      cwd: "packages/mcp",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "run",
+        "test",
+        "src/starting-equipment-weapons-play.test.ts",
+        "src/potion-of-healing-created-play.test.ts",
+        "src/creation-fixture-options.test.ts",
       ],
     },
   ];
