@@ -18,7 +18,6 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
-import { LOWERING_DIE_MISMATCH } from "./battle-reducer/damage-helpers.ts";
 import {
   battleProcedureExecutionRefForTest,
   withAttackHitEffectSpellUse,
@@ -137,13 +136,19 @@ function expectDieLowers(input: {
   expect(die).toMatchObject({
     spellDamageReduction: { targetId: spellTargetId },
   });
-  for (const wrong of [[5], [1, 1]]) {
+  for (const { wrong, message } of [
+    { wrong: [5], message: "filled die roll 5 is outside d4" },
+    {
+      wrong: [1, 1],
+      message: "filled dice count does not match current phase",
+    },
+  ]) {
     expect(
       input.resolve(input.warded, [
         roll,
         damageRollFillWithGroups(die, [wrong]),
       ]),
-    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    ).toMatchObject({ tag: "invalid", message });
   }
   const lowered = requireResolved(
     input.resolve(input.warded, [roll, damageRollFillWithGroups(die, [[3]])]),
@@ -484,7 +489,10 @@ describe("the Resistance die asked beside another damage roll", () => {
     );
     expect(
       resolve([...fills, damageRollFillWithGroups(die, [[5]])]),
-    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    ).toMatchObject({
+      tag: "invalid",
+      message: "filled die roll 5 is outside d4",
+    });
     expect(
       resolve([...fills, damageRollFillWithGroups(nightmare, [[11, 1, 1, 1]])]),
     ).toMatchObject({ tag: "invalid" });
@@ -523,10 +531,16 @@ describe("the Resistance die asked beside another damage roll", () => {
     // A 5 on the d4, and two dice where one is asked.
     expect(
       resolve([...rolled, damageRollFillWithGroups(die, [[5]])]),
-    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    ).toMatchObject({
+      tag: "invalid",
+      message: "filled die roll 5 is outside d4",
+    });
     expect(
       resolve([...rolled, damageRollFillWithGroups(die, [[3, 3]])]),
-    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    ).toMatchObject({
+      tag: "invalid",
+      message: "filled dice count does not match current phase",
+    });
   });
 });
 
@@ -627,10 +641,16 @@ describe("the Resistance die on a standing area's fixed damage", () => {
       });
     const warded = wards(state, "radiant");
     const die = dieQuestion(resolve(warded, []));
-    for (const wrong of [[5], [1, 1]]) {
+    for (const { wrong, message } of [
+      { wrong: [5], message: "filled die roll 5 is outside d4" },
+      {
+        wrong: [1, 1],
+        message: "filled dice count does not match current phase",
+      },
+    ]) {
       expect(
         resolve(warded, [damageRollFillWithGroups(die, [wrong])]),
-      ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+      ).toMatchObject({ tag: "invalid", message });
     }
     const lowered = requireResolved(
       resolve(warded, [damageRollFillWithGroups(die, [[3]])]),
