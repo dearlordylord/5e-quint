@@ -27,6 +27,7 @@ import { createDndMcpProtocolServer } from "./protocol-server.ts";
 export const TOUCH = combatantId("touch-caster");
 export const RAY = combatantId("ray-caster");
 export const TARGET = combatantId("ogre");
+export const CORE_RAY_IMPLEMENTATION = "lab1349/ordered-hit-ray/v1";
 export const RAY_IMPLEMENTATION = "lab1349/ray/v1";
 export const SAVE_REFUSAL = "Configured Ray refuses this corrected save";
 type Procedure = Parameters<
@@ -202,7 +203,7 @@ export function answerTool(
 }
 
 export async function advanceTurn(
-  host: Awaited<ReturnType<typeof connect>>,
+  host: { readonly client: Client },
   surface: Surface,
   playSessionId: RecoverablePlaySessionRecord["playSessionId"],
   played: typeof PlayedSchema.Type,
