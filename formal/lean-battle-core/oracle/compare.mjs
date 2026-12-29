@@ -118,6 +118,7 @@ export function compareCase(testCase, t, l) {
         if (!object(creature) || !["hp", "maxHp", "tempHp", "ac"].every((key) => number(creature[key]))
           || !["alive", "dying", "stable", "dead"].includes(creature.life) || typeof creature.reaction !== "boolean"
           || !Array.isArray(creature.effects) || !creature.effects.every((effect) => typeof effect === "string" || number(effect))
+          || engine === "Lean" && typeof creature.concentrating !== "boolean"
           || !Array.isArray(creature.slots) || !creature.slots.every(number) || !object(creature.uses) || !Object.values(creature.uses).every(number))
           return `${engine} printed a malformed creature at ${index}`;
       }
@@ -129,10 +130,16 @@ export function compareCase(testCase, t, l) {
       return `${engine} replay stopped after ${record.log.length - 1} of ${inputs.length} inputs`;
     return null;
   };
-  const infrastructure = incomplete(t, "TS") ?? incomplete(l, "Lean");
+  let infrastructure = incomplete(t, "TS") ?? incomplete(l, "Lean");
+  const uses = Object.fromEntries(testCase.roster.map((e) => [e.id, Object.keys(({ ...sheets[e.sheet], ...e.with }).uses ?? {})]));
+  if (!infrastructure) for (let index = 0; index < Math.min(t.log.length, l.log.length); index++) {
+    for (const [id, words] of Object.entries(uses)) for (const word of words) {
+      if (!Object.hasOwn(t.log[index].state.creatures[id].uses, word) && !Object.hasOwn(l.log[index].state.creatures[id].uses, word))
+        infrastructure = `both engines omitted declared resource ${id}.${word} at row ${index}`;
+    }
+  }
   if (infrastructure) return { status: "SKIP", verdict: null, text: null, error: infrastructure,
     infrastructure: true, blocks: { ts: [], lean: [] } };
-  const uses = Object.fromEntries(testCase.roster.map((e) => [e.id, Object.keys(({ ...sheets[e.sheet], ...e.with }).uses ?? {})]));
   const a = normalize(t.log, uses, l?.log ?? [], t.log), b = normalize(l?.log ?? [], uses, l?.log ?? [], t.log);
   let verdict = null;
   for (let i = 0; i < Math.max(a.length, b.length) && !verdict; i++) {

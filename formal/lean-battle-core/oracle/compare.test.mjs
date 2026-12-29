@@ -42,6 +42,16 @@ try {
   const terminalTs = { log: [opening(), { ...line('dice'), input: 'attack foe' }, { ...line(), input: 'dice 4' }, { ...line(), input: 'end' }] };
   const terminalLean = { log: [opening(), { ...line('finished'), input: 'attack foe' }] };
   assert.equal(compareCase(terminalCase, terminalTs, terminalLean).status, 'ok', 'N5 can complete pending TS answers after a legitimate Lean finish');
+  const resourceCase = { roster: [{ id: 'a', with: { uses: { focus: 2 } } }], inputs: ['end'] };
+  const creature = { hp: 10, maxHp: 10, tempHp: 0, ac: 12, life: 'alive', reaction: true, effects: [], slots: [], uses: { focus: 2 } };
+  const observed = (lean, resources = { focus: 2 }) => ({ log: full.log.map(row => ({ ...row, state: { ...row.state,
+    creatures: { a: { ...creature, uses: resources, ...(lean ? { concentrating: false } : {}) } } } })) });
+  const realTs = observed(false), realLean = observed(true);
+  assert.equal(compareCase(resourceCase, realTs, realLean).status, 'ok', 'TS omits a Concentration flag and Lean supplies its boolean');
+  assert.equal(compareCase(resourceCase, realTs, observed(false)).infrastructure, true, 'missing Lean Concentration flag is malformed evidence');
+  assert.equal(compareCase(resourceCase, observed(false, {}), observed(true, {})).infrastructure, true, 'jointly missing declared resource is incomplete evidence');
+  assert.equal(compareCase(resourceCase, observed(false, {}), realLean).status, 'DIFF', 'resource missing only in TS remains an observable divergence');
+  assert.equal(compareCase(resourceCase, realTs, observed(true, {})).status, 'DIFF', 'resource missing only in Lean remains an observable divergence');
   const cases = path.join(temporary, 'cases'); fs.mkdirSync(cases);
   for (const name of ['a', 'b']) fs.writeFileSync(path.join(cases, `${name}.json`), JSON.stringify(testCase));
   assert.equal(compareCase(testCase, { log: [opening(), { ...line(), input: 'end' }] }, { log: [opening(), { ...line('finished'), input: 'end' }] }).status, 'ok', 'N5 ignores only post-victory turn and question differences');
