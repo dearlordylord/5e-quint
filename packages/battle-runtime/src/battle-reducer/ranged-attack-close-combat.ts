@@ -68,6 +68,27 @@ export function qualifyRangedAttackEnemyProximity(input: {
         "Ranged attack target requires one scoped enemy proximity qualification; supply enemies: [] only after checking no enemies qualify.",
     };
   const enemyIds = qualification.enemies.map((enemy) => enemy.enemyId);
+  const enemyIssue = rangedEnemyIdentityIssue(input, enemyIds);
+  if (enemyIssue !== null) return enemyIssue;
+  const distanceIssue = attackSpatialConsistencyIssue(
+    input.scope,
+    input.facts,
+    qualification,
+  );
+  if (distanceIssue !== null) return distanceIssue;
+  return {
+    tag: "qualified",
+    qualification,
+  };
+}
+
+function rangedEnemyIdentityIssue(
+  input: {
+    readonly state: BattleState;
+    readonly scope: RangedAttackEnemyProximityScope;
+  },
+  enemyIds: readonly CombatantId[],
+): SpatialQualificationIssue | null {
   const repeated = enemyIds.find((id, index) => enemyIds.indexOf(id) !== index);
   if (repeated !== undefined)
     return {
@@ -85,16 +106,7 @@ export function qualifyRangedAttackEnemyProximity(input: {
       tag: "invalid",
       message: `Ranged attack enemy proximity list names unknown combatant ${unknown}.`,
     };
-  const distanceIssue = attackSpatialConsistencyIssue(
-    input.scope,
-    input.facts,
-    qualification,
-  );
-  if (distanceIssue !== null) return distanceIssue;
-  return {
-    tag: "qualified",
-    qualification,
-  };
+  return null;
 }
 
 type AttackTargetDistance = {

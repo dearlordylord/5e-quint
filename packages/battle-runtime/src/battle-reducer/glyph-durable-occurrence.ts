@@ -3056,16 +3056,7 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag === "invalid") {
-      return {
-        tag: "invalid",
-        reason: "spellDamageReductionMismatch",
-        ...optionalProperty(
-          "diceRefusal",
-          spellReduction.reason === "invalidDice"
-            ? spellReduction.message
-            : undefined,
-        ),
-      };
+      return glyphDamageReductionRefusal(spellReduction);
     }
     if (spellReduction.tag === "needsHoles") {
       return { tag: "invalid", reason: "spellDamageReductionMismatch" };
@@ -3337,17 +3328,7 @@ function applyGlyphExplosiveRuneDamage(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag !== "ok") {
-      return {
-        tag: "invalid",
-        reason: "spellDamageReductionMismatch",
-        ...optionalProperty(
-          "diceRefusal",
-          spellReduction.tag === "invalid" &&
-            spellReduction.reason === "invalidDice"
-            ? spellReduction.message
-            : undefined,
-        ),
-      };
+      return glyphDamageReductionRefusal(spellReduction);
     }
     const damage = damageTakenByTarget(
       state,
@@ -3505,4 +3486,26 @@ function isGlyphDurableOccurrence(
   { readonly kind: "glyphDurableOccurrence" }
 > {
   return effect.kind === "glyphDurableOccurrence";
+}
+
+function glyphDamageReductionRefusal(
+  reduction: Exclude<
+    ReturnType<typeof applyAvailableSpellDamageReduction>,
+    { readonly tag: "ok" }
+  >,
+): {
+  readonly tag: "invalid";
+  readonly reason: "spellDamageReductionMismatch";
+  readonly diceRefusal?: string;
+} {
+  return {
+    tag: "invalid",
+    reason: "spellDamageReductionMismatch",
+    ...optionalProperty(
+      "diceRefusal",
+      reduction.tag === "invalid" && reduction.reason === "invalidDice"
+        ? reduction.message
+        : undefined,
+    ),
+  };
 }
