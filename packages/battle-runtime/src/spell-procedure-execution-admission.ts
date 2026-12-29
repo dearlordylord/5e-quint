@@ -443,6 +443,21 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "sourceTurnStrike" } },
+            (striker) => ({
+              ability: striker.ability,
+              damage: striker.damage,
+              dc: striker.dc,
+              durationTicks: striker.durationTicks,
+              lifecycle: striker.lifecycle,
+              procedure: striker.procedure,
+              rangeFeet: striker.rangeFeet,
+              spellCombiningKey: striker.spell.spellCombiningKey,
+              targeting: striker.targeting,
+              ...projectCastingFacts(striker),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "casterMoveReposition" } },
             (pack) => ({
               ability: pack.ability,

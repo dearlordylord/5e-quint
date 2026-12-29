@@ -164,6 +164,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
     )
     .pipe(
       byBattleFillKind(
+        "persistentAreaSourceTurnStrike",
+        () => "persistentAreaSourceTurnStrike" as const,
+      ),
+      byBattleFillKind(
         "selfTransformationModeChoice",
         () => "selfTransformationModeChoice" as const,
       ),

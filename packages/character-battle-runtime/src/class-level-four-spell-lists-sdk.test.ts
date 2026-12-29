@@ -218,6 +218,7 @@ test.each([
       "confusion",
       "conjure_minor_elementals",
       "dimension_door",
+      "faithful_hound",
       "fire_shield",
       "greater_invisibility",
       "ice_storm",

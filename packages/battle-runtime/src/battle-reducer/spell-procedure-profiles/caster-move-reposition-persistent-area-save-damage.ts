@@ -285,6 +285,7 @@ function isForcedDexteritySaveToEscape(
 ): boolean {
   return (
     effect.attachment === undefined &&
+    effect.target === undefined &&
     effect.targetVisibility === undefined &&
     effect.saveApplication?.kind === "caster_may_force_target_save" &&
     effect.ability === "dex" &&

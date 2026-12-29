@@ -2160,6 +2160,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    persistentAreaSourceTurnStrike: account(
+      "continuation",
+      "persistentAreaSourceTurnStrike",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     persistentAreaSourceTurnTranslation: account(
       "continuation",
       "persistentAreaSourceTurnTranslation",

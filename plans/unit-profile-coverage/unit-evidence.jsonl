@@ -780,3 +780,4 @@
 {"unitId":"magic_circle","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAGIC-CIRCLE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"}}
 {"unitId":"animate_dead","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-ANIMATE-DEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"}}
 {"unitId":"plant_growth","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-PLANT-GROWTH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"}}
+{"unitId":"faithful_hound","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FAITHFUL-HOUND","ownerPath":"packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts"}}

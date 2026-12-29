@@ -131,6 +131,8 @@ function areaDamageReports(
         spatialManifestationReport(reported(kind)),
       ),
     ),
+    // It strikes at the start of its caster's turn, which asks for the creature.
+    Match.when("sourceTurnStrike", () => []),
     Match.when("collisionReposition", () => []),
     Match.when("directedReposition", () => []),
     Match.exhaustive,
