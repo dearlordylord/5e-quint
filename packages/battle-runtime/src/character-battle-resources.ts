@@ -123,6 +123,8 @@ import {
   type CharacterBattleHeldItemSpellAccessInit,
   type HeldItemCastOption,
 } from "./held-item-spell-access.ts";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
+import { optionalProperty } from "./optional-property.ts";
 import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
 import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
@@ -783,6 +785,12 @@ type CharacterBattleSpellcastingInitBase = {
   readonly invocationSpellAccesses: readonly CharacterBattleInvocationSpellAccessInit[];
   readonly spellSlots: readonly CharacterBattleSpellSlotInit[];
   readonly spellSlotExpenditures?: readonly CharacterBattleSpellSlotExpenditureInit[];
+  /**
+   * The Stat Blocks the character's spells name for the creatures they make
+   * (Animate Dead's Skeleton and Zombie). A spell whose Stat Blocks aren't here
+   * isn't offered.
+   */
+  readonly summonableStatBlocks?: readonly StatBlockRecord[];
 };
 
 export type CharacterBattleSpellcastingInit =
@@ -2665,6 +2673,7 @@ export function characterSpellcastingState(
     classSpellcastings,
     proficiencyBonus: input.proficiencyBonus,
     canCastSpells: input.canCastSpells,
+    ...optionalProperty("summonableStatBlocks", input.summonableStatBlocks),
     cantrips: classes.flatMap((source) =>
       distinctSpellsById([
         ...source.cantrips,

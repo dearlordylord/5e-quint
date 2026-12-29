@@ -1,7 +1,11 @@
 // A creature's move, by the facts that its question asks for.
 import { Schema } from "effect";
 import type { MOVEMENT_FACT_INSTRUCTIONS } from "./battle-table-fact-instructions.ts";
-import type { Answer, Json } from "./damage-reaction-table.test-support.ts";
+import type {
+  Answer,
+  Json,
+  Table,
+} from "./damage-reaction-table.test-support.ts";
 
 type FactKind = keyof typeof MOVEMENT_FACT_INSTRUCTIONS;
 
@@ -55,3 +59,30 @@ export const goesAsDirected = ({ directionId }: Json): Json => ({
   kind: "directedMoveSafestRouteInDirection",
   directionId,
 });
+
+const CheckpointSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        checkpoint: Schema.Struct({
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              movement: Schema.Struct({ spentFeet: Schema.Number }),
+            }),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
+/** The feet the creature has spent of its movement this turn. */
+export async function movementSpentBy(table: Table, id: string) {
+  const { json } = await table.call("read_battle_state", {});
+  return Schema.decodeUnknownSync(CheckpointSchema)(
+    json,
+  ).operation.result.envelope.checkpoint.combatants.find(
+    ({ combatantId }) => combatantId === id,
+  )?.movement.spentFeet;
+}

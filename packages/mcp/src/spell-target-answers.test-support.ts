@@ -61,6 +61,12 @@ export const dispelsTheOnlySpell: Answer = dispels(
   ({ kind }) => kind === "magicalEffect",
 );
 
+/** The Monk spends a Focus Point to send the deflected damage at a creature. */
+export const redirects: Answer = (hole) =>
+  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
+    ? { value: "use" }
+    : undefined;
+
 /** Deflect Attacks sends the damage at a creature within 5 feet of the Monk. */
 export const redirectsAt =
   (monkId: string, targetId: string): Answer =>
@@ -93,3 +99,29 @@ export const dispelsEffect: Answer = (hole) => {
     spatialFacts: [{ ...targetSpatialFactRequest, target }],
   };
 };
+
+const CharmHoleSchema = Schema.Struct({
+  relationshipFactRequest: JsonSchema,
+});
+
+/** The charm is cast on these creatures, which nobody on its side is fighting. */
+export const charms =
+  (...targetIds: readonly string[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "spellTargetList") return undefined;
+    const { relationshipFactRequest } =
+      Schema.decodeUnknownSync(CharmHoleSchema)(hole);
+    return {
+      value: { targetIds },
+      spatialFacts: targetIds.flatMap((targetId) =>
+        Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
+          castsAtOnly(targetId)(hole)?.spatialFacts,
+        ),
+      ),
+      relationshipFacts: targetIds.map((targetId) => ({
+        ...relationshipFactRequest,
+        targetId,
+        targetIsHostileToCaster: false,
+      })),
+    };
+  };

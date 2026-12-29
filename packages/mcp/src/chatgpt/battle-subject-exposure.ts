@@ -102,6 +102,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.endAttachment": tool("report_monster_detached"),
   "runtimeCommand.endBurningForEnvironment": tool("report_fire_out"),
   "runtimeCommand.dealPhantasmDamage": tool("deal_phantasm_damage"),
+  "runtimeCommand.orderSummonedCreatures": tool("order_creatures"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
   "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(

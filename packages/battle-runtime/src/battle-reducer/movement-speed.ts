@@ -124,11 +124,11 @@ export function mountOrDismountCostFeet(
   state: BattleState,
   creature: BattleCreatureState,
 ): MovementFeet | null {
-  const costFeet = halfSpeedRoundedDown(effectiveWalkSpeed(state, creature));
-  return Number(costFeet) === 0 ||
+  const speed = effectiveWalkSpeed(state, creature);
+  return Number(speed) === 0 ||
     hasCondition(combatantConditions(state, creature), "prone")
     ? null
-    : costFeet;
+    : halfSpeedRoundedDown(speed);
 }
 
 /**

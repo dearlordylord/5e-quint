@@ -80,6 +80,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A160](docs/assumptions/space-sight-movement-and-areas.md#a160-a-hit-that-knocks-a-walking-creature-prone-stops-its-move): A hit that knocks a walking creature Prone stops its move
 - [A196](docs/assumptions/space-sight-movement-and-areas.md#a196-cover-that-the-table-doesnt-name-for-an-attacker-is-none): Cover that the table doesn't name for an attacker is none
 - [A194](docs/assumptions/space-sight-movement-and-areas.md#a194-the-movement-question-names-each-creature-that-could-make-an-opportunity-attack-and-the-table-names-the-reaches-the-walk-leaves): The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
+- [A203](docs/assumptions/space-sight-movement-and-areas.md#a203-levitates-self-movement-counts-all-vertical-travel-against-20-feet-per-turn): Levitate's self-movement counts all vertical travel against 20 feet per turn
 - [A204](docs/assumptions/space-sight-movement-and-areas.md#a204-a-push-asks-whether-a-third-creatures-grapple-is-still-in-range-and-open-hand-techniques-push-counts-from-5-feet): A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
 
 ### Auras, Emanations, and Persistent Areas
@@ -99,6 +100,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A167](docs/assumptions/space-sight-movement-and-areas.md#a167-magic-circle-hampers-each-creature-of-its-types-and-in-reverse-only-those-it-holds): Magic Circle hampers each creature of its types, and in reverse only those it holds
 - [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 - [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
+- [A217](docs/assumptions/space-sight-movement-and-areas.md#a217-each-foot-through-plant-growths-plants-costs-4-feet-and-any-other-extra-feet-are-added): Each foot through Plant Growth's plants costs 4 feet, and any other extra feet are added
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -117,6 +119,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A213](docs/assumptions/turns-conditions-and-life.md#a213-riding-the-steed-of-find-steed): Riding the steed of Find Steed
 - [A214](docs/assumptions/turns-conditions-and-life.md#a214-the-bonus-actions-and-life-bond-of-the-steed-of-find-steed): The Bonus Actions and Life Bond of the steed of Find Steed
 - [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
+- [A216](docs/assumptions/turns-conditions-and-life.md#a216-creatures-made-from-remains-wait-for-orders-and-dodge-until-they-get-them): Creatures made from remains wait for orders, and Dodge until they get them
 
 ### Compelled Turns, Restricted Actions, and Banishment
 
@@ -128,6 +131,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A133](docs/assumptions/turns-conditions-and-life.md#a133-confusions-roll-tells-battle-what-the-turn-allows-and-the-table-picks-the-direction-and-the-random-creature): Confusion's roll tells Battle what the turn allows, and the table picks the direction and the random creature
 - [A134](docs/assumptions/turns-conditions-and-life.md#a134-compulsions-directed-move-comes-before-the-creatures-other-movement-and-the-end-of-its-turn-and-only-a-creature-that-moved-repeats-the-save): Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
 - [A166](docs/assumptions/turns-conditions-and-life.md#a166-what-a-creature-did-in-aura-of-courage-counts-once-abjure-foes-limits-it-again): What a creature did in Aura of Courage counts once Abjure Foes limits it again
+- [A173](docs/assumptions/turns-conditions-and-life.md#a173-blink-rolls-last-at-the-end-of-each-of-ten-turns-and-its-caster-is-out-of-reach-until-its-next-turn-or-the-spells-end): Blink rolls last at the end of each of ten turns, and its caster is out of reach until its next turn or the spell's end
 - [A181](docs/assumptions/turns-conditions-and-life.md#a181-a-creature-made-to-move-goes-as-far-as-the-table-says-it-can-or-stays-where-it-is): A creature made to move goes as far as the table says it can, or stays where it is
 
 ### Conditions, Hazards, Hit Points, Death, and Revival

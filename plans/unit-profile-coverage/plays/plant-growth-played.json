@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/plant-growth-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "plant_growth",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

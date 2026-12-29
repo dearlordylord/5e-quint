@@ -63,6 +63,7 @@ import {
   spendSpellCastResources,
 } from "./spells-resolve-resources.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollForDamageRoll,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -515,7 +516,10 @@ function resolveObjectTargetSpellAttackCore(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

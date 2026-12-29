@@ -15,6 +15,7 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
 import {
@@ -77,7 +78,7 @@ function controlledVerticalSuspensionContext(
         "Magic action is no longer available for ControlledVerticalSuspension altitude control.",
     };
   }
-  const target = input.state.combatants.get(input.subject.targetId);
+  const target = combatantOnBattlefield(input.state, input.subject.targetId);
   if (target === undefined) {
     return {
       tag: "invalid",

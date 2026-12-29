@@ -285,6 +285,7 @@
 {"profileId":"spell.invocation-restraining-area-save-damage","obligationIds":["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-wall-area-save-damage","obligationIds":["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-wind-wall","obligationIds":["BATTLE.SPELL.WIND_WALL","BATTLE.ATTACK.PROJECTILE_DEFLECTION"]}
+{"profileId":"spell.invocation-turn-end-ethereal-phase","obligationIds":["BATTLE.SPELL.TURN_END_ETHEREAL_PHASE"]}
 {"profileId":"unit-feature.ability-check-ability-substitution","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.failed-saving-throw-reaction-reroll","obligationIds":["BATTLE.FEATURE.COUNTERCHARM"]}
 {"profileId":"unit-feature.ongoing-feature-sense-grant","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
@@ -293,9 +294,11 @@
 {"profileId":"unit-feature.giant-ancestry-after-hit","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.giant-ancestry-damage-taken","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"spell.invocation-creature-summoning","obligationIds":["BATTLE.SPELL.CREATURE_SUMMONING","BATTLE.MOVEMENT.MOUNTED_COMBAT","BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT","BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"]}
+{"profileId":"spell.invocation-creature-reanimation","obligationIds":["BATTLE.SPELL.CREATURE_REANIMATION"]}
 {"profileId":"spell.invocation-enclosing-barrier","obligationIds":["BATTLE.SPELL.ENCLOSING_BARRIER"]}
 {"profileId":"spell.invocation-sunlight-emission","obligationIds":["BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE"]}
 {"profileId":"spell.invocation-phantasm","obligationIds":["BATTLE.SPELL.PHANTASM"]}
 {"profileId":"spell.invocation-soundless-area","obligationIds":["BATTLE.SPELL.SOUNDLESS_AREA"]}
 {"profileId":"spell.invocation-accompanied-teleportation","obligationIds":["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"]}
 {"profileId":"spell.invocation-creature-type-warded-area","obligationIds":["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"]}
+{"profileId":"spell.invocation-movement-cost-area","obligationIds":["BATTLE.SPELL.MOVEMENT_COST_AREA"]}

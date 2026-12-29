@@ -40,6 +40,8 @@ import { isValidAbilityScoreAssignment } from "@dnd/shared-algebras/ability-scor
 import { traverseValidation } from "@dnd/shared/validation";
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import {
+  OwnedItemInstanceIdSchema,
+  resourceCount,
   NonNegativeInteger,
   PositiveInteger,
   abilityScore,
@@ -5419,6 +5421,47 @@ export function finalizedBuildEquipment(
   );
 }
 
+type PurchasedEquipmentUnit = Option.Option.Value<
+  ReturnType<UnitCatalog["getUnit"]>
+>;
+
+function purchasedHealingConsumable(unit: PurchasedEquipmentUnit) {
+  return unit.kind === "magic_item" &&
+    "mechanics" in unit &&
+    unit.mechanics.family === "consumable_healing" &&
+    "costGp" in unit &&
+    unit.costGp !== undefined
+    ? unit
+    : undefined;
+}
+
+function unsupportedPurchasedEquipment(
+  unit: PurchasedEquipmentUnit,
+  consumable: ReturnType<typeof purchasedHealingConsumable>,
+): boolean {
+  return (
+    unit.kind !== "armor" &&
+    unit.kind !== "shield" &&
+    unit.kind !== "weapon" &&
+    consumable === undefined
+  );
+}
+
+function purchasedUnitCost(
+  unit: PurchasedEquipmentUnit,
+  consumable: ReturnType<typeof purchasedHealingConsumable>,
+) {
+  return consumable?.costGp ?? purchasedEquipmentCost(unit);
+}
+
+function purchasedEquipmentCost(unit: PurchasedEquipmentUnit) {
+  return unit.kind === "armor" ||
+    unit.kind === "shield" ||
+    unit.kind === "weapon"
+    ? unit.costGp
+    : undefined;
+}
+
 function finalizedBuildEquipmentForSupportedLoadoutChoices(
   selections: FinalizedCharacterSelections,
   loadoutChoices: readonly LoadoutChoiceSelection[],
@@ -5483,7 +5526,7 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
   );
   const purchased = traverseValidation(
     selections.equipment.selectedUnitIds,
-    (unitId) => {
+    (unitId, purchaseIndex) => {
       const itemUnitId = characterEquipmentItemUnitId(unitId);
       const unit = unitLibrary.getUnit(unitId);
       /* v8 ignore start -- @preserve -- Supported equipment selections retain only ids accepted by the equipment-item id constructor. */
@@ -5495,11 +5538,8 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      if (
-        unit.value.kind !== "armor" &&
-        unit.value.kind !== "shield" &&
-        unit.value.kind !== "weapon"
-      ) {
+      const consumable = purchasedHealingConsumable(unit.value);
+      if (unsupportedPurchasedEquipment(unit.value, consumable)) {
         return Result.fail(
           characterBuildProjectionIssue({
             tag: "unsupportedEquipmentUnitId",
@@ -5507,25 +5547,44 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      const costCopperPieces = goldPieceValueInCopperPieces(unit.value.costGp);
+      const costGp = purchasedUnitCost(unit.value, consumable);
+      if (costGp === undefined) {
+        return Result.fail(
+          characterBuildProjectionIssue({
+            tag: "unsupportedEquipmentUnitId",
+            equipmentUnitId: unitId,
+          }),
+        );
+      }
+      const costCopperPieces = goldPieceValueInCopperPieces(costGp);
       return Option.isNone(costCopperPieces)
         ? Result.fail(
             characterBuildProjectionIssue({
               tag: "unsupportedEquipmentCost",
               equipmentUnitId: unitId,
-              costGp: unit.value.costGp,
+              costGp,
             }),
           )
         : Result.succeed({
             costCopperPieces: costCopperPieces.value,
-            item: {
-              kind: "catalogItem",
-              itemId: characterEquipmentItemId({
-                slot: ownedEquipmentDefaultSlot(unitLibrary, unitId),
-                unitId: itemUnitId.success,
-              }),
-              quantity: PositiveInteger(1),
-            } satisfies CharacterBuildOwnedEquipmentItem,
+            item:
+              consumable !== undefined
+                ? ({
+                    kind: "itemInstance",
+                    instanceId: OwnedItemInstanceIdSchema.make(
+                      `purchase:${purchaseIndex + 1}:${unitId}`,
+                    ),
+                    definitionId: unitId,
+                    remaining: resourceCount(1),
+                  } satisfies CharacterBuildOwnedEquipmentItem)
+                : ({
+                    kind: "catalogItem",
+                    itemId: characterEquipmentItemId({
+                      slot: ownedEquipmentDefaultSlot(unitLibrary, unitId),
+                      unitId: itemUnitId.success,
+                    }),
+                    quantity: PositiveInteger(1),
+                  } satisfies CharacterBuildOwnedEquipmentItem),
           });
       /* v8 ignore stop -- @preserve */
     },

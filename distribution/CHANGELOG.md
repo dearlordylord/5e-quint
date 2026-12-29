@@ -2,6 +2,25 @@
 
 ## 0.2.0 — unreleased
 
+- Animate Dead runs in battle, through a new spell procedure,
+  `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
+  `reanimatedCreatures`: name each new creature with an id of your own, its form,
+  its remains (`combatantBody` for a body in the hole's `bodyChoices`, else
+  `otherRemains`), their distance and the ammunition it needs, and give one bare
+  d20 for each form in `initiativeRolls`. The creatures join on their own
+  Initiative. The new command `orderSummonedCreatures` (MCP tool
+  `order_creatures`) spends the caster's Bonus Action and asks
+  `summonedCreatureOrders`: which creatures get orders, and whether these last for
+  the `nextTurn` or `untilComplete`. A creature without orders Dodges by itself as
+  its turn starts and is offered only its movement. Snapshots show `orders`, and
+  `bodyReanimated` on a dead creature whose body was used. The readings are in
+  ASSUMPTIONS A216.
+- A character's spellcasting can carry `summonableStatBlocks`, the Stat Blocks
+  that its spells name. A character built from a build or sheet gets them from the
+  Stat Block catalog, for the spells that its classes and their features prepare. A host that builds the spellcasting itself adds the Skeleton
+  and the Zombie, or the battle doesn't offer Animate Dead.
+- The Surface records of Animate Dead and Create Undead name the `remains` that
+  each creature is made from, `bones` or `corpse`.
 - Added: mounted combat with the steed of Find Steed (ASSUMPTIONS A213). Six new
   runtime commands: `mountCreature` (with `mountId`), `dismount`, `moveMount`,
   `directMount` (with `mountAction`: `dash`, `disengage` or `dodge`),
@@ -21,6 +40,15 @@
   are. A `teleportDestination` hole now says in `destinationKind` which `kind` its
   answer has: Fey Step takes the new `unoccupiedDestination`, a space that the
   steed needn't see. The teleport of a ridden steed names its rider as `riderId`.
+- Plant Growth's Overgrowth runs in battle, through a new spell procedure,
+  `movementCostArea`. Its `spellAreaChoice` hole says `casterMayExcludeAreas`;
+  answer it with a `movementCostArea` value that names the area. The area stays
+  for the rest of the battle, in the snapshot's `movementCostAreas`. While there
+  is one, the `movement` hole asks for `movementCostArea`: state the feet of the
+  path inside each area, and each of them costs 4 feet of movement, plus the
+  extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217). A
+  jump of the Jump spell doesn't ask for it, since it keeps its own price.
+  Enrichment takes 8 hours to cast and stays outside battle.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction
@@ -85,6 +113,15 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Fixed: Breath Weapon, Land's Aid and Sear Undead asked what their damage to a
+  creature leads to, and then refused the answer, so the feature could never
+  finish. This happened when they dropped a creature to 0 Hit Points in a battle
+  with a Fiend Warlock (Dark One's Blessing), and when they damaged a creature
+  under Charm Person.
+- Fixed: a Monk who lowered an attack's damage to 0 with Deflect Attacks couldn't
+  redirect it when the attacker had an active Rage. Every redirect target was
+  refused, with or without the fact that it is the attacker's enemy. The redirect
+  target takes no such fact.
 - Added: Silence works in battle. Its cast asks one `spellAreaChoice` for a
   `pointOriginSphere`, answered with `kind: "soundlessArea"`, a name for the area
   (`areaId`) and the creatures entirely inside it (`insideIds`, the caster too if
@@ -1540,6 +1577,24 @@
   a Fiend stays away when the spell lasts its full minute: it is then marked
   `"anotherPlane"`, and End Turn passes its turns until the table removes it.
   The Surface's `transport_exile` effect has the new `afterFullDuration`.
+- Blink runs in battle, as the new spell procedure `turnEndEtherealPhase`. While
+  it lasts, End Turn on the caster's turn asks one more `rolledDice` hole, with
+  `turnEndEtherealPhase`: a d6, after everything else that ends with the turn. On
+  a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn,
+  or until the spell ends if that comes first: the battle snapshot marks it with
+  `awayFromBattlefield: "etherealPlane"`, and it is out of reach there as a
+  banished creature is. A creature with See Invisibility or Truesight still sees
+  it. The table places it when it returns, within 10 feet of the space it left.
+  Dispel Magic ends it (ASSUMPTIONS A173).
+- While a creature isn't on the battlefield (Banishment, Blink), its Gust of Wind
+  doesn't blow, its Warding Bond shares no damage with it, it gives a ranged
+  attack beside it no Disadvantage, and nobody changes its altitude with
+  Levitate. A creature it frightens is no longer asked for the line of sight to
+  it: its rolls have no Disadvantage, and Fear's save at the end of the turn
+  takes the save alone. End Turn of the creature before it now takes what its own
+  next turn starts with, such as a save, which used to be refused.
+- Breaking: Dispel Magic takes only a target that its question offers. A spell or
+  a light on a creature that isn't on the battlefield is no longer one.
 
 - A creature's Stat Block condition immunities now keep every condition an
   active effect gives from affecting it. Until now only its immunity to Prone,

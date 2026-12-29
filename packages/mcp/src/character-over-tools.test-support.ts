@@ -1,3 +1,4 @@
+import { ordinaryFixtureChoiceOptions } from "../test-support/creation-fixture-options.ts";
 // A host that creates characters and changes their sheets through the MCP tools.
 import { characterDraftId } from "@dnd/character-creation-runtime";
 import { Schema } from "effect";
@@ -82,7 +83,9 @@ function answered(question: Question, wishes: CharacterWishes): Json {
     holeId,
     optionIds: [
       ...wished,
-      ...offered.filter((option) => !wished.includes(option)),
+      ...ordinaryFixtureChoiceOptions(holeId, offered).filter(
+        (option) => !wished.includes(option),
+      ),
     ].slice(0, Math.max(wished.length, cardinality?.min ?? most ?? 0)),
   };
 }

@@ -131,6 +131,9 @@ import {
   spellcastingClassRecordForClassName,
   type MagicTemplateVariantResolution,
 } from "@dnd/surface/surface/unit-catalog-core";
+import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
+import { statBlockId } from "@dnd/shared/game-facts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { battleFeaturePreparedSpellAccesses } from "./battle-feature-prepared-spell-accesses.ts";
 import {
@@ -2095,6 +2098,7 @@ export function characterSpellcasting(input: {
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
+  readonly statBlockCatalog?: StatBlockCatalog;
 }): Result.Result<
   NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
   BattleCreatureInitIssue
@@ -2136,6 +2140,11 @@ export function characterSpellcasting(input: {
 
   return Result.succeed({
     ...classSpellcastingInitFields(classSpellcastings.success),
+    ...summonableStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
@@ -2161,6 +2170,50 @@ export function characterSpellcasting(input: {
       expended: slot.expended,
     })),
   });
+}
+
+/** The Stat Blocks named by the spells that its classes and their features prepare. */
+function summonableStatBlockFields(
+  classSpellcastings: Result.Result.Success<
+    ReturnType<typeof characterBattleClassSpellcastings>
+  >,
+  {
+    featurePreparedSpells,
+    circleSpellcasting,
+  }: Result.Result.Success<
+    ReturnType<typeof characterBattleAdditionalSpellAccesses>
+  >,
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly summonableStatBlocks?: readonly StatBlockRecord[] } {
+  const summonableStatBlocks = spellSummonableStatBlocks(
+    [
+      ...classSpellcastings.flatMap(({ preparedSpells }) => preparedSpells),
+      ...featurePreparedSpells.map(({ spell }) => spell),
+      ...(circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+    ],
+    statBlockCatalog,
+  );
+  return summonableStatBlocks.length === 0 ? {} : { summonableStatBlocks };
+}
+
+/** The Stat Blocks that these spells name for the creatures they make. */
+function spellSummonableStatBlocks(
+  spells: readonly SpellRecord[],
+  statBlockCatalog: StatBlockCatalog | undefined,
+): readonly StatBlockRecord[] {
+  if (statBlockCatalog === undefined) return [];
+  const monsterIds = new Set(
+    spells.flatMap(({ mechanics }) =>
+      mechanics.family === "reanimated_creature"
+        ? mechanics.menu.flatMap(({ options }) =>
+            options.map(({ monsterId }) => monsterId),
+          )
+        : [],
+    ),
+  );
+  return [...monsterIds].flatMap((monsterId) =>
+    Option.toArray(statBlockCatalog.getStatBlock(statBlockId(monsterId))),
+  );
 }
 
 /** The Spell Slots the build gives after a Long Rest, from each slot pool. */

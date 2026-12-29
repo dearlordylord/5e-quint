@@ -49,7 +49,13 @@ function battleWithItsTarget(spell: SpellRecord): BattleRuntimeSession {
 test("no subtle spell drops out of the sweep unseen", () => {
   expect(SUBTLE_SPELLS.length).toBeGreaterThanOrEqual(120);
   expect(SUBTLE_SPELLS.map(({ id }) => id)).toEqual(
-    expect.arrayContaining(["daylight", "dimension_door", "phantasmal_force"]),
+    expect.arrayContaining([
+      "blink",
+      "daylight",
+      "dimension_door",
+      "phantasmal_force",
+      "plant_growth",
+    ]),
   );
   expect(
     SUBTLE_SPELLS.map(({ id }) => id)

@@ -1,3 +1,4 @@
+import { ordinaryFixtureChoiceOptions } from "../test-support/creation-fixture-options.ts";
 import { Schema } from "effect";
 import { expect } from "vitest";
 import {
@@ -387,5 +388,11 @@ function chosen(
   if (missing !== undefined) {
     throw new Error(`${choice} doesn't offer ${missing}: ${options.join()}.`);
   }
-  return preferred ?? options.slice(0, cardinality.count ?? cardinality.min);
+  return (
+    preferred ??
+    ordinaryFixtureChoiceOptions(choice, options).slice(
+      0,
+      cardinality.count ?? cardinality.min,
+    )
+  );
 }

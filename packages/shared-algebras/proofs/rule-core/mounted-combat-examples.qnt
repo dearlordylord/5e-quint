@@ -6,7 +6,7 @@ module mountedCombatExamples {
   // A Medium rider with Speed 30 and a Large mount with Speed 60, on foot at
   // the start of the rider's turn.
   pure val ON_FOOT: Pair = {
-    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false },
+    rider: { size: 3, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false, vanished: false },
     mount: {
       size: 4,
       speedFeet: 60,
@@ -42,6 +42,27 @@ module mountedCombatExamples {
       assert(RIDING.rider.movementLeftFeet == 15),
     }
 
+  run test_positive_speed_one_can_change_seat_without_spending_movement = {
+    val slow = ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 1, movementLeftFeet: 1 })
+    val mounted = afterMounting(slow)
+    val dismounted = afterDismounting(mounted)
+    val speedTwo = ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 2, movementLeftFeet: 2 })
+    val mountedTwo = afterMounting(speedTwo)
+    all {
+      assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, speedFeet: 0, movementLeftFeet: 0 }), 5))),
+      assert(canMount(slow, 5)),
+      assert(isMounted(mounted)),
+      assert(mounted.rider.movementLeftFeet == 1),
+      assert(canDismount(mounted)),
+      assert(not(isMounted(dismounted))),
+      assert(dismounted.rider.movementLeftFeet == 1),
+      assert(canMount(speedTwo, 5)),
+      assert(mountedTwo.rider.movementLeftFeet == 1),
+      assert(afterDismounting(mountedTwo).rider.movementLeftFeet == 0),
+      assert(not(canPayHalfSpeed(1, 1))),
+    }
+  }
+
   run test_a_misty_cloud_neither_carries_a_rider_nor_rides = {
     val mistyMount = afterMountBecomesMistyCloud(RIDING)
     val mistyRider = afterRiderBecomesMistyCloud(RIDING)
@@ -76,6 +97,22 @@ module mountedCombatExamples {
       assert(not(isMounted(afterMountGoesAlong(RIDING)))),
       assert(not(fallOffSaveIsDue(afterMountGoesAlong(RIDING)))),
     }
+
+  run test_a_rider_that_vanishes_leaves_its_mount_a_turn_of_its_own = {
+    val vanished = afterRiderVanishes(RIDING)
+    val back = afterRidersTurnStarts(vanished)
+    all {
+      assert(not(isMounted(vanished))),
+      assert(not(fallOffSaveIsDue(vanished))),
+      assert(not(canMount(vanished, 5))),
+      assert(mountActsForItself(afterMountsPlaceStarts(vanished))),
+      // Not when its rider has directed it.
+      assert(not(mountActsForItself(
+        afterMountsPlaceStarts(afterRiderVanishes(afterDirectingMount(RIDING, Dash)))))),
+      assert(not(isMounted(back))),
+      assert(canMount(back, 5)),
+    }
+  }
 
   run test_a_rider_pays_to_get_off_when_it_moves_outside_its_move =
     all {

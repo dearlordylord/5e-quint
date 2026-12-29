@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 257,
-      "numerator": 246,
-      "percent": "95.7%"
+      "denominator": 260,
+      "numerator": 249,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 303,
-      "numerator": 289,
+      "denominator": 306,
+      "numerator": 292,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 303,
-      "numerator": 301,
+      "denominator": 306,
+      "numerator": 304,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 257,
-      "numerator": 252,
+      "denominator": 260,
+      "numerator": 255,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11175,6 +11175,34 @@
       ]
     },
     {
+      "id": "spell.invocation-turn-end-ethereal-phase",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits an ongoing self spell by shape: one operation at the end of the caster's turn whose random table has two rows that cover the die, the lower without an effect and the upper an Ethereal phase. The runtime owns the duration, the roll, what a creature on the Ethereal Plane can do and be the target of, who can see it, and its return at the start of its next turn or when the spell ends. The table supplies the space the caster returns to (ASSUMPTIONS A173).",
+      "taskRefs": [
+        "SPELLS-L3-BLINK-QNT",
+        "SPELLS-L3-BLINK"
+      ],
+      "title": "Spell invocation rolls at the end of each of its caster's turns and on a high roll takes the caster to the Ethereal Plane until its next turn or the end of the spell",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.spell-save-protected-creatures",
       "profileKind": "battle-procedure",
       "qntOwners": [
@@ -11478,6 +11506,43 @@
       ]
     },
     {
+      "id": "spell.invocation-creature-reanimation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/reanimated-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/reanimated-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-reanimation.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time in minutes and a range in feet, whose every slot makes the same creatures, one form for each kind of remains, up to one count for the casting, and whose creatures act on their own Initiative count, Dodge without orders and take them for a Bonus Action within a distance. The Stat Block of each form comes from the caster's battle setup and is prepared before the battle; without it the spell isn't offered. The runtime owns the cast, the creatures' Stat Blocks, Initiative order, turns, Hit Points and attacks, the use of a body that died in the battle, the orders and the automatic Dodge (ASSUMPTIONS A216). The table says which other remains lie there, gives the creatures' ids, distances, ammunition and Initiative rolls, and decides what the orders say. A spell whose slots choose between creatures (Create Undead) isn't represented.",
+      "taskRefs": [
+        "SPELLS-L3-ANIMATE-DEAD-QNT",
+        "SPELLS-L3-ANIMATE-DEAD"
+      ],
+      "title": "Spell invocation makes creatures with catalog Stat Blocks out of remains, which its caster orders with a Bonus Action",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/summoned-creature-orders.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/reanimated-creatures.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-enclosing-barrier",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -11675,18 +11740,50 @@
           "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-movement-cost-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored modal activation Surface record by shape: an instantaneous spell with a mode cast as a Magic action, whose point-origin Sphere sets the feet of movement that each foot costs and lets the caster exclude areas. A mode that takes hours stays unowned. The runtime owns the casting, keeps the area for the rest of the battle and prices each foot the table reports inside it (ASSUMPTIONS A217). Where the plants are and what the caster excludes stay with the table.",
+      "taskRefs": [
+        "SPELLS-L3-PLANT-GROWTH-QNT",
+        "SPELLS-L3-PLANT-GROWTH"
+      ],
+      "title": "Spell invocation overgrows an area where each foot of movement costs more",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/movement-cost-area.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 303,
-        "numerator": 289,
+        "denominator": 306,
+        "numerator": 292,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 303,
-        "numerator": 301,
+        "denominator": 306,
+        "numerator": 304,
         "percent": "99.3%"
       }
     },
@@ -16723,6 +16820,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell rolls a die at the end of each of its caster's turns, and on a high roll takes the caster to the Ethereal Plane, out of reach, until the start of its next turn or the end of the spell"
+          }
+        ],
+        "profileId": "spell.invocation-turn-end-ethereal-phase",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -16869,6 +16982,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.CREATURE_REANIMATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell makes creatures with catalog Stat Blocks out of remains, each on its own Initiative count, which Dodge on their turns until their maker orders them with a Bonus Action"
+          }
+        ],
+        "profileId": "spell.invocation-creature-reanimation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.SPELL.ENCLOSING_BARRIER",
             "runtime": "battle",
             "status": "covered",
@@ -16959,6 +17088,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.MOVEMENT_COST_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's area sets what each foot of movement through it costs, for the rest of the battle"
+          }
+        ],
+        "profileId": "spell.invocation-movement-cost-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
         ]
       }
     ],
@@ -33269,6 +33414,22 @@
       "taskId": "SPELLS-L3-MAGIC-CIRCLE"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The reanimation model bounds the count, the forms and the range, takes only the unused body of a dead Humanoid as a corpse, needs a free id and one Initiative roll for each form, puts each creature after those with its count, lets only its living maker order it within the distance, ends orders for the next turn with that turn, and has a creature without orders Dodge as its turn starts.",
+      "profileIds": [
+        "spell.invocation-creature-reanimation"
+      ],
+      "taskId": "SPELLS-L3-ANIMATE-DEAD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Animate Dead from its Surface record; cast it over ten turns; make Skeletons and Zombies with their Stat Blocks, up to the slot's count, on their own Initiative; refuse each wrong form, distance, id, body, ammunition stock and roll; use a dead Humanoid's body once and keep Revivify from it; keep the creatures when their maker dies; give orders for a Bonus Action that last a turn or stand; and Dodge without them, on a save and restore too. They refuse records of another shape, and start a battle whose caster also prepared Create Undead.",
+      "profileIds": [
+        "spell.invocation-creature-reanimation"
+      ],
+      "taskId": "SPELLS-L3-ANIMATE-DEAD"
+    },
+    {
       "claimKind": "runtime-evidence",
       "note": "Character Sheet tests spend Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight, Large Form and Stonecunning outside a battle, show that these are the only spendable features of the SRD collection, keep the higher Temporary Hit Points, and refuse a use beyond the maximum, Heavy armor for Rage, an Incapacitated character, one at 0 Hit Points, a feature the character lacks and a feature of another shape. MCP tests on both tool surfaces spend a Barbarian's Rages and Adrenaline Rush, start a battle with the uses that are left and end it with the counts kept.",
       "profileIds": [
@@ -33572,6 +33733,38 @@
         "unit-feature.metamagic-cast-component-suppression"
       ],
       "taskId": "SPELLS-L2-SILENCE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model rolls at the end of ten of the caster's turns, takes it to the Ethereal Plane on 4 to 6 and returns it as its next turn starts or as the minute ends after the last roll, and keeps creatures on different planes from affecting each other.",
+      "profileIds": [
+        "spell.invocation-turn-end-ethereal-phase"
+      ],
+      "taskId": "SPELLS-L3-BLINK-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Blink from its Surface record, ask for the d6 after the turn's other saves, refuse wrong rolls, keep the caster on 1 to 3 and take it away on 4 to 6, refuse attacks on it there, end its grapples, show it only to a creature with See Invisibility, take its Emanation along, return it at the start of its turn or when the minute has run out, combine with Banishment, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-turn-end-ethereal-phase"
+      ],
+      "taskId": "SPELLS-L3-BLINK"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model charges 4 feet for each foot inside an area and 1 foot outside, adds Difficult Terrain's extra foot, counts a foot inside two areas once, and refuses a report that names an area that isn't there or more feet than the walk has.",
+      "profileIds": [
+        "spell.invocation-movement-cost-area"
+      ],
+      "taskId": "SPELLS-L3-PLANT-GROWTH-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Plant Growth from its Surface record and refuse records of another shape. They cast it, walk through one and two areas, crawl, cross Difficult Terrain with and without Freedom of Movement, walk against a Gust of Wind and in a Spirit Guardians Emanation, jump with the Jump spell, refuse reports that don't fit and walks that cost too much, and keep the area when its caster is dead and against Dispel Magic. The focused MBT replays two casters who grow areas and walk in turns.",
+      "profileIds": [
+        "spell.invocation-movement-cost-area"
+      ],
+      "taskId": "SPELLS-L3-PLANT-GROWTH"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33622,14 +33815,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 253,
-        "profileSubsetSupportedUnits": 91,
+        "profileFactDenominator": 256,
+        "profileSubsetSupportedUnits": 94,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 64
+        "unsupportedOrOtherUnits": 61
       },
       {
         "executableUnitDenominator": 157,
@@ -55958,18 +56151,122 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "companion-control-boundary",
-          "owner": "future reanimated companion lifecycle/control owner",
-          "reason": "Animate Dead's represented runtime behavior is closed at the companion-control boundary: a future reanimated companion owner must model Skeleton/Zombie combatant creation from corpse-or-bones targets, control-window ownership, Bonus Action command fan-out, default Dodge-and-avoid behavior, autonomous task following, 24-hour control expiry, higher-slot reassertion, and stat-block action execution without authored-identity dispatch in generic runtime code."
+          "owner": "battle-runtime creature reanimation owner plus table and controller of the creatures",
+          "reason": "The runtime owns spell admission, resource spend, the creatures' Stat Blocks, turns and attacks, their orders and the automatic Dodge. Which remains lie there, what the orders say, when a task is complete, and whether a move avoids harm are the table's. Having the Material components is character inventory, not battle state."
         },
-        "reason": "Animate Dead is an SRD level-3 Spell Definition whose Surface record models 1-minute Spell Slot casting, 10-foot range, V/S/M blood/flesh/bone-dust components, Instantaneous duration, a Medium or Small Humanoid corpse-or-bones target, Skeleton or Zombie creation, a slot-tier Skeleton/Zombie menu, a 24-hour control window, Bonus Action mental command within 60 feet, and default Dodge-and-avoid behavior. No promoted battle-runtime profile is claimed because reanimated combatant creation, stat-block projection, caster control ownership, per-turn command assignment, task-following autonomy, control expiry, and recast reassertion belong to a companion-control lifecycle owner rather than generic Spell Invocation reducers.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future owner of lasting spell-made creatures",
+              "reason": "Battle tracks rounds, and no creature a spell made is kept from one battle to the next, so nobody's 24 hours run out in one."
+            },
+            "mechanic": "control that ends after 24 hours, and casting the spell again to reassert it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future Character Sheet owner of spell-made creatures",
+              "reason": "The Character Sheet doesn't record the creatures, so those still there when the battle ends don't start the next one beside their caster."
+            },
+            "mechanic": "keeping the creatures after the battle"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future stat-block trait owner",
+              "reason": "The Zombie's Stat Block runs without this trait, as it does for a Zombie that starts the battle."
+            },
+            "mechanic": "Undead Fortitude of the Zombie"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future stat-block reanimation owner",
+              "reason": "Only a character's battle setup carries the Stat Blocks that the spell needs."
+            },
+            "mechanic": "a Stat Block caster of the spell"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-reanimation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Animate Dead admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "casting over ten turns' Magic actions with Concentration, from the authored SRD Animate Dead Unit, spending a level-3-or-higher Spell Slot when the casting is complete",
+          "a Skeleton from bones or a Zombie from the corpse of a Medium or Small Humanoid, from remains within 10 feet, and up to two more creatures for each slot level above 3, each from remains of its own",
+          "the body of a creature that died in the battle becomes the Zombie, and can't be used or brought back to life again",
+          "each creature's Stat Block, Initiative count, turn, Hit Points and attacks",
+          "a Bonus Action gives any number of them within 60 feet the same orders, for their next turn or until complete (ASSUMPTIONS A216)",
+          "a creature without orders takes the Dodge action as its turn starts, and otherwise only moves"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-ANIMATE-DEAD"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-reanimation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/reanimated-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/reanimated-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-reanimation.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time in minutes and a range in feet, whose every slot makes the same creatures, one form for each kind of remains, up to one count for the casting, and whose creatures act on their own Initiative count, Dodge without orders and take them for a Bonus Action within a distance. The Stat Block of each form comes from the caster's battle setup and is prepared before the battle; without it the spell isn't offered. The runtime owns the cast, the creatures' Stat Blocks, Initiative order, turns, Hit Points and attacks, the use of a body that died in the battle, the orders and the automatic Dodge (ASSUMPTIONS A216). The table says which other remains lie there, gives the creatures' ids, distances, ammunition and Initiative rolls, and decides what the orders say. A spell whose slots choose between creatures (Create Undead) isn't represented.",
+          "taskRefs": [
+            "SPELLS-L3-ANIMATE-DEAD-QNT",
+            "SPELLS-L3-ANIMATE-DEAD"
+          ],
+          "title": "Spell invocation makes creatures with catalog Stat Blocks out of remains, which its caster orders with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-reanimation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/summoned-creature-orders.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/reanimated-creatures.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/animate_dead.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/animate-dead-played.test.ts"
+        ]
+      },
       "unitId": "animate_dead"
     },
     {
@@ -59526,27 +59823,121 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity."
+          "owner": "battle-runtime turn-end Ethereal phase owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the roll, the time away and the return. The space where the caster reappears (one of its choice that it can see within 10 feet of the one it left, or the nearest unoccupied one) and what it sees within 60 feet while away remain table facts, which the tools ask the table to settle with the roll."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-BLINK-PLANAR-PHASE-LIFECYCLE",
-            "mechanic": "Promote Blink's typed planar phase lifecycle as a Spell Effect using Surface phase-transition facts, caster-turn-end random-table branch, already-on-Ethereal spell-ending predicate, origin-space tracking, Ethereal-only interaction limits, start-of-next-turn and spell-end return placement, caller/table-supplied plane occupancy, visible-unoccupied return choices, and nearest-unoccupied fallback witnesses.",
-            "owner": "future planar phase lifecycle Spell Effect owner plus table/spatial plane-position witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Blink claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the planar phase lifecycle without storing durable map or plane-position state and without dispatching on Blink id, name, or provenance.",
-            "title": "Blink Planar Phase Lifecycle"
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression."
+            },
+            "mechanic": "Antimagic Field suppressing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Stat Block trait owner",
+              "reason": "The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane."
+            },
+            "mechanic": "the Ethereal Sight of a Ghost or a Phase Spider, which sees the caster while it is away"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Metamagic owner",
+              "reason": "The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them."
+            },
+            "mechanic": "Extended Spell doubling the duration"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table owner of creatures on the Ethereal Plane",
+              "reason": "The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime."
+            },
+            "mechanic": "the spell ending at once when the caster is already on the Ethereal Plane, and other creatures there"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime readied-spell owner",
+              "reason": "The readied-spell owner admits only the spell procedures it releases, and this one isn't among them."
+            },
+            "mechanic": "readying the spell"
           }
         ],
-        "reason": "Blink is authored and installed as an SRD Surface Spell Definition with Action Spell Slot casting, Self range, V/S components, a timed 1-minute duration, a caster-turn-end d6 random table whose 4-6 branch enters an Ethereal Plane phase, typed already-on-Ethereal spell-ending, origin-space tracking, 60-foot gray-origin-plane perception, Ethereal-only interaction, and start-of-next-turn or spell-end return placement to a caster-chosen visible unoccupied space within 10 feet of the space left or the nearest unoccupied space when none is available. No promoted battle-runtime profile is claimed because promoted runtime still needs a planar phase lifecycle owner that consumes table/spatial plane occupancy, origin-space, visible-unoccupied availability, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-turn-end-ethereal-phase"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Blink admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Blink Unit on the caster for 1 minute, without Concentration",
+          "a d6 at the end of each of the caster's turns, ten in all with the turn of the casting, after everything else that ends with the turn; a second casting replaces the first",
+          "on a 4 to 6 the caster is on the Ethereal Plane until the start of its next turn, or until the spell ends when the minute runs out first",
+          "while it is away the caster can't be targeted or affected and can't act on the battlefield, its grapples end, it leaves every aura, its light and the areas that start from it are gone, and its Warding Bond shares no damage with it (ASSUMPTIONS A173)",
+          "creatures on the battlefield can't see it there, except one that sees the Ethereal Plane with See Invisibility or Truesight; a creature it frightens has no line of sight to it otherwise",
+          "Dispel Magic ends the spell on its caster, with a check against a higher spell level, but not while the caster is away"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-BLINK"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-turn-end-ethereal-phase",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
+            "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits an ongoing self spell by shape: one operation at the end of the caster's turn whose random table has two rows that cover the die, the lower without an effect and the upper an Ethereal phase. The runtime owns the duration, the roll, what a creature on the Ethereal Plane can do and be the target of, who can see it, and its return at the start of its next turn or when the spell ends. The table supplies the space the caster returns to (ASSUMPTIONS A173).",
+          "taskRefs": [
+            "SPELLS-L3-BLINK-QNT",
+            "SPELLS-L3-BLINK"
+          ],
+          "title": "Spell invocation rolls at the end of each of its caster's turns and on a high roll takes the caster to the Ethereal Plane until its next turn or the end of the spell",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blink.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/blink.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/blink-played.test.ts"
+        ]
+      },
       "unitId": "blink"
     },
     {
@@ -62197,7 +62588,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "broader ongoing Spell Effect occurrence model",
-              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
+              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
             "mechanic": "ongoing spell effects outside the tracked dispellable families, including additional creature-attached, area, and object effects and spell-specific dispel exceptions or immunities such as force barriers"
@@ -62240,6 +62631,8 @@
           "higher-level tracked Spiritual Weapon active-effect occurrences require the same spellcasting ability check gate or a higher-level slot",
           "creature or exact magical-effect targeting ends an eligible concentrated Haste occurrence, applying the same automatic and checked source-level rules and promoting Haste's lethargy through the canonical Concentration teardown",
           "creature or exact magical-effect targeting can end a tracked Death Ward damage-to-zero protection occurrence under the same source-level slot and spellcasting ability check rules",
+          "creature or exact magical-effect targeting can end Blink under the same source-level slot and spellcasting ability check rules",
+          "the target has to be one of the offered ones, which leave out a creature that is not on the battlefield and the tracked spell effects on it",
           "ending the final tracked Concentration active-effect occurrence clears the source caster's Concentration through the shared spell-effect cleanup owner",
           "creature or exact magical-effect targeting ends the charm that Charm Person, Charm Monster or Suggestion laid on the target under the same source-level slot and spellcasting ability check rules, and leaves the casting's other targets Charmed",
           "object-attached Continual Flame cleanup is handled through generic tracked spell-light emitter facts, not a Continual Flame-specific remover registry",
@@ -62318,6 +62711,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
@@ -68298,19 +68692,124 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime movement cost area owner plus table spatial owner",
+          "reason": "The runtime owns spell admission, resource spend, the area's name and the price of movement. Where the area is, and how many feet of a path are inside it, are caller-supplied facts."
         },
-        "reason": "Plant Growth is authored and installed as an SRD Surface Spell Definition with a modal Action Overgrowth or 8-hour Enrichment casting, 150-foot range, V/S components, Instantaneous spell duration, Overgrowth point-origin 100-foot-radius Sphere, normal-plant overgrowth, 4-feet-per-1-foot movement cost, caster-chosen excluded areas of any size, and Enrichment half-mile-radius plant enrichment for 365 days with twice-normal harvested food yield and one Plant Growth benefit per year. Task 1 claims no promoted battle-runtime profile because normal-plant area membership, excluded-area geometry, pathfinding and movement-distance derivation through overgrown terrain, table-travel effects, plant-world state, harvest timing, food yield, and settlement economy are runtime-detached table/spatial/exploration/economy facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "downtime agriculture owner",
+              "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle."
+            },
+            "mechanic": "Enrichment, cast over 8 hours"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The battle keeps no map and no plants. The table says where the plants grow before it names the area."
+            },
+            "mechanic": "whether the area holds normal plants, and which areas the caster excludes"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future readied movement cost area owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and this one isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it."
+            },
+            "mechanic": "a Resilient Sphere rolled through the plants"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future battle setup movement cost area owner",
+              "reason": "The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
+            },
+            "mechanic": "plants overgrown before the battle"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-movement-cost-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Plant Growth admission owner",
+          "reason": "Plant Growth is a spell-slot casting with table-supplied area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting of Overgrowth from the authored SRD Plant Growth Unit, spending a level-3-or-higher Spell Slot",
+          "a 100-foot-radius Sphere on a point within 150 feet, less the areas the caster excludes, named by the table",
+          "each foot of movement inside the area costs 4 feet, with other extra feet added (ASSUMPTIONS A217)",
+          "the area stays for the rest of the battle, since the spell is Instantaneous"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-PLANT-GROWTH"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-movement-cost-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored modal activation Surface record by shape: an instantaneous spell with a mode cast as a Magic action, whose point-origin Sphere sets the feet of movement that each foot costs and lets the caster exclude areas. A mode that takes hours stays unowned. The runtime owns the casting, keeps the area for the rest of the battle and prices each foot the table reports inside it (ASSUMPTIONS A217). Where the plants are and what the caster excludes stay with the table.",
+          "taskRefs": [
+            "SPELLS-L3-PLANT-GROWTH-QNT",
+            "SPELLS-L3-PLANT-GROWTH"
+          ],
+          "title": "Spell invocation overgrows an area where each foot of movement costs more",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/movement-cost-area.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/plant_growth.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/plant-growth-played.test.ts"
+        ]
+      },
       "unitId": "plant_growth"
     },
     {
@@ -73243,6 +73742,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/animate-dead-played.test.ts",
+          "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
@@ -73252,6 +73753,7 @@
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/plant-growth-played.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
@@ -78004,14 +78506,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.owned-consumable-healing"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/potion-of-healing-created-play.test.ts"
+        ]
       },
       "unitId": "potion_of_healing"
     },

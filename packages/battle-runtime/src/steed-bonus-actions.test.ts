@@ -40,6 +40,7 @@ import {
 } from "./antimagic-field.test-support.ts";
 import {
   besideSteedAndCaster,
+  blinkingBesideSteedAndCaster,
   commanded,
   creature,
   isRiding,
@@ -140,6 +141,19 @@ describe("a steed's Bonus Action", () => {
     const foesTurn = ended(ended(besideSteedAndCaster()));
     const misty = ended(ended(turnedToMist(foesTurn, steedId)));
     expect(bonusActionAct(misty)?.subject).toMatchObject({ actorId: steedId });
+  });
+
+  // spells.md, "Blink": "You can affect and be affected only by other creatures
+  // on the Ethereal Plane".
+  test("doesn't reach a caster that has vanished to the Ethereal Plane", () => {
+    const casters = blinkingBesideSteedAndCaster();
+    const targetsAsCasterTurnEnds = (vanishes: boolean) =>
+      askedHole(
+        bonusActionBegun(commanded(casters, "endTurn", { vanishes })),
+        "targetChoice",
+      ).choices;
+    expect(targetsAsCasterTurnEnds(false)).toContain(riderId);
+    expect(targetsAsCasterTurnEnds(true)).not.toContain(riderId);
   });
 
   test("isn't there for an Incapacitated steed", () => {

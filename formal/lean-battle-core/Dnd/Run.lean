@@ -75,16 +75,16 @@ was is down. This covers reactions, extra actions and extra attacks of any rule 
 theorem step_fuel {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s.Ready rs)
     (hs : step rs s i = .ok s') :
     (s.SameTurn s' ∧ s'.fuel rs < s.fuel rs ∧
-      (s'.ending = true → s.ending = true ∨ i.endsTurn = true)) ∨
+      (s'.ending = true → (s.ending = true ∨ i.endsTurn = true) ∨ s'.aliveAt s.turn = false)) ∨
     (s.TurnBefore s' ∧
       ((s.ending = true ∨ i.endsTurn = true) ∨ s'.aliveAt s.turn = false)) := by
   obtain ⟨live, hw, hole, ha⟩ := h.accepted hs
   obtain ⟨id, x, m, rfl, hx, _, hf, ⟨hlt, _⟩, hend, _⟩ := accepts_settle hrs live hw hole ha
   · obtain ⟨ht, hr⟩ := hx.clock
     have hwf := (hx.keeps live.wf live.undecided).1
-    obtain ⟨_, _, he⟩ | ⟨t, ho, hm, hc, _, ⟨hle, _⟩, ⟨_, he⟩ | ⟨_, hdown, he⟩⟩ := settle_cases hrs hf <;>
+    obtain ⟨_, _, he⟩ | ⟨t, ho, hm, hc, _, ⟨hle, _⟩, ⟨_, he⟩ | ⟨_, hdown, he⟩⟩ := settle_cases hrs hwf hf <;>
       rw [he]
-    · refine .inl ⟨⟨hr, ht⟩, ?_, hend⟩
+    · refine .inl ⟨⟨hr, ht⟩, ?_, fun he => .inl (hend he)⟩
       refine Nat.lt_of_le_of_lt ?_ hlt
       simp only [State.fuel, State.clockFuel, stackWeight_nil]
       have h₁ : State.room rs { m with stack := [], winner := some ‹Team› } ≤ m.room rs :=
@@ -92,14 +92,21 @@ theorem step_fuel {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s
       have h₂ := m.energy_mono rs h₁; have h₃ := m.clockFuel_mono rs h₁
       unfold State.clockFuel at h₃
       change m.energy rs _ + 0 + _ ≤ _; omega
-    · exact .inl ⟨⟨hm.round.trans hr, hm.turn.trans ht⟩, by omega, hc.2 ▸ hend⟩
+    · refine .inl ⟨⟨hm.round.trans hr, hm.turn.trans ht⟩, by omega, ?_⟩
+      intro he
+      rcases hc.2 he with he | hd
+      · exact .inl (hend he)
+      · exact .inr (by simpa [hm.turn, ht] using hd)
     · have hn := nextTurn_same hrs t
       have hb := State.passTurn_turnBefore (hm.wf hwf) (hm.undecided ho)
-      rw [hm.turn, ht, hc.2] at hdown
-      refine .inr ⟨?_, hdown.imp hend fun hd =>
-        (hn.aliveAt _).trans ((State.passTurn_aliveAt ..).trans hd)⟩
-      unfold State.TurnBefore at *
-      rw [hm.round, hm.turn, hr, ht] at hb; rw [hn.round, hn.turn]; exact hb
+      have hreason : (s.ending = true ∨ i.endsTurn = true) ∨ t.aliveAt t.turn = false := by
+        rcases hdown with he | hd
+        · exact (hc.2 he).imp hend (fun x => x)
+        · exact .inr hd
+      refine .inr ⟨?_, hreason.imp (fun x => x) fun hd => ?_⟩
+      · unfold State.TurnBefore at *
+        rw [hm.round, hm.turn, hr, ht] at hb; rw [hn.round, hn.turn]; exact hb
+      · exact (hn.aliveAt _).trans ((State.passTurn_aliveAt ..).trans (by simpa [hm.turn, ht] using hd))
 
 /-- Whoever joins, the turn stays with the same creature. -/
 theorem step_actor {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s.Ready rs)
@@ -109,7 +116,7 @@ theorem step_actor {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : 
   have hact : m.actorId? = s.actorId? := by
     unfold State.actorId?; rw [hx.clock.1, State.Drops.order hx]; rfl
   have hwf := (hx.keeps live.wf live.undecided).1
-  obtain ⟨_, _, he⟩ | ⟨t, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hf <;>
+  obtain ⟨_, _, he⟩ | ⟨t, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;>
     rw [he] at hsame ⊢
   · exact hact
   · exact (hm.actor hwf.turn_lt).trans hact
@@ -171,14 +178,16 @@ theorem no_endTurn_bounded {rs : RuleSet} (hrs : rs.WF) {s s' : State} {is : Lis
   | cons i is ih =>
     obtain ⟨m, hm, hr⟩ := run_cons_ok.mp hr
     rcases step_fuel hrs h hm with ⟨hst, hf, he⟩ | ⟨_, he | hd⟩
-    · obtain ⟨pre, t, hp, ht, hd⟩ := ih (step_ready hrs h hm)
-        (by
-          rw [← Bool.not_eq_true]; intro hm
-          rcases he hm with he | he
+    · by_cases hmend : m.ending = true
+      · rcases he hmend with he | hd
+        · rcases he with he | he
           · rw [hopen] at he; cases he
-          · simp [hend i (by simp)] at he) hr
-        (fun j hj => hend j (by simp [hj])) (by simp only [List.length_cons] at hlong; omega)
-      exact ⟨i :: pre, t, by simpa using hp, run_cons_ok.mpr ⟨m, hm, ht⟩, hst.2 ▸ hd⟩
+          · simp [hend i (by simp)] at he
+        · exact ⟨[i], m, by simp, run_cons_ok.mpr ⟨m, hm, rfl⟩, hd⟩
+      · have hmopen : m.ending = false := by cases hx : m.ending <;> simp_all
+        obtain ⟨pre, t, hp, ht, hd⟩ := ih (step_ready hrs h hm) hmopen hr
+          (fun j hj => hend j (by simp [hj])) (by simp only [List.length_cons] at hlong; omega)
+        exact ⟨i :: pre, t, by simpa using hp, run_cons_ok.mpr ⟨m, hm, ht⟩, hst.2 ▸ hd⟩
     · rcases he with he | he
       · rw [hopen] at he; cases he
       · simp [hend i (by simp)] at he
@@ -192,7 +201,8 @@ theorem step_room {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s
     (hs : step rs s i = .ok s') : s'.room rs ≤ s.room rs := by
   obtain ⟨live, hw, hole, ha⟩ := h.accepted hs
   obtain ⟨_, _, m, rfl, hx, _, hf, ⟨_, hr⟩, _⟩ := accepts_settle hrs live hw hole ha
-  obtain ⟨_, _, he⟩ | ⟨t, _, hm, _, _, ⟨_, ht⟩, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hf <;> rw [he]
+  have hwf := (hx.keeps live.wf live.undecided).1
+  obtain ⟨_, _, he⟩ | ⟨t, _, hm, _, _, ⟨_, ht⟩, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
   · exact Nat.le_trans (Nat.le_add_right _ _) hr
   · omega
   · -- A turn that passes refreshes budgets, not resources.

@@ -1,0 +1,3603 @@
+{
+  "scope": "Seven roster-selected seeds, two frozen pools, actual generated histories and separate adopted-history replay; no unbiased rate, ended battle, production fix or capability-readiness claim.",
+  "formalRevision": "5ffeeba74dbfe30beb70624d92627f4e30af5abf",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "seeds": [
+    2,
+    9,
+    89,
+    109,
+    1109,
+    3755,
+    9873
+  ],
+  "nativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+  "engineSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+  "originalInputs": {
+    "seeds": [
+      2,
+      9,
+      89,
+      109,
+      1109,
+      3755,
+      9873
+    ],
+    "files": {
+      "pool-before": {
+        "path": "/tmp/lean1229/wave6/pool-before.json",
+        "sha256": "7e9e8f18e609c4da90a89bed43f39627612b6c1d44b7271e6bfd31ba851be631"
+      },
+      "pool-after": {
+        "path": "/tmp/lean1229/wave6/pool-after.json",
+        "sha256": "220d81f375e50c26d18b7c75243364853212000152175a281552cde292caf1db"
+      },
+      "sheets": {
+        "path": "/tmp/lean1229/wave5-worktree/formal/lean-battle-core/oracle/fuzz/.work/sheets.json",
+        "sha256": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b"
+      },
+      "engine": {
+        "path": "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs",
+        "sha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3"
+      },
+      "historical-native": {
+        "path": "/tmp/lean1229/lean-local/formal/lean-battle-core/.lake/build/bin/oracle-lean",
+        "sha256": "a8ee86ed31fda2e46ea7a8d7e87707f891180d2ad67545ccf0b29705521ddbec"
+      },
+      "historical-summary": {
+        "path": "/tmp/lean1229/wave6/reach-summary.json",
+        "sha256": "36922844aa53d3dcb1386dba4d2306f746c040ef48bf99ded28a46f408474829"
+      }
+    }
+  },
+  "startReceipt": {
+    "utc": "2026-12-29T08:56:01.805179+00:00",
+    "formalRevision": "5ffeeba74dbfe30beb70624d92627f4e30af5abf",
+    "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "native": "/tmp/lean1229/reach-recheck/oracle-lean",
+    "nativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "engine": "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs",
+    "engineSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "sheetsSha256": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b",
+    "sourceSha256": {
+      "oracle/fuzz/accepted-ledgers.mjs": "4050e4ea34fcceefc22b00b3c5650504d92cdcd29601e9c430d08ee8f53f6806",
+      "oracle/fuzz/accepted-ledgers.test.mjs": "d27c4585fadf567c98d62930d55a6f51e79c46bcf4fef0673ecb86a942760a9b",
+      "oracle/fuzz/attack-surge-engine.test.mjs": "55bc8b5302efb4b5d239e32745fe437682115f306ae6dd907ad76f37da36b8ff",
+      "oracle/fuzz/automatic-work-engine.test.mjs": "b28354f63d8c22f05c1056de532f7622025efdc9f47de45065cc1cba10caa1c1",
+      "oracle/fuzz/blessed-healer-native.test.mjs": "4f268043557a0cbff2a87922ec10c3ffaf11e00664d5e544386f32a4dc1196a9",
+      "oracle/fuzz/cast-accepted.mjs": "74658b4681932ff9a11ed5e2940ee7f329ca81a8045c1642fdd013b083cc2514",
+      "oracle/fuzz/cast-engine.test.mjs": "889f6b96c69a9dae898197287b16c463fb6eacaca73ef4234b57ff19304c5152",
+      "oracle/fuzz/cast-ledger.mjs": "b9daefeaab7380a8476afbbca8e8dfda9ed03ccb54835ea1cf55ce363ab7e52e",
+      "oracle/fuzz/cast-ledger.test.mjs": "d750ed23cadd1321a60abc22ebdcd8ffc308c849e6193c9c1f5af3e31fa2a2ac",
+      "oracle/fuzz/checkpoint.mjs": "bfccccc8f4ec059796ae5c91326dd82dc9ee0c77c62e644e5433842b7aabc8c3",
+      "oracle/fuzz/checkpoint.test.mjs": "9cb9622b48b9681c9e1b99978f0ea3b9e078648823a101d760929580c48b0500",
+      "oracle/fuzz/concentration-replacement.test.mjs": "7a468129b6cf3b69b07b84ab3e257574aa3ae66d198bd583cd1ae367c9180671",
+      "oracle/fuzz/concentration-winner.test.mjs": "ae22f03ed6111a9222d77aaa94c9eb19842031117d3df1944338fa272f16d2f1",
+      "oracle/fuzz/confusion-binding.test.mjs": "eafcfd9b71b32513c0c46410493698448554c23ba774bfa85f2cb52d1547f6c0",
+      "oracle/fuzz/cutting-words-timing.mjs": "f95256f23413252b151e1ff3ca22b7e60257696e33c0e658a042073e28a8985c",
+      "oracle/fuzz/cutting-words-timing.test.mjs": "50c29902b21e60cc0d1ace874f59cdad0611c10ae1be2d8266da06b3ef967701",
+      "oracle/fuzz/deadline-engine.test.mjs": "8a401be25511b6def40212c88a1a7ab216c628d9f6f94b21a3f25fea2a41a474",
+      "oracle/fuzz/deadline-timing-outcomes.mjs": "f66b38cba2cc4f5b35c2bad01639c21b91b1801d8c0a81561b62f6314515bb2b",
+      "oracle/fuzz/deadline-timing-outcomes.test.mjs": "913f387ead4cc886cd294965830bb34f4e5e7e49ce96427b9042eeba5bd7f963",
+      "oracle/fuzz/deadline-timings.mjs": "9568bf32b950819385cad38e5e9454d8500c26c1bb435cdf09c99f415a1bc040",
+      "oracle/fuzz/downed-source-engine.test.mjs": "2142f448f939ee437e53173662503eb9833ee27198d3aa411d1d8422fee7f948",
+      "oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+      "oracle/fuzz/duration-engine.test.mjs": "8fe0159c2e0b419ed65393d38f806134c9b23ce8ffe136930f7d0ccf79cb11fb",
+      "oracle/fuzz/duration-ledger.mjs": "016a9454f80ddfec4e67af21ed57260e5f5a4a6cf420590485f4fa75d0af7631",
+      "oracle/fuzz/duration-ledger.test.mjs": "2b3a7aabd8ae659174088f4e24bccf1b0bc36adbba06b35a0cd83cd30de21ddf",
+      "oracle/fuzz/fey-ancestry.test.mjs": "4e00982997a411b4c5fbe681f6f6f9c5b23e36a0e4bbdcf9e71e07522752c2ad",
+      "oracle/fuzz/fuzz.mjs": "e1dd4668d2cb86c4cf98cee56851b7dc50e5830d34eeb38646b60adc398a7ebc",
+      "oracle/fuzz/generate.mjs": "c954fcfc0c994176233c90086bb21c663011875acd9ce0042f03410e187733b7",
+      "oracle/fuzz/hideous-laughter.test.mjs": "7103b1c6fe69d1da3d527cb1440df2bfa6168100e02900fd492be482295c793c",
+      "oracle/fuzz/horde-routing.test.mjs": "e9df93482b47db05483a70bb676fb3443c3fac0433609c2898377f17276cd70f",
+      "oracle/fuzz/known.mjs": "00913db07e6c2990f2916aa9342cf12ee8ef1fcdfea5dc90d66736e6bfddfc3c",
+      "oracle/fuzz/laws-engine.test.mjs": "edc15c4c1e09d425ee5ed6316599531c48d5bc818ad14f544323d38454b7c5ac",
+      "oracle/fuzz/laws.mjs": "955db08182c1cb21cd3707f5f8988b7721ca8f0eb9fb27226d22cf5535b817d4",
+      "oracle/fuzz/laws.test.mjs": "54a7a22c5d0c69601381ece17ca76371dd531f0d8ef625596bb528d0854e912d",
+      "oracle/fuzz/magic-missile-targeting.test.mjs": "295ec940e089e96f0d082b83e0b180006fe129af1a2fb31aa9933bca8fbbc3d4",
+      "oracle/fuzz/opening-accounting.test.mjs": "7cd1f98f5f9d72fb9c00e93e9827a56160d7b21df3eba16b32db1144713ecdcd",
+      "oracle/fuzz/opening-law-report.test.mjs": "6981616b791a8a8414cb65d6ea7d37ead885fe10e5f888dedf6cfda33a6c1e2f",
+      "oracle/fuzz/opposed-roll-adapter.test.mjs": "780267ada9df60d3f15fb57b548042a163c08980a2f60a7f5679fd2d1da6885e",
+      "oracle/fuzz/opposed-sources-engine.test.mjs": "0570bf19b503537d1a6a68debb4b06a5856f8a11a23dca1e3423b29033afe3cf",
+      "oracle/fuzz/reaction-engine.test.mjs": "b71e0a14d9816427561a9464671f085aaf2485a984c7fa8b6d63dbd810393930",
+      "oracle/fuzz/reaction-generated.mjs": "c1895276284d627ca64c325c4fa8018a90300db70c75effad81e99cf3931f8d7",
+      "oracle/fuzz/reaction-ledger.mjs": "a6d894c05860fe706c22843d5a10b1a2aa9895e78e6e2e239b69edb9b16a8dcc",
+      "oracle/fuzz/reaction-ledger.test.mjs": "41948e05b361df8eed9bc4df1759a66bc545072e9265e75294bf396a7bb51ea2",
+      "oracle/fuzz/rebuke-facts.test.mjs": "60e5229f980c17523b2d378ad3defacdc4c81c9ea3aff396446ada27c2acba7c",
+      "oracle/fuzz/repeated-question-engine.test.mjs": "2e68fbf9f00656a2abafc44eb3ed1866e32aa9e473e1bf1f8c54f4ff5d537542",
+      "oracle/fuzz/requested-facts-engine.test.mjs": "7f86b90fdb0aa78f95541e67941038f7e12c56b482501fd80c47311b8c6cc9b8",
+      "oracle/fuzz/resource-engine.test.mjs": "d300ac24f9a26f50d34a70bd6fdf9be2486d7e862ca871ced78afc6aee89a7e4",
+      "oracle/fuzz/resource-ledger-source-plants.test.mjs": "1d3f1928087d0dad1a3e6e6f2e8dd2dbdd06b296efb21cf810ce8079ee2a02f7",
+      "oracle/fuzz/resource-ledger.mjs": "5841223a24127addb448bd3f94450679f842385860b3804122aec5af785ab1d2",
+      "oracle/fuzz/resource-ledger.test.mjs": "d565b0a4520491c1a153d2695229722a9aa9a564e363e67fead748c4555adde5",
+      "oracle/fuzz/resource-observation-engine.test.mjs": "0bee3b432b246b4bbd6a42f65934d47a315cdaee6619f741fa794b3d434ee1ff",
+      "oracle/fuzz/selected-response.test.mjs": "f7cb68806e051ab8be57aac8cd9143f0db27f2e80e512019b70850ce8c750e6e",
+      "oracle/fuzz/shield-engine.test.mjs": "2a6e4b257941999ace66c5b3848fd8b277ebae65aec76a2f82a7363e65ce1d7a",
+      "oracle/fuzz/shield-ledger.test.mjs": "d991e5893224b63fc1dd6413cd3ae13e7dceb4e71b3cf8e1b9933b85fe4d13e6",
+      "oracle/fuzz/show.mjs": "4f8e2950b17e1392d8c636ad830600af8cffa96b796078a19031d8d3f821779e",
+      "oracle/fuzz/shrink.mjs": "fdf8be875eef997a2a992ef4eb1853d5da881ffe8599a9bd5f635f7f790f88d3",
+      "oracle/fuzz/supervisor.mjs": "716c4495295d4535cc8568df0a729a55befba73e888eab55242ce0c658601631",
+      "oracle/fuzz/supervisor.test.mjs": "6967594edc1336dd0dec4efcca241f88cd70a1450d7f11ac34bb496fc4e95546",
+      "oracle/fuzz/unarmed-start.test.mjs": "301f3e168693a437a7b6e30afb94187b7342c4170fd3a3516ab262b0d2a3f2d5",
+      "oracle/fuzz/known.json": "00f07cf2006103e992e1acbe0aac634cf8982a24eeab4023b61aa40be3f1c1f2",
+      "oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+      "oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+      "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+      "oracle/status.generated.json": "742571966dd633517b8dda4798cef01ca0c51398b9c3fecf3a38a21d5c7a25a6",
+      "oracle/unasked.generated.json": "a7145945357cff51960648f3f4f800c6592fad554d71bbb10c9dfab0cd2769e2",
+      "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+      "Dnd/Checks.lean": "5b90b4b6165dd5e50bcdea7511748b7f2cf959b6aa907c20662c9998909e47c0",
+      "Dnd/Combos.lean": "bb487f4663c04465b7e5a18e27530b2e655d08eab89abd2aac9a7c3a6daadff4",
+      "Dnd/Compose.lean": "c1abb0b148084d6601af921147ee1b45ef563ff2bf1dabb38d6e5770c2cd7e5c",
+      "Dnd/Conditions.lean": "24d31e4b5579de79903ca61c31095a79225b56e3c54f2a0ff9787c6363397073",
+      "Dnd/Core.lean": "8a9eafb69c552f244034c486bc4c5fc3b7abd71986d14b52c0d70c3592fde132",
+      "Dnd/Creation.lean": "4b183ddd77571c9e26e473bae1d7102834bfab27b7c55fac64c091d442de9da9",
+      "Dnd/Damage.lean": "95761963b24b9e37bbd3ec6b57fa5de441192247744f8008c83649c651ead74c",
+      "Dnd/Dying.lean": "377453825aac4535abeb704fe5389038137eb68a6c454a9001aa8c6a9ed46f16",
+      "Dnd/Frame.lean": "72d71746546ef917d0f72eb7379f90e750f77c638000ef468f2d0a9b5e8d46f1",
+      "Dnd/Fuel.lean": "550703a90eca5f25da04156000065cf0d45cc259bd91df514681dab27cebfa89",
+      "Dnd/Holding.lean": "580cd07aa78b73776254ce720221362da9d39c5d4610efaa5467d08524ab27ba",
+      "Dnd/Invariant.lean": "82db7f73ffb97cd22a85d86a84f9f1b9ff4de88eff79c7125a7b7304d067004c",
+      "Dnd/Laws.lean": "32c41c8117fdb4e6e3d1a3a72dd3dd4df2e6ce3ce4207cad3dbf44410259f627",
+      "Dnd/Library.lean": "e318a41bb25def982698c075a2a63c3931da081330917de32d4a561aba166528",
+      "Dnd/Modifiers.lean": "986664e8ac27107bfdb5bfb24d36d37b099e0d7aac1c4a819eb2b7c91febaaa1",
+      "Dnd/Module.lean": "d597b672dce51fd661d284506d48bc45ab0b8d7ef2dfe5d6ec954e7319a7a023",
+      "Dnd/Registry.lean": "4065a3f3b51e31ee07cb9acf0e8a5cfeaf393e15b038b429a9822010831372a8",
+      "Dnd/Roster.lean": "0ea8bda8c3d33a0446d41de4fe2eb73ef3cfba851cd5128b28bdf8178d013d5d",
+      "Dnd/Rules.lean": "84816bb906a6f24e02320c24e8623f7f426126d167375fb78b28ee8983387aa4",
+      "Dnd/Run.lean": "7fa3f3745b2049aa23c960a1c55cab7c4cedff2e8690a5f949ba9833c030b46d",
+      "Dnd/Same.lean": "c8178ac8264fd6dd22de754f1fc6f1cfd4e30cafdc72144c0498caf9d483a752",
+      "Dnd/Semantics.lean": "5573f7ce67fc641606e934071542e094fdc6f0da011e1e579fb5997ae1a3013e",
+      "Dnd/Shape.lean": "8e541260612712d6d49bc9e70d3b45bc111c50d5395dd828488e1eec7bedec2b",
+      "Dnd/Spellcasting.lean": "4dd96b9433dd8ee18d0b87abd7ed04eebd5cb005e724aadfed5bd3872ea054c2",
+      "Dnd/Start.lean": "9d8248d3ea73955c5facd7d7ded7b0d887366b81d601aae1725288de54d751e8",
+      "Dnd/Step.lean": "83cd2ff83764bf8463f866161c70ba6758cf3cab3369ec8852a9f1f80736ede0",
+      "Dnd/Turn.lean": "9d833582e944dd6ff032101e30b038979ef25872359de6bbb157f6bc1cc750fb",
+      "Dnd/Uses.lean": "6f2ef53e888e0f40cfdcf9c62d60bddf6d81948de5dea1879c23b79817d33eb5",
+      "Dnd/WellFormed.lean": "d37cfa2c3ed84704b9787b6fada1e6709271bd9802a8ab5390806b3c7d7d8295",
+      "Dnd/Zones.lean": "879cf4303c5fee057c0f7eb7cb2992919ccd96bc1818966c3092851e55a364c1"
+    },
+    "seeds": [
+      2,
+      9,
+      89,
+      109,
+      1109,
+      3755,
+      9873
+    ],
+    "jobs": 1,
+    "shrink": 0,
+    "outerSeconds": 150,
+    "node": "v24.22.3",
+    "pnpm": "10.29.3",
+    "argv": "pnpm exec node oracle/fuzz/fuzz.mjs SEED SEED"
+  },
+  "endReceipt": {
+    "utc": "2026-12-29T08:58:47.827108+00:00",
+    "formalRevision": "5ffeeba74dbfe30beb70624d92627f4e30af5abf",
+    "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "native": "/tmp/lean1229/reach-recheck/oracle-lean",
+    "nativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "engine": "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs",
+    "engineSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "sheetsSha256": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b",
+    "sourceSha256": {
+      "oracle/fuzz/accepted-ledgers.mjs": "4050e4ea34fcceefc22b00b3c5650504d92cdcd29601e9c430d08ee8f53f6806",
+      "oracle/fuzz/accepted-ledgers.test.mjs": "d27c4585fadf567c98d62930d55a6f51e79c46bcf4fef0673ecb86a942760a9b",
+      "oracle/fuzz/attack-surge-engine.test.mjs": "55bc8b5302efb4b5d239e32745fe437682115f306ae6dd907ad76f37da36b8ff",
+      "oracle/fuzz/automatic-work-engine.test.mjs": "b28354f63d8c22f05c1056de532f7622025efdc9f47de45065cc1cba10caa1c1",
+      "oracle/fuzz/blessed-healer-native.test.mjs": "4f268043557a0cbff2a87922ec10c3ffaf11e00664d5e544386f32a4dc1196a9",
+      "oracle/fuzz/cast-accepted.mjs": "74658b4681932ff9a11ed5e2940ee7f329ca81a8045c1642fdd013b083cc2514",
+      "oracle/fuzz/cast-engine.test.mjs": "889f6b96c69a9dae898197287b16c463fb6eacaca73ef4234b57ff19304c5152",
+      "oracle/fuzz/cast-ledger.mjs": "b9daefeaab7380a8476afbbca8e8dfda9ed03ccb54835ea1cf55ce363ab7e52e",
+      "oracle/fuzz/cast-ledger.test.mjs": "d750ed23cadd1321a60abc22ebdcd8ffc308c849e6193c9c1f5af3e31fa2a2ac",
+      "oracle/fuzz/checkpoint.mjs": "bfccccc8f4ec059796ae5c91326dd82dc9ee0c77c62e644e5433842b7aabc8c3",
+      "oracle/fuzz/checkpoint.test.mjs": "9cb9622b48b9681c9e1b99978f0ea3b9e078648823a101d760929580c48b0500",
+      "oracle/fuzz/concentration-replacement.test.mjs": "7a468129b6cf3b69b07b84ab3e257574aa3ae66d198bd583cd1ae367c9180671",
+      "oracle/fuzz/concentration-winner.test.mjs": "ae22f03ed6111a9222d77aaa94c9eb19842031117d3df1944338fa272f16d2f1",
+      "oracle/fuzz/confusion-binding.test.mjs": "eafcfd9b71b32513c0c46410493698448554c23ba774bfa85f2cb52d1547f6c0",
+      "oracle/fuzz/cutting-words-timing.mjs": "f95256f23413252b151e1ff3ca22b7e60257696e33c0e658a042073e28a8985c",
+      "oracle/fuzz/cutting-words-timing.test.mjs": "50c29902b21e60cc0d1ace874f59cdad0611c10ae1be2d8266da06b3ef967701",
+      "oracle/fuzz/deadline-engine.test.mjs": "8a401be25511b6def40212c88a1a7ab216c628d9f6f94b21a3f25fea2a41a474",
+      "oracle/fuzz/deadline-timing-outcomes.mjs": "f66b38cba2cc4f5b35c2bad01639c21b91b1801d8c0a81561b62f6314515bb2b",
+      "oracle/fuzz/deadline-timing-outcomes.test.mjs": "913f387ead4cc886cd294965830bb34f4e5e7e49ce96427b9042eeba5bd7f963",
+      "oracle/fuzz/deadline-timings.mjs": "9568bf32b950819385cad38e5e9454d8500c26c1bb435cdf09c99f415a1bc040",
+      "oracle/fuzz/downed-source-engine.test.mjs": "2142f448f939ee437e53173662503eb9833ee27198d3aa411d1d8422fee7f948",
+      "oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+      "oracle/fuzz/duration-engine.test.mjs": "8fe0159c2e0b419ed65393d38f806134c9b23ce8ffe136930f7d0ccf79cb11fb",
+      "oracle/fuzz/duration-ledger.mjs": "016a9454f80ddfec4e67af21ed57260e5f5a4a6cf420590485f4fa75d0af7631",
+      "oracle/fuzz/duration-ledger.test.mjs": "2b3a7aabd8ae659174088f4e24bccf1b0bc36adbba06b35a0cd83cd30de21ddf",
+      "oracle/fuzz/fey-ancestry.test.mjs": "4e00982997a411b4c5fbe681f6f6f9c5b23e36a0e4bbdcf9e71e07522752c2ad",
+      "oracle/fuzz/fuzz.mjs": "e1dd4668d2cb86c4cf98cee56851b7dc50e5830d34eeb38646b60adc398a7ebc",
+      "oracle/fuzz/generate.mjs": "c954fcfc0c994176233c90086bb21c663011875acd9ce0042f03410e187733b7",
+      "oracle/fuzz/hideous-laughter.test.mjs": "7103b1c6fe69d1da3d527cb1440df2bfa6168100e02900fd492be482295c793c",
+      "oracle/fuzz/horde-routing.test.mjs": "e9df93482b47db05483a70bb676fb3443c3fac0433609c2898377f17276cd70f",
+      "oracle/fuzz/known.mjs": "00913db07e6c2990f2916aa9342cf12ee8ef1fcdfea5dc90d66736e6bfddfc3c",
+      "oracle/fuzz/laws-engine.test.mjs": "edc15c4c1e09d425ee5ed6316599531c48d5bc818ad14f544323d38454b7c5ac",
+      "oracle/fuzz/laws.mjs": "955db08182c1cb21cd3707f5f8988b7721ca8f0eb9fb27226d22cf5535b817d4",
+      "oracle/fuzz/laws.test.mjs": "54a7a22c5d0c69601381ece17ca76371dd531f0d8ef625596bb528d0854e912d",
+      "oracle/fuzz/magic-missile-targeting.test.mjs": "295ec940e089e96f0d082b83e0b180006fe129af1a2fb31aa9933bca8fbbc3d4",
+      "oracle/fuzz/opening-accounting.test.mjs": "7cd1f98f5f9d72fb9c00e93e9827a56160d7b21df3eba16b32db1144713ecdcd",
+      "oracle/fuzz/opening-law-report.test.mjs": "6981616b791a8a8414cb65d6ea7d37ead885fe10e5f888dedf6cfda33a6c1e2f",
+      "oracle/fuzz/opposed-roll-adapter.test.mjs": "780267ada9df60d3f15fb57b548042a163c08980a2f60a7f5679fd2d1da6885e",
+      "oracle/fuzz/opposed-sources-engine.test.mjs": "0570bf19b503537d1a6a68debb4b06a5856f8a11a23dca1e3423b29033afe3cf",
+      "oracle/fuzz/reaction-engine.test.mjs": "b71e0a14d9816427561a9464671f085aaf2485a984c7fa8b6d63dbd810393930",
+      "oracle/fuzz/reaction-generated.mjs": "c1895276284d627ca64c325c4fa8018a90300db70c75effad81e99cf3931f8d7",
+      "oracle/fuzz/reaction-ledger.mjs": "a6d894c05860fe706c22843d5a10b1a2aa9895e78e6e2e239b69edb9b16a8dcc",
+      "oracle/fuzz/reaction-ledger.test.mjs": "41948e05b361df8eed9bc4df1759a66bc545072e9265e75294bf396a7bb51ea2",
+      "oracle/fuzz/rebuke-facts.test.mjs": "60e5229f980c17523b2d378ad3defacdc4c81c9ea3aff396446ada27c2acba7c",
+      "oracle/fuzz/repeated-question-engine.test.mjs": "2e68fbf9f00656a2abafc44eb3ed1866e32aa9e473e1bf1f8c54f4ff5d537542",
+      "oracle/fuzz/requested-facts-engine.test.mjs": "7f86b90fdb0aa78f95541e67941038f7e12c56b482501fd80c47311b8c6cc9b8",
+      "oracle/fuzz/resource-engine.test.mjs": "d300ac24f9a26f50d34a70bd6fdf9be2486d7e862ca871ced78afc6aee89a7e4",
+      "oracle/fuzz/resource-ledger-source-plants.test.mjs": "1d3f1928087d0dad1a3e6e6f2e8dd2dbdd06b296efb21cf810ce8079ee2a02f7",
+      "oracle/fuzz/resource-ledger.mjs": "5841223a24127addb448bd3f94450679f842385860b3804122aec5af785ab1d2",
+      "oracle/fuzz/resource-ledger.test.mjs": "d565b0a4520491c1a153d2695229722a9aa9a564e363e67fead748c4555adde5",
+      "oracle/fuzz/resource-observation-engine.test.mjs": "0bee3b432b246b4bbd6a42f65934d47a315cdaee6619f741fa794b3d434ee1ff",
+      "oracle/fuzz/selected-response.test.mjs": "f7cb68806e051ab8be57aac8cd9143f0db27f2e80e512019b70850ce8c750e6e",
+      "oracle/fuzz/shield-engine.test.mjs": "2a6e4b257941999ace66c5b3848fd8b277ebae65aec76a2f82a7363e65ce1d7a",
+      "oracle/fuzz/shield-ledger.test.mjs": "d991e5893224b63fc1dd6413cd3ae13e7dceb4e71b3cf8e1b9933b85fe4d13e6",
+      "oracle/fuzz/show.mjs": "4f8e2950b17e1392d8c636ad830600af8cffa96b796078a19031d8d3f821779e",
+      "oracle/fuzz/shrink.mjs": "fdf8be875eef997a2a992ef4eb1853d5da881ffe8599a9bd5f635f7f790f88d3",
+      "oracle/fuzz/supervisor.mjs": "716c4495295d4535cc8568df0a729a55befba73e888eab55242ce0c658601631",
+      "oracle/fuzz/supervisor.test.mjs": "6967594edc1336dd0dec4efcca241f88cd70a1450d7f11ac34bb496fc4e95546",
+      "oracle/fuzz/unarmed-start.test.mjs": "301f3e168693a437a7b6e30afb94187b7342c4170fd3a3516ab262b0d2a3f2d5",
+      "oracle/fuzz/known.json": "00f07cf2006103e992e1acbe0aac634cf8982a24eeab4023b61aa40be3f1c1f2",
+      "oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+      "oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+      "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+      "oracle/status.generated.json": "742571966dd633517b8dda4798cef01ca0c51398b9c3fecf3a38a21d5c7a25a6",
+      "oracle/unasked.generated.json": "a7145945357cff51960648f3f4f800c6592fad554d71bbb10c9dfab0cd2769e2",
+      "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+      "Dnd/Checks.lean": "5b90b4b6165dd5e50bcdea7511748b7f2cf959b6aa907c20662c9998909e47c0",
+      "Dnd/Combos.lean": "bb487f4663c04465b7e5a18e27530b2e655d08eab89abd2aac9a7c3a6daadff4",
+      "Dnd/Compose.lean": "c1abb0b148084d6601af921147ee1b45ef563ff2bf1dabb38d6e5770c2cd7e5c",
+      "Dnd/Conditions.lean": "24d31e4b5579de79903ca61c31095a79225b56e3c54f2a0ff9787c6363397073",
+      "Dnd/Core.lean": "8a9eafb69c552f244034c486bc4c5fc3b7abd71986d14b52c0d70c3592fde132",
+      "Dnd/Creation.lean": "4b183ddd77571c9e26e473bae1d7102834bfab27b7c55fac64c091d442de9da9",
+      "Dnd/Damage.lean": "95761963b24b9e37bbd3ec6b57fa5de441192247744f8008c83649c651ead74c",
+      "Dnd/Dying.lean": "377453825aac4535abeb704fe5389038137eb68a6c454a9001aa8c6a9ed46f16",
+      "Dnd/Frame.lean": "72d71746546ef917d0f72eb7379f90e750f77c638000ef468f2d0a9b5e8d46f1",
+      "Dnd/Fuel.lean": "550703a90eca5f25da04156000065cf0d45cc259bd91df514681dab27cebfa89",
+      "Dnd/Holding.lean": "580cd07aa78b73776254ce720221362da9d39c5d4610efaa5467d08524ab27ba",
+      "Dnd/Invariant.lean": "82db7f73ffb97cd22a85d86a84f9f1b9ff4de88eff79c7125a7b7304d067004c",
+      "Dnd/Laws.lean": "32c41c8117fdb4e6e3d1a3a72dd3dd4df2e6ce3ce4207cad3dbf44410259f627",
+      "Dnd/Library.lean": "e318a41bb25def982698c075a2a63c3931da081330917de32d4a561aba166528",
+      "Dnd/Modifiers.lean": "986664e8ac27107bfdb5bfb24d36d37b099e0d7aac1c4a819eb2b7c91febaaa1",
+      "Dnd/Module.lean": "d597b672dce51fd661d284506d48bc45ab0b8d7ef2dfe5d6ec954e7319a7a023",
+      "Dnd/Registry.lean": "4065a3f3b51e31ee07cb9acf0e8a5cfeaf393e15b038b429a9822010831372a8",
+      "Dnd/Roster.lean": "0ea8bda8c3d33a0446d41de4fe2eb73ef3cfba851cd5128b28bdf8178d013d5d",
+      "Dnd/Rules.lean": "84816bb906a6f24e02320c24e8623f7f426126d167375fb78b28ee8983387aa4",
+      "Dnd/Run.lean": "7fa3f3745b2049aa23c960a1c55cab7c4cedff2e8690a5f949ba9833c030b46d",
+      "Dnd/Same.lean": "c8178ac8264fd6dd22de754f1fc6f1cfd4e30cafdc72144c0498caf9d483a752",
+      "Dnd/Semantics.lean": "5573f7ce67fc641606e934071542e094fdc6f0da011e1e579fb5997ae1a3013e",
+      "Dnd/Shape.lean": "8e541260612712d6d49bc9e70d3b45bc111c50d5395dd828488e1eec7bedec2b",
+      "Dnd/Spellcasting.lean": "4dd96b9433dd8ee18d0b87abd7ed04eebd5cb005e724aadfed5bd3872ea054c2",
+      "Dnd/Start.lean": "9d8248d3ea73955c5facd7d7ded7b0d887366b81d601aae1725288de54d751e8",
+      "Dnd/Step.lean": "83cd2ff83764bf8463f866161c70ba6758cf3cab3369ec8852a9f1f80736ede0",
+      "Dnd/Turn.lean": "9d833582e944dd6ff032101e30b038979ef25872359de6bbb157f6bc1cc750fb",
+      "Dnd/Uses.lean": "6f2ef53e888e0f40cfdcf9c62d60bddf6d81948de5dea1879c23b79817d33eb5",
+      "Dnd/WellFormed.lean": "d37cfa2c3ed84704b9787b6fada1e6709271bd9802a8ab5390806b3c7d7d8295",
+      "Dnd/Zones.lean": "879cf4303c5fee057c0f7eb7cb2992919ccd96bc1818966c3092851e55a364c1"
+    },
+    "seeds": [
+      2,
+      9,
+      89,
+      109,
+      1109,
+      3755,
+      9873
+    ],
+    "jobs": 1,
+    "shrink": 0,
+    "outerSeconds": 150,
+    "node": "v24.22.3",
+    "pnpm": "10.29.3",
+    "argv": "pnpm exec node oracle/fuzz/fuzz.mjs SEED SEED"
+  },
+  "historicalWave6": {
+    "rawEvidence": "/tmp/lean1229/wave6",
+    "summarySha256": "36922844aa53d3dcb1386dba4d2306f746c040ef48bf99ded28a46f408474829",
+    "admittedHistories": 14,
+    "beforeCommandGroups": 68,
+    "afterCommandGroups": 71,
+    "nativeWinners": 0,
+    "horizons": 14,
+    "beforeHordeOfferHistories": 0,
+    "afterHordeOfferHistories": 2,
+    "beforeDamagingHordeHistories": 0,
+    "afterDamagingHordeHistories": 1,
+    "rebukeOffersOrTakes": 0,
+    "openingFailuresRecorded": 0,
+    "openingAccountingLimit": "Historical receipt lacks the current explicit opening-attempt schema; no unrecorded probe inferred."
+  },
+  "arms": {
+    "before": {
+      "requestedSeeds": 7,
+      "resultRows": 7,
+      "openingProbes": 7,
+      "admittedHistories": 7,
+      "openingOutcomeCounts": {
+        "admitted": 7
+      },
+      "horizons": 7,
+      "nativeWinners": 0,
+      "adoptedCommandGroups": 68,
+      "hordeOfferHistories": 0,
+      "hordeUseHistories": 0,
+      "hordeDamageAnswerHistories": 0,
+      "hordeActualSecondaryHpDropHistories": 0,
+      "rebukeOfferHistories": 0,
+      "rebukeSelectedHistories": 0,
+      "rebukeDamageAnswerHistories": 0,
+      "hunterRebukedHistories": 0,
+      "hunterDownedByRebukeHistories": 0,
+      "rawFindingRecords": 5,
+      "rawNewFindingRecords": 0,
+      "findingLabels": [
+        "F39",
+        "F74",
+        "H2",
+        "order"
+      ]
+    },
+    "after": {
+      "requestedSeeds": 7,
+      "resultRows": 7,
+      "openingProbes": 7,
+      "admittedHistories": 7,
+      "openingOutcomeCounts": {
+        "admitted": 7
+      },
+      "horizons": 7,
+      "nativeWinners": 0,
+      "adoptedCommandGroups": 71,
+      "hordeOfferHistories": 3,
+      "hordeUseHistories": 2,
+      "hordeDamageAnswerHistories": 2,
+      "hordeActualSecondaryHpDropHistories": 2,
+      "rebukeOfferHistories": 1,
+      "rebukeSelectedHistories": 0,
+      "rebukeDamageAnswerHistories": 0,
+      "hunterRebukedHistories": 0,
+      "hunterDownedByRebukeHistories": 0,
+      "rawFindingRecords": 7,
+      "rawNewFindingRecords": 1,
+      "findingLabels": [
+        "F12",
+        "F22",
+        "F74",
+        "H1",
+        "NEW"
+      ]
+    }
+  },
+  "adoptedReplayVerification": {
+    "status": "PASS",
+    "formalRevision": "5ffeeba74dbfe30beb70624d92627f4e30af5abf",
+    "engineSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "nativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "seedHistories": 14,
+    "adoptedReplayExecutions": 14,
+    "actualAcceptedOracleInputsPerEngine": 225,
+    "totalRowsPerEngine": 239,
+    "fuzzExit0": 13,
+    "fuzzExit1Finding": 1,
+    "adoptedReplayCLIExit0": 28,
+    "wholeCaseComparisonsAgree": 14,
+    "replayErrorsOrRejections": 0,
+    "nativeWinners": 0,
+    "unchangedSourceAndNativeHashes": true,
+    "rebukeWitness": {
+      "arm": "after",
+      "seed": 3755,
+      "nativeRow": 6,
+      "tsRow": 6,
+      "tsTraceTransaction": 8,
+      "warlockHpBefore": 10,
+      "warlockHpAfter": 7,
+      "rangerHp": 92,
+      "nextInput": "decline hellish-rebuke",
+      "nextNativeRow": 7,
+      "noRebukeTaken": true
+    }
+  },
+  "rows": [
+    {
+      "arm": "before",
+      "seed": 2,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 15,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5KPlES/4065863-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5KPlES/4065863-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [
+        {
+          "kind": "DIFF",
+          "text": "at input 13 \"leave-reach monk & opportunity-attack & d20 3 10 & stunning-strike & d20 9 for=fighterb.con & dice 1\": TS [turn.movement: 40 -> 10] Lean [turn.movement: 40 -> 15]"
+        },
+        {
+          "kind": "DIFF",
+          "text": "at input 16 \"move\": TS [turn.movement: 40 -> 30] Lean [turn.movement: 40 -> 35]"
+        }
+      ],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 15,
+      "findings": [
+        {
+          "classification": "F74",
+          "seenInOriginalSameArm": true,
+          "sig": "leave-reach: TS [turn.movement: N -> N] Lean [turn.movement: N -> N]",
+          "text": "at input 13 \"leave-reach monk & opportunity-attack & d20 3 10 & stunning-strike & d20 9 for=fighterb.con & dice 1\": TS [turn.movement: 40 -> 10] Lean [turn.movement: 40 -> 15]",
+          "independentLaw": false
+        },
+        {
+          "classification": "F74",
+          "seenInOriginalSameArm": true,
+          "sig": "move: TS [turn.movement: N -> N] Lean [turn.movement: N -> N]",
+          "text": "at input 16 \"move\": TS [turn.movement: 40 -> 30] Lean [turn.movement: 40 -> 35]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.result.json",
+          "sha256": "e98485c95b0901b295244f223140eb40ada05f32dfaf7e2f611def3e6c0e49eb"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.case.json",
+          "sha256": "9087e5d2276cecf3186b914af173357d1322dad6d668628b57add1be38ab2380"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.trace.ndjson",
+          "sha256": "9b3481ff8fcb34c289459b13e8c10f363bb5c32d65dc40a2f25b7ed951e4a983"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.ts.ndjson",
+          "sha256": "30141fe086a0f939f2b22de032050dbd7bdd0732b02240aa70185cdcddad6713"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.lean.ndjson",
+          "sha256": "8c7e642f96afbee45fc7e1c8d48fa0723981814c650421f1d313b5fc9c306ee0"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.comparison.json",
+          "sha256": "7678568abfeb31e1da6e141d30165c36efd95618844e9988ad06fda7f2eaeb31"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/2.log",
+          "sha256": "c8fc52c7b2c65bbbcae9ccf3cbf27652e10eccf403e3d8180b592665d80c5ec8"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5KPlES/4065863-1/opening-1-replay.json",
+          "replaySha256": "67c165afd0a1af308de5300ae3a0bdcc1b593b4764c8b33cc073369516ffa854",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5KPlES/4065863-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "6a7876505c0d03f7b55d9d858fb4c28f86788f309922ecd53bbd380bc3d8f821"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 9,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 10,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-KzhUy7/4069007-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-KzhUy7/4069007-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [
+        {
+          "kind": "DIFF",
+          "text": "at input 4 \"leave-reach hillgiant & opportunity-attack & d20 5 & dice 3 1 4\": TS [] Lean [turn.movement: 30 -> 25]"
+        }
+      ],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 10,
+      "findings": [
+        {
+          "classification": "F39",
+          "seenInOriginalSameArm": true,
+          "sig": "leave-reach: TS [] Lean [turn.movement: N -> N]",
+          "text": "at input 4 \"leave-reach hillgiant & opportunity-attack & d20 5 & dice 3 1 4\": TS [] Lean [turn.movement: 30 -> 25]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.result.json",
+          "sha256": "66d458113cdfdd07008bf97f940f1c3cff5de66caa63616e5c098b9d92b69eab"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.case.json",
+          "sha256": "06727d4781e8c687dc17e59ac54505081f784af6112a90f8b3f361a647d368bb"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.trace.ndjson",
+          "sha256": "8154713b95e812a9bec0351a20920c1e7a25dcb393d1b6a514b614ecd6a132a5"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.ts.ndjson",
+          "sha256": "5d3d3fcdf7b84213bd0a1ca952e52534c4ccc67835a93a7db91840e41656ef44"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.lean.ndjson",
+          "sha256": "9dfe32c24836e2151f4501d2d9e0f05ca886d4af5f9207d34a1a8d793cfa6453"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.comparison.json",
+          "sha256": "841e37fb176eec4e0146cba752639e1765768e61ebf3a7fda5b5783d8dac3f56"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/9.log",
+          "sha256": "895a76f8e43540d6a9cd41ca88fa2328e1a5933c414c4e842f0a9a47ed78d052"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-KzhUy7/4069007-1/opening-1-replay.json",
+          "replaySha256": "5432bcd4a73ccee8e71cb5786ee7650ef454f9561a81b2d7674987d01bd4206a",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-KzhUy7/4069007-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "0bbff5a0ed93ac2fc8229e5fdffcf379e49ab2aa1f8e341a28018ef92f8dec75"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 89,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 11,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-TIrhoT/4070080-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-TIrhoT/4070080-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 11,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.result.json",
+          "sha256": "825a9879424dde46092641022f9ee91a0c55aceba1dc4379943358dada93b06e"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.case.json",
+          "sha256": "b2430d130f1ee4716e93750915b024d38dcd1f100785507e8d03fcb579cd9a2f"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.trace.ndjson",
+          "sha256": "1a547c6656a42806e496fc3a445f52ce5c0860bf61479fe433afdd23aed6256a"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.ts.ndjson",
+          "sha256": "d52cbc99aadae9082d74e2296b6fd231dbd5c2acbee89d747eb7a997cd0d2f18"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.lean.ndjson",
+          "sha256": "97c98806d0f3d457f5be3fefd1d9aef494c630dd3750b8ae9e3c149ea272e353"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.comparison.json",
+          "sha256": "85e6c0091b7a1181537d9d682797296bc51b730d7be4a69547dc8b3fd232b726"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/89.log",
+          "sha256": "3258c11a07ef38be18c01441ed8f0ab6ce59c9912e8f8b9fa150a09d9c80aee0"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-TIrhoT/4070080-1/opening-1-replay.json",
+          "replaySha256": "63ee127ba5bd32ab54537237de2e2f31ec6198708c3b5afad3e8c44ccdc60ebe",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-TIrhoT/4070080-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "0e594b991e563cc171a031b4d773a15668d88299fba942b40a681f53fdf6f4a8"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 109,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 5,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5tocM0/4071508-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5tocM0/4071508-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 5,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.result.json",
+          "sha256": "871fa3c41008078fb40a60b901240ae1f5a51449ffbbb94b8045ecb77a643fb0"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.case.json",
+          "sha256": "c93473370d68e8477364afaf6e786274ac81861b480d6af2c15386e79358f888"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.trace.ndjson",
+          "sha256": "f1da10f1be7db0ec43ae5c43011d784b510f746f9af86bbe9baecd652c172af8"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.ts.ndjson",
+          "sha256": "26f5aff1464c5ca245b57c7d33917d20f99c66f924dcbf078f0352359eb4aba5"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.lean.ndjson",
+          "sha256": "2f124154d2ce5815835d2e97be182d3362ca92604e2ec4c0ab8b4cd7f1783f42"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.comparison.json",
+          "sha256": "2408174a0b945801fb4f971bf7d046499d5c779fb4772dcd724c481895f1099d"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/109.log",
+          "sha256": "fb9397b5c300f9f3aa593e0da1affb2d58ab06ce26a9f9fab86c35d4959c6656"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5tocM0/4071508-1/opening-1-replay.json",
+          "replaySha256": "7b406d5b7bf0f2fd416230f37ff7555184c9f19c81e876e45de549e34862d7ca",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5tocM0/4071508-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "58c3be918a3db54ef29d10b541b8524a7ad678cb33a491f187a74e4b1e658df9"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 1109,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 12,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-S0JPLi/4072457-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-S0JPLi/4072457-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 12,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.result.json",
+          "sha256": "b7884e6ffeef05340d847c5e81314ced105663c93d5ef73c931f884f415dffaf"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.case.json",
+          "sha256": "cc4768bd2d308fc7ffc1a0c0710986bcb21bf245c0ac9807173eaf663b22b447"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.trace.ndjson",
+          "sha256": "735935637133d8d13d9e08a5342db07803508828fdb7736ea5eb108fc572e66e"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.ts.ndjson",
+          "sha256": "606f68148adcc1d7aa84de91ebd4eeee76956c528fec044a6f2a490fc6e8070a"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.lean.ndjson",
+          "sha256": "a64c8dff761163eee25157851d1f39c265c57ec42decb4539e4f9261642adcf0"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.comparison.json",
+          "sha256": "f658cd47f610dfbda60b76f91a0a2002057dc3854509074d14fd27c9704d770c"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/1109.log",
+          "sha256": "8887a524c3eafb6642bba56b24b03f492d8e83782038170d3fceee36d54d64e1"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-S0JPLi/4072457-1/opening-1-replay.json",
+          "replaySha256": "48fede65a100e43907782318b50770ff86c449a1d738ca5f75907afe2c31c50d",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-S0JPLi/4072457-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "16fa435b32eda9836d85577e2e143f65281133cdebe1873312b034a7143a585a"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 3755,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 8,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-diGT02/4073519-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-diGT02/4073519-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 8,
+      "findings": [
+        {
+          "classification": "H2",
+          "seenInOriginalSameArm": true,
+          "sig": "wand-of-magic-missiles.magic-missile: Lean alone asks about hellish-rebuke",
+          "text": "at input 1 \"wand-of-magic-missiles.magic-missile adultgreendragon warlock adultgreendragon & dice 4 for=adultgreendragon & dice 1 for=warlock & dice 4 for=adultgreendragon\": TS [accepted; adultgreendragon.hp: 207 -> 197; ranger.wand-of-magic-missiles: 7 -> 6; turn.action: 1 -> 0; warlock.hp: 10 -> 8; asks: command] Lean [rejected: unexpected-input; asks: reaction by warlock hellish-rebuke]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.result.json",
+          "sha256": "0cb7e500ca1d287ef8e4adf5a074f5f21627958df038b039caaa006ac58a57a4"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.case.json",
+          "sha256": "062680903a920df3b5f6edeabc978c85d7f8a7dc19156992b2db6bbd000d3747"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.trace.ndjson",
+          "sha256": "19a33a042dc7d101859f867e2bd130c523f09e9cb6b6c25eacee89d38a5ed158"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.ts.ndjson",
+          "sha256": "b32878f2054882acf2627aa394ff1d1c47f4ce3158a3459b18288bbe0ec37ab6"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.lean.ndjson",
+          "sha256": "9708bb03943fbd5bb9859c3e31ff60c23f0578a9aeca9442335b5737e6588c51"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.comparison.json",
+          "sha256": "216a8f36eca897b6b087894c263462c49c90b15c7ad5f8733ffce9a3f716d640"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/3755.log",
+          "sha256": "918cd5c2aec2e6962a0bd66b25c8abd3fa8d2632d8ab80779a38b5abd2ef48ce"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-diGT02/4073519-1/opening-1-replay.json",
+          "replaySha256": "48aff038335d67caa853a15637e4201fa771b2c18e9f748d4cfa80f0d5d172a8",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-diGT02/4073519-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "268d2f847798047a2b876310af954ee5d40280f62cffeb1201d3e919dd6b7fe5"
+        }
+      ]
+    },
+    {
+      "arm": "before",
+      "seed": 9873,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 7,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-oowLum/4075041-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-oowLum/4075041-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 7,
+      "findings": [
+        {
+          "classification": "order",
+          "seenInOriginalSameArm": true,
+          "sig": "fireball, order only: TS [asks: save by X dex] Lean [asks: dice NdN]",
+          "text": "at input 5 \"decline counterspell\": TS [asks: save by seahag dex] Lean [asks: dice 8d6]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.result.json",
+          "sha256": "09195d113aef93af4fec7196929e6cd1bfe80612d0973542d9897ffb4fb61f0f"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.case.json",
+          "sha256": "273ff1210245419a71bf990b7211da90f1f767012f58a7ade673bcf0cd86817a"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.trace.ndjson",
+          "sha256": "c880414592aeb29ec5c2f51dc2778d4d1fbd86e71b89f44d9a7e5d48cbe3a5c1"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.ts.ndjson",
+          "sha256": "d8e33b5dc36f63d88b854dab79d1cb9c019b79485a090b47191c0d7209d1318d"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.lean.ndjson",
+          "sha256": "0fdf140699d4f7a861fc678069140daff94867ab6658e667c59df37ab227c135"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.comparison.json",
+          "sha256": "79012b895fbf530dedc9400a000a489c408aa9c45be45e421539b2ca115722ee"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/before/9873.log",
+          "sha256": "6549b1286de614d5b8797edc6d95dcebc6637ab149d735ee402d0412e041483c"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-oowLum/4075041-1/opening-1-replay.json",
+          "replaySha256": "70ba25366dfde4c4bf6fb8a0a9a02796dbf4654a6d4d3667637a00bc8cecdad7",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-oowLum/4075041-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "9763b03b359a189f853c3fd2a843139fc437f745be40a388b43d69e5a75baaea"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 2,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 15,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5sE3Mv/4077128-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5sE3Mv/4077128-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [
+        {
+          "kind": "DIFF",
+          "text": "at input 13 \"leave-reach monk & opportunity-attack & d20 3 10 & stunning-strike & d20 9 for=fighterb.con & dice 1\": TS [turn.movement: 40 -> 10] Lean [turn.movement: 40 -> 15]"
+        },
+        {
+          "kind": "DIFF",
+          "text": "at input 16 \"move\": TS [turn.movement: 40 -> 30] Lean [turn.movement: 40 -> 35]"
+        }
+      ],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 15,
+      "findings": [
+        {
+          "classification": "F74",
+          "seenInOriginalSameArm": true,
+          "sig": "leave-reach: TS [turn.movement: N -> N] Lean [turn.movement: N -> N]",
+          "text": "at input 13 \"leave-reach monk & opportunity-attack & d20 3 10 & stunning-strike & d20 9 for=fighterb.con & dice 1\": TS [turn.movement: 40 -> 10] Lean [turn.movement: 40 -> 15]",
+          "independentLaw": false
+        },
+        {
+          "classification": "F74",
+          "seenInOriginalSameArm": true,
+          "sig": "move: TS [turn.movement: N -> N] Lean [turn.movement: N -> N]",
+          "text": "at input 16 \"move\": TS [turn.movement: 40 -> 30] Lean [turn.movement: 40 -> 35]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.result.json",
+          "sha256": "12c5c34e7510354439eb169cf9165e6becd0b559b3c7b7176a4f752038925f14"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.case.json",
+          "sha256": "381e8effd7a0d9eb5719da6c922bfe84fb105613b481164299778e3988b283e1"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.trace.ndjson",
+          "sha256": "13b0c3e4675da3251d4ec7240a6935e82d5f5d8c244569b2296c657e474b3733"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.ts.ndjson",
+          "sha256": "11bcb6b41ecc6e2b8140455d753b35003d7eed528e60fc745c3edbb4dd98f21e"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.lean.ndjson",
+          "sha256": "6711df36ab23f9dee949e27357ec6321197892d3f94d885740ef0401be80baaf"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.comparison.json",
+          "sha256": "7ef42652a343c1c2a4311f82b9c5c9d3f5999324ab65888e40492b7e6b0c14c6"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/2.log",
+          "sha256": "6dc9a31fb0f987141adf28e1a4988c1c00454d5c96064cb8e4d3aa67325e571f"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5sE3Mv/4077128-1/opening-1-replay.json",
+          "replaySha256": "585f171aa4bd9047da68263c41de325f2224b62e06b6b13d1b77243854d1371a",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-5sE3Mv/4077128-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "7e4be9473a537266220103b254c705e6331398756766edb547a5ca8012b638d1"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 9,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 10,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmtzmP/4080882-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmtzmP/4080882-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 10,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [
+        {
+          "transaction": 3,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": true,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 4,
+          "traceEngine": "TS",
+          "result": "settled",
+          "hordeOffer": false,
+          "hordeUse": false,
+          "hordeDecline": true,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": [
+            {
+              "id": "hillgiant",
+              "beforeHp": 105,
+              "afterHp": 101,
+              "hunter": false,
+              "downed": false
+            }
+          ]
+        },
+        {
+          "transaction": 10,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": true,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 11,
+          "traceEngine": "TS",
+          "result": "settled",
+          "hordeOffer": false,
+          "hordeUse": false,
+          "hordeDecline": true,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": [
+            {
+              "id": "hillgiant",
+              "beforeHp": 101,
+              "afterHp": 95,
+              "hunter": false,
+              "downed": false
+            }
+          ]
+        }
+      ],
+      "nativeReactionQuestionRows": [
+        {
+          "index": 3,
+          "input": "dice 3 4",
+          "ask": {
+            "by": "ranger",
+            "kind": "reaction",
+            "options": [
+              "hunters-prey.horde"
+            ]
+          }
+        },
+        {
+          "index": 8,
+          "input": "dice 4",
+          "ask": {
+            "by": "ranger",
+            "kind": "reaction",
+            "options": [
+              "hunters-prey.horde"
+            ]
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.result.json",
+          "sha256": "a4e0ea3dfe0123dba59bc811ce73c9bc165e1cf4a955de430c8b68d2d5cc9590"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.case.json",
+          "sha256": "5f166de274aa697a4829e0c6fd7948833e75d4d8ebc371a575c1052b0d5f5ba8"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.trace.ndjson",
+          "sha256": "488eb2d41811121a29c7d4b2b2b94096cd019640a4be962ac5a23d599d873a62"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.ts.ndjson",
+          "sha256": "77a8c21d754176cb01ab4f369698da05ac0b9fbc522ef3d195f180d7203a49b5"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.lean.ndjson",
+          "sha256": "799e414fbc96a869604928b127f7480a42a631aa7c55ced55eb09228aea3e23b"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.comparison.json",
+          "sha256": "e7bf25af4a77582f709dac87dd9c04083de7b697653d8cd83cd07d67bc730660"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/9.log",
+          "sha256": "cb056c921d73116279cd80fe8c924d7e6624e128a68edf8e8feaec24eeb32322"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmtzmP/4080882-1/opening-1-replay.json",
+          "replaySha256": "5bd7bd75099e44c03bad201129ce4e410bc5abf166172e71208624bdfd64200e",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmtzmP/4080882-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "4babb731602957b4ce698d01809f19aaa86a31012e8306454bc8194210811d8a"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 89,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 11,
+      "runExit": 1,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-wp4700/4083328-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-wp4700/4083328-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [
+        {
+          "kind": "DIFF",
+          "text": "at input 14 \"chill-touch ranger & d20 20 & dice 10 2 9 10 7 1 & ?d20 10 for=ranger.concentration\": TS [warlockb.tempHp: 0 -> 12] Lean []"
+        },
+        {
+          "kind": "DIFF",
+          "text": "at input 14 \"enthrall/5 ranger & d20 20 for=ranger.wis\": TS [+ warlock has concentrating] Lean []"
+        },
+        {
+          "kind": "DIFF",
+          "text": "at input 14 \"bane/5 ranger & d20 15 for=ranger.cha\": TS [+ warlock has concentrating] Lean []"
+        }
+      ],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 11,
+      "findings": [
+        {
+          "classification": "F12",
+          "seenInOriginalSameArm": true,
+          "sig": "chill-touch: the engine alone asks for save concentration of who is down",
+          "text": "at input 14 \"chill-touch ranger & d20 20 & dice 10 2 9 10 7 1 & d20 10 for=ranger.concentration\": TS [accepted; warlockb.tempHp: 0 -> 12] Lean [rejected: unexpected-input]",
+          "independentLaw": false
+        },
+        {
+          "classification": "NEW",
+          "seenInOriginalSameArm": true,
+          "sig": "chill-touch: TS [X.tempHp: N -> N] Lean []",
+          "text": "at input 14 \"chill-touch ranger & d20 20 & dice 10 2 9 10 7 1 & ?d20 10 for=ranger.concentration\": TS [warlockb.tempHp: 0 -> 12] Lean []",
+          "independentLaw": false
+        },
+        {
+          "classification": "F22",
+          "seenInOriginalSameArm": true,
+          "sig": "enthrall/5: TS [+ X has concentrating] Lean []",
+          "text": "at input 14 \"enthrall/5 ranger & d20 20 for=ranger.wis\": TS [+ warlock has concentrating] Lean []",
+          "independentLaw": false
+        },
+        {
+          "classification": "F22",
+          "seenInOriginalSameArm": true,
+          "sig": "bane/5: TS [+ X has concentrating] Lean []",
+          "text": "at input 14 \"bane/5 ranger & d20 15 for=ranger.cha\": TS [+ warlock has concentrating] Lean []",
+          "independentLaw": false
+        },
+        {
+          "classification": "H1",
+          "seenInOriginalSameArm": true,
+          "sig": "grapple: Lean alone asks about dark-ones-own-luck",
+          "text": "at input 20 \"grapple warlockb & d20 12 for=warlockb.str\": TS [turn.action: 1 -> 0; + warlockb has grappled; asks: command] Lean [asks: reaction by warlockb dark-ones-own-luck]",
+          "independentLaw": false
+        }
+      ],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [
+        {
+          "transaction": 9,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": true,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 10,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": false,
+          "hordeUse": true,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 13,
+          "traceEngine": "TS",
+          "result": "settled",
+          "hordeOffer": false,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": true,
+          "secondaryTarget": "warlock",
+          "secondaryHpChange": {
+            "id": "warlock",
+            "beforeHp": 108,
+            "afterHp": 91,
+            "hunter": false,
+            "downed": false
+          },
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": [
+            {
+              "id": "warlock",
+              "beforeHp": 108,
+              "afterHp": 91,
+              "hunter": false,
+              "downed": false
+            },
+            {
+              "id": "warlockb",
+              "beforeHp": 66,
+              "afterHp": 60,
+              "hunter": false,
+              "downed": false
+            }
+          ]
+        }
+      ],
+      "nativeReactionQuestionRows": [
+        {
+          "index": 7,
+          "input": "dice 4",
+          "ask": {
+            "by": "ranger",
+            "kind": "reaction",
+            "options": [
+              "hunters-prey.horde"
+            ]
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.result.json",
+          "sha256": "364f3b3d4509d891df2ca229d25ccc2951897460f2b90707dc333a4ed7be7239"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.case.json",
+          "sha256": "f450f139d955dff1d08dca964eb22bd36eb7088f6a85e8ff279a85e5c9a6672b"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.trace.ndjson",
+          "sha256": "c373f1ff18867e15e90640dfc8cd902075e3296046e2cbe71a9880a8e09277d5"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.ts.ndjson",
+          "sha256": "c1a20806d6181c6cb56208700eebdb81ca9311fd153ef88b6e38a3d25adabec7"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.lean.ndjson",
+          "sha256": "489dca930083ecc0896f057398261516ccfa68769debcf44a293675f362caea3"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.comparison.json",
+          "sha256": "5c21d77d859975e1dee27fe2f9c7e70fb2ee4f7b4ea1280b23e9dc78b3665caf"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.exit",
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/89.log",
+          "sha256": "458fc7c5cc723e7b4cdc4d37eae27b2f2fa5f9f88243cd942c7d783bfaf9f4f3"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-wp4700/4083328-1/opening-1-replay.json",
+          "replaySha256": "3862ec2438bbee12b6e22fbfc4ed8e36a3d37a6106bbea48da00843bf7be6e12",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-wp4700/4083328-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "157b5a38a22b6811dcda23c6560dc15d0f7d9d0e063642e69919ed6c987e408c"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 109,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 5,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-BMalL6/4087139-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-BMalL6/4087139-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 5,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.result.json",
+          "sha256": "ca4598b4cda3cd163a76dfc918e62fac827272a28848c021633f46698dc5c2b1"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.case.json",
+          "sha256": "a15c07cd8f1fb771d89ff86965d66d8915009b31cd6de86659ab0ef2bd27c983"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.trace.ndjson",
+          "sha256": "d8e81f0247163c44cbc7e00597627b3f2a4ef56e8fe5c087bf484692dc7c41f3"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.ts.ndjson",
+          "sha256": "0724dd130aca3f0b239da19aea4140f51e35847d558656ee78b8f1ecb3868451"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.lean.ndjson",
+          "sha256": "040bb8b5d9ed1e0e2e7ea6f49f78c9afa3aa5bd58ff7fe4d66549636a1443ad4"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.comparison.json",
+          "sha256": "23bb6b3c6330e3bc4982e09d7ea3d82aa4161e0860c4c2bf82d50611876c2e2c"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/109.log",
+          "sha256": "0a0093ab6f2cca6da7b09e0f1665790443b101b8359c72af290c454016d38c5d"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-BMalL6/4087139-1/opening-1-replay.json",
+          "replaySha256": "59c3024232ab36c49bd6c198268f7b05cffaf5ac44c5184d361f8d2d00b30f61",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-BMalL6/4087139-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "51f4f9740cfe10eb08b5e2ea5904062fc976346695d375008204517743b19195"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 1109,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 12,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-khDOlp/4088369-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-khDOlp/4088369-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 12,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.result.json",
+          "sha256": "67e9450b66599fc8fd3f13dd63fe7d490fdcd87efd623c42006187bcaf44aed2"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.case.json",
+          "sha256": "4cb844d1b2ddf6b4849687172fdf3d3edba018b18cab0bafeea1b5f35e6ef553"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.trace.ndjson",
+          "sha256": "735935637133d8d13d9e08a5342db07803508828fdb7736ea5eb108fc572e66e"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.ts.ndjson",
+          "sha256": "add1b7bf55b4a42d27a4ffc308856f3a614661daa0b0693350f22849c5b931d4"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.lean.ndjson",
+          "sha256": "eddffc178cf1c9ccc51f4d5276bbd5053529dda75a80501bef6b2c96291631c2"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.comparison.json",
+          "sha256": "f658cd47f610dfbda60b76f91a0a2002057dc3854509074d14fd27c9704d770c"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/1109.log",
+          "sha256": "df3e7512ea692d1e32871d21179867c3869e2cdef753a99cccb8cfe769bf7a42"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-khDOlp/4088369-1/opening-1-replay.json",
+          "replaySha256": "52e6df4c62948c170caed8e841819989f6946a2d39aa78aadf9c19dee4ecaabd",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-khDOlp/4088369-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "92047a11d26deced8fbd7e9aa3cb2f5babf60531da03bd9bdae6637022d16d0a"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 3755,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 8,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-n1DSkY/4090296-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-n1DSkY/4090296-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 8,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [
+        {
+          "transaction": 4,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": true,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 5,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": false,
+          "hordeUse": true,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": false,
+          "secondaryTarget": null,
+          "secondaryHpChange": null,
+          "rebukeOffer": false,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": []
+        },
+        {
+          "transaction": 8,
+          "traceEngine": "TS",
+          "result": "needsHoles",
+          "hordeOffer": false,
+          "hordeUse": false,
+          "hordeDecline": false,
+          "hordeDamageAnswerAccepted": true,
+          "secondaryTarget": "warlock",
+          "secondaryHpChange": {
+            "id": "warlock",
+            "beforeHp": 10,
+            "afterHp": 7,
+            "hunter": false,
+            "downed": false
+          },
+          "rebukeOffer": true,
+          "rebukeSelected": false,
+          "rebukeDamageAnswerAccepted": false,
+          "hunterRebukeHpChanges": [],
+          "hpChanges": [
+            {
+              "id": "warlock",
+              "beforeHp": 10,
+              "afterHp": 7,
+              "hunter": false,
+              "downed": false
+            }
+          ]
+        }
+      ],
+      "nativeReactionQuestionRows": [
+        {
+          "index": 3,
+          "input": "d20 12",
+          "ask": {
+            "by": "ranger",
+            "kind": "reaction",
+            "options": [
+              "hunters-prey.horde"
+            ]
+          }
+        },
+        {
+          "index": 6,
+          "input": "dice 1",
+          "ask": {
+            "by": "warlock",
+            "kind": "reaction",
+            "options": [
+              "hellish-rebuke"
+            ]
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.result.json",
+          "sha256": "7bf1eba93ef477929f70f31671ce6a39371a0839eabaa1673aa86e10b9df5dcf"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.case.json",
+          "sha256": "7f9a798d1402175c96285e53624cb5e61dbd9a7d7494eb1809589dc3bb792a3e"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.trace.ndjson",
+          "sha256": "6aea3e10f04ee52717d54c536657824102c41ef0aecac051b8adda2fcce4aa76"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.ts.ndjson",
+          "sha256": "f72bc576961d54aab8eb3c5554480dbec20c7771130f85cf5f4359830fb52547"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.lean.ndjson",
+          "sha256": "b85f4fffec5cccbe2fa10ae131a78d59f82af2a803cbfff38db4fe254af047c0"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.comparison.json",
+          "sha256": "1330fa6c4bb6b3aedcb043f8b170e6b79e5cb96a246fb0977674e18fcd88ee0d"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/3755.log",
+          "sha256": "5da1d087ce755f853877fd85fd0282c8dca0073038d28c86231d1531b5154f7d"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-n1DSkY/4090296-1/opening-1-replay.json",
+          "replaySha256": "41e2bb24baba90c30d24875ca7e65d1e137d3b52fa0f2b13c539bb7f7cf5c797",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-n1DSkY/4090296-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "651e79061ece73420ca43d1da80cd022784f27665d744cfed33848f0ffb190f1"
+        }
+      ]
+    },
+    {
+      "arm": "after",
+      "seed": 9873,
+      "originalAdoptedRosterIdentical": true,
+      "originalAdoptedCommands": 10,
+      "runExit": 0,
+      "resultPresent": true,
+      "admission": 1,
+      "admitted": true,
+      "openingAttempts": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmDtKy/4091498-1/opening-1-replay.json",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmDtKy/4091498-1/opening-1-diagnostics.json"
+        }
+      ],
+      "failures": [],
+      "end": "last step",
+      "nativeWinner": false,
+      "horizon": true,
+      "adoptedCommandGroups": 10,
+      "findings": [],
+      "replayExits": {
+        "ts": {
+          "exit": 0,
+          "signal": null
+        },
+        "lean": {
+          "exit": 0,
+          "signal": null
+        }
+      },
+      "events": [],
+      "nativeReactionQuestionRows": [],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "rawFiles": {
+        "result.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.result.json",
+          "sha256": "e6d1fe469c43a499200bbc54ecc3cd31b58efbbe2708c37aa5b3f93f8ea5aa6a"
+        },
+        "case.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.case.json",
+          "sha256": "91bf743bd81c4e1b3473ace2be141cdc1d50a77f20e336247600f75025d31a26"
+        },
+        "trace.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.trace.ndjson",
+          "sha256": "33bf925e46df77aa231286db44b87489048552a8cd6e22eab3cc5f1cb84ee1ca"
+        },
+        "ts.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.ts.ndjson",
+          "sha256": "4345f1cab53ee15df12029da30a6ab6a71c7445e8a1e678ee48fbf8bee26fd37"
+        },
+        "lean.ndjson": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.lean.ndjson",
+          "sha256": "d7493897cd599b0ab24e90e3378ef38240bbcb3e6279280c7de526fe5f32d22f"
+        },
+        "comparison.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.comparison.json",
+          "sha256": "61eef5be68d78c7f3eea0ba6f10b52f1f8580b82758400459bdc91f451b92cbe"
+        },
+        "replay-exits.json": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.replay-exits.json",
+          "sha256": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b"
+        },
+        "exit": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "log": {
+          "path": "/tmp/lean1229/reach-recheck/after/9873.log",
+          "sha256": "aa3b94d009a71b3ab3f86f8ed8b64849c6ac5098fcda687cd5f24649f0812503"
+        }
+      },
+      "openingEvidence": [
+        {
+          "index": 1,
+          "outcome": "admitted",
+          "replayPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmDtKy/4091498-1/opening-1-replay.json",
+          "replaySha256": "667359f988ddcb565d98587f7aeb2ee1c89724498e77e1d1fef407f2ca4cf190",
+          "diagnosticsPath": "/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core/oracle/fuzz/.work/checkpoints-WmDtKy/4091498-1/opening-1-diagnostics.json",
+          "diagnosticsSha256": "cf8ed3194d1b4ecb6d5cf5a0b78964b0d987e5f06fdb6ea194476db0fa700a66"
+        }
+      ]
+    }
+  ],
+  "triage": {
+    "classification": "Formal caller-fact asymmetry, not a production defect; raw classifier remains NEW.",
+    "rawNewSignature": "chill-touch: TS [X.tempHp: N -> N] Lean []",
+    "originalFinding": {
+      "sig": "chill-touch: TS [X.tempHp: N -> N] Lean []",
+      "text": "at input 14 \"chill-touch ranger & d20 20 & dice 10 2 9 10 7 1 & ?d20 10 for=ranger.concentration\": TS [warlockb.tempHp: 0 -> 12] Lean []",
+      "raw": [
+        "targetChoice; damageRelationshipDecisions",
+        ""
+      ],
+      "context": "actor hunters-mark, before attack, before end, before grapple-again, before hunters-mark/2, before leave-reach, by warlock, chill-touch, concentrating, dying, hunters-mark, incapacitated, prone, sheet caster-ranger, sheet caster-warlock, sheet srd-centaur-trooper, unconscious",
+      "facts": {
+        "by": "warlock",
+        "hp": [
+          {
+            "id": "warlockb",
+            "sheet": "caster-warlock",
+            "team": "party",
+            "ts": -12,
+            "lean": 0,
+            "down": false,
+            "named": false
+          }
+        ],
+        "command": "chill-touch ranger",
+        "agreed": false,
+        "features": [
+          "fiendish-resilience/cold",
+          "dark-ones-blessing",
+          "dark-ones-own-luck"
+        ],
+        "modifiers": {
+          "int": 3,
+          "cha": 3
+        },
+        "enlarged": [],
+        "healer": 0,
+        "saves": false,
+        "attackRoll": true,
+        "critical": true,
+        "before": [
+          "hunters-mark/2",
+          "leave-reach",
+          "attack",
+          "grapple-again",
+          "end"
+        ],
+        "reaction": false,
+        "winner": null
+      },
+      "setup": {
+        "about": "seed 89",
+        "leanDeclines": [
+          69059,
+          128340,
+          128341,
+          70540,
+          72940,
+          73359,
+          76340,
+          80740,
+          84740,
+          122340,
+          122341,
+          123140,
+          123141,
+          86040,
+          87440,
+          92940,
+          93640,
+          96740
+        ],
+        "roster": [
+          {
+            "id": "warlock",
+            "sheet": "caster-warlock",
+            "with": {
+              "content": true,
+              "class": "warlock",
+              "level": 15,
+              "abilities": [
+                10,
+                14,
+                14,
+                16,
+                16,
+                16
+              ],
+              "saves": [
+                "wis",
+                "cha"
+              ],
+              "ac": 12,
+              "uses": {},
+              "speed": 30,
+              "maxHp": 108,
+              "features": [
+                "fiendish-resilience/cold",
+                "dark-ones-blessing",
+                "dark-ones-own-luck"
+              ],
+              "spells": [
+                "enthrall",
+                "hypnotic-pattern",
+                "bane",
+                "banishment",
+                "blight"
+              ],
+              "cantrips": [
+                "chill-touch",
+                "true-strike"
+              ],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "subclass": "warlock_fiend_patron",
+              "answers": [
+                "dark-ones-own-luck"
+              ],
+              "resilience": "cold",
+              "weaponUse": "dex",
+              "without": [
+                "stunning-strike",
+                "divine-smite",
+                "deflect-attacks",
+                "uncanny-dodge",
+                "hellish-rebuke",
+                "cutting-words",
+                "cutting-words.damage",
+                "sneak-attack"
+              ],
+              "items": [
+                "headband-of-intellect"
+              ]
+            },
+            "init": 20,
+            "team": "party"
+          },
+          {
+            "id": "warlockb",
+            "sheet": "caster-warlock",
+            "with": {
+              "content": true,
+              "class": "warlock",
+              "level": 9,
+              "abilities": [
+                10,
+                14,
+                14,
+                16,
+                16,
+                16
+              ],
+              "saves": [
+                "wis",
+                "cha"
+              ],
+              "ac": 12,
+              "uses": {
+                "wand-of-fear": 7
+              },
+              "speed": 30,
+              "maxHp": 66,
+              "features": [
+                "dark-ones-own-luck",
+                "dark-ones-blessing"
+              ],
+              "spells": [
+                "bane",
+                "hold-person",
+                "expeditious-retreat",
+                "invisibility",
+                "hold-monster"
+              ],
+              "cantrips": [
+                "true-strike",
+                "chill-touch"
+              ],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "subclass": "warlock_fiend_patron",
+              "answers": [
+                "dark-ones-own-luck"
+              ],
+              "weaponUse": "dex",
+              "without": [
+                "stunning-strike",
+                "divine-smite",
+                "deflect-attacks",
+                "uncanny-dodge",
+                "hellish-rebuke",
+                "cutting-words",
+                "cutting-words.damage",
+                "sneak-attack"
+              ],
+              "items": [
+                "wand-of-fear"
+              ]
+            },
+            "init": 10,
+            "team": "party"
+          },
+          {
+            "id": "centaurtrooper",
+            "sheet": "srd-centaur-trooper",
+            "init": 15,
+            "team": "foes"
+          },
+          {
+            "id": "ranger",
+            "sheet": "caster-ranger",
+            "with": {
+              "content": true,
+              "class": "ranger",
+              "level": 7,
+              "abilities": [
+                10,
+                14,
+                14,
+                16,
+                16,
+                16
+              ],
+              "saves": [
+                "str",
+                "dex"
+              ],
+              "ac": 12,
+              "uses": {},
+              "speed": 30,
+              "maxHp": 60,
+              "features": [
+                "extra-attack",
+                "roving",
+                "hunters-prey/horde-breaker",
+                "favored-enemy",
+                "defensive-tactics/escape-the-horde"
+              ],
+              "spells": [
+                "entangle",
+                "hunters-mark",
+                "magic-weapon",
+                "fog-cloud",
+                "lesser-restoration"
+              ],
+              "cantrips": [],
+              "slots": [
+                4,
+                3
+              ],
+              "subclass": "ranger_hunter",
+              "answers": [],
+              "huntersPrey": "nearbyDifferentTargetSameWeaponAttack",
+              "defense": {
+                "kind": "attackRollDefense",
+                "selection": "opportunityAttackDisadvantage"
+              },
+              "weaponUse": "dex",
+              "without": [
+                "stunning-strike",
+                "divine-smite",
+                "deflect-attacks",
+                "uncanny-dodge",
+                "hellish-rebuke",
+                "cutting-words",
+                "cutting-words.damage",
+                "sneak-attack"
+              ],
+              "items": [
+                "stone-of-good-luck-luckstone"
+              ]
+            },
+            "init": 25,
+            "team": "foes",
+            "hp": 30
+          }
+        ]
+      },
+      "steps": [
+        {
+          "by": "ranger",
+          "commands": 1,
+          "lines": [
+            "hunters-mark/2 warlock"
+          ],
+          "inputs": [
+            "hunters-mark/2 warlock"
+          ],
+          "block": false
+        },
+        {
+          "by": "ranger",
+          "commands": 1,
+          "lines": [
+            "leave-reach warlockb",
+            "opportunity-attack",
+            "d20 16 5"
+          ],
+          "inputs": [
+            "leave-reach warlockb",
+            "opportunity-attack",
+            "d20 16 5"
+          ],
+          "block": false
+        },
+        {
+          "by": "ranger",
+          "commands": 1,
+          "lines": [
+            "attack warlockb",
+            "d20 7",
+            "dice 4",
+            "hunters-prey.horde @warlock:near-horde-breaker",
+            "d20 20",
+            "dice 3 4 6 2"
+          ],
+          "inputs": [
+            "attack warlockb",
+            "d20 7",
+            "dice 4",
+            "hunters-prey.horde @warlock:near-horde-breaker",
+            "d20 20",
+            "dice 3 4 6 2"
+          ],
+          "block": false
+        },
+        {
+          "by": "ranger",
+          "commands": 1,
+          "lines": [
+            "grapple-again warlockb",
+            "d20 15 for=warlockb.str"
+          ],
+          "inputs": [
+            "grapple-again warlockb",
+            "d20 15 for=warlockb.str"
+          ],
+          "block": false
+        },
+        {
+          "by": "ranger",
+          "commands": 1,
+          "lines": [
+            "end"
+          ],
+          "inputs": [
+            "end"
+          ],
+          "block": false
+        },
+        {
+          "by": "warlock",
+          "commands": 1,
+          "lines": [
+            "chill-touch ranger",
+            "d20 20",
+            "dice 10 2 9 10 7 1",
+            "?d20 10 for=ranger.concentration"
+          ],
+          "block": true
+        }
+      ]
+    },
+    "exactCase": {
+      "about": "seed 89",
+      "leanDeclines": [
+        69059,
+        128340,
+        128341,
+        70540,
+        72940,
+        73359,
+        76340,
+        80740,
+        84740,
+        122340,
+        122341,
+        123140,
+        123141,
+        86040,
+        87440,
+        92940,
+        93640,
+        96740
+      ],
+      "roster": [
+        {
+          "id": "warlock",
+          "sheet": "caster-warlock",
+          "with": {
+            "content": true,
+            "class": "warlock",
+            "level": 15,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "uses": {},
+            "speed": 30,
+            "maxHp": 108,
+            "features": [
+              "fiendish-resilience/cold",
+              "dark-ones-blessing",
+              "dark-ones-own-luck"
+            ],
+            "spells": [
+              "enthrall",
+              "hypnotic-pattern",
+              "bane",
+              "banishment",
+              "blight"
+            ],
+            "cantrips": [
+              "chill-touch",
+              "true-strike"
+            ],
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "subclass": "warlock_fiend_patron",
+            "answers": [
+              "dark-ones-own-luck"
+            ],
+            "resilience": "cold",
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "headband-of-intellect"
+            ]
+          },
+          "init": 20,
+          "team": "party"
+        },
+        {
+          "id": "warlockb",
+          "sheet": "caster-warlock",
+          "with": {
+            "content": true,
+            "class": "warlock",
+            "level": 9,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "uses": {
+              "wand-of-fear": 7
+            },
+            "speed": 30,
+            "maxHp": 66,
+            "features": [
+              "dark-ones-own-luck",
+              "dark-ones-blessing"
+            ],
+            "spells": [
+              "bane",
+              "hold-person",
+              "expeditious-retreat",
+              "invisibility",
+              "hold-monster"
+            ],
+            "cantrips": [
+              "true-strike",
+              "chill-touch"
+            ],
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "subclass": "warlock_fiend_patron",
+            "answers": [
+              "dark-ones-own-luck"
+            ],
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "wand-of-fear"
+            ]
+          },
+          "init": 10,
+          "team": "party"
+        },
+        {
+          "id": "centaurtrooper",
+          "sheet": "srd-centaur-trooper",
+          "init": 15,
+          "team": "foes"
+        },
+        {
+          "id": "ranger",
+          "sheet": "caster-ranger",
+          "with": {
+            "content": true,
+            "class": "ranger",
+            "level": 7,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "str",
+              "dex"
+            ],
+            "ac": 12,
+            "uses": {},
+            "speed": 30,
+            "maxHp": 60,
+            "features": [
+              "extra-attack",
+              "roving",
+              "hunters-prey/horde-breaker",
+              "favored-enemy",
+              "defensive-tactics/escape-the-horde"
+            ],
+            "spells": [
+              "entangle",
+              "hunters-mark",
+              "magic-weapon",
+              "fog-cloud",
+              "lesser-restoration"
+            ],
+            "cantrips": [],
+            "slots": [
+              4,
+              3
+            ],
+            "subclass": "ranger_hunter",
+            "answers": [],
+            "huntersPrey": "nearbyDifferentTargetSameWeaponAttack",
+            "defense": {
+              "kind": "attackRollDefense",
+              "selection": "opportunityAttackDisadvantage"
+            },
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "stone-of-good-luck-luckstone"
+            ]
+          },
+          "init": 25,
+          "team": "foes",
+          "hp": 30
+        }
+      ],
+      "inputs": [
+        "hunters-mark/2 warlock",
+        "leave-reach warlockb",
+        "opportunity-attack",
+        "d20 16 5",
+        "attack warlockb",
+        "d20 7",
+        "dice 4",
+        "hunters-prey.horde @warlock:near-horde-breaker",
+        "d20 20",
+        "dice 3 4 6 2",
+        "grapple-again warlockb",
+        "d20 15 for=warlockb.str",
+        "end",
+        [
+          "chill-touch ranger",
+          "d20 20",
+          "dice 10 2 9 10 7 1",
+          "?d20 10 for=ranger.concentration"
+        ]
+      ]
+    },
+    "matchedFactCase": {
+      "about": "seed 89",
+      "leanDeclines": [
+        69059,
+        128340,
+        128341,
+        70540,
+        72940,
+        73359,
+        76340,
+        80740,
+        84740,
+        122340,
+        122341,
+        123140,
+        123141,
+        86040,
+        87440,
+        92940,
+        93640,
+        96740
+      ],
+      "roster": [
+        {
+          "id": "warlock",
+          "sheet": "caster-warlock",
+          "with": {
+            "content": true,
+            "class": "warlock",
+            "level": 15,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "uses": {},
+            "speed": 30,
+            "maxHp": 108,
+            "features": [
+              "fiendish-resilience/cold",
+              "dark-ones-blessing",
+              "dark-ones-own-luck"
+            ],
+            "spells": [
+              "enthrall",
+              "hypnotic-pattern",
+              "bane",
+              "banishment",
+              "blight"
+            ],
+            "cantrips": [
+              "chill-touch",
+              "true-strike"
+            ],
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            "subclass": "warlock_fiend_patron",
+            "answers": [
+              "dark-ones-own-luck"
+            ],
+            "resilience": "cold",
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "headband-of-intellect"
+            ]
+          },
+          "init": 20,
+          "team": "party"
+        },
+        {
+          "id": "warlockb",
+          "sheet": "caster-warlock",
+          "with": {
+            "content": true,
+            "class": "warlock",
+            "level": 9,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "uses": {
+              "wand-of-fear": 7
+            },
+            "speed": 30,
+            "maxHp": 66,
+            "features": [
+              "dark-ones-own-luck",
+              "dark-ones-blessing"
+            ],
+            "spells": [
+              "bane",
+              "hold-person",
+              "expeditious-retreat",
+              "invisibility",
+              "hold-monster"
+            ],
+            "cantrips": [
+              "true-strike",
+              "chill-touch"
+            ],
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "subclass": "warlock_fiend_patron",
+            "answers": [
+              "dark-ones-own-luck"
+            ],
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "wand-of-fear"
+            ]
+          },
+          "init": 10,
+          "team": "party"
+        },
+        {
+          "id": "centaurtrooper",
+          "sheet": "srd-centaur-trooper",
+          "init": 15,
+          "team": "foes"
+        },
+        {
+          "id": "ranger",
+          "sheet": "caster-ranger",
+          "with": {
+            "content": true,
+            "class": "ranger",
+            "level": 7,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "str",
+              "dex"
+            ],
+            "ac": 12,
+            "uses": {},
+            "speed": 30,
+            "maxHp": 60,
+            "features": [
+              "extra-attack",
+              "roving",
+              "hunters-prey/horde-breaker",
+              "favored-enemy",
+              "defensive-tactics/escape-the-horde"
+            ],
+            "spells": [
+              "entangle",
+              "hunters-mark",
+              "magic-weapon",
+              "fog-cloud",
+              "lesser-restoration"
+            ],
+            "cantrips": [],
+            "slots": [
+              4,
+              3
+            ],
+            "subclass": "ranger_hunter",
+            "answers": [],
+            "huntersPrey": "nearbyDifferentTargetSameWeaponAttack",
+            "defense": {
+              "kind": "attackRollDefense",
+              "selection": "opportunityAttackDisadvantage"
+            },
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "items": [
+              "stone-of-good-luck-luckstone"
+            ]
+          },
+          "init": 25,
+          "team": "foes",
+          "hp": 30
+        }
+      ],
+      "inputs": [
+        "hunters-mark/2 warlock",
+        "leave-reach warlockb",
+        "opportunity-attack",
+        "d20 16 5",
+        "attack warlockb",
+        "d20 7",
+        "dice 4",
+        "hunters-prey.horde @warlock:near-horde-breaker",
+        "d20 20",
+        "dice 3 4 6 2",
+        "grapple-again warlockb",
+        "d20 15 for=warlockb.str",
+        "end",
+        [
+          "chill-touch ranger:near-dark-one",
+          "d20 20",
+          "dice 10 2 9 10 7 1",
+          "?d20 10 for=ranger.concentration"
+        ]
+      ]
+    },
+    "receipt": {
+      "scope": "Two diagnostic ordinary replays of one discarded finding prefix, not new random histories or ended battles; second control adds explicit caller proximity fact only.",
+      "rows": [
+        {
+          "name": "exact",
+          "inputs": 14,
+          "comparisonStatus": "DIFF",
+          "text": "at input 14 \"chill-touch ranger & d20 20 & dice 10 2 9 10 7 1 & ?d20 10 for=ranger.concentration\": TS [warlockb.tempHp: 0 -> 12] Lean []",
+          "finalTs": {
+            "warlock": {
+              "hp": 91,
+              "maxHp": 108,
+              "tempHp": 18,
+              "ac": 12,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "uses": {
+                "contact-patron": 1,
+                "dark-ones-own-luck": 3
+              }
+            },
+            "warlockb": {
+              "hp": 60,
+              "maxHp": 66,
+              "tempHp": 12,
+              "ac": 12,
+              "life": "alive",
+              "reaction": false,
+              "effects": [],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "uses": {
+                "contact-patron": 1,
+                "dark-ones-own-luck": 3,
+                "wand-of-fear": 7
+              }
+            },
+            "centaurtrooper": {
+              "hp": 45,
+              "maxHp": 45,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {}
+            },
+            "ranger": {
+              "hp": 0,
+              "maxHp": 60,
+              "tempHp": 0,
+              "ac": 12,
+              "life": "dying",
+              "reaction": true,
+              "effects": [
+                "chill-touch",
+                "incapacitated",
+                "prone",
+                "unconscious"
+              ],
+              "slots": [
+                4,
+                2
+              ],
+              "uses": {
+                "favored-enemy": 3
+              }
+            }
+          },
+          "finalLean": {
+            "centaurtrooper": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 45,
+              "life": "alive",
+              "maxHp": 45,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "ranger": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [
+                1,
+                18200,
+                "incapacitated",
+                "prone",
+                "unconscious"
+              ],
+              "hp": 0,
+              "life": "dying",
+              "maxHp": 60,
+              "reaction": true,
+              "slots": [
+                4,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {
+                "favored-enemy": 3
+              }
+            },
+            "warlock": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [],
+              "hp": 91,
+              "life": "alive",
+              "maxHp": 108,
+              "reaction": true,
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "tempHp": 18,
+              "uses": {
+                "dark-ones-own-luck": 3
+              }
+            },
+            "warlockb": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [],
+              "hp": 60,
+              "life": "alive",
+              "maxHp": 66,
+              "reaction": false,
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {
+                "dark-ones-own-luck": 3,
+                "wand-of-fear": 7
+              }
+            }
+          }
+        },
+        {
+          "name": "matched-fact",
+          "inputs": 14,
+          "comparisonStatus": "ok",
+          "text": null,
+          "finalTs": {
+            "warlock": {
+              "hp": 91,
+              "maxHp": 108,
+              "tempHp": 18,
+              "ac": 12,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "uses": {
+                "contact-patron": 1,
+                "dark-ones-own-luck": 3
+              }
+            },
+            "warlockb": {
+              "hp": 60,
+              "maxHp": 66,
+              "tempHp": 12,
+              "ac": 12,
+              "life": "alive",
+              "reaction": false,
+              "effects": [],
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "uses": {
+                "contact-patron": 1,
+                "dark-ones-own-luck": 3,
+                "wand-of-fear": 7
+              }
+            },
+            "centaurtrooper": {
+              "hp": 45,
+              "maxHp": 45,
+              "tempHp": 0,
+              "ac": 16,
+              "life": "alive",
+              "reaction": true,
+              "effects": [],
+              "slots": [],
+              "uses": {}
+            },
+            "ranger": {
+              "hp": 0,
+              "maxHp": 60,
+              "tempHp": 0,
+              "ac": 12,
+              "life": "dying",
+              "reaction": true,
+              "effects": [
+                "chill-touch",
+                "incapacitated",
+                "prone",
+                "unconscious"
+              ],
+              "slots": [
+                4,
+                2
+              ],
+              "uses": {
+                "favored-enemy": 3
+              }
+            }
+          },
+          "finalLean": {
+            "centaurtrooper": {
+              "ac": 16,
+              "concentrating": false,
+              "effects": [],
+              "hp": 45,
+              "life": "alive",
+              "maxHp": 45,
+              "reaction": true,
+              "slots": [],
+              "tempHp": 0,
+              "uses": {}
+            },
+            "ranger": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [
+                1,
+                18200,
+                "incapacitated",
+                "prone",
+                "unconscious"
+              ],
+              "hp": 0,
+              "life": "dying",
+              "maxHp": 60,
+              "reaction": true,
+              "slots": [
+                4,
+                2
+              ],
+              "tempHp": 0,
+              "uses": {
+                "favored-enemy": 3
+              }
+            },
+            "warlock": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [],
+              "hp": 91,
+              "life": "alive",
+              "maxHp": 108,
+              "reaction": true,
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "tempHp": 18,
+              "uses": {
+                "dark-ones-own-luck": 3
+              }
+            },
+            "warlockb": {
+              "ac": 12,
+              "concentrating": false,
+              "effects": [],
+              "hp": 60,
+              "life": "alive",
+              "maxHp": 66,
+              "reaction": false,
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                2
+              ],
+              "tempHp": 12,
+              "uses": {
+                "dark-ones-own-luck": 3,
+                "wand-of-fear": 7
+              }
+            }
+          }
+        }
+      ]
+    },
+    "diagnosticOrdinaryReplays": 2,
+    "diagnosticCLIInvocations": 4,
+    "additionalDiscoveryHistories": 0,
+    "endedBattles": 0,
+    "onlyMatchedControlChange": "Final command target ranger becomes ranger:near-dark-one; profile/damage/optional concentration input unchanged.",
+    "SRD": [
+      {
+        "file": ".references/srd-5.2.1/classes.md",
+        "line": 9747,
+        "rule": "Own enemy kill grants CHA modifier + Warlock level; someone else reducing an enemy within10feet grants same benefit."
+      },
+      {
+        "file": ".references/srd-5.2.1/spells.md",
+        "line": 959,
+        "rule": "Chill Touch Range Touch."
+      },
+      {
+        "file": ".references/srd-5.2.1/spells.md",
+        "line": 964,
+        "rule": "Chill Touch is a melee spell attack against a target within reach."
+      }
+    ],
+    "actualSDKQuestion": {
+      "damageSourceId": "warlock",
+      "beneficiaryId": "warlockb",
+      "targetId": "ranger",
+      "targetWithinFeetOfBeneficiary": 10
+    },
+    "finalTemporaryHp": {
+      "casterWarlock": {
+        "ts": 18,
+        "native": 18
+      },
+      "otherWarlockExact": {
+        "ts": 12,
+        "native": 0
+      },
+      "otherWarlockMatchedFact": {
+        "ts": 12,
+        "native": 12
+      }
+    },
+    "separateKnownFinding": "F12 downed-concentration question; optional ?d20 retained unchanged, no new repair/qualification claimed."
+  },
+  "followupProposal": {
+    "implemented": false,
+    "boundary": "Typed shared table adjudication for exact pending source/dropped-target/beneficiary/distance/procedure lineage.",
+    "unknownGeometry": "Unknown, never false: docs/assumptions/space-sight-movement-and-areas.md:47 (A106).",
+    "ownKill": "No unrelated-beneficiary10feet gate, including ranged own kills.",
+    "otherKill": "Requires an explicit authoritative proximity answer; no enemy=>distance inference or false-default/table policy.",
+    "missingOrUnrepresentable": "Typed missing-evidence/unsupported input limitation, separately counted from admitted comparisons.",
+    "nativeFactLimit": "near-dark-one is on dropped target, not individually scoped to each beneficiary; multi-beneficiary answers need explicit representability.",
+    "noSilentPatch": true,
+    "noSuppressionChange": true
+  },
+  "separateCandidateFailure": {
+    "revision": "5ffeeba74dbfe30beb70624d92627f4e30af5abf",
+    "check": "The separate full combined candidate check did not pass Horde recovery.",
+    "relationship": "These14adopted comparisons do not supersede that failure or qualify later recovery fixes; those are separately owned."
+  },
+  "defaultPool": "Unchanged; Horde remains excluded pending separate holdout/noise qualification.",
+  "execution": {
+    "rawEvidence": "/tmp/lean1229/reach-recheck",
+    "cwd": "/tmp/lean1229/reach-recheck-worktree",
+    "originalCommands": "Final runtime handoff:5ffeeba74dbfe30beb70624d92627f4e30af5abf. Explicit root readiness received; native b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9.\n\n```sh\nexport REACH_FORMAL_SHA=5ffeeba74dbfe30beb70624d92627f4e30af5abf\nexport REACH_NATIVE=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport REACH_NATIVE_SHA256=b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9\nexport REACH_READY=1\nbash /tmp/lean1229/reach-recheck/prepare-worktree.sh\ncd /tmp/lean1229/reach-recheck-worktree\n. scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/reach-recheck/run.sh > /tmp/lean1229/reach-recheck/guarded-run.log 2>&1\n```\n",
+    "triageGuardCommand": ". scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/reach-recheck/seed89-triage/run.sh > /tmp/lean1229/reach-recheck/seed89-triage/run.log 2>&1",
+    "scripts": {
+      "prepare-worktree.sh": {
+        "path": "/tmp/lean1229/reach-recheck/prepare-worktree.sh",
+        "sha256": "836693694a6fedf751ff8ce84bcaa7189b5b90fc18bda8b0ce74e402249f442f",
+        "text": "#!/usr/bin/env bash\nset -euo pipefail\n: \"${REACH_FORMAL_SHA:?Root must supply final combined main SHA}\"\nroot=/workspace/typescript/lean-night-1229\ncheckout=/tmp/lean1229/reach-recheck-worktree\n[[ ! -e \"$checkout\" ]] || { echo 'Owned worktree already exists; inspect rather than replace it' >&2; exit 2; }\n[[ \"$(git -C \"$root\" rev-parse \"$REACH_FORMAL_SHA\")\" == \"$REACH_FORMAL_SHA\" ]]\ngit -C \"$root\" worktree add --detach \"$checkout\" \"$REACH_FORMAL_SHA\"\n# Exact original ignored configs; no generation or source/pool changes.\nfor name in sheets status unasked vocabulary; do\n  cp \"/tmp/lean1229/wave5-worktree/formal/lean-battle-core/oracle/$name.generated.json\" \"$checkout/formal/lean-battle-core/oracle/$name.generated.json\"\ndone\nmkdir -p \"$checkout/formal/lean-battle-core/oracle/fuzz/.work\"\ncp /tmp/lean1229/reach-recheck/sheets.json \"$checkout/formal/lean-battle-core/oracle/fuzz/.work/sheets.json\"\n[[ -z \"$(git -C \"$checkout\" status --porcelain)\" ]]\n"
+      },
+      "run.sh": {
+        "path": "/tmp/lean1229/reach-recheck/run.sh",
+        "sha256": "54a1076174d88095f5eb123dd8062c73a177ad3f7875ad5e9e4eae49ae9defcf",
+        "text": "#!/usr/bin/env bash\nset -euo pipefail\n: \"${REACH_FORMAL_SHA:?Root must supply final combined main SHA}\"\n: \"${REACH_NATIVE:?Root must supply ready native path}\"\n: \"${REACH_NATIVE_SHA256:?Root must supply ready native SHA256}\"\n: \"${REACH_READY:?Await explicit root source and binary readiness}\"\n[[ \"$REACH_READY\" == 1 && \"${DND_RESOURCE_LOCK_KIND:-}\" == broad ]]\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport REACH_OUTPUT=/tmp/lean1229/reach-recheck\nexport REACH_CWD=/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport FUZZ_LEAN=\"$REACH_OUTPUT/oracle-lean\"\nexport FUZZ_JOBS=1 FUZZ_SHRINK=0 FUZZ_KEEP=\"\" FUZZ_ENGINE_ONLY=0\nunset FUZZ_AGAIN FUZZ_SHRINK_SECONDS\ncd \"$REACH_CWD\"\n[[ ! -f \"$REACH_OUTPUT/run-start.json\" ]] || { echo 'Refusing overwrite of prior campaign evidence' >&2; exit 2; }\n[[ -z \"$(git status --porcelain)\" && \"$(git rev-parse HEAD)\" == \"$REACH_FORMAL_SHA\" ]]\ncp \"$REACH_NATIVE\" \"$FUZZ_LEAN\"\npython3 /tmp/lean1229/reach-recheck/identity.py start\nfor arm in before after; do\n  cp \"$REACH_OUTPUT/pool-$arm.json\" oracle/fuzz/.work/pool.json\n  mkdir -p \"$REACH_OUTPUT/$arm\"\n  for seed in 2 9 89 109 1109 3755 9873; do\n    rm -f oracle/fuzz/.work/last.json\n    code=0\n    timeout --kill-after=5s 150s pnpm exec node oracle/fuzz/fuzz.mjs \"$seed\" \"$seed\" > \"$REACH_OUTPUT/$arm/$seed.log\" 2>&1 || code=$?\n    printf '%s\\n' \"$code\" > \"$REACH_OUTPUT/$arm/$seed.exit\"\n    if [[ -f oracle/fuzz/.work/last.json ]]; then cp oracle/fuzz/.work/last.json \"$REACH_OUTPUT/$arm/$seed.result.json\"; fi\n    if [[ -d oracle/fuzz/.work/new ]]; then cp -a oracle/fuzz/.work/new \"$REACH_OUTPUT/$arm/$seed.saved-new\"; fi\n  done\ndone\npnpm exec node \"$REACH_OUTPUT/replay.mjs\"\npnpm exec node \"$REACH_OUTPUT/summarize.mjs\" > \"$REACH_OUTPUT/summary.json\"\npython3 \"$REACH_OUTPUT/identity.py\" end\n"
+      },
+      "identity.py": {
+        "path": "/tmp/lean1229/reach-recheck/identity.py",
+        "sha256": "f852b2ce17a3f65bf4d21c9bd4f90e53c778627571922e9e648ac1d5ffb377a8",
+        "text": "from pathlib import Path\nimport os,json,hashlib,subprocess,sys,datetime\nout=Path(os.environ['REACH_OUTPUT']);cwd=Path(os.environ['REACH_CWD']);phase=sys.argv[1]\nsha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()\noriginal=json.loads((out/'original-inputs.json').read_text())\nfor name in ['pool-before','pool-after','sheets']:\n assert sha(out/(name+'.json'))==original['files'][name]['sha256']\nassert sha(os.environ['ORACLE_ENGINE'])==original['files']['engine']['sha256']\nassert sha(os.environ['FUZZ_LEAN'])==os.environ['REACH_NATIVE_SHA256']\nassert sha(cwd/'oracle/fuzz/.work/sheets.json')==original['files']['sheets']['sha256']\nrevision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=cwd,text=True).strip();assert revision==os.environ['REACH_FORMAL_SHA']\nprod=subprocess.check_output(['git','-C',os.environ['DND_REPO'],'rev-parse','HEAD'],text=True).strip();assert prod=='45e71b9e65b80655e34725479f20d581596dd6d5'\nfiles=[*sorted((cwd/'oracle/fuzz').glob('*.mjs')),cwd/'oracle/fuzz/known.json',cwd/'oracle/adapters/ts.mjs',cwd/'oracle/compare.mjs',*sorted((cwd/'oracle').glob('*.generated.json')),*sorted((cwd/'Dnd').glob('*.lean'))]\nmanifest={str(p.relative_to(cwd)):sha(p) for p in files}\nrecord={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'formalRevision':revision,'productionRevision':prod,'native':os.environ['FUZZ_LEAN'],'nativeSha256':sha(os.environ['FUZZ_LEAN']),'engine':os.environ['ORACLE_ENGINE'],'engineSha256':sha(os.environ['ORACLE_ENGINE']),'sheetsSha256':sha(cwd/'oracle/fuzz/.work/sheets.json'),'sourceSha256':manifest,'seeds':[2,9,89,109,1109,3755,9873],'jobs':1,'shrink':0,'outerSeconds':150,'node':subprocess.check_output(['node','--version'],text=True).strip(),'pnpm':subprocess.check_output(['pnpm','--version'],text=True).strip(),'argv':'pnpm exec node oracle/fuzz/fuzz.mjs SEED SEED'}\nif phase=='end':\n before=json.loads((out/'run-start.json').read_text());assert before['sourceSha256']==manifest and before['nativeSha256']==record['nativeSha256'];assert subprocess.check_output(['git','status','--porcelain'],cwd=cwd,text=True)==''\n(out/('run-'+phase+'.json')).write_text(json.dumps(record,indent=2)+'\\n')\nprint(phase,revision,record['nativeSha256'])\n"
+      },
+      "replay.mjs": {
+        "path": "/tmp/lean1229/reach-recheck/replay.mjs",
+        "sha256": "b088ef5bc84928aab39c994c620d0077360d45f4f1047a9e9f396b416a8faf26",
+        "text": "import fs from 'node:fs';\nimport {spawnSync} from 'node:child_process';\nimport {pathToFileURL} from 'node:url';\nconst root=process.env.REACH_OUTPUT,cwd=process.env.REACH_CWD;\nconst {compareCase}=await import(pathToFileURL(`${cwd}/oracle/compare.mjs`));\nfor(const arm of ['before','after']) for(const seed of [2,9,89,109,1109,3755,9873]) {\n const stem=`${root}/${arm}/${seed}`,file=`${stem}.case.json`;\n if(!fs.existsSync(`${stem}.result.json`))continue;\n const r=JSON.parse(fs.readFileSync(`${stem}.result.json`)).all?.find(r=>r.seed===seed);\n if(r?.admission==null||!r.case)continue;\n fs.writeFileSync(file,JSON.stringify(r.case,null,2)+'\\n');fs.writeFileSync(`${stem}.trace.ndjson`,'');\n const opts={cwd,encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024};\n const ts=spawnSync(process.execPath,['oracle/adapters/ts.mjs',`${root}/replay-facade.mjs`,file],{...opts,env:{...process.env,WAVE6_ENGINE:process.env.ORACLE_ENGINE,WAVE6_TRACE:`${stem}.trace.ndjson`}});\n const lean=spawnSync(process.env.FUZZ_LEAN,['oracle/fuzz/.work/sheets.json',file],opts);\n for(const [name,p] of [['ts',ts],['lean',lean]]){fs.writeFileSync(`${stem}.${name}.ndjson`,p.stdout??'');fs.writeFileSync(`${stem}.${name}.stderr`,p.stderr??'');}\n fs.writeFileSync(`${stem}.replay-exits.json`,JSON.stringify({ts:{exit:ts.status,signal:ts.signal,error:ts.error?.message},lean:{exit:lean.status,signal:lean.signal,error:lean.error?.message}},null,2));\n let comparison;\n try { comparison=compareCase(r.case,JSON.parse(ts.stdout),JSON.parse(lean.stdout)); }\n catch(error) {comparison={status:'unavailable',error:error.message};}\n fs.writeFileSync(`${stem}.comparison.json`,JSON.stringify(comparison,null,2)+'\\n');\n}\n"
+      },
+      "replay-facade.mjs": {
+        "path": "/tmp/lean1229/reach-recheck/replay-facade.mjs",
+        "sha256": "75f034bfee32496a81bccb1b4460ebec016170385df245c2a7992b733304be14",
+        "text": "import fs from 'node:fs';\nimport { pathToFileURL } from 'node:url';\nconst real=await import(pathToFileURL(process.env.WAVE6_ENGINE).href);\nexport const {sdk,cc,types,gameFacts}=real;\nconst creatures=session=>session && [...session.state.combatants].map(([id,c])=>({id,hp:Number(c.hp),reactionAvailable:c.reactionAvailable,unconscious:c.standaloneConditions.unconscious??false}));\nexport const br={...real.br,settleBattleRuntimeTransaction(input){\n const result=real.br.settleBattleRuntimeTransaction(input);\n const session=result.tag==='needsHoles'?result.resolution.session:result.session;\n const presentations=real.br.battleAdmittedSpellPresentations(input.session);\n const spellOf=ref=>presentations.find(p=>p.procedureRef===ref)?.invocation.spellId;\n const frontier=result.frontier;\n fs.appendFileSync(process.env.WAVE6_TRACE,JSON.stringify({operation:input.operation,subjectSpell:spellOf(input.operation.subject?.procedureRef),result:result.tag,before:creatures(input.session),after:creatures(session),frontier:frontier && {kind:frontier.kind,replaySubject:frontier.replaySubject,holes:frontier.holes?.map(h=>({kind:h.kind,holeId:h.holeId,label:h.label,actorId:h.actorId})),choices:frontier.choices?.map(c=>({label:c.label,subject:c.subject,spell:spellOf(c.subject?.procedureRef)}))}})+'\\n');\n return result;\n}};\n"
+      },
+      "summarize.mjs": {
+        "path": "/tmp/lean1229/reach-recheck/summarize.mjs",
+        "sha256": "932540a633218b004b7c8115a2715df6222742fefc4d3e7901b1dbf4b8177fc5",
+        "text": "import fs from 'node:fs';\nimport {pathToFileURL} from 'node:url';\nconst root=process.env.REACH_OUTPUT,cwd=process.env.REACH_CWD;\nconst {findingOf}=await import(pathToFileURL(`${cwd}/oracle/fuzz/known.mjs`));\nconst read=p=>fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):null;\nconst nd=p=>fs.existsSync(p)?fs.readFileSync(p,'utf8').trim().split('\\n').filter(Boolean).map(s=>JSON.parse(s)):[];\nconst historical=read(`${root}/historical-per-seed.json`);\nconst rows=[];\nfor(const arm of ['before','after']) for(const seed of [2,9,89,109,1109,3755,9873]){\n const stem=`${root}/${arm}/${seed}`,raw=read(`${stem}.result.json`),r=raw?.all?.find(r=>r.seed===seed),testCase=read(`${stem}.case.json`);\n const trace=nd(`${stem}.trace.ndjson`),events=[];let secondary=null;\n const hunters=new Set(testCase?.roster.filter(e=>e.with?.huntersPrey==='nearbyDifferentTargetSameWeaponAttack').map(e=>e.id)??[]);\n for(const [index,t] of trace.entries()){\n  if(t.result==='invalid')continue;\n  const fills=t.operation?.fills??[];\n  const targets=fills.filter(f=>f.kind==='targetChoice'&&f.holeId?.includes('horde-breaker'));\n  if(targets.length)secondary=targets.at(-1).value;\n  const hordeOffer=t.frontier?.holes?.some(h=>h.holeId?.includes('horde-breaker:decision'))??false;\n  const hordeUse=fills.some(f=>f.kind==='unitFeatureDecision'&&f.holeId?.includes('horde-breaker:decision')&&f.value==='use');\n  const hordeDecline=fills.some(f=>f.kind==='unitFeatureDecision'&&f.holeId?.includes('horde-breaker:decision')&&f.value==='decline');\n  const hordeDamage=fills.some(f=>f.kind==='rolledDice'&&f.holeId?.includes('horde-breaker:damage'));\n  const rebukeOffer=t.frontier?.choices?.some(c=>c.spell==='hellish_rebuke')??false;\n  const rebukeSelected=t.subjectSpell==='hellish_rebuke';\n  const rebukeDamage=rebukeSelected&&fills.some(f=>f.kind==='rolledDice');\n  const hpChanges=(t.after??[]).flatMap(a=>{const b=t.before?.find(b=>b.id===a.id);return b&&b.hp!==a.hp?[{id:a.id,beforeHp:b.hp,afterHp:a.hp,hunter:hunters.has(a.id),downed:a.hp===0}]:[];});\n  if(hordeOffer||hordeUse||hordeDecline||hordeDamage||rebukeOffer||rebukeSelected)events.push({transaction:index,traceEngine:'TS',result:t.result,hordeOffer,hordeUse,hordeDecline,hordeDamageAnswerAccepted:hordeDamage,secondaryTarget:hordeDamage?secondary:null,secondaryHpChange:hordeDamage?hpChanges.find(c=>c.id===secondary)??null:null,rebukeOffer,rebukeSelected,rebukeDamageAnswerAccepted:rebukeDamage,hunterRebukeHpChanges:rebukeDamage?hpChanges.filter(c=>c.hunter):[],hpChanges});\n }\n const prior=historical.find(h=>h.arm===arm&&h.seed===seed);\n const openings=r?.openingAttempts??[],findings=(r?.found??[]).map(f=>({classification:findingOf(f)??'NEW',seenInOriginalSameArm:prior.rawFindings.some(p=>p.sig===f.sig),sig:f.sig,text:f.text,independentLaw:f.independentLaw??false}));\n const native=nd(`${stem}.lean.ndjson`)[0];\n rows.push({arm,seed,originalAdoptedRosterIdentical:JSON.stringify(r?.case?.roster)===JSON.stringify(prior.case.roster),originalAdoptedCommands:prior.steps,runExit:fs.existsSync(`${stem}.exit`)?Number(fs.readFileSync(`${stem}.exit`)):null,resultPresent:Boolean(r),admission:r?.admission??null,admitted:r?.admission!=null,openingAttempts:openings,failures:r?.failures??[],end:r?.end??null,nativeWinner:r?.end==='won',horizon:r?.end==='last step',adoptedCommandGroups:r?.steps??0,findings,replayExits:read(`${stem}.replay-exits.json`),comparison:read(`${stem}.comparison.json`),events,nativeReactionQuestionRows:(native?.log??[]).flatMap((row,index)=>/horde|hellish.?rebuke/i.test(JSON.stringify(row.state?.ask))?[{index,input:row.input,ask:row.state?.ask}]:[]),scope:'Reach events only from TS adopted-history replay; native raw questions/comparison retained independently; discarded proposals not counted as reached.'});\n}\nconst arms=Object.fromEntries(['before','after'].map(arm=>{\n const a=rows.filter(r=>r.arm===arm),has=key=>a.filter(r=>r.events.some(e=>e[key])).length;\n return[arm,{requestedSeeds:7,resultRows:a.filter(r=>r.resultPresent).length,openingProbes:a.reduce((n,r)=>n+r.openingAttempts.length,0),admittedHistories:a.filter(r=>r.admitted).length,openingOutcomeCounts:Object.fromEntries([...new Set(a.flatMap(r=>r.openingAttempts.map(o=>o.outcome)))].map(k=>[k,a.reduce((n,r)=>n+r.openingAttempts.filter(o=>o.outcome===k).length,0)])),horizons:a.filter(r=>r.horizon).length,nativeWinners:a.filter(r=>r.nativeWinner).length,adoptedCommandGroups:a.reduce((n,r)=>n+r.adoptedCommandGroups,0),hordeOfferHistories:has('hordeOffer'),hordeUseHistories:has('hordeUse'),hordeDamageAnswerHistories:has('hordeDamageAnswerAccepted'),hordeActualSecondaryHpDropHistories:a.filter(r=>r.events.some(e=>e.secondaryHpChange?.afterHp<e.secondaryHpChange?.beforeHp)).length,rebukeOfferHistories:has('rebukeOffer'),rebukeSelectedHistories:has('rebukeSelected'),rebukeDamageAnswerHistories:has('rebukeDamageAnswerAccepted'),hunterRebukedHistories:a.filter(r=>r.events.some(e=>e.hunterRebukeHpChanges.length)).length,hunterDownedByRebukeHistories:a.filter(r=>r.events.some(e=>e.hunterRebukeHpChanges.some(c=>c.downed))).length,rawFindingRecords:a.reduce((n,r)=>n+r.findings.length,0),rawNewFindingRecords:a.reduce((n,r)=>n+r.findings.filter(f=>f.classification==='NEW').length,0),findingLabels:[...new Set(a.flatMap(r=>r.findings.map(f=>f.classification)))].sort()}];\n}));\nconsole.log(JSON.stringify({method:'Bounded repeat of seven original roster-selected Wave6 seeds with both immutable pools. No statistical discovery-rate inference; native winner is not TS terminal. New raw finding records are not confirmed production defects. Setup failures are separate from admissions.',original:read(`${root}/original-inputs.json`),arms,rows},null,2));\n"
+      },
+      "verify-results.py": {
+        "path": "/tmp/lean1229/reach-recheck/verify-results.py",
+        "sha256": "c8e251c6ad00e3b39e57ef01ad6a52a2219b6c48126a35e3a9e24c25f05c131b",
+        "text": "import json,hashlib,subprocess\nfrom pathlib import Path\nout=Path('/tmp/lean1229/reach-recheck');read=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();s=read(out/'summary.json');assert len(s['rows'])==14\nassert [s['arms'][a]['adoptedCommandGroups'] for a in ['before','after']]==[68,71]\nassert all(r['admitted'] and r['admission']==1 and len(r['openingAttempts'])==1 and r['openingAttempts'][0]['outcome']=='admitted' and r['horizon'] and not r['nativeWinner'] and r['originalAdoptedRosterIdentical'] for r in s['rows'])\nassert sum(r['runExit']==0 for r in s['rows'])==13 and [(r['arm'],r['seed']) for r in s['rows'] if r['runExit']!=0]==[('after',89)]\ninputs=0\nfor r in s['rows']:\n stem=out/r['arm']/str(r['seed']);case=read(str(stem)+'.case.json');inputs+=len(case['inputs'])\n for engine in ['ts','lean']:\n  result=read(str(stem)+f'.{engine}.ndjson');assert not result.get('error') and len(result['log'])==len(case['inputs'])+1 and all(row.get('accepted')!=False for row in result['log'])\n  assert r['replayExits'][engine]['exit']==0 and not r['replayExits'][engine].get('signal') and not r['replayExits'][engine].get('error')\n assert r['comparison']['status']=='ok'\nassert s['arms']['after']['hordeOfferHistories']==3 and s['arms']['after']['hordeUseHistories']==2 and s['arms']['after']['hordeActualSecondaryHpDropHistories']==2\nassert s['arms']['after']['rebukeOfferHistories']==1 and s['arms']['after']['rebukeSelectedHistories']==0\nrows=read(out/'after/3755.lean.ndjson')['log'];ts=read(out/'after/3755.ts.ndjson')['log'];native=rows[6]['state'];prod=ts[6]['state'];assert native['ask']['options']==['hellish-rebuke'] and native['ask']['by']=='warlock'\nassert native['creatures']['warlock']['hp']==prod['creatures']['warlock']['hp']==7 and native['creatures']['ranger']['hp']==prod['creatures']['ranger']['hp']==92\ntrace=[json.loads(l) for l in (out/'after/3755.trace.ndjson').read_text().splitlines()];assert trace[8]['frontier']['choices'][0]['spell']=='hellish_rebuke' and trace[9]['operation']['fill']['value']=={'kind':'decline','responderId':'warlock'}\nassert rows[7]['input']=='decline hellish-rebuke' and rows[7]['state']['creatures']['warlock']['reaction'] and ts[7]['state']['creatures']['warlock']['reaction']\nstart=read(out/'run-start.json');end=read(out/'run-end.json');assert start['sourceSha256']==end['sourceSha256'] and start['nativeSha256']==end['nativeSha256']=='b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9';assert sha(out/'oracle-lean')==start['nativeSha256']\nassert subprocess.check_output(['git','status','--porcelain'],cwd='/tmp/lean1229/reach-recheck-worktree',text=True)==''\nreceipt={'status':'PASS','formalRevision':start['formalRevision'],'engineSha256':start['engineSha256'],'nativeSha256':start['nativeSha256'],'seedHistories':14,'adoptedReplayExecutions':14,'actualAcceptedOracleInputsPerEngine':inputs,'totalRowsPerEngine':inputs+14,'fuzzExit0':13,'fuzzExit1Finding':1,'adoptedReplayCLIExit0':28,'wholeCaseComparisonsAgree':14,'replayErrorsOrRejections':0,'nativeWinners':0,'unchangedSourceAndNativeHashes':True,'rebukeWitness':{'arm':'after','seed':3755,'nativeRow':6,'tsRow':6,'tsTraceTransaction':8,'warlockHpBefore':10,'warlockHpAfter':7,'rangerHp':92,'nextInput':'decline hellish-rebuke','nextNativeRow':7,'noRebukeTaken':True}}\n(out/'verification.json').write_text(json.dumps(receipt,indent=2)+'\\n');print(json.dumps(receipt))\n"
+      },
+      "seed89-triage/run.sh": {
+        "path": "/tmp/lean1229/reach-recheck/seed89-triage/run.sh",
+        "sha256": "d3be0845a251de148d0cdd29b44a2a8d93f2d2a0193b94b5848814fde430c143",
+        "text": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport FUZZ_LEAN=/tmp/lean1229/reach-recheck/oracle-lean\nsha256sum \"$ORACLE_ENGINE\" \"$FUZZ_LEAN\" > /tmp/lean1229/reach-recheck/seed89-triage/before.sha256\nnode /tmp/lean1229/reach-recheck/seed89-triage/replay.mjs\nsha256sum \"$ORACLE_ENGINE\" \"$FUZZ_LEAN\" > /tmp/lean1229/reach-recheck/seed89-triage/after.sha256\ncmp /tmp/lean1229/reach-recheck/seed89-triage/before.sha256 /tmp/lean1229/reach-recheck/seed89-triage/after.sha256\ngit rev-parse HEAD\n"
+      },
+      "seed89-triage/replay.mjs": {
+        "path": "/tmp/lean1229/reach-recheck/seed89-triage/replay.mjs",
+        "sha256": "16fc6a139d8539f4c9ab9b6372ec795810a71dbd889f4533b5edb4acaf55d431",
+        "text": "import fs from 'node:fs';\nimport {spawnSync} from 'node:child_process';\nimport {pathToFileURL} from 'node:url';\nimport assert from 'node:assert/strict';\nconst root='/tmp/lean1229/reach-recheck/seed89-triage',cwd='/tmp/lean1229/reach-recheck-worktree/formal/lean-battle-core';\nconst {compareCase}=await import(pathToFileURL(`${cwd}/oracle/compare.mjs`));\nconst finding=JSON.parse(fs.readFileSync(`${root}/finding.json`));\nconst rows=[];\nfor(const name of ['exact','matched-fact']){\n const file=`${root}/${name}.case.json`,c=JSON.parse(fs.readFileSync(file));fs.writeFileSync(`${root}/${name}.trace.ndjson`,'');\n const opts={cwd,encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024};\n const ts=spawnSync(process.execPath,['oracle/adapters/ts.mjs',`${root}/facade.mjs`,file],{...opts,env:{...process.env,WAVE6_ENGINE:process.env.ORACLE_ENGINE,WAVE6_TRACE:`${root}/${name}.trace.ndjson`}});\n const lean=spawnSync(process.env.FUZZ_LEAN,['oracle/fuzz/.work/sheets.json',file],opts);\n for(const [engine,result] of [['ts',ts],['lean',lean]]){fs.writeFileSync(`${root}/${name}.${engine}.json`,result.stdout??'');fs.writeFileSync(`${root}/${name}.${engine}.stderr`,result.stderr??'');assert.equal(result.status,0);}\n const a=JSON.parse(ts.stdout),b=JSON.parse(lean.stdout),comparison=compareCase(c,a,b);fs.writeFileSync(`${root}/${name}.comparison.json`,JSON.stringify(comparison,null,2)+'\\n');\n assert.equal(a.log.length,c.inputs.length+1);assert.equal(b.log.length,c.inputs.length+1);assert.ok(!a.error&&!b.error);\n if(name==='exact'){assert.equal(comparison.status,'DIFF');assert.equal(comparison.text,finding.text);}else assert.equal(comparison.status,'ok');\n rows.push({name,inputs:c.inputs.length,comparisonStatus:comparison.status,text:comparison.text,finalTs:a.log.at(-1).state.creatures,finalLean:b.log.at(-1).state.creatures});\n}\nfs.writeFileSync(`${root}/receipt.json`,JSON.stringify({scope:'Two diagnostic ordinary replays of one discarded finding prefix, not new random histories or ended battles; second control adds explicit caller proximity fact only.',rows},null,2)+'\\n');console.log(rows.map(r=>({name:r.name,status:r.comparisonStatus,text:r.text})));\n"
+      },
+      "seed89-triage/facade.mjs": {
+        "path": "/tmp/lean1229/reach-recheck/seed89-triage/facade.mjs",
+        "sha256": "d0bcc4a6303b69e36e1d554de942daba5748805084a282c1879a3678c4fae01a",
+        "text": "import fs from 'node:fs';\nimport { pathToFileURL } from 'node:url';\nconst real=await import(pathToFileURL(process.env.WAVE6_ENGINE).href);\nexport const {sdk,cc,types,gameFacts}=real;\nconst creatures=session=>session && [...session.state.combatants].map(([id,c])=>({id,hp:Number(c.hp),reactionAvailable:c.reactionAvailable,unconscious:c.standaloneConditions.unconscious??false}));\nexport const br={...real.br,settleBattleRuntimeTransaction(input){\n const result=real.br.settleBattleRuntimeTransaction(input);\n const session=result.tag==='needsHoles'?result.resolution.session:result.session;\n const presentations=real.br.battleAdmittedSpellPresentations(input.session);\n const spellOf=ref=>presentations.find(p=>p.procedureRef===ref)?.invocation.spellId;\n const frontier=result.frontier;\n fs.appendFileSync(process.env.WAVE6_TRACE,JSON.stringify({operation:input.operation,subjectSpell:spellOf(input.operation.subject?.procedureRef),result:result.tag,before:creatures(input.session),after:creatures(session),frontier:frontier && {kind:frontier.kind,replaySubject:frontier.replaySubject,holes:frontier.holes,choices:frontier.choices?.map(c=>({label:c.label,subject:c.subject,spell:spellOf(c.subject?.procedureRef)}))}})+'\\n');\n return result;\n}};\n"
+      }
+    },
+    "queueWaitMilliseconds": 331935,
+    "setupFailuresThisCampaign": 0,
+    "priorWave6SetupRepairs": "Prior pool-copy/wrapper repairs are retained in the original Wave6 report, outside its actual14histories; none rerun or counted here."
+  },
+  "rawArtifactManifest": {
+    "basePath": "/tmp/lean1229/reach-recheck",
+    "entries": 204,
+    "manifestSha256": "e6124e0a2405b8545356ac01b2b74e72d294e0518b99df9e46c6b3a4aea3b569",
+    "sha256": {
+      "after/109.case.json": "a15c07cd8f1fb771d89ff86965d66d8915009b31cd6de86659ab0ef2bd27c983",
+      "after/109.comparison.json": "23bb6b3c6330e3bc4982e09d7ea3d82aa4161e0860c4c2bf82d50611876c2e2c",
+      "after/109.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/109.lean.ndjson": "040bb8b5d9ed1e0e2e7ea6f49f78c9afa3aa5bd58ff7fe4d66549636a1443ad4",
+      "after/109.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/109.log": "0a0093ab6f2cca6da7b09e0f1665790443b101b8359c72af290c454016d38c5d",
+      "after/109.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/109.result.json": "ca4598b4cda3cd163a76dfc918e62fac827272a28848c021633f46698dc5c2b1",
+      "after/109.trace.ndjson": "d8e81f0247163c44cbc7e00597627b3f2a4ef56e8fe5c087bf484692dc7c41f3",
+      "after/109.ts.ndjson": "0724dd130aca3f0b239da19aea4140f51e35847d558656ee78b8f1ecb3868451",
+      "after/109.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/1109.case.json": "4cb844d1b2ddf6b4849687172fdf3d3edba018b18cab0bafeea1b5f35e6ef553",
+      "after/1109.comparison.json": "f658cd47f610dfbda60b76f91a0a2002057dc3854509074d14fd27c9704d770c",
+      "after/1109.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/1109.lean.ndjson": "eddffc178cf1c9ccc51f4d5276bbd5053529dda75a80501bef6b2c96291631c2",
+      "after/1109.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/1109.log": "df3e7512ea692d1e32871d21179867c3869e2cdef753a99cccb8cfe769bf7a42",
+      "after/1109.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/1109.result.json": "67e9450b66599fc8fd3f13dd63fe7d490fdcd87efd623c42006187bcaf44aed2",
+      "after/1109.trace.ndjson": "735935637133d8d13d9e08a5342db07803508828fdb7736ea5eb108fc572e66e",
+      "after/1109.ts.ndjson": "add1b7bf55b4a42d27a4ffc308856f3a614661daa0b0693350f22849c5b931d4",
+      "after/1109.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/2.case.json": "381e8effd7a0d9eb5719da6c922bfe84fb105613b481164299778e3988b283e1",
+      "after/2.comparison.json": "7ef42652a343c1c2a4311f82b9c5c9d3f5999324ab65888e40492b7e6b0c14c6",
+      "after/2.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/2.lean.ndjson": "6711df36ab23f9dee949e27357ec6321197892d3f94d885740ef0401be80baaf",
+      "after/2.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/2.log": "6dc9a31fb0f987141adf28e1a4988c1c00454d5c96064cb8e4d3aa67325e571f",
+      "after/2.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/2.result.json": "12c5c34e7510354439eb169cf9165e6becd0b559b3c7b7176a4f752038925f14",
+      "after/2.trace.ndjson": "13b0c3e4675da3251d4ec7240a6935e82d5f5d8c244569b2296c657e474b3733",
+      "after/2.ts.ndjson": "11bcb6b41ecc6e2b8140455d753b35003d7eed528e60fc745c3edbb4dd98f21e",
+      "after/2.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/3755.case.json": "7f9a798d1402175c96285e53624cb5e61dbd9a7d7494eb1809589dc3bb792a3e",
+      "after/3755.comparison.json": "1330fa6c4bb6b3aedcb043f8b170e6b79e5cb96a246fb0977674e18fcd88ee0d",
+      "after/3755.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/3755.lean.ndjson": "b85f4fffec5cccbe2fa10ae131a78d59f82af2a803cbfff38db4fe254af047c0",
+      "after/3755.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/3755.log": "5da1d087ce755f853877fd85fd0282c8dca0073038d28c86231d1531b5154f7d",
+      "after/3755.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/3755.result.json": "7bf1eba93ef477929f70f31671ce6a39371a0839eabaa1673aa86e10b9df5dcf",
+      "after/3755.trace.ndjson": "6aea3e10f04ee52717d54c536657824102c41ef0aecac051b8adda2fcce4aa76",
+      "after/3755.ts.ndjson": "f72bc576961d54aab8eb3c5554480dbec20c7771130f85cf5f4359830fb52547",
+      "after/3755.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/89.case.json": "f450f139d955dff1d08dca964eb22bd36eb7088f6a85e8ff279a85e5c9a6672b",
+      "after/89.comparison.json": "5c21d77d859975e1dee27fe2f9c7e70fb2ee4f7b4ea1280b23e9dc78b3665caf",
+      "after/89.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "after/89.lean.ndjson": "489dca930083ecc0896f057398261516ccfa68769debcf44a293675f362caea3",
+      "after/89.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/89.log": "458fc7c5cc723e7b4cdc4d37eae27b2f2fa5f9f88243cd942c7d783bfaf9f4f3",
+      "after/89.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/89.result.json": "364f3b3d4509d891df2ca229d25ccc2951897460f2b90707dc333a4ed7be7239",
+      "after/89.saved-new/seed-89-chill-touch.json": "fe170b56d72986ba4359a280889dffe7566b08019e571eae1ffa642f1b9d16ad",
+      "after/89.trace.ndjson": "c373f1ff18867e15e90640dfc8cd902075e3296046e2cbe71a9880a8e09277d5",
+      "after/89.ts.ndjson": "c1a20806d6181c6cb56208700eebdb81ca9311fd153ef88b6e38a3d25adabec7",
+      "after/89.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/9.case.json": "5f166de274aa697a4829e0c6fd7948833e75d4d8ebc371a575c1052b0d5f5ba8",
+      "after/9.comparison.json": "e7bf25af4a77582f709dac87dd9c04083de7b697653d8cd83cd07d67bc730660",
+      "after/9.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/9.lean.ndjson": "799e414fbc96a869604928b127f7480a42a631aa7c55ced55eb09228aea3e23b",
+      "after/9.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/9.log": "cb056c921d73116279cd80fe8c924d7e6624e128a68edf8e8feaec24eeb32322",
+      "after/9.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/9.result.json": "a4e0ea3dfe0123dba59bc811ce73c9bc165e1cf4a955de430c8b68d2d5cc9590",
+      "after/9.trace.ndjson": "488eb2d41811121a29c7d4b2b2b94096cd019640a4be962ac5a23d599d873a62",
+      "after/9.ts.ndjson": "77a8c21d754176cb01ab4f369698da05ac0b9fbc522ef3d195f180d7203a49b5",
+      "after/9.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/9873.case.json": "91bf743bd81c4e1b3473ace2be141cdc1d50a77f20e336247600f75025d31a26",
+      "after/9873.comparison.json": "61eef5be68d78c7f3eea0ba6f10b52f1f8580b82758400459bdc91f451b92cbe",
+      "after/9873.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "after/9873.lean.ndjson": "d7493897cd599b0ab24e90e3378ef38240bbcb3e6279280c7de526fe5f32d22f",
+      "after/9873.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after/9873.log": "aa3b94d009a71b3ab3f86f8ed8b64849c6ac5098fcda687cd5f24649f0812503",
+      "after/9873.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "after/9873.result.json": "e6d1fe469c43a499200bbc54ecc3cd31b58efbbe2708c37aa5b3f93f8ea5aa6a",
+      "after/9873.trace.ndjson": "33bf925e46df77aa231286db44b87489048552a8cd6e22eab3cc5f1cb84ee1ca",
+      "after/9873.ts.ndjson": "4345f1cab53ee15df12029da30a6ab6a71c7445e8a1e678ee48fbf8bee26fd37",
+      "after/9873.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/109.case.json": "c93473370d68e8477364afaf6e786274ac81861b480d6af2c15386e79358f888",
+      "before/109.comparison.json": "2408174a0b945801fb4f971bf7d046499d5c779fb4772dcd724c481895f1099d",
+      "before/109.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/109.lean.ndjson": "2f124154d2ce5815835d2e97be182d3362ca92604e2ec4c0ab8b4cd7f1783f42",
+      "before/109.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/109.log": "fb9397b5c300f9f3aa593e0da1affb2d58ab06ce26a9f9fab86c35d4959c6656",
+      "before/109.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/109.result.json": "871fa3c41008078fb40a60b901240ae1f5a51449ffbbb94b8045ecb77a643fb0",
+      "before/109.trace.ndjson": "f1da10f1be7db0ec43ae5c43011d784b510f746f9af86bbe9baecd652c172af8",
+      "before/109.ts.ndjson": "26f5aff1464c5ca245b57c7d33917d20f99c66f924dcbf078f0352359eb4aba5",
+      "before/109.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/1109.case.json": "cc4768bd2d308fc7ffc1a0c0710986bcb21bf245c0ac9807173eaf663b22b447",
+      "before/1109.comparison.json": "f658cd47f610dfbda60b76f91a0a2002057dc3854509074d14fd27c9704d770c",
+      "before/1109.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/1109.lean.ndjson": "a64c8dff761163eee25157851d1f39c265c57ec42decb4539e4f9261642adcf0",
+      "before/1109.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/1109.log": "8887a524c3eafb6642bba56b24b03f492d8e83782038170d3fceee36d54d64e1",
+      "before/1109.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/1109.result.json": "b7884e6ffeef05340d847c5e81314ced105663c93d5ef73c931f884f415dffaf",
+      "before/1109.trace.ndjson": "735935637133d8d13d9e08a5342db07803508828fdb7736ea5eb108fc572e66e",
+      "before/1109.ts.ndjson": "606f68148adcc1d7aa84de91ebd4eeee76956c528fec044a6f2a490fc6e8070a",
+      "before/1109.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/2.case.json": "9087e5d2276cecf3186b914af173357d1322dad6d668628b57add1be38ab2380",
+      "before/2.comparison.json": "7678568abfeb31e1da6e141d30165c36efd95618844e9988ad06fda7f2eaeb31",
+      "before/2.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/2.lean.ndjson": "8c7e642f96afbee45fc7e1c8d48fa0723981814c650421f1d313b5fc9c306ee0",
+      "before/2.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/2.log": "c8fc52c7b2c65bbbcae9ccf3cbf27652e10eccf403e3d8180b592665d80c5ec8",
+      "before/2.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/2.result.json": "e98485c95b0901b295244f223140eb40ada05f32dfaf7e2f611def3e6c0e49eb",
+      "before/2.trace.ndjson": "9b3481ff8fcb34c289459b13e8c10f363bb5c32d65dc40a2f25b7ed951e4a983",
+      "before/2.ts.ndjson": "30141fe086a0f939f2b22de032050dbd7bdd0732b02240aa70185cdcddad6713",
+      "before/2.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/3755.case.json": "062680903a920df3b5f6edeabc978c85d7f8a7dc19156992b2db6bbd000d3747",
+      "before/3755.comparison.json": "216a8f36eca897b6b087894c263462c49c90b15c7ad5f8733ffce9a3f716d640",
+      "before/3755.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/3755.lean.ndjson": "9708bb03943fbd5bb9859c3e31ff60c23f0578a9aeca9442335b5737e6588c51",
+      "before/3755.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/3755.log": "918cd5c2aec2e6962a0bd66b25c8abd3fa8d2632d8ab80779a38b5abd2ef48ce",
+      "before/3755.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/3755.result.json": "0cb7e500ca1d287ef8e4adf5a074f5f21627958df038b039caaa006ac58a57a4",
+      "before/3755.trace.ndjson": "19a33a042dc7d101859f867e2bd130c523f09e9cb6b6c25eacee89d38a5ed158",
+      "before/3755.ts.ndjson": "b32878f2054882acf2627aa394ff1d1c47f4ce3158a3459b18288bbe0ec37ab6",
+      "before/3755.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/89.case.json": "b2430d130f1ee4716e93750915b024d38dcd1f100785507e8d03fcb579cd9a2f",
+      "before/89.comparison.json": "85e6c0091b7a1181537d9d682797296bc51b730d7be4a69547dc8b3fd232b726",
+      "before/89.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/89.lean.ndjson": "97c98806d0f3d457f5be3fefd1d9aef494c630dd3750b8ae9e3c149ea272e353",
+      "before/89.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/89.log": "3258c11a07ef38be18c01441ed8f0ab6ce59c9912e8f8b9fa150a09d9c80aee0",
+      "before/89.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/89.result.json": "825a9879424dde46092641022f9ee91a0c55aceba1dc4379943358dada93b06e",
+      "before/89.trace.ndjson": "1a547c6656a42806e496fc3a445f52ce5c0860bf61479fe433afdd23aed6256a",
+      "before/89.ts.ndjson": "d52cbc99aadae9082d74e2296b6fd231dbd5c2acbee89d747eb7a997cd0d2f18",
+      "before/89.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/9.case.json": "06727d4781e8c687dc17e59ac54505081f784af6112a90f8b3f361a647d368bb",
+      "before/9.comparison.json": "841e37fb176eec4e0146cba752639e1765768e61ebf3a7fda5b5783d8dac3f56",
+      "before/9.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/9.lean.ndjson": "9dfe32c24836e2151f4501d2d9e0f05ca886d4af5f9207d34a1a8d793cfa6453",
+      "before/9.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/9.log": "895a76f8e43540d6a9cd41ca88fa2328e1a5933c414c4e842f0a9a47ed78d052",
+      "before/9.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/9.result.json": "66d458113cdfdd07008bf97f940f1c3cff5de66caa63616e5c098b9d92b69eab",
+      "before/9.trace.ndjson": "8154713b95e812a9bec0351a20920c1e7a25dcb393d1b6a514b614ecd6a132a5",
+      "before/9.ts.ndjson": "5d3d3fcdf7b84213bd0a1ca952e52534c4ccc67835a93a7db91840e41656ef44",
+      "before/9.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/9873.case.json": "273ff1210245419a71bf990b7211da90f1f767012f58a7ade673bcf0cd86817a",
+      "before/9873.comparison.json": "79012b895fbf530dedc9400a000a489c408aa9c45be45e421539b2ca115722ee",
+      "before/9873.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "before/9873.lean.ndjson": "0fdf140699d4f7a861fc678069140daff94867ab6658e667c59df37ab227c135",
+      "before/9873.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "before/9873.log": "6549b1286de614d5b8797edc6d95dcebc6637ab149d735ee402d0412e041483c",
+      "before/9873.replay-exits.json": "54d7da2a31d8f247ee81ed84be3231b96871ff4936b5a084f311931d64ae415b",
+      "before/9873.result.json": "09195d113aef93af4fec7196929e6cd1bfe80612d0973542d9897ffb4fb61f0f",
+      "before/9873.trace.ndjson": "c880414592aeb29ec5c2f51dc2778d4d1fbd86e71b89f44d9a7e5d48cbe3a5c1",
+      "before/9873.ts.ndjson": "d8e33b5dc36f63d88b854dab79d1cb9c019b79485a090b47191c0d7209d1318d",
+      "before/9873.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "caller-fact-alignment-proposal.md": "d891a3a94685310b513b54d2bb401a3c6e3f1fbe3f189abc11bbf3a56fb6058d",
+      "commands.md": "64f13f293d102864a138d25b095066bc5fe8629de7c13313a6906e1ec8556a3a",
+      "guarded-run.log": "0a721ff6b84c8f11df22ccdd55129db99c6774d2707fdddf5ed152c79450c0f6",
+      "historical-per-seed.json": "ffd38fee760dce6ff117f27289f8802b35d444c3d6386295e5f053a10c33e044",
+      "identity.py": "f852b2ce17a3f65bf4d21c9bd4f90e53c778627571922e9e648ac1d5ffb377a8",
+      "oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+      "orders-at-preparation.txt": "63619d7c3d84e7591f108d68921f9f95c156f83df8552c0af1acf6bd1699ff1b",
+      "orders-at-report.txt": "63619d7c3d84e7591f108d68921f9f95c156f83df8552c0af1acf6bd1699ff1b",
+      "original-inputs.json": "32d17c9bab78c34eafef4e538f1fbc635656c4c62cd8cb78a0c1a919d5969788",
+      "plan.md": "d171616870b8731d5b9e5e15db07b1e1705d4e967030b8b93357f5ef4230cb02",
+      "pool-after.json": "220d81f375e50c26d18b7c75243364853212000152175a281552cde292caf1db",
+      "pool-before.json": "7e9e8f18e609c4da90a89bed43f39627612b6c1d44b7271e6bfd31ba851be631",
+      "prepare-worktree.sh": "836693694a6fedf751ff8ce84bcaa7189b5b90fc18bda8b0ce74e402249f442f",
+      "prepared-scripts.sha256": "786c00df1e6c6fdaa077d9f369360668e8761097d413a126e264d0fd3fb5410b",
+      "replay-facade.mjs": "75f034bfee32496a81bccb1b4460ebec016170385df245c2a7992b733304be14",
+      "replay.mjs": "b088ef5bc84928aab39c994c620d0077360d45f4f1047a9e9f396b416a8faf26",
+      "report.md": "d1fb96d3704320922ec6ffeac51939cdcbee1b75d6c819c289a173c31cf6105c",
+      "run-end.json": "696aa65ef7a85e180d73f49a31205f74eaf01c783f07cdc19135688745247ec3",
+      "run-start.json": "9a637ccb6b9c9030babb4f441958e955c3ff0dc78e3ea5570fba52e001abfeb7",
+      "run.sh": "54a1076174d88095f5eb123dd8062c73a177ad3f7875ad5e9e4eae49ae9defcf",
+      "seed89-triage/after.sha256": "d04741acf6cdba12a5e7a28dfa70f6414cbbd4016bd10afc3ae4020a236d0143",
+      "seed89-triage/before.sha256": "d04741acf6cdba12a5e7a28dfa70f6414cbbd4016bd10afc3ae4020a236d0143",
+      "seed89-triage/exact.case.json": "02bd9cccbfb087884a63b4543cd0517f41a9ed24383d96b4b6f33f0aeba4253d",
+      "seed89-triage/exact.comparison.json": "40b633da0083d3667ad7854a1353c529a8103d21cd817030bb82a631c5227270",
+      "seed89-triage/exact.lean.json": "b4ce37b3ff3acbfb742ef5edaa5b187c6e8a2a22cef12661182781c92acae6f2",
+      "seed89-triage/exact.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed89-triage/exact.trace.ndjson": "953f6e9834c2224986e72017d21aa8169f4af0cb9336e21770b279a68f225d5e",
+      "seed89-triage/exact.ts.json": "8c2d2c2ffda7981bbc00095a4ed6bc6cc890414c5e806e0feacf7e5f384d15b2",
+      "seed89-triage/exact.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed89-triage/facade.mjs": "d0bcc4a6303b69e36e1d554de942daba5748805084a282c1879a3678c4fae01a",
+      "seed89-triage/finding.json": "d4614676d2a436595a41af0bd24f1b6b05c784be7fef92dadc93b27b7e3ab14e",
+      "seed89-triage/matched-fact.case.json": "46e001549a19091a6968b61754cd98b3fa630419f0385512506737fa6b0e47da",
+      "seed89-triage/matched-fact.comparison.json": "b264c7927b68d9413e6974d912c7ab96d4cbe3ad19ad02020f7e9db40c6ed4a5",
+      "seed89-triage/matched-fact.lean.json": "b16c1343ef4c7d91d90a6452a18049ac13ef20f139c5756ffe6fa50234e5ffd8",
+      "seed89-triage/matched-fact.lean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed89-triage/matched-fact.trace.ndjson": "953f6e9834c2224986e72017d21aa8169f4af0cb9336e21770b279a68f225d5e",
+      "seed89-triage/matched-fact.ts.json": "cd2367f569f770949bfbb28ca37e15cfe0fd3ab7025b80c0059c63ba56b5a9c8",
+      "seed89-triage/matched-fact.ts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed89-triage/receipt.json": "5f1736d6c0b92e6b9d89cf143e8dc3d33c35c931b0ae1eb60ba6b350a20ef5b9",
+      "seed89-triage/replay.mjs": "16fc6a139d8539f4c9ab9b6372ec795810a71dbd889f4533b5edb4acaf55d431",
+      "seed89-triage/report.md": "759d86c796b41c98fab780a6b97a3f21d3559cd72701149681cb3653c6cee44b",
+      "seed89-triage/run.log": "c2e4e72061ebc1bf5d335884aedb7c523e51cacfba27a80e1d3112ec77fae356",
+      "seed89-triage/run.sh": "d3be0845a251de148d0cdd29b44a2a8d93f2d2a0193b94b5848814fde430c143",
+      "selected-seeds.json": "66bec9409eeff38289d85a3027fa8467ba2e486227c71aff1228494a5422c908",
+      "sheets.json": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b",
+      "summarize.mjs": "932540a633218b004b7c8115a2715df6222742fefc4d3e7901b1dbf4b8177fc5",
+      "summary.json": "16e8b13ba19b2c97c28376bca90f8d3a8bc60c5f17afee733cd632a9a97614c8",
+      "verification.json": "2ba0ffa71501f782aeffc71aa22e881fffe4f00af74794ed06c2b5e3f34084cb",
+      "verify-results.py": "c8e251c6ad00e3b39e57ef01ad6a52a2219b6c48126a35e3a9e24c25f05c131b"
+    }
+  },
+  "limits": [
+    "Raw finding records include discarded proposals;14whole-case agreements concern only adopted histories.",
+    "No native winner or accepted Rebuke damage/surviving/downed Hunter interaction in this sample.",
+    "No statistical rate/performance/holdout inference.",
+    "No MCP readiness, Quint MBT or complete-candidate PASS claim.",
+    "No production issue or implementation/suppression/pool change."
+  ]
+}

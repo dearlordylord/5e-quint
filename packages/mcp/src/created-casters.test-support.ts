@@ -82,7 +82,7 @@ export const CASTERS = {
       "class_druid",
       ...Array<string>(8).fill("class_druid"),
     ] as const,
-    picks: {},
+    picks: { equipment_purchase: ["weapon_dagger"] },
     finalization: {
       druidCircleLand: { land: "polar" },
       druidWildShapeKnownFormStatBlockIds: druidLevelEightKnownFormStatBlockIds,
@@ -93,7 +93,7 @@ export const CASTERS = {
       "class_cleric",
       ...Array<string>(8).fill("class_cleric"),
     ] as const,
-    picks: {},
+    picks: { equipment_purchase: ["weapon_dagger"] },
     finalization: {},
   },
   wizard9: {

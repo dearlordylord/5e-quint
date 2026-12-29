@@ -51,6 +51,7 @@ import type {
   SpellTurnEndDamage,
   SpatialMeleeSpellAttackProxyActiveEffect,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
+  TurnEndEtherealPhaseRoll,
 } from "../active-effect/types.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import type {
@@ -60,6 +61,7 @@ import type {
   CantripSpellAttackSequenceTargeting,
   ConditionImmunityActiveEffectTemplate,
   CreatureTypeProtectionSpellTargeting,
+  SpellCreatureReanimation,
   SpellCreatureSummoning,
   HealingSpellActionCost,
   HealingSpellTargeting,
@@ -347,6 +349,20 @@ export type MeleeHitRetaliatoryDamageSpellProcedureExecution =
     };
     readonly modes: readonly MeleeHitRetaliatoryDamageMode[];
     readonly procedure: "meleeHitRetaliatoryDamage";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+export type TurnEndEtherealPhaseSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+    readonly phaseRoll: TurnEndEtherealPhaseRoll;
+    readonly procedure: "turnEndEtherealPhase";
     readonly resource: LeveledSpellInvocationResource;
     readonly spellCombiningKey: SpellCombiningKey;
   };
@@ -1275,6 +1291,19 @@ export type SunlightEmissionSpellProcedureExecution =
     };
   };
 
+export type MovementCostAreaSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly feetPerFoot: PositiveInteger;
+    readonly procedure: "movementCostArea";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
 export type SoundlessAreaSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1694,6 +1723,16 @@ export type CreatureSummoningSpellProcedureExecution =
     readonly resource: LeveledSpellInvocationResource;
     readonly spellCombiningKey: SpellCombiningKey;
     readonly summoning: SpellCreatureSummoning;
+  };
+
+export type CreatureReanimationSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "creatureReanimation";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+    readonly reanimation: SpellCreatureReanimation;
   };
 
 export type AccompaniedTeleportationSpellProcedureExecution =
@@ -2278,6 +2317,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly chainedSpellAttackDamage: ChainedSpellAttackDamageSpellProcedureExecution;
   readonly chosenDamageResistance: ChosenDamageResistanceSpellProcedureExecution;
   readonly meleeHitRetaliatoryDamage: MeleeHitRetaliatoryDamageSpellProcedureExecution;
+  readonly turnEndEtherealPhase: TurnEndEtherealPhaseSpellProcedureExecution;
   readonly spellEmanationAura: SpellEmanationAuraSpellProcedureExecution;
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
@@ -2327,6 +2367,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly creatureTypeWardedArea: CreatureTypeWardedAreaSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
+  readonly movementCostArea: MovementCostAreaSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;
@@ -2358,6 +2399,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly seeInvisibleObserverSight: SeeInvisibleObserverSightSpellProcedureExecution;
   readonly selfTeleport: SelfTeleportSpellProcedureExecution;
   readonly creatureSummoning: CreatureSummoningSpellProcedureExecution;
+  readonly creatureReanimation: CreatureReanimationSpellProcedureExecution;
   readonly accompaniedTeleportation: AccompaniedTeleportationSpellProcedureExecution;
   readonly selfTransformationMode: SelfTransformationModeSpellProcedureExecution;
   readonly triggeredArmorDefense: TriggeredArmorDefenseSpellProcedureExecution;

@@ -865,6 +865,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.orderSummonedCreatures": account(
+      "operation",
+      "runtimeCommand.orderSummonedCreatures",
+      at(
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts",
+        "resolveOrderSummonedCreatures",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -2331,6 +2340,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    reanimatedCreatures: account(
+      "continuation",
+      "reanimatedCreatures",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    summonedCreatureOrders: account(
+      "continuation",
+      "summonedCreatureOrders",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     accompaniedTeleportation: account(
       "continuation",
       "accompaniedTeleportation",
@@ -2982,6 +3009,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    turnEndEtherealPhase: account(
+      "dispatch",
+      "turnEndEtherealPhase",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     chosenDamageResistance: account(
       "dispatch",
       "chosenDamageResistance",
@@ -3297,6 +3333,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    movementCostArea: account(
+      "dispatch",
+      "movementCostArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     makeStable: account(
       "dispatch",
       "makeStable",
@@ -3543,6 +3588,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "dispatch",
       "creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    creatureReanimation: account(
+      "dispatch",
+      "creatureReanimation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3797,6 +3851,15 @@ export const OPERATION_ACCOUNTING = {
     meleeHitRetaliatoryDamage: account(
       "operation",
       "cast:meleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    turnEndEtherealPhase: account(
+      "operation",
+      "cast:turnEndEtherealPhase",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -4118,6 +4181,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    movementCostArea: account(
+      "operation",
+      "cast:movementCostArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     makeStable: account(
       "operation",
       "cast:makeStable",
@@ -4391,6 +4463,15 @@ export const OPERATION_ACCOUNTING = {
     creatureSummoning: account(
       "operation",
       "cast:creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    creatureReanimation: account(
+      "operation",
+      "cast:creatureReanimation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

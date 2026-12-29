@@ -126,6 +126,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "movableZoneReposition":
     case "movableZoneRam":
     case "dealPhantasmDamage":
+    case "orderSummonedCreatures":
       return "runtimeEffectControl";
     case "releaseSpellCreatedHeldObject":
       return "runtimeHeldObjectRelease";

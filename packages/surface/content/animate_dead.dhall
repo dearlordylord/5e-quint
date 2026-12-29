@@ -4,7 +4,9 @@
 -- The per-slot menu records newly animated Skeletons/Zombies:
 -- 1 at slot 3, plus 2 for each slot level above 3.
 -- Reasserting control has a separate limit: 4 at slot 3, plus 2
--- for each slot level above 3.
+-- for each slot level above 3. The count is one total for the casting:
+-- "a Skeleton if you chose bones or a Zombie if you chose a corpse", each
+-- from different remains, so one casting can make some of both.
 --
 -- PARTIAL.
 --   • The caller distinguishes animating new creatures from reasserting
@@ -39,44 +41,44 @@ let animateDead =
           , menu =
               [ { slotLevel = 3
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 1 }
-                    , { monsterId = "stat_block_zombie", count = 1 }
+                    [ { monsterId = "stat_block_skeleton", count = 1, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 1, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 4
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 3 }
-                    , { monsterId = "stat_block_zombie", count = 3 }
+                    [ { monsterId = "stat_block_skeleton", count = 3, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 3, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 5
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 5 }
-                    , { monsterId = "stat_block_zombie", count = 5 }
+                    [ { monsterId = "stat_block_skeleton", count = 5, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 5, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 6
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 7 }
-                    , { monsterId = "stat_block_zombie", count = 7 }
+                    [ { monsterId = "stat_block_skeleton", count = 7, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 7, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 7
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 9 }
-                    , { monsterId = "stat_block_zombie", count = 9 }
+                    [ { monsterId = "stat_block_skeleton", count = 9, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 9, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 8
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 11 }
-                    , { monsterId = "stat_block_zombie", count = 11 }
+                    [ { monsterId = "stat_block_skeleton", count = 11, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 11, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 9
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 13 }
-                    , { monsterId = "stat_block_zombie", count = 13 }
+                    [ { monsterId = "stat_block_skeleton", count = 13, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 13, remains = "corpse" }
                     ]
                 }
               ]

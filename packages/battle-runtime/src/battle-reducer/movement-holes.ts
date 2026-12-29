@@ -47,12 +47,19 @@ export function movementHole(
   actorId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
   fleesFromId?: CombatantId,
+  ordinaryTurnMovement = true,
 ): OrdinaryMovementHole {
   const budget = battleMovementBudgetForActor(state, actorId);
   return movementHoleWithBudget(
     actorId,
     budget.remainingFeet,
-    movementTableFacts(state, actorId, battleObserverSenses, fleesFromId),
+    movementTableFacts(
+      state,
+      actorId,
+      battleObserverSenses,
+      fleesFromId,
+      ordinaryTurnMovement,
+    ),
     budget.speedKinds.map((speedKind) => ({
       kind: speedKind.kind,
       movementBudgetFeet: speedKind.remainingFeet,
@@ -60,7 +67,21 @@ export function movementHole(
   );
 }
 
-/** The question of the Jump spell's jump also asks how the jumper lands. */
+function withoutSelfAltitude(
+  requests: BattleMovementHole["factRequests"],
+): BattleMovementHole["factRequests"] {
+  return requests.map((request) => {
+    if (request.kind !== "controlledVerticalSuspensionMovement") return request;
+    const { selfAltitude: _selfAltitude, ...surface } = request;
+    return surface;
+  });
+}
+
+/**
+ * The question of the Jump spell's jump also asks how the jumper lands. It asks
+ * for no area that prices each foot, since the jump has a price of its own
+ * (ASSUMPTIONS A62).
+ */
 export function fixedCostMovementReplacementHole(
   state: BattleState,
   hole: OrdinaryMovementHole,
@@ -69,7 +90,9 @@ export function fixedCostMovementReplacementHole(
   return {
     ...hole,
     factRequests: [
-      ...hole.factRequests,
+      ...withoutSelfAltitude(hole.factRequests).filter(
+        ({ kind }) => kind !== "movementCostArea",
+      ),
       {
         kind: "fixedCostMovementReplacement",
         required: true,
@@ -95,7 +118,7 @@ export function directedMovementHole(
   return {
     ...hole,
     factRequests: [
-      ...hole.factRequests,
+      ...withoutSelfAltitude(hole.factRequests),
       { kind: "directedMove", required: true, directionId },
     ],
   };

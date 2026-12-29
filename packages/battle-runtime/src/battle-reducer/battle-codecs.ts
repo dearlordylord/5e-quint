@@ -264,11 +264,13 @@ import {
   DifficultyClass,
   MovementFeet,
   PositiveIntegerSchema,
+  SPELL_REANIMATION_FORM_FIELDS,
   SpellCreatureSummoningFormsSchema,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
+  TurnEndEtherealPhaseRollSchema,
   PointOriginWallTargetingSchema,
   PointOriginDeflectingWallTargetingSchema,
 } from "./codec-building-blocks.ts";
@@ -286,6 +288,8 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
   BATTLE_ARRIVAL_SPACE_KINDS,
+  SUMMONED_CREATURE_GIVEN_ORDERS,
+  SUMMONED_CREATURE_ORDERS_STATUSES,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
@@ -411,6 +415,17 @@ const InitiativeScoreSchema = Schema.Number.pipe(
   Schema.brand("Integer"),
   Schema.brand("Initiative"),
   Schema.brand("InitiativeScore"),
+);
+const BattleAmmunitionStocksSchema = Schema.Array(
+  Schema.Struct({
+    ammunition: AmmunitionKindSchema,
+    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
+    remaining: ResourceCount,
+  }),
+);
+const IntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt()),
+  Schema.brand("Integer"),
 );
 const BattleCompanionHitPointsSchema = Schema.Struct({
   currentHp: PositiveHpSchema,
@@ -544,6 +559,11 @@ const BattleDirectionalPersistentAreaMovementFactSchema = Schema.Struct({
   directionId: BattleLineDirectionId,
 });
 
+const BattleMovementCostAreaSchema = Schema.Struct({
+  areaId: BattleAreaId,
+  feetPerFoot: PositiveIntegerSchema,
+});
+
 const BattleMovementFactRequestSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("creatureSpaceTraversal"),
@@ -577,12 +597,22 @@ const BattleMovementFactRequestSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
+    kind: Schema.Literal("movementCostArea"),
+    areas: Schema.NonEmptyArray(BattleMovementCostAreaSchema),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("controlledVerticalSuspensionMovement"),
     required: Schema.Literal(true),
     effectRef: BattleEffectExecutionRef,
     sourceCombatantId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     maxAltitudeChangeFeet: MovementFeet,
+    selfAltitude: Schema.optionalKey(
+      Schema.Struct({
+        remainingFeet: MovementFeet,
+        altitudeFeet: MovementFeet,
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("fixedCostMovementReplacement"),
@@ -4661,6 +4691,15 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
+    turnEndEtherealPhase: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      roll: TurnEndEtherealPhaseRollSchema,
+    }),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
     woundHitPointLoss: Schema.Struct({
       targetId: CombatantId,
       effectRef: BattleEffectExecutionRef,
@@ -4932,6 +4971,7 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("spellAreaChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
+    casterMayExcludeAreas: Schema.optionalKey(Schema.Literal(true)),
     area: Schema.Union([
       Schema.Struct({
         kind: Schema.Literal("pointOriginSphere"),
@@ -5012,6 +5052,36 @@ const BattleHolePayloadMembers = [
     summonerId: CombatantId,
     rangeFeet: MovementFeet,
     forms: SpellCreatureSummoningFormsSchema,
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("reanimatedCreatures"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    summonerId: CombatantId,
+    rangeFeet: MovementFeet,
+    maxCreatures: PositiveIntegerSchema,
+    forms: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...SPELL_REANIMATION_FORM_FIELDS,
+        initiativeModifier: IntegerSchema,
+        ammunitionKinds: Schema.Array(AmmunitionKindSchema),
+      }),
+    ),
+    bodyChoices: Schema.Array(CombatantId),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("summonedCreatureOrders"),
+    summonerId: CombatantId,
+    creatureChoices: Schema.NonEmptyArray(
+      Schema.Struct({
+        combatantId: CombatantId,
+        withinFeet: MovementFeet,
+        orders: Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
+      }),
+    ),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -6393,6 +6463,14 @@ const BattleMovementFillValueCommonSchemaFields = {
   directionalPersistentAreaMovement: Schema.optionalKey(
     BattleDirectionalPersistentAreaMovementFactSchema,
   ),
+  movementCostArea: Schema.optionalKey(
+    Schema.Struct({
+      kind: Schema.Literal("movementCostArea"),
+      crossings: Schema.NonEmptyArray(
+        Schema.Struct({ areaId: BattleAreaId, distanceFeet: MovementFeet }),
+      ),
+    }),
+  ),
   creatureSpaceTraversal: Schema.optionalKey(
     Schema.Struct({
       kind: Schema.Literal("occupiedCreatureSpaceTraversal"),
@@ -6486,19 +6564,34 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
     }),
   ),
   controlledVerticalSuspensionMovement: Schema.optionalKey(
-    Schema.Struct({
-      kind: Schema.Literal("controlledVerticalSuspensionMovement"),
-      effectRef: BattleEffectExecutionRef,
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      fixedObjectOrSurfaceWithinReach: Schema.Literal(true),
-      altitudeChange: Schema.optionalKey(
-        Schema.Struct({
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+        effectRef: BattleEffectExecutionRef,
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        movementMode: Schema.optionalKey(Schema.Never),
+        fixedObjectOrSurfaceWithinReach: Schema.Literal(true),
+        altitudeChange: Schema.optionalKey(
+          Schema.Struct({
+            direction: Schema.Literals(["up", "down"]),
+            distanceFeet: MovementFeet,
+          }),
+        ),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+        effectRef: BattleEffectExecutionRef,
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        movementMode: Schema.Literal("selfAltitude"),
+        fixedObjectOrSurfaceWithinReach: Schema.optionalKey(Schema.Never),
+        altitudeChange: Schema.Struct({
           direction: Schema.Literals(["up", "down"]),
           distanceFeet: MovementFeet,
         }),
-      ),
-    }),
+      }),
+    ]),
   ),
   brutalStrikeForcefulBlow: Schema.optionalKey(Schema.Never),
   additionalSpeedSegments: Schema.optionalKey(Schema.Never),
@@ -7047,6 +7140,10 @@ const battleFillUnionSchema = () =>
           insideIds: Schema.Array(CombatantId),
         }),
         Schema.Struct({
+          kind: Schema.Literal("movementCostArea"),
+          areaId: BattleAreaId,
+        }),
+        Schema.Struct({
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
           areaId: BattleAreaId,
           unaffectedCreatureIds: Schema.Array(CombatantId),
@@ -7307,6 +7404,43 @@ const battleFillUnionSchema = () =>
         positionId: BattleTablePositionId,
         distanceFeet: MovementFeet,
         occupancy: Schema.Literal("unoccupied"),
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("reanimatedCreatures"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        creatures: Schema.NonEmptyArray(
+          Schema.Struct({
+            combatantId: CombatantId,
+            formOrdinal: PositiveIntegerSchema,
+            remains: Schema.Union([
+              Schema.Struct({
+                kind: Schema.Literal("combatantBody"),
+                combatantId: CombatantId,
+              }),
+              Schema.Struct({ kind: Schema.Literal("otherRemains") }),
+            ]),
+            distanceFeet: MovementFeet,
+            ammunitionStocks: BattleAmmunitionStocksSchema,
+          }),
+        ),
+        initiativeRolls: Schema.NonEmptyArray(
+          Schema.Struct({ formOrdinal: PositiveIntegerSchema, d20: D20Roll }),
+        ),
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("summonedCreatureOrders"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        creatures: Schema.NonEmptyArray(
+          Schema.Struct({
+            combatantId: CombatantId,
+            distanceFeet: MovementFeet,
+          }),
+        ),
+        orders: Schema.Literals(SUMMONED_CREATURE_GIVEN_ORDERS),
       }),
     }),
     Schema.Struct({
@@ -7887,6 +8021,7 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   attackRollMadeThisTurn: Schema.Boolean,
   weaponChangeAfterAttack: Schema.Literals(WEAPON_CHANGE_AFTER_ATTACK_STATES),
   brutalStrikeChosenThisTurn: Schema.Boolean,
+  selfAltitudeMovementSpentFeet: Schema.optionalKey(MovementFeet),
   markedDamageSecondaryTargetUses: Schema.optionalKey(
     Schema.NonEmptyArray(BattleProcedureExecutionRef).pipe(
       Schema.check(Schema.isUnique()),
@@ -8119,11 +8254,6 @@ const StatBlockSpellcastingSpellSaveDcSchema = Schema.Number.pipe(
   Schema.brand("PositiveInteger"),
 );
 
-const StatBlockSpellcastingAttackBonusSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt()),
-  Schema.brand("Integer"),
-);
-
 const StatBlockSpellcastingGroupSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("at_will"),
@@ -8171,7 +8301,7 @@ const StatBlockSpellcastingProcedureSchema = Schema.Struct({
   procedureOrdinal: StatBlockProcedureOrdinalSchema,
   ability: AbilitySchema,
   spellSaveDc: Schema.optionalKey(StatBlockSpellcastingSpellSaveDcSchema),
-  spellAttackBonus: Schema.optionalKey(StatBlockSpellcastingAttackBonusSchema),
+  spellAttackBonus: Schema.optionalKey(IntegerSchema),
   components: Schema.optionalKey(
     Schema.Struct({
       v: Schema.Boolean,
@@ -8950,14 +9080,6 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
   ]),
 });
 
-const BattleAmmunitionStocksSchema = Schema.Array(
-  Schema.Struct({
-    ammunition: AmmunitionKindSchema,
-    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
-    remaining: ResourceCount,
-  }),
-);
-
 const StatBlockBattleCreatureOriginSnapshotSchema = Schema.Struct({
   kind: Schema.Literal("statBlock"),
   statBlockId: StatBlockId,
@@ -8978,6 +9100,10 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
   summonerId: Schema.optionalKey(CombatantId),
+  orders: Schema.optionalKey(
+    Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
+  ),
+  bodyReanimated: Schema.optionalKey(Schema.Literal(true)),
   mountId: Schema.optionalKey(CombatantId),
   initiative: InitiativeScoreSchema,
   hp: HpSchema,
@@ -10328,6 +10454,7 @@ function serializedBattleHoleExecutionReferences(
         acrobaticMovement: () => [],
         fixedCostMovementReplacement: () => [],
         directedMove: () => [],
+        movementCostArea: () => [],
         areaDifficultTerrain: ({ sources }) =>
           sources.flatMap((area) => [
             owned(area.sourceProcedureRef, area.sourceCombatantId),
@@ -10498,6 +10625,12 @@ function serializedBattleHoleExecutionReferences(
         activeOccurrenceSource(
           hole.rolledTurnBehavior,
           activeEffect("rolledTurnBehavior"),
+        ),
+      ),
+      Match.when({ turnEndEtherealPhase: Match.any }, (hole) =>
+        activeOccurrenceSource(
+          hole.turnEndEtherealPhase,
+          activeEffect("turnEndEtherealPhase"),
         ),
       ),
       Match.when({ woundHitPointLoss: Match.any }, (hole) => [
@@ -10896,6 +11029,10 @@ function serializedBattleHoleExecutionReferences(
       summonedCreaturePlacement: (value) => [
         source(value.sourceProcedureRef, value.summonerId),
       ],
+      reanimatedCreatures: (value) => [
+        source(value.sourceProcedureRef, value.summonerId),
+      ],
+      summonedCreatureOrders: () => [],
       accompaniedTeleportation: (value) => [
         source(value.sourceProcedureRef, value.actorId),
       ],
@@ -11202,6 +11339,7 @@ function serializedRuntimeCommandReferencePolicy(
       endPersistentAreaTraitForEnvironment: actorOwned,
       endBurningForEnvironment: actorOwned,
       dealPhantasmDamage: actorOwned,
+      orderSummonedCreatures: actorOwned,
       detachFromCreature: actorOwned,
       endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
@@ -12627,6 +12765,7 @@ const BattleSnapshotCommonFields = {
       insideIds: Schema.Array(CombatantId),
     }),
   ),
+  movementCostAreas: Schema.Array(BattleMovementCostAreaSchema),
   soundlessAreas: Schema.Array(
     Schema.Struct({
       sourceCombatantId: CombatantId,

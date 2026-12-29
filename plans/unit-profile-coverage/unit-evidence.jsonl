@@ -759,6 +759,7 @@
 {"unitId":"wind_wall","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-WIND-WALL","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"}}
 {"unitId":"wizard_sculpt_spells","evidence":{"tag":"deterministic-admission-projection","taskId":"L6-WIZARD-SCULPT-SPELLS","ownerPath":"packages/battle-runtime/src/sculpt-spells-runtime.test.ts"}}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-blink.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-BLINK"},"unitId":"blink"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/empowered-strikes-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
 {"unitId":"barbarian_primal_knowledge","evidence":{"tag":"deterministic-admission-projection","taskId":"L3-BARBARIAN-PRIMAL-KNOWLEDGE","ownerPath":"packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts"}}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"GH580-BARD-COUNTERCHARM"},"unitId":"bard_countercharm"}
@@ -776,3 +777,5 @@
 {"unitId":"silence","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SILENCE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-silence.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DIMENSION-DOOR"},"unitId":"dimension_door"}
 {"unitId":"magic_circle","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAGIC-CIRCLE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"}}
+{"unitId":"animate_dead","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-ANIMATE-DEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"}}
+{"unitId":"plant_growth","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-PLANT-GROWTH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"}}

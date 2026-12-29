@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "532fc0ac73800c56a3b276544df891152e85b4cd17605a0e466b0be2df9cb6ae"
+        "sha256": "98f203e02d982c54cf04916ad8a627ba73baed571091a692936fde017b69ad79"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "b2d42d86a4c822bd187bf9ca64202d17914b2db911885b72bf57dade495a2c24"
+        "sha256": "188090d9231ad9a24d21da80888892be03148923914c71bd76c4a6cab8bb01c5"
       }
     ]
   },
@@ -114,7 +114,9 @@
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
     "BATTLE.SPELL.PHANTASM",
     "BATTLE.SPELL.SOUNDLESS_AREA",
-    "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"
+    "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+    "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+    "BATTLE.SPELL.MOVEMENT_COST_AREA"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -193,7 +195,9 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
-      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"
+      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "BATTLE.SPELL.MOVEMENT_COST_AREA"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -271,7 +275,9 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
-      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"
+      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "BATTLE.SPELL.MOVEMENT_COST_AREA"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -349,7 +355,9 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
-      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"
+      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "BATTLE.SPELL.MOVEMENT_COST_AREA"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -461,7 +469,9 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
-      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"
+      "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
+      "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
+      "BATTLE.SPELL.MOVEMENT_COST_AREA"
     ]
   },
   "sourceOrPurePaths": [
@@ -655,6 +665,7 @@
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
+    "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
     "packages/battle-runtime/src/battle-reducer/movement-path.ts",
     "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts",
     "packages/battle-runtime/src/battle-reducer/movement-speed.ts",
@@ -710,6 +721,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movable-illumination-manifestation.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-light.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
@@ -736,6 +748,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/sunlight-emission.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-end-ethereal-phase.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts",
@@ -765,6 +778,7 @@
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts",
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/turn-end-ethereal-phase.ts",
     "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
     "packages/battle-runtime/src/battle-reducer/unit-features.ts",
     "packages/battle-runtime/src/battle-reducer/weapon-attack-duplicate-hit.ts",
@@ -797,6 +811,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
@@ -808,6 +823,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -837,6 +853,7 @@
     "packages/battle-runtime/battle-runtime-spell-rider-bridge.qnt",
     "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt",
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
@@ -886,6 +903,7 @@
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
+    "packages/battle-runtime/src/movement-cost-area.mbt.test.ts",
     "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
     "packages/battle-runtime/src/phantasm.mbt.test.ts",
     "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
@@ -912,11 +930,13 @@
     "packages/battle-runtime/src/sunlight-emission.mbt.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
     "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/turn-end-ethereal-phase.mbt.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-blink.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
@@ -951,6 +971,7 @@
     "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
@@ -1002,6 +1023,7 @@
     "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
     "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
     "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-movement-cost-area.mbt.qnt",
     "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-roll-modifier-active-effects.mbt.qnt",
@@ -1017,6 +1039,7 @@
     "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-sunlight-emission.mbt.qnt",
     "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt",
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
@@ -1025,13 +1048,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 165,
+      "semanticCore": 167,
       "bridge": 4,
-      "mbtFixture": 5,
+      "mbtFixture": 6,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 186
+      "totalResolvedOwnerPaths": 189
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1182,6 +1205,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
@@ -1193,6 +1217,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sunlight-emission-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-turn-end-ethereal-phase.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
@@ -1212,7 +1237,8 @@
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
         "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-turn-end-ethereal-phase.mbt.qnt"
       ],
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
@@ -1275,10 +1301,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 85,
-    "sourceOrPure": 351,
-    "parityOrFixture": 157,
-    "qntFixtureSpec": 44,
+    "obligationCount": 87,
+    "sourceOrPure": 357,
+    "parityOrFixture": 162,
+    "qntFixtureSpec": 46,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

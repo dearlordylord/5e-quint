@@ -4,7 +4,7 @@ import {
   applyCondition,
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
-import { movementFeet, type Condition } from "@dnd/shared/types";
+import { DieRollResult, movementFeet, type Condition } from "@dnd/shared/types";
 import {
   answered,
   begun,
@@ -30,6 +30,7 @@ import type { BattleCreatureState } from "./battle-state-execution.ts";
 import type { BattleMountAction } from "./battle-subjects.ts";
 import {
   actOf,
+  findSteedUnitId,
   steedBattle,
   steedId,
   withSteed,
@@ -81,6 +82,7 @@ export const onSteed = (input: SteedBattle = {}): BattlePlay =>
   commanded(besideSteed(input), "mountCreature");
 
 export const dimensionDoorUnitId = "dimension_door";
+const blinkUnitId = "blink";
 
 /** The foe has a spell for each of its turns in a long fight. */
 const CASTING_FOE: SteedBattle = {
@@ -101,6 +103,25 @@ const CASTING_FOE: SteedBattle = {
   }),
 };
 export const besideSteedAndCaster = (): BattlePlay => besideSteed(CASTING_FOE);
+/** The caster's turn beside its steed, once it has cast Blink. */
+export function blinkingBesideSteedAndCaster(): BattlePlay {
+  const play = nextRound(
+    besideSteed({
+      ...CASTING_FOE,
+      preparedSpells: [findSteedUnitId, blinkUnitId].map((unitId) =>
+        spellRecord(unitId),
+      ),
+      spellSlots: [
+        { spellLevel: 2, count: 1 },
+        { spellLevel: 3, count: 1 },
+      ],
+    }),
+  );
+  return begun(
+    play,
+    spellAct({ session: play.session, spellId: blinkUnitId, slotLevel: 3 }),
+  );
+}
 export const onSteedBesideCaster = (): BattlePlay => onSteed(CASTING_FOE);
 
 /**
@@ -308,13 +329,15 @@ type Answers = {
   readonly feet?: number;
   /** The rider's saving throw against falling off, a success if left out. */
   readonly total?: number;
+  /** Whether the rider's Blink takes it away as its turn ends. */
+  readonly vanishes?: boolean;
 };
 
-/** The table's answers to what mounting, moving and staying mounted ask. */
+/** The table's answers to what a turn of the rider and its steed asks. */
 export function mountedAnswer(
   play: BattlePlay,
   hole: BattleHole,
-  { feet = 0, total = Infinity }: Answers = {},
+  { feet = 0, total = Infinity, vanishes = false }: Answers = {},
 ): BattleFill {
   if (hole.kind === "movement")
     return {
@@ -333,6 +356,20 @@ export function mountedAnswer(
     return savingThrowOutcomeFill(hole, [
       { targetId: riderId, succeeded: total >= fixedDcOf(hole) },
     ]);
+  if ("turnEndEtherealPhase" in hole) {
+    const { phasesOnAtLeast } = hole.turnEndEtherealPhase.roll;
+    return {
+      kind: "rolledDice",
+      holeId: hole.holeId,
+      value: [
+        {
+          results: [
+            DieRollResult(vanishes ? phasesOnAtLeast : phasesOnAtLeast - 1),
+          ],
+        },
+      ],
+    };
+  }
   if ("mountReachRequest" in hole)
     return {
       kind: "targetSpatialFacts",
@@ -387,6 +424,9 @@ export const commanded = (
     );
   return current;
 };
+
+export const nextRound = (play: BattlePlay): BattlePlay =>
+  commanded(commanded(commanded(play, "endTurn"), "endTurn"), "endTurn");
 
 export const mountActionAct = (
   { session }: BattlePlay,

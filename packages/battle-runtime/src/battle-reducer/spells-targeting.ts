@@ -1072,6 +1072,7 @@ export function spellAreaChoiceHole(
           | "creatureTypeWardedArea"
           | "sunlightEmission"
           | "soundlessArea"
+          | "movementCostArea"
           | "magicSuppressionEmanation"
           | "magicSuppressionOngoingSpellEffect"
           | "persistentAreaSaveDamage"
@@ -1100,6 +1101,9 @@ export function spellAreaChoiceHole(
         : invocation.targeting,
     ...(spellAreaNeedsCasterSight(invocation, chosenBy)
       ? { requiresCasterSight: true as const }
+      : {}),
+    ...(invocation.procedure === "movementCostArea"
+      ? { casterMayExcludeAreas: true as const }
       : {}),
   };
 }
@@ -1133,6 +1137,7 @@ export function spellAreaChoiceHoleId(
         | "creatureTypeWardedArea"
         | "sunlightEmission"
         | "soundlessArea"
+        | "movementCostArea"
         | "magicSuppressionEmanation"
         | "magicSuppressionOngoingSpellEffect"
         | "persistentAreaSaveDamage"
@@ -1222,17 +1227,40 @@ export function spellTargetIsLegal(
 
 /**
  * Why a target that {@link spellTargetAdmission} refuses is refused: its answer
- * doesn't say that it is willing, or else what the spell's procedure says.
+ * doesn't say that it is willing, Total Cover blocks it, or the procedure's reason.
  */
 export function spellTargetRefusal(
   otherwise: string,
   ...args: Parameters<typeof spellTargetAdmission>
 ): string {
-  const [, , , invocation] = args;
-  return spellInvocationRequiresKnownWillingTarget(invocation) &&
+  const [state, actorId, targetId, invocation, facts, options] = args;
+  if (
+    spellInvocationRequiresKnownWillingTarget(invocation) &&
     spellTargetSatisfiesNonDispositionRequirements(...args)
-    ? "Spell target must be willing: its answer needs a spellTargetKnownWilling fact."
-    : otherwise;
+  )
+    return "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.";
+  if (
+    spellTargetNonDispositionAdmission(...args) === null &&
+    spellTargetNonDispositionAdmission(
+      state,
+      actorId,
+      targetId,
+      invocation,
+      facts.map((fact) => {
+        if (
+          (fact.kind !== "spellTarget" &&
+            fact.kind !== "spatialMeleeSpellAttackProxyTargetWithinReach") ||
+          fact.cover !== "total"
+        )
+          return fact;
+        const { cover: _cover, ...withoutCover } = fact;
+        return withoutCover;
+      }),
+      options,
+    ) !== null
+  )
+    return "Total Cover prevents directly targeting this spell target.";
+  return otherwise;
 }
 
 function spellTargetNonDispositionAdmission(
@@ -1694,7 +1722,14 @@ export function validateSpellTargetAllocation(
         facts,
       )
     ) {
-      return "Spell target allocation entries must be combatants within the selected spell's supported range.";
+      return spellTargetRefusal(
+        "Spell target allocation entries must be combatants within the selected spell's supported range.",
+        state,
+        actorId,
+        allocation.targetId,
+        invocation,
+        facts,
+      );
     }
     /* v8 ignore stop -- @preserve */
   }
@@ -1820,7 +1855,14 @@ function validateSpellTargetListEntry(
       facts,
     )
   ) {
-    return "Spell targets must be combatants within the selected spell's supported range.";
+    return spellTargetRefusal(
+      "Spell targets must be combatants within the selected spell's supported range.",
+      state,
+      actorId,
+      targetId,
+      invocation,
+      facts,
+    );
   }
   if (
     spellInvocationRequiresKnownWillingTarget(invocation) &&

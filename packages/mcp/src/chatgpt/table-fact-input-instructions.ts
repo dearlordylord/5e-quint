@@ -15,12 +15,14 @@ import {
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  ETHEREAL_PHASE_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   KNOWN_WILLING_INSTRUCTION,
   LINKED_EFFECT_INSTRUCTION,
+  MOVEMENT_COST_AREA_INSTRUCTION,
   MOVEMENT_FACT_INSTRUCTIONS,
   MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
@@ -41,7 +43,9 @@ import {
   SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  REANIMATED_CREATURES_INSTRUCTION,
   SUMMONED_CREATURE_INSTRUCTION,
+  SUMMONED_CREATURE_ORDERS_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
@@ -165,6 +169,10 @@ const FACT_INSTRUCTIONS: readonly {
     instruction: COMPELLED_ROUTE_INSTRUCTION,
   },
   {
+    applies: (hole) => "turnEndEtherealPhase" in hole,
+    instruction: ETHEREAL_PHASE_INSTRUCTION,
+  },
+  {
     applies: (hole) =>
       hole.kind === "spellTargetList" &&
       hole.targetHearingFactRequest !== undefined,
@@ -175,6 +183,11 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "spellAreaChoice" &&
       hole.area.kind === "pointOrObjectOriginSphere",
     instruction: SUNLIGHT_AREA_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" && hole.casterMayExcludeAreas === true,
+    instruction: MOVEMENT_COST_AREA_INSTRUCTION,
   },
   {
     applies: (hole) =>
@@ -202,6 +215,14 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) => hole.kind === "summonedCreaturePlacement",
     instruction: SUMMONED_CREATURE_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "reanimatedCreatures",
+    instruction: REANIMATED_CREATURES_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "summonedCreatureOrders",
+    instruction: SUMMONED_CREATURE_ORDERS_INSTRUCTION,
   },
 ];
 

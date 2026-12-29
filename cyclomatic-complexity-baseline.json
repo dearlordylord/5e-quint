@@ -77,9 +77,6 @@
       "module/binding:companionAttackActs": 9,
       "module/binding:discoverBattleActsWithoutRouteEvents": 41
     },
-    "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
-      "module/binding:applyBattleMovement": 10
-    },
     "packages/battle-runtime/src/battle-reducer/character-effective-loadout.ts": {
       "module/binding:characterEffectiveLoadoutFromOrigin": 9
     },
@@ -357,7 +354,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
       "module/binding:chainedSpellFillSet": 35,
-      "module/binding:resolveChainedSpellAttackDamageAct": 59
+      "module/binding:resolveChainedSpellAttackDamageAct": 58
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,

@@ -64,7 +64,7 @@ theorem save_outcome {ctx : Ctx} {a : Ability} {dc : DcSource} {g : Guard} {c d 
 /-- An effect that counts and hampers attacks against its bearer rules out Advantage, and
 gives Disadvantage unless something grants Advantage. -/
 theorem attackMode_hampered {c d : Creature} {m : Modes} {e : EffectInstance} (he : e ∈ d.counting)
-    (hdis : 0 < e.kind.contribution.defenseModes.dis) :
+    (hdis : 0 < (e.kind.ownContribution d).defenseModes.dis) :
     rs.attackMode c d m ≠ .advantage ∧
       ((rs.contribution c).attackModes.adv + (rs.contribution d).defenseModes.adv + m.adv = 0 →
         rs.attackMode c d m = .disadvantage) := by
@@ -117,13 +117,14 @@ theorem heeds_cons {c d : Creature} {e : EffectInstance} (h : d.effects = e :: c
 /-- What the same effect looks like among those of `c`. -/
 def newcomer (k : EffectKind) (x t : CreatureId) : EffectInstance := { kind := k, source := x, turnsLeft := k.expiry.turns, clock := t }
 
-/-- An effect that takes the place of none, that nothing else has waited for, and next to which the same castings count as before,
+/-- An effect that takes the place of none, that nothing else has waited for, and next to which the same castings count and retain their benefits as before,
 adds its own share and nothing else. -/
 theorem contribution_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x) (himm : k.conditionImmunities = [])
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
     (hlead : ∀ e ∈ c.effects, (c.gainEffect k x t).leads e = c.leads e)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + (newcomer k x t).share (c.gainEffect k x t) := by
   have : (c.effects.filter fun e => e.kind.id != k.id || k.stacks || (k.perSource && e.source != x)) = c.effects :=
     List.filter_eq_self.mpr fun e he => by
@@ -143,7 +144,7 @@ theorem contribution_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
   have hot : (c.gainEffect k x t).ownTags = c.ownTags := by simp only [Creature.ownTags, ha]; rfl
   have hsh : c.effects.map (·.share (c.gainEffect k x t)) = c.effects.map (·.share c) := List.map_congr_left fun e he => by
     have hd : (c.gainEffect k x t).heeds e = c.heeds e := by unfold Creature.heeds; rw [hh e he, hlead e he]
-    unfold EffectInstance.share; rw [hd]
+    unfold EffectInstance.share; rw [hd, hb e he]
     simp only [EffectKind.tagsOn, EffectKind.live, ha, hh e he]
   simp only [rs.contribution_effects, RuleSet.ownContribution, hown, hot]
   rw [hes, List.map_cons, Contribution.sum_cons, hsh, Contribution.add_comm (EffectInstance.share _ _), ← Contribution.add_assoc]
@@ -152,16 +153,17 @@ theorem ac_beside {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x) (himm : k.conditionImmunities = [])
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
     (hlead : ∀ e ∈ c.effects, (c.gainEffect k x t).leads e = c.leads e)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) (ha : c.plainArmor)
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) (ha : c.plainArmor)
     (hk : k.armorBase = none ∧ k.armorFloor = none) :
-    rs.ac (c.gainEffect k x t) = rs.ac c + if (c.gainEffect k x t).heeds (newcomer k x t) then k.contribution.acBonus else 0 := by
+    rs.ac (c.gainEffect k x t) = rs.ac c + if (c.gainEffect k x t).heeds (newcomer k x t) then (k.ownContribution (c.gainEffect k x t)).acBonus else 0 := by
   have ha' : (c.gainEffect k x t).plainArmor := by
     intro e he
     simp only [Creature.gainEffect, List.mem_cons, List.mem_filter] at he
     rcases he with rfl | he
     · exact hk
     · exact ha e he.1
-  rw [rs.ac_plain ha, rs.ac_plain ha', contribution_beside hkeep himm hdep hlead hown, Contribution.add_acBonus, EffectInstance.share_ac]
+  rw [rs.ac_plain ha, rs.ac_plain ha', contribution_beside hkeep himm hdep hlead hown hb, Contribution.add_acBonus, EffectInstance.share_ac]
   simp only [Creature.gainEffect, newcomer]; omega
 
 /-- Nothing that has another name changes which castings count. -/
@@ -190,17 +192,19 @@ theorem admits_newcomer {k : EffectKind} {x t : CreatureId} {c : Creature} (h : 
 /-- A fresh effect adds its contribution, and that of its conditions, once. -/
 theorem contribution_gainEffect {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hnew : c.Fresh k) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c)
+    (hkbenefit : k.ownContribution (c.gainEffect k x t) = k.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + k.totalOn c := by
   obtain ⟨hes, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hnew.id hnew.name
   have ha := admits_newcomer hes himm
   have hh : (c.gainEffect k x t).heeds (newcomer k x t) = true := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; simp [EffectKind.hangs, newcomer, hnew.itself]
-  rw [contribution_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown,
+  rw [contribution_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown hb,
     EffectInstance.share_all hh]
   congr 1
   change k.totalOn _ = _
-  simp only [EffectKind.totalOn, EffectKind.tagsOn, EffectKind.live, ha, EffectKind.hangs, hnew.itself]
+  simp only [EffectKind.totalOn, hkbenefit, EffectKind.tagsOn, EffectKind.live, ha, EffectKind.hangs, hnew.itself]
   rfl
 
 /-- An effect that hangs on another one, such as being Unconscious while Poisoned, adds the same while the other one is there, and
@@ -208,17 +212,19 @@ nothing at all without it. -/
 theorem contribution_hanging {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hid : ∀ e ∈ c.effects, e.kind.id ≠ k.id) (hname : ∀ e ∈ c.effects, e.kind.name ≠ k.name)
     (halone : ∀ e ∈ c.effects, e.kind.during ≠ some k.id) (hself : k.during ≠ some k.id) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c)
+    (hkbenefit : k.ownContribution (c.gainEffect k x t) = k.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + if k.hangs c then k.totalOn c else {} := by
   obtain ⟨hes, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hid hname
   have ha := admits_newcomer hes himm
   have hg : k.hangs (c.gainEffect k x t) = k.hangs c := hangs_cons hes hself
-  rw [contribution_beside (fun e he h => absurd h (hid e he)) himm (fun e he h => absurd h (halone e he)) h₁ hown]
+  rw [contribution_beside (fun e he h => absurd h (hid e he)) himm (fun e he h => absurd h (halone e he)) h₁ hown hb]
   have hd : (c.gainEffect k x t).heeds (newcomer k x t) = k.hangs c := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; exact hg
   unfold EffectInstance.share; rw [hd]
-  change _ + ((if k.hangs c = true then k.contribution else {}) + .sum ((k.tagsOn _).map (·.contribution))) = _
-  simp only [EffectKind.totalOn, EffectKind.tagsOn, EffectKind.live, ha, hg]
+  change _ + ((if k.hangs c = true then k.ownContribution (c.gainEffect k x t) else {}) + .sum ((k.tagsOn _).map (·.contribution))) = _
+  simp only [EffectKind.totalOn, hkbenefit, EffectKind.tagsOn, EffectKind.live, ha, hg]
   have hz : ∀ l : List ConditionTag, l.filter (fun _ => false) = [] := fun l => List.filter_eq_nil_iff.mpr fun _ _ => by simp
   cases hc : k.hangs c <;> simp [Contribution.zero_add, hz]
 
@@ -228,7 +234,8 @@ theorem contribution_weaker {k : EffectKind} {x t : CreatureId} {c : Creature} {
     (hst : k.stacks = false) (hb : b ∈ c.effects) (hn : b.kind.name = k.name) (hp : k.potency < b.kind.potency)
     (hx : ∀ e ∈ c.effects, e.kind.id = k.id → e.source ≠ x) (himm : k.conditionImmunities = []) (hd : k.during ≠ some k.id)
     (hdep : ∀ e ∈ c.effects, e.kind.during = some k.id → ∃ f ∈ c.effects, f.kind.id = k.id)
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hbenefit : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) :
     rs.contribution (c.gainEffect k x t) = rs.contribution c + .sum ((k.tagsOn c).map (·.contribution)) ∧
       (c.plainArmor → k.armorBase = none ∧ k.armorFloor = none → rs.ac (c.gainEffect k x t) = rs.ac c) := by
   have hkeep : ∀ e ∈ c.effects, e.kind.id = k.id → k.stacks = true ∨ k.perSource = true ∧ e.source ≠ x :=
@@ -253,19 +260,20 @@ theorem contribution_weaker {k : EffectKind} {x t : CreatureId} {c : Creature} {
     unfold Creature.heeds Creature.leads; rw [this]; simp [newcomer, hst, hps] at hne ⊢; exact fun _ => hne
   have had := admits_newcomer hes himm
   constructor
-  · rw [contribution_beside hkeep himm hdep hlead hown]
+  · rw [contribution_beside hkeep himm hdep hlead hown hbenefit]
     unfold EffectInstance.share; rw [hno]
     simp [newcomer, EffectKind.tagsOn, EffectKind.live, had, hangs_cons hes hd, Contribution.zero_add]
   · intro hpl hk
-    rw [ac_beside hkeep himm hdep hlead hown hpl hk, hno]; simp
+    rw [ac_beside hkeep himm hdep hlead hown hbenefit hpl hk, hno]; simp
 
 theorem ac_gainEffect {k : EffectKind} {x t : CreatureId} {c : Creature}
     (hnew : c.Fresh k) (himm : k.conditionImmunities = [])
-    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c) (ha : c.plainArmor)
+    (hown : rs.passivesOf (c.gainEffect k x t) = rs.passivesOf c)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution (c.gainEffect k x t) = e.kind.ownContribution c) (ha : c.plainArmor)
     (hk : k.armorBase = none ∧ k.armorFloor = none := by exact ⟨rfl, rfl⟩) :
-    rs.ac (c.gainEffect k x t) = rs.ac c + k.contribution.acBonus := by
+    rs.ac (c.gainEffect k x t) = rs.ac c + (k.ownContribution (c.gainEffect k x t)).acBonus := by
   obtain ⟨_, h₁, h₂⟩ := Creature.Fresh.leads (x := x) (t := t) hnew.id hnew.name
-  rw [ac_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown ha hk]
+  rw [ac_beside (fun e he h => absurd h (hnew.id e he)) himm (fun e he h => absurd h (hnew.alone e he)) h₁ hown hb ha hk]
   have : (c.gainEffect k x t).heeds (newcomer k x t) = true := by
     unfold Creature.heeds; rw [h₂, Bool.and_true]; simp [EffectKind.hangs, newcomer, hnew.itself]
   rw [this]; rfl
@@ -600,12 +608,29 @@ theorem launch_paid {a : CreatureId} {spec : ActionSpec} {ts : List CreatureId} 
 
 /-! ## Reactions -/
 
-/-- Whoever may react is alive (or has died of what happened, if the rule is about that), can pay, and the trigger is still true. In
+/-- Ordinary responses still need a living bearer; forced consequences can also apply while it is
+dying, and explicit posthumous responses require it to be down or dead. -/
+theorem ReactionSpec.ordinary_responder_life (spec : ReactionSpec) (life : Life)
+    (hf : spec.forced = false) :
+    spec.allowsResponderLife life = true ↔ (life = .alive ↔ spec.posthumous = false) := by
+  cases life <;> cases hp : spec.posthumous <;> simp [ReactionSpec.allowsResponderLife, hf, hp]
+
+theorem ReactionSpec.forced_responder_life (spec : ReactionSpec) (life : Life)
+    (hf : spec.forced = true) (hp : spec.posthumous = false) :
+    spec.allowsResponderLife life = true ↔ life ≠ .dead := by
+  simp [ReactionSpec.allowsResponderLife, hf, hp]
+
+theorem ReactionSpec.posthumous_responder_life (spec : ReactionSpec) (life : Life)
+    (hp : spec.posthumous = true) :
+    spec.allowsResponderLife life = true ↔ life ≠ .alive := by
+  simp [ReactionSpec.allowsResponderLife, hp]
+
+/-- Whoever may react meets its responder-life policy, can pay, and the trigger is still true. In
 particular nobody is asked about a hit that has become a miss. A condition that `spec` does not
 pose proves itself. -/
 structure MayReact (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec)
     (c d : Creature) : Prop where
-  alive : c.life = .alive ↔ spec.posthumous = false
+  lifeAllowed : spec.allowsResponderLife c.life = true
   role : s.inRole r c ctx spec.role = true
   hit : spec.trigger = .attackHit →
     rs.outcomeOf s ctx = some .hit ∨ rs.outcomeOf s ctx = some .critical := by nofun
@@ -649,6 +674,12 @@ structure MayReact (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec
   /-- It holds somebody. -/
   hangs : ∀ k, spec.aim = .bearer k → (s.bearer r k).isSome = true := by nofun
 
+/-- A response that is actually offered retains the original up-or-posthumous restriction.
+Forced ongoing consequences use the broader policy instead. -/
+theorem MayReact.alive (h : MayReact rs s ctx r spec c d) (hf : spec.forced = false) :
+    c.life = .alive ↔ spec.posthumous = false :=
+  (spec.ordinary_responder_life c.life hf).mp h.lifeAllowed
+
 theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : Creature}
     (hc : s.creature? r = some c) (hd : s.creature? ctx.source = some d) :
     eligible rs s ctx r spec = true ↔ MayReact rs s ctx r spec c d := by
@@ -656,14 +687,12 @@ theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : C
   constructor
   · intro h
     simp only [eligible, hc, hd, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true] at h
-    refine { alive := ?_, role := ?_, hit := ?_, miss := ?_, requires := ?_, sourceRequires := ?_
+    refine { lifeAllowed := ?_, role := ?_, hit := ?_, miss := ?_, requires := ?_, sourceRequires := ?_
              pays := ?_, bonusTurn := ?_, speaks := ?_, provoker := ?_, victim := ?_, placed := ?_, willing := ?_
              targetRequires := ?_, occasion := ?_, failed := ?_, unmade := ?_, struck := ?_, armed := ?_, fresh := ?_, foe := ?_, near := ?_, provoked := ?_, crowd := ?_, hangs := ?_ } <;>
       grind [RuleSet.stands, RuleSet.holds, State.standing, Option.any_eq_true, List.isEmpty_iff]
   · rintro ⟨hal, hrole, hhit, hmiss, hreq, hsreq, hpay, hbonus, hspeak, hprov, hvic, hplace, hwill, ht', hocc, hfail, hun, hstr, harm, hfresh, hfoe, hnear, hslip, hcrowd, hhang⟩
     have hslip : (!(spec.chases && rs.slips ctx d)) = true := by cases h : spec.chases <;> simp_all
-    have hal : ((c.life == .alive) != spec.posthumous) = true := by
-      cases hp : spec.posthumous <;> simp_all
     have hstands : rs.stands s ctx spec.trigger = true := by
       cases ht : spec.trigger <;> simp_all [RuleSet.stands, RuleSet.holds]
     have hstanding : s.standing ctx r spec = true := by
@@ -692,7 +721,8 @@ theorem offer_counterpart (h : s.Ready rs) {r : CreatureId} {spec : ReactionSpec
       (spec.aim = .target → s.lifeOf ctx.target ≠ .dead) := by
   cases h with
   | finished _ empty => rw [hs] at empty; cases empty
-  | pending _ _ hole =>
+  | pending live _ hole =>
+    have hf : spec.forced = false := (live.frames (.offer r spec ctx) (by simp [hs])).2.2.2.2
     simp only [State.AtHole, hs, Frame.need] at hole
     split at hole
     · rename_i he
@@ -701,7 +731,8 @@ theorem offer_counterpart (h : s.Ready rs) {r : CreatureId} {spec : ReactionSpec
         · exact ⟨_, _, ‹_›, ‹_›⟩
         · cases he
       have := (mayReact_iff hc hd).mp he
-      exact ⟨fun hp => by simpa [State.lifeOf, hc, hp] using this.alive,
+      have hal := this.alive hf
+      exact ⟨fun hp => by simpa [State.lifeOf, hc] using hal.mpr hp,
         fun ha => by simpa [State.lifeOf, hd] using this.provoker ha, this.victim⟩
     · cases hole
 
@@ -819,6 +850,27 @@ theorem unwind_hole {f : Frame} {rest : List Frame} (h : (f.need rs s).isSome = 
     simp only [Frame.need] at h
     unfold unwind unwindWith; split <;> simp_all
 
+/-- A down actor's automatic end uses the shared end frames and stops at their real next question.
+The nonempty pending frame keeps the turn from advancing; later answers see `ending = true`. -/
+theorem implicit_end_waits {u : State} (ho : s.outcome? = none)
+    (hu : unwind rs s.stack s = u) (hs : u.stack = [])
+    (he : u.ending = false) (hd : u.aliveAt u.turn = false)
+    {f : Frame} {rest : List Frame} (hf : (endTurn rs u u.heard).stack = f :: rest)
+    (hn : (f.need rs (endTurn rs u u.heard)).isSome = true) :
+    settle rs s = endTurn rs u u.heard := by
+  have hturn : unwindTurn rs s = endTurn rs u u.heard := by
+    unfold unwindTurn
+    rw [hu, ite_eq_left ⟨hs, he, hd⟩]
+    dsimp only
+    rw [hf, unwind_hole hn]
+    have hself : { endTurn rs u u.heard with stack := (endTurn rs u u.heard).stack } =
+        endTurn rs u u.heard := rfl
+    rw [hf] at hself
+    exact hself
+  unfold settle; rw [ho]; dsimp only
+  rw [hturn]
+  simp [hf]
+
 /-- Declining resumes exactly the interrupted frame. Nothing else changes. -/
 theorem decline_resumes (hs : s.Ready rs) {r : CreatureId} {spec : ReactionSpec} {ctx : Ctx}
     {f : Frame} {rest : List Frame} (hstack : s.stack = .offer r spec ctx :: f :: rest)
@@ -834,7 +886,7 @@ theorem decline_resumes (hs : s.Ready rs) {r : CreatureId} {spec : ReactionSpec}
     cases f with
     | offer | volley | cast | window => exact hf
     | proc ctx todo => cases todo <;> exact hf
-  unfold settle; rw [ho']; dsimp only
+  unfold settle unwindTurn; rw [ho']; dsimp only
   rw [unwind_hole hf']; simp
 
 /-- A finished procedure hands over to the frame below it. -/
@@ -1045,7 +1097,7 @@ theorem endTurn_waits (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.st
     cases f with
     | offer | volley | cast | window => exact hn
     | proc ctx todo => cases todo <;> exact hn
-  unfold settle; rw [ho']; dsimp only
+  unfold settle unwindTurn; rw [ho']; dsimp only
   rw [show (endTurn rs s).stack = f :: rest from hf, unwind_hole hn']; simp [endTurn]
 
 /-- With nothing due at its end, and nobody who could take a legendary action, the turn passes at
@@ -1058,7 +1110,7 @@ theorem endTurn_passes (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.s
   have he : endTurn rs s = { s with ending := true, heard := {} } := by
     have : endTurn rs s = { s with stack := (endTurn rs s).stack, ending := true, heard := {} } := rfl
     rw [this, hf, ← hs]
-  unfold settle; rw [ho', hf]; simp [he, unwind, unwindWith, hs]
+  unfold settle unwindTurn; rw [ho', hf]; simp [he, unwind, unwindWith, hs]
 
 /-- What is due at the start of a turn comes before the first command of that turn. A Death
 Saving Throw is the first of it, see `nextTurn_save`. -/

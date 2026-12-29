@@ -8,11 +8,12 @@ module battleRuntimeMountedCombatMbt {
   // and spells.md, "Find Steed": the steed "functions as a controlled mount
   // while you ride it".
   //
-  // A Medium caster beside its Large steed. On each of its turns a second
+  // A Medium caster under Blink beside its Large steed. On each of its turns a second
   // spellcaster shoves one of them, pushes both with a spell, commands the steed
   // to halt, turns the rider or its steed into a misty cloud, encloses one of
-  // them in a sphere, or teleports away with one of them. The caster can ready a movement and release it on any turn
-  // before its next. The turns go round: caster, steed, foe.
+  // them in a sphere, or teleports away with one of them. The caster can ready a
+  // movement and release it on any turn before its next, and may vanish at the
+  // end of its turn. The turns go round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
 
   type Turn = RidersTurn | MountsPlace | FoesTurn
@@ -69,6 +70,7 @@ module battleRuntimeMountedCombatMbt {
     not(fallOffSaveIsDue(pair)),
     not(pair.rider.incapacitated),
     not(pair.rider.mistyCloud),
+    not(pair.rider.vanished),
   }
 
   action goesOnWith(pair: Pair, turn: Turn, foeActed: bool, readiness: Readiness): bool =
@@ -92,9 +94,9 @@ module battleRuntimeMountedCombatMbt {
     goesOn(after, RidersTurn, qState.qFoeActed),
   }
 
-  // The caster has spent its action on the steed.
+  // The caster has spent its action on Blink.
   action init = goesOnWith({
-    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false },
+    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false, vanished: false },
     mount: {
       size: LARGE,
       speedFeet: 60,
@@ -161,7 +163,6 @@ module battleRuntimeMountedCombatMbt {
   action doReleaseMovement = {
     nondet feet = Set(5, 15, 30).oneOf()
     all {
-      feet > 0,
       movementCostFeet(feet, qState.qPair.rider.prone)
         <= qState.qOffers.readiedMovementFeet,
       goesOnWith(
@@ -195,7 +196,11 @@ module battleRuntimeMountedCombatMbt {
     val misty = if (shovesRider) pair.rider.mistyCloud else pair.mount.mistyCloud
     val enclosed = if (shovesRider) pair.rider.enclosed else pair.mount.enclosed
     onFoesTurn(
-      not(enclosed) and not(prone and misty),
+      and {
+        not(shovesRider and pair.rider.vanished),
+        not(enclosed),
+        not(prone and misty),
+      },
       afterShove(pair, shovesRider, prone),
     )
   }
@@ -203,7 +208,11 @@ module battleRuntimeMountedCombatMbt {
   // Nothing of the foe's gets through a barrier (spells.md, "Resilient Sphere").
   action doPushBoth =
     onFoesTurn(
-      not(qState.qPair.rider.enclosed) and not(qState.qPair.mount.enclosed),
+      and {
+        not(qState.qPair.rider.vanished),
+        not(qState.qPair.rider.enclosed),
+        not(qState.qPair.mount.enclosed),
+      },
       afterRiderAndMountMoved(qState.qPair),
     )
 
@@ -267,10 +276,18 @@ module battleRuntimeMountedCombatMbt {
     ),
   }
 
+  // Only the caster's turn asks whether it vanishes.
   action doEndTurn = all {
     nothingIsOwed,
+    nondet vanishes = oneOf(Bool)
     match qState.qTurn {
-      | RidersTurn => goesOn(afterMountsPlaceStarts(qState.qPair), MountsPlace, false)
+      | RidersTurn => goesOn(
+          afterMountsPlaceStarts(
+            if (vanishes) afterRiderVanishes(qState.qPair) else qState.qPair
+          ),
+          MountsPlace,
+          false,
+        )
       | MountsPlace => goesOn(afterMountsPlaceEnds(qState.qPair), FoesTurn, false)
       | FoesTurn => goesOnWith(afterRidersTurnStarts(qState.qPair), RidersTurn, false, CanReady)
     },

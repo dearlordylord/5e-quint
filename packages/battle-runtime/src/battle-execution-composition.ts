@@ -67,6 +67,7 @@ import {
   currentInterruptCheckpoint,
 } from "./battle-reducer/battle-snapshot.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
+import { subjectIsInProgress } from "./battle-reducer/subject-in-progress.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
@@ -584,8 +585,7 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
-      ended.interruptStack.length > 0 ||
-        ended.subjectResolutionPhase.kind === "subjectContinuation"
+      subjectIsInProgress(ended)
         ? ended
         : battleWithSharesUpToDate(
             battleWithRidesUpToDate(

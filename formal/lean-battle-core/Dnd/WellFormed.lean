@@ -172,9 +172,14 @@ def Aim.isEach : Aim → Bool
 /-- Only a consequence, or an answer with a price, is about several creatures, and only then is there a roll for all
 of them. -/
 def ReactionSpec.aimWF (r : ReactionSpec) : Bool :=
-  match r.aim with
+  (match r.aim with
   | .each _ => (r.forced || r.paid && r.onBehalf.isNone) && r.shared.all (·.dice.WF)
-  | _ => r.shared.isEmpty
+  | _ => r.shared.isEmpty) &&
+  r.responseTargeting.all (fun chosen =>
+    !r.forced && !r.compulsory &&
+    (match r.aim with | .each (.told _) => true | _ => false) &&
+    (match chosen.targeting with | .creatures n _ _ repeats => decide (0 < n) && !repeats | _ => false) &&
+    r.most.all (fun n => decide (chosen.targeting.max ≤ n)))
 
 /-- An answer costs a Reaction, unless it is a forced consequence or it is about somebody's own roll:
 the one who attacks may answer its hit, and the one who fails a save the failure. Without any price

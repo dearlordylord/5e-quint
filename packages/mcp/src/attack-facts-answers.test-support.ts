@@ -136,7 +136,9 @@ export const alsoHurts =
         },
         ...(hole.damageTakenReactionRequests === undefined
           ? []
-          : reportsAsAsked(hole)),
+          : reportsAsAsked(hole).filter(
+              ({ reactorId }) => reactorId === targetId,
+            )),
       ],
     };
   };

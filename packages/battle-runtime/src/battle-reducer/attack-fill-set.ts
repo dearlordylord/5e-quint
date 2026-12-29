@@ -37,6 +37,7 @@ import type { CombatantId } from "../identity.ts";
 import {
   parseAttackTargetChoiceFill,
   type BattleAttackTargetChoiceFill,
+  type TargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
 import {
   isSourceDamageRollPenaltyRollFill,
@@ -650,7 +651,7 @@ function processSelectedAttackSupportedFill(input: {
       processMovementFill(value, context),
     ),
     Match.when({ kind: "targetChoice" }, (value) =>
-      processParsedTargetChoiceFill({
+      processTargetChoiceFill({
         fill: value,
         context,
         attackerId: input.attackerId,
@@ -711,24 +712,6 @@ function unsupportedAttackFill(fill: BattleFill): SelectedAttackFillError {
   return selectedAttackFillError(
     "Fill " + fill.kind + " does not match the Attack replay holes.",
   );
-}
-
-function processParsedTargetChoiceFill(input: {
-  readonly fill: Extract<BattleFill, { readonly kind: "targetChoice" }>;
-  readonly context: SelectedAttackFillContext;
-  readonly attackerId: CombatantId;
-  readonly attackRelationshipDecisionRequired: boolean;
-}): SelectedAttackFillProcessingResult {
-  const parsed = parseAttackTargetChoiceFill(
-    input.fill,
-    input.attackerId,
-    input.attackRelationshipDecisionRequired,
-  );
-  if (parsed.tag === "invalid") return parsed;
-  return processTargetChoiceFill({
-    ...input,
-    fill: parsed.fill,
-  });
 }
 
 type UseWithTargetQuestion = {
@@ -913,7 +896,7 @@ function processMovementFill(
 }
 
 function parseAndRememberAttackTargetChoice(
-  fill: BattleAttackTargetChoiceFill,
+  fill: TargetChoiceFill,
   existing: BattleAttackTargetChoiceFill | undefined,
   message: string,
   attackerId: CombatantId,
@@ -931,8 +914,12 @@ function parseAndRememberAttackTargetChoice(
   return null;
 }
 
+/**
+ * Only the attack's own targets answer whether they are the attacker's enemy.
+ * The redirect's target is the reactor's to choose, so it has no such question.
+ */
 function processTargetChoiceFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -958,7 +945,7 @@ function processTargetChoiceFill(input: {
 }
 
 function processHuntersPreyHordeBreakerTargetFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -976,7 +963,7 @@ function processHuntersPreyHordeBreakerTargetFill(input: {
 }
 
 function processWeaponMasteryCleaveTargetFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -994,7 +981,7 @@ function processWeaponMasteryCleaveTargetFill(input: {
 }
 
 function processPrimaryAttackTargetChoiceFill(input: {
-  readonly fill: BattleAttackTargetChoiceFill;
+  readonly fill: TargetChoiceFill;
   readonly context: SelectedAttackFillContext;
   readonly attackerId: CombatantId;
   readonly attackRelationshipDecisionRequired: boolean;
@@ -1029,7 +1016,7 @@ function processPrimaryAttackTargetChoiceFill(input: {
 }
 
 function processAttackDamageReductionRedirectTargetFill(
-  fill: BattleAttackTargetChoiceFill,
+  fill: TargetChoiceFill,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
   return (

@@ -125,7 +125,9 @@ import {
   type ActionSearchSubject,
 } from "../battle-subjects.ts";
 import { CombatantId } from "../identity.ts";
+import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { endTurnAdvance } from "./turn-order-advance.ts";
 import {
   battleSubjectActorId,
   combatantCanTakeActions,
@@ -337,6 +339,10 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import {
+  creatureWithoutOrdersSubjectIssue,
+  resolveOrderSummonedCreatures,
+} from "./summoned-creature-orders.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
@@ -1393,6 +1399,20 @@ function pendingTurnStartIssue(
     : null;
 }
 
+/** The creatures whose turn the subject ends or starts: End Turn does both. */
+function turnActorIdsOf({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): readonly CombatantId[] {
+  if (isStartTurnSubject(subject)) return [subject.actorId];
+  if (subject.tag !== "runtimeCommand" || subject.command !== "endTurn")
+    return [];
+  const next = endTurnAdvance(state);
+  return next.tag === "living"
+    ? [subject.actorId, currentActing(next.initiative)]
+    : [subject.actorId];
+}
+
 function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
@@ -1403,7 +1423,11 @@ function reachAdmissionResult(
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
   const fillIssue =
-    awayFromBattlefieldFillIssue(input) ?? enclosingBarrierFillIssue(input);
+    awayFromBattlefieldFillIssue({
+      state: input.state,
+      fills: input.fills,
+      turnActorIds: turnActorIdsOf(input),
+    }) ?? enclosingBarrierFillIssue(input);
   return fillIssue === null
     ? null
     : invalidResult(input.state, "invalidFill", fillIssue);
@@ -1518,6 +1542,13 @@ function uncommittedBattleSubjectAdmissionResult(
   );
   if (rolledTurnBehaviorIssue !== null) {
     return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
+  }
+  const withoutOrdersIssue = creatureWithoutOrdersSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (withoutOrdersIssue !== null) {
+    return invalidResult(input.state, "staleSubject", withoutOrdersIssue);
   }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(
@@ -2129,6 +2160,9 @@ function resolveBattleSubjectAfterD20TestRerolls(
       return Match.value(subject).pipe(
         Match.when({ command: "dealPhantasmDamage" }, (damage) =>
           resolveDealPhantasmDamage({ ...input, subject: damage }),
+        ),
+        Match.when({ command: "orderSummonedCreatures" }, (orders) =>
+          resolveOrderSummonedCreatures({ ...input, subject: orders }),
         ),
         Match.when({ command: "grantedAreaSaveDamageAction" }, (areaDamage) =>
           resolveGrantedAreaSaveDamageActionCommand({

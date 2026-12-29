@@ -34,6 +34,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
@@ -1317,7 +1318,8 @@ function linkedDefenseResistanceDamageShareCaster(
   target: BattleCreatureState,
   casterId: CombatantId,
 ): BattleCreatureState | null {
-  const caster = state.combatants.get(casterId);
+  // A caster that isn't on the battlefield isn't affected by what happens there.
+  const caster = combatantOnBattlefield(state, casterId);
   if (
     caster === undefined ||
     caster.combatantId === target.combatantId ||

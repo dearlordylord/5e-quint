@@ -1,3 +1,10 @@
+import {
+  characterDraftId,
+  createCharacterDraft,
+  discoverCreationHoles,
+  fillCreationHoles,
+  EQUIPMENT_PURCHASE_CHOICE_KEY,
+} from "@dnd/character-creation-runtime";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -113,6 +120,49 @@ describe("Opaque Oracle corpus", () => {
       first.traces[0],
       first.traces[1],
     ]);
+  });
+
+  test("the fixed Barbarian buys its offered Longsword even when a potion is first", () => {
+    let draft = createCharacterDraft({
+      draftId: characterDraftId("opaque-oracle:purchase-regression"),
+    });
+    let checked = false;
+    for (const fills of enteredCase.creation.fillBatches) {
+      const purchase = discoverCreationHoles({ draft, unitLibrary }).find(
+        (hole) =>
+          hole.kind === "choice" &&
+          hole.source.tag === "unitChoice" &&
+          hole.source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY,
+      );
+      if (purchase?.kind === "choice") {
+        const fill = fills.find(
+          (candidate) => candidate.holeId === purchase.holeId,
+        );
+        if (fill?.kind === "choice") {
+          expect(purchase.options[0]?.unitRef?.unitId).toBe(
+            "potion_of_healing",
+          );
+          const longsword = purchase.options.find(
+            (option) => option.unitRef?.unitId === "weapon_longsword",
+          );
+          expect(longsword).toBeDefined();
+          expect(fill.optionIds).toEqual([longsword?.optionId]);
+          checked = true;
+        }
+      }
+      const result = fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills,
+      });
+      if (result.tag !== "accepted")
+        throw new Error("Corpus creation batch must remain accepted.");
+      draft = result.draft;
+    }
+    expect(checked).toBe(true);
+    expect(sourceCorpus.traces[0]?.creation.outcome.tag).toBe("built");
+    expect(sourceCorpus.traces[9]?.creation.outcome.tag).toBe("inputSurplus");
   });
 
   test("publishes every production-derived lifecycle and frontier witness", () => {

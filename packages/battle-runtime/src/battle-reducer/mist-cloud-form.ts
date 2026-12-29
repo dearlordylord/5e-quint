@@ -296,6 +296,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   endPersistentAreaTraitForEnvironment: null,
   endBurningForEnvironment: null,
   dealPhantasmDamage: null,
+  orderSummonedCreatures: null,
   endAttachment: null,
   linkedDefenseResistanceDamageShareSeparation: null,
   completeSuggestedActivity: null,

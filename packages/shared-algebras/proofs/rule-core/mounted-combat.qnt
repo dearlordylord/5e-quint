@@ -25,13 +25,17 @@
 // - .references/srd-5.2.1/spells.md, "Resilient Sphere": a sphere "encloses a
 //   Large or smaller creature", and "Nothing ... can pass through the barrier,
 //   in or out".
+// - .references/srd-5.2.1/spells.md, "Blink": the caster rolls "at the end of
+//   each of your turns", and may "vanish" until "the start of your next turn".
 //
 // Scope: one rider and one mount that shares its Initiative count and has its
 // own place directly after it. How a mount that has moved or acted on its
 // rider's turn has had its turn, and what is settled by a save, are readings
 // (ASSUMPTIONS.md A213), and so is that a misty cloud neither carries a rider
-// nor rides, and that a barrier around one of the two parts them. Whether the mount is willing, has the anatomy otherwise and is
-// within 5 feet, and where a rider lands, are the table's facts.
+// nor rides, that a barrier around one of the two parts them, and that a rider
+// that vanishes leaves its mount behind. Whether the mount is willing, has the
+// anatomy otherwise and is within 5 feet, and where a rider lands, are the
+// table's facts.
 
 module mountedCombat {
   pure val FALL_OFF_DC = 10
@@ -54,6 +58,8 @@ module mountedCombat {
     mistyCloud: bool,
     // A spell's barrier encloses it, and nobody else.
     enclosed: bool,
+    // A spell has it on another plane until its next turn.
+    vanished: bool,
   }
 
   type Mount = {
@@ -93,10 +99,17 @@ module mountedCombat {
     movementLeftFeet >= halfSpeedCostFeet(speedFeet),
   }
 
+  // Changing seat needs positive Speed, even when its rounded half costs 0.
+  // Standing retains its separate nonzero-price admission above.
+  pure def canPaySeatChange(speedFeet: int, movementLeftFeet: int): bool = and {
+    speedFeet > 0,
+    movementLeftFeet >= halfSpeedCostFeet(speedFeet),
+  }
+
   // A Prone creature's only movement options are to crawl and to stand.
   pure def riderCanChangeSeat(rider: Rider): bool = and {
     not(rider.prone),
-    canPayHalfSpeed(rider.speedFeet, rider.movementLeftFeet),
+    canPaySeatChange(rider.speedFeet, rider.movementLeftFeet),
   }
 
   pure def mountCanCarryRider(pair: Pair): bool = and {
@@ -105,6 +118,7 @@ module mountedCombat {
     not(pair.rider.mistyCloud),
     not(pair.mount.enclosed),
     not(pair.rider.enclosed),
+    not(pair.rider.vanished),
   }
 
   pure def canMount(pair: Pair, distanceFeet: int): bool = and {
@@ -155,7 +169,7 @@ module mountedCombat {
 
   pure def afterRidersTurnStarts(pair: Pair): Pair = {
     ...pair,
-    rider: { ...pair.rider, movementLeftFeet: pair.rider.speedFeet },
+    rider: { ...pair.rider, movementLeftFeet: pair.rider.speedFeet, vanished: false },
     mount: if (riderControlsMount(pair)) mountToDirect(pair.mount) else pair.mount,
   }
 
@@ -338,7 +352,7 @@ module mountedCombat {
   pure def movementAfterDismounting(pair: Pair, budgetFeet: int): int = {
     val speedFeet = pair.rider.speedFeet
     if (not(isMounted(pair))) budgetFeet
-    else if (pair.rider.prone or not(canPayHalfSpeed(speedFeet, budgetFeet))) 0
+    else if (pair.rider.prone or not(canPaySeatChange(speedFeet, budgetFeet))) 0
     else budgetFeet - halfSpeedCostFeet(speedFeet)
   }
 
@@ -362,6 +376,10 @@ module mountedCombat {
 
   pure def afterMountEnclosed(pair: Pair): Pair =
     afterRideChecked({ ...pair, mount: { ...pair.mount, enclosed: true } })
+
+  // At the end of its turn, before the mount's place in the order comes.
+  pure def afterRiderVanishes(pair: Pair): Pair =
+    afterRideChecked({ ...pair, rider: { ...pair.rider, vanished: true } })
 
   // The spell that had enclosed one of them is over. Nobody mounts by that.
   pure def afterBarrierEnds(pair: Pair): Pair = {

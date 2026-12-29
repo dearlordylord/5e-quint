@@ -60,6 +60,7 @@ const needed = (request: FactRequest): Partial<BattleMovementFillValue> =>
       acrobaticMovement: () => NOTHING_CROSSED,
       areaDifficultTerrain: () => NOTHING_CROSSED,
       directionalPersistentAreaMovement: () => NOTHING_CROSSED,
+      movementCostArea: () => NOTHING_CROSSED,
       fixedCostMovementReplacement: ({ kind }) => ({
         [kind]: {
           kind,

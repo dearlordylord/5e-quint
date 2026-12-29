@@ -285,6 +285,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
   dealPhantasmDamage: false,
+  orderSummonedCreatures: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

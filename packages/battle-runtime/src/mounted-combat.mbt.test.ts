@@ -2,7 +2,8 @@
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
 // spells.md, "Find Steed". A caster rides its steed beside a second spellcaster
 // that shoves them, pushes both with Thunderwave, or casts Command, Gaseous Form
-// or Resilient Sphere on one of them, or takes one along with Dimension Door, while it may have a movement readied. The
+// or Resilient Sphere on one of them, or takes one along with Dimension Door,
+// while the caster may have a movement readied and may vanish by Blink. The
 // model says what each step does; the driver plays it through the acts that the
 // battle offers.
 import {
@@ -18,6 +19,7 @@ import { movementFeet } from "@dnd/shared/types";
 import { expect, it } from "vitest";
 import { creatureIsMistCloud } from "./active-effect/mist-cloud-form.ts";
 import { playedThrough, type BattlePlay } from "./battle-play.test-support.ts";
+import { combatantIsOnEtherealPlane } from "./battle-reducer/away-from-battlefield.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { creatureIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
@@ -40,7 +42,7 @@ import {
   type BattleRuntimeCommand,
 } from "./index.ts";
 import {
-  besideSteedAndCaster,
+  blinkingBesideSteedAndCaster,
   broughtAlong,
   commanded,
   commandedToHalt,
@@ -87,7 +89,7 @@ const driverSchema = {
   doReleaseMovement: { feet: mbtPickSchemas.int },
   doMountDropsProne: {},
   doSave: { total: mbtPickSchemas.int },
-  doEndTurn: {},
+  doEndTurn: { vanishes: mbtPickSchemas.bool },
 } as const;
 
 const MOUNT_ACTION_OF: Readonly<Record<string, BattleMountAction>> = {
@@ -150,13 +152,13 @@ const isIncapacitated = (play: BattlePlay) =>
 
 const createMountedCombatDriver = () =>
   defineDriver(driverSchema, () => {
-    let play = besideSteedAndCaster();
+    let play = blinkingBesideSteedAndCaster();
     const commands = (command: BattleRuntimeCommand) => () => {
       play = commanded(play, command);
     };
     return {
       init: () => {
-        play = besideSteedAndCaster();
+        play = blinkingBesideSteedAndCaster();
       },
       doMount: commands("mountCreature"),
       doDismount: commands("dismount"),
@@ -201,7 +203,9 @@ const createMountedCombatDriver = () =>
       doSave: ({ total }) => {
         play = commanded(play, "saveToStayMounted", { total });
       },
-      doEndTurn: commands("endTurn"),
+      doEndTurn: ({ vanishes }) => {
+        play = commanded(play, "endTurn", { vanishes });
+      },
       getState: () => projection(play),
     };
   });
@@ -229,6 +233,7 @@ function projection(play: BattlePlay) {
     riderMisty: isMisty(riderId),
     mountMisty: isMisty(steedId),
     riderEnclosed: isEnclosed(riderId),
+    riderVanished: combatantIsOnEtherealPlane(creature(play, riderId)),
     mountEnclosed: isEnclosed(steedId),
     riderMovementLeft:
       turn === "RidersTurn" && !isMisty(riderId) && !isEnclosed(riderId)
@@ -289,6 +294,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     riderMisty: booleanField(rider, "mistyCloud"),
     mountMisty: booleanField(mount, "mistyCloud"),
     riderEnclosed: booleanField(rider, "enclosed"),
+    riderVanished: booleanField(rider, "vanished"),
     mountEnclosed: booleanField(mount, "enclosed"),
     riderMovementLeft:
       ridersTurn &&

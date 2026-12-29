@@ -159,29 +159,145 @@ export function verificationPlan(
       "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
     ].includes(path),
   );
+  const changedDiceRefusals = paths.some((path) =>
+    [
+      "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-helpers.ts",
+      "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+    ].includes(path),
+  );
   return {
     kind: "plan",
     base,
     revision,
     changedPaths: paths,
-    earlyTests: changedToolCatalog
-      ? [
-          {
-            package: "@dnd/mcp",
-            cwd: "packages/mcp",
-            argv: [
-              "pnpm",
-              "--filter",
-              "@dnd/mcp",
-              "run",
-              "test",
-              "src/hosted-protocol-host-factory.test.ts",
-              "src/chatgpt/tool-surface.test.ts",
-              "src/http-stdio-parity.test.ts",
-            ],
-          },
-        ]
-      : [],
+    earlyTests: [
+      ...(paths.some((path) =>
+        [
+          "packages/surface/content/magic_item_potions_of_healing.dhall",
+          "packages/surface/content/magic_item_potions_of_healing.json",
+        ].includes(path),
+      )
+        ? [
+            {
+              package: "@dnd/character-battle-runtime",
+              cwd: "packages/character-battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/character-battle-runtime",
+                "run",
+                "test",
+                "src/wand-of-paralysis-sdk-handoff.test.ts",
+              ],
+            },
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/starting-equipment-weapons-play.test.ts",
+                "src/potion-of-healing-created-play.test.ts",
+                "src/creation-fixture-options.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(changedToolCatalog
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/hosted-protocol-host-factory.test.ts",
+                "src/chatgpt/tool-surface.test.ts",
+                "src/http-stdio-parity.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(paths.includes(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
+      )
+        ? [
+            {
+              package: "@dnd/battle-runtime",
+              cwd: "packages/battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/battle-runtime",
+                "run",
+                "test",
+                "src/unit-profile-admission-resilient-sphere.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(changedDiceRefusals
+        ? [
+            {
+              package: "@dnd/battle-runtime",
+              cwd: "packages/battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/battle-runtime",
+                "run",
+                "test",
+                "src/dragonborn-breath-weapon-runtime.test.ts",
+                "src/druid-lands-aid-area-save-damage-healing.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(changedDiceRefusals
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/cleric-divine-spark-play.test.ts",
+                "src/lowering-dice-features-play.test.ts",
+              ],
+            },
+          ]
+        : []),
+      ...(paths.includes(
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
+      )
+        ? [
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/impossible-readied-spell.test.ts",
+                "src/resilient-sphere-played.test.ts",
+                "src/sphere-and-familiar-targets-play.test.ts",
+              ],
+            },
+          ]
+        : []),
+    ],
     unownedPaths,
     packages: affected.map((pkg) => ({
       name: pkg.name,

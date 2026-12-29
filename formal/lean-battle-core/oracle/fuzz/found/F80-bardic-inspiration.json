@@ -33,9 +33,5 @@
  ],
  "inputs": [
   "bardic-inspiration friend"
- ],
- "known": {
-  "finding": "F80",
-  "says": "at input 1 \"bardic-inspiration friend\": TS [rejected: bad-target] Lean [accepted; + friend has bardic-inspiration; turn.bonusAction: 1 -> 0]"
- }
+ ]
 }

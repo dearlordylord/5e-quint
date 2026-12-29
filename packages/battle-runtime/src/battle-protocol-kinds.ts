@@ -285,6 +285,14 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "wildShapeEquipmentDisposition",
         () => "wildShapeEquipmentDisposition" as const,
       ),
+      byBattleFillKind(
+        "reanimatedCreatures",
+        () => "reanimatedCreatures" as const,
+      ),
+      byBattleFillKind(
+        "summonedCreatureOrders",
+        () => "summonedCreatureOrders" as const,
+      ),
       Match.exhaustive,
     );
 }
@@ -556,6 +564,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeMovement" as const,
       ),
       byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
+      byCommand(
+        "orderSummonedCreatures",
+        () => "runtimeEffectControl" as const,
+      ),
       byCommand(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,

@@ -80,6 +80,88 @@ theorem Creature.Bears.live (h : c.Bears e) (himm : e.kind.conditionImmunities =
     funext t; simp [Creature.admits, Creature.without, hp.any_eq, himm]
   unfold EffectKind.live; rw [ha, h.hangs hk]
 
+/-- Removing an effect with no Speed data leaves the ordered Speed grants unchanged. -/
+private theorem speed_data_without {e : EffectInstance} (hs : e.kind.speed = {}) (es : List EffectInstance) :
+    es.findSome? (·.kind.speed.only) = (es.erase e).findSome? (·.kind.speed.only) ∧
+      es.flatMap (·.kind.speed.grants) = (es.erase e).flatMap (·.kind.speed.grants) := by
+  induction es with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons a es ih =>
+    by_cases ha : a = e
+    · subst a; simp [hs]
+    · rw [List.erase_cons_tail (by simpa using ha)]
+      simp [List.findSome?_cons, List.flatMap_cons, ih.1, ih.2]
+
+/-- The effective numerical speeds are unchanged by removing a Speed-neutral effect whose peers still count. -/
+theorem Creature.speedOf_without (hb : c.Bears e) (hs : e.kind.speed = {}) (kind : SpeedKind) :
+    (c.without e).speedOf kind = c.speedOf kind := by
+  have hd := speed_data_without hs c.effects
+  have hp : (c.without e).plainSpeed kind = c.plainSpeed kind := by
+    simp only [Creature.plainSpeed, Creature.without, hd.1, hd.2]
+  have hsum : (c.counting.map (·.kind.speed.plus)).sum = ((e :: (c.without e).counting).map (·.kind.speed.plus)).sum :=
+    (hb.counting.map (fun x => x.kind.speed.plus)).foldr_eq' (f := fun (a b : Int) => a + b) (fun _ _ _ _ _ => by omega) (0 : Int)
+  have hdouble := ((hb.counting.filter (·.kind.speed.doubled)).length_eq)
+  have hhalf := ((hb.counting.filter (·.kind.speed.halved)).length_eq)
+  simp only [List.map_cons, List.sum_cons, List.filter_cons, hs] at hsum hdouble hhalf
+  simp only [Creature.speedOf, hp, hsum, hdouble, hhalf]
+  simp
+
+/-- Removing a condition-free effect cannot change condition membership when no peer depends on it. -/
+theorem Creature.has_without (he : e ∈ c.effects) (himm : e.kind.conditionImmunities = [])
+    (hcon : e.kind.conditions = []) (hfree : ∀ f ∈ c.effects, f.kind.during ≠ some e.kind.id) :
+    (c.without e).has = c.has := by
+  have hp := List.perm_cons_erase he
+  have ha : (c.without e).admits = c.admits := by
+    funext t; simp [Creature.admits, Creature.without, hp.any_eq, himm]
+  have hu : ∀ x ∈ c.effects, x.kind.tagsOn (c.without e) = x.kind.tagsOn c := fun x hx => by
+    simp only [EffectKind.tagsOn, EffectKind.live, ha, hangs_without he (hfree x hx)]
+  have ho : (c.without e).ownTags = c.ownTags := by simp only [Creature.ownTags, ha]; rfl
+  funext t
+  rw [Bool.eq_iff_iff]
+  simp only [Creature.has, Creature.tags, List.contains_iff_mem, List.mem_append, List.mem_flatMap, ho]
+  constructor
+  · rintro (h | ⟨x, hx, h⟩)
+    · exact .inl h
+    · exact .inr ⟨x, List.mem_of_mem_erase hx, (hu x (List.mem_of_mem_erase hx)) ▸ h⟩
+  · rintro (h | ⟨x, hx, h⟩)
+    · exact .inl h
+    · by_cases hxe : x = e
+      · subst x; simp [EffectKind.tagsOn, hcon] at h
+      · exact .inr ⟨x, (List.mem_erase_of_ne hxe).mpr hx, (hu x hx).symm ▸ h⟩
+
+/-- A neutral effect does not change any declarative contribution requirement when removed. -/
+theorem Creature.benefits_without (he : e ∈ c.effects)
+    (hfree : ∀ f ∈ c.effects, f.kind.during ≠ some e.kind.id)
+    (hs : ∀ kind, (c.without e).speedOf kind = c.speedOf kind)
+    (himm : e.kind.conditionImmunities = []) (hcon : e.kind.conditions = []) (hbars : e.kind.bars = [])
+    (k : EffectKind) : k.ownContribution (c.without e) = k.ownContribution c := by
+  have hp := List.perm_cons_erase he
+  have ha : (c.without e).admits = c.admits := by
+    funext t; simp [Creature.admits, Creature.without, hp.any_eq, himm]
+  have hg : ∀ x ∈ c.effects, x.kind.barsOn (c.without e) = x.kind.barsOn c := fun x hx => by
+    simp only [EffectKind.barsOn, EffectKind.tagsOn, EffectKind.live, ha, hangs_without he (hfree x hx)]
+    rfl
+  have hz : e.kind.barsOn c = [] := by simp [EffectKind.barsOn, EffectKind.tagsOn, hcon, hbars]
+  have hm : (c.without e).effects.any (fun x => (x.kind.barsOn (c.without e)).contains .movement) =
+      c.effects.any (fun x => (x.kind.barsOn c).contains .movement) := by
+    rw [hp.any_eq, List.any_cons, hz]; simp only [List.contains_nil, Bool.false_or]
+    change (c.effects.erase e).any _ = (c.effects.erase e).any _
+    rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
+    constructor <;> rintro ⟨x, hx, h⟩
+    · exact ⟨x, hx, (hg x (List.mem_of_mem_erase hx)) ▸ h⟩
+    · exact ⟨x, hx, (hg x (List.mem_of_mem_erase hx)).symm ▸ h⟩
+  have heff : (c.without e).effectiveSpeed = c.effectiveSpeed := by
+    funext kind; simp only [Creature.effectiveSpeed, hm, hs kind]
+  have hhas := Creature.has_without he himm hcon hfree
+  simp only [EffectKind.ownContribution, EffectKind.benefits, ContributionRequirement.holds, heff, hhas]
+  rfl
+
+/-- In particular, removing a neutral independent casting preserves every benefit requirement. -/
+theorem Creature.Bears.benefits_without (hb : c.Bears e) (hs : e.kind.speed = {})
+    (himm : e.kind.conditionImmunities = []) (hcon : e.kind.conditions = []) (hbars : e.kind.bars = [])
+    (k : EffectKind) : k.ownContribution (c.without e) = k.ownContribution c :=
+  Creature.benefits_without hb.mem hb.free (Creature.speedOf_without hb hs) himm hcon hbars k
+
 /-- Does it ask for this effect? -/
 def Like.asks (k : EffectId) : Like → Bool
   | .bears e | .bearsTimes e _ => e == k
@@ -165,7 +247,8 @@ theorem strongest_outshone {n : EffectId} {b : EffectInstance} {es : List Effect
 casting that does not count, because another one of the same spell is more potent or newer, adds nothing to the numbers. -/
 theorem contribution_outshone (he : e ∈ c.effects) (hl : c.leads e = false) (hfree : ∀ f ∈ c.effects, f.kind.during ≠ some e.kind.id)
     (himm : e.kind.conditionImmunities = []) (hcon : e.kind.conditions = [])
-    (hown : rs.passivesOf (c.without e) = rs.passivesOf c) : rs.contribution (c.without e) = rs.contribution c := by
+    (hown : rs.passivesOf (c.without e) = rs.passivesOf c)
+    (hspeed : e.kind.speed = {}) (hbars : e.kind.bars = []) : rs.contribution (c.without e) = rs.contribution c := by
   have hp := List.perm_cons_erase he
   have ha : c.admits = (c.without e).admits := by
     funext t; simp [Creature.admits, Creature.without, hp.any_eq, himm]
@@ -178,11 +261,27 @@ theorem contribution_outshone (he : e ∈ c.effects) (hl : c.leads e = false) (h
         subst hn; simp [Creature.leads, hb] at hl
       rw [hb, strongest_outshone hb hne]
     · exact strongest_erase _ hn
+  have hno : c.heeds e = false := by unfold Creature.heeds; rw [hl, Bool.and_false]
+  have hheeds : ∀ x ∈ c.effects.erase e, (c.without e).heeds x = c.heeds x := fun x hx => by
+    unfold Creature.heeds Creature.leads; rw [hangs_without he (hfree x (List.mem_of_mem_erase hx))]
+    unfold Creature.without; dsimp only; rw [hs]
+  have hc : (c.without e).counting = c.counting := by
+    unfold Creature.counting
+    change (c.effects.erase e).filter _ = c.effects.filter _
+    rw [List.filter_congr hheeds, ← List.erase_filter]
+    apply List.erase_of_not_mem
+    simp [List.mem_filter, hno]
+  have hnumeric : ∀ kind, (c.without e).speedOf kind = c.speedOf kind := fun kind => by
+    have hd := speed_data_without hspeed c.effects
+    have hp : (c.without e).plainSpeed kind = c.plainSpeed kind := by
+      simp only [Creature.plainSpeed, Creature.without, hd.1, hd.2]
+    simp only [Creature.speedOf, hp, hc]
+  have hbenefit := Creature.benefits_without he hfree hnumeric himm hcon hbars
   have hk : ∀ x ∈ c.effects.erase e, x.share c = x.share (c.without e) := fun x hx => by
     have hg := hangs_without he (hfree x (List.mem_of_mem_erase hx))
     have hd : (c.without e).heeds x = c.heeds x := by
       unfold Creature.heeds Creature.leads; rw [hg]; unfold Creature.without; dsimp only; rw [hs]
-    unfold EffectInstance.share; rw [hd]
+    unfold EffectInstance.share; rw [hd, hbenefit x.kind]
     simp only [EffectKind.tagsOn, EffectKind.live, ha, hg]
   have hz : e.share c = {} := by
     have : c.heeds e = false := by unfold Creature.heeds; rw [hl, Bool.and_false]
@@ -201,13 +300,14 @@ theorem some_casting_counts (he : e ∈ c.effects) (hd : e.kind.during = none)
 
 /-- An active effect, with its conditions, is one summand of the total. -/
 theorem contribution_erase (hb : c.Bears e) (himm : e.kind.conditionImmunities = [])
-    (hown : rs.passivesOf (c.without e) = rs.passivesOf c) :
+    (hown : rs.passivesOf (c.without e) = rs.passivesOf c)
+    (hbenefit : ∀ x ∈ c.effects.erase e, x.kind.ownContribution (c.without e) = x.kind.ownContribution c) :
     rs.contribution c = rs.contribution (c.without e) + e.kind.totalOn c := by
   have hp := List.perm_cons_erase hb.mem
   have ha : c.admits = (c.without e).admits := by
     funext t; simp [Creature.admits, Creature.without, hp.any_eq, himm]
   have hk : ∀ x ∈ c.effects.erase e, x.share c = x.share (c.without e) := fun x hx => by
-    simp only [EffectInstance.share, hb.heeds hx, EffectKind.tagsOn, ha, hb.live himm (hb.free x (List.mem_of_mem_erase hx))]
+    simp only [EffectInstance.share, hb.heeds hx, hbenefit x hx, EffectKind.tagsOn, ha, hb.live himm (hb.free x (List.mem_of_mem_erase hx))]
   have ho : (c.without e).ownTags = c.ownTags := by simp only [Creature.ownTags, ha]; rfl
   rw [rs.contribution_effects, rs.contribution_effects, Contribution.sum_perm (hp.map _), List.map_cons,
     Contribution.sum_cons, List.map_congr_left hk, EffectInstance.share_all (List.mem_filter.mp hb.counts).2]
@@ -218,30 +318,33 @@ theorem Modes.add_zero (m : Modes) : m + {} = m := Modes.ext' (Nat.add_zero _) (
 
 /-- An effect without attack modes of its own leaves the bearer's attack mode alone. -/
 theorem attackMode_without (hb : c.Bears e) (himm : e.kind.conditionImmunities = []) (hown : rs.passivesOf (c.without e) = rs.passivesOf c)
+    (hbenefit : ∀ x ∈ c.effects.erase e, x.kind.ownContribution (c.without e) = x.kind.ownContribution c)
     (h : (e.kind.totalOn c).attackModes = {})
     (o : Creature) (m : Modes := {}) : rs.attackMode c o m = rs.attackMode (c.without e) o m := by
   unfold RuleSet.attackMode
-  rw [contribution_erase hb himm hown, Contribution.add_attackModes, h, Modes.add_zero]
+  rw [contribution_erase hb himm hown hbenefit, Contribution.add_attackModes, h, Modes.add_zero]
 
 theorem defenseMode_without (hb : c.Bears e) (himm : e.kind.conditionImmunities = []) (hown : rs.passivesOf (c.without e) = rs.passivesOf c)
+    (hbenefit : ∀ x ∈ c.effects.erase e, x.kind.ownContribution (c.without e) = x.kind.ownContribution c)
     (h : (e.kind.totalOn c).defenseModes = {})
     (o : Creature) (m : Modes := {}) : rs.attackMode o c m = rs.attackMode o (c.without e) m := by
   unfold RuleSet.attackMode
-  rw [contribution_erase hb himm hown, Contribution.add_defenseModes, h, Modes.add_zero]
+  rw [contribution_erase hb himm hown hbenefit, Contribution.add_defenseModes, h, Modes.add_zero]
 
 theorem saveMode_without (hb : c.Bears e) (himm : e.kind.conditionImmunities = [])
-    (hown : rs.passivesOf (c.without e) = rs.passivesOf c) {a : Ability}
+    (hown : rs.passivesOf (c.without e) = rs.passivesOf c)
+    (hbenefit : ∀ x ∈ c.effects.erase e, x.kind.ownContribution (c.without e) = x.kind.ownContribution c) {a : Ability}
     (h : (e.kind.totalOn c).saveModes.get a = {}) (hm : (e.kind.totalOn c).magicModes.get a = {}) (m : Bool := false)
     (w : Modes := {}) : rs.saveMode c a m w = rs.saveMode (c.without e) a m w := by
   unfold RuleSet.saveMode RuleSet.saveTotals
-  rw [contribution_erase hb himm hown, Contribution.add_saveModes, Contribution.add_magicModes, PerAbility.get_add,
+  rw [contribution_erase hb himm hown hbenefit, Contribution.add_saveModes, Contribution.add_magicModes, PerAbility.get_add,
     PerAbility.get_add, h, hm, Modes.add_zero, Modes.add_zero]
 
 /-- One effect that counts with a mode makes the creature's total have it. -/
 theorem effect_modes {f : Contribution → Modes} (h₀ : f {} = {})
     (hf : ∀ a b, f (a + b) = f a + f b) (he : e ∈ c.counting) :
-    (0 < (f e.kind.contribution).adv → 0 < (f (rs.contribution c)).adv) ∧
-    (0 < (f e.kind.contribution).dis → 0 < (f (rs.contribution c)).dis) := by
+    (0 < (f (e.kind.ownContribution c)).adv → 0 < (f (rs.contribution c)).adv) ∧
+    (0 < (f (e.kind.ownContribution c)).dis → 0 < (f (rs.contribution c)).dis) := by
   have h := Contribution.sum_modes h₀ hf (c.effects.map (·.share c))
   have hs := EffectInstance.share_all (List.mem_filter.mp he).2
   have he := Creature.mem_counting he
@@ -258,12 +361,12 @@ theorem effect_modes {f : Contribution → Modes} (h₀ : f {} = {})
 /-- A source of Advantage on either side of an attack: an effect on the attacker, or one on
 the defender that favours attacks against it. -/
 def FavoursAttack (c d : Creature) : Prop :=
-  (∃ e ∈ c.counting, 0 < e.kind.contribution.attackModes.adv) ∨
-    ∃ e ∈ d.counting, 0 < e.kind.contribution.defenseModes.adv
+  (∃ e ∈ c.counting, 0 < (e.kind.ownContribution c).attackModes.adv) ∨
+    ∃ e ∈ d.counting, 0 < (e.kind.ownContribution d).defenseModes.adv
 
 def HampersAttack (c d : Creature) : Prop :=
-  (∃ e ∈ c.counting, 0 < e.kind.contribution.attackModes.dis) ∨
-    ∃ e ∈ d.counting, 0 < e.kind.contribution.defenseModes.dis
+  (∃ e ∈ c.counting, 0 < (e.kind.ownContribution c).attackModes.dis) ∨
+    ∃ e ∈ d.counting, 0 < (e.kind.ownContribution d).defenseModes.dis
 
 private theorem favoured_pos (h : FavoursAttack c d) :
     0 < (rs.contribution c).attackModes.adv + (rs.contribution d).defenseModes.adv := by
@@ -302,7 +405,7 @@ theorem attackMode_cancels (ha : FavoursAttack c d) (hd : HampersAttack c d) {m 
 
 /-- The same for saves. -/
 theorem saveMode_favoured {a : Ability} (he : e ∈ d.counting)
-    (h : 0 < (e.kind.contribution.saveModes.get a).adv) (m : Bool := false)
+    (h : 0 < ((e.kind.ownContribution d).saveModes.get a).adv) (m : Bool := false)
     (w : Modes := {}) : rs.saveMode d a m w ≠ .disadvantage ∧
       ((rs.saveTotals d a m).dis + w.dis = 0 → rs.saveMode d a m w = .advantage) := by
   have h := (effect_modes (rs := rs) (f := (·.saveModes.get a)) (by cases a <;> rfl)
@@ -316,8 +419,8 @@ theorem saveMode_favoured {a : Ability} (he : e ∈ d.counting)
   · rw [ite_eq_right (by omega)]; simp
 
 theorem saveMode_cancels {a : Ability} {e' : EffectInstance} (he : e ∈ d.counting)
-    (he' : e' ∈ d.counting) (ha : 0 < (e.kind.contribution.saveModes.get a).adv)
-    (hd : 0 < (e'.kind.contribution.saveModes.get a).dis) (m : Bool := false) (w : Modes := {}) :
+    (he' : e' ∈ d.counting) (ha : 0 < ((e.kind.ownContribution d).saveModes.get a).adv)
+    (hd : 0 < ((e'.kind.ownContribution d).saveModes.get a).dis) (m : Bool := false) (w : Modes := {}) :
     rs.saveMode d a m w = .normal := by
   have ha := (effect_modes (rs := rs) (f := (·.saveModes.get a)) (by cases a <;> rfl)
     (fun _ _ => by simp) he).1 ha
@@ -740,8 +843,14 @@ end Commands
 turn is due. -/
 theorem settle_to {u : State} (ho : s.outcome? = none) (hu : unwind rs s.stack s = u)
     (h : u.stack ≠ [] ∨ (u.ending = false ∧ u.aliveAt u.turn = true)) : settle rs s = u := by
-  subst hu
-  unfold settle; rw [ho]; dsimp only
+  have haut : ¬(u.stack = [] ∧ u.ending = false ∧ u.aliveAt u.turn = false) := by
+    rintro ⟨hs, _, hd⟩
+    rcases h with hn | hh
+    · exact hn hs
+    · simp [hh.2] at hd
+  have hturn : unwindTurn rs s = u := by
+    unfold unwindTurn; rw [hu]; exact ite_eq_right haut
+  unfold settle; rw [ho]; dsimp only; rw [hturn]
   exact ite_eq_right fun k => h.elim (· k.1) fun h => by simp [h.1, h.2] at k
 
 /-- A frame that needs an answer stops `settle`. -/
@@ -992,10 +1101,20 @@ theorem react_asks (hr : s.Ready rs) {r : CreatureId} {spec : ReactionSpec} {ctx
     step rs s (.react spec.id fs) = .ok { s.updateCreature r (Creature.pay spec.price) with
       stack := response s ctx r spec fs :: alterRoll ctx spec.alters rest } := by
   obtain ⟨hw, ho, _, _, he, _⟩ := offered hr hs
-  rw [(step_ok_iff hw).mpr (.react hs he fits)]
+  have selected : (s.responseSelection ctx r spec).all (·.accepts fs) = true := by
+    cases hsel : s.responseSelection ctx r spec with
+    | none => rfl
+    | some selection =>
+      cases htargets : selection.checked fs with
+      | none => simp [response, hsel, htargets, Frame.need] at hn
+      | some targets => simp [ResponseSelection.accepts, htargets]
+  rw [(step_ok_iff hw).mpr (.react hs he fits selected)]
   congr 1
   refine settle_hole ((s.updateCreature_same r (f := Creature.pay spec.price) fun _ => rfl).outcome?.trans ho) rfl ?_
-  revert hn; unfold response; cases spec.aim <;> cases spec.body <;> exact id
+  revert hn; unfold response
+  split
+  · split <;> exact id
+  · cases spec.aim <;> cases spec.body <;> exact id
 
 /-! ## 5. What a trigger offers -/
 
@@ -1492,6 +1611,37 @@ private theorem unwind_keeps (hk : Keeps A I) (hu : Reacts rs A) {fs : List Fram
   exact unwindWith_keeps hk hu (fun s => unwindWith_grows triv _ s) (fun s hp hj h =>
     unwindWith_keeps hk hu triv (fun _ _ _ h => ⟨h, .of_idle rfl⟩) hp hj h) hp hj h
 
+/-- Finishing a down actor's turn still changes nobody's living status to alive. -/
+theorem unwindTurn_grows (s : State) : s.Grows (unwindTurn rs s) := by
+  have h := unwind_grows (rs := rs) s.stack s
+  unfold unwindTurn
+  dsimp only
+  split
+  · let p := unwind rs s.stack s
+    let e := endTurn rs p p.heard
+    have hpe : p.Grows e :=
+      let k := State.Grows.refl p; ⟨k.order, k.turn, k.round, k.length, k.creature⟩
+    exact h.trans (hpe.trans (unwind_grows (rs := rs) e.stack e))
+  · exact h
+
+private theorem unwindTurn_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pending rs A s)
+    (hj : Settled A I j s) (h : At j I s) :
+    At j I (unwindTurn rs s) ∧ Pending rs A (unwindTurn rs s) := by
+  obtain ⟨h₁, h₂⟩ := unwind_keeps hk hu hp hj h
+  have hg := unwind_grows (rs := rs) s.stack s
+  unfold unwindTurn
+  dsimp only
+  split
+  · let p := unwind rs s.stack s
+    have hp' : Pending rs A (endTurn rs p p.heard) := by
+      intro f hf
+      rcases List.mem_append.mp hf with hf | hf
+      · obtain ⟨ctx, hf⟩ := mem_turnFrames hf
+        exact spawn_pending hu hf p f (by simp)
+      · obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; trivial
+    exact unwind_keeps hk hu hp' (hj.grows hg.length) h₁
+  · exact ⟨h₁, h₂⟩
+
 /-- `I` holds again at the next Hole, or it held when the turn passed. -/
 private def Kept (rs : RuleSet) (A : CreatureId → Op → Prop) (I : Creature → Prop) (j : CreatureId)
     (s s' : State) : Prop :=
@@ -1505,9 +1655,9 @@ private theorem settle_keeps (hk : Keeps A I) (hu : Reacts rs A) (hp : Pending r
   unfold settle
   split
   · exact .inl ⟨h, .of_idle rfl⟩
-  · obtain ⟨h₁, h₂⟩ := unwind_keeps hk hu hp hj h
+  · obtain ⟨h₁, h₂⟩ := unwindTurn_keeps hk hu hp hj h
     dsimp only; split
-    · have hu := unwind_grows (rs := rs) s.stack s
+    · have hu := unwindTurn_grows (rs := rs) s
       exact .inr ⟨_, rfl, h₁, ⟨hu.round, hu.turn⟩, hu.order, hu.length⟩
     · exact .inl ⟨h₁, h₂⟩
 
@@ -1572,7 +1722,16 @@ private theorem step_kept (hk : Keeps A I) (hu : Reacts rs A) {i : Input} (hr : 
     simp only [State.paid, hole] at h
     refine key _ ⟨rfl, rfl⟩ ⟨rfl, by simp⟩ (fun f hf => ?_) h
     rcases List.mem_cons.mp hf with rfl | hf
-    · unfold response; cases spec.aim <;> exact fun i hi => hu spec hspec i hi _
+    · cases hsel : s.responseSelection ctx r spec with
+      | none =>
+        simp only [response, hsel]
+        cases spec.aim <;> exact fun i hi => hu spec hspec i hi _
+      | some selection =>
+        cases htargets : selection.checked fs with
+        | none => simp [response, hsel, htargets]
+        | some targets =>
+          simp only [response, hsel, htargets]
+          exact fun i hi => hu spec hspec i hi _
     · refine alterRoll_all (φ := fun f => Pending rs A { s with stack := [f] }) ?_ ?_ ?_ f hf f (by simp)
       · intro x todo
         simp only [Pending, List.mem_singleton, forall_eq, (Ctx.alters_keep spec.alters x).1]
@@ -2557,10 +2716,10 @@ theorem settle_body {m : State} {j : CreatureId} (hc : m.creature? j = some c) :
     ∃ d, (settle rs m).creature? j = some d ∧ (c.life ≠ .alive → d.life ≠ .alive) := by
   unfold settle; split
   · exact ⟨c, hc, fun h => h⟩
-  · obtain ⟨d, hd, hb⟩ := (unwind_grows (rs := rs) m.stack m).creature hc
+  · obtain ⟨d, hd, hb⟩ := (unwindTurn_grows (rs := rs) m).creature hc
     dsimp only; split
     · obtain ⟨e, he, hb'⟩ := State.passTurn_creature hd
-      obtain ⟨g, hg, hb''⟩ := (unwind_grows (rs := rs) _ (unwind rs m.stack m).passTurn).creature he
+      obtain ⟨g, hg, hb''⟩ := (unwind_grows (rs := rs) _ (unwindTurn rs m).passTurn).creature he
       exact ⟨g, hg, fun h => hb'' (by rw [hb'.life]; exact hb h)⟩
     · exact ⟨d, hd, hb⟩
 

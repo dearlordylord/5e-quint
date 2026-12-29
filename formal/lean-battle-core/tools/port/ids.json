@@ -263,7 +263,7 @@
  "ice_storm": [36100, 1],
  "identify": [36200, 1],
  "illusory_script": [36300, 1],
- "incendiary_cloud": [36400, 1],
+ "incendiary_cloud": [164500, 3],
  "inflict_wounds": [36500, 1],
  "insect_plague": [126200, 2],
  "invisibility": [139500, 2],
@@ -855,7 +855,7 @@
  "stat_block_troll": [95300, 1],
  "stat_block_troll_limb": [95400, 1],
  "stat_block_tyrannosaurus_rex": [95500, 1],
- "stat_block_unicorn": [95600, 1],
+ "stat_block_unicorn": [164800, 2],
  "stat_block_vampire": [95700, 1],
  "stat_block_vampire_familiar": [95800, 1],
  "stat_block_vampire_spawn": [95900, 1],
@@ -1016,5 +1016,7 @@
  "species_dwarf_stonecunning": [163300, 1],
  "species_goliath_giant_ancestry": [163400, 1],
  "cleric_divine_spark": [164100, 1],
- "paladin_divine_sense": [164200, 1]
+ "paladin_divine_sense": [164200, 1],
+ "paladin_radiant_strikes": [164300, 1],
+ "resilient_sphere": [164400, 1]
 }

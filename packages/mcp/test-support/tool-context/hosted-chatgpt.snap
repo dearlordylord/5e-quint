@@ -1,4 +1,4 @@
-{"toolCount":163,"totalBytes":292659,"definitionCount":174,"responseBytes":292693}
+{"toolCount":164,"totalBytes":294094,"definitionCount":174,"responseBytes":294128}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -84,8 +84,9 @@
 {"name":"move_spell_lights","totalBytes":1267,"inputBytes":651,"outputBytes":0,"descriptionBytes":339,"definitionCount":0,"sha256":"28cbd066616babeaeaabf2f33510022b985014b97d83ef7f94e96b186d502578"}
 {"name":"move_spell_zone","totalBytes":1266,"inputBytes":651,"outputBytes":0,"descriptionBytes":342,"definitionCount":0,"sha256":"b12406981f41454b9b14b430c30df6cbe673034863eba243232cab1e12fe53df"}
 {"name":"multiattack","totalBytes":1286,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"6e46ec6e57de55ade8236874f04cd60edcb8dee6af57d8074f861d873d0ff6aa"}
+{"name":"order_creatures","totalBytes":1387,"inputBytes":651,"outputBytes":0,"descriptionBytes":463,"definitionCount":0,"sha256":"e837ef7c12deed6e4277b849948cd412412899587b0c1f2c2e9c73884c02ea51"}
 {"name":"pass_calendar_time","totalBytes":1779,"inputBytes":1375,"outputBytes":0,"descriptionBytes":125,"definitionCount":2,"sha256":"a423359a28882281a7becbf8c5c7102071ffde1dc1803f8aef946d170bd99fd5"}
-{"name":"provide_battle_input","totalBytes":3352,"inputBytes":2788,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"994f5c98032de165f38c7129e3726c9cb8767646609c469dd66917bc667216e6"}
+{"name":"provide_battle_input","totalBytes":3399,"inputBytes":2835,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"5a2403e094a4fd0d2161431c5bffc7d0357b112dcdaa9512b9260d623d164b80"}
 {"name":"query_ability_check_ability","totalBytes":1520,"inputBytes":1099,"outputBytes":0,"descriptionBytes":125,"definitionCount":1,"sha256":"2511f04cd3001c7f2a3e7301775927e4e395c7eb368095fa22da138efe24ef43"}
 {"name":"query_ability_check_proficiency_bonus","totalBytes":1611,"inputBytes":1173,"outputBytes":0,"descriptionBytes":122,"definitionCount":0,"sha256":"eedd1b927f398762ba3f7b6a7715d02b0a8610465b8649d6ddf38fba2464a558"}
 {"name":"query_armor_class","totalBytes":1304,"inputBytes":924,"outputBytes":0,"descriptionBytes":104,"definitionCount":1,"sha256":"32d40fbd0e60fea8a4ded5e817933ded6a38eb56f294d4cbf35fd269fb53a4af"}
@@ -121,7 +122,7 @@
 {"name":"report_area_removal","totalBytes":1261,"inputBytes":651,"outputBytes":0,"descriptionBytes":329,"definitionCount":0,"sha256":"124bc5b1f89191f6107cd0944f38fd28b5c08e666a280e2a8bbeefcfc0238290"}
 {"name":"report_aura_members","totalBytes":2568,"inputBytes":1042,"outputBytes":0,"descriptionBytes":1245,"definitionCount":0,"sha256":"de275bff6b8ceb14f91550afe49692e1b2d234bda2835c0e7a0764c1db5b242d"}
 {"name":"report_condition_attempt","totalBytes":1309,"inputBytes":651,"outputBytes":0,"descriptionBytes":367,"definitionCount":0,"sha256":"12d3c84abb409b0a6b4bf627f8a1484f0885f7d2f38f67a7a3cd27908b0639cf"}
-{"name":"report_creature_fall","totalBytes":2208,"inputBytes":1525,"outputBytes":0,"descriptionBytes":400,"definitionCount":3,"sha256":"1760a9560232d17e8a845c17df849e71eb64a5a805a51ff7bff84f656ff7157c"}
+{"name":"report_creature_fall","totalBytes":2208,"inputBytes":1525,"outputBytes":0,"descriptionBytes":400,"definitionCount":3,"sha256":"f98db24466d4986862ed0cee776953a1ba19668e84257aca82f34efebf0050d7"}
 {"name":"report_fire_out","totalBytes":1266,"inputBytes":651,"outputBytes":0,"descriptionBytes":342,"definitionCount":0,"sha256":"81fdcc5df64047bfdc63dfecbf07767fd7154e069c3eddea203a5e29622a4778"}
 {"name":"report_light_exposure","totalBytes":1649,"inputBytes":771,"outputBytes":0,"descriptionBytes":593,"definitionCount":0,"sha256":"77ea558e40ac2337593dbd175c38ccb1b6aba8ae838ae90a0c7e2fbc81a39171"}
 {"name":"report_linked_defense_separation","totalBytes":1308,"inputBytes":651,"outputBytes":0,"descriptionBytes":350,"definitionCount":0,"sha256":"483bdbb04ff9c9662fb6a467054a3af6f4d7f89e6fd81a014b57b5abeff7174e"}

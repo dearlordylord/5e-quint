@@ -44,6 +44,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "candidates.results": "order",
       "choice.fills": "order",
       "creatureSpaceTraversal.occupiedSpaces": "set",
+      "creatures.ammunitionStocks": "set",
       "d20RollModifierDice.results": "order",
       "damageRelationshipDecisions.answers": "set",
       "deathSavingThrow.d20RollModifierDice": "order",
@@ -58,6 +59,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       // A new light gets its identity from its position.
       "movableLightPlacement.lights": "order",
       "movement.additionalSpeedSegments": "order",
+      "movementCostArea.crossings": "set",
       // The spell damages its targets in this order.
       "objectContactTargets.targetIds": "order",
       "objectDropResolution.outcomes": "set",
@@ -66,6 +68,9 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
         "order",
       "persistentAreaSourceTurnTranslation.sameSpellAreaMembership":
         "setOrAbsent",
+      // Creatures with one Initiative count take their turns in this order.
+      "reanimatedCreatures.creatures": "order",
+      "reanimatedCreatures.initiativeRolls": "set",
       "rolledDice.results": "order",
       "rolledDice.spellDamageRollAbilityModifiers": "set",
       "rolledDice.value": "order",
@@ -88,6 +93,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       "spellTargetList.targetIds": "order",
       "startTurnOccurrenceOrder.occurrenceIds": "order",
       "statBlockRechargeRoll.value": "set",
+      "summonedCreatureOrders.creatures": "set",
       "targetAbilityChoices.choices": "set",
       "toolPossessionFacts.toolIdsOnPerson": "set",
       "weaponDamageDiceRollChoice.candidates": "order",

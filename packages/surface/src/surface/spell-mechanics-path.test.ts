@@ -25,6 +25,7 @@ import {
   spellMaterialComponentPath,
   spellMechanicsHeaderPath,
   spellMechanicsRootPath,
+  spellModalActivationModePath,
   spellOngoingAttachmentPath,
   spellOngoingAuthoredConditionalMechanicPath,
   spellOngoingConcurrentEffectLimitPath,
@@ -38,6 +39,7 @@ import {
   spellOngoingSpecialFunctionSpellEndingPath,
   spellOngoingSpecialFunctionTargetPath,
   spellRelevantEffectProtectionOutcomePath,
+  spellReanimationPath,
   spellSpawnedCreatureControlPath,
   spellSpawnedCreatureDismissalPath,
   spellSpawnedCreaturePath,
@@ -125,6 +127,10 @@ describe("spell mechanics paths", () => {
       [
         spellActivationEffectPath(PositiveInteger(2), PositiveInteger(4)),
         "recordMechanics/procedure:2/effect:4",
+      ],
+      [
+        spellModalActivationModePath(PositiveInteger(2)),
+        "recordMechanics/procedure:2",
       ],
       [spellOngoingAttachmentPath(), "recordMechanics/effect:1"],
       [spellOngoingConcurrentEffectLimitPath(), "recordMechanics/resource"],
@@ -231,6 +237,15 @@ describe("spell mechanics paths", () => {
       [spellSpawnedCreaturePath(), "recordMechanics/effect:1"],
       [spellSpawnedCreatureControlPath(), "recordMechanics/procedure:1"],
       [spellSpawnedCreatureDismissalPath(), "recordMechanics/effect:2"],
+    ]);
+  });
+
+  test("builds reanimation coordinates", () => {
+    expectBranchCoordinates([
+      [spellReanimationPath("remains"), "recordMechanics/procedure:1"],
+      [spellReanimationPath("creatures"), "recordMechanics/effect:1"],
+      [spellReanimationPath("control"), "recordMechanics/procedure:2"],
+      [spellReanimationPath("controlRenewal"), "recordMechanics/effect:2"],
     ]);
   });
 

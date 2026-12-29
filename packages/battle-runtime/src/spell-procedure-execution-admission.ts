@@ -116,6 +116,13 @@ export function spellProcedureExecution(
         spellCombiningKey: value.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
+      turnEndEtherealPhase: (value) => ({
+        expiresAt: value.expiresAt,
+        phaseRoll: value.phaseRoll,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,
@@ -630,6 +637,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      movementCostArea: (value) => ({
+        feetPerFoot: value.feetPerFoot,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       soundlessArea: (value) => ({
         durationTicks: value.durationTicks,
         procedure: value.procedure,
@@ -904,6 +918,12 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         spellCombiningKey: value.spell.spellCombiningKey,
         summoning: value.summoning,
+        ...projectCastingFacts(value),
+      }),
+      creatureReanimation: (value) => ({
+        procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        reanimation: value.reanimation,
         ...projectCastingFacts(value),
       }),
       accompaniedTeleportation: (value) => ({

@@ -129,6 +129,7 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       direction: ward.direction,
       insideIds: creaturesSeenInsideWard(state, ward),
     })),
+    movementCostAreas: state.movementCostAreas,
     soundlessAreas: soundlessAreas(state).map((area) => ({
       sourceCombatantId: area.sourceCombatantId,
       effectRef: area.effectRef,
@@ -176,6 +177,10 @@ export function battleTurnSnapshot(state: BattleState): BattleTurnSnapshot {
     attackRollMadeThisTurn: resources.attackRollMadeThisTurn,
     weaponChangeAfterAttack: resources.weaponChangeAfterAttack,
     brutalStrikeChosenThisTurn: resources.brutalStrike.kind !== "available",
+    ...optionalProperty(
+      "selfAltitudeMovementSpentFeet",
+      resources.selfAltitudeMovementSpentFeet,
+    ),
     ...optionalProperty(
       "markedDamageSecondaryTargetUses",
       resources.markedDamageSecondaryTargetUses,

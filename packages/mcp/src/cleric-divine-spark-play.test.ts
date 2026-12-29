@@ -1,3 +1,4 @@
+import { ordinaryFixtureChoiceOptions } from "../test-support/creation-fixture-options.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-restore-or-save-damage
 // SRD 5.2.1 classes.md, Divine Spark: "As a Magic action, you point your Holy
 // Symbol at another creature you can see within 30 feet of yourself and focus
@@ -104,7 +105,12 @@ async function created(
       return {
         kind: "choice",
         holeId,
-        optionIds: pick ?? options.slice(0, optionIds.minItems),
+        optionIds:
+          pick ??
+          ordinaryFixtureChoiceOptions(holeId, options).slice(
+            0,
+            optionIds.minItems,
+          ),
       };
     });
   }
@@ -614,11 +620,10 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
           { value: [{ results: [5] }] },
           { value: [{ results: [1, 2] }] },
         ]),
-      ).toEqual(
-        Array<string>(2).fill(
-          "A die that lowers the damage doesn't match its question.",
-        ),
-      );
+      ).toEqual([
+        "filled die roll 5 is outside d4",
+        "filled dice count does not match current phase",
+      ]);
       const sparked = await table.settle(
         await table.played("read_battle_state", {}),
         [resists(3)],

@@ -1,0 +1,51 @@
+{
+  "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+  "roster": [
+    {
+      "id": "fighter",
+      "sheet": "fighter5",
+      "init": 25,
+      "with": {
+        "level": 5,
+        "maxHp": 44,
+        "mastery": true,
+        "content": true,
+        "uses": {},
+        "weapon": "greataxe",
+        "grip": "two_handed",
+        "features": [
+          "mastery-cleave",
+          "extra-attack"
+        ]
+      },
+      "hp": 1,
+      "team": "party"
+    },
+    {
+      "id": "caster",
+      "sheet": "warlock1",
+      "init": 20,
+      "team": "foes"
+    },
+    {
+      "id": "ally",
+      "sheet": "skeleton",
+      "init": 15,
+      "team": "party"
+    },
+    {
+      "id": "second",
+      "sheet": "skeleton",
+      "init": 5,
+      "team": "foes"
+    }
+  ],
+  "inputs": [
+    "attack caster",
+    "d20 15",
+    "dice 5",
+    "hellish-rebuke",
+    "d20 1",
+    "dice 2 2"
+  ]
+}

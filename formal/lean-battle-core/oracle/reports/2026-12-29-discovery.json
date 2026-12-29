@@ -1,0 +1,1170 @@
+{
+  "total": {
+    "requestedSeeds": 20,
+    "seedResults": 20,
+    "openingProbes": 21,
+    "openingOutcomes": {
+      "admitted": 20,
+      "infrastructure-failure": 1
+    },
+    "battles": 20,
+    "nativeWinners": 3,
+    "engineWinners": 0,
+    "reached": 20,
+    "agreed": 11,
+    "byFinding": {
+      "F75": 1,
+      "order": 5,
+      "F39": 1,
+      "F10": 1,
+      "F76": 2
+    },
+    "openingByFinding": {},
+    "newBattles": 0,
+    "newOpenings": 0,
+    "infrastructureSeeds": 1,
+    "stuck": 0,
+    "timedOut": 0,
+    "refused": 7,
+    "steps": 180,
+    "unsupported": {}
+  },
+  "horizons": 17,
+  "nativeWinnerSeeds": [
+    12,
+    20,
+    21
+  ],
+  "historiesWithKnownFindings": 9,
+  "historyAgreements": 11,
+  "knownFindingLabels": [
+    "F10",
+    "F39",
+    "F75",
+    "F76",
+    "order"
+  ],
+  "uniqueKnownSignatures": 10,
+  "uniqueNewSignatures": 0,
+  "findingOccurrences": 10,
+  "savedNewCases": 0,
+  "histories": [
+    {
+      "seed": 4,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 8,
+      "wanted": 8,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "F75"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 5,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 11,
+      "wanted": 11,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 3
+    },
+    {
+      "seed": 6,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 7,
+      "wanted": 7,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "order"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 7,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 11,
+      "wanted": 11,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 8,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 12,
+      "wanted": 12,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 1
+    },
+    {
+      "seed": 9,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 10,
+      "wanted": 10,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "F39"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 10,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 9,
+      "wanted": 9,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "order",
+        "F10"
+      ],
+      "distinctSignatures": 2,
+      "refused": 0
+    },
+    {
+      "seed": 11,
+      "admission": 2,
+      "openingOutcomes": [
+        "infrastructure-failure",
+        "admitted"
+      ],
+      "committedSteps": 9,
+      "wanted": 9,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 12,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 1,
+      "wanted": 13,
+      "end": "won",
+      "terminalNativeWinner": true,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 13,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 5,
+      "wanted": 5,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "order"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 14,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 11,
+      "wanted": 11,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "F76"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 15,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 9,
+      "wanted": 9,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 16,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 7,
+      "wanted": 7,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 17,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 10,
+      "wanted": 10,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "F76"
+      ],
+      "distinctSignatures": 1,
+      "refused": 3
+    },
+    {
+      "seed": 18,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 14,
+      "wanted": 14,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 19,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 14,
+      "wanted": 14,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 20,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 6,
+      "wanted": 15,
+      "end": "won",
+      "terminalNativeWinner": true,
+      "findings": [
+        "order"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    },
+    {
+      "seed": 21,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 1,
+      "wanted": 15,
+      "end": "won",
+      "terminalNativeWinner": true,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 22,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 15,
+      "wanted": 15,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [],
+      "distinctSignatures": 0,
+      "refused": 0
+    },
+    {
+      "seed": 23,
+      "admission": 1,
+      "openingOutcomes": [
+        "admitted"
+      ],
+      "committedSteps": 10,
+      "wanted": 10,
+      "end": "last step",
+      "terminalNativeWinner": false,
+      "findings": [
+        "order"
+      ],
+      "distinctSignatures": 1,
+      "refused": 0
+    }
+  ],
+  "formalRevision": "d6d70dd90f6437b71469d7443649c8ecb1ea2dd5",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "inputIdentityReceipt": "/tmp/lean1229/discovery/input-identity.json",
+  "exit": 1,
+  "inputsUnchanged": true,
+  "knownProductionIssues": {
+    "F75": "https://github.com/dearlordylord/5e-quint/issues/1452",
+    "F10": "https://github.com/dearlordylord/5e-quint/issues/1240"
+  },
+  "formalInfrastructure": {
+    "seed": 11,
+    "openingIndex": 1,
+    "path": "barbarian.uses.retaliation",
+    "actual": "undefined",
+    "cause": "unlimited use_count has no finite usesRemaining field; numeric projection was invalid",
+    "battleCommandsInDiagnosticReplay": 0
+  },
+  "reproductions": {
+    "F75": {
+      "path": "oracle/fuzz/test-support/discovery-F75-roc-grapple.json",
+      "sha256": "0e7c9ca09f1e13cbe401a08578f1054c96b8902bf3f4846341866c55bb5d0c4f",
+      "kind": "actual finding prefix, not eventual adopted continuation"
+    },
+    "F10": {
+      "path": "oracle/fuzz/test-support/discovery-F10-hideous-counterspell.json",
+      "sha256": "cba29e1e77b1089d96f568ae2e5988bf773df73dc1b9f62521f7562e49da37ea",
+      "kind": "actual finding prefix, not eventual adopted continuation"
+    }
+  },
+  "frozenInputSha256": {
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/hunter-routing/identity-oracle-lean": "5e1d1b111af442a6b9eb8570557344cd6f5a7b40eaacf2330abb28e80d58e566",
+    "oracle/fuzz/.work/pool.json": "7e9e8f18e609c4da90a89bed43f39627612b6c1d44b7271e6bfd31ba851be631",
+    "oracle/fuzz/.work/sheets.json": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b"
+  },
+  "matchingTrackedPoolInputs": 368,
+  "matchingGeneratedFiles": 751,
+  "projectionRerun": {
+    "total": {
+      "requestedSeeds": 20,
+      "seedResults": 20,
+      "openingProbes": 20,
+      "openingOutcomes": {
+        "admitted": 20
+      },
+      "battles": 20,
+      "nativeWinners": 3,
+      "engineWinners": 0,
+      "reached": 20,
+      "agreed": 11,
+      "byFinding": {
+        "F75": 1,
+        "order": 5,
+        "F39": 1,
+        "F10": 1,
+        "F76": 2
+      },
+      "openingByFinding": {},
+      "newBattles": 0,
+      "newOpenings": 0,
+      "infrastructureSeeds": 0,
+      "stuck": 0,
+      "timedOut": 0,
+      "refused": 7,
+      "steps": 185,
+      "unsupported": {}
+    },
+    "horizons": 17,
+    "nativeWinnerSeeds": [
+      12,
+      20,
+      21
+    ],
+    "historiesWithKnownFindings": 9,
+    "historyAgreements": 11,
+    "knownFindingLabels": [
+      "F10",
+      "F39",
+      "F75",
+      "F76",
+      "order"
+    ],
+    "uniqueKnownSignatures": 10,
+    "uniqueNewSignatures": 0,
+    "findingOccurrences": 10,
+    "savedNewCases": 0,
+    "histories": [
+      {
+        "seed": 4,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 8,
+        "wanted": 8,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "F75"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 5,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 11,
+        "wanted": 11,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 3
+      },
+      {
+        "seed": 6,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 7,
+        "wanted": 7,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "order"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 7,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 11,
+        "wanted": 11,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 8,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 12,
+        "wanted": 12,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 1
+      },
+      {
+        "seed": 9,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 10,
+        "wanted": 10,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "F39"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 10,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 9,
+        "wanted": 9,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "order",
+          "F10"
+        ],
+        "distinctSignatures": 2,
+        "refused": 0
+      },
+      {
+        "seed": 11,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 14,
+        "wanted": 14,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 12,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 1,
+        "wanted": 13,
+        "end": "won",
+        "terminalNativeWinner": true,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 13,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 5,
+        "wanted": 5,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "order"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 14,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 11,
+        "wanted": 11,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "F76"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 15,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 9,
+        "wanted": 9,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 16,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 7,
+        "wanted": 7,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 17,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 10,
+        "wanted": 10,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "F76"
+        ],
+        "distinctSignatures": 1,
+        "refused": 3
+      },
+      {
+        "seed": 18,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 14,
+        "wanted": 14,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 19,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 14,
+        "wanted": 14,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 20,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 6,
+        "wanted": 15,
+        "end": "won",
+        "terminalNativeWinner": true,
+        "findings": [
+          "order"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      },
+      {
+        "seed": 21,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 1,
+        "wanted": 15,
+        "end": "won",
+        "terminalNativeWinner": true,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 22,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 15,
+        "wanted": 15,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [],
+        "distinctSignatures": 0,
+        "refused": 0
+      },
+      {
+        "seed": 23,
+        "admission": 1,
+        "openingOutcomes": [
+          "admitted"
+        ],
+        "committedSteps": 10,
+        "wanted": 10,
+        "end": "last step",
+        "terminalNativeWinner": false,
+        "findings": [
+          "order"
+        ],
+        "distinctSignatures": 1,
+        "refused": 0
+      }
+    ],
+    "formalRevision": "46482baefaf1141c26cfa4c3f936bb870998ba22",
+    "exit": 0,
+    "inputsUnchanged": true,
+    "frozenInputSha256": {
+      "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+      "/tmp/lean1229/hunter-routing/identity-oracle-lean": "5e1d1b111af442a6b9eb8570557344cd6f5a7b40eaacf2330abb28e80d58e566",
+      "oracle/fuzz/.work/pool.json": "7e9e8f18e609c4da90a89bed43f39627612b6c1d44b7271e6bfd31ba851be631",
+      "oracle/fuzz/.work/sheets.json": "57abafc5cac484b6659f6b01d874639452cdfb102e92a3591baa37956c11204b"
+    },
+    "other19Identical": true,
+    "seed11OriginalFirstRosterNowAdmitted": true,
+    "seed11OldAdoptedRoster": [
+      {
+        "id": "cleric",
+        "sheet": "caster-cleric",
+        "with": {
+          "content": true,
+          "class": "cleric",
+          "level": 17,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "wis",
+            "cha"
+          ],
+          "ac": 12,
+          "uses": {},
+          "speed": 30,
+          "maxHp": 122,
+          "features": [
+            "turn-undead",
+            "blessed-strikes/potent-spellcasting"
+          ],
+          "spells": [
+            "calm-emotions",
+            "protection-from-evil-and-good",
+            "guiding-bolt",
+            "bane",
+            "enhance-ability"
+          ],
+          "cantrips": [
+            "sacred-flame",
+            "guidance"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "answers": [],
+          "picked": [
+            "cleric_blessed_strikes/potent_spellcasting"
+          ],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ]
+        },
+        "init": 15,
+        "team": "party"
+      },
+      {
+        "id": "druid",
+        "sheet": "caster-druid",
+        "with": {
+          "content": true,
+          "class": "druid",
+          "level": 7,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "int",
+            "wis"
+          ],
+          "ac": 12,
+          "uses": {
+            "wand-of-lightning-bolts": 7
+          },
+          "speed": 30,
+          "maxHp": 52,
+          "features": [
+            "druid-natural-recovery/polar",
+            "elemental-fury/potent-spellcasting"
+          ],
+          "spells": [
+            "entangle",
+            "protection-from-evil-and-good",
+            "continual-flame",
+            "dispel-magic",
+            "conjure-woodland-beings"
+          ],
+          "cantrips": [
+            "poison-spray",
+            "spare-the-dying",
+            "starry-wisp"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "subclass": "druid_circle_of_the_land",
+          "answers": [],
+          "land": {
+            "land": "polar"
+          },
+          "picked": [
+            "druid_elemental_fury/potent_spellcasting"
+          ],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "items": [
+            "amulet-of-health",
+            "wand-of-lightning-bolts"
+          ]
+        },
+        "init": 20,
+        "team": "party"
+      },
+      {
+        "id": "adultgolddragon",
+        "sheet": "srd-adult-gold-dragon",
+        "init": 10,
+        "team": "foes"
+      },
+      {
+        "id": "warlock",
+        "sheet": "caster-warlock",
+        "with": {
+          "content": true,
+          "class": "warlock",
+          "level": 9,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "wis",
+            "cha"
+          ],
+          "ac": 12,
+          "uses": {},
+          "speed": 30,
+          "maxHp": 66,
+          "features": [
+            "dark-ones-own-luck",
+            "dark-ones-blessing"
+          ],
+          "spells": [
+            "fear",
+            "hypnotic-pattern",
+            "enthrall",
+            "darkness"
+          ],
+          "cantrips": [
+            "poison-spray",
+            "true-strike"
+          ],
+          "slots": [
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          "subclass": "warlock_fiend_patron",
+          "answers": [
+            "dark-ones-own-luck"
+          ],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ]
+        },
+        "init": 25,
+        "team": "party",
+        "hp": 19
+      }
+    ],
+    "seed11NewAdoptedRoster": [
+      {
+        "id": "wizard",
+        "sheet": "caster-wizard",
+        "with": {
+          "content": true,
+          "class": "wizard",
+          "level": 15,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "int",
+            "wis"
+          ],
+          "ac": 12,
+          "uses": {
+            "potion-of-invulnerability": 1
+          },
+          "speed": 30,
+          "maxHp": 92,
+          "features": [
+            "empowered-evocation",
+            "potent-cantrip"
+          ],
+          "spells": [
+            "fireball",
+            "counterspell",
+            "shield",
+            "hold-person",
+            "banishment",
+            "longstrider",
+            "ice-knife",
+            "stinking-cloud"
+          ],
+          "cantrips": [
+            "fire-bolt",
+            "acid-splash",
+            "dancing-lights",
+            "chill-touch"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "subclass": "wizard_evoker",
+          "answers": [
+            "spell-damage"
+          ],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "items": [
+            "potion-of-invulnerability"
+          ]
+        },
+        "init": 10,
+        "team": "party",
+        "hp": 73
+      },
+      {
+        "id": "barbarian",
+        "sheet": "barbarian1",
+        "with": {
+          "content": true,
+          "class": "barbarian",
+          "level": 15,
+          "abilities": [
+            16,
+            14,
+            14,
+            10,
+            10,
+            10
+          ],
+          "saves": [
+            "str",
+            "con"
+          ],
+          "ac": 14,
+          "uses": {
+            "potion-of-healing-greater": 1
+          },
+          "speed": 30,
+          "maxHp": 140,
+          "features": [
+            "extra-attack",
+            "unarmored-defense",
+            "fast-movement",
+            "danger-sense",
+            "retaliation",
+            "reckless-attack",
+            "brutal-strike"
+          ],
+          "subclass": "barbarian_path_of_the_berserker",
+          "answers": [
+            "retaliation",
+            "brutal-strike",
+            "reckless-attack"
+          ],
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "items": [
+            "potion-of-healing-greater"
+          ]
+        },
+        "init": 15,
+        "team": "party"
+      },
+      {
+        "id": "fighter",
+        "sheet": "fighter5",
+        "with": {
+          "content": true,
+          "class": "fighter",
+          "level": 6,
+          "abilities": [
+            16,
+            14,
+            14,
+            10,
+            10,
+            10
+          ],
+          "saves": [
+            "str",
+            "con"
+          ],
+          "ac": 16,
+          "uses": {
+            "potion-of-healing-supreme": 1
+          },
+          "speed": 30,
+          "maxHp": 52,
+          "features": [
+            "extra-attack",
+            "improved-critical",
+            "remarkable-athlete",
+            "action-surge",
+            "second-wind",
+            "species-elf",
+            "species-elf-elven-lineage/wood_elf.int"
+          ],
+          "armor": "chain_mail",
+          "subclass": "fighter_champion",
+          "answers": [],
+          "species": "elf",
+          "lineage": "wood_elf/int",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "items": [
+            "potion-of-healing-supreme"
+          ]
+        },
+        "init": 20,
+        "team": "foes"
+      },
+      {
+        "id": "huntershark",
+        "sheet": "srd-hunter-shark",
+        "init": 25,
+        "team": "foes"
+      }
+    ],
+    "rawEvidence": "/tmp/lean1229/discovery-unlimited",
+    "historyAgreementsMeaning": "Count of admitted histories with no recorded finding during trial continuations. It is not a strict adopted-whole-history replay agreement count.",
+    "strictAdoptedWholeHistoryAgreements": null
+  },
+  "historyAgreementsMeaning": "Count of admitted histories with no recorded finding during trial continuations. It is not a strict adopted-whole-history replay agreement count.",
+  "strictAdoptedWholeHistoryAgreements": null
+}

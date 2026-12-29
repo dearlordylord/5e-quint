@@ -2,6 +2,11 @@
 // each creature here moves by the question's own words.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  accepted,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
+import { castsSpell } from "./impossible-spell-battle.test-support.ts";
 import { castsAt, failsSave } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
@@ -22,38 +27,33 @@ import {
   crossesSpaceOf,
   goesAsDirected,
   landsSafely,
+  movementSpentBy,
   movesBy,
 } from "./movement-answers.test-support.ts";
-
-const CheckpointSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        checkpoint: Schema.Struct({
-          combatants: Schema.Array(
-            Schema.Struct({
-              combatantId: Schema.String,
-              movement: Schema.Struct({ spentFeet: Schema.Number }),
-            }),
-          ),
-        }),
-      }),
-    }),
-  }),
-});
-
-async function movementSpentBy(table: Table, id: string) {
-  const { json } = await table.call("read_battle_state", {});
-  return Schema.decodeUnknownSync(CheckpointSchema)(
-    json,
-  ).operation.result.envelope.checkpoint.combatants.find(
-    ({ combatantId }) => combatantId === id,
-  )?.movement.spentFeet;
-}
 
 const labelled = (label: string) => (act: { readonly label: string }) =>
   act.label === label;
 const isMove = labelled("Move");
+
+/** Answers only the self-altitude route the current movement question offers. */
+const changesOwnAltitude = (distanceFeet: number, remainingFeet: number) =>
+  movesBy(
+    "controlledVerticalSuspensionMovement",
+    { distanceFeet },
+    ({
+      maxAltitudeChangeFeet: _maximum,
+      required: _required,
+      selfAltitude,
+      ...suspension
+    }) => {
+      expect(selfAltitude).toMatchObject({ remainingFeet });
+      return {
+        ...suspension,
+        movementMode: "selfAltitude",
+        altitudeChange: { direction: "up", distanceFeet },
+      };
+    },
+  );
 
 const answers =
   (kind: string, value: Json | readonly Json[]): Answer =>
@@ -110,7 +110,12 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
         movesBy(
           "controlledVerticalSuspensionMovement",
           { activity: "climbing" },
-          ({ maxAltitudeChangeFeet, required: _required, ...suspension }) => ({
+          ({
+            maxAltitudeChangeFeet,
+            required: _required,
+            selfAltitude: _selfAltitude,
+            ...suspension
+          }) => ({
             ...suspension,
             fixedObjectOrSurfaceWithinReach: true,
             altitudeChange: {
@@ -121,6 +126,87 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
         ),
       ]);
       expect(await movementSpentBy(table, CASTER)).toBe(20);
+    });
+  });
+
+  // Levitate: changing your own altitude is part of your move, up to 20 feet.
+  it("keeps one self-altitude budget across a recast and resets it next turn", async () => {
+    await Table.open(surface, async (table) => {
+      const characterId = await createsCharacter(table, {
+        name: CASTER,
+        classPath: [
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+          "class_sorcerer",
+        ],
+        abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
+        options: [
+          "background_soldier",
+          "species_human",
+          "option_b",
+          "two_and_one:cha:con",
+          "levitate",
+          "shield",
+          "dispel_magic",
+        ],
+      });
+      await table.played("start_battle", {
+        battleId: "battle:levitate-turn-budget",
+        initiativeMode: "direct",
+        companionAdmissions: [],
+        initialCombatants: [
+          {
+            kind: "characterSession",
+            characterId,
+            combatantId: CASTER,
+            ammunitionStocks: [],
+            initiative: 20,
+          },
+          ...[MONSTER, "second-monster"].map((combatantId, index) => ({
+            kind: "statBlock",
+            statBlockId: "stat_block_ogre",
+            combatantId,
+            ammunitionStocks: [],
+            initiative: 10 - index,
+            admissionSource: { kind: "encounterParticipant" },
+          })),
+        ],
+      });
+      const levitates = () =>
+        table.act(castsSpell("Levitate"), [
+          castsAt(CASTER),
+          answers("controlledVerticalSuspensionInitialRise", {
+            distanceFeet: 10,
+          }),
+        ]);
+      await levitates();
+      // A fresh caster turn leaves its Action available for the recast.
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(isMove, [changesOwnAltitude(15, 20)]);
+      expect(await movementSpentBy(table, CASTER)).toBe(15);
+      await levitates();
+      // Replacing the spell occurrence must leave only five feet this turn.
+      await table.act(isMove, [changesOwnAltitude(5, 5)]);
+      expect(await movementSpentBy(table, CASTER)).toBe(20);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(isMove, [changesOwnAltitude(20, 20)]);
+      expect(await movementSpentBy(table, CASTER)).toBe(20);
+      await table.goesOn();
+      expect(await accepted(table, "list_characters", {})).toMatchObject({
+        characters: [
+          {
+            spellSlots: expect.arrayContaining([
+              { spellLevel: 2, count: 3, expended: 2 },
+            ]),
+          },
+        ],
+      });
     });
   });
 

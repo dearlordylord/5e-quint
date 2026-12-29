@@ -85,6 +85,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   stanch_wound: defineChatGptBattleTool("stanch_wound"),
   study_phantasm: defineChatGptBattleTool("study_phantasm"),
   deal_phantasm_damage: defineChatGptBattleTool("deal_phantasm_damage"),
+  order_creatures: defineChatGptBattleTool("order_creatures"),
   stand_up: defineChatGptBattleTool("stand_up"),
   start_turn: defineChatGptBattleTool("start_turn"),
   adjust_spell_altitude: defineChatGptBattleTool("adjust_spell_altitude"),

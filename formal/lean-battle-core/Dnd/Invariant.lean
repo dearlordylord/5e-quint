@@ -535,29 +535,121 @@ theorem unwind_same {rs : RuleSet} (fs : List Frame) (hs : ∀ f ∈ fs, f.Stead
       · exact hr.trans (ih _)
       · split <;> exact hr.control _ _
 
-/-- The three ways `settle` can go. The middle state `m` is where the automatic
-operations stopped. -/
-theorem settle_cases {rs : RuleSet} (hrs : rs.WF) {s : State} (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
+theorem State.lt_of_creature {s : State} {id : CreatureId} {c : Creature}
+    (h : s.creature? id = some c) : id < s.roster.length :=
+  (List.getElem?_eq_some_iff.mp h).1
+
+theorem turnFrames_ok {rs : RuleSet} (hrs : ∀ r ∈ rs.reactions, r.WF) {s : State} (hwf : s.WF)
+    (t : Trigger) (fs : Facts) : ∀ f ∈ turnFrames rs s t fs, f.OK rs s.roster.length := by
+  obtain ⟨a, _, ha, hc⟩ := hwf.actor
+  have hlt := (List.getElem?_eq_some_iff.mp hc).1
+  simp only [turnFrames, ha, Option.elim]
+  exact spawn_ok rfl hrs hlt hlt
+
+/-! ### Who is asked for a legendary action -/
+
+theorem mem_windows {s : State} {f : Frame} : f ∈ s.windows ↔ ∃ r c, f = .window r ∧
+    s.creature? r = some c ∧ s.actorId? ≠ some r ∧ 0 < c.budget.legendary := by
+  simp only [State.windows, List.mem_map, List.mem_filter, List.mem_range, Bool.and_eq_true,
+    bne_iff_ne, Option.any_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨r, ⟨_, ha, c, hc, hb⟩, rfl⟩; exact ⟨r, c, rfl, hc, ha, hb⟩
+  · rintro ⟨r, c, rfl, hc, ha, hb⟩; exact ⟨r, ⟨State.lt_of_creature hc, ha, c, hc, hb⟩, rfl⟩
+
+theorem windows_ok {rs : RuleSet} {s : State} : ∀ f ∈ s.windows, f.OK rs s.roster.length := by
+  intro f hf; obtain ⟨r, c, rfl, hc, _⟩ := mem_windows.mp hf; exact State.lt_of_creature hc
+
+/-- At most one for each creature. -/
+theorem windows_weight (rs : RuleSet) (n : Nat) (s : State) : stackWeight rs n s.windows ≤ s.roster.length := by
+  have : ∀ l : List CreatureId, stackWeight rs n (l.map .window) = l.length := by
+    intro l; induction l with
+    | nil => rfl
+    | cons _ _ ih => simp [ih, Frame.weight]; omega
+  unfold State.windows; rw [this]
+  exact Nat.le_trans (List.length_filter_le ..) (by simp)
+
+theorem windows_arrivals (s : State) : stackArrivals s.windows = 0 :=
+  stackArrivals_zero fun f hf => by obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; rfl
+
+/-- Ending the turn uses the existing one-shot clock reserve, not new fuel. -/
+theorem endTurn_burns {rs : RuleSet} (hrs : rs.WF) {s : State}
+    (hs : s.stack = []) (he : s.ending = false) (fs : Facts) :
+    (endTurn rs s fs).fuel rs < s.fuel rs ∧ (endTurn rs s fs).room rs ≤ s.room rs := by
+  have := turnFrames_weight hrs.2.1 s .turnEnds fs (s.length_le_room rs)
+  have := windows_weight rs (s.room rs) s
+  have := s.length_le_room rs
+  have hroom : (endTurn rs s fs).room rs ≤ s.room rs := by
+    simp only [State.room, endTurn, stackArrivals_append, turnFrames_arrivals hrs.2.1 s .turnEnds fs,
+      windows_arrivals, hs]; exact Nat.le_refl _
+  refine State.burns hroom ?_
+  simp only [State.fuel, State.clockFuel, endTurn, hs, he, stackWeight_nil, stackWeight_append, ite_true,
+    Bool.false_eq_true, ite_false]
+  change s.energy rs _ + _ + 0 < _; omega
+
+/-- Unwinding consumes only the stack's existing fuel. -/
+theorem unwind_fuel {rs : RuleSet} (hrs : rs.WF) {s : State}
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
+    (unwind rs s.stack s).fuel rs ≤ s.fuel rs ∧ (unwind rs s.stack s).room rs ≤ s.room rs := by
+  obtain ⟨_, _, he, _, _, henergy, hroom⟩ :=
+    unwind_spec hrs (s.room rs) s.stack s hf (Nat.le_refl _)
+  refine ⟨Nat.le_trans (State.fuel_le (n := s.room rs) hroom) ?_, hroom⟩
+  simp only [State.fuel, State.clockFuel, he]; omega
+
+/-- The current turn is unwound, including its automatic end once the down actor has no work left. -/
+theorem unwindTurn_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
+    let m := unwindTurn rs s
+    s.Shifts m ∧ (m.winner = s.winner ∧
+      (m.ending = true → s.ending = true ∨ m.aliveAt m.turn = false)) ∧
+      (∀ f ∈ m.stack, f.OK rs m.roster.length) ∧
+      (m.fuel rs ≤ s.fuel rs ∧ m.room rs ≤ s.room rs) ∧
+      (∀ f fs, m.stack = f :: fs → (f.need rs m).isSome = true) := by
+  let p := unwind rs s.stack s
+  have hu := unwind_spec hrs (s.room rs) s.stack s hf (Nat.le_refl _)
+  have hfu := unwind_fuel hrs hf
+  unfold unwindTurn
+  dsimp only
+  split
+  · rename_i he
+    let e := endTurn rs p p.heard
+    have hpwf : p.WF := hu.shifts.wf hwf
+    have hef : ∀ f ∈ e.stack, f.OK rs e.roster.length := fun f hf =>
+      (List.mem_append.mp hf).elim (turnFrames_ok hrs.2.1 hpwf _ _ f) (windows_ok f)
+    have hb := endTurn_burns hrs he.1 he.2.1 p.heard
+    have hv := unwind_spec hrs (e.room rs) e.stack e hef (Nat.le_refl _)
+    have hfv := unwind_fuel hrs hef
+    have hpe : p.Shifts e := (State.Shifts.refl p).control _ _ true
+    refine ⟨hu.shifts.trans (hpe.trans hv.shifts), ⟨hv.winner.trans hu.winner, ?_⟩,
+      hv.frames, ⟨Nat.le_trans hfv.1 (Nat.le_trans (Nat.le_of_lt hb.1) hfu.1),
+        Nat.le_trans hfv.2 (Nat.le_trans hb.2 hfu.2)⟩, hv.hole⟩
+    intro _
+    exact .inr (hv.shifts.actor_down (hpe.wf hpwf) he.2.2)
+  · exact ⟨hu.shifts, ⟨hu.winner, fun he => .inl (hu.ending ▸ he)⟩,
+      hu.frames, hfu, hu.hole⟩
+
+/-- The three outcomes of settling. The middle state includes any implicit end phase,
+which may set `ending` only when the actual current actor is down. -/
+theorem settle_cases {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
     (∃ w, s.outcome? = some w ∧ settle rs s = { s with stack := [], winner := some w }) ∨
-    ∃ m : State, s.outcome? = none ∧ s.Shifts m ∧ (m.winner = s.winner ∧ m.ending = s.ending) ∧
+    ∃ m : State, s.outcome? = none ∧ s.Shifts m ∧
+      (m.winner = s.winner ∧ (m.ending = true → s.ending = true ∨ m.aliveAt m.turn = false)) ∧
       (∀ f ∈ m.stack, f.OK rs m.roster.length) ∧ (m.fuel rs ≤ s.fuel rs ∧ m.room rs ≤ s.room rs) ∧
       ((m.AtHole rs ∧ settle rs s = m) ∨
         (m.stack = [] ∧ (m.ending = true ∨ m.aliveAt m.turn = false) ∧ settle rs s = nextTurn rs m)) := by
   unfold settle
   split
   · exact .inl ⟨_, ‹_›, rfl⟩
-  · obtain ⟨h₁, h₂, h₂', h₃, h₄, h₅, h₆⟩ := unwind_spec hrs (s.room rs) s.stack s hf (Nat.le_refl _)
-    refine .inr ⟨unwind rs s.stack s, ‹_›, h₁, ⟨h₂, h₂'⟩, h₃, ⟨?_, h₆⟩, ?_⟩
-    · refine Nat.le_trans (State.fuel_le (n := s.room rs) h₆) ?_
-      simp only [State.fuel, State.clockFuel, h₂']; omega
-    · dsimp only
+  · obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := unwindTurn_spec hrs hwf hf
+    refine .inr ⟨unwindTurn rs s, ‹_›, h₁, h₂, h₃, h₄, ?_⟩
+    dsimp only
+    split
+    · exact .inr ⟨‹_ ∧ _›.1, ‹_ ∧ _›.2, rfl⟩
+    · refine .inl ⟨?_, rfl⟩
+      unfold State.AtHole
       split
-      · exact .inr ⟨‹_ ∧ _›.1, ‹_ ∧ _›.2, rfl⟩
-      · refine .inl ⟨?_, rfl⟩
-        unfold State.AtHole
-        split
-        · simp_all
-        · exact h₄ _ _ ‹_›
+      · simp_all
+      · exact h₅ _ _ ‹_›
 
 /-- What is due at the start of a turn: reactions, and the dice that the interpreter asks for. -/
 theorem mem_startFrames {rs : RuleSet} {s : State} {f : Frame} (hf : f ∈ startFrames rs s) :
@@ -610,13 +702,6 @@ theorem startFrames_steady {rs : RuleSet} (hrs : rs.WF) (s : State) :
 theorem nextTurn_same {rs : RuleSet} (hrs : rs.WF) (s : State) : s.passTurn.SameBody (nextTurn rs s) :=
   unwind_same _ (startFrames_steady hrs _) _
 
-theorem turnFrames_ok {rs : RuleSet} (hrs : ∀ r ∈ rs.reactions, r.WF) {s : State} (hwf : s.WF)
-    (t : Trigger) (fs : Facts) : ∀ f ∈ turnFrames rs s t fs, f.OK rs s.roster.length := by
-  obtain ⟨a, _, ha, hc⟩ := hwf.actor
-  have hlt := (List.getElem?_eq_some_iff.mp hc).1
-  simp only [turnFrames, ha, Option.elim]
-  exact spawn_ok rfl hrs hlt hlt
-
 theorem startFrames_ok {rs : RuleSet} (hrs : ∀ r ∈ rs.reactions, r.WF) {s : State} (hwf : s.WF) :
     ∀ f ∈ startFrames rs s, f.OK rs s.roster.length := by
   intro f hf
@@ -665,7 +750,7 @@ theorem nextTurn_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
 theorem settle_ready {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hw : s.winner = none) (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length)
     (h : ∃ t, s.teamAlive t = true) : (settle rs s).Ready rs := by
-  obtain ⟨w, ho, he⟩ | ⟨m, ho, hm, hw', hf', _, ⟨hh, he⟩ | ⟨hs, _, he⟩⟩ := settle_cases hrs hf <;>
+  obtain ⟨w, ho, he⟩ | ⟨m, ho, hm, hw', hf', _, ⟨hh, he⟩ | ⟨hs, _, he⟩⟩ := settle_cases hrs hwf hf <;>
     rw [he]
   · exact .finished rfl rfl
       { roster_wf := hwf.roster_wf, order_perm := hwf.order_perm, turn_lt := hwf.turn_lt,
@@ -691,7 +776,8 @@ inductive Accepts (rs : RuleSet) (s : State) : Input → State → Prop
       (valid : ts = s.aimed a spec fs chosen) (few : spec.allows actor fs chosen = true) :
       Accepts rs s (.command (.use id targets fs)) (settle rs (launch rs s a spec ts fs))
   | react {r spec ctx rest fs} (hole : s.stack = .offer r spec ctx :: rest)
-      (he : eligible rs s ctx r spec = true) (wields : s.wields ctx r spec fs = true) :
+      (he : eligible rs s ctx r spec = true) (wields : s.wields ctx r spec fs = true)
+      (selected : (s.responseSelection ctx r spec).all (·.accepts fs) = true) :
       Accepts rs s (.react spec.id fs)
         (settle rs { s.updateCreature r (Creature.pay spec.price) with
           stack := response s ctx r spec fs :: alterRoll ctx spec.alters rest })
@@ -793,7 +879,9 @@ theorem step_ok_iff {rs : RuleSet} {s : State} {i : Input} {s' : State} (hw : s.
                 · cases hr
                 · rename_i heq
                   split at hr
-                  · cases Classical.not_not.mp heq; exact .react hstack ‹_› ‹_›
+                  · split at hr
+                    · cases Classical.not_not.mp heq; exact .react hstack ‹_› ‹_› ‹_›
+                    · cases hr
                   · cases hr
               · split at hr
                 · cases hr
@@ -825,9 +913,9 @@ theorem step_ok_iff {rs : RuleSet} {s : State} {i : Input} {s' : State} (hw : s.
       subst valid
       simp only [step, hw, hole, ha, hc, useAction, hspec, meets, pays, aim, ok, suits, few, and_self, Option.isSome_none,
         Bool.false_eq_true, ite_false, ite_true, Bool.true_eq_false]
-    | react hole he fits =>
+    | react hole he fits selected =>
       unfold State.wields at fits
-      simp only [step, hw, hole, Frame.need, he, Need.reject, answer, fits, Option.isSome_none, Bool.false_eq_true,
+      simp only [step, hw, hole, Frame.need, he, Need.reject, answer, fits, selected, Option.isSome_none, Bool.false_eq_true,
         ite_false, ite_true, ne_eq, not_true_eq_false]
     | decline hole he free => simp [step, hw, hole, Frame.need, he, Need.reject, answer, free]
     | legend hole may hc hspec leg meets pays aim ok suits valid few =>
@@ -869,9 +957,7 @@ theorem State.badTarget_none {s : State} {t : Targeting} {fs : Facts} {ts : List
   | nil => simp
   | cons a ts ih => unfold badTarget at h; grind
 
-theorem State.lt_of_creature {s : State} {id : CreatureId} {c : Creature}
-    (h : s.creature? id = some c) : id < s.roster.length :=
-  (List.getElem?_eq_some_iff.mp h).1
+
 
 theorem need_lt {rs : RuleSet} {s : State} {ctx : Ctx} {i : Instr} {n : Need}
     (h : need rs s ctx i = some n) :
@@ -958,31 +1044,6 @@ theorem launch_spec {rs : RuleSet} (hrs : rs.WF) {s : State} {a : CreatureId} {c
         (f := fun a : ActionSpec => a.targeting.max * arrivals a.body) hspec)) (Nat.le_max_left ..))
     have := Nat.mul_le_mul_right (arrivals spec.body) hlen
     exact ⟨h₁, by omega, by rw [h₃]; omega⟩
-
-/-! ### Who is asked for a legendary action -/
-
-theorem mem_windows {s : State} {f : Frame} : f ∈ s.windows ↔ ∃ r c, f = .window r ∧
-    s.creature? r = some c ∧ s.actorId? ≠ some r ∧ 0 < c.budget.legendary := by
-  simp only [State.windows, List.mem_map, List.mem_filter, List.mem_range, Bool.and_eq_true,
-    bne_iff_ne, Option.any_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨r, ⟨_, ha, c, hc, hb⟩, rfl⟩; exact ⟨r, c, rfl, hc, ha, hb⟩
-  · rintro ⟨r, c, rfl, hc, ha, hb⟩; exact ⟨r, ⟨State.lt_of_creature hc, ha, c, hc, hb⟩, rfl⟩
-
-theorem windows_ok {rs : RuleSet} {s : State} : ∀ f ∈ s.windows, f.OK rs s.roster.length := by
-  intro f hf; obtain ⟨r, c, rfl, hc, _⟩ := mem_windows.mp hf; exact State.lt_of_creature hc
-
-/-- At most one for each creature. -/
-theorem windows_weight (rs : RuleSet) (n : Nat) (s : State) : stackWeight rs n s.windows ≤ s.roster.length := by
-  have : ∀ l : List CreatureId, stackWeight rs n (l.map .window) = l.length := by
-    intro l; induction l with
-    | nil => rfl
-    | cons _ _ ih => simp [ih, Frame.weight]; omega
-  unfold State.windows; rw [this]
-  exact Nat.le_trans (List.length_filter_le ..) (by simp)
-
-theorem windows_arrivals (s : State) : stackArrivals s.windows = 0 :=
-  stackArrivals_zero fun f hf => by obtain ⟨r, _, rfl, _⟩ := mem_windows.mp hf; rfl
 
 /-- `i` is an `endTurn`. -/
 def Input.endsTurn : Input → Bool
@@ -1071,16 +1132,7 @@ theorem accepts_settle {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input}
     refine ⟨0, .none, _, rfl, (State.SameBody.mk (s := s) (t := endTurn rs s fs) rfl rfl rfl rfl (State.SameBody.refl s).creature).changed _, hw,
       fun f hf => (List.mem_append.mp hf).elim (turnFrames_ok hrs.2.1 h.wf _ fs f) (windows_ok f),
       ?_, fun _ => .inr rfl, .inl rfl⟩
-    have := turnFrames_weight hrs.2.1 s .turnEnds fs (s.length_le_room rs)
-    have := windows_weight rs (s.room rs) s
-    have := s.length_le_room rs
-    have hroom : (endTurn rs s fs).room rs ≤ s.room rs := by
-      simp only [State.room, endTurn, stackArrivals_append, turnFrames_arrivals hrs.2.1 s .turnEnds fs,
-        windows_arrivals, hs]; exact Nat.le_refl _
-    refine State.burns hroom ?_
-    simp only [State.fuel, State.clockFuel, endTurn, hs, he, stackWeight_nil, stackWeight_append, ite_true,
-      Bool.false_eq_true, ite_false]
-    change s.energy rs _ + _ + 0 < _; omega
+    exact endTurn_burns hrs hs he fs
   | @use a actor id targets chosen spec ts fs hole ha hc hspec _ pays aim ok _ valid =>
     obtain ⟨hf, he, hr⟩ := launch_spec hrs (List.mem_of_find?_eq_some hspec) hc pays (fun t ht => by
       obtain ⟨_, hd, _⟩ := State.badTarget_none ok t ht; exact State.lt_of_creature hd)
@@ -1099,8 +1151,15 @@ theorem accepts_settle {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input}
     · simp only [State.updateCreature_length, List.mem_cons]
       rintro f (rfl | hf)
       · unfold response; split
-        · exact ⟨hr, (State.everybody_sub ..).2, fun i hi => (hwf.1.1 i hi).1⟩
-        · exact ⟨s.causer_lt hr _, by cases spec.aim <;> first | assumption | exact s.bearer_lt hr _, fun i hi => (hwf.1.1 i hi).1⟩
+        · rename_i selection hsel
+          split
+          · rename_i targets htargets
+            exact ⟨hr, (State.responseSelection_sub hsel htargets).2,
+              fun i hi => (hwf.1.1 i hi).1⟩
+          · exact ⟨hr, hr, by simp⟩
+        · split
+          · exact ⟨hr, (State.everybody_sub ..).2, fun i hi => (hwf.1.1 i hi).1⟩
+          · exact ⟨s.causer_lt hr _, by cases spec.aim <;> first | assumption | exact s.bearer_lt hr _, fun i hi => (hwf.1.1 i hi).1⟩
       · exact alterRoll_ok (fun f hf => h.frames f (by simp [hole, hf])) f hf
     · obtain ⟨c, hc, hpay⟩ : ∃ c, s.creature? r = some c ∧ c.lacks spec.price = none := by
         unfold eligible at he; split at he
@@ -1332,43 +1391,77 @@ theorem Frame.sides_pos {rs : RuleSet} {s : State} {f : Frame} {gs : List DiceGr
             | cases hn
       · cases hn
 
+private theorem compulsory_selection_none {rs : RuleSet} {s : State} {f : Frame}
+    {id : ReactionId} {attacks : Option (List Nat)} {selection : Option ResponseSelection}
+    (hn : f.need rs s = some (.choice id attacks true selection)) : selection = none := by
+  cases f with
+  | offer r spec ctx =>
+    simp only [Frame.need] at hn
+    split at hn
+    · simp only [Option.some.injEq, Need.choice.injEq] at hn
+      obtain ⟨_, _, hm, hs⟩ := hn
+      rw [State.responseSelection, hm] at hs
+      exact hs.symm
+    · cases hn
+  | proc ctx todo =>
+    cases todo with
+    | nil => cases hn
+    | cons i todo =>
+      simp only [Frame.need, Dnd.need] at hn
+      repeat' split at hn
+      all_goals first
+        | (cases hn; done)
+        | (rw [Option.bind_eq_some_iff] at hn
+           obtain ⟨t, _, hn⟩ := hn
+           repeat' split at hn
+           all_goals cases hn)
+  | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
+  | cast => cases hn
+  | window => simp only [Frame.need] at hn; split at hn <;> cases hn
+
 /-- Whatever a frame needs, there is an input that fits. -/
 theorem Need.exists_answer {rs : RuleSet} {s : State} {f : Frame} {n : Need}
     (hn : f.need rs s = some n) : ∃ i, n.reject i = none := by
   cases n with
   | window => exact ⟨.decline, rfl⟩
-  | choice id attacks must =>
-    match attacks with
-    | none => exact ⟨.react id, by simp [reject]⟩
-    | some (k :: l) => exact ⟨.react id { attack := k }, by simp [reject]⟩
-    | some [] =>
-      -- Whoever is offered an attack has one that suits.
-      exfalso
-      cases f with
-      | offer r spec ctx =>
-        simp only [Frame.need] at hn; split at hn
-        · rename_i he
-          unfold eligible at he; split at he
-          · rename_i hc _
-            simp only [hc, Option.bind_some, Option.some.injEq, choice.injEq] at hn
-            simp [hn.2.1] at he
-          · cases he
-        · cases hn
-      | proc ctx todo =>
-        cases todo with
-        | nil => cases hn
-        | cons i todo =>
-          simp only [Frame.need, Dnd.need] at hn
-          repeat' split at hn
-          all_goals first
-            | (cases hn; done)
-            | (rw [Option.bind_eq_some_iff] at hn
-               obtain ⟨t, _, hn⟩ := hn
-               repeat' split at hn
-               all_goals cases hn)
-      | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
-      | cast => cases hn
-      | window => simp only [Frame.need] at hn; split at hn <;> cases hn
+  | choice id attacks must selection =>
+    by_cases free : must = false
+    · exact ⟨.decline, by simp [reject, free]⟩
+    · have hm : must = true := by cases must <;> simp_all
+      subst must
+      have hs := compulsory_selection_none hn
+      subst selection
+      match attacks with
+      | none => exact ⟨.react id, by simp [reject]⟩
+      | some (k :: l) => exact ⟨.react id { attack := k }, by simp [reject]⟩
+      | some [] =>
+        -- Whoever is offered an attack has one that suits.
+        exfalso
+        cases f with
+        | offer r spec ctx =>
+          simp only [Frame.need] at hn; split at hn
+          · rename_i he
+            unfold eligible at he; split at he
+            · rename_i hc _
+              simp only [hc, Option.bind_some, Option.some.injEq, choice.injEq] at hn
+              simp [hn.2.1] at he
+            · cases he
+          · cases hn
+        | proc ctx todo =>
+          cases todo with
+          | nil => cases hn
+          | cons i todo =>
+            simp only [Frame.need, Dnd.need] at hn
+            repeat' split at hn
+            all_goals first
+              | (cases hn; done)
+              | (rw [Option.bind_eq_some_iff] at hn
+                 obtain ⟨t, _, hn⟩ := hn
+                 repeat' split at hn
+                 all_goals cases hn)
+        | volley => obtain ⟨_, _, he⟩ := Option.map_eq_some_iff.mp hn; cases he
+        | cast => cases hn
+        | window => simp only [Frame.need] at hn; split at hn <;> cases hn
   | d20 mode extra =>
     have := extra.lo_le_hi
     by_cases hm : mode = .normal

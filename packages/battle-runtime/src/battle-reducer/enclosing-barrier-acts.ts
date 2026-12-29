@@ -123,6 +123,8 @@ const RUNTIME_NEEDS = {
   creatureTypeWardedAreaCrossingSave: "crossing",
   // The phantasm is in the creature's mind, on its side of the barrier.
   dealPhantasmDamage: null,
+  // The question leaves out the creatures behind a barrier.
+  orderSummonedCreatures: null,
   // The damage follows from a hit that reached the creature.
   resolveMeleeHitRetaliatoryDamage: null,
   creatureFalls: null,
@@ -229,6 +231,7 @@ const LASTING_AREA_PROCEDURES: Readonly<
   persistentAreaTrait: true,
   repeatableAreaSaveDamage: true,
   soundlessArea: true,
+  movementCostArea: true,
 };
 
 /**
@@ -268,7 +271,9 @@ export function enclosingBarrierFillIssue(input: {
       : !combatantIsEnclosed(state, id);
   return fills
     .filter(({ holeId }) => holeId !== SEARCH_TARGET_HOLE_ID)
-    .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
+    .flatMap((fill) =>
+      fillCreatureIds(fill, ownTurnActorId === null ? [] : [ownTurnActorId]),
+    )
     .every(isReached)
     ? null
     : "Nothing passes the barrier around a creature to target or affect another.";

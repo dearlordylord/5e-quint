@@ -22,6 +22,44 @@ import { removeCombatantsFromBattle } from "./combatant-removal.ts";
 import { addBattleStatBlockCombatant } from "./stat-block-combatant-execution.ts";
 import { creaturesReplacedBySummoning } from "./summoned-creatures.ts";
 
+type JoiningCombatant = Parameters<
+  typeof addBattleStatBlockCombatant
+>[0]["combatant"];
+
+/** The battle once a creature that a spell brings or makes joins it whole. */
+export function battleWithSpellCreature({
+  state,
+  template,
+  ...combatant
+}: Pick<
+  JoiningCombatant,
+  "combatantId" | "initiative" | "directlyAfter" | "ammunitionStocks"
+> & {
+  readonly state: BattleState;
+  readonly template: StatBlockCombatantTemplate;
+  readonly summoning: BattleCreatureSummoning;
+}): ReturnType<typeof addBattleStatBlockCombatant> {
+  const { combatantId } = combatant;
+  const admission = statBlockCombatantFromTemplate({
+    battleId: state.battleId,
+    combatantId,
+    template,
+    startingScopeOrdinal: battleExecutionScopeInitialOrNextOrdinal(
+      state.executionScopeCursors.get(combatantId)?.nextScopeOrdinal,
+    ),
+  });
+  return addBattleStatBlockCombatant({
+    state,
+    combatant: {
+      ...combatant,
+      admission,
+      currentHp: admittedBattleStatBlockCombatantMaxHp(admission),
+      tempHp: Hp(0),
+      reactionAvailable: true,
+    },
+  });
+}
+
 /**
  * The battle as a spell brings a creature into it, in place of those the
  * casting replaces. The creature joins the battle whole, on its summoner's
@@ -48,30 +86,16 @@ export function battleWithSummonedCreature({
     : [];
   const joined = Result.flatMap(
     removeCombatantsFromBattle({ state, combatantIds: replacedIds }),
-    (cleared) => {
-      const admission = statBlockCombatantFromTemplate({
-        battleId: cleared.battleId,
+    (cleared) =>
+      battleWithSpellCreature({
+        state: cleared,
         combatantId,
         template,
-        startingScopeOrdinal: battleExecutionScopeInitialOrNextOrdinal(
-          cleared.executionScopeCursors.get(combatantId)?.nextScopeOrdinal,
-        ),
-      });
-      return addBattleStatBlockCombatant({
-        state: cleared,
-        combatant: {
-          combatantId,
-          initiative: summoner.initiative,
-          directlyAfter: summonerId,
-          admission,
-          currentHp: admittedBattleStatBlockCombatantMaxHp(admission),
-          tempHp: Hp(0),
-          ammunitionStocks: [],
-          reactionAvailable: true,
-          summoning: { ...summoning, summonerId },
-        },
-      });
-    },
+        initiative: summoner.initiative,
+        directlyAfter: summonerId,
+        ammunitionStocks: [],
+        summoning: { ...summoning, summonerId },
+      }),
   );
   /* v8 ignore next 2 -- @preserve -- Internal invariant: the summoner stays in the battle, the spell checked that the id is free, and its Stat Blocks need no ammunition. */
   if (Result.isFailure(joined))

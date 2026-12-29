@@ -7,6 +7,11 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
+import { ATTACK_OUTCOME_POINT_EVENTS } from "../battle-state-execution.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import type { BattleProcedureExecutionRef } from "../identity.ts";
+import { WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES } from "../unit-feature-execution-constants.ts";
+import { isTriggeredUseFillOf } from "./triggered-use-stage.ts";
 import { afterHitDamageSpellTaken } from "./after-hit-spell-routes.ts";
 import {
   attackActionOptionForSubject,
@@ -118,7 +123,9 @@ export function weaponAttackRouteForResolution(
   }
   const routeFill = battleReducerRouteFill(fill);
   if (routeFill === undefined) {
-    return undefined;
+    return nonEmptyRouteEvents(
+      charmSourceDamageBreakRouteForResolution(input, result),
+    );
   }
   if (result.tag === "invalid") {
     return weaponAttackInvalidFillRoute(result, routeSubject, routeFill);
@@ -154,7 +161,13 @@ export function weaponAttackRouteForResolution(
     ];
   }
   if (routeFill !== "rolledDice") {
-    return weaponAttackOutcomeRoute(routeFill, holes, routeSubject, event);
+    return weaponAttackOutcomeRoute(
+      routeFill,
+      holes,
+      routeSubject,
+      event,
+      hasWeaponMasteryUseRoute(input, result),
+    );
   }
 
   const weaponDamageRoute = event(routeSubject, "battleHitPoint");
@@ -401,6 +414,71 @@ function weaponAttackOrderingInvalidHoles(
   return undefined;
 }
 
+function hasWeaponMasteryUseRoute(
+  input: BattleResolutionInput,
+  result: Exclude<BattleResolutionResult, { readonly tag: "invalid" }>,
+): boolean {
+  if (input.subject.tag !== "action") return false;
+  const actor = input.state.combatants.get(input.subject.actorId);
+  if (!isCharacterBattleCreatureState(actor)) return false;
+  return actor.origin.execution.procedureBindings.some((binding) => {
+    if (
+      binding.procedure.kind !== "unitSupportProfile" ||
+      typeof binding.procedure.execution !== "object"
+    )
+      return false;
+    const executionKind = binding.procedure.execution.kind;
+    return (
+      WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES.some(
+        (profile) => profile === executionKind,
+      ) && attackRouteConcernsUse(input, result, binding.procedureRef)
+    );
+  });
+}
+
+function attackRouteConcernsUse(
+  input: BattleResolutionInput,
+  result: Exclude<BattleResolutionResult, { readonly tag: "invalid" }>,
+  useRef: BattleProcedureExecutionRef,
+): boolean {
+  const fill = input.fills.at(-1);
+  if (fill?.kind === "simultaneousEffectOrder") {
+    return fill.value.effects.some(
+      (effect) => effect.kind === "triggeredUse" && effect.useRef === useRef,
+    );
+  }
+  const roll = input.fills
+    .slice()
+    .reverse()
+    .find((candidate) => candidate.kind === "attackRoll");
+  if (fill !== undefined && roll !== undefined && fill.kind !== "attackRoll") {
+    return ATTACK_OUTCOME_POINT_EVENTS.some((outcome) =>
+      isTriggeredUseFillOf(
+        fill,
+        { attackRollHoleId: roll.holeId, outcome },
+        useRef,
+      ),
+    );
+  }
+  return pendingAttackUseRefs(result).includes(useRef);
+}
+
+function pendingAttackUseRefs(
+  result: Exclude<BattleResolutionResult, { readonly tag: "invalid" }>,
+): readonly BattleProcedureExecutionRef[] {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes")
+    return [];
+  return result.frontier.holes.flatMap((hole) => {
+    if (hole.kind === "triggeredUseDecision") return [hole.useRef];
+    if (hole.kind === "simultaneousEffectOrder") {
+      return hole.effects.flatMap((effect) =>
+        effect.kind === "triggeredUse" ? [effect.useRef] : [],
+      );
+    }
+    return [];
+  });
+}
+
 /**
  * The route of an attack's roll and of the Triggered Uses it offers: a use's
  * order and decision are the feature's, and Topple's saving throw changes
@@ -414,21 +492,25 @@ function weaponAttackOutcomeRoute(
     subject: BattleReducerRouteSubjectFamily,
     owner: BattleReducerRouteOwnerGroup,
   ) => BattleReducerRouteEvent,
+  hasWeaponMasteryUse: boolean,
 ): BattleReducerRouteEvents | undefined {
+  const useSubject = hasWeaponMasteryUse
+    ? "weaponMasteryProperty"
+    : routeSubject;
   if (routeFill === "attackRoll") {
     return holes.includes("triggeredUseDecision") ||
       holes.includes("simultaneousEffectOrder")
-      ? [event("weaponMasteryProperty", "battleFeatureResource")]
+      ? [event(useSubject, "battleFeatureResource")]
       : [event(routeSubject, "battleAttackRoll")];
   }
   if (
     routeFill === "triggeredUseDecision" ||
     routeFill === "simultaneousEffectOrder"
   ) {
-    return [event("weaponMasteryProperty", "battleFeatureResource")];
+    return [event(useSubject, "battleFeatureResource")];
   }
   if (routeFill === "savingThrowOutcome") {
-    return [event("weaponMasteryProperty", "battleConditionLifecycle")];
+    return [event(useSubject, "battleConditionLifecycle")];
   }
   return undefined;
 }

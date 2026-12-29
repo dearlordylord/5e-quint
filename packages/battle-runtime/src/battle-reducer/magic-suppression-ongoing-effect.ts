@@ -31,6 +31,7 @@ type TrackedOngoingSpellActiveEffect =
         readonly kind:
           | "spellEndTargetState"
           | "mistCloudForm"
+          | "turnEndEtherealPhase"
           | "phantasm"
           | "enclosingBarrier"
           | "creatureTypeWardedArea"

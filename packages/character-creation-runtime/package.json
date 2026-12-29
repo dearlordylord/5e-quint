@@ -24,6 +24,7 @@
     "test:mbt:feat-grant-occurrences": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/feat-grant-occurrences.mbt.test.ts",
     "test:mbt:feat-offers": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/feat-offers.mbt.test.ts",
     "test:mbt:granted-proficiency-choice": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/granted-proficiency-choice.mbt.test.ts",
+    "test:mbt:ordinary-healing-potion-purchase": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/ordinary-healing-potion-purchase.mbt.test.ts",
     "test:mbt:wizard-spellcasting-gains": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/wizard-spellcasting-gains.mbt.test.ts"
   },
   "dependencies": {
