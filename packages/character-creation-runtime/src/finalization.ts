@@ -5421,6 +5421,40 @@ export function finalizedBuildEquipment(
   );
 }
 
+type PurchasedEquipmentUnit = Option.Option.Value<
+  ReturnType<UnitCatalog["getUnit"]>
+>;
+
+function purchasedHealingConsumable(unit: PurchasedEquipmentUnit) {
+  return unit.kind === "magic_item" &&
+    "mechanics" in unit &&
+    unit.mechanics.family === "consumable_healing" &&
+    "costGp" in unit &&
+    unit.costGp !== undefined
+    ? unit
+    : undefined;
+}
+
+function unsupportedPurchasedEquipment(
+  unit: PurchasedEquipmentUnit,
+  consumable: ReturnType<typeof purchasedHealingConsumable>,
+): boolean {
+  return (
+    unit.kind !== "armor" &&
+    unit.kind !== "shield" &&
+    unit.kind !== "weapon" &&
+    consumable === undefined
+  );
+}
+
+function purchasedEquipmentCost(unit: PurchasedEquipmentUnit) {
+  return unit.kind === "armor" ||
+    unit.kind === "shield" ||
+    unit.kind === "weapon"
+    ? unit.costGp
+    : undefined;
+}
+
 function finalizedBuildEquipmentForSupportedLoadoutChoices(
   selections: FinalizedCharacterSelections,
   loadoutChoices: readonly LoadoutChoiceSelection[],
@@ -5497,20 +5531,8 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      const consumable =
-        unit.value.kind === "magic_item" &&
-        "mechanics" in unit.value &&
-        unit.value.mechanics.family === "consumable_healing" &&
-        "costGp" in unit.value &&
-        unit.value.costGp !== undefined
-          ? unit.value
-          : undefined;
-      if (
-        unit.value.kind !== "armor" &&
-        unit.value.kind !== "shield" &&
-        unit.value.kind !== "weapon" &&
-        consumable === undefined
-      ) {
+      const consumable = purchasedHealingConsumable(unit.value);
+      if (unsupportedPurchasedEquipment(unit.value, consumable)) {
         return Result.fail(
           characterBuildProjectionIssue({
             tag: "unsupportedEquipmentUnitId",
@@ -5518,13 +5540,7 @@ function finalizedBuildEquipmentForSupportedLoadoutChoices(
           }),
         );
       }
-      const costGp =
-        consumable?.costGp ??
-        (unit.value.kind === "armor" ||
-        unit.value.kind === "shield" ||
-        unit.value.kind === "weapon"
-          ? unit.value.costGp
-          : undefined);
+      const costGp = consumable?.costGp ?? purchasedEquipmentCost(unit.value);
       if (costGp === undefined) {
         return Result.fail(
           characterBuildProjectionIssue({
