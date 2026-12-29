@@ -20,6 +20,12 @@ import {
   unitMechanicsPath,
   type UnitMechanicsPath,
 } from "./mechanics-graph-path.ts";
+import type { MushroomCollections } from "./mushroom-collections.ts";
+import {
+  buildStatBlockCatalog,
+  type SrdStatBlockCollection,
+  type StatBlockCatalogBuildIssue,
+} from "./stat-block-catalog-core.ts";
 import { SRD_PROVENANCE_KIND } from "./srd-provenance.ts";
 
 export type Srd521CollectionProvenance = Pick<SrdProvenance, "kind">;
@@ -36,10 +42,28 @@ export type SrdUnitCollection = {
   readonly units: readonly Srd521Unit[];
 };
 
-export type UnitCatalog = {
-  readonly getUnit: (id: string) => Option.Option<UnitRecord>;
-  readonly listUnits: () => readonly UnitRecord[];
-  readonly requireUnit: (id: string) => UnitRecord;
+export type UnitCatalog<Entry = UnitRecord> = {
+  readonly getUnit: (id: string) => Option.Option<Entry>;
+  readonly listUnits: () => readonly Entry[];
+  readonly requireUnit: (id: string) => Entry;
+};
+
+type MushroomUnit = MushroomCollections["unitCollection"]["units"][number];
+type CatalogUnit = UnitRecord | MushroomUnit;
+
+export type InstalledUnit =
+  | {
+      readonly owner: typeof SRD_PROVENANCE_KIND;
+      readonly record: SrdUnitRecord;
+    }
+  | {
+      readonly owner: MushroomCollections["unitCollection"]["provenance"];
+      readonly record: MushroomUnit;
+    };
+
+type InstalledRecordLocation = {
+  readonly owner: InstalledUnit["owner"];
+  readonly family: "unit" | "statBlock";
 };
 
 type NonMasteryUnitRecord = Exclude<UnitRecord, MasteryRecord>;
@@ -514,11 +538,14 @@ export type UnitCatalogBuildIssue =
       readonly actualSpecies?: string;
     };
 
-export type UnitCatalogBuildResult =
-  | { readonly tag: "ok"; readonly catalog: UnitCatalog }
+export type UnitCatalogBuildResult<
+  Entry = UnitRecord,
+  Issue = UnitCatalogBuildIssue,
+> =
+  | { readonly tag: "ok"; readonly catalog: UnitCatalog<Entry> }
   | {
       readonly tag: "invalid";
-      readonly issues: readonly UnitCatalogBuildIssue[];
+      readonly issues: readonly Issue[];
     };
 
 export function isSrd521Provenance(
@@ -558,103 +585,172 @@ export function defineSrdUnitCollection(input: {
   return collection;
 }
 
-type UnitCatalogRecordState = {
-  readonly issues: UnitCatalogBuildIssue[];
-  readonly records: Map<UnitId, UnitRecord>;
-  readonly spellcastingClassOwners: Map<
-    SpellcastingClassRecord["className"],
-    UnitId
-  >;
+type SrdUnitCatalogInput = {
+  readonly collections: readonly SrdUnitCollection[];
 };
 
-const appendUnitCatalogRecord = (
-  state: UnitCatalogRecordState,
-  unit: UnitRecord,
-): void => {
-  if (state.records.has(unit.id)) {
-    state.issues.push({
-      code: "duplicateUnitId",
-      unitId: unit.id,
-    });
-    return;
-  }
-  state.records.set(unit.id, unit);
-  if (!isSpellcastingClassRecord(unit)) return;
-  const existingUnitId = state.spellcastingClassOwners.get(unit.className);
-  if (existingUnitId === undefined) {
-    state.spellcastingClassOwners.set(unit.className, unit.id);
-  } else {
-    state.issues.push({
-      code: "duplicateSpellcastingClassName",
-      className: unit.className,
-      unitIds: [existingUnitId, unit.id],
-    });
-  }
+type MixedUnitCatalogInput = SrdUnitCatalogInput & {
+  readonly mushroom: MushroomCollections;
+  readonly statBlockCollections: readonly SrdStatBlockCollection[];
 };
 
-const collectUnitCatalogRecords = (
-  collections: readonly SrdUnitCollection[],
-): UnitCatalogRecordState => {
-  const state: UnitCatalogRecordState = {
-    issues: [],
-    records: new Map(),
-    spellcastingClassOwners: new Map(),
-  };
-  for (const collection of collections) {
-    state.issues.push(...validateSrdUnitCollection(collection));
-    for (const unit of collection.units) appendUnitCatalogRecord(state, unit);
-  }
-  return state;
-};
+type MixedUnitCatalogIssue =
+  | UnitCatalogBuildIssue
+  | StatBlockCatalogBuildIssue
+  | {
+      readonly code: "duplicateInstalledRecordId";
+      readonly id: string;
+      readonly locations: readonly InstalledRecordLocation[];
+    }
+  | { readonly code: "unsupportedMushroomStatBlockInstallation" };
 
-const validateUnitCatalogReferences = (
-  collections: readonly SrdUnitCollection[],
-  records: ReadonlyMap<UnitId, UnitRecord>,
-): UnitCatalogBuildIssue[] => {
-  const issues: UnitCatalogBuildIssue[] = [];
-  for (const collection of collections) {
-    for (const unit of collection.units) {
-      issues.push(...findUnknownStartingEquipmentRefs(unit, records));
-      issues.push(...findInvalidSubclassChoiceRefs(unit, records));
-      issues.push(...findInvalidSpeciesTraitRefs(unit, records));
+function mixedCatalogIdentityIssues(
+  input: MixedUnitCatalogInput,
+  units: readonly InstalledUnit[],
+): readonly MixedUnitCatalogIssue[] {
+  const locationsById = new Map<string, InstalledRecordLocation[]>();
+  function recordLocation(id: string, location: InstalledRecordLocation) {
+    const locations = locationsById.get(id);
+    if (locations === undefined) locationsById.set(id, [location]);
+    else locations.push(location);
+  }
+
+  for (const { record, owner } of units) {
+    recordLocation(record.id, { owner, family: "unit" });
+  }
+  for (const collection of input.statBlockCollections) {
+    for (const { id } of collection.statBlocks) {
+      recordLocation(id, {
+        owner: collection.provenance.kind,
+        family: "statBlock",
+      });
     }
   }
+  const mushroomStats = input.mushroom.statBlockCollection;
+  for (const { id } of mushroomStats.statBlocks) {
+    recordLocation(id, {
+      owner: mushroomStats.provenance,
+      family: "statBlock",
+    });
+  }
+
+  const issues: MixedUnitCatalogIssue[] = [];
+  for (const [id, locations] of locationsById) {
+    if (locations.length > 1) {
+      issues.push({ code: "duplicateInstalledRecordId", id, locations });
+    }
+  }
+  if (mushroomStats.statBlocks.length > 0) {
+    issues.push({ code: "unsupportedMushroomStatBlockInstallation" });
+  }
   return issues;
+}
+
+type CatalogUnitLookup = {
+  readonly get: (id: UnitId) => CatalogUnit | undefined;
 };
 
-export function buildUnitCatalog(input: {
-  readonly collections: readonly SrdUnitCollection[];
-}): UnitCatalogBuildResult {
-  const state = collectUnitCatalogRecords(input.collections);
-  const issues = [
-    ...state.issues,
-    ...validateUnitCatalogReferences(input.collections, state.records),
-  ];
-  // Class feature grant refs are intentionally not catalog-validated yet:
-  // this first vertical slice can load partial class progressions while
-  // unimplemented higher-level feature Units are still absent. Consumers that
-  // need a granted feature Unit dereference it at the point of use. Once the
-  // catalog has an explicit supported-level horizon, validate all grant refs
-  // inside that horizon here.
-
-  if (issues.length > 0) {
-    return { tag: "invalid", issues };
+function catalogFromEntries<Entry>(
+  entries: readonly Entry[],
+  unitOf: (entry: Entry) => CatalogUnit,
+  issues: UnitCatalogBuildIssue[],
+): UnitCatalogBuildResult<Entry> {
+  const records = new Map<UnitId, Entry>();
+  const spellcastingClassOwners = new Map<
+    SpellcastingClassRecord["className"],
+    UnitId
+  >();
+  for (const entry of entries) {
+    const unit = unitOf(entry);
+    if (records.has(unit.id)) {
+      issues.push({ code: "duplicateUnitId", unitId: unit.id });
+      continue;
+    }
+    records.set(unit.id, entry);
+    if (unit.kind !== "class" || unit.spellcasting === undefined) continue;
+    const existingUnitId = spellcastingClassOwners.get(unit.className);
+    if (existingUnitId === undefined) {
+      spellcastingClassOwners.set(unit.className, unit.id);
+    } else {
+      issues.push({
+        code: "duplicateSpellcastingClassName",
+        className: unit.className,
+        unitIds: [existingUnitId, unit.id],
+      });
+    }
   }
+  const lookup: CatalogUnitLookup = {
+    get(id) {
+      const entry = records.get(id);
+      return entry === undefined ? undefined : unitOf(entry);
+    },
+  };
+  for (const entry of entries) {
+    const unit = unitOf(entry);
+    issues.push(
+      ...findUnknownStartingEquipmentRefs(unit, lookup),
+      ...findInvalidSubclassChoiceRefs(unit, lookup),
+      ...findInvalidSpeciesTraitRefs(unit, lookup),
+    );
+  }
+  // Missing class feature grants are checked by consumers. The catalog can
+  // contain a partial class progression with absent higher-level Units.
+  if (issues.length > 0) return { tag: "invalid", issues };
 
   return {
     tag: "ok",
     catalog: {
-      getUnit: (id) =>
-        Option.fromNullishOr(state.records.get(UnitIdSchema.make(id))),
-      listUnits: () => Array.from(state.records.values()),
-      requireUnit: (id) => state.records.get(UnitIdSchema.make(id))!,
+      getUnit: (id) => Option.fromNullishOr(records.get(UnitIdSchema.make(id))),
+      listUnits: () => Array.from(records.values()),
+      requireUnit: (id) => records.get(UnitIdSchema.make(id))!,
     },
   };
 }
 
+export function buildUnitCatalog(
+  input: MixedUnitCatalogInput,
+): UnitCatalogBuildResult<InstalledUnit, MixedUnitCatalogIssue>;
+export function buildUnitCatalog(
+  input: SrdUnitCatalogInput,
+): UnitCatalogBuildResult;
+export function buildUnitCatalog(
+  input: SrdUnitCatalogInput | MixedUnitCatalogInput,
+): UnitCatalogBuildResult<UnitRecord | InstalledUnit, MixedUnitCatalogIssue> {
+  const srdUnits = input.collections.flatMap(({ units }) => units);
+  const issues = input.collections.flatMap(validateSrdUnitCollection);
+  if (!("mushroom" in input)) {
+    return catalogFromEntries(srdUnits, (unit) => unit, issues);
+  }
+
+  const { unitCollection } = input.mushroom;
+  const installed: readonly InstalledUnit[] = [
+    ...srdUnits.map((record) => ({ owner: SRD_PROVENANCE_KIND, record })),
+    ...unitCollection.units.map((record) => ({
+      owner: unitCollection.provenance,
+      record,
+    })),
+  ];
+  const unitBuild = catalogFromEntries(
+    installed,
+    ({ record }) => record,
+    issues,
+  );
+  const statBlockBuild = buildStatBlockCatalog({
+    collections: input.statBlockCollections,
+  });
+  const mixedIssues = [
+    ...mixedCatalogIdentityIssues(input, installed),
+    ...(unitBuild.tag === "invalid" ? unitBuild.issues : []),
+    ...(statBlockBuild.tag === "invalid" ? statBlockBuild.issues : []),
+  ];
+  return mixedIssues.length > 0
+    ? { tag: "invalid", issues: mixedIssues }
+    : unitBuild;
+}
+
 function findInvalidSpeciesTraitRefs(
-  unit: UnitRecord,
-  records: ReadonlyMap<UnitId, UnitRecord>,
+  unit: CatalogUnit,
+  records: CatalogUnitLookup,
 ): readonly UnitCatalogBuildIssue[] {
   if (unit.kind !== "species") {
     return [];
@@ -694,8 +790,8 @@ function findInvalidSpeciesTraitRefs(
 }
 
 function findUnknownStartingEquipmentRefs(
-  unit: UnitRecord,
-  records: ReadonlyMap<UnitId, UnitRecord>,
+  unit: CatalogUnit,
+  records: CatalogUnitLookup,
 ): readonly UnitCatalogBuildIssue[] {
   if (!hasStartingEquipment(unit)) {
     return [];
@@ -704,7 +800,7 @@ function findUnknownStartingEquipmentRefs(
   return unit.startingEquipment.flatMap((choice) =>
     choice.kind === "item_bundle"
       ? choice.items.flatMap((item) =>
-          item.kind === "unit_ref" && !records.has(item.unitId)
+          item.kind === "unit_ref" && records.get(item.unitId) === undefined
             ? [
                 {
                   code: "unknownUnitReference",
@@ -718,15 +814,15 @@ function findUnknownStartingEquipmentRefs(
   );
 }
 
-function hasStartingEquipment(unit: UnitRecord): unit is UnitRecord & {
+function hasStartingEquipment(unit: CatalogUnit): unit is CatalogUnit & {
   readonly startingEquipment: readonly StartingEquipmentChoice[];
 } {
   return unit.kind === "class" || unit.kind === "background";
 }
 
 function findInvalidSubclassChoiceRefs(
-  unit: UnitRecord,
-  records: ReadonlyMap<UnitId, UnitRecord>,
+  unit: CatalogUnit,
+  records: CatalogUnitLookup,
 ): readonly UnitCatalogBuildIssue[] {
   if (unit.kind !== "class") {
     return [];
