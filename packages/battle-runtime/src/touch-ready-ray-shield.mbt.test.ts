@@ -8,6 +8,7 @@ import { proficiencyBonus } from "@dnd/shared/types";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Option, Result } from "effect";
 import { expect, it } from "vitest";
+import { battleAdmittedSpellPresentations } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
@@ -56,7 +57,6 @@ import {
   type BattleHole,
 } from "./battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
-import { creatureRetainedSpellProcedureExecution } from "./creature-spell-procedure.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -357,6 +357,7 @@ function createDriver() {
   }
 
   function shieldPayments(frontier: Interrupt) {
+    const spells = battleAdmittedSpellPresentations(session);
     return frontier.choices.map((choice) => {
       if (
         choice.kind !== "nestedProcedure" ||
@@ -365,16 +366,13 @@ function createDriver() {
       ) {
         throw Error("Expected the Touch wizard's Shield reaction choices.");
       }
-      const binding = creatureRetainedSpellProcedureExecution(
-        creature(TOUCH),
-        choice.subject.procedureRef,
+      const { procedureRef } = choice.subject;
+      const spell = spells.find(
+        (candidate) => candidate.procedureRef === procedureRef,
       );
-      if (binding?.spellId !== "shield" || !("resource" in binding))
+      if (spell?.invocation.spellId !== "shield")
         throw Error("The offered defense did not bind Shield.");
-      return {
-        procedureRef: choice.subject.procedureRef,
-        payment: binding.resource.tag,
-      };
+      return { procedureRef, payment: spell.invocation.tag };
     });
   }
 
