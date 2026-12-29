@@ -3,7 +3,7 @@
 A selected Ray can suspend the Command that dropped a weapon. The experiment
 checks that Command eventually delivers that drop and completes the turn.
 
-The [Runtime scenario](../../../../../packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts)
+The [Runtime scenario](https://github.com/dearlordylord/5e-quint/blob/750f71ee264447397924e49d8f9c42153ba34dd1/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts)
 starts with four prepared characters. A ninth-level Wizard casts Cloudkill.
 A Cleric casts Command, and the Warlock fails the Wisdom save against Drop.
 Another Wizard readies Ray of Frost. On the Warlock's turn, the discovered
@@ -102,3 +102,5 @@ the Warlock can see the Ray caster.
 [Ready]: ../../../../../.references/srd-5.2.1/rules-glossary.md#ready-action
 [Ray of Frost]: ../../../../../.references/srd-5.2.1/spells.md#ray-of-frost
 [Hellish Rebuke]: ../../../../../.references/srd-5.2.1/spells.md#hellish-rebuke
+
+The [independent final source review](independent-source-review-bdf.md) closes the early-HP and character-sheet proof gaps on `bdfcbc713a`. It is static review, separate from the ARM execution log. The [unified replay](../unified-series-final/750f71ee26/README.md) later runs all 46 cases in this file without filtering, alongside the adjacent Runtime regressions.

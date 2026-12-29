@@ -1,0 +1,14 @@
+5c282372c1876c74ac3eb4d0ae78e4056902effe
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:01:25Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:01:25Z after 247ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+src/battle-core-wait.ts(119,37): error TS2339: Property 'state' does not exist on type 'BattleResolutionResult'.
+  Property 'state' does not exist on type '{ readonly tag: "invalid"; readonly reason: "invalidFill" | "missingCombatant" | "staleSubject" | "unsupportedActOption" | "unsupportedSubject" | "wrongActor"; readonly message: string; readonly snapshot: BattleSnapshot; readonly routeEvents?: BattleReducerRouteEvents; readonly reactionCannotReachTarget?: true; }'.
+ ELIFECYCLE  Command failed with exit code 2.
+[offload] exit 2 after 161s on 16-core server
+exit=2

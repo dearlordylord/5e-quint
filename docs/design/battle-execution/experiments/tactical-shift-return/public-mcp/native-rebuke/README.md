@@ -73,4 +73,4 @@ python3 validate-causal.py raw/fd9a9015c7-arm.log
 sha256sum -c SHA256SUMS
 ```
 
-[test]: ../../../../../../../packages/mcp/src/tactical-shift-return-public.test.ts
+[test]: https://github.com/dearlordylord/5e-quint/blob/750f71ee264447397924e49d8f9c42153ba34dd1/packages/mcp/src/tactical-shift-return-public.test.ts
