@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { combatantId } from "@dnd/battle-runtime";
-import { rebuildCharacterSheet } from "@dnd/character-sheet-runtime";
+import {
+  rebuildCharacterSheet,
+  type CharacterSheet,
+} from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
@@ -123,7 +126,13 @@ function installPreparedMover(root: McpPlaySessionRoot) {
     }),
     "prepare mover at 22 HP and 4 Temporary HP",
   );
-  assert(moverSheet.build.development !== undefined);
+  const hasCreationHistory = (
+    sheet: typeof moverSheet,
+  ): sheet is CharacterSheet => sheet.build.development !== undefined;
+  assert(
+    hasCreationHistory(moverSheet),
+    "Expected a serializable character sheet",
+  );
   root.sessionStore.characters.set(moverSheet);
   return moverSheet.characterId;
 }
@@ -359,10 +368,8 @@ test(
               (await characterSheet(table, paused.druidId)).spellSlots,
             ).toContainEqual({ spellLevel: 2, count: 2, expended: 1 });
             expect(
-              (await characterSheet(table, paused.wizardId)).spellSlots.every(
-                (slot) => slot.expended === 0,
-              ),
-            ).toBe(true);
+              (await characterSheet(table, paused.wizardId)).spellSlots,
+            ).toEqual([{ spellLevel: 1, count: 2, expended: 0 }]);
           },
           id,
         );
