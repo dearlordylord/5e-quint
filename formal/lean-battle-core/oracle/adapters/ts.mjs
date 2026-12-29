@@ -1297,10 +1297,12 @@ class Battle {
     if (test) return { kind: test.kind, by: test.by, ability: test.ability, mode, extra: [lo, hi] };
     if (hole.kind === "attackRoll") {
       let against = hole.targetId;
-      if (against === undefined && hole.holeId === "battle:hunters-prey:horde-breaker:attack-roll") {
+      const followUp = /^battle:(hunters-prey:horde-breaker|weapon-mastery-cleave):attack-roll$/.test(hole.holeId);
+      if (against === undefined && followUp) {
         // This accepted target belongs to the additional attack; the replay subject still names the original attack.
-        const targets = p.frontier.acceptedFills.filter((fill) => fill.kind === "targetChoice" && fill.holeId === "battle:hunters-prey:horde-breaker:target");
-        if (targets.length !== 1) throw new Unsupported("Horde Breaker attack roll without one accepted target");
+        const targetHole = hole.holeId.replace(/:attack-roll$/, ":target");
+        const targets = p.frontier.acceptedFills.filter((fill) => fill.kind === "targetChoice" && fill.holeId === targetHole);
+        if (targets.length !== 1) throw new Unsupported("follow-up attack roll without one accepted target");
         against = targets[0].value;
       }
       return { kind: "attack-roll", by: rollerOf(p), against: against ?? p.targets[rayOf(hole) ?? 0], mode, extra: [lo, hi] };
@@ -1438,7 +1440,8 @@ const TABLE_FACTS = {
         { ...sdk.attackTargetFill({ ...hole, attack: hole.attack ?? battle.lastAttack }, actorId, second, (hole.attack ?? battle.lastAttack).selection, []).spatialFacts[0] },
         hole.holeId.includes("cleave")
           ? { kind: "cleaveSecondTargetWithin5FeetOfFirstTarget", attackerId: actorId, firstTargetId, secondTargetId: second }
-          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second }] };
+          : { kind: "hordeBreakerSecondTargetEligible", attackerId: actorId, sourceProcedureRef: hole.procedureRef, originalTargetId: firstTargetId, secondTargetId: second },
+        ...battle.damageFacts(hole)] };
     }
     const targetId = br.combatantId(p.targets[ray ?? 0]);
     if (hole.attack) {
@@ -1700,7 +1703,14 @@ const SAVES = {
 
 function apply(battle, text, index = null) {
   battle.onLine?.("begin", index, text);
-  const result = applyInput(battle, text);
+  const second = battle.second;
+  let result;
+  try {
+    result = applyInput(battle, text);
+  } catch (error) {
+    if (error instanceof Rejected) battle.second = second;
+    throw error;
+  }
   battle.onLine?.("end", index, text);
   return result;
 }

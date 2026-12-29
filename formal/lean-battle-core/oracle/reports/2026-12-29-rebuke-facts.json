@@ -1,0 +1,666 @@
+{
+  "scope": "Focused requested-fact forwarding qualification; no combined-build or full-inventory result is claimed.",
+  "status": "PASS",
+  "candidateCommit": "149913dae4963ddd84d315fef97886b59840c552",
+  "receiptFormalRevision": "dbecb37f3d864822ce392af11fc214747ba56494",
+  "receiptRevisionExplanation": "run-3 recorded HEAD dbecb37f3d while the four candidate files were uncommitted; their qualified hashes exactly match candidate commit149913dae4.",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "node": "v24.22.3",
+  "runtimeSha256": {
+    "engine": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "native": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9"
+  },
+  "inputSha256Before": {
+    "/tmp/lean1229/rebuke-facts-worktree/formal/lean-battle-core/oracle/fuzz/rebuke-facts.test.mjs": "60e5229f980c17523b2d378ad3defacdc4c81c9ea3aff396446ada27c2acba7c",
+    "/tmp/lean1229/rebuke-facts-worktree/formal/lean-battle-core/oracle/fuzz/test-support/rebuke-facts-engine.mjs": "afca6faf6a5779e2a00dbfaef66dabf03fb970445e271822d29b213c9b559163",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+    "oracle/fuzz/test-support/rebuke-facts-horde.json": "1a14b6b971f6207a03af6ed78fe4114584aa22f21aa14c9c1b2cec631f5786dc",
+    "oracle/cases/port-cleave.json": "ffaa85b566d363e2d92ca54298517553961e2b989eb651e3c7f2703de0b48f9a",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672"
+  },
+  "inputSha256After": {
+    "/tmp/lean1229/rebuke-facts-worktree/formal/lean-battle-core/oracle/fuzz/rebuke-facts.test.mjs": "60e5229f980c17523b2d378ad3defacdc4c81c9ea3aff396446ada27c2acba7c",
+    "/tmp/lean1229/rebuke-facts-worktree/formal/lean-battle-core/oracle/fuzz/test-support/rebuke-facts-engine.mjs": "afca6faf6a5779e2a00dbfaef66dabf03fb970445e271822d29b213c9b559163",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "oracle/adapters/ts.mjs": "8323c198cd8bab2d2f333770e7edfd4bb8bd3b7f9ba16d6094b4b3605078cc37",
+    "oracle/fuzz/test-support/rebuke-facts-horde.json": "1a14b6b971f6207a03af6ed78fe4114584aa22f21aa14c9c1b2cec631f5786dc",
+    "oracle/cases/port-cleave.json": "ffaa85b566d363e2d92ca54298517553961e2b989eb651e3c7f2703de0b48f9a",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672"
+  },
+  "unchangedInputHashes": 11,
+  "counts": {
+    "focusedChecks": 11,
+    "settledPairedCommandAgreements": 6,
+    "unfinishedQuestionDiagnostics": 2,
+    "typescriptOnlyUnseenControls": 2,
+    "detectedAdapterCounterfactuals": 1,
+    "completedBattles": 0,
+    "nativeWinners": 0,
+    "newProductionDefects": 0,
+    "engineFaultMutations": 0
+  },
+  "checks": [
+    {
+      "name": "horde-use",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/horde-use.json",
+      "rawSha256": "9363982bab4745f356d3ccbce4ccdffb2279efaf3dfd825419402c699e9bff2d",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 85,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": false,
+          "slots": [
+            0
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "ranger": {
+          "hp": 85,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": false,
+          "slots": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "horde-decline",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/horde-decline.json",
+      "rawSha256": "c39a79bc2ba51993bb5063046795543df6037c3ddece44419581e2a57042768b",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "cleave-use",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/cleave-use.json",
+      "rawSha256": "68c3538a242972f38026842451f24ad54fd606c3f45a87f45a0831cd02b9097b",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "fighter": {
+          "hp": 37,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": false,
+          "slots": [
+            0
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "fighter": {
+          "hp": 37,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": false,
+          "slots": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "cleave-decline",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/cleave-decline.json",
+      "rawSha256": "da2fb5888863c1d3d7660a17661547d8056ca015b9f9d682acfb9dcda10757ea",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "horde-no-slot",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/horde-no-slot.json",
+      "rawSha256": "6b1c96315532d3853ce21356bb7c693a83411bc07fc039f08601f7ce73de7899",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 1,
+          "reaction": true,
+          "slots": [
+            0
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 1,
+          "reaction": true,
+          "slots": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "cleave-spent-reaction",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/cleave-spent-reaction.json",
+      "rawSha256": "bb65f07decad3ea57bd9b9ef45020f5327cc01bcf818ac28e641bde2708e4dd9",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 6,
+          "reaction": false,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "settled-paired-command-history",
+      "comparison": "ok",
+      "countsAsAgreement": true,
+      "nativeFinalAsk": {
+        "kind": "command"
+      },
+      "nativeFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 6,
+          "reaction": false,
+          "slots": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "horde-offer",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/horde-offer.json",
+      "rawSha256": "0721c9791501cfb7ca08ba0dbd8550d2aa5e5649fcd7ec5c45e0ecf2e0da4ee6",
+      "tsFinalAsk": {
+        "kind": "reaction",
+        "by": "warlock",
+        "options": [
+          "hellish-rebuke"
+        ]
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "unfinished-offer-diagnostic",
+      "comparison": "DIFF",
+      "reason": "the case ends at a question",
+      "countsAsAgreement": false,
+      "nativeFinalAsk": {
+        "by": "warlock",
+        "kind": "reaction",
+        "options": [
+          "hellish-rebuke"
+        ]
+      },
+      "nativeFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "cleave-offer",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/cleave-offer.json",
+      "rawSha256": "714dbc453a2a3cfd10bd6f7a35a140b7cd2870d16b1fd4732772828fe7279e54",
+      "tsFinalAsk": {
+        "kind": "reaction",
+        "by": "warlock",
+        "options": [
+          "hellish-rebuke"
+        ]
+      },
+      "tsFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "unfinished-offer-diagnostic",
+      "comparison": "DIFF",
+      "reason": "the case ends at a question",
+      "countsAsAgreement": false,
+      "nativeFinalAsk": {
+        "by": "warlock",
+        "kind": "reaction",
+        "options": [
+          "hellish-rebuke"
+        ]
+      },
+      "nativeFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "horde-unseen",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/horde-unseen.json",
+      "rawSha256": "d3d276bf57923e63a94ec9d818081c814db52149dd9873c4e35ecc593e2aed5f",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "typescript-unseen-control",
+      "comparison": null,
+      "countsAsAgreement": false,
+      "nativeLimitation": "native input grammar cannot express the false sight report"
+    },
+    {
+      "name": "cleave-unseen",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/cleave-unseen.json",
+      "rawSha256": "da7ba2c84e57bb3a14ed6489141a9b326b995b4b77d3619fe30984db934d4460",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "fighter": {
+          "hp": 44,
+          "reaction": true,
+          "slots": []
+        },
+        "warlock": {
+          "hp": 5,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "typescript-unseen-control",
+      "comparison": null,
+      "countsAsAgreement": false,
+      "nativeLimitation": "native input grammar cannot express the false sight report"
+    },
+    {
+      "name": "missing-forwarding-control",
+      "rawPath": "/tmp/lean1229/rebuke-facts/run-3/missing-forwarding-control.json",
+      "rawSha256": "2086f585b34936cd92125eb7d3625e042c8ff52d9191244ef260f97ba08c41d1",
+      "tsFinalAsk": {
+        "kind": "command"
+      },
+      "tsFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      },
+      "kind": "detected-old-adapter-counterfactual",
+      "comparison": "DIFF",
+      "countsAsAgreement": false,
+      "adapterSha256": "23c956b2bb56bdc7c158fbca95d29d484bb14ce83efc93dc7e8effa34125a7f1",
+      "mutationCount": 1,
+      "engineMutationCount": 0,
+      "nativeFinalAsk": {
+        "by": "warlock",
+        "kind": "reaction",
+        "options": [
+          "hellish-rebuke"
+        ]
+      },
+      "nativeFinalCreatures": {
+        "ranger": {
+          "hp": 92,
+          "reaction": true,
+          "slots": [
+            4,
+            3,
+            2
+          ]
+        },
+        "warlock": {
+          "hp": 7,
+          "reaction": true,
+          "slots": [
+            1
+          ]
+        }
+      }
+    }
+  ],
+  "requestedFactWitnesses": [
+    {
+      "request": {
+        "kind": "damageSourceWithinReactionRange",
+        "reactorId": "warlock",
+        "damageSourceId": "ranger",
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"warlock\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}",
+        "rangeFeet": 60,
+        "requiresVisibleSource": true
+      },
+      "fact": {
+        "kind": "damageSourceWithinReactionRange",
+        "reactorId": "warlock",
+        "damageSourceId": "ranger",
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"warlock\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}",
+        "rangeFeet": 60,
+        "reactorCanSeeSource": true
+      }
+    },
+    {
+      "request": {
+        "kind": "damageSourceWithinReactionRange",
+        "reactorId": "warlock",
+        "damageSourceId": "fighter",
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"warlock\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}",
+        "rangeFeet": 60,
+        "requiresVisibleSource": true
+      },
+      "fact": {
+        "kind": "damageSourceWithinReactionRange",
+        "reactorId": "warlock",
+        "damageSourceId": "fighter",
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"warlock\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":1}",
+        "rangeFeet": 60,
+        "reactorCanSeeSource": true
+      }
+    }
+  ],
+  "resourceControls": {
+    "horde-no-slot": "Actual prior Rebuke spent last slot; own turn restored Reaction; finalHP1,slot0,Reactiontrue.",
+    "cleave-spent-reaction": "Legal level2Warlock has2pactslots and same prepared Rebuke; actual prior spend leaves1slot/Reactionfalse; finalHP6."
+  },
+  "srd": [
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "line": 3129,
+      "quote": "Reaction, which you take in response to taking damage from a creature that you can see within 60 feet of yourself"
+    },
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "line": 3130,
+      "rule": "60feet range"
+    },
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "line": 3131,
+      "rule": "Verbal and Somatic components"
+    },
+    {
+      "path": ".references/srd-5.2.1/spells.md",
+      "line": 3134,
+      "rule": "Dexterity save,2d10Fire onfailure/half on success"
+    },
+    {
+      "path": ".references/srd-5.2.1/equipment.md",
+      "line": 98,
+      "rule": "Cleave second target; omit positive ability modifier"
+    },
+    {
+      "path": ".references/srd-5.2.1/classes.md",
+      "line": 6823,
+      "rule": "Horde Breaker second attack with same weapon"
+    }
+  ],
+  "execution": {
+    "cwd": "/tmp/lean1229/rebuke-facts-worktree",
+    "guardCommand": ". scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/rebuke-facts/run-3.sh > /tmp/lean1229/rebuke-facts/run-3.log 2>&1",
+    "scriptPath": "/tmp/lean1229/rebuke-facts/run-3.sh",
+    "scriptSha256": "19b256d0fd3f5d8a62d3f1d41d595b25ae970e9cfa1d3123868daf19820a8b0c",
+    "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/rebuke-facts-worktree/formal/lean-battle-core\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport REBUKE_FACTS_QUALIFY=1\nexport REBUKE_FACTS_EVIDENCE_DIR=/tmp/lean1229/rebuke-facts/run-3\nnode oracle/fuzz/rebuke-facts.test.mjs\n",
+    "exit": 0,
+    "logPath": "/tmp/lean1229/rebuke-facts/run-3.log",
+    "logSha256": "40cf11a4f37db6f5500ed9576db536d2eb4c2e99eb6830f84104166bf8b57884",
+    "receiptPath": "/tmp/lean1229/rebuke-facts/run-3/receipt.json",
+    "receiptSha256": "cebad332e4847543bb4668e88eafbc1fcb37eaf21ddc56638f0d7bd6f82ad6e1"
+  },
+  "independentImplementationReview": {
+    "status": "PASS",
+    "reviewedCommit": "149913dae4963ddd84d315fef97886b59840c552",
+    "path": "/tmp/lean1229/independent-review/rebuke-facts-review.md",
+    "sha256": "ad5b822017092d290eacffd413dcdd55dd024654ee08b72314874a3b65bf51fa",
+    "method": "Independent same-model-family author reviewed committed bytes and re-evaluated saved raw comparisons; no extra heavy run."
+  },
+  "preservedOriginalRed": {
+    "path": "/tmp/lean1229/rebuke-facts/pre-repair-original.json",
+    "sha256": "492b2d65d230977b342a8807adb7970f061f5352d79680b2dadc281bde53fb9f"
+  },
+  "excludedAttempts": [
+    {
+      "path": "/tmp/lean1229/rebuke-facts/run-1",
+      "reason": "Exploratory offer checks; not added to final counts."
+    },
+    {
+      "path": "/tmp/lean1229/rebuke-facts/run-2",
+      "reason": "Initial incorrect assertion expected unfinished prefix to compare ok. Corrected final test retains DIFF; no setup/assertion failure counted as battle."
+    }
+  ],
+  "limits": [
+    "No native false-sight comparison",
+    "No terminal battles or random campaign",
+    "No MCP readiness or Quint MBT claim",
+    "No combined runner or full-inventory result",
+    "No production, native/model, comparator, generator, preparation, pool or suppression change"
+  ]
+}

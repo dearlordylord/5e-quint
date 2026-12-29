@@ -1161,6 +1161,10 @@
         "team": "foes"
       }
     ],
-    "rawEvidence": "/tmp/lean1229/discovery-unlimited"
-  }
+    "rawEvidence": "/tmp/lean1229/discovery-unlimited",
+    "historyAgreementsMeaning": "Count of admitted histories with no recorded finding during trial continuations. It is not a strict adopted-whole-history replay agreement count.",
+    "strictAdoptedWholeHistoryAgreements": null
+  },
+  "historyAgreementsMeaning": "Count of admitted histories with no recorded finding during trial continuations. It is not a strict adopted-whole-history replay agreement count.",
+  "strictAdoptedWholeHistoryAgreements": null
 }

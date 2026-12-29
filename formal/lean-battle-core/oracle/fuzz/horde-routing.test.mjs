@@ -89,8 +89,8 @@ try {
       if (['seed9-remaining', 'seed3755-completed'].includes(scenario.name))
         assert.equal(prior.log.at(-1).result, 'rejected', 'old native must detect the real unchanged reproducer');
     }
-    // The unchanged discarded trial now reaches its real post-damage question.
-    // Keep that DIFF separate from the explicitly completed block above.
+    // Both engines reach the post-damage question in the unchanged trial.
+    // Keep this unfinished frontier separate from the completed block above.
     const exact = structuredClone(all.find(s => s.name === 'seed3755-completed').testCase);
     exact.inputs[1].pop();
     const exactTS = tsRun(exact), exactModel = await lean.ask(exact), exactOld = await old.ask(exact);
@@ -101,28 +101,29 @@ try {
     assert.equal(exactModel.log.at(-1).state.creatures.warlock.hp, 7);
     assert.equal(exactModel.log.at(-1).state.ask.kind, 'reaction');
     assert.deepEqual(exactModel.log.at(-1).state.ask.options, ['hellish-rebuke']);
-    assert.equal(exactTS.log.at(-1).state.ask.kind, 'command');
+    assert.equal(exactTS.log.at(-1).state.ask.kind, 'reaction');
+    assert.equal(exactTS.log.at(-1).state.ask.by, 'warlock');
+    assert.deepEqual(exactTS.log.at(-1).state.ask.options, ['hellish-rebuke']);
+    assert.equal(exactTS.log.at(-1).state.creatures.warlock.hp, 7);
     assert.equal(exactComparison.status, 'DIFF');
+    assert.match(exactComparison.text, /the case ends at a question/);
     receipt.frontierDiagnostics.push({ name: 'seed3755-exact', status: exactComparison.status, text: exactComparison.text });
-    receipt.gaps.push({ name: 'seed3755-exact', owner: 'existing Hellish Rebuke question/automatic-decline boundary', text: exactComparison.text });
-    // Strict routing controls. The last two target controls expose a separate
-    // pre-existing caller-fact/model contract gap; record it, never turn it green.
+    // Routing and selected-target refusals retain the offer for a valid retry.
     for (const invalid of negatives) {
       const testCase = { ...setup(9), inputs: ['attack hillgiant', 'd20 20', 'dice 3 4', invalid, 'decline hunters-prey.horde'] };
       const ts = tsRun(testCase), model = await lean.ask(testCase), prior = await old.ask(testCase);
-      const gap = ['hunters-prey.horde', 'hunters-prey.horde @hillgiant:near-horde-breaker'].includes(invalid);
-      const report = { invalid, testCase, ts, lean: model, old: prior, targetContractGap: gap };
+      const report = { invalid, testCase, ts, lean: model, old: prior };
       write('control-' + receipt.controls.length + '.json', report);
-      cases.push(testCase); probes.push({ caseIndex: cases.length - 1, invalid, gap, index:3, offered:'horde' });
+      cases.push(testCase); probes.push({ caseIndex: cases.length - 1, invalid, index:3, offered:'horde' });
       assert.equal(model.error, undefined);
-      if (!gap) {
-        assert.equal(model.log[4].result, 'rejected');
-        assert.deepEqual(model.log[4].state, model.log[3].state);
-        assert.equal(model.log[5].result, 'accepted');
-        assert.equal(model.log[5].state.ask.kind, 'command');
-      }
-      if (gap || ts.log[4].result !== 'rejected') receipt.gaps.push({ invalid, owner: gap ? 'formal target contract' : 'TS adapter named-decline validation',
-        native: model.log[4].result, ts: ts.log[4].result });
+      assert.equal(model.log[4].result, 'rejected');
+      assert.deepEqual(model.log[4].state, model.log[3].state);
+      assert.equal(model.log[5].result, 'accepted');
+      assert.equal(model.log[5].state.ask.kind, 'command');
+      assert.equal(ts.log[4].result, 'rejected');
+      assert.deepEqual(ts.log[4].state, ts.log[3].state);
+      assert.equal(ts.log[5].result, 'accepted');
+      assert.equal(ts.log[5].state.ask.kind, 'command');
       receipt.controls.push({ invalid, native: model.log[4].result, ts: ts.log[4].result });
     }
     for (const control of additionalControls()) {
@@ -137,8 +138,10 @@ try {
       cases.push(control.testCase);
       probes.push({ caseIndex: cases.length - 1, index:control.index,
         offered:control.name.startsWith('slayer') ? 'slayer' : null });
-      if (ts.log[at].result !== 'rejected') receipt.gaps.push({ name:control.name,
-        owner:'TS adapter named-decline validation', native:model.log[at].result, ts:ts.log[at].result });
+      assert.equal(ts.log[at].result, 'rejected');
+      assert.deepEqual(ts.log[at].state, ts.log[at - 1].state);
+      assert.equal(ts.log[at + 1].result, 'accepted');
+      assert.equal(ts.log.at(-1).state.ask.kind, 'command');
       receipt.controls.push({ name:control.name, native:model.log[at].result, ts:ts.log[at].result });
     }
   } finally { lean.stop(); old.stop(); }
@@ -157,7 +160,7 @@ try {
     const spent = observed.cases[i].at(-1).after.resources[all[i].testCase.roster.findIndex(r => r.id === 'ranger')].marks;
     assert.equal(spent.includes(String(observed.identities.horde)), all[i].name.includes('use'));
   }
-  for (const probe of probes) if (!probe.gap) {
+  for (const probe of probes) {
     const rows = observed.cases[probe.caseIndex];
     assert.equal(rows[probe.index].rejected, true);
     assert.equal(rows[probe.index].unchanged, true, 'refusal preserves the entire actual native state');
@@ -165,7 +168,7 @@ try {
     assert.equal(rows[probe.index + 1].rejected, false, 'the valid response still recovers');
   }
   receipt.after = fingerprints(); assert.deepEqual(receipt.after, receipt.before);
-  receipt.phase = 'qualified-routing-with-explicit-target-contract-gaps';
+  receipt.phase = 'qualified-routing-and-selected-target-refusals';
   receipt.routingStatus = 'PASS'; receipt.status = receipt.gaps.length ? 'ISSUES' : 'PASS';
 } finally { write('receipt.json', receipt); }
 console.log(JSON.stringify({ status: receipt.status, routingStatus: receipt.routingStatus,
