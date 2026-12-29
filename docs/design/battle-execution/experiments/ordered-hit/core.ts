@@ -220,12 +220,16 @@ export type Rules = Readonly<{
   damageTaken?: (hit: Hit, loss: number) => Procedure<void>;
 }>;
 
-export type DamageOccurrence = Readonly<{
-  id: string;
+export type DamageInput = Readonly<{
   source: string;
   target: string;
   amount: number;
 }>;
+export type DamageOccurrence = DamageInput & Readonly<{ id: string }>;
+export type ResolveHitDamage = (
+  damage: DamageInput & Readonly<{ hit: Hit }>,
+  owed: DamageConsequence,
+) => Procedure<unknown>;
 
 function damageMeetsHitPointMaximumDeathTest(
   { hp, maxHp }: Creature,
@@ -262,6 +266,7 @@ export function* resolveAttack<A>(
   attack: Attack,
   rules: readonly Rules[],
   onHit: (hit: Hit, sources: readonly RolledSource[]) => A,
+  resolveHitDamage?: ResolveHitDamage,
 ): Procedure<A | undefined> {
   let mode = attack.rollMode;
   const damageRules: DamageRule[] = [];
@@ -279,7 +284,7 @@ export function* resolveAttack<A>(
       name: "damage",
       *resolve() {
         const sources = [attack.baseDamage];
-        const consequences = [];
+        const consequences: DamageConsequence[] = [];
         for (const damageRule of damageRules) {
           const contribution = yield* damageRule(hit);
           if (!contribution) continue;
@@ -323,16 +328,19 @@ export function* resolveAttack<A>(
           rolled.push({ ...source, dice });
           amount += dice.reduce((sum, die) => sum + die, 0);
         }
-        const loss = yield* applyDamage({
-          id: attack.id,
+        const damage = {
           source: attack.attacker,
           target: attack.target,
           amount,
-        });
-        for (const consequence of consequences) yield* consequence(loss);
-        for (const rule of rules) {
-          if (rule.damageTaken) yield* rule.damageTaken(hit, loss);
+        };
+        function* owed(loss: number) {
+          for (const consequence of consequences) yield* consequence(loss);
+          for (const rule of rules) {
+            if (rule.damageTaken) yield* rule.damageTaken(hit, loss);
+          }
         }
+        if (resolveHitDamage) yield* resolveHitDamage({ ...damage, hit }, owed);
+        else yield* owed(yield* applyDamage({ id: attack.id, ...damage }));
       },
     };
     return damage;

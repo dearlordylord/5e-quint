@@ -9,7 +9,13 @@ import {
   update,
   yesNo,
 } from "./core";
-import type { Hit, Procedure, Rules } from "./core";
+import type {
+  DamageInput,
+  Hit,
+  Procedure,
+  ResolveHitDamage,
+  Rules,
+} from "./core";
 
 export const shield: Rules = {
   *defend({ id, target }) {
@@ -53,7 +59,11 @@ export const brutalStrike: Rules = {
   },
 };
 
-function* readiedRay(hit: Hit, holder: string) {
+function* readiedRay(
+  hit: Hit,
+  holder: string,
+  resolveHitDamage?: ResolveHitDamage,
+) {
   const available = yield* read(({ creatures }) => creatures[holder].reaction);
   if (
     available &&
@@ -71,17 +81,23 @@ function* readiedRay(hit: Hit, holder: string) {
       },
       [],
       () => undefined,
+      resolveHitDamage,
     );
   }
 }
 
-export function* proneOnFailedSave(hit: Hit, save: string, holder: string) {
+export function* proneOnFailedSave(
+  hit: Hit,
+  save: string,
+  holder: string,
+  resolveHitDamage?: ResolveHitDamage,
+) {
   if (yield* yesNo(`${hit.attack.id} ${save} fails?`)) {
     yield* update(hit.attack.target, (creature) => ({
       ...creature,
       prone: true,
     }));
-    yield* readiedRay(hit, holder);
+    yield* readiedRay(hit, holder, resolveHitDamage);
   }
 }
 
@@ -105,35 +121,52 @@ export function topple(holder: string): Rules {
   };
 }
 
+export function* rebukeAfterDamage(
+  label: string,
+  {
+    source,
+    target,
+    loss,
+  }: Pick<DamageInput, "source" | "target"> & { loss: number },
+  inflict: (damage: DamageInput) => Procedure<unknown>,
+) {
+  if (loss === 0) return;
+  const available = yield* read(
+    ({ creatures }) =>
+      !creatures[target].dead &&
+      creatures[target].hp > 0 &&
+      creatures[target].reaction &&
+      creatures[target].slot,
+  );
+  // Sight and range are supplied true in the fixture. The save succeeds.
+  if (available && (yield* yesNo(`${label} Hellish Rebuke?`))) {
+    yield* update(target, (creature) => ({
+      ...creature,
+      reaction: false,
+      slot: false,
+    }));
+    yield* ask(
+      `${label} Hellish Rebuke save succeeds`,
+      (answer): answer is true => answer === true,
+    );
+    const [first, second] = yield* roll(
+      `${label} Hellish Rebuke damage`,
+      2,
+      10,
+    );
+    yield* inflict({
+      source: target,
+      target: source,
+      amount: roundDown((first + second) / 2),
+    });
+  }
+}
+
 export const hellishRebuke: Rules = {
   *damageTaken({ attack: { id, attacker, target } }, loss) {
-    if (loss === 0) return;
-    const available = yield* read(
-      ({ creatures }) =>
-        !creatures[target].dead &&
-        creatures[target].hp > 0 &&
-        creatures[target].reaction &&
-        creatures[target].slot,
+    yield* rebukeAfterDamage(id, { source: attacker, target, loss }, (damage) =>
+      applyDamage({ id: `${id} Hellish Rebuke`, ...damage }),
     );
-    // Sight and range are supplied true in the fixture. The save succeeds.
-    if (available && (yield* yesNo(`${id} Hellish Rebuke?`))) {
-      yield* update(target, (creature) => ({
-        ...creature,
-        reaction: false,
-        slot: false,
-      }));
-      yield* ask(
-        `${id} Hellish Rebuke save succeeds`,
-        (answer): answer is true => answer === true,
-      );
-      const [first, second] = yield* roll(`${id} Hellish Rebuke damage`, 2, 10);
-      yield* applyDamage({
-        id: `${id} Hellish Rebuke`,
-        source: target,
-        target: attacker,
-        amount: roundDown((first + second) / 2),
-      });
-    }
   },
 };
 
