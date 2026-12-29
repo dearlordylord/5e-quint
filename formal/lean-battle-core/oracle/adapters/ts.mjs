@@ -854,25 +854,27 @@ class Battle {
   dice(faces) {
     this.settleSure();
     const hole = this.hole;
+    const validFaces = faces.every((n) => Number.isInteger(n) && n > 0);
     if (this.pending?.after) {
       const { after, rolled } = this.pending;
       if (after.kind === "reduce") {
-        if (faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
+        if (!validFaces || faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
         const { responderId, modifier } = after, p = { ...this.pending, after: undefined };
         return this.decide({ kind: "resolve", responderId, choice: { kind: "reactionRollOrDamageReduction", procedureRef: modifier.procedureRef,
           modifierKind: modifier.kind, fills: [sdk.damageRollFillWithGroups({ kind: "rolledDice", holeId: "battle:reaction:modifier-roll" }, [faces])] } }, p);
       }
       if (after.kind !== "addDie") throw new Rejected("unexpected-input", "adapter: a d20 is awaited");
-      if (faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
+      if (!validFaces || faces.length !== 1 || faces[0] > Number(after.option.dieSize)) throw new Rejected("bad-dice", "adapter: one die asked");
       const succeeded = rolled.face + rolled.extra + rolled.bonus + faces[0] >= rolled.dc;
       return this.decideRoll({ kind: "addDie", dieRoll: types.DieRollResult(faces[0]), succeeded }, succeeded);
     }
     if (hole?.kind === "statBlockRechargeRoll") {
-      if (faces.length !== hole.rechargeTargets.length || faces.some((n) => n < 1 || n > 6))
+      if (!validFaces || faces.length !== hole.rechargeTargets.length || faces.some((n) => n < 1 || n > 6))
         throw new Rejected("bad-dice", `adapter: ${hole.rechargeTargets.length} d6 asked`);
       return this.answer({ kind: hole.kind, holeId: hole.holeId, value: hole.rechargeTargets.map((target, i) => ({ target, roll: faces[i] })) });
     }
     if (hole?.kind !== "rolledDice") throw new Rejected("unexpected-input", `adapter: awaiting ${hole?.kind ?? "a command"}`);
+    if (!faces.length || !validFaces) throw new Rejected("bad-dice", "adapter: positive whole-number die faces asked");
     const groups = this.diceGroups(hole);
     // Inside a block Lean may roll one after the other what the engine wants at once: the darts of Magic Missile, in the order of the targets of the
     // case and not sorted by target, or the d4 that Reduce takes away. What is there is kept until all of it is.

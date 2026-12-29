@@ -29,6 +29,9 @@ class DiceInputs(unittest.TestCase):
                 ts = json.loads(subprocess.check_output([
                     'node', 'oracle/adapters/ts.mjs', os.environ['ORACLE_ENGINE'],
                     str(case_file)], text=True))
+                if 'error' in ts and (path := os.environ.get('ORACLE_RAW_LOG')):
+                    with open(path, 'a') as log:
+                        log.write(json.dumps({**result, 'ts': ts}) + '\n')
                 self.assertNotIn('error', ts)
                 ts_file, native_file = directory / 'ts.json', directory / 'native.json'
                 ts_file.write_text(json.dumps(ts))
@@ -76,20 +79,20 @@ console.log(JSON.stringify(compareCase(c, t, l)));'''
                 self.assert_rejected_retry(result)
 
     def test_tokens_are_not_silently_dropped(self):
-        for bad in ['dice 0 8', 'dice 8 bad 8', 'dice -1 8', 'dice 8.5 8',
-                    ' dice junk', '  dice 8']:
+        for bad in ['dice 0 8', 'dice bad 8', 'dice 8 bad 8', 'dice -1 8', 'dice 8.5 8',
+                    ' dice junk', '  dice 8', '   dice  ']:
             with self.subTest(line=bad):
                 result = self.replay('ask-spiritual-weapon-critical', [
-                    'spiritual-weapon ogre', 'd20 20', bad, 'dice 8 8', 'end'], compare_ts=False)
+                    'spiritual-weapon ogre', 'd20 20', bad, 'dice 8 8', 'end'])
                 self.assert_rejected_retry(result)
 
     def test_dice_at_wrong_question_is_refused_without_stopping_replay(self):
-        for bad, compare_ts in [('dice 8', True), (' dice junk', False), ('   dice junk', False)]:
+        for bad in ['dice 8', ' dice junk', '   dice junk']:
             with self.subTest(line=bad):
-                retry = 'dice 8 8' if compare_ts else '  dice 8 8'
+                retry = '  dice 8 8' if bad.startswith(' ') else 'dice 8 8'
                 result = self.replay('ask-spiritual-weapon-critical', [
-                    bad, 'spiritual-weapon ogre', bad, 'd20 20', retry, 'end'], compare_ts=compare_ts)
-                for engine in ['native', 'ts'] if compare_ts else ['native']:
+                    bad, 'spiritual-weapon ogre', bad, 'd20 20', retry, 'end'])
+                for engine in ['native', 'ts']:
                     log = result[engine]['log']
                     for at in [1, 3]:
                         self.assertEqual(log[at]['result'], 'rejected')
@@ -98,8 +101,7 @@ console.log(JSON.stringify(compareCase(c, t, l)));'''
                         self.assertEqual(log[at]['state'], log[at - 1]['state'])
                     self.assertEqual(log[5]['result'], 'accepted')
                     self.assertEqual(log[5]['state']['creatures']['ogre']['hp'], 49)
-                if compare_ts:
-                    self.assertEqual(result['verdict']['status'], 'ok', result['verdict'].get('text'))
+                self.assertEqual(result['verdict']['status'], 'ok', result['verdict'].get('text'))
 
     def test_normal_hit_still_needs_exactly_one_die(self):
         result = self.replay('ask-spiritual-weapon-critical', [
@@ -113,6 +115,80 @@ console.log(JSON.stringify(compareCase(c, t, l)));'''
                 result = self.replay(name)
                 self.assertEqual(result['verdict']['status'], 'ok', result['verdict'].get('text'))
                 self.assertTrue(all(row['result'] == 'accepted' for row in result['native']['log'][1:]))
+
+    def test_malformed_faces_keep_the_real_ts_frontier(self):
+        case = json.loads(Path('oracle/cases/ask-spiritual-weapon-critical.json').read_text())
+        adapter = Path('oracle/adapters/ts.mjs').resolve().as_uri()
+        script = f'''import assert from "node:assert/strict";
+import {{ Battle, play }} from {json.dumps(adapter)};
+const fixture = {json.dumps(case)};
+const results = [];
+for (const bad of ["dice 0 8", "dice bad 8", "dice -1 8", "dice 8.5 8", "  dice junk", "   dice  "]) {{
+  const row = {{ input: bad }};
+  try {{
+    const battle = new Battle(fixture);
+    assert.equal(play(battle, "spiritual-weapon ogre").result, "accepted");
+    assert.equal(play(battle, "d20 20").result, "accepted");
+    const session = battle.session, pending = battle.pending, frontier = pending.frontier, holeId = battle.hole.holeId;
+    const before = battle.observe();
+    const refused = play(battle, bad);
+    row.refused = refused;
+    assert.equal(refused.result, "rejected");
+    assert.equal(refused.reason, "bad-dice");
+    assert.equal(battle.session, session, "bad face does not replace the real session");
+    assert.equal(battle.pending, pending, "bad face does not collect a partial invalid roll");
+    assert.equal(battle.pending.frontier, frontier, "bad face retains the actual pending frontier");
+    assert.equal(battle.hole.holeId, holeId);
+    assert.deepEqual(battle.observe(), before);
+    const retried = play(battle, "  dice 8 8");
+    row.retried = retried;
+    assert.equal(retried.result, "accepted");
+    assert.equal(retried.state.creatures.ogre.hp, 49);
+    assert.equal(retried.state.creatures.cleric.slots[1], 2);
+    assert.equal(retried.state.bonusAction, 0);
+    row.sameFrontier = true;
+  }} catch (error) {{ row.error = error.message; process.exitCode = 1; }}
+  results.push(row);
+}}
+for (const invalid of [true, false]) {{
+  const row = {{ collectedControl: invalid ? "invalid-first-chunk" : "valid-chunks" }};
+  try {{
+    const battle = new Battle(fixture);
+    let before;
+    battle.onLine = (phase, index) => {{
+      if (phase === "begin" && index === 2) before = {{ session: battle.session, pending: battle.pending,
+        frontier: battle.pending.frontier, holeId: battle.hole.holeId, state: battle.observe() }};
+    }};
+    row.input = ["spiritual-weapon ogre", "d20 20", invalid ? "dice 0" : "dice 8", "dice 8"];
+    row.result = play(battle, row.input);
+    assert.equal(before.state.ask.dice, "2d8", "the actual collection frontier was reached");
+    if (invalid) {{
+      assert.equal(row.result.result, "rejected");
+      assert.equal(row.result.reason, "bad-dice");
+      assert.equal(battle.session, before.session);
+      assert.equal(battle.pending, before.pending, "invalid partial roll is not collected");
+      assert.equal(battle.pending.frontier, before.frontier);
+      assert.equal(battle.hole.holeId, before.holeId);
+      assert.deepEqual(battle.observe(), before.state);
+      row.retried = play(battle, "dice 8 8");
+      assert.equal(row.retried.result, "accepted");
+      assert.equal(row.retried.state.creatures.ogre.hp, 49);
+    }} else {{
+      assert.equal(row.result.result, "accepted");
+      assert.equal(row.result.state.creatures.ogre.hp, 49);
+      assert.equal(row.result.state.creatures.cleric.slots[1], 2);
+      assert.equal(row.result.state.bonusAction, 0);
+    }}
+  }} catch (error) {{ row.error = error.message; process.exitCode = 1; }}
+  results.push(row);
+}}
+console.log(JSON.stringify({{ tsFrontierChecks: results }}));'''
+        result = subprocess.run(['node', '--input-type=module', '-e', script],
+                                capture_output=True, text=True)
+        if path := os.environ.get('ORACLE_RAW_LOG'):
+            with open(path, 'a') as log:
+                log.write(result.stdout)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
 
     def test_group_partition_fixed_and_empty_contract(self):
         # Direct parser controls cover groups that automatic battle work consumes
