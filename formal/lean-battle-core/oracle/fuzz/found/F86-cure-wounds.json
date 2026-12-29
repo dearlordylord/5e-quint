@@ -77,9 +77,5 @@
    "dice 1 1",
    "blessed-healer/1"
   ]
- ],
- "known": {
-  "finding": "F86",
-  "says": "at input 1 \"cure-wounds ranger & dice 1 1 & blessed-healer/1\": TS [] Lean [cleric.hp: 52 -> 55]"
- }
+ ]
 }

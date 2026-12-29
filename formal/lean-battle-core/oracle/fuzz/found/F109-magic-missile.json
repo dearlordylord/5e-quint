@@ -41,9 +41,5 @@
    "dice 1 for=ogre",
    "dice 1 for=ogre"
   ]
- ],
- "known": {
-  "finding": "F109",
-  "says": "at input 1 \"magic-missile ogre ogre ogre & shield & dice 1 for=ogre & dice 1 for=ogre & dice 1 for=ogre & ?decline counterspell\": TS [accepted; + b has shield; b.ac: 12 -> 17; b.reaction: true -> false; b.slot1: 4 -> 3] Lean [rejected: unexpected-input]"
- }
+ ]
 }
