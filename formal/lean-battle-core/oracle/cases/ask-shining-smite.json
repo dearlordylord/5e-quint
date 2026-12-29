@@ -17,6 +17,12 @@
     ],
     "features": [
      "extra-attack"
+    ],
+    "level": 5,
+    "maxHp": 44,
+    "slots": [
+     4,
+     2
     ]
    }
   },
