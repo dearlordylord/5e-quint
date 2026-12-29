@@ -4,7 +4,8 @@ import {
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
-import { movementFeet } from "@dnd/shared/types";
+import { abilityModifier, movementFeet } from "@dnd/shared/types";
+import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import { Option, Result } from "effect";
 import { expect, it } from "vitest";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
@@ -127,6 +128,7 @@ function name(id: CombatantId) {
 }
 
 function initialBattle(child: boolean) {
+  const armor = child ? lightArmorClassState() : defaultArmorClassState();
   const ogre = Option.getOrThrow(
     statBlockCatalog.getStatBlock(statBlockId("stat_block_ogre")),
   );
@@ -191,9 +193,15 @@ function initialBattle(child: boolean) {
         d20Statistics: child
           ? testCharacterD20Statistics({ con: 10, dex: 14 })
           : testCharacterD20Statistics({ con: 14, dex: 16 }),
+        armorClass: {
+          ...armor,
+          abilityModifiers: {
+            ...armor.abilityModifiers,
+            dex: abilityModifier(child ? 2 : 3),
+          },
+        },
         ...(child
           ? {
-              armorClass: lightArmorClassState(),
               selectedLoadout: {
                 armor: {
                   itemId: battleObjectId("armor:ordinary-spike-leather"),
