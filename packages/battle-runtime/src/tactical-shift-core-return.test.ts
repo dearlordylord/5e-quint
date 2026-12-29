@@ -710,9 +710,10 @@ test("direct Ready Ray offers Shield without reoffering the spell being released
   ]);
   const finished = acceptRayShield(defended);
   expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
-  expect(
-    requireCombatant(finished.session.state, wizardId).concentration,
-  ).toBeNull();
+  expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+    concentration: null,
+    reactionAvailable: false,
+  });
 });
 
 test.for(["native", "selected Core"] as const)(
