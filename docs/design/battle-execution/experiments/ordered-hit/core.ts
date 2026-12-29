@@ -311,6 +311,7 @@ class DamageApplication {
     for (const consequence of application.#consequences) {
       yield* consequence(result.hpLoss);
     }
+    if (result.amount === 0) return result;
     for (const response of responses) yield* response(result);
     return result;
   }

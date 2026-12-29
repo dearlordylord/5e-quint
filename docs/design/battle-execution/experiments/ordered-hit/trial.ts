@@ -640,6 +640,34 @@ assert.equal(aura.world.creatures.target.aura, undefined);
 assert.equal(aura.world.creatures.target.hp, 28);
 assert.equal(aura.world.creatures.striker.blinded, true);
 
+const hazard = { id: "hazard", source: "ally", target: "target" };
+const zeroDamage = run(
+  applyDamage({ ...hazard, amount: 0 }),
+  protectedCleric,
+  [],
+  { rules: [holyAura] },
+);
+assert.deepEqual(zeroDamage.result, { ...hazard, amount: 0, hpLoss: 0 });
+assert.deepEqual(zeroDamage.questions, []);
+assert.equal(zeroDamage.world.creatures.target.hp, 40);
+assert.deepEqual(
+  zeroDamage.world.creatures.target.aura,
+  protectedCleric.creatures.target.aura,
+);
+
+const positiveDamage = run(
+  applyDamage({ ...hazard, amount: 4 }),
+  protectedCleric,
+  [true],
+  { rules: [holyAura] },
+);
+assert.deepEqual(positiveDamage.result, { ...hazard, amount: 4, hpLoss: 4 });
+assert.deepEqual(positiveDamage.questions, [
+  "hazard Concentration DC 10 at Advantage fails?",
+]);
+assert.equal(positiveDamage.world.creatures.target.hp, 36);
+assert.equal(positiveDamage.world.creatures.target.aura, undefined);
+
 const damage: DamageOccurrence = {
   id: maul.id,
   source: maul.attacker,

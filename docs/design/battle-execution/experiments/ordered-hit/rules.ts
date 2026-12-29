@@ -107,8 +107,8 @@ export function topple(holder: string): Rules {
 
 export function hellishRebuke(holder: string): Rules {
   return {
-    *damageTaken({ id, source, target, amount }) {
-      if (target !== holder || amount === 0) return;
+    *damageTaken({ id, source, target }) {
+      if (target !== holder) return;
       const available = yield* read(
         ({ creatures }) =>
           !creatures[holder].dead &&
