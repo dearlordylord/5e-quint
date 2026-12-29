@@ -16,9 +16,7 @@ import type {
   BattleResolutionResult,
   BattleSnapshot,
   BattleState,
-  BattleAcceptedSubjectReplayEvidence,
   BattleInterruptRouteOptions,
-  BattleObjectOutcomeAccumulation,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
@@ -480,80 +478,42 @@ function battleResolutionWithExecutionSnapshot(
     stateBefore: inputState,
     result: mechanicalResult,
   });
-  if (
-    result.tag === "resolved" &&
-    result.completion?.kind === "returnToInvocation"
-  ) {
-    const phase = result.state.subjectResolutionPhase;
-    if (
-      phase.kind !== "subjectContinuation" ||
-      !sameBattleSubject(phase.subject, result.completion.subject)
-    )
-      return {
-        tag: "invalid",
-        reason: "staleSubject",
-        message: "Invocation return has no matching unfinished caller.",
-        snapshot: snapshotBattleFromState(inputState),
-      };
-    return completeBattleResolution(result);
-  }
-  const resolvedSubjectPhase =
-    result.tag === "resolved"
-      ? completedReportedReadyResumePhase(inputState, result.state)
-      : undefined;
-  const pendingSubject = pendingSubjectForResolution(result);
-  const continuation = continuationMetadata(
-    result,
-    handledInterruptTrigger,
-    pendingSubject,
-  );
-  const phasedResult =
-    result.tag === "invalid"
-      ? result
-      : {
-          ...result,
-          state: {
-            ...result.state,
-            subjectResolutionPhase:
-              result.tag === "needsHoles"
-                ? pendingSubject === null
-                  ? inputState.subjectResolutionPhase
-                  : {
-                      kind: "subjectContinuation" as const,
-                      subject: battleSubjectForReplay(pendingSubject),
-                      ...optionalProperty(
-                        "admittedMovement",
-                        continuation.admittedMovement,
-                      ),
-                      ...acceptedSubjectReplayEvidence(continuation),
-                      ...optionalProperty(
-                        "objectOutcomes",
-                        continuation.objectOutcomes,
-                      ),
-                      ...(continuation.handledInterruptTrigger !== undefined
-                        ? {
-                            handledInterruptTrigger:
-                              continuation.handledInterruptTrigger,
-                          }
-                        : {}),
-                    }
-                : (resolvedSubjectPhase ?? {
-                    kind: "subjectSelection" as const,
-                  }),
-          },
-        };
-  return snapshotBattleProcedureResolution(inputState, phasedResult);
-}
-
-function snapshotBattleProcedureResolution(
-  inputState: BattleState,
-  result: BattleResolutionResult,
-): BattleResolutionResult {
-  if (result.tag === "invalid") {
+  if (result.tag === "invalid")
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
+  if (result.tag === "resolved") {
+    const phase = result.state.subjectResolutionPhase;
+    if (result.completion?.kind === "returnToInvocation") {
+      if (
+        phase.kind !== "subjectContinuation" ||
+        !sameBattleSubject(phase.subject, result.completion.subject)
+      )
+        return {
+          tag: "invalid",
+          reason: "staleSubject",
+          message: "Invocation return has no matching unfinished caller.",
+          snapshot: snapshotBattleFromState(inputState),
+        };
+      return completeBattleResolution(result);
+    }
+    return completeBattleResolution({
+      ...result,
+      state: {
+        ...result.state,
+        subjectResolutionPhase: completedReportedReadyResumePhase(
+          inputState,
+          result.state,
+        ) ?? { kind: "subjectSelection" },
+      },
+    });
   }
-  if (result.tag === "resolved") return completeBattleResolution(result);
-  const state = battleStateWithoutTerminalAttunementBenefits(result.state);
+  const state = battleStateWithoutTerminalAttunementBenefits({
+    ...result.state,
+    subjectResolutionPhase: pendingSubjectResolutionPhase(
+      inputState,
+      result,
+      handledInterruptTrigger,
+    ),
+  });
   return resultWithCommittedState(
     inputState,
     { ...result, state, snapshot: snapshotBattleFromState(state) },
@@ -596,9 +556,8 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
 }
 
 function pendingSubjectForResolution(
-  result: BattleResolutionResult,
+  result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
 ): BattleSubject | null {
-  if (result.tag !== "needsHoles") return null;
   if (result.frontier.kind === "holes") {
     return result.frontier.replaySubject;
   }
@@ -608,42 +567,38 @@ function pendingSubjectForResolution(
     : interruptedProcedureSubject(checkpoint.continuation);
 }
 
-function continuationMetadata(
-  result: BattleResolutionResult,
+function pendingSubjectResolutionPhase(
+  inputState: BattleState,
+  result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
-  pendingSubject: BattleSubject | null,
-): {
-  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
-  readonly admittedMovement: Extract<
-    BattleState["subjectResolutionPhase"],
-    { readonly kind: "subjectContinuation" }
-  >["admittedMovement"];
-  readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
-} & BattleAcceptedSubjectReplayEvidence {
-  if (
-    result.tag === "invalid" ||
-    result.state.subjectResolutionPhase.kind !== "subjectContinuation"
-  ) {
+): BattleState["subjectResolutionPhase"] {
+  const pendingSubject = pendingSubjectForResolution(result);
+  if (pendingSubject === null) return inputState.subjectResolutionPhase;
+  const phase = result.state.subjectResolutionPhase;
+  if (phase.kind !== "subjectContinuation") {
     return {
-      handledInterruptTrigger,
-      admittedMovement: undefined,
+      kind: "subjectContinuation",
+      subject: battleSubjectForReplay(pendingSubject),
+      ...optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
     };
   }
-  const phase = result.state.subjectResolutionPhase;
+  const sameSubject = sameBattleSubject(phase.subject, pendingSubject);
   return {
-    ...(pendingSubject !== null &&
-    sameBattleSubject(phase.subject, pendingSubject)
-      ? {
-          ...acceptedSubjectReplayEvidence(phase),
-          // A frame of the stack keeps them instead, once there is one.
-          ...(result.state.interruptStack.length === 0
-            ? optionalProperty("objectOutcomes", phase.objectOutcomes)
-            : {}),
-        }
-      : {}),
-    handledInterruptTrigger:
+    kind: "subjectContinuation",
+    subject: battleSubjectForReplay(pendingSubject),
+    ...optionalProperty("admittedMovement", phase.admittedMovement),
+    ...(sameSubject ? acceptedSubjectReplayEvidence(phase) : {}),
+    // A frame of the stack keeps the outcomes once there is one.
+    ...optionalProperty(
+      "objectOutcomes",
+      sameSubject && result.state.interruptStack.length === 0
+        ? phase.objectOutcomes
+        : undefined,
+    ),
+    ...optionalProperty(
+      "handledInterruptTrigger",
       phase.handledInterruptTrigger ?? handledInterruptTrigger,
-    admittedMovement: phase.admittedMovement,
+    ),
   };
 }
 

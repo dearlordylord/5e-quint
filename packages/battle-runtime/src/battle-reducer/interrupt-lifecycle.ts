@@ -6,7 +6,7 @@ import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD
 
 import { optionalProperty } from "../optional-property.ts";
-import { Match } from "effect";
+import { Match, Result } from "effect";
 import { battleStateAwaitingFallLanding } from "./environmental-fall-procedures.ts";
 import {
   damageAmount as toDamageAmount,
@@ -263,40 +263,49 @@ function resolveAdmittedInterruptModifier(
   );
 }
 
-function admitInterruptDecision(input: {
+type InterruptDecisionInput = {
   readonly state: BattleState;
   readonly fill: InterruptDecisionFill;
-}):
-  | { readonly tag: "decline"; readonly frame: BattleInterruptCheckpoint }
-  | {
-      readonly tag: "resolve";
-      readonly frame: BattleInterruptCheckpoint;
-      readonly admittedChoice: AdmittedInterruptChoice;
-      readonly choiceTurnResource: BattleInterruptChoiceTurnResource;
-      readonly command: BattleReactionCommand | undefined;
-    }
-  | Extract<BattleResolutionResult, { tag: "invalid" }> {
+};
+type RejectedInterruptDecision = Extract<
+  BattleResolutionResult,
+  { readonly tag: "invalid" }
+>;
+
+function interruptDecisionContext(input: InterruptDecisionInput): Result.Result<
+  {
+    readonly frame: BattleInterruptCheckpoint;
+    readonly responder: BattleCreatureState;
+  },
+  RejectedInterruptDecision
+> {
   const frame = currentInterruptCheckpoint(input.state);
   if (frame === null) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "No interrupt checkpoint is pending.",
+    return Result.fail(
+      invalidResult(
+        input.state,
+        "staleSubject",
+        "No interrupt checkpoint is pending.",
+      ),
     );
   }
   if (frame.activeInterrupt !== undefined) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "The active interrupt procedure must be resolved before another interrupt decision.",
+    return Result.fail(
+      invalidResult(
+        input.state,
+        "staleSubject",
+        "The active interrupt procedure must be resolved before another interrupt decision.",
+      ),
     );
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (input.fill.holeId !== INTERRUPT_DECISION_HOLE_ID) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Interrupt decision fill does not match the pending interrupt checkpoint.",
+    return Result.fail(
+      invalidResult(
+        input.state,
+        "invalidFill",
+        "Interrupt decision fill does not match the pending interrupt checkpoint.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -307,13 +316,32 @@ function admitInterruptDecision(input: {
     responder === undefined ||
     !unofferedEligibleResponders(frame).includes(input.fill.value.responderId)
   ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
+    return Result.fail(
+      invalidResult(
+        input.state,
+        "invalidFill",
+        "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
+
+  return Result.succeed({ frame, responder });
+}
+
+function admitInterruptDecision(input: InterruptDecisionInput):
+  | { readonly tag: "decline"; readonly frame: BattleInterruptCheckpoint }
+  | {
+      readonly tag: "resolve";
+      readonly frame: BattleInterruptCheckpoint;
+      readonly admittedChoice: AdmittedInterruptChoice;
+      readonly choiceTurnResource: BattleInterruptChoiceTurnResource;
+      readonly command: BattleReactionCommand | undefined;
+    }
+  | RejectedInterruptDecision {
+  const context = interruptDecisionContext(input);
+  if (Result.isFailure(context)) return context.failure;
+  const { frame, responder } = context.success;
 
   if (input.fill.value.kind === "decline") return { tag: "decline", frame };
 
@@ -365,6 +393,20 @@ export function offeredInterruptProcedureForSelection(input: {
   };
 }
 
+export function procedureRouteForInterrupt(
+  frame: BattleInterruptCheckpoint,
+  subject: BattleSubject,
+  route: BattleProcedureRoute | undefined,
+): BattleProcedureRoute | undefined {
+  if (
+    route === undefined ||
+    route.checkpoint !== interruptCheckpointIdentity(frame) ||
+    !sameBattleSubject(route.subject, subject)
+  )
+    return undefined;
+  return route;
+}
+
 export function resolveInterruptLifecycleDecision(input: {
   readonly state: BattleState;
   readonly fill: InterruptDecisionFill;
@@ -399,12 +441,14 @@ export function resolveInterruptLifecycleDecision(input: {
     ...frame,
     activeInterrupt: {
       responderId: input.fill.value.responderId,
-      ...(input.execution.procedureRoute &&
-      input.execution.procedureRoute.checkpoint ===
-        interruptCheckpointIdentity(frame) &&
-      sameBattleSubject(input.execution.procedureRoute.subject, choice.subject)
-        ? { procedureRouteId: input.execution.procedureRoute.id }
-        : {}),
+      ...optionalProperty(
+        "procedureRouteId",
+        procedureRouteForInterrupt(
+          frame,
+          choice.subject,
+          input.execution.procedureRoute,
+        )?.id,
+      ),
       ...optionalProperty("reactionCommand", command),
       subject: choice.subject,
       fills: admittedChoice.selection.fills,

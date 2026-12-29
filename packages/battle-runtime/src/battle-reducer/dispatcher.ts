@@ -1,6 +1,5 @@
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
-import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -155,6 +154,7 @@ import {
   type AdmittedActiveInterruptProcedure,
   completeResolvedActiveInterruptForSubject,
   InterruptLifecycleExecution,
+  procedureRouteForInterrupt,
   resolveActiveInterruptProcedure,
   resolveInterruptLifecycleDecision,
 } from "./interrupt-lifecycle.ts";
@@ -696,21 +696,22 @@ function resolveAdmittedActiveInterruptSubject(
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const checkpoint = currentInterruptCheckpoint(admitted.input.state);
-  const routeId = checkpoint?.activeInterrupt?.procedureRouteId;
-  if (routeId !== undefined) {
+  if (checkpoint?.activeInterrupt?.procedureRouteId !== undefined) {
+    const route = procedureRouteForInterrupt(
+      checkpoint,
+      admitted.input.subject,
+      procedureRoute,
+    );
     if (
-      !procedureRoute ||
-      routeId !== procedureRoute.id ||
-      !sameBattleSubject(procedureRoute.subject, admitted.input.subject) ||
-      !checkpoint ||
-      interruptCheckpointIdentity(checkpoint) !== procedureRoute.checkpoint
+      route === undefined ||
+      route.id !== checkpoint.activeInterrupt.procedureRouteId
     )
       return invalidResult(
         admitted.input.state,
         "staleSubject",
         "The selected procedure route is unavailable.",
       );
-    return procedureRoute.resolve(admitted);
+    return route.resolve(admitted);
   }
   return resolveBattleSubjectInternal(
     {
