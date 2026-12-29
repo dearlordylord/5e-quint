@@ -281,7 +281,7 @@ const counts = new Map<
     knownFailures: number;
     unexpectedFailures: number;
     interactions: Set<string>;
-    passingConfiguredSets: Set<string>;
+    configuredSetsWithAnyPassingRun: Set<string>;
     configuredSetsWithFailures: Set<string>;
     verifiedInteractionSets: Set<string>;
     nestedRuns: number;
@@ -306,7 +306,7 @@ function record(entry: Entry) {
     knownFailures: 0,
     unexpectedFailures: 0,
     interactions: new Set<string>(),
-    passingConfiguredSets: new Set<string>(),
+    configuredSetsWithAnyPassingRun: new Set<string>(),
     configuredSetsWithFailures: new Set<string>(),
     verifiedInteractionSets: new Set<string>(),
     nestedRuns: 0,
@@ -335,7 +335,7 @@ function record(entry: Entry) {
   owner.dialogues.add(JSON.stringify(outcome.dialogue));
   if (outcome.divergence === undefined) {
     owner.passing++;
-    owner.passingConfiguredSets.add(interaction);
+    owner.configuredSetsWithAnyPassingRun.add(interaction);
     owner.verifiedInteractionSets.add(scenario.engaged.toSorted().join("+"));
     if ((scenario.depth ?? 1) > 1) owner.nestedRuns++;
     return;
