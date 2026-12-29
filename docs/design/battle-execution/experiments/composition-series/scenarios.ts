@@ -1,3 +1,4 @@
+import { suppliedAdjacentSight } from "../ordered-hit/fixture-observer-sight";
 import {
   applyDamage,
   endAura,
@@ -94,7 +95,7 @@ const attackRules = {
   brutal: brutalStrike,
   shield,
   topple: topple("ally"),
-  rebuke: hellishRebuke("target"),
+  rebuke: hellishRebuke("target", suppliedAdjacentSight),
   aura: holyAura,
   sneak: sneakAttack(sneakPool, 3),
   trip: cunningStrikeTrip(sneakPool, {

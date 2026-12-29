@@ -50,3 +50,11 @@ One Node 24.22.3 / pnpm 10.29.3 offload dispatch held the normal broad lock. Exa
 The two domain variants exercise one configured set with one completed pass and one first divergence. The rejected causal control is counted separately. Shared attack depth was zero. Ready remained provided by the fixture. The first mismatch demonstrates the limit of the experiment's sight premise when an earlier independent rule really changes sight. It establishes neither a native Runtime defect nor a full successful set. The smallest observed failing prefix ends on the eighth question. Removing the first trigger would require supplying Blinded, losing the composition that produced the fact.
 
 Durable server archive `/srv/logs/1349-aura-blinded-rebuke-55a56f2ce1.tar.gz`, SHA-256 `2a055a63f798ccd47a6f3c4528b7ed2c3400ebe45602c0de47f30e309324e6f8`. Verified local copy and raw logs are in `/tmp/1349-aura-blinded-rebuke-evidence`. Runner SHA-256 `542158b32b05eacd35dd46fbce6b0ee853759a1c59cd7175c7bf13aded9ca964`.
+
+## Repair outline chosen after the observed mismatch
+
+- `FixtureSightPremises` carries the inputs the fixture supplies for an observer/source pair. `fixtureObserverSight` returns a typed World query that reads the observer's live Blinded condition and delegates to the existing `resolveObserverSight`. Incomplete placement cannot produce a positive sight decision for a different creature. The query neither tests a spell's range nor decides eligibility or resource use.
+- The Hellish Rebuke fixture supplies its own required subject, the damage source, and checks its range and available resources before offering the reaction. Existing callers explicitly pass their ordinary clear, in-range sight premise. A different Unit that requires sight can pass its subject and own premises to the same query. A response without a sight requirement does not use that gate.
+- Keep both existing domain variants and the removed live roll-source control. In the same two variants verify that an independently registered damage observer without a sight requirement receives the sword damage while the Fiend is sighted or Blinded. That assertion adds no configured set. This repair is limited to the shared fixture adapter and its callers. The native Runtime and qualification 5155 are separate.
+
+Repair execution pending independent source review.

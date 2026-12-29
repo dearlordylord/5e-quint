@@ -1,3 +1,4 @@
+import { suppliedAdjacentSight } from "../ordered-hit/fixture-observer-sight";
 import assert from "node:assert/strict";
 import { EMPTY_CONDITION_STATE } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -91,12 +92,23 @@ if (!failedAuraSave) {
   );
 }
 
+const swordDamageSeen: number[] = [];
+const observerWithoutSightRequirement: Rules = {
+  *damageTaken({ id, hpLoss }) {
+    if (id === "sword reply") swordDamageSeen.push(hpLoss);
+  },
+};
+
 const { world, questions, result } = run(
   attacks(),
   initial,
   dialogue.map(([, answer]) => answer),
   {
-    rules: [holyAura, hellishRebuke("fiend")],
+    rules: [
+      holyAura,
+      hellishRebuke("fiend", suppliedAdjacentSight),
+      observerWithoutSightRequirement,
+    ],
     observeQuestion(actual, state, index) {
       const expected = dialogue[index]?.[0];
       if (actual !== expected) {
@@ -120,6 +132,7 @@ const { world, questions, result } = run(
 );
 
 assert.deepEqual(result, [true, true]);
+assert.deepEqual(swordDamageSeen, [7]);
 assert.equal(world.creatures.fiend.blinded === true, failedAuraSave);
 assert.equal(world.creatures.fiend.hp, 23);
 assert.equal(world.creatures.caster.hp, 23);
@@ -133,4 +146,4 @@ assert.deepEqual(
     ? { "aura strike": 7, "sword reply": 7 }
     : { "aura strike": 7, "sword reply": 7, "sword reply Hellish Rebuke": 5 },
 );
-console.log(JSON.stringify({ variant, questions, world }));
+console.log(JSON.stringify({ variant, questions, world, swordDamageSeen }));

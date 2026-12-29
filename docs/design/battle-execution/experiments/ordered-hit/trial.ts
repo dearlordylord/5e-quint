@@ -1,3 +1,4 @@
+import { suppliedAdjacentSight } from "./fixture-observer-sight";
 import assert from "node:assert/strict";
 import {
   applyDamage,
@@ -62,7 +63,7 @@ const maul: Attack = {
 const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
 const barRules = [recklessAttack, brutalStrike, shield, topple("ally")];
 const collect = (_hit: unknown, sources: unknown) => sources;
-const rebuke = hellishRebuke("target");
+const rebuke = hellishRebuke("target", suppliedAdjacentSight);
 const barbarian = (initial: World, answers: unknown[], rules = barRules) =>
   run(resolveAttack(maul, rules, collect), initial, answers, { rules });
 const playAttack = (
