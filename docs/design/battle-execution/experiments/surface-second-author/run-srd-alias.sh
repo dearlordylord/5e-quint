@@ -34,5 +34,5 @@ echo "SRD publication: strict JSON peer selection and public aggregate"
 pnpm generate:surface-unit-aggregate
 pnpm exec tsx scripts/generate-surface-publication.ts
 echo "MCP: production SRD catalog, character creation, native battle admission and play"
-cp "$play.ts" "$play.test.ts"
+cp "$play.test-support.ts" "$play.test.ts"
 pnpm --dir packages/mcp exec vitest run --bail 1 --reporter verbose src/srd-authored-sneak-source-experiment.test.ts

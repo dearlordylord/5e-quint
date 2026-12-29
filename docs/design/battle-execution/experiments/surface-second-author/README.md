@@ -128,7 +128,7 @@ from the earlier runs.
   entry=packages/mcp/src/srd-authored-sneak-source-experiment
   test ! -e "$entry.test.ts"
   trap "rm -f -- \"$entry.test.ts\"" EXIT
-  cp "$entry.ts" "$entry.test.ts"
+  cp "$entry.test-support.ts" "$entry.test.ts"
   pnpm check:test-table-facts
   pnpm --filter @dnd/surface typecheck
   pnpm --filter @dnd/mcp typecheck
