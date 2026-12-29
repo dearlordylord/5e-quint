@@ -717,7 +717,16 @@ function resolveAdmittedActiveInterruptSubject(
         "The selected procedure route is unavailable.",
       );
     return (
-      bindCorePause(route.resolve(admitted), route) ??
+      bindCorePause(
+        route.resolve({
+          ...admitted,
+          input: {
+            ...admitted.input,
+            ...optionalProperty("battleObserverSenses", battleObserverSenses),
+          },
+        }),
+        route,
+      ) ??
       invalidResult(
         admitted.input.state,
         "staleSubject",
@@ -2029,9 +2038,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         return castResultWithSpellDamageRollAbilityModifierUses(
           resolveReleaseReadiedSpellCommand(
             { ...input, subject },
-            {
-              ...handledInterruptRouteOption,
-            },
+            interruptConsumerOptions,
           ),
           {
             subject: {

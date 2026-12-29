@@ -1,7 +1,15 @@
+import { recordAttackRollDefenseHit } from "./attack-roll-defense.ts";
+import {
+  isSpellHitDependentFill,
+  maybeOpenSpellAttackHitReactionWindow,
+} from "./spell-attack-hit-window.ts";
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
-import { spellDamageApplication } from "./spells-damage-fills.ts";
+import {
+  spellDamageApplication,
+  spellDamageTypes,
+} from "./spells-damage-fills.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import {
   SINGLE_ATTACK_KEY,
@@ -1280,6 +1288,72 @@ function targetedSpellAttackRollIssue(input: {
     : "Readied spell attack roll mode does not match the current attack-roll rule.";
 }
 
+function readiedRangedCantripAttack(
+  input: TargetedSpellReleaseAfterTargetInput,
+) {
+  const subject = input.input.reactionContinuation?.subject;
+  if (
+    subject?.tag !== "runtimeCommand" ||
+    subject.command !== "releaseReadiedSpell"
+  )
+    return undefined;
+  return Match.value(input.invocation).pipe(
+    Match.when(
+      {
+        procedure: "spellAttackDamage",
+        attackKind: "ranged_spell_attack",
+        targeting: { kind: "singleCombatant" },
+        spellRuleFacts: { level: 0 },
+      },
+      (invocation) => ({ subject, invocation }),
+    ),
+    Match.orElse(() => undefined),
+  );
+}
+
+function prepareReadiedSpellAfterHitWindow(
+  input: TargetedSpellReleaseAfterTargetInput,
+  subject: BattleSubject,
+): TargetedSpellAttackRollPreparation {
+  const { state, pendingAttackDamageReductions } = input.input;
+  const { attackRoll } = input.fillSet;
+  if (attackRoll == null || pendingAttackDamageReductions !== undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        state,
+        "invalidFill",
+        "Readied ranged cantrip continuation requires its accepted attack roll and does not support attack damage reductions.",
+      ),
+    };
+  }
+  const effectiveAttackRoll = attackRollThatStands(
+    attackRollAfterAcceptedReductions({
+      state,
+      subject,
+      holeId: ATTACK_ROLL_HOLE_ID,
+      attackRoll,
+    }),
+  );
+  const ordinaryHit = spellAttackRollHits(
+    input.target,
+    effectiveAttackRoll,
+    armorClassAgainstAttack(state, input.target, input.targetCover),
+  );
+  return {
+    tag: "ready",
+    effectiveAttackRoll,
+    ordinaryHit,
+    missToHitReplacement: null,
+    releaseAttackRolledState: recordAttackRollDefenseHit(
+      state,
+      input.input.subject.actorId,
+      input.target.combatantId,
+      ordinaryHit,
+    ),
+  };
+}
+
 function prepareTargetedSpellAttackRoll(
   input: TargetedSpellReleaseAfterTargetInput,
 ): TargetedSpellAttackRollPreparation {
@@ -1446,17 +1520,53 @@ function resolveTargetedSpellAttackPreparation(
           releaseResolutionStateAfterHitUses: null,
         };
   }
-  const rollPreparation = prepareTargetedSpellAttackRoll(input);
+  const readied = readiedRangedCantripAttack(input);
+  const rollPreparation =
+    readied !== undefined && input.input.handledInterruptTrigger === "attackHit"
+      ? prepareReadiedSpellAfterHitWindow(input, readied.subject)
+      : prepareTargetedSpellAttackRoll(input);
   if (rollPreparation.tag === "result") return rollPreparation;
-  return resolveTargetedSpellAttackAfterRoll(input, rollPreparation);
+  return resolveTargetedSpellAttackAfterRoll(input, rollPreparation, readied);
+}
+
+type ReadySpellAttackRoll = Extract<
+  TargetedSpellAttackRollPreparation,
+  { readonly tag: "ready" }
+>;
+
+function openReadiedCantripHitWindow(
+  input: TargetedSpellReleaseAfterTargetInput,
+  readied: ReturnType<typeof readiedRangedCantripAttack>,
+  roll: ReadySpellAttackRoll,
+  hit: boolean,
+  riders: readonly SpellTargetDamageRider[],
+) {
+  if (readied === undefined || !hit || roll.missToHitReplacement !== null)
+    return null;
+  return maybeOpenSpellAttackHitReactionWindow({
+    stateBeforeRoll: input.input.state,
+    stateAfterRoll: roll.releaseAttackRolledState,
+    attackerId: input.input.subject.actorId,
+    target: input.target,
+    roll: roll.effectiveAttackRoll,
+    attackKind: readied.invocation.attackKind,
+    damageTypes: [
+      ...new Set([
+        ...spellDamageTypes(readied.invocation),
+        ...riders.map(({ damage }) => damage.damageType),
+      ]),
+    ],
+    dependentFills: input.input.fills.filter(isSpellHitDependentFill),
+    continuation: spellReplayContinuation(input.input),
+    handledInterruptTrigger: input.input.handledInterruptTrigger,
+    battleObserverSenses: input.input.battleObserverSenses,
+  });
 }
 
 function resolveTargetedSpellAttackAfterRoll(
   input: TargetedSpellReleaseAfterTargetInput,
-  rollPreparation: Extract<
-    TargetedSpellAttackRollPreparation,
-    { readonly tag: "ready" }
-  >,
+  rollPreparation: ReadySpellAttackRoll,
+  readied: ReturnType<typeof readiedRangedCantripAttack>,
 ): TargetedSpellAttackPreparation {
   const {
     effectiveAttackRoll,
@@ -1487,6 +1597,14 @@ function resolveTargetedSpellAttackAfterRoll(
   });
   if (targetDamage.tag === "result") return targetDamage;
   const spellTargetDamageRiders = targetDamage.riders;
+  const reaction = openReadiedCantripHitWindow(
+    input,
+    readied,
+    rollPreparation,
+    hit,
+    spellTargetDamageRiders,
+  );
+  if (reaction !== null) return { tag: "result", result: reaction };
   const hitUses = resolveAnyAttackHitUsesForSubject({
     state: releaseAttackRolledState,
     subject: input.input.subject,
@@ -1763,7 +1881,8 @@ function targetedSpellReleaseAttackRoll(
     : attackRollThatStands(
         attackRollAfterAcceptedReductions({
           state: input.input.state,
-          subject: input.input.subject,
+          subject:
+            input.input.reactionContinuation?.subject ?? input.input.subject,
           holeId: ATTACK_ROLL_HOLE_ID,
           attackRoll,
         }),

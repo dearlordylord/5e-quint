@@ -1713,6 +1713,7 @@ function readiedSpellReleaseActs(
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.readiedSpells].flatMap(([casterId, readiedSpell]) => {
     const caster = state.combatants.get(casterId);
+    if (!combatantCanTakeReactions(state, caster)) return [];
     const invocation =
       caster?.origin.kind === "character"
         ? characterSpellProcedure(

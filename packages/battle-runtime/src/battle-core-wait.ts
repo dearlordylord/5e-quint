@@ -5,6 +5,8 @@ import {
   type InterruptCheckpointIdentity,
 } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 import type {
+  BattleAttackRollResult,
+  BattlePendingAttackDamageReduction,
   BattleInterruptCheckpoint,
   BattleResolutionResult,
   BattleState,
@@ -16,15 +18,24 @@ export type NativeCoreReturn = Extract<
   { readonly tag: "resolved" }
 >;
 
+export type CoreAttackHitReturn = {
+  readonly roll: BattleAttackRollResult;
+  readonly damageReductions?: readonly BattlePendingAttackDamageReduction[];
+};
+
 export type CoreWaitBinding = {
   readonly routeId: string;
   readonly subject: BattleSubject;
   readonly outerCheckpoint: InterruptCheckpointIdentity;
   readonly nativeCheckpoint: InterruptCheckpointIdentity;
+  readonly window: "resolved" | "attackHit";
 };
 
 type CorePause = {
-  readonly resume: (result: NativeCoreReturn) => BattleResolutionResult;
+  readonly resume: (
+    result: NativeCoreReturn,
+    attackHit?: CoreAttackHitReturn,
+  ) => BattleResolutionResult;
 };
 
 export type BoundCorePause = {
@@ -36,7 +47,11 @@ export type BoundCorePause = {
 type CoreControl =
   | { readonly kind: "corePause"; readonly pause: CorePause }
   | BoundCorePause
-  | { readonly kind: "deferredCoreReturn"; readonly binding: CoreWaitBinding };
+  | {
+      readonly kind: "deferredCoreReturn";
+      readonly binding: CoreWaitBinding;
+      readonly attackHit?: CoreAttackHitReturn;
+    };
 
 // This control travels with an evaluation result, outside BattleState and saves.
 const selectedCoreControl: unique symbol = Symbol("selectedCoreControl");
@@ -95,14 +110,39 @@ export function coreWaitRemainsOpen(
     outer >= 0 &&
     checkpoints
       .slice(outer + 1)
-      .some(
-        (checkpoint) =>
-          interruptCheckpointIdentity(checkpoint) ===
-            binding.nativeCheckpoint &&
-          checkpoint.continuation.kind === "resolved" &&
-          sameBattleSubject(checkpoint.continuation.subject, binding.subject),
-      )
+      .some((checkpoint) => matchesCoreWaitWindow(checkpoint, binding))
   );
+}
+
+export function matchesCoreWaitWindow(
+  checkpoint: BattleInterruptCheckpoint,
+  binding: CoreWaitBinding,
+): boolean {
+  return (
+    interruptCheckpointIdentity(checkpoint) === binding.nativeCheckpoint &&
+    coreWaitWindowKind(checkpoint, binding.subject) === binding.window
+  );
+}
+
+function coreWaitWindowKind(
+  checkpoint: BattleInterruptCheckpoint,
+  subject: BattleSubject,
+): CoreWaitBinding["window"] | undefined {
+  const continuation = checkpoint.continuation;
+  if (
+    continuation.kind === "resolved" &&
+    sameBattleSubject(continuation.subject, subject)
+  )
+    return "resolved";
+  if (
+    checkpoint.trigger === "attackHit" &&
+    continuation.kind === "replay" &&
+    subject.tag === "runtimeCommand" &&
+    subject.command === "releaseReadiedSpell" &&
+    sameBattleSubject(continuation.subject, subject)
+  )
+    return "attackHit";
+  return undefined;
 }
 
 export function bindCorePause(
@@ -118,6 +158,7 @@ export function bindCorePause(
     subject: route.subject,
     outerCheckpoint: route.checkpoint,
     nativeCheckpoint: interruptCheckpointIdentity(native.checkpoint),
+    window: native.window,
   });
   return coreWaitRemainsOpen(native.state, binding)
     ? withCoreControl(result, {
@@ -135,6 +176,7 @@ function nativeCoreWaitWindow(
   | {
       readonly checkpoint: BattleInterruptCheckpoint;
       readonly state: BattleState;
+      readonly window: CoreWaitBinding["window"];
     }
   | undefined {
   if (
@@ -143,8 +185,9 @@ function nativeCoreWaitWindow(
   )
     return undefined;
   const native = currentInterruptCheckpoint(result.state);
-  return native?.continuation.kind === "resolved" &&
-    sameBattleSubject(native.continuation.subject, subject)
-    ? { checkpoint: native, state: result.state }
-    : undefined;
+  if (native === null) return undefined;
+  const window = coreWaitWindowKind(native, subject);
+  return window === undefined
+    ? undefined
+    : { checkpoint: native, state: result.state, window };
 }

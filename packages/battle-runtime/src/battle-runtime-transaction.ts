@@ -3064,6 +3064,7 @@ type CoreWaitOwner = {
 
 type PendingProcedureRoute = {
   readonly route: BattleProcedureRoute;
+  readonly authority?: CoreWaitAuthority;
   readonly coreWait?: CoreWaitOwner;
 };
 
@@ -3448,7 +3449,7 @@ function resumeSelectedCoreCalls(
   for (;;) {
     const completed = evaluateCompletedSelectedCoreCall({
       session,
-      result: last.control.pause.resume(next.nativeResult),
+      result: last.control.pause.resume(next.nativeResult, next.attackHit),
       route: procedureRouteWithCoreWait(last.route, last.parent),
       checkpointMode: kind === "interruptDecision" ? "interrupt" : "ordinary",
     });
@@ -3625,7 +3626,10 @@ function settleInvocationReturn(
 }
 
 function rememberPendingProcedureRoute(
-  input: Pick<OperationToResolve, "session" | "transaction" | "procedureRoute">,
+  input: Pick<
+    OperationToResolve,
+    "session" | "transaction" | "procedureRoute" | "pendingData"
+  >,
   result: BattleRuntimeTransactionResult,
   waiting?: CoreWaitOwner,
   pause?: BoundCorePause,
@@ -3639,11 +3643,14 @@ function rememberPendingProcedureRoute(
     result.tag === "needsHoles" || result.tag === "invalid"
       ? result.transaction
       : null;
-  if (waiting === undefined && pause === undefined) {
-    if (claimed === undefined)
-      rememberUnboundProcedureRoute(input.transaction, next, route);
-    return result;
-  }
+  if (waiting === undefined && pause === undefined)
+    return rememberOrdinarySelectedFrontier(
+      input,
+      result,
+      route,
+      next,
+      claimed,
+    );
   return publishCoreWait(input, result, {
     next,
     route,
@@ -3651,6 +3658,78 @@ function rememberPendingProcedureRoute(
     pause,
     claimed,
   });
+}
+
+function currentProcedureAuthority(
+  transaction: BattlePendingTransaction | null,
+): CoreWaitAuthority | undefined {
+  return transaction === null
+    ? undefined
+    : pendingProcedureRoutes.get(transaction)?.authority;
+}
+
+function rememberOrdinarySelectedFrontier(
+  input: Pick<OperationToResolve, "session" | "transaction" | "pendingData">,
+  result: BattleRuntimeTransactionResult,
+  route: BattleProcedureRoute,
+  next: BattlePendingTransaction | null,
+  claimed: CoreWaitAuthority | undefined,
+): BattleRuntimeTransactionResult {
+  const authority = claimed ?? currentProcedureAuthority(input.transaction);
+  if (authority === undefined) {
+    rememberUnboundProcedureRoute(input.transaction, next, route);
+    return result;
+  }
+  if (next === null) {
+    authority.currentToken = null;
+    return result;
+  }
+  if (coreWaitTransferAdmitted(input.transaction, authority, next, claimed)) {
+    if (selectedRouteIsActive(result.resolution.session.state, route)) {
+      pendingProcedureRoutes.set(next, { route, authority });
+      authority.currentToken = next;
+      return result;
+    }
+    if (
+      result.tag === "needsHoles" &&
+      returnsToSelectedProcedureAncestor(input, route, next)
+    ) {
+      authority.currentToken = null;
+      return result;
+    }
+  }
+  return selectedCoreWaitDefect(
+    input.session,
+    "The selected Core call did not retain its ordinary answer frontier.",
+  );
+}
+
+function returnsToSelectedProcedureAncestor(
+  input: Pick<OperationToResolve, "session" | "pendingData">,
+  route: BattleProcedureRoute,
+  next: BattlePendingTransaction,
+): boolean {
+  if (!selectedRouteIsActive(input.session.state, route)) return false;
+  const selectedSubject = route.subject;
+  const returned = lookupBattleRuntimeTransaction(next);
+  if (
+    Option.isNone(returned) ||
+    sameBattleSubject(returned.value.subject, selectedSubject)
+  )
+    return false;
+  const selected = ancestorTransactionForSubject(
+    input.pendingData,
+    selectedSubject,
+  );
+  const owner = ancestorTransactionForSubject(
+    selected?.completion.parent ?? null,
+    returned.value.subject,
+  );
+  return (
+    owner !== null &&
+    returned.value.baseSession === owner.baseSession &&
+    returned.value.completion === owner.completion
+  );
 }
 
 function publishCoreWait(
@@ -3666,7 +3745,9 @@ function publishCoreWait(
 ): BattleRuntimeTransactionResult {
   const { next, route, waiting, pause, claimed } = options;
   const authority = claimed ??
-    waiting?.authority ?? { currentToken: input.transaction };
+    currentProcedureAuthority(input.transaction) ?? {
+      currentToken: input.transaction,
+    };
   const top = acceptedCoreActivation(result, route, waiting, pause);
   if (
     next === null ||
@@ -3682,6 +3763,7 @@ function publishCoreWait(
   const frontierRoute = selectedRouteIsActive(state, route) ? route : top.route;
   pendingProcedureRoutes.set(next, {
     route: frontierRoute,
+    authority,
     coreWait: { authority, top },
   });
   authority.currentToken = next;
@@ -3713,7 +3795,7 @@ function coreWaitTransferAdmitted(
     previous !== null &&
     previous !== next &&
     authority.currentToken === null &&
-    pendingProcedureRoutes.get(previous)?.coreWait?.authority === claimed
+    currentProcedureAuthority(previous) === claimed
   );
 }
 
@@ -3756,7 +3838,7 @@ function rememberUnboundProcedureRoute(
 ): void {
   if (previous !== null && !pendingProcedureRoutes.has(previous))
     pendingProcedureRoutes.set(previous, { route });
-  if (next !== null && !pendingProcedureRoutes.get(next)?.coreWait)
+  if (next !== null && !pendingProcedureRoutes.get(next)?.authority)
     pendingProcedureRoutes.set(next, { route });
 }
 
@@ -4489,11 +4571,8 @@ function validateTransaction(input: {
   }
   const data = lookupBattleRuntimeTransaction(input.transaction);
   if (Option.isNone(data)) return Result.fail({ tag: "foreignTransaction" });
-  const coreWait = pendingProcedureRoutes.get(input.transaction)?.coreWait;
-  if (
-    coreWait !== undefined &&
-    coreWait.authority.currentToken !== input.transaction
-  )
+  const authority = currentProcedureAuthority(input.transaction);
+  if (authority !== undefined && authority.currentToken !== input.transaction)
     return Result.fail({ tag: "foreignTransaction" });
   return data.value.currentSession === input.session
     ? Result.succeed(data.value)

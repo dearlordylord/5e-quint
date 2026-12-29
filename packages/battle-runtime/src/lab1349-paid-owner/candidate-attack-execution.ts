@@ -4,7 +4,18 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { withCoreControl, type NativeCoreReturn } from "../battle-core-wait.ts";
+import {
+  withCoreControl,
+  type CoreAttackHitReturn,
+  type NativeCoreReturn,
+} from "../battle-core-wait.ts";
+import { appendObjectOutcomeAccumulation } from "../battle-reducer/object-outcome-accumulation.ts";
+import { continueWithObjectOutcomes } from "../battle-reducer/retained-object-outcomes.ts";
+
+export type CandidateAttackDefenseReturn = {
+  readonly native: NativeCoreReturn;
+  readonly attackHit: CoreAttackHitReturn;
+};
 
 export type DamageApplicationRequest = {
   readonly kind: "applyDamage";
@@ -47,8 +58,18 @@ export function executeCandidateAttack(
           return withCoreControl(result, {
             kind: "corePause",
             pause: {
-              resume: (native: NativeCoreReturn) =>
-                run(native.state, program.next(native)),
+              resume(native, attackHit) {
+                if (attackHit === undefined)
+                  return run(native.state, program.next(native));
+                const returned: CandidateAttackDefenseReturn = {
+                  native,
+                  attackHit,
+                };
+                return continueWithObjectOutcomes(
+                  run(native.state, program.next(returned)),
+                  appendObjectOutcomeAccumulation(undefined, native),
+                );
+              },
             },
           });
         }

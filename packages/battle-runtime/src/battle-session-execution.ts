@@ -8,6 +8,7 @@ import {
   withoutCoreControl,
   type BoundCorePause,
   type CoreWaitBinding,
+  type CoreAttackHitReturn,
   type NativeCoreReturn,
 } from "./battle-core-wait.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
@@ -193,6 +194,7 @@ export type BattleOperationEvaluation =
   | {
       readonly kind: "deferredCoreReturn";
       readonly nativeResult: NativeCoreReturn;
+      readonly attackHit?: CoreAttackHitReturn;
       readonly binding: CoreWaitBinding;
     };
 
@@ -592,6 +594,7 @@ function battleOperationEvaluationFromMechanical(
     return {
       kind: "deferredCoreReturn",
       nativeResult: withoutCoreControl(result),
+      ...optionalProperty("attackHit", control.attackHit),
       binding: control.binding,
     };
   }

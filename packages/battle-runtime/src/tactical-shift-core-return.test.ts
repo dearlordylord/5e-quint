@@ -31,6 +31,7 @@ import {
   concentrationSavingThrowFill,
   cantripSpellInvocationRef,
   characterSeed,
+  characterSpellInvocationRefForProcedureRefForTest,
   damageRollFill,
   damageRollFillWithGroups,
   findAct,
@@ -77,6 +78,7 @@ import {
   spellTargetFill,
   spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { magicInitiateShieldForTest } from "./magic-initiate-shield.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const druidId = combatantId("shift-spike-druid");
@@ -205,8 +207,10 @@ function startFighterTurn(
   withDamageReaction = false,
   withSecondReadyRay = false,
   concentratingFighter = false,
+  withShield = false,
 ) {
   const infernal = concentratingFighter ? infernalFighterSpells() : undefined;
+  const shield = withShield ? magicInitiateShieldForTest() : undefined;
   const initial = startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-core-ray"),
     combatants: [
@@ -286,6 +290,12 @@ function startFighterTurn(
               },
             }
           : {}),
+        ...(shield === undefined
+          ? {}
+          : {
+              d20Statistics: shield.d20Statistics,
+              spellcasting: shield.spellcasting,
+            }),
         ...(infernal === undefined
           ? {}
           : {
@@ -294,9 +304,14 @@ function startFighterTurn(
             }),
         currentHp: 22,
         maxHp: 40,
-        resources: [resource(), ...(infernal?.resources ?? [])],
+        resources: [
+          resource(),
+          ...(infernal?.resources ?? []),
+          ...(shield?.resources ?? []),
+        ],
         characterUnitRefs: [
           ...(infernal === undefined ? [] : [infernal.characterUnitRef]),
+          ...(shield?.characterUnitRefs ?? []),
           supportedBattleUnitRef(
             unitLibrary.requireUnit("fighter_tactical_shift"),
           ),
@@ -336,7 +351,7 @@ function startFighterTurn(
     throw new Error("Expected the area from the Druid's actual cast.");
   }
   expect(druid.concentration).not.toBeNull();
-  return { session, spike };
+  return { session, spike, wizardTurn };
 }
 
 function readyRayAndEndWizardTurn(
@@ -366,7 +381,7 @@ function fighterState(state: BattleState) {
 function openSpikeRoll({
   session,
   spike,
-}: ReturnType<typeof startFighterTurn>) {
+}: Pick<ReturnType<typeof startFighterTurn>, "session" | "spike">) {
   const secondWind = discoverBattleActs(session).find(
     (candidate) =>
       candidate.subject.tag === "unitFeature" &&
@@ -485,6 +500,431 @@ function releaseRay(
         });
   return { ray, release };
 }
+
+function shieldFighter(session: BattleRuntimeSession) {
+  const fighter = snapshotBattle(session.state).combatants.find(
+    ({ combatantId }) => combatantId === fighterId,
+  );
+  const owner = session.context.characters
+    .get(fighterId)
+    ?.resourceOwnership.find(
+      ({ purpose }) =>
+        purpose.tag === "spellAccessFreeCast" && purpose.spellId === "shield",
+    );
+  if (fighter?.origin.kind !== "character")
+    throw new Error("Expected a Fighter character in the battle snapshot.");
+  if (owner === undefined)
+    throw new Error("Expected the Fighter's Magic Initiate Shield resource.");
+  const freeCast = fighter.origin.resources.find(
+    ({ resourcePoolRef }) => resourcePoolRef === owner.resourcePoolRef,
+  );
+  if (freeCast?.usage !== "limited")
+    throw new Error(
+      "Expected a limited use count for the Fighter's free Shield.",
+    );
+  return {
+    ...fighterState(session.state),
+    armorClass: fighter.armorClass,
+    reactionAvailable: fighter.reactionAvailable,
+    spellSlots: fighter.origin.spellcasting?.spellSlots,
+    shieldUses: freeCast.usesRemaining,
+  };
+}
+
+function rayAgainstShield(
+  release: BattleRuntimeTransactionResult,
+  ray: BattleSubject,
+  hp: number,
+  total = 14,
+) {
+  const target = transactionHoleForTest(release, "targetChoice");
+  const targeted = answer(
+    release,
+    ray,
+    spellTargetFill(target, "ray_of_frost", wizardId, fighterId),
+  );
+  const attack = transactionHoleForTest(targeted, "attackRoll");
+  expect(attack.attackBonus).toBe(5);
+  const before = {
+    hp,
+    movementSpentFeet: 0,
+    speed: 30,
+    armorClass: 10,
+    reactionAvailable: true,
+    spellSlots: [],
+    shieldUses: 1,
+  };
+  expect(shieldFighter(targeted.resolution.session)).toEqual(before);
+  const attackFill = attackRollFill(attack, {
+    total,
+    naturalD20: total - Number(attack.attackBonus),
+  });
+  const routeId = currentInterruptCheckpoint(targeted.resolution.session.state)
+    ?.activeInterrupt?.procedureRouteId;
+  const rolled = answer(targeted, ray, attackFill);
+  expect(shieldFighter(rolled.resolution.session)).toEqual(before);
+  const frontier = rolled.resolution.envelope.frontier;
+  expect(
+    frontier.kind === "holes"
+      ? {
+          kind: frontier.kind,
+          holes: frontier.holes.map(({ kind }) => kind),
+        }
+      : frontier.kind === "interruptDecision"
+        ? {
+            kind: frontier.kind,
+            trigger: frontier.trigger,
+          }
+        : { kind: frontier.kind },
+  ).toEqual({ kind: "interruptDecision", trigger: "attackHit" });
+  if (frontier.kind !== "interruptDecision")
+    throw new Error("Expected the Ray's attack-hit decision.");
+  const shield = frontier.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.command === "castTriggeredReactionSpell",
+  );
+  if (
+    shield?.kind !== "nestedProcedure" ||
+    shield.subject.command !== "castTriggeredReactionSpell"
+  )
+    throw new Error("Expected the Fighter's offered Shield.");
+  expect(shield.subject.reactorId).toBe(fighterId);
+  expect(
+    characterSpellInvocationRefForProcedureRefForTest(
+      rolled.resolution.session,
+      fighterId,
+      shield.subject.procedureRef,
+    ),
+  ).toMatchObject({
+    tag: "spellAccessFreeCast",
+    spellId: "shield",
+    procedure: "triggeredArmorDefense",
+  });
+  return {
+    before,
+    rolled,
+    frontier,
+    shield: shield.subject,
+    attackFill,
+    routeId,
+  };
+}
+
+type OfferedRayShield = ReturnType<typeof rayAgainstShield>;
+
+function rayShieldOperation(
+  { frontier, shield }: OfferedRayShield,
+  reply: "accept" | "decline",
+  fills: readonly BattleFill[] = [],
+) {
+  return {
+    kind: "interruptDecision" as const,
+    fill: interruptDecisionFill(
+      frontier.decisionHole,
+      reply === "decline"
+        ? { kind: "decline", responderId: fighterId }
+        : {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: shield.procedureRef,
+              fills,
+            },
+          },
+    ),
+  };
+}
+
+function acceptRayShield(
+  defended: OfferedRayShield,
+  hp = defended.before.hp,
+  pending = transactionNextAnswerForTest(defended.rolled),
+) {
+  const finished = requireSettled(
+    settleBattleRuntimeTransaction({
+      ...pending,
+      operation: rayShieldOperation(defended, "accept"),
+    }),
+  );
+  expect(shieldFighter(finished.session)).toEqual({
+    ...defended.before,
+    hp,
+    armorClass: 15,
+    reactionAvailable: false,
+    shieldUses: 0,
+  });
+  return finished;
+}
+
+function expectFinishedShieldTacticalShift(
+  finished: ReturnType<typeof requireSettled>,
+) {
+  expect(secondWindUses(finished.session)).toBe(2);
+  expect(finished.resolution.movements).toEqual([
+    expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
+  ]);
+  expect(finished.session.state.interruptStack).toEqual([]);
+  expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+  expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+    reactionAvailable: false,
+    concentration: null,
+  });
+  expect(
+    requireCombatant(finished.session.state, druidId).concentration,
+  ).not.toBeNull();
+  expect(
+    finished.session.state.currentTurnResources.spellSlotUsesThisTurn,
+  ).toEqual([]);
+  expect(
+    snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+  ).toBe(druidId);
+}
+
+test("native action Ray offers Shield and the same 14 misses AC 15", () => {
+  const { wizardTurn } = startFighterTurn(false, false, false, true);
+  const ray = findAct(wizardTurn, {
+    tag: "actionSpell",
+    actorId: wizardId,
+    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+    mode: { tag: "cast" },
+  });
+  acceptRayShield(
+    rayAgainstShield(act(wizardTurn, ray.subject), ray.subject, 22),
+  );
+});
+
+test.for(["live", "restored"] as const)(
+  "%s direct Ready Ray pays to release and offers Shield",
+  (mode) => {
+    const { session } = startFighterTurn(false, false, false, true);
+    const ray = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "releaseReadiedSpell" &&
+        subject.readiedSpellCasterId === wizardId,
+    );
+    if (ray === undefined)
+      throw new Error("Expected a discoverable direct Ready Ray.");
+    const release = act(session, ray.subject);
+    expect(
+      requireCombatant(release.resolution.session.state, wizardId)
+        .reactionAvailable,
+    ).toBe(true);
+    const defended = rayAgainstShield(release, ray.subject, 22);
+    expect(defended.frontier.choices).toEqual([
+      expect.objectContaining({
+        kind: "nestedProcedure",
+        subject: defended.shield,
+      }),
+    ]);
+    const offeredShield = transactionNextAnswerForTest(defended.rolled);
+    expect(
+      requireCombatant(offeredShield.session.state, wizardId).reactionAvailable,
+    ).toBe(false);
+    let pendingShield = offeredShield;
+    if (mode === "restored") {
+      const restored = restoreShieldAnswer(offeredShield);
+      pendingShield = refusedShieldAnswer(
+        restored,
+        settleBattleRuntimeTransaction({
+          ...restored,
+          operation: ordinary(ray.subject, defended.attackFill),
+        }),
+      );
+    }
+    const finished = acceptRayShield(defended, 22, pendingShield);
+    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+    expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
+      concentration: null,
+      reactionAvailable: false,
+    });
+    expect(
+      snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+    ).toBe(druidId);
+  },
+);
+
+test.for(["native", "selected Core"] as const)(
+  "%s Ready Ray offers the Fighter Shield before Cold damage",
+  (route) => {
+    const spike = openSpikeRoll(startFighterTurn(false, false, false, true));
+    expect(
+      spike.resolution.session.state.currentTurnResources.spellSlotUsesThisTurn,
+    ).toEqual([]);
+    const resolve = vi.fn(coreRay);
+    const { ray, release } = releaseRay(
+      spike,
+      route === "native" ? null : resolve,
+    );
+    if (route === "selected Core") expect(resolve).toHaveBeenCalled();
+    const defended = rayAgainstShield(release, ray, 18);
+    const finished = acceptRayShield(defended, 26);
+    expectFinishedShieldTacticalShift(finished);
+  },
+);
+
+type PendingShieldAnswer = ReturnType<typeof transactionNextAnswerForTest>;
+
+function restoreShieldAnswer(
+  pending: PendingShieldAnswer,
+  resolve?: BattleProcedureRoute["resolve"],
+) {
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      resolve === undefined
+        ? undefined
+        : new Map([[rayImplementationId, resolve]]),
+    ),
+  );
+  if (restored.transaction === null)
+    throw new Error("Expected a restored Ready Ray answer.");
+  expect(restored.session.state).toEqual(pending.session.state);
+  expect(
+    battlePendingTransactionEnvelopeForSession(
+      restored.transaction,
+      restored.session,
+    ),
+  ).toEqual(
+    battlePendingTransactionEnvelopeForSession(
+      pending.transaction,
+      pending.session,
+    ),
+  );
+  return { session: restored.session, transaction: restored.transaction };
+}
+
+function refusedShieldAnswer(
+  input: PendingShieldAnswer,
+  result: BattleRuntimeTransactionResult,
+): PendingShieldAnswer {
+  if (result.tag !== "invalid" || result.transaction === null)
+    throw new Error(
+      `Expected the rejected answer to retain its frontier, got ${result.tag}: ${result.resolution.tag === "invalid" ? result.resolution.message : ""}`,
+    );
+  expect(result.resolution.session.state).toEqual(input.session.state);
+  expect(
+    battlePendingTransactionEnvelopeForSession(
+      result.transaction,
+      result.resolution.session,
+    ),
+  ).toEqual(
+    battlePendingTransactionEnvelopeForSession(
+      input.transaction,
+      input.session,
+    ),
+  );
+  return {
+    session: result.resolution.session,
+    transaction: result.transaction,
+  };
+}
+
+test.for([
+  { route: "native", reply: "accept", total: 15 },
+  { route: "Core", reply: "accept", total: 15 },
+  { route: "Core", reply: "decline", total: 14 },
+] as const)(
+  "$route Ready Ray keeps a $total hit after Shield response $reply",
+  ({ route, reply, total }) => {
+    const spike = openSpikeRoll(startFighterTurn(false, false, false, true));
+    const resolve = vi.fn(coreRay);
+    const { ray, release } = releaseRay(
+      spike,
+      route === "native" ? null : resolve,
+    );
+    const defended = rayAgainstShield(release, ray, 18, total);
+    const shieldQuestion = transactionNextAnswerForTest(defended.rolled);
+    const isRestoredCore = route === "Core" && reply === "accept";
+    const admittedShield = isRestoredCore
+      ? restoreShieldAnswer(shieldQuestion, resolve)
+      : shieldQuestion;
+    const shieldResponse = rayShieldOperation(defended, reply);
+    const retryShield = isRestoredCore
+      ? refusedShieldAnswer(
+          admittedShield,
+          settleBattleRuntimeTransaction({
+            ...admittedShield,
+            operation: rayShieldOperation(defended, "accept", [
+              defended.attackFill,
+            ]),
+          }),
+        )
+      : admittedShield;
+
+    const damageQuestion = settleBattleRuntimeTransaction({
+      ...retryShield,
+      operation: shieldResponse,
+    });
+    const cold = transactionHoleForTest(damageQuestion, "rolledDice");
+    expect(cold).toMatchObject({ critical: false });
+    const paidShield = reply === "accept";
+    const defending = {
+      ...defended.before,
+      armorClass: paidShield ? 15 : 10,
+      reactionAvailable: !paidShield,
+      shieldUses: paidShield ? 0 : 1,
+    };
+    expect(shieldFighter(damageQuestion.resolution.session)).toEqual(defending);
+    expect(secondWindUses(damageQuestion.resolution.session)).toBe(2);
+    const pendingCold = transactionNextAnswerForTest(damageQuestion);
+    if (route === "Core") {
+      expect(defended.routeId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(
+        currentInterruptCheckpoint(pendingCold.session.state)?.activeInterrupt,
+      ).toMatchObject({ subject: ray, procedureRouteId: defended.routeId });
+      resolve.mockClear();
+      expect(
+        settleBattleRuntimeTransaction({
+          ...retryShield,
+          operation: shieldResponse,
+        }),
+      ).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+      expect(resolve).not.toHaveBeenCalled();
+    }
+
+    let readyToRoll = pendingCold;
+    if (isRestoredCore) {
+      const restoredCold = restoreShieldAnswer(pendingCold, resolve);
+      const badDamage = damageRollFill(cold, 9);
+      readyToRoll = refusedShieldAnswer(
+        restoredCold,
+        settleBattleRuntimeTransaction({
+          ...restoredCold,
+          operation: ordinary(ray, badDamage),
+        }),
+      );
+      expect(shieldFighter(readyToRoll.session)).toEqual(defending);
+    }
+    const damageOperation = ordinary(ray, damageRollFill(cold, 4));
+    const finished = requireSettled(
+      settleBattleRuntimeTransaction({
+        ...readyToRoll,
+        operation: damageOperation,
+      }),
+    );
+    if (route === "Core") {
+      expect(
+        settleBattleRuntimeTransaction({
+          ...readyToRoll,
+          operation: damageOperation,
+        }),
+      ).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+    }
+    expect(shieldFighter(finished.session)).toEqual({
+      ...defending,
+      hp: 22,
+      speed: 20,
+    });
+    expectFinishedShieldTacticalShift(finished);
+  },
+);
 
 test("a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage", () => {
   const spikeDamage = openSpikeRoll(startFighterTurn());

@@ -1,8 +1,11 @@
+import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
 import { reactionCommandIssue } from "./reaction-command.ts";
 import {
   isDeferredCoreReturn,
   matchesCoreWaitOuter,
+  matchesCoreWaitWindow,
   withCoreControl,
+  type CoreWaitBinding,
 } from "../battle-core-wait.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
@@ -66,6 +69,7 @@ import {
   interruptedProcedureReplaysItsAct,
   spendOpportunityAttackReaction,
   spendReaction,
+  stateWithUnspentReaction,
 } from "./interrupt-execution.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { interruptAttackExecutionSelectionsEqual } from "./movement-speed.ts";
@@ -244,6 +248,15 @@ function resolveAdmittedInterruptModifier(
       ),
     );
   }
+  if (readiedSpellReplayRejectsDamageReduction(frame, currentChoice)) {
+    return withoutInterruptRoute(
+      invalidResult(
+        input.state,
+        "unsupportedActOption",
+        "This Ready spell release cannot carry an attack damage reduction past the defense window.",
+      ),
+    );
+  }
   const sightIssue = reactionSightIssue({
     state: input.state,
     choice: currentChoice,
@@ -265,6 +278,19 @@ function resolveAdmittedInterruptModifier(
     result.tag === "invalid"
       ? invalidResult(input.state, result.reason, result.message)
       : result,
+  );
+}
+
+function readiedSpellReplayRejectsDamageReduction(
+  frame: BattleInterruptCheckpoint,
+  choice: BattleInterruptProcedureModifierChoice,
+): boolean {
+  return (
+    choice.modifier.kind === "attackDamageReduction" &&
+    frame.trigger === "attackHit" &&
+    frame.continuation.kind === "replay" &&
+    frame.continuation.subject.tag === "runtimeCommand" &&
+    frame.continuation.subject.command === "releaseReadiedSpell"
   );
 }
 
@@ -745,23 +771,6 @@ function endReactionThatCannotReachTarget(input: {
   });
 }
 
-/** Undoes {@link spendReaction} for a Reaction that was not taken after all. */
-function stateWithUnspentReaction(
-  state: BattleState,
-  reactorId: CombatantId,
-): BattleState {
-  const reactor = state.combatants.get(reactorId);
-  return reactor === undefined
-    ? state
-    : {
-        ...state,
-        combatants: new Map(state.combatants).set(reactorId, {
-          ...reactor,
-          reactionAvailable: true,
-        }),
-      };
-}
-
 /**
  * Record on the active interrupt each weapon landing position answered after
  * its selection, so the procedure's completion finds it whatever path the
@@ -1045,6 +1054,14 @@ function closeInterruptCheckpoint(input: {
     ),
     input.frame,
   );
+  const binding = input.execution.procedureRoute?.coreWaitBinding;
+  const coreDefense = deferredCoreAttackHitReturn(
+    input.frame,
+    binding,
+    input.state,
+    continuedState,
+  );
+  if (coreDefense !== null) return coreDefense;
   const resumed = input.execution.resumeContinuation({
     state: continuedState,
     continuation: input.frame.continuation,
@@ -1056,11 +1073,7 @@ function closeInterruptCheckpoint(input: {
     resumed,
     input.frame.objectOutcomes,
   );
-  const binding = input.execution.procedureRoute?.coreWaitBinding;
-  if (
-    binding !== undefined &&
-    interruptCheckpointIdentity(input.frame) === binding.nativeCheckpoint
-  ) {
+  if (binding !== undefined && matchesCoreWaitWindow(input.frame, binding)) {
     if (
       outcome.tag !== "resolved" ||
       !matchesCoreWaitOuter(currentInterruptCheckpoint(outcome.state), binding)
@@ -1077,6 +1090,47 @@ function closeInterruptCheckpoint(input: {
     outcome,
     input.execution,
     input.frame,
+  );
+}
+
+function deferredCoreAttackHitReturn(
+  frame: BattleInterruptCheckpoint,
+  binding: CoreWaitBinding | undefined,
+  beforeClose: BattleState,
+  continuedState: BattleState,
+): BattleResolutionResult | null {
+  if (
+    binding?.window !== "attackHit" ||
+    !matchesCoreWaitWindow(frame, binding) ||
+    frame.trigger !== "attackHit" ||
+    frame.continuation.kind !== "replay"
+  )
+    return null;
+  if (
+    !matchesCoreWaitOuter(currentInterruptCheckpoint(continuedState), binding)
+  )
+    return invalidResult(
+      beforeClose,
+      "staleSubject",
+      "The attack defense lost its selected Core caller.",
+    );
+  const state = stateForSubjectContinuation(continuedState, frame.continuation);
+  return withCoreControl(
+    continueWithObjectOutcomes(
+      { tag: "resolved", state, snapshot: snapshotBattle(state) },
+      frame.objectOutcomes,
+    ),
+    {
+      kind: "deferredCoreReturn",
+      binding,
+      attackHit: {
+        roll: frame.attackRoll,
+        ...optionalProperty(
+          "damageReductions",
+          frame.continuation.attackDamageReductions,
+        ),
+      },
+    },
   );
 }
 

@@ -7,7 +7,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   battleSubjectForReplay,
   sameBattleSubject,
@@ -31,10 +30,14 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
+  spendReaction,
+  stateWithUnspentReaction,
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { combatantCanTakeReactions } from "./creature-state-leaves.ts";
 import type {
   BattleInterruptCheckpoint,
+  BattleInterruptConsumerOptions,
   BattleInterruptedProcedure,
   BattleOrdinaryHole,
   BattleResolutionInput,
@@ -189,9 +192,7 @@ export function resolveReleaseReadiedSpellCommand(
       }
     >
   >,
-  options: {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
+  options: BattleInterruptConsumerOptions,
 ): BattleResolutionResult {
   const subject = input.subject;
   const casterId = subject.readiedSpellCasterId;
@@ -229,6 +230,18 @@ export function resolveReleaseReadiedSpellCommand(
       reactionCannotReachTarget: true,
     };
 
+  const paidState = statePayingReadiedSpellRelease(
+    input.state,
+    subject,
+    options,
+  );
+  if (paidState === undefined) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The readied spell's caster cannot take the Reaction to release it.",
+    );
+  }
   const releaseSubject: Extract<
     BattleSubject,
     { readonly tag: "actionSpell" }
@@ -238,21 +251,25 @@ export function resolveReleaseReadiedSpellCommand(
     procedureRef: readied.procedureRef,
     mode: { tag: "cast" },
   };
-  const released = resolveSpellRelease(
+  const attempted = resolveSpellRelease(
     {
-      state: input.state,
+      state: paidState,
       subject: releaseSubject,
       fills: input.fills,
-      ...optionalProperty(
-        "handledInterruptTrigger",
-        options.handledInterruptTrigger,
-      ),
+      ...options,
+      ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       reactionContinuation: {
         subject: input.subject,
         fills: input.fills,
       },
     },
     { kind: "readiedSpell", invocation },
+  );
+  const released = refundUncommittedReadiedReleaseReaction(
+    attempted,
+    input.state,
+    paidState,
+    casterId,
   );
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
@@ -280,6 +297,46 @@ export function resolveReleaseReadiedSpellCommand(
     snapshot: snapshotBattle(withoutReadied),
     ...releasedReports(released),
   };
+}
+
+/** A selected interrupt or its replay already paid for the release. */
+function statePayingReadiedSpellRelease(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "runtimeCommand"; readonly command: "releaseReadiedSpell" }
+  >,
+  options: BattleInterruptConsumerOptions,
+): BattleState | undefined {
+  const active = currentInterruptCheckpoint(state)?.activeInterrupt;
+  if (
+    options.replayingInterruptedProcedure === true ||
+    (active !== undefined && sameBattleSubject(active.subject, subject))
+  ) {
+    return state;
+  }
+  const casterId = subject.readiedSpellCasterId;
+  return combatantCanTakeReactions(state, state.combatants.get(casterId))
+    ? spendReaction(state, casterId)
+    : undefined;
+}
+
+/** A direct release pays when it settles or opens a durable interruption. */
+function refundUncommittedReadiedReleaseReaction(
+  result: BattleResolutionResult,
+  before: BattleState,
+  paid: BattleState,
+  casterId: CombatantId,
+): BattleResolutionResult {
+  if (paid === before) return result;
+  if (result.tag === "invalid") {
+    return { ...result, snapshot: snapshotBattle(before) };
+  }
+  if (result.tag === "needsHoles" && result.checkpointBoundary === undefined) {
+    const state = stateWithUnspentReaction(result.state, casterId);
+    return { ...result, state, snapshot: snapshotBattle(state) };
+  }
+  return result;
 }
 
 /**

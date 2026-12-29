@@ -8,10 +8,14 @@ import { invalidResult } from "../battle-reducer/result-helpers.ts";
 import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
 import { Result } from "effect";
 import {
+  battlePendingTransactionEnvelopeForSession,
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
 } from "../battle-runtime-transaction.ts";
-import { resolveCandidateReadiedSpell } from "./candidate-ray.ts";
+import {
+  resolveCandidateReadiedSpell,
+  resolveCoreReadiedSpell,
+} from "./candidate-ray.ts";
 import { settleBattleRuntimeTransactionWithProcedure } from "../battle-runtime-transaction.ts";
 import { expect, test } from "vitest";
 import { Hp, difficultyClass, DieRollResult } from "@dnd/shared/types";
@@ -43,6 +47,8 @@ import {
   cantripSpellInvocationRef,
   spellSlotInvocationRef,
   targetFill,
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
   attackRollFill,
   damageRollFill,
   damageRollFillWithGroups,
@@ -50,6 +56,10 @@ import {
   interruptDecisionFill,
   movementFeet,
 } from "../battle-runtime.test-support.ts";
+import {
+  currentInterruptCheckpoint,
+  snapshotBattle,
+} from "../battle-reducer/battle-snapshot.ts";
 import type { BattleFill, BattleState } from "../battle-state-execution.ts";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
 
@@ -99,8 +109,11 @@ function baseline(initial: BattleRuntimeSession) {
   };
 }
 
-function admittedTouchFixture(route: TouchCastRoute = "Action") {
-  const prep = baseline(interruptedTouchBattle(route));
+function admittedTouchFixture(
+  route: TouchCastRoute = "Action",
+  withShield = false,
+) {
+  const prep = baseline(interruptedTouchBattle(route, 3, withShield));
   const ready = findAct(prep.get(), {
     tag: "actionSpell",
     actorId: secondWizardId,
@@ -151,6 +164,243 @@ function admittedTouchFixture(route: TouchCastRoute = "Action") {
   );
   return { initial, cast };
 }
+
+test.for(["live", "restored"] as const)(
+  "a selected Ready Ray miss after Shield yields the native Vampiric Touch damage question (%s)",
+  (response) => {
+    const { initial, cast } = admittedTouchFixture("Action", true);
+    const control = baseline(initial);
+    function startOrAnswerTouch(...fills: BattleFill[]) {
+      return control.run({
+        kind: "ordinarySubject",
+        subject: cast.subject,
+        fills,
+      });
+    }
+    const target = transactionHoleForTest(startOrAnswerTouch(), "targetChoice");
+    const attack = transactionHoleForTest(
+      startOrAnswerTouch(
+        spellTargetFill(target, "vampiric_touch", wizardId, fighterId),
+      ),
+      "attackRoll",
+    );
+    const hit = startOrAnswerTouch(
+      attackRollFill(attack, {
+        total: 15 + Number(attack.attackBonus),
+        naturalD20: 15,
+      }),
+    );
+    const window = hit.resolution.envelope.frontier;
+    if (window.kind !== "interruptDecision")
+      throw new Error("Expected the native Touch hit window.");
+    expect(window.trigger).toBe("attackHit");
+    const release = window.choices.find(
+      (choice) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.tag === "runtimeCommand" &&
+        choice.subject.command === "releaseReadiedSpell",
+    );
+    if (
+      release?.kind !== "nestedProcedure" ||
+      release.subject.command !== "releaseReadiedSpell"
+    )
+      throw new Error("Expected the other Wizard's offered Ready Ray.");
+    const ray = release.subject;
+    const implementationId = "lab1349/touch-ready-defense";
+    const resolve: BattleProcedureRoute["resolve"] = ({
+      input,
+      interruptRouteOptions,
+    }) => {
+      if (
+        input.subject.tag !== "runtimeCommand" ||
+        input.subject.command !== "releaseReadiedSpell"
+      )
+        throw new Error("Expected the admitted Ready Ray.");
+      return resolveCoreReadiedSpell(
+        { ...input, subject: input.subject },
+        interruptRouteOptions,
+      );
+    };
+    const choosing = settleBattleRuntimeTransactionWithProcedure({
+      ...transactionNextAnswerForTest(hit),
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(window.decisionHole, {
+          kind: "resolve",
+          responderId: secondWizardId,
+          choice: {
+            kind: "releaseReadiedSpell",
+            procedureRef: ray.procedureRef,
+            fills: [],
+          },
+        }),
+      },
+      procedure: { implementationId, subject: ray, resolve },
+    });
+    function answerRay(
+      pending: BattleRuntimeTransactionResult,
+      fill: BattleFill,
+    ) {
+      return settleBattleRuntimeTransaction({
+        ...transactionNextAnswerForTest(pending),
+        operation: { kind: "ordinarySubject", subject: ray, fills: [fill] },
+      });
+    }
+    const rayTarget = transactionHoleForTest(choosing, "targetChoice");
+    const targeted = answerRay(
+      choosing,
+      spellTargetFill(rayTarget, "ray_of_frost", secondWizardId, wizardId),
+    );
+    const rayAttack = transactionHoleForTest(targeted, "attackRoll");
+    const caster = snapshotBattle(
+      targeted.resolution.session.state,
+    ).combatants.find(({ combatantId }) => combatantId === wizardId);
+    expect(caster).toMatchObject({
+      hp: 18,
+      armorClass: 10,
+      reactionAvailable: true,
+    });
+    const rayRoll = attackRollFill(rayAttack, {
+      total: 14,
+      naturalD20: 14 - Number(rayAttack.attackBonus),
+    });
+    const defended = answerRay(targeted, rayRoll);
+    const defense = defended.resolution.envelope.frontier;
+    if (defense.kind !== "interruptDecision")
+      throw new Error("Expected the inner Ray's defense question.");
+    expect(defense.trigger).toBe("attackHit");
+    const shield = defense.choices.find(
+      (choice) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.command === "castTriggeredReactionSpell",
+    );
+    if (
+      shield?.kind !== "nestedProcedure" ||
+      shield.subject.command !== "castTriggeredReactionSpell"
+    )
+      throw new Error("Expected the Touch caster's offered Shield.");
+    const shieldAnswer = {
+      kind: "interruptDecision" as const,
+      fill: interruptDecisionFill(defense.decisionHole, {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: shield.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    };
+    let shieldPair = transactionNextAnswerForTest(defended);
+    if (response === "restored") {
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          shieldPair.session,
+          shieldPair.transaction,
+        ),
+      );
+      const restored = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(
+          structuredClone(retained),
+          undefined,
+          new Map([[implementationId, resolve]]),
+        ),
+      );
+      if (restored.transaction === null)
+        throw new Error("Expected a restored Shield question.");
+      expect(restored.session.state).toEqual(shieldPair.session.state);
+      const refused = settleBattleRuntimeTransaction({
+        ...restored,
+        operation: { kind: "ordinarySubject", subject: ray, fills: [rayRoll] },
+      });
+      if (refused.tag !== "invalid" || refused.transaction === null)
+        throw new Error(
+          "Expected the repeated Ray roll to leave the Shield question pending.",
+        );
+      expect(refused.resolution.session.state).toEqual(restored.session.state);
+      expect(
+        battlePendingTransactionEnvelopeForSession(
+          refused.transaction,
+          refused.resolution.session,
+        ),
+      ).toEqual({ tag: "valid", envelope: defended.resolution.envelope });
+      shieldPair = {
+        session: refused.resolution.session,
+        transaction: refused.transaction,
+      };
+    }
+    const resumed = settleBattleRuntimeTransaction({
+      ...shieldPair,
+      operation: shieldAnswer,
+    });
+    const frontier = resumed.resolution.envelope.frontier;
+    expect({
+      tag: resumed.tag,
+      detail:
+        resumed.resolution.tag === "invalid"
+          ? resumed.resolution.message
+          : undefined,
+      subject:
+        frontier.kind === "holes" ? frontier.replaySubject : frontier.kind,
+      kind:
+        frontier.kind === "holes"
+          ? frontier.holes.map(({ kind }) => kind)
+          : undefined,
+    }).toEqual({
+      tag: "needsHoles",
+      detail: undefined,
+      subject: cast.subject,
+      kind: ["rolledDice"],
+    });
+    expect(
+      currentInterruptCheckpoint(resumed.resolution.session.state),
+    ).toBeNull();
+    expect(
+      settleBattleRuntimeTransaction({
+        ...shieldPair,
+        operation: shieldAnswer,
+      }),
+    ).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+    const damage = transactionHoleForTest(resumed, "rolledDice");
+    const finished = settleBattleRuntimeTransaction({
+      ...transactionNextAnswerForTest(resumed),
+      operation: {
+        kind: "ordinarySubject",
+        subject: cast.subject,
+        fills: [damageRollFillWithGroups(damage, [[1, 2, 3]])],
+      },
+    });
+    if (finished.tag !== "settled")
+      throw new Error("Expected the native Touch to settle.");
+    const final = finished.session;
+    expect(paid(final.state)).toMatchObject({
+      hp: 21,
+      target: 24,
+      con: true,
+      action: true,
+      ready: false,
+      reaction: false,
+      slots: [{ spellLevel: 3, expended: 1 }],
+    });
+    expect(
+      snapshotBattle(final.state).combatants.find(
+        ({ combatantId }) => combatantId === wizardId,
+      ),
+    ).toMatchObject({ hp: 21, armorClass: 15, reactionAvailable: false });
+    const end = findAct(final, {
+      tag: "runtimeCommand",
+      command: "endTurn",
+      actorId: wizardId,
+    });
+    const ended = settleBattleRuntimeTransaction({
+      session: final,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: end.subject, fills: [] },
+    });
+    expect(ended.tag).toBe("settled");
+    expect(currentActorId(ended.resolution.session.state)).toBe(fighterId);
+  },
+);
 
 test.each([
   { maintained: false, route: "Action" as const },
