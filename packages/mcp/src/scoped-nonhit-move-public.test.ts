@@ -341,7 +341,7 @@ test(
               "Spell damage (1d8-cold)",
             );
             const returned = await reply(table, cold, "rolledDice", () =>
-              dice([2, 2]),
+              dice([4]),
             );
             expect(returned.operation.result.result?.tag).toBe("resolved");
             expect(creature(returned, MOVER)).toMatchObject({
