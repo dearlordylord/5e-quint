@@ -32,3 +32,9 @@ with_resource_lock_owner scripts/with-resource-lock.sh broad \
 ```
 
 The recorded run reused the dependencies from an offline checkout at the frozen base. The realpath in the log confirms the shared ordered-hit source came from the local worktree. The control archives the tested source revision and changes only its scratch copy.
+
+## Follow-up on the level 1 Fighter's HP
+
+The Cure Wounds and Hellish Rebuke scene in `b9f06ef80d` inherited 22 HP for the attacker from the common fixture. Revision `14f8bfcf474d000c2d0b37031f4ebe9720e2720f` starts the level 1 Fighter at 12 of 12 HP with +2 Constitution. The defender still starts at 4 of 12 HP. Accepting Rebuke deals the same 5 Fire damage and leaves the Fighter at 7 HP before the next healing question. The Fighter retains 12 HP when the defender declines or receives no offer. [Level 1 Fighter HP](../../../../../.references/srd-5.2.1/character-creation.md#L611)
+
+The locked local rerun on Node 22.22.2 passed strict TypeScript, formatting and all 41 trials. Its nine explicit variants, 32 weighted repeats and four scene counts match the earlier run. The scratch cleanup mutation still fails when Aura II is installed and passes when the replacement is declined. [Follow-up run](run-14f8bfcf47.log)

@@ -116,6 +116,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
     ...initial,
     creatures: {
       ...initial.creatures,
+      striker: { ...initial.creatures.striker, hp: 12, maxHp: 12 },
       target: { ...initial.creatures.target, hp: 4, maxHp: 12 },
     },
   };
@@ -167,7 +168,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
         ({ creatures }) => {
           assert.equal(creatures.target.reaction, false);
           assert.equal(creatures.target.slot, false);
-          assert.equal(creatures.striker.hp, 22);
+          assert.equal(creatures.striker.hp, 12);
         },
       ],
       ["swing Hellish Rebuke damage", [4, 7]],
@@ -179,7 +180,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
     ({ creatures }) => {
       assert.deepEqual(seen, expectedDamage);
       assert.equal(creatures.target.hp, cureFirst ? 7 : 0);
-      assert.equal(creatures.striker.hp, accepts ? 17 : 22);
+      assert.equal(creatures.striker.hp, accepts ? 7 : 12);
       assert.equal(creatures.target.reaction, !accepts);
       assert.equal(creatures.target.slot, !accepts);
     },
