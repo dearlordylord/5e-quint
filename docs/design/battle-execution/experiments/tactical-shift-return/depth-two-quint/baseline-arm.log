@@ -1,0 +1,60 @@
+aarch64
+v24.22.3
+[mbt-proof-check] waiting: env at 2026-12-29T10:58:59Z holder: 2026-12-29T10:57:49Z pid=621719 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: env at 2026-12-29T10:59:00Z after 292ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-depth-two-quint/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ❯ src/tactical-shift-core-return.mbt.test.ts (6 tests | 2 failed | 4 skipped) 1289ms
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+   ↓ matches Quint when a Core caller waits for the Ready Ray response
+   × matches Quint when two selected Core Ready Rays nest (initMiss) 799ms
+   × matches Quint when two selected Core Ready Rays nest (initHit) 487ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initMiss)
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint when two selected Core Ready Rays nest (initHit)
+TraceReplayError: Action handler failed: Error: Expected an accepted operation, got defect: A second selected procedure cannot begin while Core is waiting for its native response.
+ ❯ traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
+ ❯ OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:2750:61
+ ❯ ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1158:13
+
+Caused by: Error: Expected an accepted operation, got defect: A second selected procedure cannot begin while Core is waiting for its native response.
+ ❯ accept src/tactical-shift-core-return.mbt.test.ts:328:15
+ ❯ Object.selectSecondRay [as handler] src/tactical-shift-core-return.mbt.test.ts:633:9
+ ❯ Object.handler ../shared/src/mbt-runner.test-support.ts:261:25
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:36:67
+ ❯ MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:819:3
+ ❯ AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:854:38
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:493:99
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:426:23
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:415:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  10:59:01
+   Duration  25.18s (transform 16.98s, setup 0ms, import 23.62s, tests 1.29s, environment 0ms)

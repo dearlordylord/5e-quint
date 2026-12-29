@@ -1,0 +1,42 @@
+8ad7637d240594b7d2c1fb2801e012f364ba7588
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:56:21Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:56:21Z after 265ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-nested-core-contract
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:56:38Z holder: 2026-12-29T10:56:25Z pid=613556 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:56:38Z after 268ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-nested-core-contract
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:56:45Z holder: 2026-12-29T10:56:25Z pid=613556 event=mbt-proof-check command=env
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:56:46Z after 287ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-nested-core-contract/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 9245[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 808[2mms[22m[39m
+   [33m[2m✓[22m[39m a second selected Ready Ray can begin while the first Core Ray waits [33m 339[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 1015[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 1104[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 783[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1563[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 386[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 893[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 568[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 754[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 10:56:47
+[2m   Duration [22m 31.45s[2m (transform 15.68s, setup 0ms, import 22.02s, tests 9.24s, environment 0ms)[22m
+
+[offload] exit 0 after 59s on 16-core server
+exit=0
