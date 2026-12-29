@@ -1,0 +1,74 @@
+13e54eb5999d9a32104b9c0eda04e86b77286a0e
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:27:19Z holder: 2026-12-29T12:26:42Z pid=927524 event=broad-workspace-check command=bash;2026-12-29T12:27:06Z pid=929181 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:28:04Z after 45400ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-defense-control/packages/battle-runtime[39m
+
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mSeeking replacementMiss finishes the paid cast without Ray or another reroll
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mSeeking decline finishes the paid cast without Ray or another reroll
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mdamage validator refuses a well-shaped roll carrying the attack hole identity
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22minvocation rejects foreign owners, foreign tokens and a consumed step token
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mnative child returns once and retires its invocation before Touch damage
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mnative child return releases a grapple when Ray incapacitates its holder
+ [31m×[39m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":false}[33m 325[2mms[22m[39m
+[31m   → Expected pending questions, got invalid: Causal control rejected the legacy experimental roll resolver.[39m
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":false}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":true}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":true}
+ [2m[90m↓[39m[22m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate refuses the corrected save after recovery
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mnative action Ray offers Shield and the same 14 misses AC 15
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mnative Ready Ray offers the Fighter Shield before Cold damage
+ [32m✓[39m src/tactical-shift-core-return.test.ts[2m > [22mselected Core Ready Ray offers the Fighter Shield before Cold damage[33m 345[2mms[22m[39m
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'native' Ready Ray keeps a 15 hit after Shield response 'accept'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'Core' Ready Ray keeps a 15 hit after Shield response 'accept'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22m'Core' Ready Ray keeps a 14 hit after Shield response 'decline'
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma second selected Ready Ray can begin while the first Core Ray waits
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke false
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected inner Ready Ray misses with outer Rebuke true
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mtwo selected Ready Rays wait through native reactions (rollback)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mselected Ready Ray can read the Fighter's HP after applying damage
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (miss)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Ready Ray returns only after an accepted miss (unasked damage)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma selected Core return cannot publish a session that failed final settlement
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (decline)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (rebuke)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22ma Core caller of selected Ready Ray waits for the Fighter's response (throw)
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mrestored Ready Ray asks for its response once and another Ready Ray applies independently
+ [2m[90m↓[39m[22m src/tactical-shift-core-return.test.ts[2m > [22mnative and selected Ready Ray remove actual Darkness before Tactical Shift heals
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lab1349-paid-owner/composed-caller.test.ts[2m > [22mreverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":false}
+[31m[1mError[22m: Expected pending questions, got invalid: Causal control rejected the legacy experimental roll resolver.[39m
+[36m [2m❯[22m reversePending src/lab1349-paid-owner/composed-caller.test.ts:[2m1117:11[22m[39m
+    [90m1115|[39m ) {
+    [90m1116|[39m   [35mif[39m (step[33m.[39mtag [33m!==[39m [32m"needsHoles"[39m)
+    [90m1117|[39m     [35mthrow[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m1118|[39m       `Expected pending questions, got ${step.tag}: ${"message" in ste…
+    [90m1119|[39m     )[33m;[39m
+[90m [2m❯[22m playReverse src/lab1349-paid-owner/composed-caller.test.ts:[2m1243:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m36 skipped[39m[90m (38)[39m
+[2m   Start at [22m 12:28:06
+[2m   Duration [22m 23.49s[2m (transform 16.19s, setup 0ms, import 22.56s, tests 673ms, environment 0ms)[22m
+
+[offload] exit 1 after 72s on 16-core server
+[offload] changed files brought back

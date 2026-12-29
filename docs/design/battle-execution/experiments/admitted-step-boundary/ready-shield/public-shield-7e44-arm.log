@@ -1,0 +1,28 @@
+7e44b8dc4256000444b3cb7445d14324cbe5a009
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T12:56:39Z holder: 2026-12-29T12:55:36Z pid=1078356 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T12:56:40Z after 277ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-shield-public-combined/packages/mcp[39m
+
+ [32m✓[39m src/ready-ray-shield-public.test.ts[2m > [22mregular restores free Shield against a Core Ready Ray and finishes Tactical Shift[33m 27010[2mms[22m[39m
+ [32m✓[39m src/ready-ray-shield-public.test.ts[2m > [22mchatgpt restores free Shield against a Core Ready Ray and finishes Tactical Shift[33m 29689[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 12:56:41
+[2m   Duration [22m 88.64s[2m (transform 20.70s, setup 0ms, import 31.74s, tests 56.70s, environment 0ms)[22m
+
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-ready-shield-public-combined/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-ready-shield-public-combined/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[offload] exit 0 after 213s on 16-core server
+[offload] changed files brought back

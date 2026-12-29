@@ -1,0 +1,141 @@
+e4ae26e1a4c9d60fe96786b15defc03eb4c00d90
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:55:36Z holder: 2026-12-29T12:55:15Z pid=1076982 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:55:36Z after 258ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-defense/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+
+runtime_typecheck exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:58:03Z holder: 2026-12-29T12:56:40Z pid=1083595 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: pnpm at 2026-12-29T12:58:03Z after 275ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ready-defense/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 11407[2mms[22m[39m
+   [33m[2m✓[22m[39m native action Ray offers Shield and the same 14 misses AC 15 [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m restored direct Ready Ray pays to release and offers Shield [33m 312[2mms[22m[39m
+   [33m[2m✓[22m[39m 'Core' Ready Ray keeps a 15 hit after Shield response 'accept' [33m 687[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 355[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke false [33m 897[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected inner Ready Ray misses with outer Rebuke true [33m 1031[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (decline) [33m 787[2mms[22m[39m
+   [33m[2m✓[22m[39m two selected Ready Rays wait through native reactions (rollback) [33m 1608[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Core return cannot publish a session that failed final settlement [33m 337[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (decline) [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (rebuke) [33m 868[2mms[22m[39m
+   [33m[2m✓[22m[39m a Core caller of selected Ready Ray waits for the Fighter's response (throw) [33m 557[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 722[2mms[22m[39m
+   [33m[2m✓[22m[39m native and selected Ready Ray remove actual Darkness before Tactical Shift heals [33m 563[2mms[22m[39m
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"}
+[22m[39m{"maintained":false,"route":"Action","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false}]}
+
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"}
+[22m[39m{"maintained":true,"route":"Action","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[],"reaction":false,"ready":false}]}
+
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"}
+[22m[39m{"maintained":false,"route":"Quickened","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":0}],"action":false,"bonus":true,"points":[3],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false}]}
+
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"}
+[22m[39m{"maintained":true,"route":"Quickened","cold":8,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":0}],"action":false,"bonus":true,"points":[3],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":2,"expended":1}],"action":false,"bonus":false,"points":[1],"reaction":false,"ready":false}]}
+
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"}
+[22m[39m{"maintained":false,"route":"Seeking","cold":9,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false}]}
+
+[90mstdout[2m | src/lab1349-paid-owner/composed-caller.test.ts[2m > [22m[2madmitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"}
+[22m[39m{"maintained":true,"route":"Seeking","cold":9,"snapshots":[{"kind":"targetChoice","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":false,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":0}],"action":false,"bonus":true,"points":[1],"reaction":true,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":true,"ready":true},{"kind":"interruptDecision","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"targetChoice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"attackRoll","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"rolledDice","hp":18,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":true},{"kind":"concentrationSavingThrow","hp":14,"target":30,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false},{"kind":"rolledDice","hp":17,"target":24,"con":true,"slots":[{"slotPool":"spellcasting","spellLevel":3,"count":1,"expended":1}],"action":true,"bonus":true,"points":[0],"reaction":false,"ready":false}]}
+
+ [32m✓[39m src/lab1349-paid-owner/composed-caller.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 10806[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected Ready Ray miss after Shield yields the native Vampiric Touch damage question (restored) [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Action"} [33m 913[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Action"} [33m 918[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Quickened"} [33m 1185[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Quickened"} [33m 1206[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":false,"route":"Seeking"} [33m 1132[2mms[22m[39m
+   [33m[2m✓[22m[39m admitted caller privately resumes paid Touch after the native Ray {"maintained":true,"route":"Seeking"} [33m 1192[2mms[22m[39m
+   [33m[2m✓[22m[39m reverse candidate Ray returns to native Touch {"maintained":false,"restoreRay":true} [33m 1050[2mms[22m[39m
+   [33m[2m✓[22m[39m reverse candidate Ray returns to native Touch {"maintained":true,"restoreRay":true} [33m 1053[2mms[22m[39m
+   [33m[2m✓[22m[39m reverse candidate refuses the corrected save after recovery [33m 499[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-readied-attack-transaction.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 7462[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once [33m 392[2mms[22m[39m
+   [33m[2m✓[22m[39m a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false) [33m 700[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false) [33m 803[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false) [33m 803[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false) [33m 782[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) [33m 839[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false) [33m 717[2mms[22m[39m
+   [33m[2m✓[22m[39m the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) [33m 756[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 4958[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 703[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 429[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-reactions-ready-and-sight.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 876[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-concentration-and-readied-spells.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 729[2mms[22m[39m
+ [32m✓[39m src/shield-reaction-spell.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 463[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-deflect-attacks.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 957[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 266[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-deflect-attacks-redirect-boundaries.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1153[2mms[22m[39m
+ [32m✓[39m src/suspended-grease-shield.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3327[2mms[22m[39m
+   [33m[2m✓[22m[39m offers and settles Shield for A (accept) [33m 769[2mms[22m[39m
+   [33m[2m✓[22m[39m offers and settles Shield for A (decline) [33m 702[2mms[22m[39m
+   [33m[2m✓[22m[39m offers and settles Shield for A (absent) [33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m offers and settles Shield for C (accept) [33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m offers and settles Shield for C (decline) [33m 461[2mms[22m[39m
+   [33m[2m✓[22m[39m allows A to spend a slot on Shield when A chose the free Grease binding [33m 461[2mms[22m[39m
+ [32m✓[39m src/battle-runtime-triggered-reaction-interrupt-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 284[2mms[22m[39m
+ [32m✓[39m src/lab1349-paid-owner/ready-defense-two-responders.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 155[2mms[22m[39m
+ [32m✓[39m src/accepted-attack-roll-continuation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m src/heroic-inspiration-nested-ready.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 136[2mms[22m[39m
+ [32m✓[39m src/tactical-master-before-shield.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 180[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m204 passed[39m[22m[90m (204)[39m
+[2m   Start at [22m 12:58:04
+[2m   Duration [22m 66.37s[2m (transform 16.43s, setup 0ms, import 22.87s, tests 43.24s, environment 0ms)[22m
+
+
+runtime_vitest exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T12:59:11Z holder: 2026-12-29T12:56:40Z pid=1083595 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:00:05Z after 53633ms
+
+> @ check:complexity /workspace/typescript/dnd-1349-ready-defense
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+
+complexity exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:00:23Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:00:23Z after 266ms
+
+> @ circular /workspace/typescript/dnd-1349-ready-defense
+> node scripts/workspace-quality-harness.mjs circular
+
+app: 0 circular dependencies (ceiling 0, target 0)
+battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-creation-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-sheet-runtime: 0 circular dependencies (ceiling 0, target 0)
+mcp: 0 circular dependencies (ceiling 0, target 0)
+opaque-oracle: 0 circular dependencies (ceiling 0, target 0)
+shared: 0 circular dependencies (ceiling 0, target 0)
+shared-algebras: 0 circular dependencies (ceiling 0, target 0)
+surface: 0 circular dependencies (ceiling 0, target 0)
+tactical-space: 0 circular dependencies (ceiling 0, target 0)
+
+circular exit=0
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:02:48Z holder: 2026-12-29T13:00:52Z pid=1117743 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:02:49Z after 257ms
+
+> @ check:test-table-facts /workspace/typescript/dnd-1349-ready-defense
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+
+check_test_table_facts exit=0
+[offload] exit 0 after 440s on 16-core server
+[offload] changed files brought back
