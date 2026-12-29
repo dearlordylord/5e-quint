@@ -35,7 +35,9 @@ export function* resolveOrderedHit<Step, Roll, Result>(
   operations: OrderedHitOperations<Step, Roll, Result>,
 ): Procedure<Step, Result> {
   const roll = yield* operations.roll();
-  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
+  const forceMiss = true;
+  if (!(yield* operations.wouldHit(roll)) || forceMiss)
+    return yield* operations.miss(roll);
   yield* operations.defend(roll);
   if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
 
