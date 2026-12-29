@@ -2,7 +2,7 @@ module battleRuntimeTacticalShiftCoreReturn {
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import hitPointRecovery.* from "../shared-algebras/proofs/rule-core/hit-point-recovery"
-  import movementSpatialGrapple.* from "../shared-algebras/proofs/rule-core/movement-spatial-grapple"
+  import actionTurnProcedures.movementCostFeet from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import spellDamageProjectionCore.* from "../shared-algebras/proofs/rule-core/spell-damage-projection-core"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
   import battleRuntimePersistentAreaCore.* from "./battle-runtime-persistent-area-core"
@@ -128,7 +128,7 @@ module battleRuntimeTacticalShiftCoreReturn {
   action doReleaseRay = all {
     scene.view.wizardReady and scene.view.wizardReaction and scene.view.wizardConcentrating,
     change(SpikeResponse, RayTarget, {
-      ...scene.view, frontier: "targetChoice", pendingOwner: "Ready Ray", wizardReaction: false, receipt: noReceipt,
+      ...scene.view, frontier: "targetChoice", pendingOwner: "Ready Ray", wizardReaction: false,
     }),
   }
   action doTargetRay = ask(RayTarget, RayAttack, "attackRoll", "Ready Ray")
@@ -141,7 +141,7 @@ module battleRuntimeTacticalShiftCoreReturn {
       ...view, frontier: "settled", pendingOwner: "", hp: healed.vitals.hitPoints,
       tempHp: healed.vitals.temporaryHitPoints, speed: speed, normalMoveBudget: speed,
       movementCount: view.movementCount + 1, movementCost: view.movementCost + terrainCost,
-      wizardReady: false, wizardConcentrating: false,
+      wizardReady: false, wizardConcentrating: false, receipt: noReceipt,
     }
   }
   action doCorrectRayAttack = {

@@ -4,9 +4,11 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.creature-space-movement-permission unit-feature.grappler
 
 module movementSpatialGrapple {
-  import attackDamageComposition.* from "./attack-damage-composition"
   import actionTurnProcedures.* from "./action-turn-procedures"
   import creatureSizeOrder.* from "./creature-size-order"
+  export actionTurnProcedures.MovementSpendFacts
+  export actionTurnProcedures.legalMovementSpendFacts
+  export actionTurnProcedures.movementCostFeet
 
   type MovementResource =
     | OwnMovementActionBonusReactionOrSpeed
@@ -18,11 +20,6 @@ module movementSpatialGrapple {
     observerCanSee: bool,
     leavesReach: bool,
     movementResource: MovementResource,
-  }
-
-  type MovementSpendFacts = {
-    distanceFeet: int,
-    extraCostFeet: int,
   }
 
   type CreatureSpaceMovementPermission =
@@ -73,16 +70,6 @@ module movementSpatialGrapple {
     prone: false,
     grapple: NoGrapple,
   }
-
-  pure def legalMovementSpendFacts(facts: MovementSpendFacts): bool = all {
-    facts.distanceFeet >= 0,
-    facts.distanceFeet <= 80,
-    facts.extraCostFeet >= 0,
-    facts.extraCostFeet <= 80,
-  }
-
-  pure def movementCostFeet(facts: MovementSpendFacts): int =
-    facts.distanceFeet + facts.extraCostFeet
 
   /// SRD 5.2.1 "Movement and Position": a move can combine climbing, crawling
   /// and swimming with regular movement, and each part of the move is deducted

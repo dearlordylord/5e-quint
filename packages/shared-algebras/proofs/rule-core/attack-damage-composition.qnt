@@ -18,6 +18,11 @@ module attackDamageComposition {
   import zeroHitPointLifecycle.* from "./zero-hit-point-lifecycle"
   import hitPointRecovery.* from "./hit-point-recovery"
   import damageComponentAdjustments.* from "./damage-component-adjustments"
+  import actionTurnProcedures.* from "./action-turn-procedures"
+  export actionTurnProcedures.ActionQuota
+  export actionTurnProcedures.ActionAvailable
+  export actionTurnProcedures.ActionSpent
+  export actionTurnProcedures.spendActionQuota
 
   type AttackRangeBand =
     | WithinMeleeReach
@@ -41,8 +46,6 @@ module attackDamageComposition {
     | AttackRangeResolved({ band: AttackRangeBand })
 
   type AttackKind = MeleeAttack | RangedAttack
-
-  type ActionQuota = ActionAvailable | ActionSpent
 
   type AttackDamageDisposition =
     | OrdinaryAttackDamage
@@ -181,9 +184,6 @@ module attackDamageComposition {
         choice
       )
     )
-
-  pure def spendActionQuota(quota: ActionQuota): ActionQuota =
-    ActionSpent
 
   pure def damageAmountBeforeHitPoints(facts: AttackDamageProcedureFacts): int = {
     val adjustedRoll = adjustedDamageRollAmount(facts.rolledDamage, facts.damageModifier)

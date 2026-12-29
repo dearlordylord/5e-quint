@@ -10,7 +10,6 @@ import {
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
-import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
@@ -57,7 +56,7 @@ import {
   type BattleFill,
   type BattleHole,
 } from "./battle-state-execution.ts";
-import type { BattleSubject } from "./battle-subjects.ts";
+import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
@@ -188,11 +187,12 @@ function driver() {
     let transaction: BattlePendingTransaction | null = null;
     let movementCount = 0;
     let movementCost = 0;
-    let secondWind: BattleSubject;
+    let secondWind: Extract<BattleSubject, { tag: "unitFeature" }> | null =
+      null;
     let ray: Extract<
       BattleSubject,
       { tag: "runtimeCommand"; command: "releaseReadiedSpell" }
-    >;
+    > | null = null;
     let rayResolverCalls = 0;
     const selectedRay: BattleProcedureRoute["resolve"] = (args) => {
       rayResolverCalls++;
@@ -275,14 +275,31 @@ function driver() {
       return area;
     }
 
+    function parentSpikeCheckpoint() {
+      const owner = secondWind;
+      if (owner === null) return undefined;
+      for (const frame of session.state.interruptStack) {
+        const checkpoint =
+          frame.kind === "interruptCheckpoint" ? frame.frame : undefined;
+        const continuation = checkpoint?.continuation;
+        if (
+          checkpoint?.trigger === "afterDamage" &&
+          continuation?.kind === "afterDamageSequence" &&
+          sameBattleSubject(continuation.subject, owner)
+        ) {
+          return { checkpoint, subject: continuation.subject };
+        }
+      }
+      return undefined;
+    }
+
     function assertPendingParent() {
-      const checkpoint = currentInterruptCheckpoint(session.state);
-      expect(checkpoint?.trigger).toBe("afterDamage");
-      expect(checkpoint?.continuation).toMatchObject({
-        kind: "afterDamageSequence",
-        subject: secondWind,
-      });
-      return checkpoint;
+      const parent = parentSpikeCheckpoint();
+      if (parent === undefined)
+        throw new Error(
+          "Expected the original Second Wind to be waiting after Spike Growth.",
+        );
+      return parent.checkpoint;
     }
 
     return {
@@ -328,13 +345,15 @@ function driver() {
             act.subject.tag === "unitFeature" &&
             battleActUnitPresentation(act)?.unitId === "fighter_second_wind",
         );
-        if (offered === undefined)
+        if (offered?.subject.tag !== "unitFeature")
           throw new Error("Expected offered Second Wind.");
         secondWind = offered.subject;
         start(secondWind);
       },
       doRollHealing({ healingDie }) {
-        answer(damageRollFill(hole("rolledDice"), healingDie));
+        const roll = hole("rolledDice");
+        expect(roll.label).toBe("Self-healing (1d10)");
+        answer(damageRollFill(roll, healingDie));
       },
       doUseSecondWind() {
         answer(unitFeatureDecisionFill(hole("unitFeatureDecision"), "use"));
@@ -422,7 +441,7 @@ function driver() {
         const state = session.state;
         const before = frontier();
         const checkpoint = assertPendingParent();
-        expect(checkpoint?.activeInterrupt).toMatchObject({
+        expect(checkpoint.activeInterrupt).toMatchObject({
           procedureRouteId: expect.any(String),
           subject: ray,
         });
@@ -445,8 +464,8 @@ function driver() {
         expect(session.state).toEqual(state);
         expect(frontier()).toEqual(before);
         expect(hole("attackRoll")).toEqual(attack);
-        expect(assertPendingParent()?.activeInterrupt).toEqual(
-          checkpoint?.activeInterrupt,
+        expect(assertPendingParent().activeInterrupt).toEqual(
+          checkpoint.activeInterrupt,
         );
       },
       doRejectRay() {
@@ -511,25 +530,20 @@ function driver() {
             0,
           );
         };
-        const checkpoint = currentInterruptCheckpoint(state);
-        const damage =
-          next?.kind === "interruptDecision" &&
-          checkpoint?.trigger === "afterDamage"
-            ? checkpoint.damageResult
-            : undefined;
+        const parent = parentSpikeCheckpoint();
+        const damage = parent?.checkpoint.damageResult;
         const pending =
           next?.kind === "holes"
             ? next.replaySubject
-            : next?.kind === "interruptDecision" &&
-                checkpoint?.continuation.kind === "afterDamageSequence"
-              ? checkpoint.continuation.subject
+            : next?.kind === "interruptDecision"
+              ? (parent?.subject ?? null)
               : null;
         const owner =
           pending === null
             ? ""
-            : pending.procedureRef === secondWind?.procedureRef
+            : secondWind !== null && sameBattleSubject(pending, secondWind)
               ? "Second Wind"
-              : pending.procedureRef === ray?.procedureRef
+              : ray !== null && sameBattleSubject(pending, ray)
                 ? "Ready Ray"
                 : "";
         const normalMove =
