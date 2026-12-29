@@ -1,0 +1,18 @@
+v22.22.2
+10.29.3
+39e33e1acb9202879c825dc6f3fc763d957fa0f9 ef13c20c43f87b5837ed9ceafee78c14abf8ac77 feat(battle): resume bonus-action healing after movement damage
+/tmp/dnd-1349-tactical-shift-core-return/packages/surface
+/tmp/dnd-1349-tactical-shift-core-return/packages/shared
+Vitest test timeout 15000 ms
+[broad-workspace-check] waiting: pnpm at 2026-12-29T05:23:11Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:22:44Z pid=1321600 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T05:24:13Z after 62317ms
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:24:17
+   Duration  62.29s (transform 41.46s, setup 0ms, import 58.18s, tests 2.97s, environment 0ms)

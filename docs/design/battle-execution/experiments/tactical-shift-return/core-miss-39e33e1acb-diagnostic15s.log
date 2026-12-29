@@ -1,0 +1,68 @@
+v22.22.2
+10.29.3
+39e33e1acb9202879c825dc6f3fc763d957fa0f9 ef13c20c43f87b5837ed9ceafee78c14abf8ac77 feat(battle): resume bonus-action healing after movement damage
+/tmp/dnd-1349-tactical-shift-core-return/packages/surface
+/tmp/dnd-1349-tactical-shift-core-return/packages/shared
+Vitest test timeout 15000 ms
+[broad-workspace-check] waiting: bash at 2026-12-29T05:25:40Z holder: 2026-12-29T04:36:37Z pid=1197823 event=broad-workspace-check command=bash;2026-12-29T05:25:20Z pid=1582541 event=broad-workspace-check command=env
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 12 of 44 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-29T05:28:23Z after 163232ms
+diff --git a/packages/battle-runtime/src/ordered-hit.ts b/packages/battle-runtime/src/ordered-hit.ts
+index e47a79aa56..f2730164e3 100644
+--- a/packages/battle-runtime/src/ordered-hit.ts
++++ b/packages/battle-runtime/src/ordered-hit.ts
+@@ -37,7 +37,7 @@ export function* resolveOrderedHit<Step, Roll, Result>(
+   const roll = yield* operations.roll();
+   if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
+   yield* operations.defend(roll);
+-  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++  if (!(yield* operations.wouldHit(roll)) || true) return yield* operations.miss(roll);
+ 
+   const offered = yield* operations.items(roll);
+   let items = offered;
+
+ RUN  v4.1.11 /tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime
+
+ ❯ src/tactical-shift-core-return.test.ts (1 test | 1 failed) 2714ms
+   × a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage 2711ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.test.ts > a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage
+AssertionError: expected { tag: 'settled', …(4) } to deeply equal { tag: 'needsHoles', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "frontier": "holes",
+-   "hp": 18,
++   "frontier": "acts",
++   "hp": 26,
+    "movementSpentFeet": 0,
+    "speed": 30,
+-   "tag": "needsHoles",
++   "tag": "settled",
+  }
+
+ ❯ src/tactical-shift-core-return.test.ts:435:6
+    433|     frontier: rolled.resolution.envelope.frontier.kind,
+    434|     ...fighterState(rolled.resolution.session.state),
+    435|   }).toEqual({
+       |      ^
+    436|     tag: "needsHoles",
+    437|     frontier: "holes",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:28:32
+   Duration  183.44s (transform 149.63s, setup 0ms, import 180.34s, tests 2.71s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-tactical-shift-core-return/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-core-return.test.ts --pool=threads --maxWorkers=1 --testTimeout=15000

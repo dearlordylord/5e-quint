@@ -1,0 +1,34 @@
+Trip answered before the hit's damage responses [
+  'shot attack (advantage)',
+  'shot Shield?',
+  'shot Sneak Attack?',
+  'shot Trip?',
+  'shot damage weapon',
+  'shot damage Sneak Attack',
+  'shot Trip Dexterity DC 15 fails?',
+  'shot readied Ray after failed save?',
+  'shot Ray attack',
+  'shot Ray damage Ray of Frost',
+  'shot Hellish Rebuke?',
+  'shot Hellish Rebuke save succeeds',
+  'shot Hellish Rebuke damage'
+]
+sneak first shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot Trip? → shot damage weapon → shot damage Sneak Attack → shot damage Fire's Burn → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+trip registered first, fire contributed first shot attack (advantage) → shot Shield? → shot Fire's Burn? → shot Sneak Attack? → shot Trip? → shot damage weapon → shot damage Fire's Burn → shot damage Sneak Attack → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/core.ts:132
+            throw new Error(`Missing answer: ${operation.prompt}`);
+                  ^
+
+Error: Missing answer: hazard Concentration DC 10 at Advantage fails?
+    at execute (/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/core.ts:132:19)
+    at execute (/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/core.ts:124:13)
+    at run (/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/trial.ts:644:20)
+    at Object.<anonymous> (/tmp/tmp.WgrosUgTrQ/fixture/docs/design/battle-execution/experiments/ordered-hit/trial.ts:793:1)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object.transformer (/tmp/dnd-1349-current-replay/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Function._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+
+Node.js v22.22.2

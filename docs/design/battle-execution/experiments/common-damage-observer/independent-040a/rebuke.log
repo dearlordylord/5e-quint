@@ -1,0 +1,22 @@
+{
+  "seed": 1349,
+  "requestedSeededRuns": 0,
+  "owners": {
+    "ordered-hit": {
+      "runs": 2,
+      "passing": 2,
+      "knownFailures": 0,
+      "unexpectedFailures": 0,
+      "interactions": 1,
+      "configuredSetsWithAnyPassingRun": 1,
+      "configuredSetsWithFailures": 0,
+      "verifiedInteractionSets": 1,
+      "nestedRuns": 0,
+      "inputVariants": 2,
+      "registrationOrders": 1,
+      "questions": 2,
+      "dialogues": 2,
+      "configuredSetsWithAllRunsPassing": 1
+    }
+  }
+}
