@@ -6,7 +6,7 @@ result or opening the existing fixtures for their Runtime inputs.
 A level 5 Wizard with the Sage background has Dexterity 10, base AC 10 and
 Vampiric Touch prepared. Magic Initiate (Wizard) grants Shield with its free
 cast unused. The wizard has unspent level 1 and level 3 slots. An opposing
-level 1 Wizard with Intelligence 14 prepared Ray of Sickness. A Bandit within
+level 1 Wizard with Intelligence 14 knows Ray of Frost. A Bandit within
 the Touch wizard's reach has AC 12 and 11 HP. The Ray wizard acts first, the
 Touch wizard next, then the Bandit. The Ray wizard is within 60 feet of the
 Touch wizard and has no enemy within 5 feet. The creatures can see one another
@@ -15,13 +15,13 @@ and the attacks have no cover. [Sage, character-origins.md:49–55](../../../../
 · [Bandit, monsters-A-Z.md:944–950](../../../../../../.references/srd-5.2.1/monsters-A-Z.md#L944)
 · [Base AC and ranged attacks, playing-the-game.md:381–385 and 1082–1084](../../../../../../.references/srd-5.2.1/playing-the-game.md#L381)
 
-1. The Ray wizard Readies Ray of Sickness on their own turn, spends one level
-   1 slot then and holds the spell with Concentration. When the perceivable
+1. The Ray wizard Readies Ray of Frost on their own turn, uses their action
+   and holds the spell with Concentration. When the perceivable
    trigger occurs during the initial Touch attack, they choose the offered
    release, use their Reaction, choose the Touch wizard as the target and make
-   the ranged spell attack. Release spends no additional slot. [Ready and
+   the ranged spell attack. The cantrip spends no slot. [Ready and
    Reaction, rules-glossary.md:1195–1208](../../../../../../.references/srd-5.2.1/rules-glossary.md#L1195)
-   · [Ray of Sickness, spells.md:4525–4536](../../../../../../.references/srd-5.2.1/spells.md#L4525)
+   · [Cantrips and Ray of Frost, spells.md:95 and 4501–4512](../../../../../../.references/srd-5.2.1/spells.md#L4501)
 2. The ordinary Ray roll is 10 + 2 Intelligence + 2 Proficiency = 14 against
    AC 10. Shield can respond to this hit. The Touch wizard has already cast
    a spell using a level 3 slot on this turn, so Shield cannot use any slot
@@ -36,9 +36,9 @@ and the attacks have no cover. [Sage, character-origins.md:49–55](../../../../
    session is refused. Answer the current question using the session, token
    and frontier actually returned by that refusal. Acceptance spends the
    Touch wizard's Reaction and free cast. Shield gives AC 15 against the same
-   accepted Ray roll of 14, causing a miss. There is no Ray damage, Poisoned
-   condition or damage-triggered Concentration save. [Shield, spells.md:4909–4915](../../../../../../.references/srd-5.2.1/spells.md#L4909)
-   · [Ray hit effects, spells.md:4534](../../../../../../.references/srd-5.2.1/spells.md#L4534)
+   accepted Ray roll of 14, causing a miss. There is no Ray damage,
+   Speed reduction or damage-triggered Concentration save. [Shield, spells.md:4909–4915](../../../../../../.references/srd-5.2.1/spells.md#L4909)
+   · [Ray hit effects, spells.md:4510](../../../../../../.references/srd-5.2.1/spells.md#L4510)
    · [Concentration, rules-glossary.md:451–459](../../../../../../.references/srd-5.2.1/rules-glossary.md#L451)
 4. The same Touch remains in progress and asks for its Necrotic damage after
    the hit. Supply three d6 results of 2. The Bandit takes 6 damage and the
