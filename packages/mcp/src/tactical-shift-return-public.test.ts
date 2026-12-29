@@ -361,15 +361,15 @@ async function playTacticalShift(surface: Surface, path: string) {
       await table.endTurn();
       expect(windUses()).toBe(3);
 
-      // A 3 on Second Wind heals 8. Starting at full HP, healing before
-      // the spikes or before the Ray would leave 7 or 3 HP missing.
+      // A 1 on Second Wind heals 6. After 4 Spike Growth damage and
+      // 3 Ray damage, exactly one heal leaves 1 HP missing.
       const injured = await table.act(
         ({ label }) => label === "Second Wind",
         [
           (hole) =>
             hole.kind === "rolledDice" &&
             hole.areaMovementDistanceDamage === undefined
-              ? dice([3])
+              ? dice([1])
               : undefined,
           useMovement,
           (hole) => {
@@ -450,7 +450,7 @@ async function playTacticalShift(surface: Surface, path: string) {
                 spendsTurnMovement: false,
                 provokedOpportunityAttacks: [],
               },
-              healingRoll: { kind: "rolledDice", value: [{ results: [3] }] },
+              healingRoll: { kind: "rolledDice", value: [{ results: [1] }] },
             },
           },
         },
@@ -493,7 +493,7 @@ async function playTacticalShift(surface: Surface, path: string) {
       });
       expect(healed.operation.result.result?.tag).toBe("resolved");
       expect(creature(healed, FIGHTER)).toMatchObject({
-        hp: maxHp,
+        hp: maxHp - 1,
         movement: { speedFeet: 20, spentFeet: 0 },
       });
       expect(creature(healed, WIZARD).reactionAvailable).toBe(false);
@@ -511,13 +511,13 @@ async function playTacticalShift(surface: Surface, path: string) {
       const next = await table.played("read_battle_state", {});
       expect(envelope(next).checkpoint.currentActorId).toBe(DRUID);
       expect(creature(next, FIGHTER)).toMatchObject({
-        hp: maxHp,
+        hp: maxHp - 1,
         movement: { speedFeet: 20, spentFeet: 0 },
       });
       expect(creature(next, WIZARD).reactionAvailable).toBe(false);
       await accepted(table, "end_battle", {});
       const sheet = await fighterSheet(table, fighterCharacterId);
-      expect(sheet.currentHp).toBe(maxHp);
+      expect(sheet.currentHp).toBe(maxHp - 1);
       expect(sheet.resources).toContainEqual({
         tag: "useCountResource",
         unitId: "fighter_second_wind",
