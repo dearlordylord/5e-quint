@@ -1,0 +1,84 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T00:25:52Z holder: 2026-12-29T00:25:26Z pid=2831108 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T00:25:52Z after 128ms
+{"questions":["maul forgo Advantage for Brutal Strike (Hamstring Blow)?","maul attack","maul Shield?"],"target":{"hp":22,"maxHp":22,"ac":20,"reaction":false,"slot":false}}
+{"questions":["maul forgo Advantage for Brutal Strike (Hamstring Blow)?","maul attack"],"target":{"hp":22,"maxHp":22,"ac":15,"reaction":true,"slot":true}}
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-ray-independent/packages/mcp
+
+(node:2835880) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core) 9917ms
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  16:25:57
+   Duration  32.99s (transform 16.43s, setup 0ms, import 22.95s, tests 9.92s, environment 0ms)
+
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-ray-independent/packages/mcp
+
+(node:2839878) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ × src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save held, route core) 9964ms
+   → expected 'Spell damage (2d8-cold)' to be 'Spell damage (3d6-necrotic)' // Object.is equality
+ ↓ src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save held, route core-miss)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/selected-ray-public-admission.substitute-2835036.test.ts > regular admission of Ready Ray (save held, route core)
+AssertionError: expected 'Spell damage (2d8-cold)' to be 'Spell damage (3d6-necrotic)' // Object.is equality
+
+Expected: "Spell damage (3d6-necrotic)"
+Received: "Spell damage (2d8-cold)"
+
+ ❯ src/selected-ray-public-admission.substitute-2835036.test.ts:393:51
+    391|         (route === "core" && process.env.CORE_RAY_FORCE_MISS_WITNESS =…
+    392|       ) {
+    393|         expect(asked(damage, "rolledDice").label).toBe(
+       |                                                   ^
+    394|           "Spell damage (3d6-necrotic)",
+    395|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  16:26:31
+   Duration  35.47s (transform 17.61s, setup 0ms, import 25.38s, tests 9.97s, environment 0ms)
+
+undefined
+/tmp/dnd-1349-core-ray-independent/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/selected-ray-public-admission.substitute-2835036.test.ts -t route core\) --bail 1 --reporter=verbose
+{"questions":["maul forgo Advantage for Brutal Strike (Hamstring Blow)?","maul attack","maul Shield?"],"target":{"hp":22,"maxHp":22,"ac":20,"reaction":false,"slot":false}}
+
+ RUN  v4.1.11 /tmp/dnd-1349-core-ray-independent/packages/mcp
+
+(node:2844965) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route native)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route declined)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save failed, route selected)
+ ↓ src/selected-ray-public-admission.test.ts > chatgpt admission of Ready Ray (save held, route selected)
+ ✓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core) 15192ms
+ ↓ src/selected-ray-public-admission.test.ts > regular admission of Ready Ray (save held, route core-miss)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  16:27:10
+   Duration  35.80s (transform 14.56s, setup 0ms, import 20.50s, tests 15.19s, environment 0ms)
