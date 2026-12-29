@@ -44,6 +44,7 @@ export function encodeOpenablePlaySessionContinuation(
                   battle.battle,
                   root.battleStatBlockExecutionCatalog,
                   root.battleProcedureDependencies,
+                  root.moveDamageDeployment?.dependencies,
                 ),
                 () => graph,
               )

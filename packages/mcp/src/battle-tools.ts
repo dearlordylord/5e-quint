@@ -276,6 +276,9 @@ function resolveAvailableBattleAct(
     transaction: null,
     operation: battleRuntimeTransactionOperationForSubject(input.subject),
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
+    ...(root.moveDamageDeployment === undefined
+      ? {}
+      : { moveDamageDeployment: root.moveDamageDeployment }),
   });
   return storedBattleTransactionContent(root, session, result);
 }
