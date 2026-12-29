@@ -119,6 +119,8 @@ try {
       assert.equal(model.log[5].state.ask.kind, 'command');
       assert.equal(ts.log[4].result, 'rejected');
       assert.deepEqual(ts.log[4].state, ts.log[3].state);
+      assert.equal(ts.log[5].result, 'accepted');
+      assert.equal(ts.log[5].state.ask.kind, 'command');
       receipt.controls.push({ invalid, native: model.log[4].result, ts: ts.log[4].result });
     }
     for (const control of additionalControls()) {
@@ -135,6 +137,8 @@ try {
         offered:control.name.startsWith('slayer') ? 'slayer' : null });
       assert.equal(ts.log[at].result, 'rejected');
       assert.deepEqual(ts.log[at].state, ts.log[at - 1].state);
+      assert.equal(ts.log[at + 1].result, 'accepted');
+      assert.equal(ts.log.at(-1).state.ask.kind, 'command');
       receipt.controls.push({ name:control.name, native:model.log[at].result, ts:ts.log[at].result });
     }
   } finally { lean.stop(); old.stop(); }
