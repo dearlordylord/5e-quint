@@ -5,7 +5,10 @@ import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
-import type { McpPlaySessionRoot } from "./composition-root.ts";
+import type {
+  McpApplicationServices,
+  McpPlaySessionRoot,
+} from "./composition-root.ts";
 import {
   ActSchema,
   OtherSubjectPendingSchema,
@@ -72,6 +75,7 @@ const dealt =
 export class Table {
   readonly #surface: Surface;
   readonly #databasePath: string | undefined;
+  readonly #applicationServices: McpApplicationServices | undefined;
   #connection: Awaited<ReturnType<typeof connected>>;
   #playSessionId = "";
   #opensEveryGame = false;
@@ -82,10 +86,12 @@ export class Table {
     surface: Surface,
     connection: Awaited<ReturnType<typeof connected>>,
     databasePath?: string,
+    applicationServices?: McpApplicationServices,
   ) {
     this.#surface = surface;
     this.#connection = connection;
     this.#databasePath = databasePath;
+    this.#applicationServices = applicationServices;
   }
 
   static async play(
@@ -120,9 +126,19 @@ export class Table {
     surface: Surface,
     game: (table: Table) => Promise<void>,
     databasePath?: string,
+    applicationServices?: McpApplicationServices,
   ): Promise<void> {
-    const connection = await connected(surface, databasePath);
-    const table = new Table(surface, connection, databasePath);
+    const connection = await connected(
+      surface,
+      databasePath,
+      applicationServices,
+    );
+    const table = new Table(
+      surface,
+      connection,
+      databasePath,
+      applicationServices,
+    );
     try {
       await table.#createPlaySession();
       await game(table);
@@ -166,7 +182,11 @@ export class Table {
     await this.#connection.close();
     const { plays } = this.#connection;
     this.#connection = {
-      ...(await connected(this.#surface, this.#databasePath)),
+      ...(await connected(
+        this.#surface,
+        this.#databasePath,
+        this.#applicationServices,
+      )),
       plays,
     };
   }
