@@ -16,6 +16,7 @@ import {
 import { CharacterSessionQueryOutputSchema } from "./character-session-query-tool-output.ts";
 import { ReadyBattleInterruptCallSchema } from "./chatgpt/battle-interrupt-call-guidance.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
+import { castsAt } from "./damage-reaction-answers.test-support.ts";
 import {
   OtherSubjectPendingSchema,
   type Played,
@@ -43,7 +44,6 @@ import {
   openRay,
   placesSpikes,
   question,
-  rayAtFighter,
   rayRoll,
   rayWizard,
   reply,
@@ -157,7 +157,12 @@ async function playThroughRayRoll(
   expect(envelope(spike).checkpoint.currentActorId).toBe(FIGHTER);
   expect(creature(spike, FIGHTER).hp).toBe(maxHp - SPIKE_DAMAGE);
   const released = await openRay(table, surface, spike, WIZARD_A);
-  const rolling = await reply(table, released, "targetChoice", rayAtFighter);
+  const rolling = await reply(
+    table,
+    released,
+    "targetChoice",
+    castsAt(FIGHTER, undefined, { distanceFeet: 30 }),
+  );
   const rollHole = question(rolling, "attackRoll");
   assert(typeof rollHole.attackBonus === "number");
   const naturalD20 = armorClass + 1 - rollHole.attackBonus;
