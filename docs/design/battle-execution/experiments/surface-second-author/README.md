@@ -103,3 +103,40 @@ outputs and deletes the temporary alias peer and test entry.
   with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash docs/design/battle-execution/experiments/surface-second-author/run-srd-alias.sh
 '
 ```
+
+## Repository qualification
+
+The [qualification transcript](qualification.log) records the first two
+failures. The initial checkout inherited a handwritten Tactical Shift table
+fact. The independently fixed fact was cherry-picked from `7b2f4eac0e`
+as `cb6380dc21`. The next table-facts check passed, then Surface typechecking
+caught two test calls using a plain string for a catalog keyed by branded
+Unit IDs. The test uses `UnitId.make` at both lookups in `e2b816cd9d`.
+Neither correction changed a baseline or authored gameplay.
+
+The qualification stages a copy of the SRD experiment with the `.test.ts`
+suffix to include it in the table-facts scan and typechecks. It does not run
+the MCP scenarios again. The initial [Mushroom transcript](mushroom-publication.log)
+and [native SRD play transcript](srd-alias-play.log) preserve console output
+from the earlier runs.
+
+```sh
+/workspace/.bedr-offload/offload --node 24 bash -c '
+  . scripts/resource-lock-owner.sh &&
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash -euc "$1"
+' _ '
+  entry=packages/mcp/src/srd-authored-sneak-source-experiment
+  test ! -e "$entry.test.ts"
+  trap "rm -f -- \"$entry.test.ts\"" EXIT
+  cp "$entry.ts" "$entry.test.ts"
+  pnpm check:test-table-facts
+  pnpm --filter @dnd/surface typecheck
+  pnpm --filter @dnd/mcp typecheck
+  pnpm --dir packages/surface exec vitest run src/mushroom-hit-dice-installation.test.ts
+'
+```
+
+The final guarded run on `e2b816cd9d` completed in 151 seconds. The
+table-facts check reported no additions and nine existing refused-fact
+exceptions. Surface and MCP typechecks passed, including the MCP
+continuation-codec check. The focused Mushroom test passed again.
