@@ -95,6 +95,8 @@ const characters = [
   },
 ] as const satisfies readonly CharacterWishes[];
 
+export const [spikeDruid, rayWizard] = characters;
+
 const SheetOutputSchema = Schema.Struct({
   detail: Schema.Struct({
     sheetProjection: CharacterSessionSheetProjectionSchema,
@@ -194,7 +196,9 @@ const useMovement: Answer = (hole) =>
     ? { value: "use" }
     : undefined;
 
-export const moveThenHeal: readonly Answer[] = [
+export const movesThenHealsThroughSpikes = (
+  spikeDamage: readonly [number, number],
+): readonly Answer[] => [
   (hole) =>
     hole.kind === "rolledDice" && hole.areaMovementDistanceDamage === undefined
       ? dice([1])
@@ -224,9 +228,11 @@ export const moveThenHeal: readonly Answer[] = [
       distanceFeet: 5,
       damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
     });
-    return dice([2, 2]);
+    return dice(spikeDamage);
   },
 ];
+
+export const moveThenHeal = movesThenHealsThroughSpikes([2, 2]);
 
 export async function startBattle(table: Table) {
   const [druid, wizard, fighter] = characters;
