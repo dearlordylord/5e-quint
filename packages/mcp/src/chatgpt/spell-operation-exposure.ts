@@ -38,6 +38,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "meleeHitRetaliatoryDamage",
   ),
+  turnEndEtherealPhase: refineOperations(
+    "spellOperations",
+    "turnEndEtherealPhase",
+  ),
   chosenDamageResistance: refineOperations(
     "spellOperations",
     "chosenDamageResistance",
@@ -314,6 +318,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   attackBurstSaveDamage: tool("cast_spell"),
   chainedSpellAttackDamage: tool("cast_spell"),
   meleeHitRetaliatoryDamage: tool("cast_spell"),
+  turnEndEtherealPhase: tool("cast_spell"),
   chosenDamageResistance: tool("cast_spell"),
   compelledNextTurnBehavior: tool("cast_spell"),
   saveGatedCurse: tool("cast_spell"),

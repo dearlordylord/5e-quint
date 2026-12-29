@@ -344,7 +344,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+      "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -406,26 +406,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-BLINK-PLANAR-PHASE-LIFECYCLE: Promote Blink's typed planar phase lifecycle as a Spell Effect using Surface phase-transition facts, caster-turn-end random-table branch, already-on-Ethereal spell-ending predicate, origin-space tracking, Ethereal-only interaction limits, start-of-next-turn and spell-end return placement, caller/table-supplied plane occupancy, visible-unoccupied return choices, and nearest-unoccupied fallback witnesses. Owner: future planar phase lifecycle Spell Effect owner plus table/spatial plane-position witness owner. Required output: Supported-profile or profile-subset-supported Blink claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the planar phase lifecycle without storing durable map or plane-position state and without dispatching on Blink id, name, or provenance.",
+      "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Blink admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/blink.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Blink",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -434,14 +435,14 @@
             "lineStart": 8160,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Blink",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -450,10 +451,10 @@
             "lineStart": 10754,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "blink"
     },
@@ -4405,27 +4406,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "profile-subset-supported",
+      "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+      "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
       "selectedIdentity": {
-        "owner": "battle-runtime deterministic Remove Curse admission owner",
-        "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-        "status": "not-applicable"
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
       },
       "sourceRecordPath": "packages/surface/content/remove_curse.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Remove Curse",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4434,14 +4434,14 @@
             "lineStart": 2579,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Remove Curse",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4450,14 +4450,14 @@
             "lineStart": 5911,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Remove Curse",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4466,14 +4466,14 @@
             "lineStart": 9477,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         },
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "accepted-no-battle-effect",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Remove Curse",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4482,7 +4482,7 @@
             "lineStart": 10839,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "profile-subset-supported"
+          "unitProfileDisposition": "unsupported-profile"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -6381,11 +6381,12 @@
       ]
     },
     {
-      "count": 23,
+      "count": 24,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
         "bestow_curse",
+        "blink",
         "call_lightning",
         "conjure_animals",
         "continual_flame",
@@ -6411,11 +6412,10 @@
       ]
     },
     {
-      "count": 6,
+      "count": 5,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
-        "blink",
         "dispel_magic",
         "glyph_of_warding",
         "meld_into_stone",
@@ -6460,8 +6460,8 @@
       "numerator": 813,
       "percent": "99.6%",
       "rowsByStatus": {
-        "accepted": 579,
-        "accepted-no-battle-effect": 234,
+        "accepted": 577,
+        "accepted-no-battle-effect": 236,
         "owner-evidence-required": 3
       }
     },
@@ -18145,11 +18145,11 @@
       "unsupported-profile": 49
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 6,
+      "blocked-follow-up-split": 5,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 23,
+      "closed-outside-battle-runtime-boundary": 24,
       "closed-runtime-detached-table-adjudication": 55,
       "supported-profile": 196
     },

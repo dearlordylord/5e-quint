@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Checkpoint, atomic, readCheckpoint } from "./checkpoint.mjs";
+import { Checkpoint, atomic, readCheckpoint, seedResult } from "./checkpoint.mjs";
 import { failedBattle } from "./fuzz.mjs";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-checkpoint-test-"));
 const setup = { roster: [{ id: "fighter", sheet: "fighter1" }] };
-const output = () => ({ seed: 1, failures: [], found: [], contents: [] });
+const output = () => seedResult(1);
 let serial = 0;
 function fresh(commandLines = ["command"]) {
   const directory = path.join(root, String(++serial));
@@ -155,5 +155,43 @@ assert.equal(broken.end, "worker-error");
 assert.deepEqual(broken.failures.map((failure) => failure.kind), ["worker-error"]);
 assert.ok(broken.failures[0].text.startsWith(stack));
 assert.deepEqual(JSON.parse(fs.readFileSync(broken.replayPath)).inputs, [["end"]]);
+
+// Earlier roster probes have their own evidence and survive the admitted command prefix.
+const probes = new Checkpoint(path.join(root, "opening-probes"), "probes", 1);
+const rejectedSetup = { roster: [{ id: "other", sheet: "fighter2" }] };
+const rejected = { index: 1, outcome: "roster-rejected", setup: rejectedSetup, replayPath: "probe-1-replay.json", diagnosticsPath: "probe-1-diagnostics.json", failure: { kind: "roster", text: "typed admission refusal" } };
+const admitted = { index: 2, outcome: "admitted", setup, replayPath: "probe-2-replay.json", diagnosticsPath: "probe-2-diagnostics.json" };
+const probeOutput = { ...output(), openingAttempts: [rejected] };
+probes.begin({ setup, priorResult: probeOutput });
+probeOutput.openingAttempts.push(admitted);
+probeOutput.admission = 2;
+probes.output(probeOutput);
+assert.deepEqual(read(probes).current.snapshot.result, probeOutput);
+probes.attempt = 1;
+probes.begin({ setup, by: "fighter", commandLines: ["end"], priorResult: probeOutput });
+probes.armed();
+probes.candidate("lines", ["end"]);
+const recoveredProbes = failedBattle({ seed: 1 }, { cause: "command-timeout", id: "probes", checkpointDir: probes.directory, attempt: 1 });
+assert.deepEqual(recoveredProbes.openingAttempts, [rejected, admitted]);
+assert.equal(recoveredProbes.admission, 2);
+assert.equal(recoveredProbes.found.length, 1, "only the admitted command timeout is a history finding");
+const rewritten = read(probes).current;
+rewritten.snapshot.result.openingAttempts[0].setup = setup;
+atomic(path.join(probes.directory, "current.json"), rewritten);
+assert.throws(() => read(probes), /snapshot opening prefix/, "an earlier failed roster cannot be reassigned to the admitted history");
+
+const interrupted = new Checkpoint(path.join(root, "interrupted-opening"), "interrupted", 1);
+interrupted.begin({ setup: rejectedSetup });
+const unfinishedReceipt = path.join(interrupted.directory, "opening-1-diagnostics.json");
+atomic(unfinishedReceipt, { retainedRawOpening: true });
+const interruptedResult = failedBattle({ seed: 1 }, { cause: "seed-timeout", id: "interrupted", checkpointDir: interrupted.directory, attempt: 0 });
+assert.equal(interruptedResult.admission, null);
+assert.equal(interruptedResult.openingAttempts.length, 1);
+assert.equal(interruptedResult.openingAttempts[0].outcome, "infrastructure-failure");
+assert.deepEqual(interruptedResult.openingAttempts[0].setup, rejectedSetup);
+assert.deepEqual(JSON.parse(fs.readFileSync(unfinishedReceipt)), { retainedRawOpening: true }, "interrupted publication must not overwrite an already written raw receipt");
+interrupted.output({ ...output(), openingAttempts: [rejected] });
+const afterProbe = failedBattle({ seed: 1 }, { cause: "seed-timeout", id: "interrupted", checkpointDir: interrupted.directory, attempt: 0 });
+assert.deepEqual(afterProbe.openingAttempts, [rejected], "failure after a completed probe does not invent a second opening");
 
 console.log(`Checkpoint controls passed. Committed/refused/selection boundaries, durable finding, reordered/buffered/rejected lines, malformed shapes, exact/adjacent unarmed recovery and invalid parent/phase/history rejection. Evidence ${root}`);

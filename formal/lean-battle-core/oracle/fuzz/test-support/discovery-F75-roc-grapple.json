@@ -1,0 +1,60 @@
+{
+  "about": "Discovery seed 4: exact retained F75 finding prefix (not eventual adopted case).",
+  "leanDeclines": [
+    69059,
+    128340,
+    128341,
+    70540,
+    72940,
+    73359,
+    76340,
+    80740,
+    84740,
+    122340,
+    122341,
+    123140,
+    123141,
+    86040,
+    87440,
+    92940,
+    93640,
+    96740
+  ],
+  "roster": [
+    {
+      "id": "cloaker",
+      "sheet": "srd-cloaker",
+      "init": 15,
+      "team": "party",
+      "hp": 45
+    },
+    {
+      "id": "fighter",
+      "sheet": "fighter1",
+      "init": 10,
+      "team": "party"
+    },
+    {
+      "id": "stonegiant",
+      "sheet": "srd-stone-giant",
+      "init": 25,
+      "team": "foes",
+      "hp": 37
+    },
+    {
+      "id": "roc",
+      "sheet": "srd-roc",
+      "init": 20,
+      "team": "party"
+    }
+  ],
+  "inputs": [
+    "boulder cloaker:far",
+    "d20 4",
+    "end",
+    [
+      "grapple stonegiant",
+      "d20 13 for=stonegiant.str"
+    ]
+  ]
+}

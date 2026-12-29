@@ -1853,7 +1853,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -1969,7 +1969,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -2934,7 +2934,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3162,7 +3162,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3452,13 +3452,23 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 2579,
         "lineStart": 2579,
@@ -3477,22 +3487,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -4036,7 +4046,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -4570,23 +4580,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -4605,22 +4605,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4828,7 +4828,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -5814,7 +5814,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -6159,13 +6159,23 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 9477,
         "lineStart": 9477,
@@ -6184,22 +6194,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -6413,7 +6423,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -6434,23 +6444,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -6469,22 +6469,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6641,7 +6641,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -7375,13 +7375,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10839,
         "lineStart": 10839,
@@ -7400,22 +7410,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -8104,6 +8114,72 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -8557,94 +8633,6 @@
         "Cleric spell list Magic Circle",
         "Warlock spell list Magic Circle",
         "Wizard spell list Magic Circle"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["remove_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:remove-curse",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"remove_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10839",
-        ".references/srd-5.2.1/classes.md:2579",
-        ".references/srd-5.2.1/classes.md:9477",
-        ".references/srd-5.2.1/spells.md:4594"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 2579,
-            "lineStart": 2579,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Warlock",
-          "concept": "Warlock spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 9477,
-            "lineStart": 9477,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10839,
-            "lineStart": 10839,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Remove Curse",
-        "Warlock spell list Remove Curse",
-        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
@@ -9552,72 +9540,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["create_food_and_water"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -10005,6 +9927,94 @@
       "sampleConcepts": [
         "Bard spell list Plant Growth",
         "Druid spell list Plant Growth"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["remove_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:remove-curse",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"remove_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10839",
+        ".references/srd-5.2.1/classes.md:2579",
+        ".references/srd-5.2.1/classes.md:9477",
+        ".references/srd-5.2.1/spells.md:4594"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 2579,
+            "lineStart": 2579,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Warlock",
+          "concept": "Warlock spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 9477,
+            "lineStart": 9477,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10839,
+            "lineStart": 10839,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Remove Curse",
+        "Warlock spell list Remove Curse",
+        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -46234,7 +46244,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -46350,7 +46360,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47315,7 +47325,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47543,7 +47553,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47833,13 +47843,23 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 2579,
         "lineStart": 2579,
@@ -47858,22 +47878,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -48417,7 +48437,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48951,23 +48971,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Blink",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8160,
         "lineStart": 8160,
@@ -48986,22 +48996,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49209,7 +49219,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50195,7 +50205,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50540,13 +50550,23 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 9477,
         "lineStart": 9477,
@@ -50565,22 +50585,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -50794,7 +50814,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50815,23 +50835,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Blink",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10754,
         "lineStart": 10754,
@@ -50850,22 +50860,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future planar phase lifecycle owner plus table/spatial plane-position owner",
-          "reason": "Blink supplies typed Surface facts for the caster-turn-end random table, Ethereal Plane transition, already-on-plane spell-ending predicate, origin-space identity, origin-plane perception, Ethereal-only interaction, and return placement/fallback. Promoted battle runtime still needs a planar phase lifecycle owner that consumes caller/table-spatial plane occupancy, origin-space, visible-unoccupied availability within 10 feet, and nearest-unoccupied fallback witnesses without dispatching on Blink authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so Antimagic Field suppressing Blink is unsupported. Reporting a different die result does not implement suppression.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "blink"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51022,7 +51032,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, Blink, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51756,13 +51766,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Remove Curse",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10839,
         "lineStart": 10839,
@@ -51781,22 +51801,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
-          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
-          "source": "deferred-mechanics",
+          "kind": "outside-battle-runtime",
+          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
+          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -61507,9 +61527,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 80,
+      "character-battle-to-battle": 79,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 26,
+      "future-runtime-owner-before-sdk": 27,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61518,8 +61538,8 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 26,
-      "sdk-scenario-needed": 37,
+      "future-owner-before-sdk": 27,
+      "sdk-scenario-needed": 36,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
@@ -61549,13 +61569,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 369,
+      "character-battle-to-battle": 368,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 29,
+      "future-runtime-owner-before-sdk": 30,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 103,
       "table-only-closure": 22
@@ -61582,8 +61602,8 @@
       "closure-review-needed": 103,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 29,
-      "sdk-scenario-needed": 447,
+      "future-owner-before-sdk": 30,
+      "sdk-scenario-needed": 446,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 22
     },
@@ -81140,6 +81160,72 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["blink"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:blink",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"blink\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10754",
+        ".references/srd-5.2.1/classes.md:8160",
+        ".references/srd-5.2.1/spells.md:842"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "blink",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8160,
+            "lineStart": 8160,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "blink",
+          "className": "Wizard",
+          "concept": "Wizard spell list Blink",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10754,
+            "lineStart": 10754,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 842,
+            "lineStart": 842,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Blink",
+        "Wizard spell list Blink"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["call_lightning"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid"],
@@ -81593,94 +81679,6 @@
         "Cleric spell list Magic Circle",
         "Warlock spell list Magic Circle",
         "Wizard spell list Magic Circle"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["remove_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:remove-curse",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"remove_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10839",
-        ".references/srd-5.2.1/classes.md:2579",
-        ".references/srd-5.2.1/classes.md:9477",
-        ".references/srd-5.2.1/spells.md:4594"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 2579,
-            "lineStart": 2579,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Warlock",
-          "concept": "Warlock spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 9477,
-            "lineStart": 9477,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10839,
-            "lineStart": 10839,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Remove Curse",
-        "Warlock spell list Remove Curse",
-        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
@@ -82588,72 +82586,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["blink"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:blink",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"blink\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10754",
-        ".references/srd-5.2.1/classes.md:8160",
-        ".references/srd-5.2.1/spells.md:842"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "blink",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_blink",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8160,
-            "lineStart": 8160,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "blink",
-          "className": "Wizard",
-          "concept": "Wizard spell list Blink",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_blink",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10754,
-            "lineStart": 10754,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 842,
-            "lineStart": 842,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Blink",
-        "Wizard spell list Blink"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["create_food_and_water"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -83041,6 +82973,94 @@
       "sampleConcepts": [
         "Bard spell list Plant Growth",
         "Druid spell list Plant Growth"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["remove_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:remove-curse",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"remove_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10839",
+        ".references/srd-5.2.1/classes.md:2579",
+        ".references/srd-5.2.1/classes.md:9477",
+        ".references/srd-5.2.1/spells.md:4594"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 2579,
+            "lineStart": 2579,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Warlock",
+          "concept": "Warlock spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 9477,
+            "lineStart": 9477,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10839,
+            "lineStart": 10839,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Remove Curse",
+        "Warlock spell list Remove Curse",
+        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"

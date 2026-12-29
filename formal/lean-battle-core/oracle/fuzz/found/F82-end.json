@@ -61,9 +61,5 @@
    "end",
    "d20 15 for=fighter.wis"
   ]
- ],
- "known": {
-  "finding": "F82",
-  "says": "at input 4 \"end & d20 15 for=fighter.wis\": TS [- fighter has prone] Lean []"
- }
+ ]
 }

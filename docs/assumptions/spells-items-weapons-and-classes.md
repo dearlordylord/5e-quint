@@ -399,7 +399,7 @@ Wild Shape also says "Equipment that merges with the form has no effect while yo
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Dispel Magic": "Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends." "On the target" can mean that the spell ends there, or that the whole spell ends because one of its targets was chosen. The model takes the first: Dispel Magic has one target, and nothing in it reaches a creature that may be out of its range.
 
-## A216: A curse's end is the end of the spell that laid it
+## A220: A curse's end is the end of the spell that laid it
 
 **Assumption:** When Remove Curse ends the curse of Bestow Curse or Hex, that casting ends with it, and so does the Concentration that kept it up. The caster of a Hex that ended this way can't move it to another creature. Hunter's Mark isn't a curse, so it goes on. A touched object spends the casting and changes nothing in Battle, which keeps no curse on an object and has no way to end a living creature's Attunement to one item: the table applies what the touch does to a cursed magic item. Curses that Battle leaves to the table, such as a Mummy's Rotting Fist, are the table's to end too.
 

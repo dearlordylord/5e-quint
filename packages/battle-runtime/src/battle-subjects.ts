@@ -534,6 +534,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "savingThrowAdvantageAndMaximizedHealing",
   "chosenDamageResistance",
   "meleeHitRetaliatoryDamage",
+  "turnEndEtherealPhase",
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",

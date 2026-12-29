@@ -1,5 +1,7 @@
 # Lean model of the battle rules
 
+Follow the [battle roadmap](ROADMAP.md) for the current replay goal, evidence and next investigations.
+
 A model of the D&D 5e battle rules (SRD 5.2.1) in Lean 4, with proofs about every battle that it can play, and three comparisons that check it:
 
 * the scenarios, battles with an expected output;

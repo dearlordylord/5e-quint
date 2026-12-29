@@ -1362,6 +1362,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      turnEndEtherealPhase: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       chosenDamageResistance: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -4503,6 +4515,7 @@ function spendSpellActResolutionResources(
       savingThrowAdvantageAndMaximizedHealing: spendSpellCast,
       chosenDamageResistance: spendSpellCast,
       meleeHitRetaliatoryDamage: spendSpellCast,
+      turnEndEtherealPhase: spendSpellCast,
       spellEmanationAura: spendSpellCast,
       compositeTargetBuffWithAftermath: spendSpellCast,
       directCondition: spendSpellCast,

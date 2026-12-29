@@ -14,6 +14,7 @@ import {
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import {
+  awayFromBattlefieldPlace,
   combatantIsAwayFromBattlefield,
   combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
@@ -81,7 +82,10 @@ export function combatantCanSee(
 ): boolean {
   const viewer = state.combatants.get(viewerId);
   const seen = state.combatants.get(seenId);
-  if ([viewer, seen].some(combatantIsAwayFromBattlefield)) return false;
+  if (combatantIsAwayFromBattlefield(viewer)) return false;
+  const seenPlace = seen === undefined ? null : awayFromBattlefieldPlace(seen);
+  // See Invisibility and Truesight reach the Ethereal Plane, and nowhere else.
+  if (seenPlace !== null && seenPlace !== "etherealPlane") return false;
   const facts = gatherObserverSightFacts({
     state,
     observer: viewer,

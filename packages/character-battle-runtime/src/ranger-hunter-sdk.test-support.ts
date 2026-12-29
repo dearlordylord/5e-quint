@@ -39,11 +39,13 @@ export function ranger(
   selection = "escape_the_horde",
   level = 7,
   expended = 0,
+  speciesUnitId?: ReturnType<typeof unitId>,
 ) {
   const draft = completeSupportedProgressionDraft({
     draftId: "draft:hunter-sdk",
     unitLibrary,
     progression: testProgression(unitLibrary, unitId("class_ranger"), level),
+    ...(speciesUnitId === undefined ? {} : { speciesUnitId }),
     ...(level >= 8
       ? {
           standardArrayAssignment: {

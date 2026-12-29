@@ -33,7 +33,7 @@ function effectCurses(
 /**
  * The battle once every curse on the creature has ended. A curse is all that
  * its spell does, so the spell and its caster's Concentration end with it
- * (ASSUMPTIONS.md A216).
+ * (ASSUMPTIONS.md A220).
  */
 export function battleWithoutCursesOn(
   state: BattleState,

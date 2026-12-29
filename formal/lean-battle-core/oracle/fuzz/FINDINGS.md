@@ -7,6 +7,8 @@ left them (F74 to F76, F78, F79, F82, F84, F86 to F88, F93 to F95, F97, F99, F10
 Nothing was repaired in the Lean model. The engine findings and the open questions were filed later; each row names its issue. The SRD lines are those of `.references/srd-5.2.1/` of production. "Modelling" is a difference on purpose, or one that the
 caller settles in Lean.
 
+The table below records the original findings at those historical revisions. Current [replays](../reports/2026-12-29-repaired.md) and [qualified retirements](../reports/2026-12-29-retirements.md) report later behavior; these counts are not current defect totals.
+
 | Class | Number | Findings |
 |---|--:|---|
 | Lean wrong | 14 | F74, F79, F80, F82, F83, F85, F86, F88, F93, F97, F99, F100, F107, F111 |

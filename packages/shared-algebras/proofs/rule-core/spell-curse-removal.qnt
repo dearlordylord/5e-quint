@@ -9,7 +9,7 @@
 //   with its caster's Concentration, and a caster keeps up one at most.
 //
 // Scope: which spells on a creature a touch ends, and whose Concentration ends
-// with them (ASSUMPTIONS.md A216). What a curse does while it lasts is
+// with them (ASSUMPTIONS.md A220). What a curse does while it lasts is
 // spell-curse-core.qnt's.
 
 module spellCurseRemoval {

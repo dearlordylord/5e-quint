@@ -50,6 +50,7 @@ test("no subtle spell drops out of the sweep unseen", () => {
   expect(SUBTLE_SPELLS.length).toBeGreaterThanOrEqual(120);
   expect(SUBTLE_SPELLS.map(({ id }) => id)).toEqual(
     expect.arrayContaining([
+      "blink",
       "daylight",
       "dimension_door",
       "phantasmal_force",

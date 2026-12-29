@@ -594,3 +594,66 @@ test("planner rejects unknown strategies, incomplete options and extra arguments
     assert.equal(result.stdout, "");
   }
 });
+
+test("ongoing spell end membership guard requires the complete Sphere runtime consumer", () => {
+  const plan = (paths) =>
+    verificationPlan({
+      base: "base",
+      revision: "head",
+      paths,
+      lintPaths: [],
+      packages,
+      affected: packages,
+    });
+  const guard =
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts";
+  const actual = plan([guard]);
+  assert.deepEqual(actual.earlyTests, [
+    {
+      package: "@dnd/battle-runtime",
+      cwd: "packages/battle-runtime",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "run",
+        "test",
+        "src/unit-profile-admission-resilient-sphere.test.ts",
+      ],
+    },
+  ]);
+  const catalog = "packages/battle-runtime/src/battle-reducer/battle-codecs.ts";
+  assert.deepEqual(plan([catalog, guard, guard]).earlyTests, [
+    ...plan([catalog]).earlyTests,
+    ...actual.earlyTests,
+  ]);
+  for (const field of [
+    "packages",
+    "typechecks",
+    "typecheckExecution",
+    "tests",
+    "lints",
+  ])
+    assert.deepEqual(
+      actual[field],
+      plan([guard.replace("ongoing-spell-end.ts", "other.ts")])[field],
+    );
+});
+
+test("Sphere consumer prerequisite does not broaden to unrelated or test paths", () => {
+  for (const path of [
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/other.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts",
+  ]) {
+    const actual = verificationPlan({
+      base: "base",
+      revision: "head",
+      paths: [path],
+      lintPaths: [],
+      packages,
+      affected: packages,
+    });
+    assert.deepEqual(actual.earlyTests, []);
+  }
+});

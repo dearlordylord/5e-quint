@@ -1,0 +1,27 @@
+{
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "files": 382,
+  "classification": {
+    "actual-agreement": 298,
+    "known-divergence": 73,
+    "new-divergence": 10,
+    "skip": 1
+  },
+  "staleHistoricalTextsBefore": 9,
+  "staleHistoricalTextsAfter": 8,
+  "onlyChangedLedgerRow": "F80-bardic-inspiration",
+  "after": {
+    "case": "F80-bardic-inspiration",
+    "path": "oracle/fuzz/found/F80-bardic-inspiration.json",
+    "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "classification": "actual-agreement",
+    "actualStatus": "ok",
+    "staleKnown": false,
+    "known": null,
+    "reason": null
+  },
+  "sha256": {
+    "replay-cases-raw": "c397573af8503f1b99929b5a2e9d686df1136a838b77c40c7bf33ed64c7b2b84",
+    "replay-found-raw": "fb4b17b2e681a3af6e719b723f1b9f0dd509faeea0bedc17a5c94385b392cdd7"
+  }
+}

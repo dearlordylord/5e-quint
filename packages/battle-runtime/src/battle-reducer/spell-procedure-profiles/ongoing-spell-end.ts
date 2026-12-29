@@ -9,6 +9,7 @@ import {
   combatantIsEnclosed,
   isEnclosingBarrierEffect,
 } from "../enclosing-barrier.ts";
+import { combatantOnBattlefield } from "../away-from-battlefield.ts";
 import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -1124,6 +1125,13 @@ function ongoingSpellTargetIssue({
     Extract<SpellFillSet, { readonly tag: "ok" }>["ongoingSpellTarget"]
   >;
 }): string | null {
+  if (
+    !ongoingSpellTargetChoices(state, casterId).some((choice) =>
+      ongoingSpellTargetEquals(choice, target),
+    )
+  ) {
+    return "Ongoing spell target must be one of the offered targets.";
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !spatialFacts.some((fact) =>
@@ -1593,21 +1601,25 @@ function effectOnCreatureIsReachable(
   effect: BattleActiveEffect,
 ): boolean {
   return (
-    effect.kind === "spellObjectContactDamage" ||
-    effect.kind === "spatialMeleeSpellAttackProxy" ||
-    !barrierSeparates(state, casterId, ownerId) ||
-    (isEnclosingBarrierEffect(effect) && !combatantIsEnclosed(state, casterId))
+    !spellIsAwayWithItsTarget(state, ownerId, effect) &&
+    (effect.kind === "spellObjectContactDamage" ||
+      effect.kind === "spatialMeleeSpellAttackProxy" ||
+      !barrierSeparates(state, casterId, ownerId) ||
+      (isEnclosingBarrierEffect(effect) &&
+        !combatantIsEnclosed(state, casterId)))
   );
 }
 
 function emitterIsReachable(
   state: BattleState,
   casterId: CombatantId,
-  { attachment }: BattleTrackedOngoingSpellLightEmitter,
+  emitter: BattleTrackedOngoingSpellLightEmitter,
 ): boolean {
+  const { attachment } = emitter;
   return (
-    attachment.kind !== "combatant" ||
-    !barrierSeparates(state, casterId, attachment.combatantId)
+    !emitterIsAwayWithItsBearer(state, emitter) &&
+    (attachment.kind !== "combatant" ||
+      !barrierSeparates(state, casterId, attachment.combatantId))
   );
 }
 
@@ -1670,6 +1682,34 @@ function ongoingSpellTargetChoices(
   return choices;
 }
 
+/**
+ * Dispel Magic can't reach a spell on a creature that isn't on the battlefield,
+ * as it can't reach the creature (ASSUMPTIONS.md A119 and A173). What a
+ * creature's spell left on an object or as a weapon stays in reach.
+ */
+function spellIsAwayWithItsTarget(
+  state: BattleState,
+  targetId: CombatantId,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    (effect.kind === "spellEndTargetState" ||
+      isSpellCharmEffect(effect) ||
+      isSpellOnItsTarget(effect)) &&
+    combatantOnBattlefield(state, targetId) === undefined
+  );
+}
+
+function emitterIsAwayWithItsBearer(
+  state: BattleState,
+  { attachment }: BattleTrackedOngoingSpellLightEmitter,
+): boolean {
+  return (
+    attachment.kind === "combatant" &&
+    combatantOnBattlefield(state, attachment.combatantId) === undefined
+  );
+}
+
 function activeEffectOngoingSpellTargets(
   state: BattleState,
   ownerId: CombatantId,
@@ -1683,6 +1723,7 @@ function activeEffectOngoingSpellTargets(
       },
     ];
   }
+  if (spellIsAwayWithItsTarget(state, ownerId, effect)) return [];
   if (effect.kind === "spellEndTargetState" || isSpellCharmEffect(effect)) {
     return matchingSpellOnCombatantOccurrences(state, ownerId, effect, {
       kind: "combatant",
