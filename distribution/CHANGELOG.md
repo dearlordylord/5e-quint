@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- Plant Growth's Overgrowth runs in battle, through a new spell procedure,
+  `movementCostArea`. Its `spellAreaChoice` hole says `casterMayExcludeAreas`;
+  answer it with a `movementCostArea` value that names the area. The area stays
+  for the rest of the battle, in the snapshot's `movementCostAreas`. While there
+  is one, the `movement` hole asks for `movementCostArea`: state the feet of the
+  path inside each area, and each of them costs 4 feet of movement, plus the
+  extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217).
+  Enrichment takes 8 hours to cast and stays outside battle.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction

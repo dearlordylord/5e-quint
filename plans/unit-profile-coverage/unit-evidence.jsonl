@@ -777,3 +777,4 @@
 {"unitId":"silence","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SILENCE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-silence.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DIMENSION-DOOR"},"unitId":"dimension_door"}
 {"unitId":"magic_circle","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAGIC-CIRCLE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"}}
+{"unitId":"plant_growth","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-PLANT-GROWTH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"}}

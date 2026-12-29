@@ -544,6 +544,11 @@ const BattleDirectionalPersistentAreaMovementFactSchema = Schema.Struct({
   directionId: BattleLineDirectionId,
 });
 
+const BattleMovementCostAreaSchema = Schema.Struct({
+  areaId: BattleAreaId,
+  feetPerFoot: PositiveIntegerSchema,
+});
+
 const BattleMovementFactRequestSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("creatureSpaceTraversal"),
@@ -575,6 +580,10 @@ const BattleMovementFactRequestSchema = Schema.Union([
     areas: Schema.NonEmptyArray(
       BattleDirectionalPersistentAreaMovementFactSchema,
     ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("movementCostArea"),
+    areas: Schema.NonEmptyArray(BattleMovementCostAreaSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("controlledVerticalSuspensionMovement"),
@@ -4931,6 +4940,7 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("spellAreaChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
+    casterMayExcludeAreas: Schema.optionalKey(Schema.Literal(true)),
     area: Schema.Union([
       Schema.Struct({
         kind: Schema.Literal("pointOriginSphere"),
@@ -6391,6 +6401,14 @@ const BattleMovementFillValueCommonSchemaFields = {
   directionalPersistentAreaMovement: Schema.optionalKey(
     BattleDirectionalPersistentAreaMovementFactSchema,
   ),
+  movementCostArea: Schema.optionalKey(
+    Schema.Struct({
+      kind: Schema.Literal("movementCostArea"),
+      crossings: Schema.NonEmptyArray(
+        Schema.Struct({ areaId: BattleAreaId, distanceFeet: MovementFeet }),
+      ),
+    }),
+  ),
   creatureSpaceTraversal: Schema.optionalKey(
     Schema.Struct({
       kind: Schema.Literal("occupiedCreatureSpaceTraversal"),
@@ -7058,6 +7076,10 @@ const battleFillUnionSchema = () =>
           kind: Schema.Literal("soundlessArea"),
           areaId: BattleAreaId,
           insideIds: Schema.Array(CombatantId),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("movementCostArea"),
+          areaId: BattleAreaId,
         }),
         Schema.Struct({
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
@@ -10309,6 +10331,7 @@ function serializedBattleHoleExecutionReferences(
         acrobaticMovement: () => [],
         fixedCostMovementReplacement: () => [],
         directedMove: () => [],
+        movementCostArea: () => [],
         areaDifficultTerrain: ({ sources }) =>
           sources.flatMap((area) => [
             owned(area.sourceProcedureRef, area.sourceCombatantId),
@@ -12604,6 +12627,7 @@ const BattleSnapshotCommonFields = {
       insideIds: Schema.Array(CombatantId),
     }),
   ),
+  movementCostAreas: Schema.Array(BattleMovementCostAreaSchema),
   soundlessAreas: Schema.Array(
     Schema.Struct({
       sourceCombatantId: CombatantId,

@@ -217,6 +217,7 @@ const LASTING_AREA_PROCEDURES: Readonly<
   persistentAreaTrait: true,
   repeatableAreaSaveDamage: true,
   soundlessArea: true,
+  movementCostArea: true,
 };
 
 /**

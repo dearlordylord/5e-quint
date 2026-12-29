@@ -128,6 +128,14 @@ function movementFactRequests(
     ...(isReadonlyArrayNonEmpty(areas)
       ? [{ kind: "directionalPersistentAreaMovement" as const, areas }]
       : []),
+    ...(isReadonlyArrayNonEmpty(state.movementCostAreas)
+      ? [
+          {
+            kind: "movementCostArea" as const,
+            areas: state.movementCostAreas,
+          },
+        ]
+      : []),
     ...(suspension === undefined
       ? []
       : [

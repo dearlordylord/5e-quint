@@ -22,6 +22,7 @@ import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condit
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
 import { soundlessAreaProfile } from "./soundless-area.ts";
+import { movementCostAreaProfile } from "./movement-cost-area.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
@@ -946,6 +947,14 @@ const sunlightEmissionRegistration: SunlightEmissionRegistration =
     sunlightEmissionProfile,
   );
 
+type MovementCostAreaRegistration = RegisteredProfileDeclaration<
+  typeof movementCostAreaProfile
+>;
+const movementCostAreaRegistration: MovementCostAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof movementCostAreaProfile>(
+    movementCostAreaProfile,
+  );
+
 type SoundlessAreaRegistration = RegisteredProfileDeclaration<
   typeof soundlessAreaProfile
 >;
@@ -1176,6 +1185,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   creatureTypeWardedArea: creatureTypeWardedAreaRegistration,
   sunlightEmission: sunlightEmissionRegistration,
   soundlessArea: soundlessAreaRegistration,
+  movementCostArea: movementCostAreaRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

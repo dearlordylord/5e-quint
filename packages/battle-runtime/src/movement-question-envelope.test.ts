@@ -241,6 +241,7 @@ function namesProcedure(
       return { ...request, sourceProcedureRef };
     case "creatureSpaceTraversal":
     case "acrobaticMovement":
+    case "movementCostArea":
     case "fixedCostMovementReplacement":
     case "directedMove":
       return request;

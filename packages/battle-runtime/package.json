@@ -77,6 +77,7 @@
     "test:mbt:cloudkill-area-hazard": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/cloudkill-area-hazard.mbt.test.ts",
     "test:mbt:sleet-storm-area-hazard": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/sleet-storm-area-hazard.mbt.test.ts",
     "test:mbt:slow-active-penalties": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/slow-active-penalties.mbt.test.ts",
+    "test:mbt:movement-cost-area": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/movement-cost-area.mbt.test.ts",
     "test:mbt:soundless-area": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/soundless-area.mbt.test.ts",
     "test:mbt:spell-created-held-object-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-created-held-object-lifecycle.mbt.test.ts",
     "test:mbt:spell-sequencing-integration": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-sequencing-integration.mbt.test.ts",

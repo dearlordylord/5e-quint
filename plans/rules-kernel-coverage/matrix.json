@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 299,
-    "covered": 282,
+    "total": 300,
+    "covered": 283,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 251,
+      "battle": 252,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 282,
+      "covered": 283,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -10719,6 +10719,38 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell rolls a die at the end of each of its caster's turns, and on a high roll takes the caster to the Ethereal Plane, out of reach, until the start of its next turn or the end of the spell"
+    },
+    {
+      "id": "BATTLE.SPELL.MOVEMENT_COST_AREA",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/movement-cost-area.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-cost-area.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-movement-cost-area"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Plant Growth",
+        ".references/srd-5.2.1/rules-glossary.md#Difficult Terrain"
+      ],
+      "title": "Battle spell's area sets what each foot of movement through it costs, for the rest of the battle"
     }
   ],
   "battleHoleFrontier": [
@@ -15040,6 +15072,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA"],
       "profileId": "spell.invocation-creature-type-warded-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MOVEMENT_COST_AREA"],
+      "profileId": "spell.invocation-movement-cost-area"
     }
   ],
   "qntOwnerRoles": [
@@ -20628,6 +20664,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Pure rules for what a walk through areas with a price per foot costs, and which reports of such a walk are refused.",
+      "obligationIds": ["BATTLE.SPELL.MOVEMENT_COST_AREA"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for walks inside, partly inside and outside such areas, through two areas, on Difficult Terrain, and for reports that don't fit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -23000,6 +23048,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt",
       "role": "semantic-core"
     },
     {
@@ -32649,6 +32707,30 @@
         "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "set",
+        "set-operators",
+        "fold",
+        "forall",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.MOVEMENT_COST_AREA",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -32984,6 +33066,7 @@
     "spell.invocation-mirror-image-hit-interception",
     "spell.invocation-mist-cloud-form",
     "spell.invocation-moonbeam-movable-zone",
+    "spell.invocation-movement-cost-area",
     "spell.invocation-object-contact-damage",
     "spell.invocation-object-light",
     "spell.invocation-ongoing-spell-ending",

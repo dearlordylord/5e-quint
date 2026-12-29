@@ -27,34 +27,9 @@ import {
   crossesSpaceOf,
   goesAsDirected,
   landsSafely,
+  movementSpentBy,
   movesBy,
 } from "./movement-answers.test-support.ts";
-
-const CheckpointSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        checkpoint: Schema.Struct({
-          combatants: Schema.Array(
-            Schema.Struct({
-              combatantId: Schema.String,
-              movement: Schema.Struct({ spentFeet: Schema.Number }),
-            }),
-          ),
-        }),
-      }),
-    }),
-  }),
-});
-
-async function movementSpentBy(table: Table, id: string) {
-  const { json } = await table.call("read_battle_state", {});
-  return Schema.decodeUnknownSync(CheckpointSchema)(
-    json,
-  ).operation.result.envelope.checkpoint.combatants.find(
-    ({ combatantId }) => combatantId === id,
-  )?.movement.spentFeet;
-}
 
 const labelled = (label: string) => (act: { readonly label: string }) =>
   act.label === label;
