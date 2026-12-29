@@ -202,6 +202,28 @@ describe.each(SURFACES)(
               "ray_of_enfeeblement",
               "option_b",
             ],
+            byQuestion: {
+              "class_wizard:c:wizard_spellbook_choices": [
+                "burning_hands",
+                "chromatic_orb",
+                "mage_armor",
+                "magic_missile",
+                "shield",
+                "sleep",
+              ],
+              "class_wizard:c:wizard_spellbook_choices:g:2": [
+                "detect_magic",
+                "feather_fall",
+              ],
+              "class_wizard:c:wizard_spellbook_choices:g:3": [
+                "ray_of_enfeeblement",
+                "acid_arrow",
+              ],
+              "wizard_evocation_savant:c:wizard_spellbook_choices:g:3": [
+                "scorching_ray",
+                "shatter",
+              ],
+            },
           });
           await table.act(castsSpell("Ray of Enfeeblement"), [
             castsAtOnly(OGRE),
