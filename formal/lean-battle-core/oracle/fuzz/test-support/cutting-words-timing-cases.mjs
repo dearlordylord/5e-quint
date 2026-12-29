@@ -57,6 +57,16 @@ function run(scenario) {
   observation.faultHitDelta = observation.faultHitsAfter - faultHitsBefore;
   observation.faultObservations = (engine.cuttingWordsFaultObservations ?? []).slice(faultHitsBefore, observation.faultHitsAfter);
   observation.failures = cuttingWordsTimingFailures(observation);
+  testCase.inputs = [testCase.inputs.slice(0, 4), ...testCase.inputs.slice(4)];
+  if (!planted) {
+    const replay = new Battle(testCase);
+    assert.deepEqual(opening(replay).state, observation.before);
+    const rows = testCase.inputs.map((input) => play(replay, input));
+    assert.ok(rows.every((row) => row.result === "accepted"), "the exported grouped history must replay all accepted inputs");
+    assert.deepEqual(rows[0].state, observation.afterCut, "grouping must preserve the actual after-Cutting-Words checkpoint");
+    assert.deepEqual(replay.observe(), observation.final, "grouping must preserve the actual final resources and damage");
+    observation.exportReplay = { rows, matchesAfterCut: true, matchesFinal: true };
+  }
   return observation;
 }
 
