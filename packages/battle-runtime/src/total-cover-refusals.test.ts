@@ -182,9 +182,14 @@ describe("direct targeting refusal reasons", () => {
     const distance = facts.find((fact) => fact.kind === "attackTargetDistance");
     if (distance === undefined || distance.kind !== "attackTargetDistance")
       throw new Error("Expected weapon distance.");
+    const conflictingDistance = attack
+      .target("total", 10)
+      .spatialFacts?.find((fact) => fact.kind === "attackTargetDistance");
+    if (conflictingDistance === undefined)
+      throw new Error("Expected the conflicting weapon distance.");
     const refused = attack.answer({
       ...target,
-      spatialFacts: [...facts, { ...distance, distanceFeet: movementFeet(10) }],
+      spatialFacts: [...facts, conflictingDistance],
     });
     expect(refused).toMatchObject({
       tag: "invalid",
