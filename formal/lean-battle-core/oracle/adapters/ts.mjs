@@ -1190,8 +1190,10 @@ class Battle {
         ])].sort(),
         slots: slotsOf(c.origin.spellcasting?.spellSlots ?? []),
         uses: Object.fromEntries([
-          ...(live.origin.resources ?? []).map((r) => [this.resourceName(id, r),
-            br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
+          // This numeric projection reports finite counts only. Unlimited use-count resources have no remaining count;
+          // their usedThisTurn flag and native marks are outside this observation schema.
+          ...(live.origin.resources ?? []).filter(({ resource }) => resource.kind !== "use_count" || resource.cap.kind !== "unlimited")
+            .map((r) => [this.resourceName(id, r), br.characterBattleResourceIsPointPool(r) ? r.pointsRemaining : r.usesRemaining]),
           ...(live.origin.execution?.resourcePools ?? []).filter((r) => r.kind === "failedSavingThrowSuccess")
             .map((r) => ["legendary-resistance", Number(r.usesRemaining)]),
           // N4: only if the sheet lists it.
