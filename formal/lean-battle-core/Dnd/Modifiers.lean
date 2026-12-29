@@ -60,14 +60,22 @@ def Contribution.sum (l : List Contribution) : Contribution := l.foldr (· + ·)
 def Modes.resolve (m : Modes) : RollMode :=
   combineRollModes (List.replicate m.adv .advantage ++ List.replicate m.dis .disadvantage)
 
+/-- Its own numbers, subject to the declarative benefit requirements. -/
+def EffectKind.ownContribution (k : EffectKind) (c : Creature) : Contribution :=
+  if k.benefits c then k.contribution else {}
+
+@[simp] theorem EffectKind.ownContribution_always (k : EffectKind) (c : Creature)
+    (h : k.contributionRequires = []) : k.ownContribution c = k.contribution := by
+  simp [EffectKind.ownContribution, EffectKind.benefits, h]
+
 /-- What `k` adds to the rolls around `c`: its own contribution and that of its conditions. -/
 def EffectKind.totalOn (k : EffectKind) (c : Creature) : Contribution :=
-  k.contribution + .sum ((k.tagsOn c).map (·.contribution))
+  k.ownContribution c + .sum ((k.tagsOn c).map (·.contribution))
 
 /-- What one effect that lies on `c` adds: nothing of its own while a stronger casting of the same spell counts, but always what its
 conditions do. -/
 def EffectInstance.share (c : Creature) (e : EffectInstance) : Contribution :=
-  (if c.heeds e then e.kind.contribution else {}) + .sum ((e.kind.tagsOn c).map (·.contribution))
+  (if c.heeds e then e.kind.ownContribution c else {}) + .sum ((e.kind.tagsOn c).map (·.contribution))
 
 /-- What modifies `c` without any effect. -/
 def RuleSet.ownContribution (rs : RuleSet) (c : Creature) : Contribution :=
@@ -402,7 +410,7 @@ theorem Creature.once.heeds {c : Creature} (h : c.once) {e : EffectInstance} (he
 theorem Creature.counting_all {c : Creature} (h : c.once) : c.counting = c.effects :=
   List.filter_eq_self.mpr fun _ he => h.heeds he
 
-/-- An effect that counts adds all of it. -/
+/-- An effect that counts adds its eligible own numbers and all actual condition contributions. -/
 theorem EffectInstance.share_all {c : Creature} {e : EffectInstance} (h : c.heeds e = true) : e.share c = e.kind.totalOn c := by
   simp [share, h, EffectKind.totalOn]
 
@@ -490,8 +498,9 @@ theorem _root_.Dnd.Creature.newest_leads {c : Creature} {e : EffectInstance} {es
     have hb := (List.mem_cons.mp hb).resolve_left fun h => hx (hn ▸ h ▸ rfl)
     exact (ht a ha b hb hx hn hp).imp id (.imp id .inl)
 
-/-- The order in which effects were gained does not matter, as long as the same castings count. -/
-theorem contribution_perm {c : Creature} {es : List EffectInstance} (h : c.effects.Perm es) (ho : c.SameLead es) :
+/-- The order in which effects were gained does not matter, as long as the same castings count and their benefit requirements stay unchanged. -/
+theorem contribution_perm {c : Creature} {es : List EffectInstance} (h : c.effects.Perm es) (ho : c.SameLead es)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution { c with effects := es } = e.kind.ownContribution c) :
     rs.contribution { c with effects := es } = rs.contribution c := by
   have hh : ∀ k : EffectKind, k.hangs { c with effects := es } = k.hangs c := fun k => by simp only [EffectKind.hangs, h.any_eq]
   have ha : Creature.admits { c with effects := es } = c.admits := by
@@ -506,7 +515,7 @@ theorem contribution_perm {c : Creature} {es : List EffectInstance} (h : c.effec
   have : ∀ e ∈ es, e.share { c with effects := es } = e.share c := fun e he => by
     have hd : Creature.heeds { c with effects := es } e = c.heeds e := by
       unfold Creature.heeds; rw [ho e (h.mem_iff.mpr he), hh]
-    unfold EffectInstance.share; rw [hd]
+    unfold EffectInstance.share; rw [hd, hb e (h.mem_iff.mpr he)]
     simp only [EffectKind.tagsOn, EffectKind.live, hh, ha]
   simp only [contribution_effects, ownContribution, hp, Creature.ownTags, ha]
   rw [Contribution.sum_perm (h.map _), List.map_congr_left this]
@@ -529,31 +538,32 @@ theorem _root_.Dnd.sum_heeded (l : List EffectInstance) (p : EffectInstance → 
   | cons e l ih => cases h : p e <;> simp [h, ih]
 
 theorem _root_.Dnd.EffectInstance.share_ac (c : Creature) (e : EffectInstance) :
-    (e.share c).acBonus = if c.heeds e then e.kind.contribution.acBonus else 0 := by
+    (e.share c).acBonus = if c.heeds e then (e.kind.ownContribution c).acBonus else 0 := by
   unfold EffectInstance.share; rw [Contribution.add_acBonus, tags_ac]; split <;> simp
 
 /-- Conditions never touch Armor Class. -/
 theorem _root_.Dnd.EffectKind.totalOn_ac (k : EffectKind) (c : Creature) :
-    (k.totalOn c).acBonus = k.contribution.acBonus := by
+    (k.totalOn c).acBonus = (k.ownContribution c).acBonus := by
   simp [EffectKind.totalOn, tags_ac]
 
 /-- Armor Class is the base plus the sum of all bonuses, in any order. -/
 theorem ac_eq_sum (c : Creature) (ha : c.plainArmor) :
     rs.ac c = c.armorClass
       + ((rs.passivesOf c).map (·.contribution.acBonus)).sum
-      + (c.counting.map (·.kind.contribution.acBonus)).sum := by
+      + (c.counting.map (fun e => (e.kind.ownContribution c).acBonus)).sum := by
   have : (Contribution.sum (c.ownTags.map (·.contribution))).acBonus = 0 := tags_ac _
   simp only [rs.ac_plain ha, contribution_effects, ownContribution, Contribution.sum_append,
     Contribution.add_acBonus, this, Contribution.sum_acBonus,
     List.map_map, Function.comp_def, Int.add_assoc, EffectInstance.share_ac, Int.zero_add, Creature.counting, sum_heeded]
 
-theorem ac_perm {c : Creature} {es : List EffectInstance} (h : c.effects.Perm es) (ho : c.SameLead es) :
+theorem ac_perm {c : Creature} {es : List EffectInstance} (h : c.effects.Perm es) (ho : c.SameLead es)
+    (hb : ∀ e ∈ c.effects, e.kind.ownContribution { c with effects := es } = e.kind.ownContribution c) :
     rs.ac { c with effects := es } = rs.ac c := by
   have hm : Creature.mod { c with effects := es } = c.mod := by
     funext a; simp only [Creature.mod, Creature.score]
     congr 1
     exact (h.symm.map _).foldr_eq' (fun x _ y _ z => by omega) _
-  simp only [ac, Creature.baseArmor, contribution_perm rs h ho, hm]
+  simp only [ac, Creature.baseArmor, contribution_perm rs h ho hb, hm]
   rw [(h.symm.filterMap _).foldr_eq' (fun x _ y _ z => by omega) (_ : Int),
     (h.symm.filterMap _).foldr_eq' (fun x _ y _ z => by omega) (_ : Int)]
 

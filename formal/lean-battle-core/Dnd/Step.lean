@@ -420,7 +420,7 @@ def Amount.eval (rs : RuleSet) (c : Creature) : Amount → Nat
   | .plain n => n
   | .extraAttacks => rs.extraAttacks c
   | .multiattack => (rs.multiattack c).length
-  | .speed k => min 100 (if c.effects.any (fun e => (e.kind.barsOn c).contains .movement) then 0 else c.speedOf k)
+  | .speed k => min 100 (c.effectiveSpeed k)
   | .halfSpeed k => min 100 (c.speedOf k / 2)
 
 /-- How many of them must not be the Magic action. -/
@@ -1118,7 +1118,7 @@ def eligible (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : Rea
     Bool :=
   match s.creature? r, s.creature? ctx.source with
   | some c, some d =>
-    (c.life == .alive) != spec.posthumous && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
+    spec.allowsResponderLife c.life && (spec.forced || s.together r ctx.source) && s.inRole r c ctx spec.role && rs.stands s ctx spec.trigger &&
       s.standing ctx r spec && (spec.forced || !ctx.facts.says r (.cannotReact spec.id)) &&
       spec.requires.all (s.meets r c) && spec.sourceRequires.all (s.meets ctx.source d) &&
       (spec.targetRequires.isEmpty ||

@@ -184,13 +184,21 @@ theorem demanded_iff (hmem : save ∈ rs.reactions)
         have : r' = ctx.target := by simpa [State.inRole, save] using h.role
         subst this
         cases hd'.symm.trans hy
-        exact ⟨rfl, rfl, by omega, hlife ▸ (h.alive.mpr rfl), h.requires .concentrating (by simp [save])⟩
+        have hcon := h.requires .concentrating (by simp [save])
+        have halive : d'.life = .alive := by
+          by_cases halive : d'.life = .alive
+          · exact halive
+          · have hdown : (s.dealDamage ctx.target taken crit).lifeOf ctx.target ≠ .alive := by
+              simpa [State.lifeOf, hd'] using halive
+            obtain ⟨j, x, hx, e, he, hk, hs⟩ := concentrates_iff.mp hcon
+            exact False.elim (damage_drops_concentration hdown hx e he hk hs)
+        exact ⟨rfl, rfl, by omega, hlife ▸ halive, hcon⟩
       · cases hf
     · rintro ⟨rfl, rfl, _, hl, hcon⟩
       refine ⟨ctx.target, State.mem_responders.mpr (State.lt_of_creature hd'), save, hmem, rfl, ?_,
         .inl ⟨rfl, by rw [one_consequence (.inl rfl)]; exact List.mem_singleton.mpr rfl⟩⟩
       exact (mayReact_iff (rs := rs) (ctx := ctx') hd' hc').mpr
-        { alive := iff_of_true (hlife.trans hl) rfl, role := by simp [State.inRole, save, ctx'], pays := .inl rfl
+        { lifeAllowed := by simp [ReactionSpec.allowsResponderLife, save, hlife.trans hl], role := by simp [State.inRole, save, ctx'], pays := .inl rfl
           requires := by simpa [save, State.meets] using hcon }
 
 /-- The rule in SRD terms: a living creature saves for a blow exactly when it is

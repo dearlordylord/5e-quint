@@ -74,9 +74,5 @@
    "attack-again fighter",
    "d20 10"
   ]
- ],
- "known": {
-  "finding": "F88",
-  "says": "at input 5 \"attack-again fighter & d20 10\": TS [accepted; turn.attacks: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by ranger against fighter disadvantage]"
- }
+ ]
 }
