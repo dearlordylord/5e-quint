@@ -1,0 +1,47 @@
+[mbt-proof-check] waiting: pnpm at 2026-12-29T15:32:25Z holder: 2026-12-29T15:31:36Z pid=1864861 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 22 GiB and 1 of 1 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T15:32:28Z after 2384ms
+
+ RUN  v4.1.11 /tmp/1349-movement-final-mbt/packages/battle-runtime
+
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2278 ms, simulation 95 ms, replay 1235 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initTactical) 3611ms
+stderr | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath)
+[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2235 ms, simulation 86 ms, replay 857 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ ✓ src/movement-return-order.mbt.test.ts > matches Quint for movement order around a restored Ready Ray (initPrePath) 3179ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2360 ms, simulation 79 ms, replay 404 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary) 2844ms
+stderr | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2368 ms, simulation 73 ms, replay 647 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ ✓ src/ordinary-move-spike-ray.mbt.test.ts > matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild) 3089ms
+stderr | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[mbt] battle-runtime-ready-movement-unopposed.mbt.qnt: 1 traces, cache miss 2188 ms, simulation 78 ms, replay 598 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ ✓ src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes 2865ms
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  15:32:29
+   Duration  39.64s (transform 17.23s, setup 0ms, import 23.87s, tests 15.59s, environment 0ms)
+
