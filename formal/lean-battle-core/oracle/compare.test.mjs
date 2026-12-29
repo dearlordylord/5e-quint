@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-accounting-'));
+try {
+  fs.copyFileSync(new URL('./compare.mjs', import.meta.url), path.join(temporary, 'compare.mjs'));
+  for (const name of ['sheets.json', 'sheets.generated.json', 'vocabulary.json', 'vocabulary.generated.json']) fs.writeFileSync(path.join(temporary, name), '{}');
+  const { compareCase } = await import(pathToFileURL(path.join(temporary, 'compare.mjs')));
+  const testCase = { roster: [], inputs: ['end'] };
+  const line = (kind = 'command') => ({ result: 'accepted', state: { creatures: {}, action: 1, attacks: 0, bonusAction: 1, movement: 30, actor: 'a', round: 1, ask: { kind } } });
+  const full = { log: [line(), { ...line(), input: 'end' }] };
+  assert.equal(compareCase(testCase, full, full).status, 'ok');
+  for (const [ts, lean] of [[{ log: [] }, { log: [] }], [full, { log: [] }], [{ log: [] }, full], [full, { log: [line()] }], [{ log: [line()] }, full], [{ log: [line()] }, { log: [line()] }]]) {
+    assert.notEqual(compareCase(testCase, ts, lean).status, 'ok', 'empty or truncated replay must not establish agreement');
+  }
+  assert.equal(compareCase({ roster: [], inputs: [] }, { log: [line()] }, { log: [line()] }).status, 'ok', 'fuzz opening prefix is complete with no declared inputs');
+  assert.notEqual(compareCase(testCase, { log: [{ ...line('finished'), input: 'end' }] }, full).status, 'ok', 'a finished tail cannot replace the opening state');
+  const finished = { log: [{ ...line('finished'), input: null }] };
+  assert.equal(compareCase(testCase, finished, finished).status, 'ok', 'legitimate early battle finish remains comparable');
+  const cases = path.join(temporary, 'cases'); fs.mkdirSync(cases);
+  for (const name of ['a', 'b']) fs.writeFileSync(path.join(cases, `${name}.json`), JSON.stringify(testCase));
+  assert.equal(compareCase(testCase, { log: [line(), line()] }, { log: [line(), line('finished')] }).status, 'ok', 'N5 ignores only post-victory turn and question differences');
+  const tsFile = path.join(temporary, 'ts.ndjson'), leanFile = path.join(temporary, 'lean.ndjson');
+  const ledger = path.join(temporary, 'ledger.ndjson'), manifest = path.join(temporary, 'manifest.json');
+  fs.writeFileSync(manifest, JSON.stringify(['a', 'b'].map(name => path.join(cases, `${name}.json`))));
+  const run = (ts, lean) => {
+    fs.writeFileSync(tsFile, typeof ts === 'string' ? ts : ts.map(x => JSON.stringify(x)).join('\n'));
+    fs.writeFileSync(leanFile, lean.map(x => JSON.stringify(x)).join('\n'));
+    const result = spawnSync(process.execPath, [path.join(temporary, 'compare.mjs'), tsFile, leanFile, cases, '--manifest', manifest, '--ledger', ledger, '--revision', 'test-revision'], { encoding: 'utf8' });
+    return { ...result, rows: fs.readFileSync(ledger, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) };
+  };
+  let result = run([{ case: 'a', ...full }], [{ case: 'a', ...full }]);
+  assert.notEqual(result.status, 0); assert.equal(result.rows.length, 2);
+  assert.equal(result.rows.find(x => x.case === 'b').classification, 'infrastructure-failure');
+  result = run([{ case: 'a', ...full }, { case: 'a', ...full }], [{ case: 'a', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  result = run([{ case: 'a', ...full }], [{ case: 'a', ...full }, { case: 'a', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  result = run([], []);
+  assert.equal(result.rows.length, 2); assert.ok(result.rows.every(x => x.classification === 'infrastructure-failure'));
+  fs.writeFileSync(manifest, JSON.stringify([path.join(cases, 'a.json')]));
+  result = run([{ case: 'a', ...full }], [{ case: 'a', ...full }]);
+  assert.equal(result.status, 0); assert.deepEqual(result.rows.map(x => x.case), ['a'], 'subset manifest owns the requested replay set');
+  result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...full }]);
+  assert.notEqual(result.status, 0); assert.equal(result.rows.find(x => x.case === 'b').classification, 'infrastructure-failure');
+  fs.writeFileSync(manifest, JSON.stringify(['a', 'b'].map(name => path.join(cases, `${name}.json`))));
+  result = run('{broken json', []);
+  assert.notEqual(result.status, 0); assert.ok(result.rows.every(x => x.classification === 'infrastructure-failure'));
+  result = run([{ case: 'a', log: [null] }], [{ case: 'a', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  const knownCase = { ...testCase, known: { finding: 'F999', says: 'historical disagreement' } };
+  fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify(knownCase));
+  result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...full }, { case: 'b', ...full }]);
+  const stale = result.rows.find(x => x.case === 'a');
+  assert.equal(stale.classification, 'actual-agreement'); assert.equal(stale.staleKnown, true); assert.equal(stale.revision, 'test-revision');
+  result = run([{ case: 'a', log: [], error: 'crash: setup failed' }], [{ case: 'a', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'infrastructure-failure');
+  const different = { log: [line(), { ...line(), input: 'end', state: { ...line().state, action: 0 } }] };
+  fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify(testCase));
+  result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...different }, { case: 'b', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'new-divergence');
+  fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify({ ...testCase, known: { finding: 'F999', says: compareCase(testCase, full, different).text } }));
+  result = run([{ case: 'a', ...full }, { case: 'b', ...full }], [{ case: 'a', ...different }, { case: 'b', ...full }]);
+  assert.equal(result.status, 0); assert.equal(result.rows.find(x => x.case === 'a').classification, 'known-divergence');
+  fs.writeFileSync(path.join(cases, 'a.json'), JSON.stringify(testCase));
+  result = run([{ case: 'a', log: [], error: 'unsupported: missing adapter command' }], [{ case: 'a', ...full }]);
+  assert.equal(result.rows.find(x => x.case === 'a').classification, 'skip');
+  console.log('Oracle accounting controls passed: complete replay, empty/truncated logs, early finish, missing/duplicate outputs, stale historical text and setup failure.');
+} finally { fs.rmSync(temporary, { recursive: true, force: true }); }

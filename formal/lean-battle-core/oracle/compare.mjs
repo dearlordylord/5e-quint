@@ -93,6 +93,20 @@ const sheets = { ...table("sheets.generated.json"), ...table("sheets.json") };
 
 /** The verdict about one case from the documents of both sides: `t` of the engine, `l` of Lean or undefined. `oracle/fuzz` asks this too. */
 export function compareCase(testCase, t, l) {
+  const incomplete = (record, engine) => {
+    if (!record) return `${engine} printed nothing`;
+    if (record.error) return null;
+    if (!Array.isArray(record.log) || !record.log.length) return `${engine} printed no opening state`;
+    if (record.log[0]?.input != null) return `${engine} printed no opening state`;
+    if (record.log.some((line) => !line?.state?.ask || !line.state.creatures)) return `${engine} printed a malformed state`;
+    const finished = record.log.findIndex((line) => line.state?.ask?.kind === "finished");
+    if (record.log.length < testCase.inputs.length + 1 && finished < 0)
+      return `${engine} replay stopped after ${record.log.length - 1} of ${testCase.inputs.length} inputs`;
+    return null;
+  };
+  const infrastructure = incomplete(t, "TS") ?? incomplete(l, "Lean");
+  if (infrastructure) return { status: "SKIP", verdict: null, text: null, error: infrastructure,
+    infrastructure: true, blocks: { ts: [], lean: [] } };
   const uses = Object.fromEntries(testCase.roster.map((e) => [e.id, Object.keys(({ ...sheets[e.sheet], ...e.with }).uses ?? {})]));
   const a = normalize(t.log, uses, l?.log ?? [], t.log), b = normalize(l?.log ?? [], uses, l?.log ?? [], t.log);
   let verdict = null;
@@ -134,31 +148,72 @@ export function compareCase(testCase, t, l) {
 function main([tsFile, leanFile, casesDir, ...flags]) {
   const verbose = flags.includes("--verbose");
   const logs = flags.includes("--logs") ? flags[flags.indexOf("--logs") + 1] : null;
-  const read = (file) => new Map(fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).map((d) => [d.case, d]));
+  const option = (flag) => flags.includes(flag) ? flags[flags.indexOf(flag) + 1] : null;
+  const read = (file) => {
+    const records = new Map(), duplicates = new Set(), errors = [];
+    for (const [index, line] of fs.readFileSync(file, "utf8").split("\n").entries()) {
+      if (!line.trim()) continue;
+      try {
+        const record = JSON.parse(line);
+        if (typeof record.case !== "string" || !Array.isArray(record.log)) throw Error("expected case and log");
+        if (records.has(record.case)) duplicates.add(record.case);
+        records.set(record.case, record);
+      } catch (error) { errors.push(`line ${index + 1}: ${error.message}`); }
+    }
+    return { records, duplicates, errors };
+  };
   const ts = read(tsFile), lean = read(leanFile);
+  const manifest = option("--manifest");
+  const files = manifest ? JSON.parse(fs.readFileSync(manifest, "utf8"))
+    : fs.readdirSync(casesDir).filter((name) => name.endsWith(".json")).sort().map((name) => path.join(casesDir, name));
+  const names = new Set(), rows = [];
   const counts = { ok: 0, DIFF: 0, SKIP: 0 }, recorded = { DIFF: 0, SKIP: 0 };
-  for (const [name, t] of ts) {
-    const testCase = JSON.parse(fs.readFileSync(path.join(casesDir, `${name}.json`), "utf8"));
-    const l = lean.get(name);
-    let { status, verdict, text, error, blocks } = compareCase(testCase, t, l), note = text ?? error ?? "";
+  for (const file of files) {
+    const name = path.basename(file, ".json");
+    const testCase = JSON.parse(fs.readFileSync(file, "utf8"));
+    const t = ts.records.get(name), l = lean.records.get(name);
+    const faults = [names.has(name) && "duplicate manifest case", ts.duplicates.has(name) && "duplicate TS output",
+      lean.duplicates.has(name) && "duplicate Lean output", ...ts.errors.map((error) => `TS ${error}`),
+      ...lean.errors.map((error) => `Lean ${error}`), !t && "TS printed nothing", !l && "Lean printed nothing"].filter(Boolean);
+    names.add(name);
+    let result = faults.length ? { status: "SKIP", error: faults.join("; "), infrastructure: true, blocks: { ts: [], lean: [] } }
+      : compareCase(testCase, t, l);
+    let { status, verdict, text, error, blocks } = result, note = text ?? error ?? "";
+    const actualStatus = status;
+    const infrastructure = result.infrastructure || Boolean(t?.error?.startsWith("crash:") || l?.error?.startsWith("crash:"));
+    const historical = testCase.known;
+    const matchesKnown = Boolean(historical && note === historical.says && !infrastructure);
+    const staleKnown = Boolean(historical && !matchesKnown);
+    const classification = infrastructure ? "infrastructure-failure" : actualStatus === "ok" ? "actual-agreement"
+      : actualStatus === "SKIP" ? "skip" : matchesKnown ? "known-divergence" : "new-divergence";
+    rows.push({ case: name, path: file, revision: option("--revision") ?? null, classification, actualStatus,
+      staleKnown, known: historical ?? null, reason: note || null });
     if (logs) for (const [engine, own] of Object.entries(blocks))
       fs.writeFileSync(path.join(logs, `${name}.${engine}.log`), own.map((x) => `> ${x.input}\n${x.lines.map((y) => `  ${y}`).join("\n")}\n`).join(""));
-    const ms = `ts ${t.ms} ms, lean ${l?.ms ?? "-"} ms`;
-    // `known` in a case records a finding of README.md with the exact disagreement, or the exact reason why it is not played. Anything else is news.
-    if (testCase.known) {
-      const { finding, says } = testCase.known;
-      if (note === says) { note = `[${finding}, on record] ${note}`; recorded[status]++; }
-      else { if (status === "ok") status = "DIFF"; note = `[${finding} is on record with another text] ${note || "the engines agree now"}`; }
+    const ms = `ts ${t?.ms ?? "-"} ms, lean ${l?.ms ?? "-"} ms`;
+    if (historical) {
+      if (matchesKnown) { note = `[${historical.finding}, on record] ${note}`; recorded[status]++; }
+      else { if (status === "ok") status = "DIFF"; note = `[${historical.finding} is on record with another text] ${note || "the engines agree now"}`; }
     }
     counts[status]++;
     console.log(`${status.padEnd(5)} ${name.padEnd(28)} ${ms.padEnd(24)} ${note.slice(0, verbose ? undefined : 330)}`);
     if (verbose && verdict) console.log(`        TS says: ${verdict.raw[0] || "-"}\n        Lean says: ${verdict.raw[1] || "-"}`);
   }
-  for (const name of lean.keys()) if (!ts.has(name)) { counts.SKIP++; console.log(`SKIP  ${name} TS printed nothing`); }
+  for (const name of new Set([...ts.records.keys(), ...lean.records.keys()])) if (!names.has(name)) {
+    counts.SKIP++;
+    rows.push({ case: name, path: null, revision: option("--revision") ?? null,
+      classification: "infrastructure-failure", actualStatus: "SKIP", staleKnown: false, known: null, reason: "output outside requested manifest" });
+    console.log(`SKIP  ${name} output outside requested manifest`);
+  }
+  const classifications = Object.fromEntries(["actual-agreement", "known-divergence", "new-divergence", "skip", "infrastructure-failure"]
+    .map((kind) => [kind, rows.filter((row) => row.classification === kind).length]));
+  console.log(`replays: ${JSON.stringify(classifications)}; stale known text: ${rows.filter((row) => row.staleKnown).length}`);
+  const ledger = option("--ledger") ?? (logs && path.join(logs, "ledger.ndjson"));
+  if (ledger) fs.writeFileSync(ledger, rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const news = counts.DIFF - recorded.DIFF, skips = counts.SKIP - recorded.SKIP;
   console.log(`rules: ${counts.ok} ok, ${counts.DIFF} DIFF (${recorded.DIFF} on record, ${news} new), ${counts.SKIP} SKIP (${recorded.SKIP} on record, ${skips} new)`);
   // A case that was not played compares nothing.
-  process.exitCode = news || skips || !ts.size ? 1 : 0;
+  process.exitCode = news || skips || !names.size ? 1 : 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

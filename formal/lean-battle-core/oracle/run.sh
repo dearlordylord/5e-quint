@@ -32,13 +32,14 @@ if [[ ${#cases[@]} -gt 0 ]]; then
   [[ -n ${ORACLE_ENGINE:-} ]] || oracle/setup-ts.sh || exit 2
   built="$(cat "$(dirname "$engine")/commit" 2>/dev/null || echo unknown)"
   echo "content of 5e-quint $pin, engine of $built" | tee "$logs/commit"
+  node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify(process.argv.slice(2).map((file) => require("path").resolve(file))))' "$logs/manifest.json" "${cases[@]}"
   node oracle/adapters/ts.mjs "$engine" "${cases[@]}" >"$logs/ts.ndjson" || status=2
   node -e 'const j = (f) => JSON.parse(require("fs").readFileSync(f, "utf8"));
     console.log(JSON.stringify({ ...j("oracle/sheets.generated.json"), ...j("oracle/sheets.json") }))' >"$logs/sheets.json"
   .lake/build/bin/oracle-lean ${ORACLE_CONTENT:+--content} "$logs/sheets.json" "${cases[@]}" >"$logs/lean.ndjson" || status=2
-  node oracle/compare.mjs "$logs/ts.ndjson" "$logs/lean.ndjson" "$dir" --logs "$logs" ${VERBOSE:+--verbose} || status=1
+  node oracle/compare.mjs "$logs/ts.ndjson" "$logs/lean.ndjson" "$dir" --logs "$logs" --manifest "$logs/manifest.json" --revision "$(git -C "$repo" rev-parse HEAD)" ${VERBOSE:+--verbose} || { [[ $status -eq 2 ]] || status=1; }
 fi
 if [[ $# -eq 0 || ${#primitives[@]} -gt 0 ]]; then
-  PATH="$repo/node_modules/.bin:$PATH" node oracle/primitives.mjs "$repo" .lake/build/bin/oracle-primitives "${primitives[@]}" || status=1
+  PATH="$repo/node_modules/.bin:$PATH" node oracle/primitives.mjs "$repo" .lake/build/bin/oracle-primitives "${primitives[@]}" || { [[ $status -eq 2 ]] || status=1; }
 fi
 exit $status
