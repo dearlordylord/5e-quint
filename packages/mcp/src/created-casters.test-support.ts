@@ -121,14 +121,17 @@ export async function createsCaster(
   {
     name = caster,
     alsoPrefers = [],
+    answers = {},
     species = "species_human",
   }: {
     readonly name?: string;
     readonly alsoPrefers?: readonly string[];
+    readonly answers?: Readonly<Record<string, readonly string[]>>;
     readonly species?: "species_human" | "species_elf" | "species_dwarf";
   } = {},
 ): Promise<void> {
-  const { progression, picks: overrides, finalization } = CASTERS[caster];
+  const { progression, picks: defaults, finalization } = CASTERS[caster];
+  const overrides = { ...defaults, ...answers };
   const draftId = `draft:${name}`;
   const chosen = new Set<string>();
   await table.call("create_character_draft", { draftId });
