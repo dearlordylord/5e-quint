@@ -1,0 +1,42 @@
+server=bedr-offload-1 snapshot=750f71ee264447397924e49d8f9c42153ba34dd1
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:47:54Z holder: 2026-12-29T10:46:07Z pid=568766 event=broad-workspace-check command=pnpm;2026-12-29T10:47:54Z pid=574661 event=mbt-proof-check command=env
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:48:21Z after 26751ms
+
+> @ check:test-table-facts /tmp/dnd-mcp-core-native-wait-1349
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:48:28Z holder: 2026-12-29T10:46:07Z pid=568766 event=broad-workspace-check command=pnpm;2026-12-29T10:48:28Z pid=579652 event=broad-workspace-check command=bash
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 4 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:48:37Z after 9831ms
+
+> @dnd/mcp@ typecheck /tmp/dnd-mcp-core-native-wait-1349/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /tmp/dnd-mcp-core-native-wait-1349/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13752,"refinements":65,"bytes":2380790}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:50:43Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:50:43Z after 264ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-core-native-wait-1349/packages/mcp[39m
+
+ [32m✓[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 132081[2mms[22m[39m
+   [33m[2m✓[22m[39m regular restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 27043[2mms[22m[39m
+   [33m[2m✓[22m[39m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing [33m 27100[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on regular survives reopening a selected Core Ray [33m 38558[2mms[22m[39m
+   [33m[2m✓[22m[39m native Rebuke on chatgpt survives reopening a selected Core Ray [33m 39376[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 10:50:44
+[2m   Duration [22m 161.17s[2m (transform 18.09s, setup 0ms, import 28.91s, tests 132.08s, environment 0ms)[22m
+
+[offload] exit 0 after 332s on 16-core server
+[offload] changed files brought back
