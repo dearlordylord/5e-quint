@@ -3626,7 +3626,10 @@ function settleInvocationReturn(
 }
 
 function rememberPendingProcedureRoute(
-  input: Pick<OperationToResolve, "session" | "transaction" | "procedureRoute">,
+  input: Pick<
+    OperationToResolve,
+    "session" | "transaction" | "procedureRoute" | "pendingData"
+  >,
   result: BattleRuntimeTransactionResult,
   waiting?: CoreWaitOwner,
   pause?: BoundCorePause,
@@ -3666,7 +3669,7 @@ function currentProcedureAuthority(
 }
 
 function rememberOrdinarySelectedFrontier(
-  input: Pick<OperationToResolve, "session" | "transaction">,
+  input: Pick<OperationToResolve, "session" | "transaction" | "pendingData">,
   result: BattleRuntimeTransactionResult,
   route: BattleProcedureRoute,
   next: BattlePendingTransaction | null,
@@ -3681,17 +3684,48 @@ function rememberOrdinarySelectedFrontier(
     authority.currentToken = null;
     return result;
   }
+  if (coreWaitTransferAdmitted(input.transaction, authority, next, claimed)) {
+    if (selectedRouteIsActive(result.resolution.session.state, route)) {
+      pendingProcedureRoutes.set(next, { route, authority });
+      authority.currentToken = next;
+      return result;
+    }
+    if (
+      result.tag === "needsHoles" &&
+      selectedRouteIsActive(input.session.state, route) &&
+      returnsToSelectedProcedureAncestor(input.pendingData, route.subject, next)
+    ) {
+      authority.currentToken = null;
+      return result;
+    }
+  }
+  return selectedCoreWaitDefect(
+    input.session,
+    "The selected Core call did not retain its ordinary answer frontier.",
+  );
+}
+
+function returnsToSelectedProcedureAncestor(
+  pending: BattlePendingTransactionData | null,
+  selectedSubject: BattleSubject,
+  next: BattlePendingTransaction,
+): boolean {
+  const returned = lookupBattleRuntimeTransaction(next);
   if (
-    !selectedRouteIsActive(result.resolution.session.state, route) ||
-    !coreWaitTransferAdmitted(input.transaction, authority, next, claimed)
+    Option.isNone(returned) ||
+    sameBattleSubject(returned.value.subject, selectedSubject)
   )
-    return selectedCoreWaitDefect(
-      input.session,
-      "The selected Core call did not retain its ordinary answer frontier.",
-    );
-  pendingProcedureRoutes.set(next, { route, authority });
-  authority.currentToken = next;
-  return result;
+    return false;
+  const selected = ancestorTransactionForSubject(pending, selectedSubject);
+  const owner = ancestorTransactionForSubject(
+    selected?.completion.parent ?? null,
+    returned.value.subject,
+  );
+  return (
+    owner !== null &&
+    returned.value.baseSession === owner.baseSession &&
+    returned.value.completion === owner.completion
+  );
 }
 
 function publishCoreWait(
