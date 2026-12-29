@@ -1,0 +1,17 @@
+{
+  "head": "e905399cb743a2b00f2a5b50107288e38d3016a9",
+  "tree": "efb1f83bbad8986716806dcd987a5f58b08d4f74",
+  "normalHooksExit": 0,
+  "changedOnly": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+  "approvedFields": ["measure.bytes", "contentLedgerSha256"],
+  "files": 492,
+  "bytes": 11406275,
+  "contentLedgerSha256": "02b906c837244a1e1085b0f63710a2b39d2ae1b00e0de57fb063b90f8bcd99b0",
+  "comparisonBaselineUnchanged": true,
+  "pathLedgerUnchanged": true,
+  "ledgerSHA256": "61812220e5124ec3158a85d0ba0730885414d06eff8119fe172a1295b40a0f1f",
+  "reviewSHA256": {
+    "1650-code-review.md": "3cbad93322a8e798cb056bc1e869a542828df2cf21065505954c5130594f6335",
+    "1650-contract-review.md": "1d70060fdd27b3aea71b34f65867a2b5409ea2c5d827dbd27afcda0825c7b9da"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "head": "fb05c131f456e80a77496414eee6d0ad5556e687",
+  "tree": "2b58a23c96db97bbb684c2694eb04000b0ba9517",
+  "parents": [
+    "2cfd1efe3e2346c3bf4a71a3634aa78043c882cd",
+    "23fe174d19cb9dc68daba664de367e711886845e"
+  ],
+  "branch": "igor/1650-precise-roll-refusals",
+  "remoteHead": "fb05c131f456e80a77496414eee6d0ad5556e687",
+  "clean": true,
+  "normalHooks": 0,
+  "exactReviewedTreeAfterHooks": true,
+  "reports": {
+    "1650-code-review.md": "db85073785c3807de520ce095fa476a6243d4eae7fe35dfcabf3c80d214062c0",
+    "1650-contract-review.md": "8f55aab4ba36b7908a671fb48951de451dd89d1438dbce60f55328e73b8dc6c9"
+  },
+  "owning": "NOTRUN",
+  "pr": "NOTOPENED"
+}

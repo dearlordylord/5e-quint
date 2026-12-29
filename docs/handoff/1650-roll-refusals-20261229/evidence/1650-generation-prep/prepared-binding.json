@@ -1,0 +1,24 @@
+{
+  "admissionApproved": false,
+  "captureSHA256": "685abbe5bd86134d202bf9060d787ca9c01cf7a2f03cea5933c5a56538ea4356",
+  "evidence": "/srv/evidence/a1650-generation-v1",
+  "executed": false,
+  "head": "e9a3f85ef836a2378695ec2b91e9c30af0dfff14",
+  "repository": "/srv/w/source91-roll",
+  "tree": "183d8190084241b4f7ad663ebbcba7cd32b0a886",
+  "uploadFiles": [
+    "stage.py",
+    "child.py",
+    "read-definitions.py",
+    "initial-binding.json",
+    "canonical-steps.json",
+    "protected-authored-paths.json",
+    "expected-initial-source.json",
+    "expected-initial-gitblobs.json",
+    "expected-modules.json",
+    "expected-inodes.json",
+    "expected-critical.json",
+    "expected-shared.json",
+    "baseline-hashes.json"
+  ]
+}

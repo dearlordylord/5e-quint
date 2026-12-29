@@ -1,0 +1,18 @@
+{
+  "head": "e2779ff41038fc3856037856a8a19dfa92c60f65",
+  "archiveSHA256": "0c29fe1653171aa19c1bad2a9388e53b5d2f21aa071dc8f4def04596c88b9378",
+  "allMapsEqual": true,
+  "runtime15Pass": true,
+  "mcpPassed": 27,
+  "mcpFailed": 10,
+  "supervisor": {
+    "startedEpoch": 1798529921.3443274,
+    "endedEpoch": 1798530021.7118478,
+    "limitSeconds": 900,
+    "pid": 22533,
+    "timedOut": false,
+    "exit": 1,
+    "remainingGroupMembers": [],
+    "settlement": "original=1 finalguard=0\n"
+  }
+}

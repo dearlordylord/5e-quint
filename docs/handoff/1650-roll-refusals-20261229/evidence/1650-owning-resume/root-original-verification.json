@@ -1,0 +1,18 @@
+{
+  "head": "5cf386832e9387945dfdc26b6919f17d8f73e155",
+  "status": "TSC_FAIL_BEFORE_RUNTIME_OR_MCP_TESTS",
+  "original": 1,
+  "finalguard": 0,
+  "allPhysicalMapsEqual": true,
+  "supervisor": {
+    "startedEpoch": 1798528613.5558405,
+    "endedEpoch": 1798528720.3251023,
+    "limitSeconds": 900,
+    "pid": 7215,
+    "timedOut": false,
+    "exit": 1,
+    "remainingGroupMembers": [],
+    "settlement": "original=1 finalguard=0\n"
+  },
+  "archiveSHA256": "27493be5bee01e6c2eb69aa362db32679a918e9daa5b2e8d739eb6ecc69da07c"
+}

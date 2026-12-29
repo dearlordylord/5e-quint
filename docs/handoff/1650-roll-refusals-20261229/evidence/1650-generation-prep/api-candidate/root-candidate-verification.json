@@ -1,0 +1,12 @@
+{
+  "head": "d089960c67c5d05eb882391046a5c803dd748d73",
+  "ordinaryChildExit": 1,
+  "wrapperExit": 0,
+  "physicalBodiesVerified": 492,
+  "changedFiles": [
+    "packages/battle-runtime/src/battle-reducer/damage-helpers.d.ts",
+    "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.d.ts"
+  ],
+  "fullMapsEqual": true,
+  "artifactReviewPending": true
+}

@@ -1,0 +1,18 @@
+{
+  "head": "30afda1d6b189c94ee38f736f5b9a69545531588",
+  "status": "EARLY_COMPLEXITY_FAIL_BEFORE_TYPES_OR_TESTS",
+  "original": 1,
+  "finalguard": 0,
+  "fullSourceGitIndexModuleSharedMapsEqual": true,
+  "supervisor": {
+    "startedEpoch": 1798528002.4179313,
+    "endedEpoch": 1798528037.1781392,
+    "limitSeconds": 900,
+    "pid": 4100,
+    "timedOut": false,
+    "exit": 1,
+    "remainingGroupMembers": [],
+    "settlement": "original=1 finalguard=0\n"
+  },
+  "archiveSHA256": "6f204b8ea559993e6bb1d2f48cb7dfbdc7d29414746a4b0760e087d492c13e29"
+}

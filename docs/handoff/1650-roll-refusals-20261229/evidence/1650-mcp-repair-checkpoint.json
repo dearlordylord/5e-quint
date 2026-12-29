@@ -1,0 +1,15 @@
+{
+  "head": "d3c277d0004b0fedb11d677afd8f3b2e1e6c3cbd",
+  "tree": "0672a5fd2c712ab6f551ad8352ce5ee8868c679f",
+  "normalHooks": 0,
+  "push": 0,
+  "files": {
+    "packages/mcp/src/later-damage-resistance-play.test.ts": "9231807021d27f33460e454f68a7d837207aa0a69b0a4662466009dd50e0516c",
+    "packages/mcp/src/precise-damage-refusals-played.test.ts": "e1ad2a71ca8b37b11ec91ed8c57dd8e3c5cf26b8f4026267fd6b9bd0e9a68719"
+  },
+  "reviews": {
+    "1650-code-review.md": "cbf876277ab5cedf83d788c4e5511df29e845597df3be6edc54830edb5b3af56",
+    "1650-contract-review.md": "d25aa6876d49ad460e9aeebad31e83a4e0acc25537f80939abf98153b1d87dd0"
+  },
+  "actualPlanSHA": "da7e64a61c071c84249057db211b03f57450fd4a831bcf7e5c5bf6661c341a95"
+}

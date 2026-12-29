@@ -1,0 +1,287 @@
+{
+  "numTotalTestSuites": 8,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 6,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 22,
+  "numPassedTests": 15,
+  "numFailedTests": 7,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798530563376,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a ranged weapon attack has Disadvantage when its 5-foot target can see the attacker",
+          "status": "passed",
+          "title": "a ranged weapon attack has Disadvantage when its 5-foot target can see the attacker",
+          "duration": 36.96362600000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat an enemy other than the target counts, independently of the target",
+          "status": "passed",
+          "title": "an enemy other than the target counts, independently of the target",
+          "duration": 20.311100999999326,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat selected defender Blindsight contributes close-combat Disadvantage only for that enemy",
+          "status": "passed",
+          "title": "selected defender Blindsight contributes close-combat Disadvantage only for that enemy",
+          "duration": 15.837815000002593,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a Prone target 5 feet away cancels the close-combat Disadvantage",
+          "status": "passed",
+          "title": "a Prone target 5 feet away cancels the close-combat Disadvantage",
+          "duration": 14.552730999999767,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat no qualifying enemy leaves the roll normal",
+          "status": "passed",
+          "title": "no qualifying enemy leaves the roll normal",
+          "duration": 17.76934600000095,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat an Incapacitated enemy within 5 feet doesn't impose Disadvantage",
+          "status": "passed",
+          "title": "an Incapacitated enemy within 5 feet doesn't impose Disadvantage",
+          "duration": 9.192414000001008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a ranged weapon attack requires exactly one proximity fact scoped to the attack",
+          "status": "passed",
+          "title": "a ranged weapon attack requires exactly one proximity fact scoped to the attack",
+          "duration": 14.157882999999856,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'duplicate' enemy-list error and accepts a correction",
+          "status": "failed",
+          "title": "names the 'duplicate' enemy-list error and accepts a correction",
+          "duration": 17.60224300000118,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts:343:23\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'self' enemy-list error and accepts a correction",
+          "status": "failed",
+          "title": "names the 'self' enemy-list error and accepts a correction",
+          "duration": 15.105486999997083,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts:343:23\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'unknown' enemy-list error and accepts a correction",
+          "status": "failed",
+          "title": "names the 'unknown' enemy-list error and accepts a correction",
+          "duration": 11.957766999999876,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(4) } to match object { tag: 'invalid', …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts:343:23\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a melee weapon attack needs no proximity fact",
+          "status": "passed",
+          "title": "a melee weapon attack needs no proximity fact",
+          "duration": 6.8247320000009495,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798530581058,
+      "endTime": 1798530581238.8247,
+      "status": "failed",
+      "message": "",
+      "name": "/srv/w/source91-roll/packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries a stale reduction roll cannot bind a mechanically identical replacement occurrence",
+          "status": "passed",
+          "title": "a stale reduction roll cannot bind a mechanically identical replacement occurrence",
+          "duration": 48.53337599999941,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries selects a target reduction roll by exact protocol identity",
+          "status": "passed",
+          "title": "selects a target reduction roll by exact protocol identity",
+          "duration": 16.20019300000058,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries accepts the requested roll and rejects mismatched or invalid dice fills",
+          "status": "failed",
+          "title": "accepts the requested roll and rejects mismatched or invalid dice fills",
+          "duration": 19.978637000000163,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(1) } to deeply equal { tag: 'invalid', …(2) }\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts:372:7\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["source damage roll penalty helper boundaries"],
+          "fullName": "source damage roll penalty helper boundaries a stale penalty roll cannot bind a mechanically identical replacement occurrence",
+          "status": "passed",
+          "title": "a stale penalty roll cannot bind a mechanically identical replacement occurrence",
+          "duration": 6.203353000000789,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["source damage roll penalty helper boundaries"],
+          "fullName": "source damage roll penalty helper boundaries applies the requested roll and rejects stale, mismatched, or invalid fills",
+          "status": "failed",
+          "title": "applies the requested roll and rejects stale, mismatched, or invalid fills",
+          "duration": 5.280296000000817,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(1) } to deeply equal { tag: 'invalid', …(2) }\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts:484:7\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "damage adjustment invalid dice preserve the validation reason"
+          ],
+          "fullName": "damage adjustment invalid dice preserve the validation reason Resistance rejects the wrong count without consuming the effect and accepts correction",
+          "status": "failed",
+          "title": "Resistance rejects the wrong count without consuming the effect and accepts correction",
+          "duration": 6.040616000002046,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(1) } to deeply equal { tag: 'invalid', …(2) }\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts:503:7\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "damage adjustment invalid dice preserve the validation reason"
+          ],
+          "fullName": "damage adjustment invalid dice preserve the validation reason the source penalty rejects the wrong count without changing damage and accepts correction",
+          "status": "failed",
+          "title": "the source penalty rejects the wrong count without changing damage and accepts correction",
+          "duration": 5.940565000000788,
+          "failureMessages": [
+            "AssertionError: expected { tag: 'invalid', …(1) } to deeply equal { tag: 'invalid', …(2) }\n    at /srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts:531:7\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["attack damage modifier applicability"],
+          "fullName": "attack damage modifier applicability distinguishes absent actors, ability filters, and weapon usage filters",
+          "status": "passed",
+          "title": "distinguishes absent actors, ability filters, and weapon usage filters",
+          "duration": 10.284545000002254,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction preserves entry identity and removes exactly the bounded reduction",
+          "status": "passed",
+          "title": "preserves entry identity and removes exactly the bounded reduction",
+          "duration": 13.697667000000365,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction breaks equal largest-remainder ties in authored entry order",
+          "status": "passed",
+          "title": "breaks equal largest-remainder ties in authored entry order",
+          "duration": 0.2677350000012666,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction leaves zero totals and zero reductions unchanged",
+          "status": "passed",
+          "title": "leaves zero totals and zero reductions unchanged",
+          "duration": 0.14828399999896646,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798530580902,
+      "endTime": 1798530581035.1482,
+      "status": "failed",
+      "message": "",
+      "name": "/srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts"
+    }
+  ]
+}

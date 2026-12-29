@@ -1,0 +1,14 @@
+{
+  "head": "073c3fbbe7bc89b31e536507eeddbf4f6d6a5664",
+  "tree": "bd2f1fbf580c6ec032947d6222d8663dad8849a4",
+  "file": "packages/mcp/src/precise-damage-refusals-played.test.ts",
+  "sha256": "afc6c1399fe9536dbdfbe10c907726e5876f3f44e4a579449e219c3c84b61e77",
+  "normalHooks": 0,
+  "push": 0,
+  "reviews": {
+    "1650-code-review.md": "9fafd7ebaf63e89dcfe2458afe60ee438f1969b09bb7ac6781b76c612fe33294",
+    "1650-contract-review.md": "3e4f54b0ec2ce1f3f1fd43c08f5bfd318d6827c1491d169b64809b562a197dd3"
+  },
+  "savedActualRouterCheck": "1650-owning-ray-resume/saved-wizard-router-check.json",
+  "runtimePlayed": "NOT_YET_RERUN"
+}

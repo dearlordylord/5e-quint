@@ -1,0 +1,273 @@
+{
+  "numTotalTestSuites": 8,
+  "numPassedTestSuites": 8,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 22,
+  "numPassedTests": 22,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798530778164,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a ranged weapon attack has Disadvantage when its 5-foot target can see the attacker",
+          "status": "passed",
+          "title": "a ranged weapon attack has Disadvantage when its 5-foot target can see the attacker",
+          "duration": 36.12458600000173,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat an enemy other than the target counts, independently of the target",
+          "status": "passed",
+          "title": "an enemy other than the target counts, independently of the target",
+          "duration": 17.29116100000101,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat selected defender Blindsight contributes close-combat Disadvantage only for that enemy",
+          "status": "passed",
+          "title": "selected defender Blindsight contributes close-combat Disadvantage only for that enemy",
+          "duration": 16.850916999999754,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a Prone target 5 feet away cancels the close-combat Disadvantage",
+          "status": "passed",
+          "title": "a Prone target 5 feet away cancels the close-combat Disadvantage",
+          "duration": 10.636630999997578,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat no qualifying enemy leaves the roll normal",
+          "status": "passed",
+          "title": "no qualifying enemy leaves the roll normal",
+          "duration": 17.814644000001863,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat an Incapacitated enemy within 5 feet doesn't impose Disadvantage",
+          "status": "passed",
+          "title": "an Incapacitated enemy within 5 feet doesn't impose Disadvantage",
+          "duration": 9.243435000000318,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a ranged weapon attack requires exactly one proximity fact scoped to the attack",
+          "status": "passed",
+          "title": "a ranged weapon attack requires exactly one proximity fact scoped to the attack",
+          "duration": 13.644248999997217,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'duplicate' enemy-list error and accepts a correction",
+          "status": "passed",
+          "title": "names the 'duplicate' enemy-list error and accepts a correction",
+          "duration": 15.26516900000206,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'self' enemy-list error and accepts a correction",
+          "status": "passed",
+          "title": "names the 'self' enemy-list error and accepts a correction",
+          "duration": 13.153987000001507,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat names the 'unknown' enemy-list error and accepts a correction",
+          "status": "passed",
+          "title": "names the 'unknown' enemy-list error and accepts a correction",
+          "duration": 12.02538099999947,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["battle runtime: Ranged Attacks in Close Combat"],
+          "fullName": "battle runtime: Ranged Attacks in Close Combat a melee weapon attack needs no proximity fact",
+          "status": "passed",
+          "title": "a melee weapon attack needs no proximity fact",
+          "duration": 7.25564999999915,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798530796073,
+      "endTime": 1798530796242.2556,
+      "status": "passed",
+      "message": "",
+      "name": "/srv/w/source91-roll/packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries a stale reduction roll cannot bind a mechanically identical replacement occurrence",
+          "status": "passed",
+          "title": "a stale reduction roll cannot bind a mechanically identical replacement occurrence",
+          "duration": 52.003882999997586,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries selects a target reduction roll by exact protocol identity",
+          "status": "passed",
+          "title": "selects a target reduction roll by exact protocol identity",
+          "duration": 24.013043999999354,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["damage reduction helper boundaries"],
+          "fullName": "damage reduction helper boundaries accepts the requested roll and rejects mismatched or invalid dice fills",
+          "status": "passed",
+          "title": "accepts the requested roll and rejects mismatched or invalid dice fills",
+          "duration": 7.813292999999248,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["source damage roll penalty helper boundaries"],
+          "fullName": "source damage roll penalty helper boundaries a stale penalty roll cannot bind a mechanically identical replacement occurrence",
+          "status": "passed",
+          "title": "a stale penalty roll cannot bind a mechanically identical replacement occurrence",
+          "duration": 5.601388000002771,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["source damage roll penalty helper boundaries"],
+          "fullName": "source damage roll penalty helper boundaries applies the requested roll and rejects stale, mismatched, or invalid fills",
+          "status": "passed",
+          "title": "applies the requested roll and rejects stale, mismatched, or invalid fills",
+          "duration": 4.60367000000042,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "damage adjustment invalid dice preserve the validation reason"
+          ],
+          "fullName": "damage adjustment invalid dice preserve the validation reason Resistance rejects the wrong count without consuming the effect and accepts correction",
+          "status": "passed",
+          "title": "Resistance rejects the wrong count without consuming the effect and accepts correction",
+          "duration": 4.055390999998053,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "damage adjustment invalid dice preserve the validation reason"
+          ],
+          "fullName": "damage adjustment invalid dice preserve the validation reason the source penalty rejects the wrong count without changing damage and accepts correction",
+          "status": "passed",
+          "title": "the source penalty rejects the wrong count without changing damage and accepts correction",
+          "duration": 4.181241000002046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["attack damage modifier applicability"],
+          "fullName": "attack damage modifier applicability distinguishes absent actors, ability filters, and weapon usage filters",
+          "status": "passed",
+          "title": "distinguishes absent actors, ability filters, and weapon usage filters",
+          "duration": 10.095031999997445,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction preserves entry identity and removes exactly the bounded reduction",
+          "status": "passed",
+          "title": "preserves entry identity and removes exactly the bounded reduction",
+          "duration": 14.465299999999843,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction breaks equal largest-remainder ties in authored entry order",
+          "status": "passed",
+          "title": "breaks equal largest-remainder ties in authored entry order",
+          "duration": 0.19608700000026147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["proportional damage reduction"],
+          "fullName": "proportional damage reduction leaves zero totals and zero reductions unchanged",
+          "status": "passed",
+          "title": "leaves zero totals and zero reductions unchanged",
+          "duration": 0.1327000000019325,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798530795927,
+      "endTime": 1798530796055.1328,
+      "status": "passed",
+      "message": "",
+      "name": "/srv/w/source91-roll/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts"
+    }
+  ]
+}

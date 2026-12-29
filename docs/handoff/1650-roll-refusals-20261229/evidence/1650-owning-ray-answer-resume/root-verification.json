@@ -1,0 +1,16 @@
+{
+  "head": "e9a3f85ef836a2378695ec2b91e9c30af0dfff14",
+  "archiveSHA256": "38d255d483e5e92d0432232560d06092f8f661efbfd0a0759a1a7bf54eca2236",
+  "allMapsEqual": true,
+  "publicSixPassed": true,
+  "supervisor": {
+    "startedEpoch": 1798531594.8782184,
+    "endedEpoch": 1798531647.8661675,
+    "limitSeconds": 900,
+    "pid": 38180,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": "original=0 finalguard=0\n"
+  }
+}

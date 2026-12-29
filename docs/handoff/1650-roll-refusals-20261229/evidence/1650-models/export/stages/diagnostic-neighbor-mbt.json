@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "MBT_BACKEND=rust",
+    "QUINT_SEED=0x165020261229",
+    "MBT_TRACES=4",
+    "MBT_MAX_SAMPLES=200",
+    "node",
+    "scripts/run-mbt.mjs",
+    "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/roll-modifier-buff-route.mbt.test.ts",
+    "packages/battle-runtime/src/rule-core-attack-range.mbt.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "--no-cache",
+    "--testTimeout=300000",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=/srv/evidence/a1650-models-v1/stages/diagnostic-neighbor-mbt.vitest.json"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 22.51197099685669,
+  "startedEpoch": 1798530688.6487615
+}

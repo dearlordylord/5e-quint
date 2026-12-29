@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/battle-runtime",
+    "test",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "src/battle-reducer/damage-helpers.test.ts",
+    "src/battle-runtime-ranged-close-combat.test.ts",
+    "--no-cache",
+    "--testTimeout=300000",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=/srv/evidence/a1650-causal-restored-v1/stages/restored-runtime.vitest.json"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 18.845250844955444,
+  "startedEpoch": 1798530777.5614848
+}

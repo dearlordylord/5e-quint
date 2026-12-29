@@ -1,0 +1,59 @@
+{
+  "/home/node/.local/share/dnd-private-notes/paul-20261223-batch6/fix/source91-roll": {
+    "head": "fb596970bc730dd91e346be4a7599e0695a1f189",
+    "tree": "32d25997be3bcb671bc276c4112fbb4a0886f3d7",
+    "reviewedSHA256": {
+      "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts": "1d7abf3879520a8f7d87e445fc6f8479b913931896b3d3f85026586da0422f5e",
+      "packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.ts": "61647f177d303299bb263711db3475e0077955fca51f66328a43ca19451de1b6"
+    },
+    "normalHooksExit": 0,
+    "clean": true
+  },
+  "/workspace/typescript/igor-1755-table-fact-repair": {
+    "head": "febfab31a75c10e703170cb5fd168a3d03181853",
+    "tree": "e9fc2f6cb59d39095276e1a0e8f9bcc48e8a0381",
+    "reviewedSHA256": {
+      "packages/battle-runtime/src/total-cover-refusals.test.ts": "2785b0333a9857b4c3d449317248a11712ce30c194414329c0143fd693d6d4d1"
+    },
+    "normalHooksExit": 0,
+    "clean": true
+  },
+  "reviews": {
+    "1755-code-review.md": "1e494a7e5dec356668b1fb01ea25af587c038b57ea467b19340ddf93d0fc5955",
+    "1755-contract-review.md": "f7f3e838b32bab948635d8ffa3703dc9d422bdff46d4e9928ba217f4fdb17fed",
+    "1650-code-review.md": "8a1a98978a04b0ac461973ee0a8faf3ff8ddb8bd676e93c2fcb38a1d5f613dd3",
+    "1650-contract-review.md": "33863d6a6f562363f25601bb6ce41d885bd47628ca4cfc6624a6e5f8b562cdae"
+  },
+  "current1650Owned29SHA256": {
+    "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts": "7490a45a78823b95fbc6f0c82590acd7e40e84fecc0d9f5525cc27a5ce71dc55",
+    "packages/battle-runtime/src/battle-reducer/attack-main.ts": "b2c439b1b0ff73b042f40270fecd2255e843fe8c6c00d43a9b698537d8ffd052",
+    "packages/battle-runtime/src/battle-reducer/blocked-teleportation-arrival.ts": "3584ce3081bdd155d7d64e153b0dc20ed7c0755bf022fde12b83e649f0eaf0e0",
+    "packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts": "79f4878fdaff97177dd89279f67259e972cd810247dba719539be9c44ca6937b",
+    "packages/battle-runtime/src/battle-reducer/damage-helpers.ts": "4b11ff5a8c660e8ed7ee3f57c6de720d88bfa46fcf91c449a674e095afff726d",
+    "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts": "38793b1b6c496d8b94ac0733a175ba68339e227e033ac348dcaa9ccf23d39cde",
+    "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts": "1d7abf3879520a8f7d87e445fc6f8479b913931896b3d3f85026586da0422f5e",
+    "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts": "ee8f3fdde26a90a51ad0299836fdeb4dfad6c666450cd9de5312a80a91aa931d",
+    "packages/battle-runtime/src/battle-reducer/held-potion-poison.ts": "75885db9b9a8dd92207ff35c14377ad5bc6bbd39aabacb64b4e27a4420166e9b",
+    "packages/battle-runtime/src/battle-reducer/later-spell-damage-application.ts": "8c4f28f3b7563109c07acfae408b7f54a55de454dd8f3c8ae8e79234db3cb353",
+    "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts": "32ee64dcf643b37d9089bf449e3fac20b85aaa53b02ddd64fdb56fac75253062",
+    "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts": "00af3ffcfa4c96372bb9151b854fc8ac7b8965b2c8b4920e460311b7278494cd",
+    "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts": "482bcc31a2761fcfdaad165786af81ba20ed398b665f44584812b12a07988b15",
+    "packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.ts": "61647f177d303299bb263711db3475e0077955fca51f66328a43ca19451de1b6",
+    "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": "bc04d46bcd68384277b42003286f3972b5729435adee9da015bb7ca282c8b66b",
+    "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts": "3fad5fc3abd2396285254ecf09055cdc3082e29360b2474376915aad8bd41258",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": "e0c989b15250747975f1d1626729678f6dd23daf094c73f410547f6e9e0468fb",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": "5fb879c4b10d440e0c71444ca202b1e26ad34d578d69ccd4a31de2fa8a8248c7",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": "d727cf54688a0a7fcf9e7d4eb08ab72cceb5e325f181dd3bb7dfb3c018099d0b",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": "9f9d896716425dd4b1b00bed5ae0f6db0e9374d07513efbf689afd18a5bb1e82",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts": "202a2f9587fa6d96d90cd45f87f654b84a3dfb2eb6c7c707007c7a6a3522bb57",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts": "229d2e647f3c494f60b366c35cf3dc01301f5d0ed247971e2f58afcf0a3cbe39",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": "fc6475ab911aad5bf968f20d2e00c6777c7080c02cad8b08614d8b1c59345a77",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": "9005a5224fde28d554b23d0e054cd43099c8c708474ac813d15e6d00c53ddd38",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": "77505c498314a82303784bfeac6b560aa612268adfad5e916d2387a430ef3246",
+    "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts": "0edb5a8a10bf4962b5491e5228617ebbef1d4e987ebb9d444accc64ac128b344",
+    "packages/battle-runtime/src/battle-reducer/unit-features.ts": "5a265e659bd0a01f4cad350290c9421ab663f9e3cee211a2cb853c0e61c55f2b",
+    "packages/battle-runtime/src/battle-runtime-ranged-close-combat.test.ts": "ea671fb5beb1f48ec7e53933d5f136621ef16c9fee42d5bd3d3ae612f8d771a5",
+    "packages/mcp/src/precise-damage-refusals-played.test.ts": "30a6115a94075951578bdb84bcf75f2a1f460d59fa195da08a2bd05adaa5f1bb"
+  },
+  "sourceOnlyNotBehaviorVerified": true
+}

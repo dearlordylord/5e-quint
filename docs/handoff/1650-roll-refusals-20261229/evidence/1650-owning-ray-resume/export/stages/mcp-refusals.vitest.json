@@ -1,0 +1,104 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 3,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 6,
+  "numPassedTests": 4,
+  "numFailedTests": 2,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798531168458,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["precise damage refusals on the regular surface"],
+          "fullName": "precise damage refusals on the regular surface keeps Resistance's dice reason and accepts the corrected d4",
+          "status": "passed",
+          "title": "keeps Resistance's dice reason and accepts the corrected d4",
+          "duration": 1471.7132440000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["precise damage refusals on the regular surface"],
+          "fullName": "precise damage refusals on the regular surface keeps Ray of Enfeeblement's dice reason and accepts the corrected d8",
+          "status": "failed",
+          "title": "keeps Ray of Enfeeblement's dice reason and accepts the corrected d8",
+          "duration": 435.51734399999987,
+          "failureMessages": [
+            "Error: expected [Function] to throw error including 'Nobody answers' but got 'Missing key\\n  at [\"damageDice\"]'\n    at _Assertion.__VITEST_REJECTS__ (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1659:22)\n    at leavesOpen (/srv/w/source91-roll/packages/mcp/src/lowering-dice-play.test-support.ts:92:22)\n    at actsUpTo (/srv/w/source91-roll/packages/mcp/src/lowering-dice-play.test-support.ts:100:6)\n    at /srv/w/source91-roll/packages/mcp/src/precise-damage-refusals-played.test.ts:230:19\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at Table.open (/srv/w/source91-roll/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at /srv/w/source91-roll/packages/mcp/src/precise-damage-refusals-played.test.ts:187:9"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["precise damage refusals on the regular surface"],
+          "fullName": "precise damage refusals on the regular surface distinguishes repeated, self and unknown nearby enemies before correction",
+          "status": "passed",
+          "title": "distinguishes repeated, self and unknown nearby enemies before correction",
+          "duration": 343.20422899999903,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["precise damage refusals on the chatgpt surface"],
+          "fullName": "precise damage refusals on the chatgpt surface keeps Resistance's dice reason and accepts the corrected d4",
+          "status": "passed",
+          "title": "keeps Resistance's dice reason and accepts the corrected d4",
+          "duration": 1490.6351859999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["precise damage refusals on the chatgpt surface"],
+          "fullName": "precise damage refusals on the chatgpt surface keeps Ray of Enfeeblement's dice reason and accepts the corrected d8",
+          "status": "failed",
+          "title": "keeps Ray of Enfeeblement's dice reason and accepts the corrected d8",
+          "duration": 484.43261500000153,
+          "failureMessages": [
+            "Error: expected [Function] to throw error including 'Nobody answers' but got 'Missing key\\n  at [\"damageDice\"]'\n    at _Assertion.__VITEST_REJECTS__ (file:///srv/w/source91-roll/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///srv/w/source91-roll/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1659:22)\n    at leavesOpen (/srv/w/source91-roll/packages/mcp/src/lowering-dice-play.test-support.ts:92:22)\n    at actsUpTo (/srv/w/source91-roll/packages/mcp/src/lowering-dice-play.test-support.ts:100:6)\n    at /srv/w/source91-roll/packages/mcp/src/precise-damage-refusals-played.test.ts:230:19\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at Table.open (/srv/w/source91-roll/packages/mcp/src/damage-reaction-table.test-support.ts:128:7)\n    at /srv/w/source91-roll/packages/mcp/src/precise-damage-refusals-played.test.ts:187:9"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["precise damage refusals on the chatgpt surface"],
+          "fullName": "precise damage refusals on the chatgpt surface distinguishes repeated, self and unknown nearby enemies before correction",
+          "status": "passed",
+          "title": "distinguishes repeated, self and unknown nearby enemies before correction",
+          "duration": 373.22088000000076,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798531194483,
+      "endTime": 1798531199082.221,
+      "status": "failed",
+      "message": "",
+      "name": "/srv/w/source91-roll/packages/mcp/src/precise-damage-refusals-played.test.ts"
+    }
+  ]
+}

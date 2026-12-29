@@ -1,0 +1,29 @@
+{
+  "mode": "emit",
+  "declarationsDirectory": "/srv/evidence/a1650-api-candidate-v1/api/api-bundle/declarations",
+  "actual": {
+    "measure": {
+      "files": 492,
+      "bytes": 11406275
+    },
+    "pathLedgerSha256": "cbb2e5880b0eb2752c34a4b5d7b70695aab16bd466bb86d10dfcb16c8e4ee9fa",
+    "contentLedgerSha256": "02b906c837244a1e1085b0f63710a2b39d2ae1b00e0de57fb063b90f8bcd99b0"
+  },
+  "cache": "miss",
+  "matchesReview": false,
+  "reviewed": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 492,
+      "bytes": 11405905
+    },
+    "pathLedgerSha256": "cbb2e5880b0eb2752c34a4b5d7b70695aab16bd466bb86d10dfcb16c8e4ee9fa",
+    "contentLedgerSha256": "3393381f25e371cc2c7a957ce3f4fa599cac8191dbc7adb9eb586cf3bb8dba03"
+  },
+  "durationMilliseconds": 93524.502656
+}

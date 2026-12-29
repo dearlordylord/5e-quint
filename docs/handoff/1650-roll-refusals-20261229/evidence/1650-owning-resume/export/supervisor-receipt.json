@@ -1,0 +1,10 @@
+{
+  "startedEpoch": 1798528613.5558405,
+  "endedEpoch": 1798528720.3251023,
+  "limitSeconds": 900,
+  "pid": 7215,
+  "timedOut": false,
+  "exit": 1,
+  "remainingGroupMembers": [],
+  "settlement": "original=1 finalguard=0\n"
+}

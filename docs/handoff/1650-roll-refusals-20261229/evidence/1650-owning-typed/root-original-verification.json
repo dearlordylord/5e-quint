@@ -1,0 +1,28 @@
+{
+  "head": "99edc0f928a650eb02c8c3f379299039d6034751",
+  "status": "RUNTIME_STALE_EXPECTATIONS_FAIL_MCP_NOTRUN",
+  "original": 1,
+  "finalguard": 0,
+  "allMapsEqual": true,
+  "TSC": {
+    "argv": ["pnpm", "run", "typecheck:turbo"],
+    "cwd": "/srv/w/source91-roll",
+    "exit": 0,
+    "elapsedSeconds": 113.40312433242798,
+    "startedEpoch": 1798529148.0747952
+  },
+  "runtimePassed": 168,
+  "runtimeFailed": 12,
+  "wholeFiles": 7,
+  "archiveSHA256": "29363fb7d15af49d2b8b2e6a571996e74ee4b4388476303d83d6ab77400ad88a",
+  "supervisor": {
+    "startedEpoch": 1798529134.8469117,
+    "endedEpoch": 1798529291.2089872,
+    "limitSeconds": 900,
+    "pid": 14327,
+    "timedOut": false,
+    "exit": 1,
+    "remainingGroupMembers": [],
+    "settlement": "original=1 finalguard=0\n"
+  }
+}

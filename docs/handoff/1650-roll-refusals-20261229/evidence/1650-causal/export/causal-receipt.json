@@ -1,0 +1,26 @@
+{
+  "head": "d3c277d0004b0fedb11d677afd8f3b2e1e6c3cbd",
+  "replacedPaths": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+      "baseSha256": "c0cd6138495fe9fbe0d5451f72551a6da374ac5d1403bbbdafeebc0a3ccd7b80",
+      "candidateSha256": "4b11ff5a8c660e8ed7ee3f57c6de720d88bfa46fcf91c449a674e095afff726d"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.ts",
+      "baseFile": "base/packages/battle-runtime/src/battle-reducer/ranged-attack-close-combat.ts",
+      "baseSha256": "309df85b6f5cae8e387f8b31e1ceda07e29e3efc49f600822633ed62abf6b9cd",
+      "candidateSha256": "61647f177d303299bb263711db3475e0077955fca51f66328a43ca19451de1b6"
+    }
+  ],
+  "stages": [],
+  "restored": true,
+  "status": "RUNNING",
+  "publicFeatureOffExecuted": false,
+  "restoration": {
+    "restored": true,
+    "writes": 2,
+    "candidatePaths": 2
+  }
+}

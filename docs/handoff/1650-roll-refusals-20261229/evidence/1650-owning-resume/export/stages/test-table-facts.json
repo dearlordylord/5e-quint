@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:test-table-facts"],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 0,
+  "elapsedSeconds": 3.1878113746643066,
+  "startedEpoch": 1798528627.5533798
+}

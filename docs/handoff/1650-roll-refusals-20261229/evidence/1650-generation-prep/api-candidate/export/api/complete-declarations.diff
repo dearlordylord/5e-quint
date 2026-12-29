@@ -1,0 +1,68 @@
+--- BASE/packages/battle-runtime/src/battle-reducer/damage-helpers.d.ts
++++ HEAD/packages/battle-runtime/src/battle-reducer/damage-helpers.d.ts
+@@ -69,9 +69,7 @@
+     } | {
+         readonly tag: "needsHoles";
+         readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+-    } | {
+-        readonly tag: "invalid";
+-    };
++    } | DamageRollAdjustmentInvalid;
+ };
+ /** Applies the target's Resistance die if it is among the rolls, else asks for it. */
+ export declare function applySpellDamageReductionFromRolls(target: BattleCreatureState, damageByType: ReadonlyMap<DamageType, number>, rolls: readonly Extract<BattleFill, {
+@@ -86,10 +84,19 @@
+     } | {
+         readonly tag: "needsHoles";
+         readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+-    } | {
+-        readonly tag: "invalid";
+-    };
++    } | DamageRollAdjustmentInvalid;
+ };
++export type DamageRollAdjustmentInvalid = {
++    readonly tag: "invalid";
++    readonly reason: "noMatchingEffect";
++} | {
++    readonly tag: "invalid";
++    readonly reason: "invalidDice";
++    readonly message: string;
++};
++export declare function damageRollAdjustmentRefusal(issue: DamageRollAdjustmentInvalid | {
++    readonly tag: "needsHoles";
++}, fallback: string): string;
+ export declare function applyAvailableSpellDamageReduction(target: BattleCreatureState, damageByType: ReadonlyMap<DamageType, number>, roll: Extract<BattleFill, {
+     readonly kind: "rolledDice";
+ }> | undefined, rollHoleForReduction?: (reduction: SpellDamageReductionRoll) => BattleSpellDamageReductionRollHole): {
+@@ -100,9 +107,7 @@
+ } | {
+     readonly tag: "needsHoles";
+     readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+-} | {
+-    readonly tag: "invalid";
+-};
++} | DamageRollAdjustmentInvalid;
+ export declare function applyAvailableSourceDamageRollPenalty(source: BattleCreatureState | undefined, damageByType: ReadonlyMap<DamageType, number>, damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"], roll: Extract<BattleFill, {
+     readonly kind: "rolledDice";
+ }> | undefined, rollHoleForPenalty?: (penalty: SourceDamageRollPenaltyRoll) => BattleSourceDamageRollPenaltyRollHole): {
+@@ -111,9 +116,7 @@
+ } | {
+     readonly tag: "needsHoles";
+     readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+-} | {
+-    readonly tag: "invalid";
+-};
++} | DamageRollAdjustmentInvalid;
+ export declare function entriesAfterProportionalDamageReduction(entries: readonly DamageAmountByTypeEntry[], reduction: number): readonly DamageAmountByTypeEntry[];
+ export declare function ongoingFeatureDamageModifier(state: BattleState, attacker: BattleCreatureState | undefined, attack: SupportedAttackActionOption): number;
+ /**
+--- BASE/packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.d.ts
++++ HEAD/packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.d.ts
+@@ -204,6 +204,7 @@
+     readonly state: BattleState;
+     readonly sourceEffectId: BattleSpellEffectOccurrenceId;
+     readonly reason: GlyphExplosiveRuneReleaseWitnessValidationFailure;
++    readonly diceRefusal?: string;
+ } | {
+     readonly tag: "needsHoles";
+     readonly state: BattleState;

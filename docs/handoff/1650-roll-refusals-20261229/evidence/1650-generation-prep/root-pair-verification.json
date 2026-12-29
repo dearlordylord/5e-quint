@@ -1,0 +1,12 @@
+{
+  "head": "d089960c67c5d05eb882391046a5c803dd748d73",
+  "firstPublicExit": 0,
+  "secondPublicExit": 0,
+  "firstControllerExit": 78,
+  "secondControllerExit": 0,
+  "secondBodiesPhysicallyRehashed": 23112,
+  "reportBodiesPerSnapshot": 34,
+  "wholeMapsByteStable": true,
+  "archiveSHA256": "1e3cad04f697f1bcbbcbace8fb47b89fa4b25b845c8837cb3c57831b0d585104",
+  "APIAndCIPending": true
+}

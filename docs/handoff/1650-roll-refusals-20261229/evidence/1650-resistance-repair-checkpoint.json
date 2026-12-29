@@ -1,0 +1,13 @@
+{
+  "head": "e2779ff41038fc3856037856a8a19dfa92c60f65",
+  "parent": "99edc0f928a650eb02c8c3f379299039d6034751",
+  "changedFile": "packages/battle-runtime/src/later-damage-resistance-die.test.ts",
+  "sha256": "7628b943c46821b1eebef9b67779721d0adfaac7787687e0f2c2c5f6540014a3",
+  "normalHooks": 0,
+  "push": 0,
+  "sourceOnly": true,
+  "reviews": {
+    "1650-code-review.md": "69ca54bc657ef4c2f9f4237d05315d55eb9a4759ad6695354d91a33f23c9b6e9",
+    "1650-contract-review.md": "8a4720028da2c11226cacb40c1219d632e62f78274ece052540c0209cba524d3"
+  }
+}

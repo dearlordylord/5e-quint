@@ -1,0 +1,132 @@
+{
+  "at": "2026-12-29T08:41:50.648147+00:00",
+  "head": "e905399cb743a2b00f2a5b50107288e38d3016a9",
+  "productLeaseReleased": true,
+  "furtherRemoteUseByParent": false,
+  "allFinalGroupsSettled": true,
+  "ordinaryAPIExit": 0,
+  "archiveBindings": {
+    "1650-owning/execution-inputs.tar.gz": {
+      "bytes": 3322,
+      "sha256": "dd4eb8c20a47c8f370e0203ad771d5b4fccc8ecfd209a7e46e4aa9d6a27de902"
+    },
+    "1650-owning/evidence.tar.gz": {
+      "bytes": 12563760,
+      "sha256": "6f204b8ea559993e6bb1d2f48cb7dfbdc7d29414746a4b0760e087d492c13e29"
+    },
+    "1650-causal/ready-inputs.tar.gz": {
+      "bytes": 21037,
+      "sha256": "4f2e4eddc5a8f6c4dfe8dba5b8160466dcebea3857d4a318332ad37b4f6c4f21"
+    },
+    "1650-causal/execution-inputs.tar.gz": {
+      "bytes": 4080101,
+      "sha256": "f2e1b890ebdce9dd2c2bd7268a5a477734f777c6f03468ea94ec590a16f72f0d"
+    },
+    "1650-causal/evidence.tar.gz": {
+      "bytes": 12600439,
+      "sha256": "1a641866002d44d8efcff7dc7e2ee818a75251fc4f2b6d97a399153f9f00bbfe"
+    },
+    "1650-models/ready-inputs.tar.gz": {
+      "bytes": 4685,
+      "sha256": "3da7359bde01ff03bc0fc47ce4050c7617a778975077a4c7403b037dbf01ca3c"
+    },
+    "1650-models/execution-inputs.tar.gz": {
+      "bytes": 4064830,
+      "sha256": "f7d17e50aabbaaa187f2cfac75d73a6ac7955626fd56904df03159ed0bb12ef8"
+    },
+    "1650-models/evidence.tar.gz": {
+      "bytes": 12566131,
+      "sha256": "39ebcb92525f488a8f3c3230317ea2315c822582fa671fe4eae5ddc3af8d5be1"
+    },
+    "1650-owning-resume/execution-inputs.tar.gz": {
+      "bytes": 3912,
+      "sha256": "8fbd922a31f3a73b9a83ffd476854e7bf92e12ea0738251068b0e3f4e7dd1e73"
+    },
+    "1650-owning-resume/evidence.tar.gz": {
+      "bytes": 12567345,
+      "sha256": "27493be5bee01e6c2eb69aa362db32679a918e9daa5b2e8d739eb6ecc69da07c"
+    },
+    "1650-owning-typed/execution-inputs.tar.gz": {
+      "bytes": 2693,
+      "sha256": "bfc9e89c3dd1fd6e190db3758403dbdc829040d5a98afadd684439c5d64b591f"
+    },
+    "1650-owning-typed/evidence.tar.gz": {
+      "bytes": 12576936,
+      "sha256": "29363fb7d15af49d2b8b2e6a571996e74ee4b4388476303d83d6ab77400ad88a"
+    },
+    "1650-generation-prep/first-inputs.tar.gz": {
+      "bytes": 4182669,
+      "sha256": "60342843ab7daaf19fff714d29fdd160485b35cb757a917d283f67547ca9b873"
+    },
+    "1650-generation-prep/first-evidence.tar.gz": {
+      "bytes": 85504650,
+      "sha256": "498485bea7815efd216ee0e608150c8a614c8b1c700f7ef99ff6a0b1614effa5"
+    },
+    "1650-generation-prep/second-evidence.tar.gz": {
+      "bytes": 86427881,
+      "sha256": "1e3cad04f697f1bcbbcbace8fb47b89fa4b25b845c8837cb3c57831b0d585104"
+    },
+    "1650-generation-prep/retained-control-metadata.tar.gz": {
+      "bytes": 994785,
+      "sha256": "67477a8cbd82937a83021e9d2051336b5aeea0a67286b9d49ba260bff3e06ce8"
+    },
+    "1650-generation-prep/api-candidate/evidence.tar.gz": {
+      "bytes": 17298817,
+      "sha256": "750a52e25363295cdaa49d46f397510384352d6a05653f433a60e167acc3c97f"
+    },
+    "1650-generation-prep/api-confirm/evidence.tar.gz": {
+      "bytes": 17297999,
+      "sha256": "0aa3c0cc24c6537380c9b7fc0cf003381ab0b9cd3704e01c4496508e5aa85a4c"
+    },
+    "1650-reports/execution-inputs.tar.gz": {
+      "bytes": 4067243,
+      "sha256": "03aacdfd1f55b70479e6dc4fe03aaf6fd74879d118309c9456cd20f546fe0e67"
+    },
+    "1650-reports/evidence.tar.gz": {
+      "bytes": 12573331,
+      "sha256": "4eb0bcbf2a3de1b066b311b84fa8b9fa773986f168028ec1af3c19598b597be8"
+    },
+    "1650-owning-remaining/execution-inputs.tar.gz": {
+      "bytes": 2498,
+      "sha256": "5537fa823939ffda7bbae8ad6a0a29e190dd4fb4168df20e2d0bb6fa06ad5647"
+    },
+    "1650-owning-remaining/evidence.tar.gz": {
+      "bytes": 12569948,
+      "sha256": "0c29fe1653171aa19c1bad2a9388e53b5d2f21aa071dc8f4def04596c88b9378"
+    },
+    "1650-owning-mcp-resume/execution-inputs.tar.gz": {
+      "bytes": 2318,
+      "sha256": "e961bd65cb43f8506dd847fd6f8b1bdad4381e95c2493cc835873bda90881750"
+    },
+    "1650-owning-mcp-resume/evidence.tar.gz": {
+      "bytes": 12576689,
+      "sha256": "68e97dc308af5862752f5614326c3f45ada19b46cd9aed9422cef4beb90722fc"
+    },
+    "1650-owning-ray-resume/execution-inputs.tar.gz": {
+      "bytes": 3107,
+      "sha256": "1531499632d2c2e01d4d1191452b3474cec021e1d9411e7e768bd008fa7c1a72"
+    },
+    "1650-owning-ray-resume/evidence.tar.gz": {
+      "bytes": 12574189,
+      "sha256": "96e3aa28286603416726741194a71f700e16856f7f513ce5d556469ff899281a"
+    },
+    "1650-causal-restored/execution-inputs.tar.gz": {
+      "bytes": 4064502,
+      "sha256": "e843af5ce54323a8070a5b932dc381fbb35bf5d9dc30259539e708494864e02a"
+    },
+    "1650-causal-restored/evidence.tar.gz": {
+      "bytes": 12566241,
+      "sha256": "0e58c5d61dcf0148a80b71a20e0c8a615a56fdf7dea628ebcc282d93d9119c80"
+    },
+    "1650-owning-ray-answer-resume/execution-inputs.tar.gz": {
+      "bytes": 2275,
+      "sha256": "1a33b04232f403164d51b237ffe2379d7cad524d7aec5adbc950b8c38a2606f0"
+    },
+    "1650-owning-ray-answer-resume/evidence.tar.gz": {
+      "bytes": 12572925,
+      "sha256": "38d255d483e5e92d0432232560d06092f8f661efbfd0a0759a1a7bf54eca2236"
+    }
+  },
+  "originalFailuresAndPrechildLauncherFailuresRetained": true,
+  "nextScope": 1373
+}

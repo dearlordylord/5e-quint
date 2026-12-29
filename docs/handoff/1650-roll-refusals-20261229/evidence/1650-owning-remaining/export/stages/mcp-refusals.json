@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "src/precise-damage-refusals-played.test.ts",
+    "src/damage-reaction-questions-play.test.ts",
+    "src/later-damage-resistance-play.test.ts",
+    "--no-cache",
+    "--testTimeout=300000",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=/srv/evidence/a1650-owning-resume-v3/stages/mcp-refusals.vitest.json"
+  ],
+  "cwd": "/srv/w/source91-roll",
+  "exit": 1,
+  "elapsedSeconds": 59.99038815498352,
+  "startedEpoch": 1798529955.109059
+}

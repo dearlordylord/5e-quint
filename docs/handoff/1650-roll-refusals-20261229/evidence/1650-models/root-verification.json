@@ -1,0 +1,21 @@
+{
+  "head": "d3c277d0004b0fedb11d677afd8f3b2e1e6c3cbd",
+  "archiveSHA256": "39ebcb92525f488a8f3c3230317ea2315c822582fa671fe4eae5ddc3af8d5be1",
+  "allMapsEqual": true,
+  "passedTestCases": 5,
+  "fullFiles": 3,
+  "requestedSampledTracesPerModel": 4,
+  "seed": "0x165020261229",
+  "backend": "rust",
+  "exhaustive": false,
+  "supervisor": {
+    "startedEpoch": 1798530681.443128,
+    "endedEpoch": 1798530717.7042224,
+    "limitSeconds": 900,
+    "pid": 32208,
+    "timedOut": false,
+    "exit": 0,
+    "remainingGroupMembers": [],
+    "settlement": "original=0 finalguard=0\n"
+  }
+}

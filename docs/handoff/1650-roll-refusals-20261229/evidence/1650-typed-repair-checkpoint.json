@@ -1,0 +1,14 @@
+{
+  "head": "99edc0f928a650eb02c8c3f379299039d6034751",
+  "tree": "09e0dd83884620e726e1ff4d8c29134a308ea177",
+  "parent": "5cf386832e9387945dfdc26b6919f17d8f73e155",
+  "paths": {
+    "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": "7487a3ccd9939e525c45eddd48cb340e27ff717551966ab3e0fe2de66abd7e1e"
+  },
+  "normalHooksExit": 0,
+  "reviews": {
+    "1650-code-review.md": "fbca01d4291605e76955f414a28b3b9fbbf449d88826a03f48c1ef1e072a9fce",
+    "1650-contract-review.md": "4e9fc77a2347af0350b883e6ce1f2ad300ca8250ecddac5352ec9912a123c2d4"
+  },
+  "clean": true
+}

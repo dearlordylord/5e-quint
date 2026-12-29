@@ -1,0 +1,31 @@
+{
+  "status": "RETAINED_OLD_INTENDED_FAIL_AND_ACTUAL_RESTORED_PASS_SUPERVISOR_POSTPROCESS_ERROR_RETAINED",
+  "head": "d3c277d0004b0fedb11d677afd8f3b2e1e6c3cbd",
+  "old": {
+    "testCases": 22,
+    "failed": 7,
+    "passed": 15
+  },
+  "restored": {
+    "testCases": 22,
+    "failed": 0,
+    "passed": 22
+  },
+  "allMapsEqual": true,
+  "originalClassifierFailureRetained": true,
+  "noOldRerun": true,
+  "archiveSHA256": "0e58c5d61dcf0148a80b71a20e0c8a615a56fdf7dea628ebcc282d93d9119c80",
+  "supervisor": {
+    "startedEpoch": 1798530770.432224,
+    "endedEpoch": 1798530803.0370517,
+    "limitSeconds": 900,
+    "pid": 33693,
+    "timedOut": false,
+    "exit": 2,
+    "remainingGroupMembers": [],
+    "restorationExit": 2,
+    "settlement": "original=0 finalguard=0\n"
+  },
+  "supervisorPostprocessError": "python3: can't open file '/srv/evidence/a1650-causal-restored-v1/restore.py': [Errno 2] No such file or directory\n",
+  "explanation": "Restored-only run mutated no files. Copied causal supervisor attempted absent redundant restore.py after original=0 finalguard=0 and groups empty. Full source/module/Git maps independently equal."
+}
