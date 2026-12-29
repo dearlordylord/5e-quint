@@ -1,0 +1,295 @@
+before
+0ebf0f487586d9428a5d1531867e7c6f15c5e60b
+0071f6a369c538886c0f96c20957ad7dab5bf87f
+status
+offload-2
+aarch64
+v24.22.3
+10.29.3
+v24.22.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:15:29Z holder: 2026-12-29T18:13:36Z pid=149047 event=broad-workspace-check command=pnpm;2026-12-29T18:14:27Z pid=155868 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:17:31Z after 121686ms
+{
+  "seed": 1349,
+  "requestedSeededRuns": 512,
+  "owners": {
+    "ordered-hit": {
+      "runs": 488,
+      "passing": 488,
+      "knownFailures": 0,
+      "unexpectedFailures": 0,
+      "interactions": 32,
+      "configuredSetsWithAnyPassingRun": 32,
+      "configuredSetsWithFailures": 0,
+      "verifiedInteractionSets": 45,
+      "nestedRuns": 19,
+      "inputVariants": 366,
+      "registrationOrders": 112,
+      "questions": 136,
+      "dialogues": 183,
+      "configuredSetsWithAllRunsPassing": 32,
+      "configuredKeys": [
+        "admission+attack",
+        "attack",
+        "attack+aura",
+        "attack+aura+rebuke",
+        "attack+aura+topple",
+        "attack+brutal",
+        "attack+brutal+readyRay+rebuke+topple",
+        "attack+brutal+shield",
+        "attack+brutal+topple",
+        "attack+burn",
+        "attack+burn+readyRay+rebuke+shield+sneak+trip",
+        "attack+burn+readyRay+rebuke+sneak+trip",
+        "attack+burn+rebuke",
+        "attack+burn+rebuke+shield+sneak+trip",
+        "attack+burn+shield",
+        "attack+burn+sneak",
+        "attack+burn+sneak+trip",
+        "attack+observer",
+        "attack+observer+rebuke",
+        "attack+readyRay+rebuke+shield+topple",
+        "attack+readyRay+rebuke+sneak+trip",
+        "attack+readyRay+topple",
+        "attack+rebuke",
+        "attack+rebuke+topple",
+        "attack+shield",
+        "attack+shield+siphon",
+        "attack+shield+sneak",
+        "attack+shield+topple",
+        "attack+siphon",
+        "attack+sneak",
+        "attack+sneak+trip",
+        "attack+topple"
+      ],
+      "failingKeys": [],
+      "verifiedKeys": [
+        "attack",
+        "attack+aura",
+        "attack+aura+rebuke",
+        "attack+aura+topple",
+        "attack+brutal",
+        "attack+brutal+readyRay+rebuke+topple",
+        "attack+brutal+rebuke+topple",
+        "attack+brutal+shield",
+        "attack+brutal+topple",
+        "attack+burn",
+        "attack+burn+readyRay+rebuke+shield+sneak+trip",
+        "attack+burn+readyRay+rebuke+sneak+trip",
+        "attack+burn+readyRay+shield+sneak+trip",
+        "attack+burn+rebuke",
+        "attack+burn+rebuke+shield",
+        "attack+burn+rebuke+shield+sneak+trip",
+        "attack+burn+rebuke+sneak",
+        "attack+burn+shield",
+        "attack+burn+shield+sneak",
+        "attack+burn+shield+sneak+trip",
+        "attack+burn+sneak",
+        "attack+burn+sneak+trip",
+        "attack+observer",
+        "attack+observer+rebuke",
+        "attack+readyRay+rebuke+shield+topple",
+        "attack+readyRay+rebuke+sneak+trip",
+        "attack+readyRay+shield+topple",
+        "attack+readyRay+topple",
+        "attack+rebuke",
+        "attack+rebuke+shield",
+        "attack+rebuke+shield+sneak",
+        "attack+rebuke+shield+sneak+trip",
+        "attack+rebuke+shield+topple",
+        "attack+rebuke+sneak",
+        "attack+rebuke+sneak+trip",
+        "attack+rebuke+topple",
+        "attack+shield",
+        "attack+shield+siphon",
+        "attack+shield+sneak",
+        "attack+shield+sneak+trip",
+        "attack+shield+topple",
+        "attack+siphon",
+        "attack+sneak",
+        "attack+sneak+trip",
+        "attack+topple"
+      ]
+    },
+    "fixture primitives": {
+      "runs": 66,
+      "passing": 65,
+      "knownFailures": 1,
+      "unexpectedFailures": 0,
+      "interactions": 6,
+      "configuredSetsWithAnyPassingRun": 5,
+      "configuredSetsWithFailures": 1,
+      "verifiedInteractionSets": 5,
+      "nestedRuns": 0,
+      "inputVariants": 42,
+      "registrationOrders": 6,
+      "questions": 5,
+      "dialogues": 6,
+      "configuredSetsWithAllRunsPassing": 5,
+      "configuredKeys": [
+        "admission",
+        "heal",
+        "heal+spikeDamage",
+        "observer+spikeDamage",
+        "replacement",
+        "spikeDamage"
+      ],
+      "failingKeys": [
+        "admission"
+      ],
+      "verifiedKeys": [
+        "heal",
+        "heal+spikeDamage",
+        "observer+spikeDamage",
+        "replacement",
+        "spikeDamage"
+      ]
+    }
+  }
+}
+{"case":"admission","known":"author rename repeats damage after reload","registration":[],"first":{"label":"author rename repeats damage after reload","actual":14,"expected":18},"replay":[],"answered":0}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:17:36Z holder: 2026-12-29T18:17:31Z pid=174659 event=mbt-proof-check command=bash;2026-12-29T18:17:36Z pid=177763 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 12 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:26:48Z after 552054ms
+Melee ordering {
+  twoItemControls: 2,
+  distinctLegalOrders: 6,
+  registrationOrders: 2,
+  completeRuns: 12,
+  invalidOrdersRejectedAtQuestion: 5
+}
+Shortbow pressure {
+  runs: 11160,
+  configurations: 93,
+  registrationOrders: 120,
+  distinctDialogs: 133,
+  repeatedDialogs: 11027,
+  distinctUsedBehaviorSets: 24,
+  rayAndRebukeRuns: 720
+}
+Behavior weights by first character level, with no separate upgrade exercised [
+  { behavior: 'Weapon attack', level: 1, weight: 100 },
+  { behavior: 'Sneak Attack', level: 1, weight: 100 },
+  { behavior: "Fire's Burn", level: 1, weight: 100 },
+  { behavior: 'Trip', level: 5, weight: 85.26315789473685 },
+  { behavior: 'Hellish Rebuke', level: 1, weight: 100 },
+  { behavior: 'Shield', level: 1, weight: 100 },
+  { behavior: 'Readied Ray of Frost', level: 1, weight: 100 },
+  { behavior: 'Topple', level: 1, weight: 100 },
+  { behavior: 'Holy Aura', level: 15, weight: 48.421052631578945 }
+]
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:26:53Z holder: 2026-12-29T18:25:28Z pid=193775 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 5 in the queue of this machine
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:31:03Z after 249370ms
+{
+  "seed": 1349,
+  "scheduledRepeats": 32,
+  "variants": 9,
+  "trials": 41,
+  "allExecutedVariantsPassedSets": 4,
+  "sets": [
+    {
+      "layer": "fixture primitives",
+      "configured": "falling+heal+massiveDamage",
+      "weight": 100,
+      "trials": 9
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+heal+rebuke",
+      "weight": 100,
+      "trials": 13
+    },
+    {
+      "layer": "shared ordered hit",
+      "configured": "attack+burn+sameTurnAttacks+shield",
+      "weight": 100,
+      "trials": 10
+    },
+    {
+      "layer": "fixture primitives",
+      "configured": "aura+replacement+spikeDamage",
+      "weight": 70.53,
+      "trials": 9
+    }
+  ]
+}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:31:06Z holder: 2026-12-29T18:29:05Z pid=398542 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 5 in the queue of this machine
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:39:28Z after 502103ms
+Raw effect and world writes failed. Mutating snapshots and inputs left live HP alone.
+The synthetic Flare dealt lethal damage once through applyDamage.
+A fresh caller-supplied ID let the same Spark harm the caster twice.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:39:30Z holder: 2026-12-29T18:37:56Z pid=463994 event=broad-workspace-check command=nice
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 9 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:23Z after 52783ms
+{"scene":"Neither","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire","dice":[8,9],"expectedQuestion":"shot attack (advantage)","firstQuestion":"shot attack (advantage)","answerAccepted":true,"matches":true}
+{"scene":"Poisoned","dice":[8,9],"expectedQuestion":"shot attack (disadvantage)","firstQuestion":"shot attack (disadvantage)","answerAccepted":true,"matches":true}
+{"scene":"Faerie Fire then Poisoned","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+{"scene":"Poisoned then Faerie Fire","dice":[8],"expectedQuestion":"shot attack","firstQuestion":"shot attack","answerAccepted":true,"matches":true}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:26Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:26Z after 261ms
+PASS Reckless Attack then Faerie Fire: accept, decline, miss, second attack with spent use
+PASS Faerie Fire then Reckless Attack: accept, decline, miss, second attack with spent use
+PASS canceled Reckless Attack, Faerie Fire without Reckless Attack, mixed grants from one rule, and multiple choice providers
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:29Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:29Z after 275ms
+PASS aura holds: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS aura ends and Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+Shared ordered hit fixture: 1 distinct set, 2 passing variants, 0 sets with failures
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:32Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:32Z after 277ms
+PASS replacement survives stale cleanup: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS replacement declined, Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+{"layer":"shared ordered hit fixture","levels":[["spikeDamage",3],["aura",15],["replacement",null],["attack",1],["shield",1]],"distinctSets":1,"passingVariants":2,"allPassingSets":1,"setsWithAnyFailure":0}
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:35Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:35Z after 249ms
+{"variant":"failed Topple save","questions":["first forgo Advantage for Brutal Strike (Hamstring Blow)?","first attack (advantage)","first damage first?","first damage Lance","first Topple?","first Topple Constitution DC 16 fails?","second attack","second damage first?","second damage Lance","second Topple?"],"losses":{"first":8,"second":8},"hp":14,"prone":true,"hamstringSpeedReduction":null}
+{"variant":"successful Topple save","questions":["first forgo Advantage for Brutal Strike (Hamstring Blow)?","first attack (advantage)","first damage first?","first damage Lance","first Topple?","first Topple Constitution DC 16 fails?","second forgo Advantage for Brutal Strike (Hamstring Blow)?","second attack","second damage first?","second damage Lance","second damage Brutal Strike","second Topple?"],"losses":{"first":8,"second":14},"hp":8,"prone":false,"hamstringSpeedReduction":15}
+{"layer":"shared ordered-hit fixture","interactionSets":1,"variants":2,"nestedDepth":0,"mechanics":[["Attack",1],["Topple imposing Prone",1],["Reckless Attack",2],["Extra Attack",5],["Brutal Strike",9]],"weight":90.42}
+before
+0ebf0f487586d9428a5d1531867e7c6f15c5e60b
+0071f6a369c538886c0f96c20957ad7dab5bf87f
+status
+offload-2
+aarch64
+v24.22.3
+10.29.3
+v24.22.3
+after
+0ebf0f487586d9428a5d1531867e7c6f15c5e60b
+0071f6a369c538886c0f96c20957ad7dab5bf87f
+status
+offload-2
+aarch64
+v24.22.3
+10.29.3
+v24.22.3
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+roll-mode-probe 0
+brutal-strike-roll-sources 0
+aura-shield-after-spikes 0
+aura-replacement-ray-shield 0
+topple-prone-brutal-strike 0
+composition-series cmp=1
+ordered-hit-pressure cmp=1
+diverse-pending-work cmp=1
+ordered-hit-authority cmp=1
+exit 0

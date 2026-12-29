@@ -1,0 +1,2 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:06:06Z holder: 2026-12-29T18:04:30Z pid=108081 event=broad-workspace-check command=pnpm
+[broad-workspace-check] canceled: original parent 113382 exited

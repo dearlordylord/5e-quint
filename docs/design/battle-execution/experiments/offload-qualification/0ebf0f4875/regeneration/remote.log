@@ -1,0 +1,272 @@
+pnpm regenerate (direct; package command owns its lock)
+
+> @ regenerate /tmp/1349-0eb-regen
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run regenerate:body
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:15:37Z holder: 2026-12-29T18:13:36Z pid=149047 event=broad-workspace-check command=pnpm;2026-12-29T18:14:27Z pid=155868 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 12 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:17:36Z after 119174ms
+
+> @ regenerate:body /tmp/1349-0eb-regen
+> scripts/assert-resource-lock.sh broad && node scripts/regenerate.mjs
+
+[regenerate] Surface Dhall JSON peers
+
+> @ generate:surface-content-json /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-surface-content-json.ts
+
+Surface content JSON regenerated: 1006 canonical Dhall peers.
+[regenerate] Surface aggregates and publications
+
+> @ generate:surface-publication /tmp/1349-0eb-regen
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication /tmp/1349-0eb-regen/packages/surface
+> tsx src/mushroom-publication.ts --write
+
+[regenerate] Surface portable cases
+
+> @ generate:surface-portable-cases /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-surface-portable-cases.ts
+
+Wrote /tmp/1349-0eb-regen/packages/surface/portable-cases/srd-surface-cases.json
+[regenerate] MCP continuation descriptor
+
+> @dnd/mcp@ generate:continuation-codec /tmp/1349-0eb-regen/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+[regenerate] Opaque Oracle schemas
+
+> @ generate:opaque-oracle-schemas /tmp/1349-0eb-regen
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas /tmp/1349-0eb-regen/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+[regenerate] Opaque Oracle corpus
+
+> @ write:opaque-oracle-corpus /tmp/1349-0eb-regen
+> pnpm --filter @dnd/opaque-oracle write:corpus
+
+
+> @dnd/opaque-oracle@0.0.0 write:corpus /tmp/1349-0eb-regen/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts write
+
+Opaque Oracle corpus written: corpus/oracle-evaluation-corpus.json
+[regenerate] Stat-block procedure pressure
+
+> @ generate:stat-block-procedure-pressure /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
+[regenerate] Stat-block execution reconciliation
+
+> @ generate:stat-block-execution-reconciliation /tmp/1349-0eb-regen
+> node scripts/stat-block-execution-reconciliation.cjs --write
+
+Stat Block execution reconciliation current: 2728 rows across 34 families.
+[regenerate] RAW coverage reports
+RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.
+[regenerate] Rules-kernel coverage reports
+
+> @ rules-kernel-coverage:check /tmp/1349-0eb-regen
+> node scripts/rules-kernel-coverage-check.cjs --self-test && node scripts/rules-kernel-coverage-check.cjs --write
+
+Rules kernel coverage self-test OK.
+Rules kernel coverage OK: 299 obligations.
+[regenerate] Unit-profile coverage reports
+
+> @ unit-profile-coverage:check /tmp/1349-0eb-regen
+> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs --write
+
+Unit profile coverage self-test OK.
+Unit profile coverage OK: 599 Units, 376 profiles.
+[regenerate] SDK/RAW integration inventory
+
+> @ sdk-raw-integration-inventory:check /tmp/1349-0eb-regen
+> node scripts/sdk-raw-integration-inventory.cjs --write
+
+[regenerate] Spell lifecycle owner manifest
+
+> @ spell-lifecycle-owner-manifest:write /tmp/1349-0eb-regen
+> node scripts/spell-lifecycle-owner-manifest.cjs --write
+
+Wrote plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json.
+[regenerate] Authored-id site certificate
+
+> @ check:authored-id-dispatch /tmp/1349-0eb-regen
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1019
+reviewed execution collision sites exercised: 2011 sites / 2185 occurrences
+checked source files: 1420
+excluded files: 1909
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+[regenerate] All generators completed. Review the generated diff.
+
+> @ regenerate /tmp/1349-0eb-regen
+> . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run regenerate:body
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:26:50Z holder: 2026-12-29T18:25:28Z pid=193775 event=broad-workspace-check command=pnpm;2026-12-29T18:26:48Z pid=217591 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 4 in the queue of this machine
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 6 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:29:05Z after 134690ms
+
+> @ regenerate:body /tmp/1349-0eb-regen
+> scripts/assert-resource-lock.sh broad && node scripts/regenerate.mjs
+
+[regenerate] Surface Dhall JSON peers
+
+> @ generate:surface-content-json /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-surface-content-json.ts
+
+Surface content JSON regenerated: 1006 canonical Dhall peers.
+[regenerate] Surface aggregates and publications
+
+> @ generate:surface-publication /tmp/1349-0eb-regen
+> pnpm generate:surface-unit-aggregate && pnpm generate:surface-stat-block-aggregate && pnpm exec tsx scripts/generate-surface-publication.ts && pnpm --filter @dnd/surface generate:mushroom-publication
+
+
+> @ generate:surface-unit-aggregate /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-srd-unit-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-unit-aggregate.ts.
+
+> @ generate:surface-stat-block-aggregate /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-srd-stat-block-aggregate.ts
+
+Generated packages/surface/src/surface/generated/srd-stat-block-aggregate.ts.
+
+> @dnd/surface@0.0.0 generate:mushroom-publication /tmp/1349-0eb-regen/packages/surface
+> tsx src/mushroom-publication.ts --write
+
+[regenerate] Surface portable cases
+
+> @ generate:surface-portable-cases /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/generate-surface-portable-cases.ts
+
+Wrote /tmp/1349-0eb-regen/packages/surface/portable-cases/srd-surface-cases.json
+[regenerate] MCP continuation descriptor
+
+> @dnd/mcp@ generate:continuation-codec /tmp/1349-0eb-regen/packages/mcp
+> node scripts/continuation-codec.mjs
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+[regenerate] Opaque Oracle schemas
+
+> @ generate:opaque-oracle-schemas /tmp/1349-0eb-regen
+> pnpm --filter @dnd/opaque-oracle generate:schemas
+
+
+> @dnd/opaque-oracle@0.0.0 generate:schemas /tmp/1349-0eb-regen/packages/opaque-oracle
+> tsx scripts/generate-schemas.ts
+
+[regenerate] Opaque Oracle corpus
+
+> @ write:opaque-oracle-corpus /tmp/1349-0eb-regen
+> pnpm --filter @dnd/opaque-oracle write:corpus
+
+
+> @dnd/opaque-oracle@0.0.0 write:corpus /tmp/1349-0eb-regen/packages/opaque-oracle
+> tsx scripts/oracle-evaluation-cli.ts write
+
+Opaque Oracle corpus written: corpus/oracle-evaluation-corpus.json
+[regenerate] Stat-block procedure pressure
+
+> @ generate:stat-block-procedure-pressure /tmp/1349-0eb-regen
+> pnpm exec tsx scripts/stat-block-procedure-pressure.ts --write
+
+Wrote plans/stat-block-procedure-pressure/inventory.json and plans/stat-block-procedure-pressure/REPORT.sha256.
+[regenerate] Stat-block execution reconciliation
+
+> @ generate:stat-block-execution-reconciliation /tmp/1349-0eb-regen
+> node scripts/stat-block-execution-reconciliation.cjs --write
+
+Stat Block execution reconciliation current: 2728 rows across 34 families.
+[regenerate] RAW coverage reports
+RAW coverage tracer OK: 23966/23966 spans classified, 22730/22730 non-fluff spans closed.
+[regenerate] Rules-kernel coverage reports
+
+> @ rules-kernel-coverage:check /tmp/1349-0eb-regen
+> node scripts/rules-kernel-coverage-check.cjs --self-test && node scripts/rules-kernel-coverage-check.cjs --write
+
+Rules kernel coverage self-test OK.
+Rules kernel coverage OK: 299 obligations.
+[regenerate] Unit-profile coverage reports
+
+> @ unit-profile-coverage:check /tmp/1349-0eb-regen
+> node scripts/unit-profile-coverage-check.cjs --self-test && node scripts/unit-profile-coverage-check.cjs --write
+
+Unit profile coverage self-test OK.
+Unit profile coverage OK: 599 Units, 376 profiles.
+[regenerate] SDK/RAW integration inventory
+
+> @ sdk-raw-integration-inventory:check /tmp/1349-0eb-regen
+> node scripts/sdk-raw-integration-inventory.cjs --write
+
+[regenerate] Spell lifecycle owner manifest
+
+> @ spell-lifecycle-owner-manifest:write /tmp/1349-0eb-regen
+> node scripts/spell-lifecycle-owner-manifest.cjs --write
+
+Wrote plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json.
+[regenerate] Authored-id site certificate
+
+> @ check:authored-id-dispatch /tmp/1349-0eb-regen
+> node scripts/check-authored-id-dispatch-boundary.cjs --write
+
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1019
+reviewed execution collision sites exercised: 2011 sites / 2185 occurrences
+checked source files: 1420
+excluded files: 1909
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2
+[regenerate] All generators completed. Review the generated diff.
+before
+0ebf0f487586d9428a5d1531867e7c6f15c5e60b
+0071f6a369c538886c0f96c20957ad7dab5bf87f
+status
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64
+after-final
+0ebf0f487586d9428a5d1531867e7c6f15c5e60b
+0071f6a369c538886c0f96c20957ad7dab5bf87f
+status
+v24.22.3
+10.29.3
+Linux 6.1.0-59-arm64 aarch64
+exit 0

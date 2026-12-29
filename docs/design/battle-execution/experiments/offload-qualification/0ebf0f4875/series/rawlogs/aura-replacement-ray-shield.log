@@ -1,0 +1,5 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T18:40:32Z holder: 2026-12-29T18:39:38Z pid=636753 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T18:40:32Z after 277ms
+PASS replacement survives stale cleanup: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS replacement declined, Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Install the synthetic replacement aura? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+{"layer":"shared ordered hit fixture","levels":[["spikeDamage",3],["aura",15],["replacement",null],["attack",1],["shield",1]],"distinctSets":1,"passingVariants":2,"allPassingSets":1,"setsWithAnyFailure":0}

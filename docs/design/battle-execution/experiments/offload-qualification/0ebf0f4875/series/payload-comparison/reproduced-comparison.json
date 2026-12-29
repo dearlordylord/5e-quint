@@ -1,0 +1,58 @@
+{
+  "prefixBytes": "[broad-workspace-check] ",
+  "operation": "remove only contiguous leading lines beginning with prefixBytes; preserve all remaining bytes",
+  "comparisons": [
+    {
+      "file": "composition-series.log",
+      "baselinePath": "docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/composition-series.log",
+      "baselineRawSha256": "061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600",
+      "baselineLeadingPrefixLinesRemoved": 0,
+      "baselinePayloadSha256": "061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600",
+      "candidatePath": "docs/design/battle-execution/experiments/offload-qualification/0ebf0f4875/series/rawlogs/composition-series.log",
+      "candidateRawSha256": "2823e5903409642d3f51b202ff8d239794ce3a3f97cf2fb9d7780f2151dec05f",
+      "candidateLeadingPrefixLinesRemoved": 4,
+      "candidatePayloadSha256": "061f24797f265468cbb0462f5173cf815236f50eeecea9f1a76ae15484671600",
+      "rawEqual": false,
+      "payloadEqual": true
+    },
+    {
+      "file": "ordered-hit-pressure.log",
+      "baselinePath": "docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/ordered-hit-pressure.log",
+      "baselineRawSha256": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb",
+      "baselineLeadingPrefixLinesRemoved": 0,
+      "baselinePayloadSha256": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb",
+      "candidatePath": "docs/design/battle-execution/experiments/offload-qualification/0ebf0f4875/series/rawlogs/ordered-hit-pressure.log",
+      "candidateRawSha256": "5f7439d8f6302777baa1622b225323fdcb48d83c8ba88cc566fbd620118905c2",
+      "candidateLeadingPrefixLinesRemoved": 5,
+      "candidatePayloadSha256": "23a12e8376c3fb0f59d2301c5fa7aeb6692293f7194164b3c57e4a11f5910ecb",
+      "rawEqual": false,
+      "payloadEqual": true
+    },
+    {
+      "file": "diverse-pending-work.log",
+      "baselinePath": "docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/diverse-pending-work.log",
+      "baselineRawSha256": "d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34",
+      "baselineLeadingPrefixLinesRemoved": 0,
+      "baselinePayloadSha256": "d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34",
+      "candidatePath": "docs/design/battle-execution/experiments/offload-qualification/0ebf0f4875/series/rawlogs/diverse-pending-work.log",
+      "candidateRawSha256": "55a7ce305bffbd2f6f9f743d201409405b9b85d0e1b595d15d53560177ad0e8f",
+      "candidateLeadingPrefixLinesRemoved": 7,
+      "candidatePayloadSha256": "d05522a68f75e0b84030b48a11e446c1b19a619e4b74e929b41e9311f5b84d34",
+      "rawEqual": false,
+      "payloadEqual": true
+    },
+    {
+      "file": "ordered-hit-authority.log",
+      "baselinePath": "docs/design/battle-execution/experiments/unified-series-final/3be48e9702/rawlogs/ordered-hit-authority.log",
+      "baselineRawSha256": "8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37",
+      "baselineLeadingPrefixLinesRemoved": 0,
+      "baselinePayloadSha256": "8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37",
+      "candidatePath": "docs/design/battle-execution/experiments/offload-qualification/0ebf0f4875/series/rawlogs/ordered-hit-authority.log",
+      "candidateRawSha256": "526dba63ae60a911ce970f380ca22773447d91281922cd795c455c3bd2dd64bb",
+      "candidateLeadingPrefixLinesRemoved": 7,
+      "candidatePayloadSha256": "8f9c55a5c5614c5e66a35157e7944a189f2bbb97a8eb3bea45296029acbcde37",
+      "rawEqual": false,
+      "payloadEqual": true
+    }
+  ]
+}
