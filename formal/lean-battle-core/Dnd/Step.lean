@@ -191,9 +191,15 @@ def Cost.takes (p : Cost) : Counter → Bool
   -- No price has healing in it. `Creature.unhealing` asks for it.
   | .healing => false
 
-/-- The steps that `p` takes from `c`. -/
+/-- SRD "Crawling": each foot costs one extra foot on ordinary terrain.
+Distances and prices here are in steps of 5 feet. Difficult Terrain needs its own supplied facts. -/
+def Crawling.cost (distance : Nat) : Nat := distance + distance
+
+/-- The movement spent on `p`, with Crawling applied only to traveled distance.
+Standing remains a separate fixed payment even while the creature is Prone. -/
 def Creature.stepsDue (c : Creature) (p : Cost) : Nat :=
-  p.budget.movement + if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0
+  (if p.travels && c.has .prone then Crawling.cost p.budget.movement else p.budget.movement) +
+    if p.halfSpeed then max 1 (c.speedOf .walk / 2) else 0
 
 /-- Attack number `n` of the stat block. A number that there is not is the first one. -/
 def Creature.attack (c : Creature) (n : Nat) : Weapon := (c.weapon :: c.moreAttacks).getD n c.weapon

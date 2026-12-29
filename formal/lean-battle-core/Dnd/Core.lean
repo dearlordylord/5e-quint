@@ -971,7 +971,8 @@ structure TurnBudget where
   /-- As a price: steps of 5 feet. As a budget: how many more it could make at all in this turn. That is more than its
   Speeds allow, which is `Creature.stepsLeft`, because a Speed may rise in the middle of a turn. -/
   movement : Nat := 0
-  /-- The steps that it has made in this turn, and those that Dash has added. -/
+  /-- Movement spent this turn, and movement Dash has added, in steps of 5 feet.
+  The spent amount includes surcharges; it is not physical distance traveled. -/
   moved : Nat := 0
   dashed : Nat := 0
   /-- SRD "Multiattack": each owed attack may have to be one of these attacks of the stat block.
@@ -1186,6 +1187,9 @@ that needs dice stops the battle at a Hole until the dice arrive.
 
 structure Cost where
   budget : TurnBudget := {}
+  /-- The movement price is distance traveled, so Crawling can increase it.
+  Fixed movement payments, such as standing or detaching a creature, are not travel. -/
+  travels : Bool := false
   resource : Option (Resource × Nat) := none
   /-- `[{ id := 60 }]` is "only once on a turn", `[{ id := 60, scope := .recharge 5 }]` is
   "Recharge 5–6". -/
