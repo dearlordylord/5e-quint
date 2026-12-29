@@ -10,10 +10,11 @@
 // saving throw or take 4d8 Force damage." "On your later turns, you can take a
 // Magic action to move the hound up to 30 feet." How the bite is read is
 // ASSUMPTIONS.md A218.
+import { spendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { SpellRecord } from "@dnd/surface/surface/types";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { mediumAssassin } from "./assassin.test-support.ts";
 import {
@@ -525,8 +526,10 @@ describe("the hound's move", () => {
     const { play: after, tag } = moved(30);
     expect(tag).toBe("accepted");
     expect(after.pending).toBeNull();
-    expect(stateOf(after).currentTurnResources.actionResources).not.toEqual(
-      stateOf(play).currentTurnResources.actionResources,
+    expect(stateOf(after).currentTurnResources).toEqual(
+      Result.getOrThrow(
+        spendAction(stateOf(play).currentTurnResources, "magic"),
+      ),
     );
     expect(moveActs(after)).toEqual([]);
     expect(hp(after)).toBe(TARGET_HP);

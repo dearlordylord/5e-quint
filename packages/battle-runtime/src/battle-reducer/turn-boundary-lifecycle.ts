@@ -4510,11 +4510,7 @@ type OrderedStartTurnOccurrenceSequenceResult =
       readonly tag: "advanced";
       readonly state: BattleState;
       readonly acceptedFills: readonly EndTurnFillIdentity[];
-      readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementSaveHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementDamageHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementConcentrationHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementDispositionHoleIds: ReadonlySet<BattleHoleId>;
+      readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
     }
   | { readonly tag: "result"; readonly result: BattleResolutionResult };
 
@@ -4543,7 +4539,7 @@ function resolveOrderedStartTurnOccurrences(input: {
       };
 }): OrderedStartTurnOccurrenceSequenceResult {
   const accumulation = orderedStartTurnOccurrenceAccumulation(input);
-  const movementFills = input.fills.filter(isStartTurnAreaFill);
+  const areaFills = input.fills.filter(isStartTurnAreaFill);
   for (const occurrenceId of startTurnOccurrenceTraversalIds(input.traversal)) {
     if (participantIsDead(accumulation.state, input.sourceTurn.actorId)) break;
     const handle = startTurnOccurrenceHandleForId(
@@ -4557,9 +4553,9 @@ function resolveOrderedStartTurnOccurrences(input: {
       state: accumulation.state,
       resultState: input.context.resultState,
       handle,
-      movementFills,
+      areaFills,
       acceptedFills: accumulation.acceptedFills,
-      matchedMovementFillHoleIds: accumulation.matchedMovementFillHoleIds,
+      matchedAreaFillHoleIds: accumulation.matchedAreaFillHoleIds,
     });
     if (step.tag === "result") return step;
     accumulation.state = step.state;
@@ -4579,23 +4575,19 @@ type OrderedStartTurnOccurrenceAccumulation = {
   tag: "advanced";
   state: BattleState;
   acceptedFills: EndTurnFillIdentity[];
-  matchedMovementFillHoleIds: Set<BattleHoleId>;
-  movementSaveHoleIds: Set<BattleHoleId>;
-  movementDamageHoleIds: Set<BattleHoleId>;
-  movementConcentrationHoleIds: Set<BattleHoleId>;
-  movementDispositionHoleIds: Set<BattleHoleId>;
+  matchedAreaFillHoleIds: Set<BattleHoleId>;
 };
 
 function orderedStartTurnOccurrenceAccumulation(
   input: OrderedStartTurnOccurrenceInput,
 ): OrderedStartTurnOccurrenceAccumulation {
   const acceptedFills: EndTurnFillIdentity[] = [];
-  const matchedMovementFillHoleIds = new Set<BattleHoleId>();
+  const matchedAreaFillHoleIds = new Set<BattleHoleId>();
   if (input.context.kind === "replay") {
     for (const fill of input.context.acceptedPrefixFills) {
       acceptedFills.push(fill);
       if (isStartTurnAreaFill(fill)) {
-        matchedMovementFillHoleIds.add(fill.holeId);
+        matchedAreaFillHoleIds.add(fill.holeId);
       }
     }
   }
@@ -4603,11 +4595,7 @@ function orderedStartTurnOccurrenceAccumulation(
     tag: "advanced",
     state: input.state,
     acceptedFills,
-    matchedMovementFillHoleIds,
-    movementSaveHoleIds: new Set(),
-    movementDamageHoleIds: new Set(),
-    movementConcentrationHoleIds: new Set(),
-    movementDispositionHoleIds: new Set(),
+    matchedAreaFillHoleIds,
   };
 }
 
@@ -4653,11 +4641,7 @@ function ordinaryStartTurnOccurrenceAdvance(
     tag: "advanced",
     state,
     acceptedFills,
-    matchedMovementFillHoleIds: new Set(),
-    movementSaveHoleIds: new Set(),
-    movementDamageHoleIds: new Set(),
-    movementConcentrationHoleIds: new Set(),
-    movementDispositionHoleIds: new Set(),
+    matchedAreaFillHoleIds: new Set(),
   };
 }
 
@@ -4666,9 +4650,9 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
   readonly state: BattleState;
   readonly resultState: BattleState;
   readonly handle: StartTurnOccurrenceHandle;
-  readonly movementFills: readonly StartTurnAreaFill[];
+  readonly areaFills: readonly StartTurnAreaFill[];
   readonly acceptedFills: readonly EndTurnFillIdentity[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const occurrence = startTurnOccurrenceProjectionForHandle(input.handle);
   return Match.value(input.handle).pipe(
@@ -5478,8 +5462,8 @@ function startTurnAreaFillForHole<Fill extends StartTurnAreaFill>(input: {
   readonly input: OrderedStartTurnOccurrenceInput;
   readonly resultState: BattleState;
   readonly occurrence: StartTurnOccurrenceProjection;
-  readonly movementFills: readonly StartTurnAreaFill[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly areaFills: readonly StartTurnAreaFill[];
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
   readonly hole:
     | BattlePersistentAreaSourceTurnTranslationHole
     | BattlePersistentAreaSourceTurnStrikeHole;
@@ -5488,15 +5472,15 @@ function startTurnAreaFillForHole<Fill extends StartTurnAreaFill>(input: {
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | { readonly tag: "answered"; readonly fill: Fill } {
   const { hole, resultState } = input;
-  const matchingFills = input.movementFills
+  const matchingFills = input.areaFills
     .filter((fill) => fill.holeId === hole.holeId)
     .filter(input.answers);
   const [fill, ...otherFills] = matchingFills;
   if (fill === undefined) {
     if (
-      input.movementFills.some(
+      input.areaFills.some(
         ({ holeId: answeredHoleId }) =>
-          !input.matchedMovementFillHoleIds.has(answeredHoleId),
+          !input.matchedAreaFillHoleIds.has(answeredHoleId),
       )
     ) {
       return {
@@ -5552,8 +5536,8 @@ function resolveOrderedTranslatingPersistentAreaMovementFill(input: {
     StartTurnOccurrenceHandle,
     { readonly kind: "persistentAreaSourceTurnTranslation" }
   >;
-  readonly movementFills: readonly StartTurnAreaFill[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly areaFills: readonly StartTurnAreaFill[];
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedTranslatingPersistentAreaMovementFillStage {
   const movement = translatingPersistentAreaStartTurnMovementEffects(
     input.state,
@@ -5603,9 +5587,9 @@ function resolveOrderedTranslatingPersistentAreaMovementOccurrence(input: {
     StartTurnOccurrenceHandle,
     { readonly kind: "persistentAreaSourceTurnTranslation" }
   >;
-  readonly movementFills: readonly StartTurnAreaFill[];
+  readonly areaFills: readonly StartTurnAreaFill[];
   readonly acceptedFills: readonly EndTurnFillIdentity[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const movement = resolveOrderedTranslatingPersistentAreaMovementFill(input);
   if (movement.tag === "result") return movement;
@@ -5671,9 +5655,9 @@ function resolveOrderedSourceTurnStrikeOccurrence(input: {
   readonly resultState: BattleState;
   readonly occurrence: StartTurnOccurrenceProjection;
   readonly effectRef: BattleEffectExecutionRef;
-  readonly movementFills: readonly StartTurnAreaFill[];
+  readonly areaFills: readonly StartTurnAreaFill[];
   readonly acceptedFills: readonly EndTurnFillIdentity[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const { state, input: sequence } = input;
   const striker = sourceTurnStrikers(state, sequence.sourceTurn.actorId).find(
@@ -5703,7 +5687,7 @@ function resolveOrderedSourceTurnStrikeOccurrence(input: {
           : state,
         [fill],
       ),
-      matchedMovementFillHoleIds: new Set([fill.holeId]),
+      matchedAreaFillHoleIds: new Set([fill.holeId]),
     };
   }
   return resolveStartTurnSaveDamageRequests({
@@ -5747,11 +5731,7 @@ function startTurnSaveDamageOccurrenceAdvance(
     tag: "advanced",
     state: resolution.state,
     acceptedFills,
-    matchedMovementFillHoleIds: new Set([fill.holeId]),
-    movementSaveHoleIds: resolution.saveHoleIds,
-    movementDamageHoleIds: resolution.damageHoleIds,
-    movementConcentrationHoleIds: resolution.concentrationHoleIds,
-    movementDispositionHoleIds: resolution.dispositionHoleIds,
+    matchedAreaFillHoleIds: new Set([fill.holeId]),
   };
 }
 
@@ -5760,18 +5740,8 @@ function mergeOrderedStartTurnOccurrenceStep(
   step: OrderedStartTurnOccurrenceAdvanced,
 ): void {
   target.acceptedFills.push(...step.acceptedFills);
-  for (const id of step.matchedMovementFillHoleIds) {
-    target.matchedMovementFillHoleIds.add(id);
-  }
-  for (const id of step.movementSaveHoleIds) target.movementSaveHoleIds.add(id);
-  for (const id of step.movementDamageHoleIds) {
-    target.movementDamageHoleIds.add(id);
-  }
-  for (const id of step.movementConcentrationHoleIds) {
-    target.movementConcentrationHoleIds.add(id);
-  }
-  for (const id of step.movementDispositionHoleIds) {
-    target.movementDispositionHoleIds.add(id);
+  for (const id of step.matchedAreaFillHoleIds) {
+    target.matchedAreaFillHoleIds.add(id);
   }
 }
 
@@ -6423,7 +6393,7 @@ function startTurnOccurrenceCohort(input: {
     return input.fills.some(isStartTurnAreaFill)
       ? invalid(
           "invalidFill",
-          "Start-turn movement fills require the exact occurrence order first.",
+          "Start-of-turn area fills need the exact occurrence order first.",
         )
       : {
           tag: "result",
@@ -8972,7 +8942,7 @@ function resolveStartTurnOccurrences(input: {
     input.fills.some(
       (fill) =>
         isStartTurnAreaFill(fill) &&
-        !ordered.matchedMovementFillHoleIds.has(fill.holeId),
+        !ordered.matchedAreaFillHoleIds.has(fill.holeId),
     )
   ) {
     return {

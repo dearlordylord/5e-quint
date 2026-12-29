@@ -14,12 +14,11 @@
 // The table owns positions and who is an enemy: at the start of the turn it
 // names the creature, or says there is none, or says that the caster is too far
 // away (ASSUMPTIONS A218).
-import { spendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { Match, Result } from "effect";
+import { Match } from "effect";
 
 import type {
   BattleActDiscoveryCandidate,
@@ -31,23 +30,22 @@ import type {
   BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
 import { sameSpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
-import {
-  combatantCanTakeActions,
-  currentActorId,
-} from "./creature-state-leaves.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { creatureIsEnclosed } from "./enclosing-barrier.ts";
+import {
+  canRepositionWithMagicAction,
+  resolveMagicActionReposition,
+} from "./magic-action-reposition.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
-import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   boundPersistentAreaSaveDamageEffect,
   type BoundPersistentAreaSaveDamageEffect,
 } from "./persistent-area-save-damage-binding.ts";
-import { repositionMovementFillIssue } from "./reposition-movement-fill.ts";
-import { invalidResult, resolvedResult } from "./result-helpers.ts";
+import type { MovableZoneRepositionSubject } from "./reposition-movement-fill.ts";
+import { invalidResult } from "./result-helpers.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
 
 type SourceTurn = BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
@@ -177,14 +175,6 @@ export function battleWithoutSourceTurnStriker(
       };
 }
 
-type RepositionSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: "movableZoneReposition";
-  }
->;
-
 // What the creature can move now: its own, with a Magic action, on a turn after
 // the one it cast the spell on.
 function movableStrikers(
@@ -193,8 +183,7 @@ function movableStrikers(
 ): readonly SourceTurnStriker[] {
   if (
     actorId !== currentActorId(state) ||
-    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
-    combatantInsideActiveMagicSuppressionEmanation(state, actorId)
+    !canRepositionWithMagicAction(state, actorId)
   ) {
     return [];
   }
@@ -230,9 +219,6 @@ export function sourceTurnStrikerRepositionActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (Result.isFailure(spendAction(state.currentTurnResources, "magic"))) {
-    return [];
-  }
   return movableStrikers(state, actorId).map((striker) => ({
     subject: {
       tag: "runtimeCommand" as const,
@@ -247,7 +233,7 @@ export function sourceTurnStrikerRepositionActs(
 
 /** Moves it with a Magic action. Where it stands is the table's. */
 export function resolveSourceTurnStrikerReposition(
-  input: BattleResolutionInputForSubject<RepositionSubject>,
+  input: BattleResolutionInputForSubject<MovableZoneRepositionSubject>,
 ): BattleResolutionResult {
   const { state, subject } = input;
   const striker = movableStrikers(state, subject.actorId).find(
@@ -255,26 +241,14 @@ export function resolveSourceTurnStrikerReposition(
       effect.effectRef === subject.effectRef &&
       effect.areaId === subject.areaId,
   );
-  const spent = spendAction(state.currentTurnResources, "magic");
-  if (striker === undefined || Result.isFailure(spent)) {
-    return invalidResult(
-      state,
-      "staleSubject",
-      "Its caster can move it only with a Magic action, on a turn after the one the spell was cast on.",
-    );
-  }
-  const hole = strikerRepositionMovementHole(striker);
-  const [fill, ...otherFills] = input.fills;
-  if (fill === undefined) return needsHolesResult(state, subject, [hole]);
-  if (fill.kind !== "movableZoneRepositionMovement" || otherFills.length > 0) {
-    return invalidResult(
-      state,
-      "invalidFill",
-      "Moving it takes one movement fill.",
-    );
-  }
-  const issue = repositionMovementFillIssue(fill, hole);
-  return issue === null
-    ? resolvedResult({ ...state, currentTurnResources: spent.success })
-    : invalidResult(state, "invalidFill", issue);
+  return striker === undefined
+    ? invalidResult(
+        state,
+        "staleSubject",
+        "Its caster can move it only with a Magic action, on a turn after the one the spell was cast on.",
+      )
+    : resolveMagicActionReposition(
+        input,
+        strikerRepositionMovementHole(striker),
+      );
 }

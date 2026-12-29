@@ -118,6 +118,7 @@ import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { casterMovedPackRepositionActs } from "./caster-move-reposition.ts";
 import { sourceTurnStrikerRepositionActs } from "./source-turn-strike.ts";
+import { canRepositionWithMagicAction } from "./magic-action-reposition.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
 import {
   endTurnAdvance,
@@ -2219,13 +2220,7 @@ function movablePersistentAreaRepositionActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (
-    !canSpendAction(state.currentTurnResources, "magic") ||
-    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
-    combatantInsideActiveMagicSuppressionEmanation(state, actorId)
-  ) {
-    return [];
-  }
+  if (!canRepositionWithMagicAction(state, actorId)) return [];
   return activeMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
       ? [
