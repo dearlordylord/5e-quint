@@ -1,0 +1,37 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T10:16:22Z holder: 2026-12-29T10:15:51Z pid=526155 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T10:16:22Z after 254ms
+bdfcbc713aee0be54414e9ee4c86634f037dfee7
+bedr-offload-1
+v24.22.3
+10.29.3
+{
+  "diagnostics": [],
+  "number_of_files": 1,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.122345422,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+Battle Runtime package typecheck exit=0
+
+> @dnd/battle-runtime@0.0.0 test /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/cloudkill-turn-boundary-movement.test.ts -t 'Command Drop returns through|preserves Command Drop outcomes through interrupted' --maxWorkers=1 --bail=1
+
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-command-drop-core-return/packages/battle-runtime
+
+ ✓ src/cloudkill-turn-boundary-movement.test.ts (46 tests | 43 skipped) 1832ms
+     ✓ Command Drop returns through a restored damage response (native Ray)  857ms
+     ✓ Command Drop returns through a restored damage response (selected Core Ray)  684ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 43 skipped (46)
+   Start at  10:19:07
+   Duration  25.34s (transform 16.69s, setup 0ms, import 23.27s, tests 1.83s, environment 0ms)

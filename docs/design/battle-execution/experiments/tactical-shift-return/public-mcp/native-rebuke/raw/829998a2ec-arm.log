@@ -1,0 +1,64 @@
+server=bedr-offload-1 snapshot=829998a2ecc95499e8e5458827472a19d53ac3e1
+v24.22.3
+10.29.3
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:19:36Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:19:36Z after 253ms
+
+> @ check:test-table-facts /tmp/dnd-mcp-core-native-wait-1349
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+[broad-workspace-check] waiting: pnpm at 2026-12-29T10:19:43Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T10:19:43Z after 247ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-mcp-core-native-wait-1349/packages/mcp[39m
+
+ [31m❯[39m src/tactical-shift-return-public.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 33966[2mms[22m[39m
+   [2m[90m↓[39m[22m regular restores a readied Core Ray and returns to Tactical Shift's pending healing
+   [2m[90m↓[39m[22m chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing
+[31m   [31m×[31m native Rebuke on regular survives reopening a selected Core Ray[39m[33m 33944[2mms[22m[39m
+   [90m·[39m native Rebuke on chatgpt survives reopening a selected Core Ray
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/tactical-shift-return-public.test.ts[2m > [22mnative Rebuke on regular survives reopening a selected Core Ray
+[31m[1mAssertionError[22m: expected { …(12) } to match object { ability: 'dex', …(1) }
+(13 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "ability": "dex",[22m
+[32m-   "targetIds": [[39m
+[32m-     "wizard",[39m
+[32m-   ],[39m
+[2m  }[22m
+
+[36m [2m❯[22m src/tactical-shift-return-public.test.ts:[2m593:26[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (4)[39m
+[2m   Start at [22m 10:19:45
+[2m   Duration [22m 62.99s[2m (transform 17.91s, setup 0ms, import 28.81s, tests 33.97s, environment 0ms)[22m
+
+    [90m591|[39m           (hole) [33m=>[39m {
+    [90m592|[39m             [35mif[39m (hole[33m.[39mkind [33m!==[39m [32m"savingThrowOutcome"[39m) [35mreturn[39m undefined[33m;[39m
+    [90m593|[39m             expect(hole).toMatchObject({ ability: "dex", targetIds: [W…
+    [90m   |[39m                          [31m^[39m
+    [90m594|[39m             [35mreturn[39m [34mfailsSave[39m([33mWIZARD[39m)(hole)[33m;[39m
+    [90m595|[39m           }[33m,[39m
+[90m [2m❯[22m PreparedAnswers.to src/damage-reaction-prepared-answers.test-support.ts:[2m41:22[22m[39m
+[90m [2m❯[22m Table.#answers src/damage-reaction-table.test-support.ts:[2m351:29[22m[39m
+[90m [2m❯[22m Table.#settle src/damage-reaction-table.test-support.ts:[2m337:31[22m[39m
+[90m [2m❯[22m Table.settle src/damage-reaction-table.test-support.ts:[2m332:17[22m[39m
+[90m [2m❯[22m Table.react src/damage-reaction-table.test-support.ts:[2m412:17[22m[39m
+[90m [2m❯[22m finishInfernalRay src/tactical-shift-return-public.test.ts:[2m590:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+undefined
+/tmp/dnd-mcp-core-native-wait-1349/packages/mcp:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/tactical-shift-return-public.test.ts --pool=threads --maxWorkers=1 --bail 1 -t native Rebuke on
+[offload] exit 1 after 73s on 16-core server
+[offload] changed files brought back
