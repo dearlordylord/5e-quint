@@ -50,9 +50,11 @@ The dedicated ARM server used Node 24.22.3, pnpm 10.29.3 and Vitest 4.1.11 with 
 
 For the source control, remove the single assignment `preparedDamage = undefined` from [the application handler][ray] in a disposable checkout. Run `pnpm --filter @dnd/battle-runtime test src/tactical-shift-core-return.test.ts -t 'restored Ready Ray asks'` under the same offload and lock. Expect the second submission assertion to fail. Restore the file before any clean-source qualification.
 
-[ray]: ../../../../../packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts#L368
-[host]: ../../../../../packages/battle-runtime/src/lab1349-paid-owner/candidate-attack-execution.ts#L20
-[tactical]: ../../../../../packages/battle-runtime/src/tactical-shift-core-return.test.ts#L592
-[projection]: ../../../../../packages/battle-runtime/src/battle-state-execution.ts#L5534
+[ray]: https://github.com/dearlordylord/5e-quint/blob/052f5625967932887355f2a387fc0b371552be8e/packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts#L368
+[host]: https://github.com/dearlordylord/5e-quint/blob/052f5625967932887355f2a387fc0b371552be8e/packages/battle-runtime/src/lab1349-paid-owner/candidate-attack-execution.ts#L20
+[tactical]: https://github.com/dearlordylord/5e-quint/blob/052f5625967932887355f2a387fc0b371552be8e/packages/battle-runtime/src/tactical-shift-core-return.test.ts#L592
+[projection]: https://github.com/dearlordylord/5e-quint/blob/052f5625967932887355f2a387fc0b371552be8e/packages/battle-runtime/src/battle-state-execution.ts#L5534
 [srd]: ../../../../../.references/srd-5.2.1/spells.md#L4510
 [multiclass]: ../../../../../.references/srd-5.2.1/character-creation.md#L905
+
+This main-checkout archive records experimental source on `research/1349-core-admission-minimal`, qualified source `052f562596`, merged as research `202b72c024`. Production defaults are unchanged. [Full author qualification](author-052-qualification.log), [independent 46-test receipt](independent-052-runtime-receipt.md), [independent test review](structured-ray-witness-review-052f56.md), and [three existing Rust model traces with production replay](independent-052-rust-receipt.md) have separate scopes. The three model scenarios do not cover the new two-release A/B episode.

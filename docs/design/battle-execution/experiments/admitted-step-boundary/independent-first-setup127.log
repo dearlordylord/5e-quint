@@ -1,0 +1,9 @@
+[offload] dependencies installed in 4s
+revision: ecace88a4e516efae3227d4e85ac8b6b22853e7a
+node: pnpm: bash: line 1: node: command not found
+/usr/bin/env: ‘node’: No such file or directory
+scripts/with-resource-lock.sh: line 16: node: command not found
+[offload] exit 127 after 0s on 16-core server
+[offload] changed files brought back
+
+offload exit: 127

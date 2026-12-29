@@ -1,0 +1,26 @@
+370e02572f92bccc18fb8545b45fc5a332eb7ba3
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:50:51Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:50:52Z after 259ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+[90mstdout[2m | src/tactical-shift-core-return.test.ts[2m > [22m[2mselected Ready Ray can read the Fighter's HP after applying damage
+[22m[39mReady Ray returned to its host {
+  resultTag: [32m'needsHoles'[39m,
+  interrupt: [32m'afterDamage'[39m,
+  hostRead: { hp: [33m14[39m, movementSpentFeet: [33m0[39m, speed: [33m30[39m },
+  returnedState: { hp: [33m14[39m, movementSpentFeet: [33m0[39m, speed: [33m20[39m }
+}
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 557[2mms[22m[39m
+   [33m[2m✓[22m[39m selected Ready Ray can read the Fighter's HP after applying damage [33m 555[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (3)[39m
+[2m   Start at [22m 08:50:53
+[2m   Duration [22m 24.19s[2m (transform 16.70s, setup 0ms, import 23.43s, tests 557ms, environment 0ms)[22m
+
+[offload] exit 0 after 27s on 16-core server
+exit=0

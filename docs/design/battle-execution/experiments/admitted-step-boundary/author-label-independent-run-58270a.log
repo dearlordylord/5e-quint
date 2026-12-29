@@ -1,0 +1,17 @@
+bedr-offload-1
+aarch64
+v24.22.3
+[offload] dependencies installed in 5s
+10.29.3
+v24.22.3
+58270a493f7a5532a1b56dc94aeedc9720652b04
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:20:07Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:20:08Z after 241ms
+Repeated Spark, renamed after load: 14 HP (required 18)
+Fresh run with identical damage proposal: Repeated damage: Spark
+New Ray, same label as Spark: Repeated damage: Spark (required 14 HP)
+New Ray, different label: hit 16 vs AC 15, 14 HP
+[offload] exit 0 after 3s on 16-core server
+[offload] changed files brought back
+
+Local offload exit: 0

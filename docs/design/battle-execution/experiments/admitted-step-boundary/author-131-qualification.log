@@ -1,0 +1,63 @@
+v24.22.3
+10.29.3
+131dbc0960474ee0e9cde411e92cb665a537cd7e
+[broad-workspace-check] waiting: bash at 2026-12-29T08:37:35Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T08:37:35Z after 261ms
+check node scripts/run-oxlint.mjs packages/battle-runtime/src/lab1349-paid-owner/candidate-attack-execution.ts packages/battle-runtime/src/lab1349-paid-owner/candidate-ray.ts packages/battle-runtime/src/tactical-shift-core-return.test.ts
+{
+  "diagnostics": [],
+  "number_of_files": 3,
+  "number_of_rules": 109,
+  "threads_count": 16,
+  "start_time": 2.179379214,
+  "failed": false,
+  "semantic": [],
+  "mutations": [],
+  "suppressions": []
+}
+exit 0
+check pnpm --filter @dnd/battle-runtime run typecheck
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/dnd-1349-core-admission-minimal/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+exit 0
+check pnpm check:test-table-facts
+
+> @ check:test-table-facts /tmp/dnd-1349-core-admission-minimal
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 9.
+exit 0
+check pnpm check:complexity
+
+> @ check:complexity /tmp/dnd-1349-core-admission-minimal
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 448 existing violations across 199 files; new production functions must be at most 8.
+exit 0
+check pnpm --filter @dnd/battle-runtime test src/tactical-shift-core-return.test.ts src/battle-runtime-cunning-strike.test.ts
+
+> @dnd/battle-runtime@0.0.0 test /tmp/dnd-1349-core-admission-minimal/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/tactical-shift-core-return.test.ts src/battle-runtime-cunning-strike.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/dnd-1349-core-admission-minimal/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 5975[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 334[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 793[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 497[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 462[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1237[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 443[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 794[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 08:40:54
+[2m   Duration [22m 30.80s[2m (transform 16.72s, setup 0ms, import 23.39s, tests 7.21s, environment 0ms)[22m
+
+exit 0
+[offload] exit 0 after 231s on 16-core server
+[offload] changed files brought back
