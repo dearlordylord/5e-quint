@@ -2172,7 +2172,7 @@ export function characterSpellcasting(input: {
   });
 }
 
-/** The Stat Blocks that the caster's spells name, when they name any. */
+/** The Stat Blocks named by the spells that its classes and their features prepare. */
 function summonableStatBlockFields(
   classSpellcastings: Result.Result.Success<
     ReturnType<typeof characterBattleClassSpellcastings>

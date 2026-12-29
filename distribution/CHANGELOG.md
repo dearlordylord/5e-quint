@@ -17,7 +17,7 @@
   ASSUMPTIONS A216.
 - A character's spellcasting can carry `summonableStatBlocks`, the Stat Blocks
   that its spells name. A character built from a build or sheet gets them from the
-  Stat Block catalog. A host that builds the spellcasting itself adds the Skeleton
+  Stat Block catalog, for the spells that its classes and their features prepare. A host that builds the spellcasting itself adds the Skeleton
   and the Zombie, or the battle doesn't offer Animate Dead.
 - The Surface records of Animate Dead and Create Undead name the `remains` that
   each creature is made from, `bones` or `corpse`.

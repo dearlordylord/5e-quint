@@ -286,6 +286,7 @@ import {
   WEAPON_CHANGE_AFTER_ATTACK_STATES,
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
+  SUMMONED_CREATURE_GIVEN_ORDERS,
   SUMMONED_CREATURE_ORDERS_STATUSES,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
@@ -7368,7 +7369,7 @@ const battleFillUnionSchema = () =>
             distanceFeet: MovementFeet,
           }),
         ),
-        orders: Schema.Literals(["nextTurn", "untilComplete"]),
+        orders: Schema.Literals(SUMMONED_CREATURE_GIVEN_ORDERS),
       }),
     }),
     Schema.Struct({

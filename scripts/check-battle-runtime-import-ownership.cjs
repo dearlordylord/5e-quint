@@ -75,6 +75,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "ItemChargeActivationIdSchema",
       "itemChargePhaseHasOneEffect",
       "RangeSchema",
+      "ReanimatedRemainsSchema",
       "SharedChargePoolMagicItemMechanicsSchema",
       "SORCERER_METAMAGIC_EFFECT_KINDS",
       "SizeSchema",

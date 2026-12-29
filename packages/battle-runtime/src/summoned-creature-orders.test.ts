@@ -212,6 +212,12 @@ describe("a creature without orders whose turn something else decides", () => {
 });
 
 describe("the summoner's orders", () => {
+  const nobodyToOrder = {
+    reason: "staleSubject",
+    message:
+      "The creature has no creatures it can give orders with a Bonus Action.",
+  };
+
   test("ask which of its living creatures get them, and what each has", () => {
     expect(ordersAsked(both)).toMatchObject({
       kind: "summonedCreatureOrders",
@@ -315,18 +321,36 @@ describe("the summoner's orders", () => {
             } as never,
           ],
         },
-      }).tag,
-    ).toBe("invalid");
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        reason: "invalidFill",
+        message: "Giving orders asks only which creatures get them.",
+      },
+    });
   });
 
   test.each([
-    ["on another creature's turn", turnEnded(alone)],
-    ["when all its creatures are dead", withKilledCreature(alone, skeletonId)],
+    [
+      "on another creature's turn",
+      turnEnded(alone),
+      {
+        reason: "wrongActor",
+        message: "Subject actor is not the current actor.",
+      },
+    ],
+    [
+      "when all its creatures are dead",
+      withKilledCreature(alone, skeletonId),
+      nobodyToOrder,
+    ],
     [
       "to a creature inside a barrier that nothing passes",
       withState(alone, withEnclosingBarrier(alone.state, skeletonId)),
+      nobodyToOrder,
     ],
-  ])("aren't offered %s", (_name, session) => {
+  ])("aren't offered %s", (_name, session, resolution) => {
     expect(discoverBattleActs(session).some(isOrdersAct)).toBe(false);
     expect(
       settleBattleRuntimeTransaction({
@@ -341,7 +365,10 @@ describe("the summoner's orders", () => {
           },
           fills: [],
         },
-      }).tag,
-    ).toBe("invalid");
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution,
+    });
   });
 });

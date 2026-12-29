@@ -70,6 +70,7 @@ import {
   spellDefinitionPointRangeFeet,
   spellMechanicsObjectHasOnlyKeys,
   spellProcedureNonEmpty,
+  unsupportedSpellMechanics,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureAdmissionIssue,
   type SpellProcedureMechanicsInspection,
@@ -156,13 +157,6 @@ function everySlotMakesTheSameCreatures({
 
 const controlIssue = () => issue("control", spellReanimationPath("control"));
 
-const unsupportedBecause = (
-  ...issues: readonly [Issue, ...Issue[]]
-): { readonly tag: "unsupported"; readonly issues: typeof issues } => ({
-  tag: "unsupported",
-  issues,
-});
-
 /** What battle can't run, apart from the range and the control. */
 function otherIssues(mechanics: ReanimatedCreatureMechanics): readonly Issue[] {
   return [
@@ -210,15 +204,16 @@ function admitMechanics(
   const ordersWithinFeet = ordersRangeFeet(mechanics);
   const others = otherIssues(mechanics);
   if (rangeFeet === undefined)
-    return unsupportedBecause(
+    return unsupportedSpellMechanics(
       issue("range", spellMechanicsHeaderPath("range")),
       ...(ordersWithinFeet === undefined ? [controlIssue()] : []),
       ...others,
     );
   if (ordersWithinFeet === undefined)
-    return unsupportedBecause(controlIssue(), ...others);
+    return unsupportedSpellMechanics(controlIssue(), ...others);
   const unsupported = spellProcedureNonEmpty(others);
-  if (unsupported !== undefined) return unsupportedBecause(...unsupported);
+  if (unsupported !== undefined)
+    return unsupportedSpellMechanics(...unsupported);
   return supportedMechanics(source, mechanics, {
     rangeFeet,
     ordersWithinFeet: movementFeet(ordersWithinFeet),

@@ -82,6 +82,7 @@ import {
   spellDefinitionPointRangeFeet,
   spellMechanicsObjectHasOnlyKeys,
   spellProcedureNonEmpty,
+  unsupportedSpellMechanics,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureAdmissionIssue,
   type SpellProcedureMechanicsInspection,
@@ -181,13 +182,6 @@ function otherIssues(mechanics: SpawnedCreatureMechanics): readonly Issue[] {
   ];
 }
 
-const unsupportedBecause = (
-  ...issues: readonly [Issue, ...Issue[]]
-): { readonly tag: "unsupported"; readonly issues: typeof issues } => ({
-  tag: "unsupported",
-  issues,
-});
-
 function admitMechanics(
   source: SpellMechanicsAdmissionSource,
 ): SpellProcedureMechanicsInspection<
@@ -208,14 +202,16 @@ function admitMechanics(
   const forms = summonableForms(mechanics);
   const others = otherIssues(mechanics);
   if (rangeFeet === undefined)
-    return unsupportedBecause(
+    return unsupportedSpellMechanics(
       issue("range", spellMechanicsHeaderPath("range")),
       ...(forms === null ? [creatureIssue()] : []),
       ...others,
     );
-  if (forms === null) return unsupportedBecause(creatureIssue(), ...others);
+  if (forms === null)
+    return unsupportedSpellMechanics(creatureIssue(), ...others);
   const unsupported = spellProcedureNonEmpty(others);
-  if (unsupported !== undefined) return unsupportedBecause(...unsupported);
+  if (unsupported !== undefined)
+    return unsupportedSpellMechanics(...unsupported);
 
   const facts = {
     ...source.spellDefinitionRuleFacts,

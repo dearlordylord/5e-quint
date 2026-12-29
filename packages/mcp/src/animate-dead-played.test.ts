@@ -3,11 +3,13 @@
 // its own turns: as the Wizard orders with a Bonus Action, or Dodging.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 import { createsCaster } from "./created-casters.test-support.ts";
 import {
   attacksFrom,
   dealsOrdinaryDamage,
   hits,
+  rolls,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -18,6 +20,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 import {
@@ -44,7 +47,7 @@ async function startsBattle(
 ): Promise<void> {
   await createsCaster(table, "wizard9", {
     name: WIZARD,
-    alsoPrefers: ["animate_dead"],
+    alsoPrefers: ["animate_dead", "shield"],
   });
   if (withApprentice)
     await createsCaster(table, "wizard", { name: APPRENTICE, alsoPrefers: [] });
@@ -84,9 +87,44 @@ async function untilOffered(table: Table, act: string): Promise<void> {
   while (!(await summaries(table)).some((summary) => summary.includes(act)));
 }
 
-/** The Magic actions of ten turns, after which the spell can be finished. */
-async function castsForTenTurns(table: Table, level: number): Promise<void> {
+const rollsEights: Answer = (hole) =>
+  hole.kind === "rolledDice" ? { value: [{ results: [8, 8] }] } : undefined;
+
+/** The Ogre kills the Apprentice on its turn. */
+async function losesApprentice(table: Table): Promise<void> {
+  await untilOffered(table, "Greatclub");
+  // 2d8 (16) plus 4 is more than twice the Apprentice's Hit Points.
+  await table.act(casts("Greatclub"), [
+    attacksFrom(APPRENTICE, 5),
+    hits,
+    rollsEights,
+    dealsOrdinaryDamage,
+  ]);
+}
+
+/** The Ogre's blow would hit the Wizard, whose Shield turns it. */
+async function turnsABlow(table: Table): Promise<void> {
+  await untilOffered(table, "Greatclub");
+  const hit = await table.act(casts("Greatclub"), [
+    attacksFrom(WIZARD, 5),
+    rolls(15),
+  ]);
+  const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
+  expect(hitPointsOf(shielded, WIZARD)).toBe(hitPointsOf(hit, WIZARD));
+  expect(reactionIsAvailable(shielded, WIZARD)).toBe(false);
+}
+
+/**
+ * The Magic actions of ten turns, after which the spell can be finished. What
+ * `meanwhile` plays comes after the first.
+ */
+async function castsForTenTurns(
+  table: Table,
+  level: number,
+  meanwhile: (table: Table) => Promise<void> = async () => {},
+): Promise<void> {
   await table.act(casts(castingAt("Start", level)), []);
+  await meanwhile(table);
   for (let turn = 2; turn <= 10; turn += 1) {
     expect(await summaries(table)).not.toContain(FINISH);
     await untilOffered(table, castingAt("Continue", level));
@@ -195,7 +233,7 @@ const WRONG_CREATURES: WrongAnswers = [
   ],
   [
     makes((hole) => oneSkeleton(hole, { ammunitionStocks: [] })),
-    "needs an explicit arrow ammunition stock",
+    "requires an explicit arrow ammunition stock",
   ],
   [
     makes((hole) => oneSkeleton(hole, { formOrdinal: 3 })),
@@ -230,22 +268,38 @@ const WRONG_CREATURES: WrongAnswers = [
   ],
   [
     makes((hole) => ({
+      creatures: [1, 2, 3, 4].map((ordinal) =>
+        madeFrom(hole, `${SKELETON}-${ordinal}`, "bones"),
+      ),
+      initiativeRolls: rollsTenFor(hole, "bones"),
+    })),
+    "makes at most 3 creatures",
+  ],
+  [
+    makes((hole) => ({
       creatures: [
         madeFrom(hole, SKELETON, "bones"),
-        madeFrom(hole, SECOND_SKELETON, "bones"),
+        madeFrom(hole, SKELETON, "bones"),
       ],
       initiativeRolls: rollsTenFor(hole, "bones"),
     })),
-    "makes at most 1 creatures",
+    "must have its own id",
+  ],
+  [
+    makes((hole) => ({
+      creatures: [
+        madeFrom(hole, ZOMBIE, "corpse"),
+        madeFrom(hole, "second-zombie", "corpse"),
+      ],
+      initiativeRolls: rollsTenFor(hole, "corpse"),
+    })),
+    "must have its own remains",
   ],
   [
     makes((hole) => ({ ...oneSkeleton(hole), creatures: [] })),
     "INVALID_ARGUMENTS",
   ],
 ];
-
-const rollsEights: Answer = (hole) =>
-  hole.kind === "rolledDice" ? { value: [{ results: [8, 8] }] } : undefined;
 
 /** The Skeleton or the Zombie hits the Ogre, with twos on its damage dice. */
 const hitsTheOgre = (table: Table, attack: string) =>
@@ -262,7 +316,7 @@ describe.each(SURFACES)(
         expect(starts.map(({ summary }) => summary)).toEqual(
           [3, 4, 5].map((level) => castingAt("Start", level)),
         );
-        await castsForTenTurns(table, 3);
+        await castsForTenTurns(table, 3, turnsABlow);
         await table.act(casts(FINISH), [makesASkeleton]);
         await table.act(casts(ORDERS), [orders([SKELETON], "nextTurn")]);
         expect((await table.acts()).some(casts(ORDERS))).toBe(false);
@@ -287,14 +341,7 @@ describe.each(SURFACES)(
     it("makes a Zombie from the body of a creature that died, beside two Skeletons", async () => {
       await Table.open(surface, async (table) => {
         await startsBattle(table, { withApprentice: true });
-        await untilOffered(table, "Greatclub");
-        // 2d8 (16) plus 4 is more than twice the Apprentice's Hit Points.
-        await table.act(casts("Greatclub"), [
-          attacksFrom(APPRENTICE, 5),
-          hits,
-          rollsEights,
-          dealsOrdinaryDamage,
-        ]);
+        await losesApprentice(table);
         await untilOffered(table, castingAt("Start", 4));
         await castsForTenTurns(table, 4);
         const made = await table.act(casts(FINISH), [
@@ -331,17 +378,12 @@ describe.each(SURFACES)(
 
     it("refuses each wrong answer, and either question can be cancelled", async () => {
       await Table.open(surface, async (table) => {
-        await startsBattle(table);
-        await castsForTenTurns(table, 3);
+        await startsBattle(table, { withApprentice: true });
+        await losesApprentice(table);
+        await untilOffered(table, castingAt("Start", 4));
+        await castsForTenTurns(table, 4);
         const cancels = async (act: string) => {
-          const { text } = await table.call("read_battle_state", {});
-          const [selection] =
-            /\{"expectedSelectionId":"[^"]+"\}/u.exec(text) ?? [];
-          const cancelled = await table.call(
-            "cancel_battle_action",
-            JSON.parse(selection ?? "{}"),
-          );
-          expect(cancelled.refused, cancelled.text).toBe(false);
+          await cancelsAction(table);
           expect((await table.acts()).some(casts(act))).toBe(true);
         };
         await refusesEach(table, FINISH, WRONG_CREATURES);

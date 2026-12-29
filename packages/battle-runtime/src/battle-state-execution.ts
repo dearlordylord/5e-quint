@@ -2411,10 +2411,13 @@ export type BattleReanimatedCreatures = {
  * its next turn ends with that turn; a general one stands until another
  * replaces it, since only the table knows when its task is complete.
  */
-export const SUMMONED_CREATURE_ORDERS_STATUSES = [
-  "none",
+export const SUMMONED_CREATURE_GIVEN_ORDERS = [
   "nextTurn",
   "untilComplete",
+] as const;
+export const SUMMONED_CREATURE_ORDERS_STATUSES = [
+  "none",
+  ...SUMMONED_CREATURE_GIVEN_ORDERS,
 ] as const;
 export type SummonedCreatureOrdersStatus =
   (typeof SUMMONED_CREATURE_ORDERS_STATUSES)[number];
@@ -2425,7 +2428,7 @@ export type BattleSummonedCreatureOrders = {
     readonly combatantId: CombatantId;
     readonly distanceFeet: MovementFeet;
   }>;
-  readonly orders: Exclude<SummonedCreatureOrdersStatus, "none">;
+  readonly orders: (typeof SUMMONED_CREATURE_GIVEN_ORDERS)[number];
 };
 
 /** Where one of a teleport's two travellers arrives, as the table answers. */

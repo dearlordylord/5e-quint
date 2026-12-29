@@ -15,7 +15,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 
-import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
+import { statBlockAmmunitionStocksIssue } from "../ammunition-stock.ts";
 import { requiredAmmunitionKinds } from "../battle-ammunition.ts";
 import type {
   BattleCreatureState,
@@ -25,7 +25,9 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellCreatureReanimation } from "../procedure-execution/spell-execution-vocabulary.ts";
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
 import type { StatBlockCombatantTemplate } from "../stat-block-combatant-template.ts";
+import { selectedStatBlockAttackRollOptions } from "../statblock-attack-damage-support.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -90,11 +92,12 @@ export function reanimatedCreaturesHole(
       ...form,
       initiativeModifier: mechanics.initiativeModifier,
       ammunitionKinds: requiredAmmunitionKinds(
-        occurrences.attacks.map(({ attack }) => attack),
+        occurrences.attacks.flatMap(({ attack }) =>
+          selectedStatBlockAttackRollOptions(attack),
+        ),
       ),
     };
   };
-  const [firstForm, ...otherForms] = forms;
   return {
     kind: "reanimatedCreatures",
     holeId: holeId(key),
@@ -104,7 +107,7 @@ export function reanimatedCreaturesHole(
     summonerId,
     rangeFeet,
     maxCreatures,
-    forms: [askedForm(firstForm), ...otherForms.map(askedForm)],
+    forms: mapReadonlyNonEmptyArray(forms, askedForm),
     bodyChoices: combatantsOnBattlefield(state)
       .filter(bodyCanBeReanimated)
       .map(({ combatantId }) => combatantId),
@@ -154,7 +157,10 @@ function reanimatedCreatureIssue(
     return "Another creature in the battle has the new creature's id.";
   return (
     remainsIssue(hole, form, creature.remains) ??
-    ammunitionIssue(form, creature.ammunitionStocks)
+    statBlockAmmunitionStocksIssue(
+      form.ammunitionKinds,
+      creature.ammunitionStocks,
+    )
   );
 }
 
@@ -169,20 +175,6 @@ function remainsIssue(
   return bodyChoices.includes(chosen.combatantId)
     ? null
     : "The corpse must be one of the hole's bodies.";
-}
-
-function ammunitionIssue(
-  { ammunitionKinds }: ReanimatedForm,
-  stocks: ReanimatedCreature["ammunitionStocks"],
-): string | null {
-  const [carried] = carriedAmmunitionStockIssues("statBlock", stocks);
-  if (carried !== undefined) return carried.message;
-  const missing = ammunitionKinds.find(
-    (kind) => !stocks.some(({ ammunition }) => ammunition === kind),
-  );
-  return missing === undefined
-    ? null
-    : `The creature needs an explicit ${missing} ammunition stock.`;
 }
 
 function repeatedCreatureIssue(
@@ -210,6 +202,7 @@ function initiativeRollsIssue(
     : "Roll Initiative once for each form among the new creatures.";
 }
 
-function hasRepeats(values: readonly unknown[]): boolean {
+/** Whether a value stands in the list more than once. */
+export function hasRepeats(values: readonly unknown[]): boolean {
   return new Set(values).size !== values.length;
 }

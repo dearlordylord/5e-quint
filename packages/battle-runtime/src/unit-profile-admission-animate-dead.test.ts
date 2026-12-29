@@ -253,7 +253,7 @@ describe("Animate Dead", () => {
       "a Skeleton without arrows",
       [{ ...skeleton, ammunitionStocks: [] }],
       {},
-      "The creature needs an explicit arrow ammunition stock.",
+      "Stat Block battle initialization requires an explicit arrow ammunition stock.",
     ],
     [
       "a Zombie from the body of a living creature",

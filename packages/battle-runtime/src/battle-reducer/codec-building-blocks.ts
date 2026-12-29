@@ -41,6 +41,7 @@ import {
   DamageTypeSchema,
   DcSourceSchema,
   DiceExprSchema,
+  ReanimatedRemainsSchema,
   SizeSchema,
   StatBlockProcedureOrdinalSchema,
 } from "@dnd/surface/surface/schema";
@@ -119,7 +120,7 @@ export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
 /** What a reanimating spell makes of each kind of remains. */
 export const SPELL_REANIMATION_FORM_FIELDS = {
   formOrdinal: PositiveIntegerSchema,
-  remains: Schema.Literals(["bones", "corpse"]),
+  remains: ReanimatedRemainsSchema,
 };
 
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */

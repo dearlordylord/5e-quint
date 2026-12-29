@@ -47,6 +47,7 @@ import {
 import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { combatantsReachableBy } from "./enclosing-barrier.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { hasRepeats } from "./reanimated-creatures.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import {
   subjectIsBeingContinued,
@@ -179,8 +180,7 @@ function ordersIssue(
   { creatureChoices }: BattleSummonedCreatureOrdersHole,
   { creatures }: BattleSummonedCreatureOrders,
 ): string | null {
-  const orderedIds = new Set(creatures.map(({ combatantId }) => combatantId));
-  if (orderedIds.size !== creatures.length)
+  if (hasRepeats(creatures.map(({ combatantId }) => combatantId)))
     return "Name each creature that gets the orders once.";
   return creatures.every(({ combatantId, distanceFeet }) =>
     creatureChoices.some(

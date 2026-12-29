@@ -9,6 +9,15 @@
         "chatgpt",
         "regular"
       ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
     }
   ]
 }

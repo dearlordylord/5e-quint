@@ -73420,6 +73420,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/animate-dead-played.test.ts",
           "packages/mcp/src/daylight-and-darkness.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",

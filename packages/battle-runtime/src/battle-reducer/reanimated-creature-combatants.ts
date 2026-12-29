@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_REANIMATION
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-reanimation
 
-import { Hp, Initiative, type MovementFeet } from "@dnd/shared/types";
+import { Initiative, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import type {
@@ -9,17 +9,14 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import {
-  battleExecutionScopeInitialOrNextOrdinal,
   initiativeScore,
   type BattleProcedureExecutionRef,
   type CombatantId,
 } from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
-import { admittedBattleStatBlockCombatantMaxHp } from "../stat-block-combatant-execution-state.ts";
-import { statBlockCombatantFromTemplate } from "../stat-block-combatant-template.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { reanimatedCreatureTemplate } from "./reanimated-creatures.ts";
-import { addBattleStatBlockCombatant } from "./stat-block-combatant-execution.ts";
+import { battleWithSpellCreature } from "./summoned-creature-combatants.ts";
 
 type Reanimation = {
   readonly state: BattleState;
@@ -34,8 +31,8 @@ type Reanimation = {
  * The battle once the spell has made its creatures. Each has an Initiative
  * count and a turn of its own, and Dodges until its summoner gives it orders.
  * Nothing of the spell ends its stay: one that drops to 0 Hit Points leaves a
- * body, and the summoner's death leaves it without orders (ASSUMPTIONS.md
- * A216).
+ * body, and the summoner's death leaves its orders as they are, with nobody to
+ * give new ones (ASSUMPTIONS.md A216).
  */
 export function battleWithReanimatedCreatures(input: Reanimation): BattleState {
   return input.reanimated.creatures.reduce(
@@ -66,41 +63,28 @@ function battleWithReanimatedCreature(
     sourceProcedureRef,
     formOrdinal,
   });
-  const admission = statBlockCombatantFromTemplate({
-    battleId: state.battleId,
-    combatantId,
-    template,
-    startingScopeOrdinal: battleExecutionScopeInitialOrNextOrdinal(
-      state.executionScopeCursors.get(combatantId)?.nextScopeOrdinal,
-    ),
-  });
-  const joined = addBattleStatBlockCombatant({
+  const joined = battleWithSpellCreature({
     state,
-    combatant: {
-      combatantId,
-      initiative: initiativeScore(
-        Initiative(
-          rolledInitiative(reanimated, formOrdinal) +
-            template.mechanics.initiativeModifier,
-        ),
+    template,
+    combatantId,
+    initiative: initiativeScore(
+      Initiative(
+        rolledInitiative(reanimated, formOrdinal) +
+          template.mechanics.initiativeModifier,
       ),
-      admission,
-      currentHp: admittedBattleStatBlockCombatantMaxHp(admission),
-      tempHp: Hp(0),
-      ammunitionStocks,
-      reactionAvailable: true,
-      summoning: {
-        summonerId,
-        sourceProcedureRef,
-        formOrdinal,
-        spellCombiningKey,
-        departure: {
-          atZeroHitPoints: false,
-          whenSummonerDies: false,
-          whenSummonedAgain: false,
-        },
-        command: { withinFeet: ordersWithinFeet, orders: "none" },
+    ),
+    ammunitionStocks,
+    summoning: {
+      summonerId,
+      sourceProcedureRef,
+      formOrdinal,
+      spellCombiningKey,
+      departure: {
+        atZeroHitPoints: false,
+        whenSummonerDies: false,
+        whenSummonedAgain: false,
       },
+      command: { withinFeet: ordersWithinFeet, orders: "none" },
     },
   });
   /* v8 ignore next 2 -- @preserve -- Internal invariant: the answer's check covers the new id and the ammunition, and the Stat Block was admitted before the battle. */
