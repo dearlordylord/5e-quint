@@ -6852,6 +6852,8 @@ export const MagicItemVariantSchema: MagicItemVariantCodec = Schema.Struct(
 const MagicItemWithoutAttunementRecordSchema = Schema.Struct({
   ...UnitMetadataSchema.fields,
   kind: Schema.Literal("magic_item"),
+  /** Authored equipment purchase price, when the rules publish one. */
+  costGp: exactOptional(Schema.Finite),
   rarity: MagicItemRaritySchema,
   mechanics: MagicItemMechanicsSchema,
   destruction: ItemDestructionPolicySchema,

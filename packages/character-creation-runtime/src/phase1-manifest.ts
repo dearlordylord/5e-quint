@@ -141,6 +141,7 @@ export const SUPPORTED_FIGHTING_STYLE_UNIT_IDS = [
 export const SUPPORTED_BACKGROUND_UNIT_IDS =
   SRD_CHARACTER_ADMISSION_BACKGROUND_UNIT_IDS;
 export const SUPPORTED_PURCHASE_UNIT_IDS = [
+  authoredUnitId("potion_of_healing"),
   authoredUnitId("armor_hide_armor"),
   authoredUnitId("weapon_light_crossbow"),
   authoredUnitId(PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID),
@@ -152,6 +153,7 @@ export const SUPPORTED_PURCHASE_UNIT_IDS = [
   authoredUnitId("weapon_javelin"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export const SUPPORTED_COIN_GRANT_PURCHASE_UNIT_IDS = [
+  authoredUnitId("potion_of_healing"),
   authoredUnitId(PHASE1_WEAPON_LONGSWORD_UNIT_ID),
   authoredUnitId(PHASE1_WEAPON_DAGGER_UNIT_ID),
   authoredUnitId(PHASE1_SHIELD_UNIT_ID),
