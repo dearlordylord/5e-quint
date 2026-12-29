@@ -45,7 +45,7 @@ export function appendObjectOutcomeAccumulation(
   current: BattleObjectOutcomeAccumulation | undefined,
   source: ObjectOutcomeSource,
 ): BattleObjectOutcomeAccumulation | undefined {
-  const previous: ObjectOutcomeSource = current ?? {};
+  const previous: Partial<BattleObjectOutcomeAccumulation> = current ?? {};
   const objectDamages = appendNonEmpty(
     previous.objectDamages,
     source.objectDamages,
