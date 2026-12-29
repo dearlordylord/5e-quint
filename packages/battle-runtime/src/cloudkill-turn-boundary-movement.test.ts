@@ -10,22 +10,29 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-cloudkill-area-hazard
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import { Match, Option, Schema } from "effect";
-import { Hp, Round } from "@dnd/shared/types";
+import { Match, Option, Result, Schema } from "effect";
+import {
+  Hp,
+  Round,
+  characterLevel,
+  proficiencyBonusForCharacterLevel,
+} from "@dnd/shared/types";
 import fc from "fast-check";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import cloudkillInput from "../../surface/content/cloudkill.json";
 import {
   battleAreaId,
+  battleObjectId,
   type BattleEffectExecutionRef,
   type BattleProcedureExecutionRef,
   type CombatantId,
 } from "./identity.ts";
 import type {
   BattleActiveEffect,
+  BattleFill,
   BattleHole,
   BattlePersistentAreaSourceTurnTranslationHole,
   BattleStartTurnOccurrenceOrderHole,
@@ -43,7 +50,10 @@ import {
 import {
   battlePendingTransactionEnvelopeForSession,
   battlePendingTransactionView,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
+  settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import {
@@ -56,8 +66,11 @@ import {
 import {
   cloudkillAreaFill,
   executeCompelledFleeMovementFill,
+  savingThrowOutcomeFill,
   singleTargetSavingThrowOutcomeFill,
   spellAct,
+  spellTargetFill,
+  spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
@@ -88,12 +101,30 @@ import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
+  battleId,
+  cantripSpellInvocationRef,
   characterAttackSubjectForTest,
+  characterSeed,
   concentrationSavingThrowFill,
   damageRollFill,
+  findAct,
+  findHole,
   reactionChoiceWithSubject,
+  startBattleSessionRight,
   targetFill,
+  testCharacterD20Statistics,
+  transactionNextAnswerForTest,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import { snapshotBattle } from "./index.ts";
+import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
+import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 type SourceTurnTranslationPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -916,6 +947,209 @@ function sourceTurnMovementBoundary() {
       "persistentAreaSourceTurnTranslation",
     ),
   };
+}
+
+const dropClericId = combatantId("drop-command-cleric");
+const dropRayCasterId = combatantId("drop-ready-wizard");
+
+function dropOrdinary(subject: BattleSubject, ...fills: BattleFill[]) {
+  return { kind: "ordinarySubject" as const, subject, fills };
+}
+
+function dropAct(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  ...fills: BattleFill[]
+) {
+  return settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: dropOrdinary(subject, ...fills),
+  });
+}
+
+function dropAnswer(
+  result: BattleRuntimeTransactionResult,
+  subject: BattleSubject,
+  ...fills: BattleFill[]
+) {
+  return settleBattleRuntimeTransaction({
+    ...transactionNextAnswerForTest(result),
+    operation: dropOrdinary(subject, ...fills),
+  });
+}
+
+function dropSettled(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "settled")
+    throw new Error(
+      `Expected settlement, got ${result.tag}${
+        result.resolution.tag === "invalid"
+          ? `: ${result.resolution.message}`
+          : ""
+      }.`,
+    );
+  return result;
+}
+
+function dropQuestion<Kind extends BattleMechanicalHole["kind"]>(
+  result: BattleRuntimeTransactionResult,
+  kind: Kind,
+) {
+  const pending = requireTransactionNeedsHoles(result, kind);
+  const frontier = pending.resolution.envelope.frontier;
+  expect(
+    frontier.kind === "holes"
+      ? frontier.holes.map((hole) => hole.kind)
+      : frontier.kind,
+  ).toEqual([kind]);
+  return requireTransactionResolutionHole(pending, kind);
+}
+
+function dropEndTurn(session: BattleRuntimeSession, actorId: CombatantId) {
+  const { subject } = findAct(session, {
+    tag: "runtimeCommand",
+    command: "endTurn",
+    actorId,
+  });
+  return dropSettled(dropAct(session, subject)).session;
+}
+
+function startCommandDropWithReadyRay() {
+  const initial = startBattleSessionRight({
+    battleId: battleId("command-drop-core-return"),
+    combatants: [
+      characterSeed({
+        combatantId: spellCasterId,
+        initiative: 20,
+        classLevels: [{ className: "wizard", level: 9 }],
+        d20Statistics: testCharacterD20Statistics({ int: 16 }),
+        spellcasting: {
+          ...wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord(cloudkillUnitId)],
+            spellSlots: [{ spellLevel: 5, count: 1 }],
+          }),
+          proficiencyBonus: proficiencyBonusForCharacterLevel(
+            characterLevel(9),
+          ),
+        },
+      }),
+      characterSeed({
+        combatantId: dropClericId,
+        initiative: 18,
+        classLevels: [{ className: "cleric", level: 1 }],
+        d20Statistics: testCharacterD20Statistics({ wis: 16 }),
+        spellcasting: wizardSpellcasting({
+          className: "cleric",
+          cantrips: [],
+          preparedSpells: [spellRecord("command")],
+        }),
+      }),
+      characterSeed({
+        combatantId: dropRayCasterId,
+        initiative: 15,
+        classLevels: [{ className: "wizard", level: 1 }],
+        d20Statistics: testCharacterD20Statistics({ int: 16 }),
+        spellcasting: wizardSpellcasting({
+          cantrips: [spellRecord("ray_of_frost")],
+          preparedSpells: [],
+        }),
+      }),
+      characterSeed({
+        combatantId: spellTargetId,
+        initiative: 10,
+        currentHp: 10,
+        maxHp: 10,
+        classLevels: [{ className: "warlock", level: 1 }],
+        d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+        spellcasting: wizardSpellcasting({
+          className: "warlock",
+          cantrips: [],
+          preparedSpells: [spellRecord("hellish_rebuke")],
+          spellSlots: [{ slotPool: "pactMagic", spellLevel: 1, count: 1 }],
+        }),
+        attack: zeroAbilityWeaponAttack("weapon_longsword"),
+      }),
+    ],
+  });
+  const cloudkill = spellAct({
+    session: initial,
+    spellId: cloudkillUnitId,
+    slotLevel: 5,
+  });
+  const cloud = dropSettled(
+    dropAct(
+      initial,
+      cloudkill.subject,
+      cloudkillAreaFill(findHole(cloudkill.initialHoles, "spellAreaChoice")),
+    ),
+  );
+  const clericTurn = dropEndTurn(cloud.session, spellCasterId);
+  const command = spellAct({
+    session: clericTurn,
+    spellId: "command",
+    slotLevel: 1,
+  });
+  const option = findHole(
+    command.initialHoles,
+    "compelledBehaviorOptionChoice",
+  );
+  const commanded = dropAct(
+    clericTurn,
+    command.subject,
+    spellTargetListFill(
+      findHole(command.initialHoles, "spellTargetList"),
+      dropClericId,
+      "command",
+      [spellTargetId],
+    ),
+    {
+      kind: "compelledBehaviorOptionChoice",
+      holeId: option.holeId,
+      value: "drop",
+    },
+  );
+  const cast = dropSettled(
+    dropAnswer(
+      commanded,
+      command.subject,
+      savingThrowOutcomeFill(dropQuestion(commanded, "savingThrowOutcome"), [
+        { targetId: spellTargetId, succeeded: false, naturalD20: 2 },
+      ]),
+    ),
+  );
+  const rayTurn = dropEndTurn(cast.session, dropClericId);
+  // The Wizard hears the Cleric choke when the cloud reaches them.
+  const ready = findAct(rayTurn, {
+    tag: "actionSpell",
+    actorId: dropRayCasterId,
+    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+    mode: { tag: "ready", trigger: "saveFailed" },
+  });
+  const held = dropSettled(dropAct(rayTurn, ready.subject));
+  const warlockTurn = dropEndTurn(held.session, dropRayCasterId);
+  const drop = findAct(warlockTurn, {
+    tag: "runtimeCommand",
+    actorId: spellTargetId,
+    command: "executeCompelledDrop",
+  });
+  const moves = dropAct(warlockTurn, drop.subject);
+  const save = dropAnswer(
+    moves,
+    drop.subject,
+    persistentAreaSourceTurnTranslationFill(
+      dropQuestion(moves, "persistentAreaSourceTurnTranslation"),
+      [dropClericId],
+    ),
+  );
+  const interrupted = dropAnswer(
+    save,
+    drop.subject,
+    savingThrowOutcomeFill(dropQuestion(save, "savingThrowOutcome"), [
+      { targetId: dropClericId, succeeded: false, naturalD20: 2 },
+    ]),
+  );
+  return { command: command.subject, drop: drop.subject, interrupted };
 }
 
 function activeCloudkill(
@@ -4414,6 +4648,263 @@ describe("Cloudkill source-turn movement", () => {
     if (resumed.tag !== "resolved") return;
     expect(resumed.droppedObjects).toHaveLength(1);
   });
+
+  test.for(["native Ray", "selected Core Ray"] as const)(
+    "Command Drop returns through a restored damage response (%s)",
+    (route, { onTestFinished }) => {
+      const implementationId = "lab1349/command-drop-core-ray";
+      const execute = attackExecution.executeCandidateAttack;
+      type Program = Parameters<typeof execute>[0];
+      const coreReturns: unknown[] = [];
+      const coreDamageRequests: unknown[] = [];
+
+      function* observeReturn(child: Program): Program {
+        const completion = yield* child;
+        coreReturns.push(
+          yield {
+            kind: "read",
+            query: (state) => requireCombatant(state, spellTargetId).hp,
+          },
+        );
+        return completion;
+      }
+
+      const host = vi
+        .spyOn(attackExecution, "executeCandidateAttack")
+        .mockImplementation((child, state, settle) =>
+          execute(observeReturn(child), state, (request) => {
+            coreDamageRequests.push(request);
+            return settle(request);
+          }),
+        );
+      onTestFinished(() => host.mockRestore());
+      const resolve: BattleProcedureRoute["resolve"] = ({
+        input,
+        interruptRouteOptions,
+      }) => {
+        const { subject } = input;
+        if (
+          subject.tag !== "runtimeCommand" ||
+          subject.command !== "releaseReadiedSpell"
+        )
+          throw new Error("Expected the selected Ready Ray.");
+        return resolveCoreReadiedSpell(
+          { ...input, subject },
+          interruptRouteOptions,
+        );
+      };
+      const dependencies =
+        route === "selected Core Ray"
+          ? new Map([[implementationId, resolve]])
+          : undefined;
+      const { command, drop, interrupted } = startCommandDropWithReadyRay();
+      const readyOwner = transactionNextAnswerForTest(interrupted);
+      const readyDecision = battleFrontierInterruptDecisionForState(
+        readyOwner.session.state,
+      );
+      if (readyDecision?.trigger !== "saveFailed")
+        throw new Error(
+          "Expected Ready Ray after the Cleric's failed Cloudkill save.",
+        );
+      expect(readyDecision.decisionHole.eligibleResponders).toEqual([
+        dropRayCasterId,
+      ]);
+      const choice = reactionChoiceWithSubject(readyDecision.choices);
+      if (
+        choice.kind !== "nestedProcedure" ||
+        choice.subject.command !== "releaseReadiedSpell"
+      )
+        throw new Error("Expected the Wizard's offered Ready Ray.");
+      const ray = choice.subject;
+      const release = {
+        ...readyOwner,
+        operation: {
+          kind: "interruptDecision" as const,
+          fill: interruptDecisionFill(readyDecision.decisionHole, {
+            kind: "resolve",
+            responderId: dropRayCasterId,
+            choice: {
+              kind: "releaseReadiedSpell",
+              procedureRef: ray.procedureRef,
+              fills: [],
+            },
+          }),
+        },
+      };
+      const released =
+        dependencies === undefined
+          ? settleBattleRuntimeTransaction(release)
+          : settleBattleRuntimeTransactionWithProcedure({
+              ...release,
+              procedure: { subject: ray, implementationId, resolve },
+            });
+      const targetHole = dropQuestion(released, "targetChoice");
+      const target = spellTargetFill(
+        targetHole,
+        "ray_of_frost",
+        dropRayCasterId,
+        spellTargetId,
+      );
+      const targeted = dropAnswer(released, ray, {
+        ...target,
+        spatialFacts: [
+          ...(target.spatialFacts ?? []),
+          ...damageSourceFactsAsAsked(targetHole, {
+            nearSourceId: dropRayCasterId,
+            reactorIds: [spellTargetId],
+            reactorSeesSource: true,
+          }),
+        ],
+      });
+      const attack = dropQuestion(targeted, "attackRoll");
+      const hit = dropAnswer(
+        targeted,
+        ray,
+        attackRollFill(attack, {
+          total: 15 + Number(attack.attackBonus),
+          naturalD20: 15,
+        }),
+      );
+      const rayDamage = damageRollFill(dropQuestion(hit, "rolledDice"), 4);
+      const waiting = transactionNextAnswerForTest(
+        dropAnswer(hit, ray, rayDamage),
+      );
+      const response = battleFrontierInterruptDecisionForState(
+        waiting.session.state,
+      );
+      if (response?.trigger !== "afterDamage")
+        throw new Error("Expected the Warlock's Ray damage response.");
+      expect(response.decisionHole.eligibleResponders).toEqual([spellTargetId]);
+      expect(reactionChoiceWithSubject(response.choices)).toMatchObject({
+        kind: "nestedProcedure",
+        subject: {
+          command: "castTriggeredReactionSpell",
+          reactorId: spellTargetId,
+        },
+      });
+      expect(waiting.session.state.readiedSpells.has(dropRayCasterId)).toBe(
+        false,
+      );
+      expect(
+        requireCombatant(waiting.session.state, dropRayCasterId),
+      ).toMatchObject({
+        concentration: null,
+        reactionAvailable: false,
+      });
+      const warlock = requireCombatant(waiting.session.state, spellTargetId);
+      expect(warlock.hp).toBe(6);
+      expect(effectiveWalkSpeed(waiting.session.state, warlock)).toBe(20);
+      const clericHp = requireCombatant(waiting.session.state, dropClericId).hp;
+      const expectedDamageRequests =
+        dependencies === undefined
+          ? []
+          : [
+              {
+                kind: "applyDamage",
+                sourceId: dropRayCasterId,
+                targetId: spellTargetId,
+                amount: 4,
+              },
+            ];
+      expect(coreDamageRequests).toEqual(expectedDamageRequests);
+      expect(coreReturns).toEqual([]);
+
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(waiting.session, waiting.transaction),
+      );
+      const restored = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(
+          structuredClone(retained),
+          undefined,
+          dependencies,
+        ),
+      );
+      if (restored.transaction === null)
+        throw new Error("Expected the restored Hellish Rebuke offer.");
+      expect(restored.session.state).toEqual(waiting.session.state);
+      expect(
+        battleFrontierInterruptDecisionForState(restored.session.state),
+      ).toEqual(response);
+      expect(coreReturns).toEqual([]);
+      expect(coreDamageRequests).toEqual([
+        ...expectedDamageRequests,
+        ...expectedDamageRequests,
+      ]);
+      const refused = settleBattleRuntimeTransaction({
+        ...restored,
+        operation: dropOrdinary(ray, rayDamage),
+      });
+      if (refused.tag !== "invalid" || refused.transaction === null)
+        throw new Error(
+          `Expected a stale damage refusal with a retry, got ${refused.tag}.`,
+        );
+      expect(refused.resolution.session.state).toEqual(restored.session.state);
+      expect(coreReturns).toEqual([]);
+      const retry = battleFrontierInterruptDecisionForState(
+        refused.resolution.session.state,
+      );
+      expect(retry).toEqual(response);
+      if (retry?.trigger !== "afterDamage")
+        throw new Error("Expected the same pending Hellish Rebuke offer.");
+      const resumed = settleBattleRuntimeTransaction({
+        session: refused.resolution.session,
+        transaction: refused.transaction,
+        operation: {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(retry.decisionHole, {
+            kind: "decline",
+            responderId: spellTargetId,
+          }),
+        },
+      });
+      expect(coreReturns).toEqual(dependencies === undefined ? [] : [6]);
+      const poison = dropQuestion(resumed, "rolledDice");
+      expect(
+        requireTransactionNeedsHoles(resumed, "Cloudkill damage").resolution
+          .envelope.frontier,
+      ).toMatchObject({
+        kind: "holes",
+        replaySubject: drop,
+      });
+      const finished = dropSettled(
+        dropAnswer(
+          resumed,
+          drop,
+          damageRollFillWithGroups(poison, [[1, 1, 1, 1, 1]]),
+        ),
+      );
+      expect(finished.resolution.droppedObjects).toEqual([
+        {
+          kind: "objectDropped",
+          actorId: spellTargetId,
+          objectId: battleObjectId("main:weapon_longsword"),
+          source: {
+            kind: "spell",
+            sourceCombatantId: dropClericId,
+            sourceProcedureRef: command.procedureRef,
+          },
+        },
+      ]);
+      expect(coreDamageRequests).toEqual([
+        ...expectedDamageRequests,
+        ...expectedDamageRequests,
+      ]);
+      expect(
+        requireCombatant(finished.session.state, spellTargetId),
+      ).toMatchObject({ hp: 6, reactionAvailable: true });
+      expect(requireCombatant(finished.session.state, dropClericId).hp).toBe(
+        clericHp - 5,
+      );
+      expect(snapshotBattle(finished.session.state)).toMatchObject({
+        round: 2,
+        currentActorId: spellCasterId,
+      });
+      expect(
+        snapshotBattle(dropEndTurn(finished.session, spellCasterId).state)
+          .currentActorId,
+      ).toBe(dropClericId);
+    },
+  );
 
   test("preserves a known-empty Command Drop outcome through interrupted movement replay", () => {
     const cast = castCloudkill({ targetCanReadyRayOfFrost: true });
