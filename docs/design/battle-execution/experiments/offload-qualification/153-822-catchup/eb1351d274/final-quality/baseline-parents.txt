@@ -1,0 +1,19 @@
+Baseline shape and exact exception counts
+candidate eb1351d274afedc19a1f1ca5ab51f0fc1248a0fe 12faa095b2f52e8daf316ac40a465b24522fc38b threshold=8 variant=classic violations=447 files=198
+upstream parent 822b65e5d7f3d407da07ce1b04589af0aa1dac74 1970e4447cca6aa73bf2d37ec40091eb813ec32d threshold=8 variant=classic violations=448 files=199
+qualification parent 1535726f2a15a1ab1b374b4ce6aaa1bb84d79c82 89acad78e584b6da93b38f78fba5f763c84e6b25 threshold=8 variant=classic violations=448 files=199
+integrated snapshot c202ce02f3cd0c9144c575436653bd9daa169166 12faa095b2f52e8daf316ac40a465b24522fc38b threshold=8 variant=classic violations=447 files=198
+upstream parent to candidate
+packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts module/binding:resumeInterruptedProcedure 14 -> 12
+packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts module/binding:resolveInterruptLifecycleDecision 13 -> absent
+qualification parent to candidate
+packages/battle-runtime/src/battle-reducer/battle-movement.ts module/binding:applyBattleMovement 10 -> absent
+packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts module/binding:resolveChainedSpellAttackDamageAct 59 -> 58
+Verified matching candidate and integrated blobs
+12faa095b2f52e8daf316ac40a465b24522fc38b cyclomatic-complexity-baseline.json
+78658b1316538df4ee0db0fa5ce67531d78c33a6 scripts/cyclomatic-complexity-policy.mjs
+a0e8c0d73ab347e51eadae4927b5078d393af353 scripts/workspace-quality-harness.mjs
+b434f1ee237ffe4bc41b450d99571ba7ae4b3cec scripts/workspace-source-policy.mjs
+bffb799da449e7bd18a88695b0848c6248826dcc scripts/check-test-table-facts.cjs
+0edb5bf4126b19e04dea27ea7a74f1e853784ab4 scripts/check-authored-id-dispatch-boundary.cjs
+0ab7e5729b2d3f2276177cddef221edb672581c1 scripts/authored-id-collision-sites.jsonl
