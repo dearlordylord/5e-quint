@@ -1,0 +1,31 @@
+02a0ce0e269ca7db22e88a741d0816722fe4315b
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:47:30Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:47:30Z after 262ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:50:03Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:50:03Z after 287ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/battle-runtime-cunning-strike.test.ts [2m([22m[2m44 tests[22m[2m)[22m[33m 6508[2mms[22m[39m
+   [33m[2m✓[22m[39m restore failed Cunning Strike then release Ray of Frost and finish outer attack [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points [33m 866[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points [33m 524[2mms[22m[39m
+   [33m[2m✓[22m[39m a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points [33m 497[2mms[22m[39m
+   [33m[2m✓[22m[39m Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true} [33m 342[2mms[22m[39m
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1545[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 485[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 853[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m   Start at [22m 08:50:05
+[2m   Duration [22m 31.69s[2m (transform 16.66s, setup 0ms, import 23.40s, tests 8.05s, environment 0ms)[22m
+
+[offload] exit 0 after 187s on 16-core server
+exit=0

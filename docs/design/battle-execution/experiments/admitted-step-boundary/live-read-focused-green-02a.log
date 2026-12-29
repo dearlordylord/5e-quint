@@ -1,0 +1,19 @@
+02a0ce0e269ca7db22e88a741d0816722fe4315b
+v24.22.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T08:46:46Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T08:46:46Z after 292ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-core-live-read/packages/battle-runtime[39m
+
+ [32m✓[39m src/tactical-shift-core-return.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1950[2mms[22m[39m
+   [33m[2m✓[22m[39m a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage [33m 839[2mms[22m[39m
+   [33m[2m✓[22m[39m restored Ready Ray asks for its response once and another Ready Ray applies independently [33m 865[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 08:46:47
+[2m   Duration [22m 25.72s[2m (transform 16.83s, setup 0ms, import 23.57s, tests 1.95s, environment 0ms)[22m
+
+[offload] exit 0 after 27s on 16-core server
+exit=0
