@@ -31,3 +31,11 @@ interrupt can have a trigger other than after-damage and carries no
 `damageResult` in that case. The driver now narrows the actual interrupt
 before reading its result. The model still compares the same damage values
 and phases. [ARM replay](typed-arm.log) · [Reach](typed-reach.jsonl) · [Typecheck log](typecheck-arm.log)
+
+## Runtime settlement refactor
+
+All four traces passed again on `64110f020f6a5fe7ba12ef587a89e3327f7086d7`, with
+Runtime from `5c282372c1876c74ac3eb4d0ae78e4056902effe` and the driver narrowing
+the current interrupt. The separate package typecheck then found one error in
+Runtime's `bindCorePause`: the helper had checked the result's state but its
+return type did not preserve that narrowing. [ARM replay](refactor-mbt-arm.log) · [Reach](refactor-reach.jsonl) · [Typecheck log](refactor-typecheck-arm.log)
