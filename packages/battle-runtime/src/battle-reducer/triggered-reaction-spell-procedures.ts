@@ -780,6 +780,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
   if (paid.tag === "invalid") {
     return paid;
   }
+  const { reactionSpellTargetFacts } = input.frame;
   return openAfterDamageSequenceInterruptWindow({
     state: paid.state,
     subject: input.subject,
@@ -789,10 +790,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
       damageAmount: damageResult.amount,
       damageResult,
       reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-        facts: [
-          ...input.frame.reactionSpellTargetFacts,
-          ...fillSet.targetSpatialFacts,
-        ],
+        facts: [...reactionSpellTargetFacts, ...fillSet.targetSpatialFacts],
         damagedId: damageResult.targetId,
         damageSourceId: input.subject.reactorId,
       }),

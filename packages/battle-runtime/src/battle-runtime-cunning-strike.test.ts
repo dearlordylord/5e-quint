@@ -136,6 +136,7 @@ import {
   transactionNextAnswerForTest,
 } from "./battle-runtime.test-support.ts";
 import {
+  battlePendingTransactionEnvelopeForSession,
   settleBattleRuntimeTransaction,
   settleBattleRuntimeTransactionWithProcedure,
   type BattleRuntimeTransactionOperation,
@@ -1908,7 +1909,7 @@ type CunningStrikeBattleInput = {
   /** The spell a Wizard readies before the Rogue for a failed save. */
   readonly readiedSpellOnFailedSave?: "ray_of_frost" | "fire_bolt";
   readonly withHellishRebukeTarget?: boolean;
-  readonly withOrdinaryHpDamageResponses?: boolean;
+  readonly damageResponseTrialTargetTempHp?: number;
   readonly withSlowSling?: boolean;
   /** A Bard who can take Cutting Words to the attack's damage roll. */
   readonly withDamageCuttingWordsBard?: boolean;
@@ -2380,6 +2381,7 @@ function expectStagedTripResumeSingleAppliesDamage(
 function cunningStrikeBattle(
   input: CunningStrikeBattleInput = {},
 ): BattleRuntimeSession {
+  const trialTempHp = input.damageResponseTrialTargetTempHp;
   const attack = input.withSlowSling
     ? {
         ...testCharacterWeaponAttackForUnit(unitId("weapon_sling")),
@@ -2391,7 +2393,7 @@ function cunningStrikeBattle(
         ? testShortswordAttack()
         : input.withFlatDagger
           ? testFlatDaggerAttack()
-          : input.withOrdinaryHpDamageResponses === true
+          : trialTempHp !== undefined
             ? { ...testDaggerAttack(), ability: "dex" as const }
             : testDaggerAttack();
   const started = startBattleSessionRight({
@@ -2421,7 +2423,7 @@ function cunningStrikeBattle(
           ...(input.targetSizeChangeDirection === undefined
             ? []
             : [{ className: "wizard" as const, level: 3 }]),
-          ...(input.withOrdinaryHpDamageResponses === true
+          ...(trialTempHp !== undefined
             ? [{ className: "warlock" as const, level: 1 }]
             : []),
         ],
@@ -2449,7 +2451,7 @@ function cunningStrikeBattle(
           ? { weaponMasteries: [{ weaponUnitId: unitId("weapon_sling") }] }
           : {}),
         attack,
-        ...(input.withOrdinaryHpDamageResponses === true
+        ...(trialTempHp !== undefined
           ? {
               currentHp: 30,
               maxHp: 30,
@@ -2530,10 +2532,11 @@ function cunningStrikeBattle(
             combatantId: goblinId,
             displayName: "Cunning Strike Warlock Target",
             initiative: 10,
-            ...(input.withOrdinaryHpDamageResponses === true
+            ...(trialTempHp !== undefined
               ? {
                   currentHp: 24,
                   maxHp: 24,
+                  tempHp: trialTempHp,
                   d20Statistics: testCharacterD20Statistics({
                     con: 18,
                     cha: 16,
@@ -2543,11 +2546,11 @@ function cunningStrikeBattle(
             classLevels: [
               {
                 className: "warlock",
-                level: input.withOrdinaryHpDamageResponses === true ? 2 : 3,
+                level: trialTempHp !== undefined ? 2 : 3,
               },
             ],
             spellcasting: responseTrialWarlockSpellcasting(
-              input.withOrdinaryHpDamageResponses === true
+              trialTempHp !== undefined
                 ? { count: 2, proficiency: 2 }
                 : undefined,
             ),
@@ -2583,7 +2586,7 @@ function cunningStrikeBattle(
     ],
   });
   const session =
-    input.withOrdinaryHpDamageResponses === true
+    trialTempHp !== undefined
       ? readyRayForTripThroughTransactions(started)
       : input.readiedSpellOnFailedSave !== undefined
         ? battleRuntimeSessionForTest({
@@ -3026,11 +3029,27 @@ const resolveTripRay: BattleProcedureRoute["resolve"] = ({
   );
 };
 
-test("a selected shared-Core Ray returns to the restored Trip damage response", () => {
+const damageResponseCases = [
+  { tempHp: 0, expectedHpLoss: 18, restoreRayAttack: true },
+  { tempHp: 10, expectedHpLoss: 8, restoreRayAttack: false },
+  { tempHp: 18, expectedHpLoss: 0, restoreRayAttack: false },
+];
+
+test.each(damageResponseCases)(
+  "a selected shared-Core Ray returns to the restored Trip damage response with $tempHp Temporary Hit Points",
+  verifyTripDamageResponse,
+);
+
+function verifyTripDamageResponse({
+  tempHp,
+  expectedHpLoss,
+  restoreRayAttack,
+}: (typeof damageResponseCases)[number]) {
+  const expectedWarlockHp = 24 - expectedHpLoss;
   const window = cunningStrikeDamageWindow("trip", {
     readiedSpellOnFailedSave: "ray_of_frost",
     withHellishRebukeTarget: true,
-    withOrdinaryHpDamageResponses: true,
+    damageResponseTrialTargetTempHp: tempHp,
   });
   const asked = settleBattleRuntimeTransaction({
     session: window.session,
@@ -3044,7 +3063,7 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
   if (asked.tag === "invalid") throw new Error(asked.resolution.message);
   expect(
     damageResponseState(transactionNextAnswerForTest(asked).session.state),
-  ).toMatchObject({ warlockHp: 24, rogueHp: 30 });
+  ).toMatchObject({ warlockHp: 24, warlockTempHp: tempHp, rogueHp: 30 });
   const tripSave = transactionHoleForTest(asked, "savingThrowOutcome");
   expect(tripSave).toMatchObject({
     ability: "dex",
@@ -3057,7 +3076,12 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
   const failedDecision = damageResponseDecision(failed, "saveFailed");
   expect(
     damageResponseState(transactionNextAnswerForTest(failed).session.state),
-  ).toMatchObject({ warlockHp: 6, rogueHp: 30, prone: true });
+  ).toMatchObject({
+    warlockHp: expectedWarlockHp,
+    warlockTempHp: 0,
+    rogueHp: 30,
+    prone: true,
+  });
   const ray = reactionChoiceWithSubject(failedDecision.choices).subject;
   if (ray.tag !== "runtimeCommand" || ray.command !== "releaseReadiedSpell")
     throw new Error("Expected the Wizard's offered Ready Ray");
@@ -3101,13 +3125,21 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
       ],
     },
   ]);
-  const rayAttack = transactionHoleForTest(targeted, "attackRoll");
-  const rolled = answerDamageResponse(targeted, ray, [
-    attackRollFill(rayAttack, {
-      total: 15 + Number(rayAttack.attackBonus),
-      naturalD20: 15,
-    }),
-  ]);
+  const rayPending = restoreRayAttack
+    ? restoreAndRejectRayAttack(targeted, ray)
+    : transactionNextAnswerForTest(targeted);
+  const rayAttack = rayAttackQuestion(rayPending, ray);
+  const rayAttackTotal = 15 + Number(rayAttack.attackBonus);
+  const rolled = settleBattleRuntimeTransaction({
+    ...rayPending,
+    operation: {
+      kind: "ordinarySubject",
+      subject: ray,
+      fills: [
+        attackRollFill(rayAttack, { total: rayAttackTotal, naturalD20: 15 }),
+      ],
+    },
+  });
   const rayResponse = answerDamageResponse(rolled, ray, [
     damageRollFill(transactionHoleForTest(rolled, "rolledDice"), 4),
   ]);
@@ -3123,7 +3155,7 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
       amount: 4,
       hpLoss: 4,
       hit: expect.objectContaining({
-        total: 15 + Number(rayAttack.attackBonus),
+        total: rayAttackTotal,
       }),
     },
   });
@@ -3134,7 +3166,8 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
   expect(
     damageResponseState(attackResponse.resolution.session.state),
   ).toMatchObject({
-    warlockHp: 6,
+    warlockHp: expectedWarlockHp,
+    warlockTempHp: 0,
     rogueHp: 26,
     prone: true,
     wizardReady: false,
@@ -3146,22 +3179,13 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
     sourceId: fighterId,
     targetId: goblinId,
     amount: 18,
-    hpLoss: 18,
+    hpLoss: expectedHpLoss,
     hit: expect.objectContaining({ total: 15 }),
   };
   expect(currentInterruptCheckpoint(pending.session.state)).toMatchObject({
     damageResult: expectedAttackDamage,
   });
-  const retained = Result.getOrThrow(
-    retainBattleRuntimeContinuation(pending.session, pending.transaction),
-  );
-  const restored = Result.getOrThrow(
-    restoreBattleRuntimeContinuation(
-      structuredClone(retained),
-      undefined,
-      new Map([[tripRayImplementationId, resolveTripRay]]),
-    ),
-  );
+  const restored = restoreDamageResponse(pending);
   expect(currentInterruptCheckpoint(restored.session.state)).toMatchObject({
     damageResult: expectedAttackDamage,
   });
@@ -3246,7 +3270,8 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
     );
   expect(final.session.state.interruptStack).toEqual([]);
   expect(damageResponseState(final.session.state)).toEqual({
-    warlockHp: 6,
+    warlockHp: expectedWarlockHp,
+    warlockTempHp: 0,
     rogueHp: 21,
     prone: true,
     wizardReady: false,
@@ -3265,11 +3290,71 @@ test("a selected shared-Core Ray returns to the restored Trip damage response", 
   expect(snapshotBattle(ended.state).currentActorId).toBe(goblinId);
   expect(ended.state.combatants.get(goblinId)?.reactionAvailable).toBe(true);
   expect(damageResponseState(ended.state)).toMatchObject({
-    warlockHp: 6,
+    warlockHp: expectedWarlockHp,
+    warlockTempHp: 0,
     rogueHp: 21,
     warlockSlots: 1,
   });
-});
+}
+
+type PendingDamageResponse = ReturnType<typeof transactionNextAnswerForTest>;
+
+function restoreDamageResponse(
+  pending: PendingDamageResponse,
+): PendingDamageResponse {
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      new Map([[tripRayImplementationId, resolveTripRay]]),
+    ),
+  );
+  if (restored.transaction === null)
+    throw new Error("Expected the restored pending transaction");
+  return { session: restored.session, transaction: restored.transaction };
+}
+
+function rayAttackQuestion(pending: PendingDamageResponse, ray: BattleSubject) {
+  const current = battlePendingTransactionEnvelopeForSession(
+    pending.transaction,
+    pending.session,
+  );
+  if (current.tag !== "valid" || current.envelope.frontier.kind !== "holes")
+    throw new Error("Expected the selected Ray's attack question");
+  expect(current.envelope.frontier.replaySubject).toEqual(ray);
+  return findHole(current.envelope.frontier.holes, "attackRoll");
+}
+
+function restoreAndRejectRayAttack(
+  targeted: BattleRuntimeTransactionResult,
+  ray: BattleSubject,
+): PendingDamageResponse {
+  const waitingForRayAttack = transactionNextAnswerForTest(targeted);
+  const restored = restoreDamageResponse(waitingForRayAttack);
+  expect(restored.session.state).toEqual(waitingForRayAttack.session.state);
+  const attack = rayAttackQuestion(restored, ray);
+  expect(attack).toEqual(transactionHoleForTest(targeted, "attackRoll"));
+  const refused = settleBattleRuntimeTransaction({
+    ...restored,
+    operation: {
+      kind: "ordinarySubject",
+      subject: ray,
+      fills: [attackRollFill(attack, { total: 15.5, naturalD20: 15 })],
+    },
+  });
+  if (refused.tag !== "invalid" || refused.transaction === null)
+    throw new Error(
+      `Expected a refused Ray roll with a pending retry, got ${refused.tag}`,
+    );
+  expect(refused.resolution.session.state).toEqual(restored.session.state);
+  return {
+    session: refused.resolution.session,
+    transaction: refused.transaction,
+  };
+}
 
 function answerDamageResponse(
   pending: BattleRuntimeTransactionResult,
@@ -3329,6 +3414,7 @@ function damageResponseState(state: BattleState) {
     throw new Error("Expected the three participants");
   return {
     warlockHp: warlock.hp,
+    warlockTempHp: warlock.tempHp,
     rogueHp: rogue.hp,
     prone: goblinProne(state),
     wizardReady: state.readiedSpells.has(wizardId),
