@@ -31,3 +31,9 @@ The [strict caller-return test](caller-return-red-183622.patch), source `183622a
 ## Native return contract awaiting implementation
 
 The [frozen private contract](native-return-contract-f6be.md) addresses the early caller step. [Independent Sol review](native-return-contract-independent-review-2b80.md) allows a prototype and requires a stale-token control before admission and ownership transfer. This is static review, with no new test executions. The new Quint bridge and implementation remain unqualified.
+
+## What the synchronous-miss counter counts
+
+Independent [Astra](sync-miss-probe-astra.md) and [Sol](sync-miss-probe-sol.md) distinguish disposable prefix evaluations from an accepted Core activation waiting for a reply. A global test array can count a parent read in a clean prefix even when the submitted operation is refused. That alone is not a second committed effect. Each direct-invalid generator must stop before its caller advances; each resolved miss must supply the released Ready/Concentration state. Refusal must preserve the original transaction, retained continuation and world, followed by one legal retry. The strict zero-before-reply/exactly-one-after criterion for an already accepted waiting activation remains unchanged. No extra synchronous acceptance protocol is justified by that global counter. These are static criteria, not new executions.
+
+The [independent review of the new Quint bridge](caller-quint-source-review-1f135.md) accepts its bounded hit/restore comparison and asks it to compare the Ray's native source, target, damage amount, HP loss and hit at the pending response. The author is strengthening that comparison separately from the historical one-trace results.
