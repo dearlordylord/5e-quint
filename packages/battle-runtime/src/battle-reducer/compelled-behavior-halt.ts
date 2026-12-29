@@ -182,6 +182,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
   dealPhantasmDamage: false,
+  orderSummonedCreatures: true,
   replaceSelfTransformationMode: true,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

@@ -88,6 +88,9 @@ export const tableHandling = (
       // The sweep doesn't come upon these. A spell's round walks the acts that
       // the spell adds, and not what it changes in others: an attack on a
       // creature under Sanctuary, for example.
+      // The creatures of a casting that takes ten turns, and their orders.
+      reanimatedCreatures: notAskedHere,
+      summonedCreatureOrders: notAskedHere,
       companionReappearanceInitiative: notAskedHere,
       companionReappearancePlacement: notAskedHere,
       compelledDropPosition: notAskedHere,

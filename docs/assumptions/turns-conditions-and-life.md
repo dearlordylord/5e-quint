@@ -66,6 +66,18 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `spells.md`, "Find Steed" says that the steed "shares your Initiative count", and that it "takes its turn immediately after yours" while its caster is Incapacitated, but not in what order the two act otherwise; `playing-the-game.md`, "Initiative" leaves the order of equal counts to the GM or the players. The model takes the one order the entry names, so that it doesn't change with a condition. The entry also says that the steed "disappears if it drops to 0 Hit Points or if you die", and nothing else ends its stay: the steed of a living caster whom the table takes out of the battle stays, while a familiar goes with its owner.
 
+## A216: Creatures made from remains wait for orders, and Dodge until they get them
+
+**Assumption:** The Skeletons and Zombies that Animate Dead makes follow these rules:
+
+- **How many, and which:** The slot's number is one total for the casting, and the caster can mix Skeletons and Zombies in it. The table says which bones and corpses lie there. The body of a creature that died in the battle is a corpse, not a pile of bones; used, it can't be reanimated or brought back to life again. The table names such a body by its id: the model can't tell when the table calls one other remains, as it can't for any bones it says lie there.
+- **Initiative:** Each creature has a count of its own from the round it appears in. The table makes one roll for all the Skeletons of a casting and one for all its Zombies.
+- **Orders:** One Bonus Action gives any number of the caster's creatures the same orders, which replace the ones they had. Orders for a creature's next turn end with that turn. A general order stands until another replaces it, and only the table knows what it says and when its task is complete.
+- **Without orders:** The creature takes the Dodge action as its turn starts, after what the start of a turn brings, and is then offered only what takes no action, Bonus Action or attack, such as moving. The table says whether a move avoids harm. An effect that decides the creature's turn (Command, Confusion, Turn Undead) decides it still. The creature isn't kept from Reactions.
+- **Their maker's death:** Nothing in the spell ends the creatures' stay or their orders when their maker dies or drops to 0 Hit Points. Nobody can give them new orders then.
+
+**Rules basis / gap:** `spells.md`, "Animate Dead" says that a creature "takes the Dodge action and moves only to avoid harm" when "you issue no commands", and that "you animate ... two additional Undead creatures for each spell slot level above 3", but not when in its turn it Dodges, whether the additional ones can be of the other kind, or what happens when the caster dies. `playing-the-game.md`, "Initiative" has the GM roll once for a group of identical creatures.
+
 ## A213: Riding the steed of Find Steed
 
 **Assumption:** A caster can ride the steed its Find Steed brought, as a controlled mount, while the steed is at least one size larger than it.

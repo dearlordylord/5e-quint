@@ -20,6 +20,7 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "./index.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -163,8 +164,13 @@ export function attacked(
           attackerId,
           targetId,
         ),
-      (result) =>
-        attackRollFill(transactionHoleForTest(result, "attackRoll"), HIT),
+      (result) => {
+        const roll = transactionHoleForTest(result, "attackRoll");
+        return attackRollFill(roll, {
+          ...HIT,
+          ...optionalProperty("rollMode", roll.rollMode),
+        });
+      },
       (result) =>
         damageRollFillWithGroups(transactionHoleForTest(result, "rolledDice"), [
           [die],

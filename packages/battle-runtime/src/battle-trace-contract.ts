@@ -56,6 +56,8 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "directedMoveDirectionChoice",
   "teleportDestination",
   "summonedCreaturePlacement",
+  "reanimatedCreatures",
+  "summonedCreatureOrders",
   "accompaniedTeleportation",
   "spatialMeleeSpellAttackProxyPosition",
   "movableZoneRamMovement",

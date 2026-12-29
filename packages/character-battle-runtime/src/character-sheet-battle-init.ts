@@ -136,6 +136,7 @@ export function characterSheetBattleInitWithRoute(
   const init = battleCreatureInitFromCharacterBuild({
     ...battleInput,
     unitLibrary,
+    statBlockCatalog,
     build: sheet.build,
     characterId: sheet.characterId,
     hitPointMaximum: hitPointMaximum.success.effectiveHitPointMaximum,

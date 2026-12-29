@@ -80,6 +80,7 @@ import { scalarBuffProfile } from "./scalar-buff.ts";
 import { seeInvisibleObserverSightProfile } from "./see-invisible-observer-sight.ts";
 import { selfTransformationModeProfile } from "./self-transformation-mode.ts";
 import { selfTeleportProfile } from "./self-teleport.ts";
+import { creatureReanimationProfile } from "./creature-reanimation.ts";
 import { creatureSummoningProfile } from "./creature-summoning.ts";
 import { accompaniedTeleportationProfile } from "./accompanied-teleportation.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
@@ -692,6 +693,14 @@ const creatureSummoningRegistration: CreatureSummoningRegistration =
     creatureSummoningProfile,
   );
 
+type CreatureReanimationRegistration = RegisteredProfileDeclaration<
+  typeof creatureReanimationProfile
+>;
+const creatureReanimationRegistration: CreatureReanimationRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureReanimationProfile>(
+    creatureReanimationProfile,
+  );
+
 type AccompaniedTeleportationRegistration = RegisteredProfileDeclaration<
   typeof accompaniedTeleportationProfile
 >;
@@ -1148,6 +1157,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     fallingCreatureMitigationReactionRegistration,
   selfTeleport: selfTeleportRegistration,
   creatureSummoning: creatureSummoningRegistration,
+  creatureReanimation: creatureReanimationRegistration,
   accompaniedTeleportation: accompaniedTeleportationRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,

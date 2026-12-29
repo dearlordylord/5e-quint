@@ -174,6 +174,8 @@ const PLAYER_HOLE_ADMISSION = {
   weaponDropPosition: true,
   spellAreaChoice: true,
   summonedCreaturePlacement: true,
+  reanimatedCreatures: true,
+  summonedCreatureOrders: true,
   accompaniedTeleportation: true,
   teleportDestination: true,
   spatialMeleeSpellAttackProxyPosition: true,

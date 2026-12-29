@@ -168,6 +168,11 @@ export type CharacterBuildCreatureInput = {
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
+  /**
+   * Where the Stat Blocks are that the character's spells name for the creatures
+   * they make. Without it such a spell isn't offered in battle.
+   */
+  readonly statBlockCatalog?: StatBlockCatalog;
   readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
   readonly armorClassBaseChoices?:
     | {
@@ -212,6 +217,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "heroicInspiration"
   | "exhaustionLevel"
   | "druidWildShapeAvailableForms"
+  | "statBlockCatalog"
 > & {
   readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly unitLibrary: UnitCatalog;

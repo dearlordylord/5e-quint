@@ -1262,6 +1262,13 @@ export function spellProcedureNonEmpty<T>(
   return first === undefined ? undefined : [first, ...rest];
 }
 
+/** A record that a procedure recognizes but can't run, and each reason why. */
+export function unsupportedSpellMechanics<Issue>(
+  ...issues: readonly [Issue, ...Issue[]]
+): { readonly tag: "unsupported"; readonly issues: typeof issues } {
+  return { tag: "unsupported", issues };
+}
+
 export type SpellProcedureValidation<Value, Issue> = Result.Result<
   Value,
   ReadonlyNonEmptyArray<Issue>

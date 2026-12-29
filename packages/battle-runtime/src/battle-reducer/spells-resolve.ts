@@ -1011,6 +1011,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      creatureReanimation: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       selfTeleport: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: { ...input, state: castingState },
@@ -4555,6 +4567,7 @@ function spendSpellActResolutionResources(
       fallingCreatureMitigationReaction: spendSpellCast,
       selfTeleport: spendSpellCast,
       creatureSummoning: spendSpellCast,
+      creatureReanimation: spendSpellCast,
       accompaniedTeleportation: spendSpellCast,
       selfTransformationMode: spendSpellCast,
       grantedAreaSaveDamageAction: spendSpellCast,

@@ -61,6 +61,7 @@ import type {
   CantripSpellAttackSequenceTargeting,
   ConditionImmunityActiveEffectTemplate,
   CreatureTypeProtectionSpellTargeting,
+  SpellCreatureReanimation,
   SpellCreatureSummoning,
   HealingSpellActionCost,
   HealingSpellTargeting,
@@ -1724,6 +1725,16 @@ export type CreatureSummoningSpellProcedureExecution =
     readonly summoning: SpellCreatureSummoning;
   };
 
+export type CreatureReanimationSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "creatureReanimation";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+    readonly reanimation: SpellCreatureReanimation;
+  };
+
 export type AccompaniedTeleportationSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -2388,6 +2399,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly seeInvisibleObserverSight: SeeInvisibleObserverSightSpellProcedureExecution;
   readonly selfTeleport: SelfTeleportSpellProcedureExecution;
   readonly creatureSummoning: CreatureSummoningSpellProcedureExecution;
+  readonly creatureReanimation: CreatureReanimationSpellProcedureExecution;
   readonly accompaniedTeleportation: AccompaniedTeleportationSpellProcedureExecution;
   readonly selfTransformationMode: SelfTransformationModeSpellProcedureExecution;
   readonly triggeredArmorDefense: TriggeredArmorDefenseSpellProcedureExecution;

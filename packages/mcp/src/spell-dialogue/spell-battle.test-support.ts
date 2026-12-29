@@ -58,6 +58,10 @@ export const battleWith = (
         initiative: 5,
       },
     ],
+    casterSummonableStatBlocks: [
+      srdStatBlock(statBlockId("stat_block_skeleton")),
+      srdStatBlock(statBlockId("stat_block_zombie")),
+    ],
     ...input,
   });
 

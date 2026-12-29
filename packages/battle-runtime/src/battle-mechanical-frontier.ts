@@ -300,6 +300,10 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       summonedCreaturePlacement: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      reanimatedCreatures: (value) =>
+        projectHoleWithoutPresentationLabel(value),
+      summonedCreatureOrders: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       accompaniedTeleportation: (value) =>
         projectHoleWithoutPresentationLabel(value),
       temporaryAbilityCheckRollModeActiveEffectCount: (value) =>
