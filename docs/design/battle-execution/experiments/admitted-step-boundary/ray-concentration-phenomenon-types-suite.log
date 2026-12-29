@@ -1,0 +1,31 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: bash at 2026-12-29T11:39:46Z holder: 2026-12-29T11:34:44Z pid=823934 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T11:39:47Z after 274ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1349-ready-ray-zero-hp/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-ready-ray-zero-hp/packages/battle-runtime
+
+ ✓ src/tactical-shift-core-return.test.ts (15 tests) 10769ms
+   ✓ a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage  890ms
+   ✓ a second selected Ready Ray can begin while the first Core Ray waits  356ms
+   ✓ a selected inner Ready Ray misses with outer Rebuke false  1080ms
+   ✓ a selected inner Ready Ray misses with outer Rebuke true  1192ms
+   ✓ two selected Ready Rays wait through native reactions (decline)  867ms
+   ✓ two selected Ready Rays wait through native reactions (rollback)  1763ms
+   ✓ a selected Core return cannot publish a session that failed final settlement  407ms
+   ✓ a Core caller of selected Ready Ray waits for the Fighter's response (decline)  425ms
+   ✓ a Core caller of selected Ready Ray waits for the Fighter's response (rebuke)  990ms
+   ✓ a Core caller of selected Ready Ray waits for the Fighter's response (throw)  605ms
+   ✓ restored Ready Ray asks for its response once and another Ready Ray applies independently  805ms
+   ✓ native and selected Ready Ray remove actual Darkness before Tactical Shift heals  681ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  11:42:15
+   Duration  32.77s (transform 15.71s, setup 0ms, import 21.81s, tests 10.77s, environment 0ms)
+
+[offload] exit 0 after 182s on 16-core server

@@ -5,12 +5,14 @@ import {
 import { Result } from "effect";
 import { expect, test, vi } from "vitest";
 import {
+  battleActSpellPresentation,
   battleActUnitPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import * as battleActs from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import * as damageRelationships from "./battle-reducer/damage-relationship-decisions.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
@@ -24,7 +26,9 @@ import {
 } from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
+  battleAreaId,
   battleId,
+  concentrationSavingThrowFill,
   cantripSpellInvocationRef,
   characterSeed,
   damageRollFill,
@@ -54,10 +58,18 @@ import type {
 import type { BattleSubject } from "./battle-subjects.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { combatantId } from "./identity.ts";
-import { snapshotBattle } from "./index.ts";
+import {
+  battleObscurementZones,
+  snapshotBattle,
+  type BattleActiveEffect,
+} from "./index.ts";
 import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
-import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  darknessUnitId,
+  hellishRebukeUnitId,
+  spikeGrowthUnitId,
+} from "./unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   movementHazardTerrainAsAsked,
@@ -145,10 +157,56 @@ function secondWindUses(session: BattleRuntimeSession) {
   )?.usesRemaining;
 }
 
+function infernalFighterSpells() {
+  const legacy = unitLibrary.requireUnit("species_tiefling_fiendish_legacy");
+  if (legacy.kind !== "species_trait")
+    throw new Error("Expected the Infernal Fiendish Legacy.");
+  const spells = [
+    spellRecord(hellishRebukeUnitId),
+    spellRecord(darknessUnitId),
+  ];
+  return {
+    characterUnitRef: { unit: legacy, supportProfiles: [] },
+    resources: spells.map(({ id }) => ({
+      unit: legacy,
+      spellAccessFreeCast: { spellId: id, count: 1 },
+      usesRemaining: 1,
+    })),
+    spellcasting: {
+      spellcastingSource: { tag: "spellAccessOnly" as const },
+      proficiencyBonus: proficiencyBonusForCharacterLevel(characterLevel(5)),
+      canCastSpells: true,
+      cantrips: [],
+      preparedSpells: [],
+      featurePreparedSpells: [],
+      spellAccesses: [
+        {
+          source: {
+            tag: "speciesTrait" as const,
+            sourceUnit: legacy,
+            grantSelection: {
+              tag: "lineageOption" as const,
+              lineageOptionId: "infernal" as const,
+            },
+          },
+          spellcastingAbilityModifier: 3,
+          cantrips: [spellRecord("fire_bolt")],
+          alwaysPreparedSpells: spells,
+        },
+      ],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [],
+    },
+  };
+}
+
 function startFighterTurn(
   withDamageReaction = false,
   withSecondReadyRay = false,
+  concentratingFighter = false,
 ) {
+  const infernal = concentratingFighter ? infernalFighterSpells() : undefined;
   const initial = startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-core-ray"),
     combatants: [
@@ -228,10 +286,17 @@ function startFighterTurn(
               },
             }
           : {}),
+        ...(infernal === undefined
+          ? {}
+          : {
+              spellcasting: infernal.spellcasting,
+              d20Statistics: testCharacterD20Statistics({ str: 16, int: 16 }),
+            }),
         currentHp: 22,
         maxHp: 40,
-        resources: [resource()],
+        resources: [resource(), ...(infernal?.resources ?? [])],
         characterUnitRefs: [
+          ...(infernal === undefined ? [] : [infernal.characterUnitRef]),
           supportedBattleUnitRef(
             unitLibrary.requireUnit("fighter_tactical_shift"),
           ),
@@ -369,7 +434,7 @@ function openSpikeRoll({
 
 function releaseRay(
   spikeDamage: BattleRuntimeTransactionResult,
-  resolve: BattleProcedureRoute["resolve"],
+  resolve: BattleProcedureRoute["resolve"] | null,
 ) {
   const decision = battleFrontierInterruptDecisionForState(
     spikeDamage.resolution.session.state,
@@ -393,22 +458,31 @@ function releaseRay(
   if (ray.tag !== "runtimeCommand" || ray.command !== "releaseReadiedSpell") {
     throw new Error("Expected the offered Ready Ray subject.");
   }
-  const release = settleBattleRuntimeTransactionWithProcedure({
-    ...transactionNextAnswerForTest(spikeDamage),
-    operation: {
-      kind: "interruptDecision",
-      fill: interruptDecisionFill(decision.decisionHole, {
-        kind: "resolve",
-        responderId: wizardId,
-        choice: {
-          kind: "releaseReadiedSpell",
-          procedureRef: ray.procedureRef,
-          fills: [],
-        },
-      }),
-    },
-    procedure: { subject: ray, implementationId: rayImplementationId, resolve },
-  });
+  const pending = transactionNextAnswerForTest(spikeDamage);
+  const operation = {
+    kind: "interruptDecision" as const,
+    fill: interruptDecisionFill(decision.decisionHole, {
+      kind: "resolve",
+      responderId: wizardId,
+      choice: {
+        kind: "releaseReadiedSpell",
+        procedureRef: ray.procedureRef,
+        fills: [],
+      },
+    }),
+  };
+  const release =
+    resolve === null
+      ? settleBattleRuntimeTransaction({ ...pending, operation })
+      : settleBattleRuntimeTransactionWithProcedure({
+          ...pending,
+          operation,
+          procedure: {
+            subject: ray,
+            implementationId: rayImplementationId,
+            resolve,
+          },
+        });
   return { ray, release };
 }
 
@@ -553,8 +627,11 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
   expect(secondWindUses(ended)).toBe(2);
 });
 
-function targetReadyRay(spikeDamage: BattleRuntimeTransactionResult) {
-  const { ray, release } = releaseRay(spikeDamage, coreRay);
+function targetReadyRay(
+  spikeDamage: BattleRuntimeTransactionResult,
+  resolve: BattleProcedureRoute["resolve"] | null = coreRay,
+) {
+  const { ray, release } = releaseRay(spikeDamage, resolve);
   const targetHole = transactionHoleForTest(release, "targetChoice");
   const target = spellTargetFill(
     targetHole,
@@ -577,8 +654,11 @@ function targetReadyRay(spikeDamage: BattleRuntimeTransactionResult) {
   return { ray, targeted, attack };
 }
 
-function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
-  const { ray, targeted, attack } = targetReadyRay(spikeDamage);
+function readyRayDamageRoll(
+  spikeDamage: BattleRuntimeTransactionResult,
+  resolve: BattleProcedureRoute["resolve"] | null = coreRay,
+) {
+  const { ray, targeted, attack } = targetReadyRay(spikeDamage, resolve);
   const rolled = answer(
     targeted,
     ray,
@@ -2019,4 +2099,185 @@ test("restored Ready Ray asks for its response once and another Ready Ray applie
   expect(
     snapshotBattle(endTurn(ended.session, fighterId).state).currentActorId,
   ).toBe(druidId);
+});
+
+function castFighterDarkness(session: BattleRuntimeSession) {
+  const cast = discoverBattleActs(session).find((candidate) => {
+    const invocation = battleActSpellPresentation(candidate)?.invocation;
+    return (
+      invocation?.spellId === darknessUnitId &&
+      invocation.tag === "spellAccessFreeCast"
+    );
+  });
+  if (cast === undefined)
+    throw new Error("Expected the Infernal Tiefling's free Darkness cast.");
+  const area = findHole(cast.initialHoles, "spellAreaChoice");
+  return requireSettled(
+    act(session, cast.subject, {
+      kind: "spellAreaChoice",
+      holeId: area.holeId,
+      value: {
+        kind: "magicalDarknessArea",
+        areaId: battleAreaId("shift-remote-darkness"),
+        originAnchor: { kind: "tableSelectedPoint" },
+        spellCreatedLightOverlaps: [],
+      },
+    }),
+  ).session;
+}
+
+function fighterDarkness(state: BattleState) {
+  const fighter = requireCombatant(state, fighterId);
+  return {
+    concentration: fighter.concentration,
+    effect: fighter.activeEffects.find(
+      (
+        effect,
+      ): effect is Extract<
+        BattleActiveEffect,
+        { kind: "magicalDarknessPointOrigin" }
+      > => effect.kind === "magicalDarknessPointOrigin",
+    ),
+    zones: battleObscurementZones(state).filter(
+      ({ kind }) => kind === "spellMagicalDarknessZone",
+    ),
+  };
+}
+
+function answerFighterConcentration(
+  pending: BattleRuntimeTransactionResult,
+  succeeded: boolean,
+) {
+  const { session, transaction } = transactionNextAnswerForTest(pending);
+  const current = battlePendingTransactionEnvelopeForSession(
+    transaction,
+    session,
+  );
+  if (current.tag !== "valid" || current.envelope.frontier.kind !== "holes")
+    throw new Error("Expected the current Concentration save questions.");
+  const { replaySubject, holes } = current.envelope.frontier;
+  const save = findHole(holes, "concentrationSavingThrow");
+  expect(save).toMatchObject({
+    combatantId: fighterId,
+    dc: 10,
+    damageAmount: 4,
+  });
+  return answer(
+    pending,
+    replaySubject,
+    concentrationSavingThrowFill(save, {
+      succeeded,
+      naturalD20: succeeded ? 15 : 2,
+    }),
+  );
+}
+
+test("native and selected Ready Ray remove actual Darkness before Tactical Shift heals", () => {
+  const routes = [
+    { name: "native", resolve: null },
+    { name: "selected Core", resolve: coreRay },
+  ];
+  for (const { name, resolve } of routes) {
+    const setup = startFighterTurn(false, false, true);
+    // The Darkness sphere is off the path and off both combatants' sight line.
+    // The Druid is beyond Rebuke range, while the Ray caster is visible within 60 feet.
+    const session = castFighterDarkness(setup.session);
+    const darkness = fighterDarkness(session.state);
+    expect(darkness, name).toMatchObject({
+      concentration: { effectKind: "spellEffect" },
+      effect: { areaId: battleAreaId("shift-remote-darkness") },
+      zones: [
+        expect.objectContaining({
+          area: {
+            kind: "pointOriginSphere",
+            areaId: battleAreaId("shift-remote-darkness"),
+            radiusFeet: 15,
+          },
+        }),
+      ],
+    });
+
+    expect(darkness.concentration?.sourceProcedureRef, name).toBe(
+      darkness.effect?.sourceProcedureRef,
+    );
+    const initialConditions = combatantConditions(
+      session.state,
+      requireCombatant(session.state, fighterId),
+    );
+
+    const spikeDamage = answerFighterConcentration(
+      openSpikeRoll({ ...setup, session }),
+      true,
+    );
+    expect(
+      fighterState(spikeDamage.resolution.session.state),
+      name,
+    ).toMatchObject({ hp: 18 });
+    expect(fighterDarkness(spikeDamage.resolution.session.state), name).toEqual(
+      darkness,
+    );
+
+    const { ray, rolled, damage } = readyRayDamageRoll(spikeDamage, resolve);
+    const rayDamage = answer(rolled, ray, damage);
+    const response = answerFighterConcentration(rayDamage, false);
+    const waiting = response.resolution.session.state;
+    const decision = response.resolution.envelope.frontier;
+    if (
+      decision.kind !== "interruptDecision" ||
+      decision.trigger !== "afterDamage"
+    )
+      throw new Error(
+        `Expected ${name} Ray to offer the Fighter a response before healing.`,
+      );
+    expect(decision.decisionHole.eligibleResponders, name).toEqual([fighterId]);
+    expect(decision.choices, name).toMatchObject([
+      {
+        kind: "nestedProcedure",
+        subject: {
+          command: "castTriggeredReactionSpell",
+          reactorId: fighterId,
+        },
+      },
+    ]);
+    expect(currentInterruptCheckpoint(waiting), name).toMatchObject({
+      trigger: "afterDamage",
+      damageSourceId: wizardId,
+      damagedId: fighterId,
+      damageAmount: 4,
+    });
+    expect(fighterState(waiting), name).toEqual({
+      hp: 14,
+      speed: 20,
+      movementSpentFeet: 0,
+    });
+    const ended = { concentration: null, effect: undefined, zones: [] };
+    expect(fighterDarkness(waiting), name).toEqual(ended);
+    expect(
+      combatantConditions(waiting, requireCombatant(waiting, fighterId)),
+      name,
+    ).toEqual(initialConditions);
+
+    const healed = declineRayResponse(
+      transactionNextAnswerForTest(response),
+      decision,
+    );
+    expect(fighterState(healed.session.state), name).toEqual({
+      hp: 22,
+      speed: 20,
+      movementSpentFeet: 0,
+    });
+    expect(fighterDarkness(healed.session.state), name).toEqual(ended);
+    expect(secondWindUses(healed.session), name).toBe(2);
+    expect(healed.resolution.movements, name).toMatchObject([
+      { moverId: fighterId, movementCostFeet: 10, spendsTurnMovement: false },
+    ]);
+    expect(
+      requireCombatant(healed.session.state, druidId).concentration,
+      name,
+    ).not.toBeNull();
+    expect(
+      snapshotBattle(endTurn(healed.session, fighterId).state).currentActorId,
+      name,
+    ).toBe(druidId);
+  }
 });
