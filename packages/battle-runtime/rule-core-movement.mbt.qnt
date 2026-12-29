@@ -2,7 +2,6 @@
 
 module ruleCoreMovementMbt {
   import ruleCoreComponentRoute.* from "./rule-core-component-route"
-  import attackDamageComposition.* from "../shared-algebras/proofs/rule-core/attack-damage-composition"
   import movementSpatialGrapple.* from "../shared-algebras/proofs/rule-core/movement-spatial-grapple"
   import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"

@@ -2,8 +2,21 @@
 
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 module actionTurnProcedures {
-  import attackDamageComposition.* from "./attack-damage-composition"
-
+  type ActionQuota = ActionAvailable | ActionSpent
+  pure def spendActionQuota(quota: ActionQuota): ActionQuota =
+    ActionSpent
+  type MovementSpendFacts = {
+    distanceFeet: int,
+    extraCostFeet: int,
+  }
+  pure def legalMovementSpendFacts(facts: MovementSpendFacts): bool = all {
+    facts.distanceFeet >= 0,
+    facts.distanceFeet <= 80,
+    facts.extraCostFeet >= 0,
+    facts.extraCostFeet <= 80,
+  }
+  pure def movementCostFeet(facts: MovementSpendFacts): int =
+    facts.distanceFeet + facts.extraCostFeet
   type StandardAction =
     | DashAction
     | DisengageAction
