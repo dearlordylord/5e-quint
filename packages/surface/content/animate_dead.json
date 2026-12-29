@@ -30,11 +30,13 @@
         "options": [
           {
             "count": 1,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 1,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 3
@@ -43,11 +45,13 @@
         "options": [
           {
             "count": 3,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 3,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 4
@@ -56,11 +60,13 @@
         "options": [
           {
             "count": 5,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 5,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 5
@@ -69,11 +75,13 @@
         "options": [
           {
             "count": 7,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 7,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 6
@@ -82,11 +90,13 @@
         "options": [
           {
             "count": 9,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 9,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 7
@@ -95,11 +105,13 @@
         "options": [
           {
             "count": 11,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 11,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 8
@@ -108,11 +120,13 @@
         "options": [
           {
             "count": 13,
-            "monsterId": "stat_block_skeleton"
+            "monsterId": "stat_block_skeleton",
+            "remains": "bones"
           },
           {
             "count": 13,
-            "monsterId": "stat_block_zombie"
+            "monsterId": "stat_block_zombie",
+            "remains": "corpse"
           }
         ],
         "slotLevel": 9

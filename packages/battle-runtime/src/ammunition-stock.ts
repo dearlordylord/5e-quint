@@ -72,3 +72,18 @@ export function ammunitionMagicBelongsToWeapon(input: {
     input.weapon.properties.some((property) => property.kind === "ammunition")
   );
 }
+
+/** Why a Stat Block creature whose attacks need these kinds can't carry the stocks, or null. */
+export function statBlockAmmunitionStocksIssue(
+  requiredKinds: readonly BattleAmmunitionKind[],
+  stocks: readonly BattleAmmunitionStock[],
+): string | null {
+  const [carried] = carriedAmmunitionStockIssues("statBlock", stocks);
+  if (carried !== undefined) return carried.message;
+  const missing = requiredKinds.find(
+    (kind) => !stocks.some(({ ammunition }) => ammunition === kind),
+  );
+  return missing === undefined
+    ? null
+    : `The creature needs an explicit ${missing} ammunition stock.`;
+}

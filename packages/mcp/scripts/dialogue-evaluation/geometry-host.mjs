@@ -233,6 +233,7 @@ function positionChanged(call) {
       fill.value.path.length > 0) ||
     fill?.kind === "teleportDestination" ||
     fill?.kind === "summonedCreaturePlacement" ||
+    fill?.kind === "reanimatedCreatures" ||
     (fill?.kind === "accompaniedTeleportation" &&
       fill.value?.arrival === "clear")
   )

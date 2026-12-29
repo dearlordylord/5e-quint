@@ -138,6 +138,8 @@ type SpellAdmissionBattleContext = {
 export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly kind: "character";
   readonly spellCastOptions: readonly CharacterSpellAdmissionCastOption[];
+  /** The Stat Blocks the battle was given for the creatures of its spells. */
+  readonly summonableStatBlockIds?: ReadonlySet<string>;
   readonly actor: CharacterSpellAdmissionActor;
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 };

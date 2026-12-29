@@ -172,6 +172,41 @@ export function verificationPlan(
     revision,
     changedPaths: paths,
     earlyTests: [
+      ...(paths.some((path) =>
+        [
+          "packages/surface/content/magic_item_potions_of_healing.dhall",
+          "packages/surface/content/magic_item_potions_of_healing.json",
+        ].includes(path),
+      )
+        ? [
+            {
+              package: "@dnd/character-battle-runtime",
+              cwd: "packages/character-battle-runtime",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/character-battle-runtime",
+                "run",
+                "test",
+                "src/wand-of-paralysis-sdk-handoff.test.ts",
+              ],
+            },
+            {
+              package: "@dnd/mcp",
+              cwd: "packages/mcp",
+              argv: [
+                "pnpm",
+                "--filter",
+                "@dnd/mcp",
+                "run",
+                "test",
+                "src/starting-equipment-weapons-play.test.ts",
+                "src/potion-of-healing-created-play.test.ts",
+                "src/creation-fixture-options.test.ts",
+              ],
+            },
+          ]
+        : []),
       ...(changedToolCatalog
         ? [
             {

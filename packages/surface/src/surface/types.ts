@@ -859,6 +859,9 @@ export type TemplatedSizeTier = Schema.Schema.Type<
 export type TemplatedMultiSpawnMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TemplatedMultiSpawnMechanicsSchema
 >;
+export type ReanimatedRemains = Schema.Schema.Type<
+  typeof SurfaceSchema.ReanimatedRemainsSchema
+>;
 export type ReanimationTargetKind = Schema.Schema.Type<
   typeof SurfaceSchema.ReanimationTargetKindSchema
 >;

@@ -55,7 +55,7 @@ export function rolledTurnBehaviorSuppressionIssue(
     : `The creature rolled to ${rolledTurnBehaviorLabel(rolled)} this turn.`;
 }
 
-function subjectIsBeingContinued(
+export function subjectIsBeingContinued(
   state: BattleState,
   subject: BattleSubject,
 ): boolean {
@@ -147,6 +147,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   fixedCostMovementReplacement: "move",
   grantedAreaSaveDamageAction: "action",
   dealPhantasmDamage: "neither",
+  orderSummonedCreatures: "action",
   replaceSelfTransformationMode: "action",
   executeCompelledGrovel: "neither",
   executeCompelledDrop: "neither",
@@ -160,7 +161,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
 } as const satisfies Record<BattleRuntimeCommand, TurnPart>;
 
 /** Every subject besides a command takes an action or a Bonus Action. */
-function turnPart(state: BattleState, subject: BattleSubject): TurnPart {
+export function turnPart(state: BattleState, subject: BattleSubject): TurnPart {
   if (subject.tag === "runtimeCommand") {
     // Moving a pack takes no action: it is part of its caster's own move.
     if (
