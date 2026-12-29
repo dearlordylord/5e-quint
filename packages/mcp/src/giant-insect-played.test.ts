@@ -1,4 +1,4 @@
-// SRD 5.2.1 spells.md:2735-2820, "Giant Insect". The tools make a Druid 9 and a
+// SRD 5.2.1 spells.md:2735-2822, "Giant Insect". The tools make a Druid 9 and a
 // Sorcerer with Shield, and start a battle with an Ogre. The Druid's insect
 // attacks after the Druid's turn, until it drops or the spell ends.
 import { Schema } from "effect";

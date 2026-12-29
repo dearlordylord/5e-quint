@@ -3,7 +3,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
 //
-// RAW: .references/srd-5.2.1/spells.md:2735-2820, "Giant Insect".
+// RAW: .references/srd-5.2.1/spells.md:2735-2822, "Giant Insect".
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -79,6 +79,20 @@ const withInsect = (form: Form, slotLevel = 4): BattleRuntimeSession =>
 
 const insectsTurn = (form: Form, slotLevel?: number) =>
   turnEnded(withInsect(form, slotLevel));
+
+const concentrationEnded = (session: BattleRuntimeSession) =>
+  settled(
+    answered(
+      session,
+      actOf(
+        session,
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "endConcentration",
+      ),
+      [],
+    ),
+  );
 
 const statBlockOf = ({ state }: BattleRuntimeSession) => {
   const { origin } = requireCombatant(state, insectId);
@@ -323,19 +337,7 @@ describe("Giant Insect", () => {
     expect(snapshotBattle(turnEnded(session).state).currentActorId).toBe(
       insectId,
     );
-    const ended = settled(
-      answered(
-        session,
-        actOf(
-          session,
-          ({ subject }) =>
-            subject.tag === "runtimeCommand" &&
-            subject.command === "endConcentration",
-        ),
-        [],
-      ),
-    );
-    expect(has(ended, insectId)).toBe(false);
+    expect(has(concentrationEnded(session), insectId)).toBe(false);
   });
 
   // Summon Dragon also brings a creature for as long as its caster concentrates,
@@ -469,6 +471,16 @@ describe("Web Bolt", () => {
     const castersTurn = turnEnded(targetsTurn);
     expect(targetSpeed(castersTurn)).toBe(0);
     expect(targetSpeed(turnEnded(castersTurn))).toBe(speed);
+  });
+
+  // ASSUMPTIONS.md A222: an insect that is gone has no next turn.
+  test("lets its target go when the spell ends", () => {
+    const start = insectsTurn("spider");
+    const castersTurn = turnEnded(turnEnded(struck(start, "Web Bolt", [4])));
+    expect(targetSpeed(castersTurn)).toBe(0);
+    expect(targetSpeed(concentrationEnded(castersTurn))).toBe(
+      targetSpeed(start),
+    );
   });
 
   test("does nothing to the target's Speed on a miss", () => {
