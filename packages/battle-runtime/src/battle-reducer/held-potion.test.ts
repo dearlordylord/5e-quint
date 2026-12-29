@@ -1,3 +1,4 @@
+import { presentBattleActs } from "../battle-act-composition.ts";
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -197,6 +198,36 @@ test("a potion restores the most its dice can roll to a recipient whose healing 
   });
   if (settled.tag !== "settled") throw new Error("Expected healing to settle.");
   expect(settled.session.state.combatants.get(recipientId)?.hp).toBe(8 + 2);
+});
+
+test("the offered held potion names its real catalog item and execution binding", () => {
+  const { session, subject, actorId, instanceId } = potionBattleFixture();
+  const actor = session.state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    throw new Error("Expected character holder.");
+  const procedureRef = characterHeldItemProcedureRef(actor.origin.execution, {
+    kind: "heldConsumable",
+    instanceId,
+  });
+  expect(procedureRef).toBeDefined();
+  expect(
+    discoverBattleActs(session).find(
+      ({ subject: offered }) =>
+        offered.tag === "runtimeCommand" &&
+        offered.command === "consumeHeldPotion",
+    )?.presentation,
+  ).toEqual({ kind: "unit", procedureRef, unitId: "potion_of_healing" });
+  expect(
+    presentBattleActs(session, [
+      {
+        subject: {
+          ...subject,
+          instanceId: ownedItemInstanceId("potion:foreign"),
+        },
+        initialHoles: [],
+      },
+    ]),
+  ).toEqual([]);
 });
 
 test("the held potion requires the exact carried vial and an available Bonus Action", () => {
