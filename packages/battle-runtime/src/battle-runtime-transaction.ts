@@ -3692,8 +3692,7 @@ function rememberOrdinarySelectedFrontier(
     }
     if (
       result.tag === "needsHoles" &&
-      selectedRouteIsActive(input.session.state, route) &&
-      returnsToSelectedProcedureAncestor(input.pendingData, route.subject, next)
+      returnsToSelectedProcedureAncestor(input, route, next)
     ) {
       authority.currentToken = null;
       return result;
@@ -3706,17 +3705,22 @@ function rememberOrdinarySelectedFrontier(
 }
 
 function returnsToSelectedProcedureAncestor(
-  pending: BattlePendingTransactionData | null,
-  selectedSubject: BattleSubject,
+  input: Pick<OperationToResolve, "session" | "pendingData">,
+  route: BattleProcedureRoute,
   next: BattlePendingTransaction,
 ): boolean {
+  if (!selectedRouteIsActive(input.session.state, route)) return false;
+  const selectedSubject = route.subject;
   const returned = lookupBattleRuntimeTransaction(next);
   if (
     Option.isNone(returned) ||
     sameBattleSubject(returned.value.subject, selectedSubject)
   )
     return false;
-  const selected = ancestorTransactionForSubject(pending, selectedSubject);
+  const selected = ancestorTransactionForSubject(
+    input.pendingData,
+    selectedSubject,
+  );
   const owner = ancestorTransactionForSubject(
     selected?.completion.parent ?? null,
     returned.value.subject,

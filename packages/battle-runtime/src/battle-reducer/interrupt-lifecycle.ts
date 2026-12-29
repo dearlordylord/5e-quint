@@ -5,6 +5,7 @@ import {
   matchesCoreWaitOuter,
   matchesCoreWaitWindow,
   withCoreControl,
+  type CoreWaitBinding,
 } from "../battle-core-wait.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { interruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
@@ -1048,43 +1049,13 @@ function closeInterruptCheckpoint(input: {
     input.frame,
   );
   const binding = input.execution.procedureRoute?.coreWaitBinding;
-  const { frame } = input;
-  if (
-    binding?.window === "attackHit" &&
-    matchesCoreWaitWindow(frame, binding) &&
-    frame.trigger === "attackHit" &&
-    frame.continuation.kind === "replay"
-  ) {
-    if (
-      !matchesCoreWaitOuter(currentInterruptCheckpoint(continuedState), binding)
-    )
-      return invalidResult(
-        input.state,
-        "staleSubject",
-        "The attack defense lost its selected Core caller.",
-      );
-    const state = stateForSubjectContinuation(
-      continuedState,
-      frame.continuation,
-    );
-    return withCoreControl(
-      continueWithObjectOutcomes(
-        { tag: "resolved", state, snapshot: snapshotBattle(state) },
-        frame.objectOutcomes,
-      ),
-      {
-        kind: "deferredCoreReturn",
-        binding,
-        attackHit: {
-          roll: frame.attackRoll,
-          ...optionalProperty(
-            "damageReductions",
-            frame.continuation.attackDamageReductions,
-          ),
-        },
-      },
-    );
-  }
+  const coreDefense = deferredCoreAttackHitReturn(
+    input.frame,
+    binding,
+    input.state,
+    continuedState,
+  );
+  if (coreDefense !== null) return coreDefense;
   const resumed = input.execution.resumeContinuation({
     state: continuedState,
     continuation: input.frame.continuation,
@@ -1113,6 +1084,47 @@ function closeInterruptCheckpoint(input: {
     outcome,
     input.execution,
     input.frame,
+  );
+}
+
+function deferredCoreAttackHitReturn(
+  frame: BattleInterruptCheckpoint,
+  binding: CoreWaitBinding | undefined,
+  beforeClose: BattleState,
+  continuedState: BattleState,
+): BattleResolutionResult | null {
+  if (
+    binding?.window !== "attackHit" ||
+    !matchesCoreWaitWindow(frame, binding) ||
+    frame.trigger !== "attackHit" ||
+    frame.continuation.kind !== "replay"
+  )
+    return null;
+  if (
+    !matchesCoreWaitOuter(currentInterruptCheckpoint(continuedState), binding)
+  )
+    return invalidResult(
+      beforeClose,
+      "staleSubject",
+      "The attack defense lost its selected Core caller.",
+    );
+  const state = stateForSubjectContinuation(continuedState, frame.continuation);
+  return withCoreControl(
+    continueWithObjectOutcomes(
+      { tag: "resolved", state, snapshot: snapshotBattle(state) },
+      frame.objectOutcomes,
+    ),
+    {
+      kind: "deferredCoreReturn",
+      binding,
+      attackHit: {
+        roll: frame.attackRoll,
+        ...optionalProperty(
+          "damageReductions",
+          frame.continuation.attackDamageReductions,
+        ),
+      },
+    },
   );
 }
 
