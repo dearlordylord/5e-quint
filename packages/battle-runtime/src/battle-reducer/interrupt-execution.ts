@@ -20,6 +20,7 @@ import {
 import { isReadiedWeaponChangeActionSubject } from "../battle-subjects.ts";
 import {
   checkpointWithAcceptedSubjectReplayEvidence,
+  interruptedProcedureSubject,
   stateForSubjectContinuation,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
@@ -37,6 +38,7 @@ import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import * as Result from "effect/Result";
 import { type BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
+  sameBattleSubject,
   type BattleSubject,
   type ReadiedAttackWeaponChange,
 } from "../battle-subjects.ts";
@@ -1326,10 +1328,23 @@ export function interruptChoices(
   frame: BattleInterruptCheckpointInput,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
+  const interrupted = interruptedProcedureSubject(frame.continuation);
   return interruptChoicesByTrigger(state, frame, battleObserverSenses).filter(
     (choice) =>
       choice.kind !== "nestedProcedure" ||
-      mistCloudFormSubjectIssue(state, choice.subject) === null,
+      (mistCloudFormSubjectIssue(state, choice.subject) === null &&
+        !continuesReadiedSpellRelease(interrupted, choice.subject)),
+  );
+}
+
+function continuesReadiedSpellRelease(
+  interrupted: BattleSubject,
+  choice: BattleSubject,
+): boolean {
+  return (
+    choice.tag === "runtimeCommand" &&
+    choice.command === "releaseReadiedSpell" &&
+    sameBattleSubject(interrupted, choice)
   );
 }
 

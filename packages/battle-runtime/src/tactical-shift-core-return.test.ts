@@ -691,6 +691,30 @@ test("native action Ray offers Shield and the same 14 misses AC 15", () => {
   );
 });
 
+test("direct Ready Ray offers Shield without reoffering the spell being released", () => {
+  const { session } = startFighterTurn(false, false, false, true);
+  const ray = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "releaseReadiedSpell" &&
+      subject.readiedSpellCasterId === wizardId,
+  );
+  if (ray === undefined)
+    throw new Error("Expected a discoverable direct Ready Ray.");
+  const defended = rayAgainstShield(act(session, ray.subject), ray.subject, 22);
+  expect(defended.frontier.choices).toEqual([
+    expect.objectContaining({
+      kind: "nestedProcedure",
+      subject: defended.shield,
+    }),
+  ]);
+  const finished = acceptRayShield(defended);
+  expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+  expect(
+    requireCombatant(finished.session.state, wizardId).concentration,
+  ).toBeNull();
+});
+
 test.for(["native", "selected Core"] as const)(
   "%s Ready Ray offers the Fighter Shield before Cold damage",
   (route) => {
