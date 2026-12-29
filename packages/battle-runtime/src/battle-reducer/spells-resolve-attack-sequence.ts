@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellHitTargetDamageRiders } from "./spell-emanation-target-damage.ts";
@@ -915,7 +916,14 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        `Targeting-interdiction replacement Spell ${partName} target must be legal for the selected spell.`,
+        spellTargetRefusal(
+          `Targeting-interdiction replacement Spell ${partName} target must be legal for the selected spell.`,
+          input.state,
+          input.actorId,
+          interdictionCheck.targetId,
+          input.invocation,
+          interdictionCheck.spatialFacts,
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -2117,7 +2125,14 @@ function admittedSequenceCreatureTarget(
   if (target === undefined || admission === null)
     return {
       tag: "invalid",
-      message: `Spell ${spellAttackSequencePartName()} target must be a combatant within the selected spell's supported range.`,
+      message: spellTargetRefusal(
+        `Spell ${spellAttackSequencePartName()} target must be a combatant within the selected spell's supported range.`,
+        part.state,
+        part.actorId,
+        targetId,
+        part.invocation,
+        spatialFacts,
+      ),
     };
   const targetSpatialFacts = spellTargetFactsAfterPushes(
     spatialFacts,

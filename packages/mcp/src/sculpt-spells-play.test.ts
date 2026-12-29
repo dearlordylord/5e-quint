@@ -397,7 +397,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
         });
         expect(refused.operation.result.result).toMatchObject({
           tag: "invalid",
-          message: expect.stringContaining("Spell target must be a combatant"),
+          message: expect.stringContaining("Total Cover"),
         });
       }
       await withdrawOpenAction(table);

@@ -766,8 +766,11 @@ describe("Chromatic Orb chained spell attack", () => {
       resolveInvalid(state, first.subject, [
         ...first.fills,
         leapFill({ leapCover: "total" }),
-      ]).reason,
-    ).toBe("invalidFill");
+      ]),
+    ).toMatchObject({
+      reason: "invalidFill",
+      message: expect.stringContaining("Total Cover"),
+    });
     // Total Cover from the caster doesn't, since the leap starts elsewhere.
     expect(
       secondTargetHpAfterLeap(leapFill({ casterCover: "total" }), 10),

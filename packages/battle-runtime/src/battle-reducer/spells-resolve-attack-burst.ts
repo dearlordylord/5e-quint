@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { attackBurstProgressIssue } from "./attack-burst-progress.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
@@ -520,6 +521,22 @@ function burstHitReactionsAreDone(
   );
 }
 
+function attackBurstTargetRefusal(
+  input: Parameters<typeof resolveAttackBurstSaveDamageSpellAct>[0],
+  targetId: CombatantId,
+): string {
+  return input.release.kind === "storedGlyphRelease"
+    ? "Spell target must be a combatant within the selected spell's supported range."
+    : spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        input.input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      );
+}
+
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -593,7 +610,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      attackBurstTargetRefusal(input, input.fillSet.targetId),
     );
   }
   /* v8 ignore stop -- @preserve */

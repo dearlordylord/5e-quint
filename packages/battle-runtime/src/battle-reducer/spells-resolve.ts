@@ -256,6 +256,7 @@ import {
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
 import {
+  spellTargetRefusal,
   isTargetNotTaken,
   spatialMeleeSpellAttackProxyPositionHole,
   spatialMeleeSpellAttackProxyPositionInvalidReason,
@@ -3091,7 +3092,15 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        input.state,
+        subject.actorId,
+        target.combatantId,
+        invocationForResolution,
+        fillSet.targetSpatialFacts,
+        spellTargetLegalityOptions,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -3191,7 +3200,15 @@ function resolveSpellActInternal(
         return invalidResult(
           input.state,
           "invalidFill",
-          "attack-redirection ward replacement spell target must be legal for the selected spell.",
+          spellTargetRefusal(
+            "attack-redirection ward replacement spell target must be legal for the selected spell.",
+            input.state,
+            subject.actorId,
+            interdictionCheck.targetId,
+            invocationForResolution,
+            interdictionCheck.spatialFacts,
+            spellTargetLegalityOptions,
+          ),
         );
       }
       /* v8 ignore stop -- @preserve */
