@@ -96,7 +96,7 @@ describe("ammunition lifecycle", () => {
     expect(Result.isFailure(missing)).toBe(true);
     if (Result.isSuccess(missing)) return;
     expect(battleInitializationIssueMessage(missing.failure)).toBe(
-      "The creature needs an explicit arrow ammunition stock.",
+      "Stat Block battle initialization requires an explicit arrow ammunition stock.",
     );
   });
 
