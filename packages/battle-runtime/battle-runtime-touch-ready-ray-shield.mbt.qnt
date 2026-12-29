@@ -53,13 +53,13 @@ module battleRuntimeTouchReadyRayShieldMbt {
     },
   }
 
-  action change(from: Phase, to: Phase, next: View): bool = all {
-    scene.phase == from,
-    scene' = { ...scene, phase: to, view: next },
+  action change(fromPhase: Phase, toPhase: Phase, nextView: View): bool = all {
+    scene.phase == fromPhase,
+    scene' = { ...scene, phase: toPhase, view: nextView },
   }
 
-  action ask(from: Phase, to: Phase, question: str, owner: str): bool =
-    change(from, to, { ...scene.view, question: question, owner: owner })
+  action ask(fromPhase: Phase, toPhase: Phase, question: str, owner: str): bool =
+    change(fromPhase, toPhase, { ...scene.view, question: question, owner: owner })
 
   action readyRay = change(BeforeReady, RayHeld, {
     ...scene.view, actionSpent: true, rayCanRelease: true, rayFinishedHolding: false,
