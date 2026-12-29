@@ -46,6 +46,7 @@ const ray = cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage");
 
 function startBattle() {
   const deflect = unitLibrary.requireUnit("monk_deflect_attacks");
+  const cuttingWords = unitLibrary.requireUnit("bard_cutting_words");
   const monkArmorClass = defaultArmorClassState();
   return startBattleSessionRight({
     battleId: battleId("ready-ray-deflect-and-cutting-words"),
@@ -101,7 +102,12 @@ function startBattle() {
         attack: null,
         d20Statistics: testCharacterD20Statistics({ cha: 16 }),
         resources: [{ unit: bardicInspirationUnit(), usesRemaining: 1 }],
-        characterUnitRefs: [reactionModifierUnitRef("bard_cutting_words")],
+        unitFeatures: [
+          characterBattleFeatureInitForTest(cuttingWords, [
+            { className: "bard", level: classLevel(3) },
+          ]),
+        ],
+        characterUnitRefs: [reactionModifierUnitRef(cuttingWords.id)],
       }),
     ],
   });
