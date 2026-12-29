@@ -1,0 +1,66 @@
+[offload] dependencies installed in 4s
+aarch64
+v24.22.3
+15a6f7b1ab1e4abb499d6a737996b73768eea204
+ef19b369acf2c94cdfd3bd37243500a7e4c45743
+14942d0768c187b7b429bf3b5f3b4e801bd565f3
+ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda
+f3ab8015e1fece1ed2b1f7333a04121d9e863cea
+414e6a19c71d599e3922a79942e7628847d11c9a
+64322f39111262e4ef475a1621c123cdd9afd3a4
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:56:16Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:56:16Z after 241ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-movement-order-quint-ef19/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+FULL_RUNTIME_TYPES_EXIT=0
+[mbt-proof-check] waiting: pnpm at 2026-12-29T14:58:47Z holder: 2026-12-29T14:57:30Z pid=1734086 event=broad-workspace-check command=pnpm
+[mbt-proof-check] acquired: pnpm at 2026-12-29T14:58:47Z after 269ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/tmp/1349-movement-order-quint-ef19/packages/battle-runtime[39m
+
+[90mstderr[2m | src/movement-return-order.mbt.test.ts[2m > [22m[2mmatches Quint for movement order around a restored Ready Ray (initTactical)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/movement-return-order.mbt.test.ts[2m > [22m[2mmatches Quint for movement order around a restored Ready Ray (initTactical)
+[22m[39m[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2274 ms, simulation 100 ms, replay 1306 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+[90mstderr[2m | src/movement-return-order.mbt.test.ts[2m > [22m[2mmatches Quint for movement order around a restored Ready Ray (initPrePath)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/movement-return-order.mbt.test.ts[2m > [22m[2mmatches Quint for movement order around a restored Ready Ray (initPrePath)
+[22m[39m[mbt] battle-runtime-movement-return-order.mbt.qnt: 1 traces, cache miss 2256 ms, simulation 83 ms, replay 808 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/movement-return-order.mbt.test.ts
+
+ [32m✓[39m src/movement-return-order.mbt.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 6833[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for movement order around a restored Ready Ray (initTactical) [33m 3683[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for movement order around a restored Ready Ray (initPrePath) [33m 3148[2mms[22m[39m
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary)
+[22m[39m[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2209 ms, simulation 85 ms, replay 385 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+[90mstderr[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[22m[39m[quint-connect] seed: 0x545 (compiled-input path)
+
+[90mstdout[2m | src/ordinary-move-spike-ray.mbt.test.ts[2m > [22m[2mmatches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild)
+[22m[39m[mbt] battle-runtime-ordinary-move-spike-ray.mbt.qnt: 1 traces, cache miss 2315 ms, simulation 73 ms, replay 616 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts
+
+ [32m✓[39m src/ordinary-move-spike-ray.mbt.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5684[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initPrimary) [33m 2680[2mms[22m[39m
+   [33m[2m✓[22m[39m matches Quint for an ordinary Move through Spike Growth with a restored Ready Ray (initChild) [33m 3004[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 14:58:49
+[2m   Duration [22m 36.96s[2m (transform 17.60s, setup 0ms, import 24.22s, tests 12.52s, environment 0ms)[22m
+
+RUST_STRICT_REACH
+{"file":"packages/battle-runtime/src/movement-return-order.mbt.test.ts","actions":["initTactical","initPrePath","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startTactical","rollHealing","useShift","chooseMoveFirst","startOrdinary","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineChildOpportunity","declineParentOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endFighter"],"reached":["initTactical","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startTactical","rollHealing","useShift","chooseMoveFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineChildOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endFighter"]}
+{"file":"packages/battle-runtime/src/movement-return-order.mbt.test.ts","actions":["initTactical","initPrePath","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startTactical","rollHealing","useShift","chooseMoveFirst","startOrdinary","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineChildOpportunity","declineParentOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endFighter"],"reached":["initPrePath","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startOrdinary","enterFirst","reportChild","releaseChild","enterChild","declineChildOpportunity","declineParentOpportunity","rollFirstSpike","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endFighter"]}
+{"file":"packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts","actions":["initPrimary","initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["initPrimary","castSpike","endDruid","readyRay","endRay","startFirst","enterFirst","rollFirstSpike","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"]}
+{"file":"packages/battle-runtime/src/ordinary-move-spike-ray.mbt.test.ts","actions":["initPrimary","initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"],"reached":["initChild","castSpike","endDruid","readyRay","endRay","readyChild","endChild","endOgre","startFirst","enterFirst","rollFirstSpike","reportChild","releaseChild","enterChild","declineOpportunity","releaseRay","targetRay","restoreRay","rejectSeeking","correctRay","rollCold","startSecond","enterSecond","rollSecondSpike","endMover"]}
+14942d0768c187b7b429bf3b5f3b4e801bd565f3
+[offload] exit 0 after 191s on 16-core server
+[offload] changed files brought back
