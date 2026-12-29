@@ -594,8 +594,8 @@ function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
   };
 }
 
-test("a second selected Ready Ray can begin while the first Core Ray waits", () => {
-  const spikeDamage = openSpikeRoll(startFighterTurn(false, true));
+function openSecondRay(withRebuke = false) {
+  const spikeDamage = openSpikeRoll(startFighterTurn(withRebuke, true));
   expect(fighterState(spikeDamage.resolution.session.state).hp).toBe(18);
   const resolveRay = vi.fn(coreRay);
   const { ray: firstRay, release } = releaseRay(spikeDamage, resolveRay);
@@ -603,7 +603,7 @@ test("a second selected Ready Ray can begin while the first Core Ray waits", () 
   const targeted = answer(
     release,
     firstRay,
-    spellTargetFill(target, "ray_of_frost", wizardId, fighterId),
+    nestedRayTarget(target, wizardId, withRebuke),
   );
   const attack = transactionHoleForTest(targeted, "attackRoll");
   const rolled = answer(
@@ -727,7 +727,457 @@ test("a second selected Ready Ray can begin while the first Core Ray waits", () 
     subject: secondRay,
     questions: ["targetChoice"],
   });
+  return { firstResponse: pending, secondRay, selected, resolveRay };
+}
+
+test("a second selected Ready Ray can begin while the first Core Ray waits", () => {
+  openSecondRay();
 });
+
+function nestedRayTarget(
+  hole: Parameters<typeof spellTargetFill>[0],
+  caster: typeof wizardId,
+  withRebuke: boolean,
+) {
+  const target = spellTargetFill(hole, "ray_of_frost", caster, fighterId);
+  if (!withRebuke) return target;
+  return {
+    ...target,
+    spatialFacts: [
+      ...(target.spatialFacts ?? []),
+      ...damageSourceFactsAsAsked(hole, {
+        nearSourceId: caster,
+        reactorIds: [fighterId],
+        reactorSeesSource: true,
+      }),
+    ],
+  };
+}
+
+function restoreNestedRay(
+  pending: ReturnType<typeof transactionNextAnswerForTest>,
+  resolve: BattleProcedureRoute["resolve"],
+) {
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  return restoreNestedRayFrom(retained, resolve);
+}
+
+function restoreNestedRayFrom(
+  retained: Parameters<typeof restoreBattleRuntimeContinuation>[0],
+  resolve: BattleProcedureRoute["resolve"],
+) {
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      new Map([[rayImplementationId, resolve]]),
+    ),
+  );
+  if (restored.transaction === null)
+    throw new Error("Expected the restored Ray question.");
+  return { session: restored.session, transaction: restored.transaction };
+}
+
+function observeNestedReturns() {
+  const execute = attackExecution.executeCandidateAttack;
+  type Program = Parameters<typeof execute>[0];
+  type World = {
+    caster: typeof wizardId;
+    fighterHp: number;
+    speed: number;
+    wizardBHp: number;
+  };
+  const returns: World[] = [];
+  let throwInFirst = false;
+
+  function* caller(child: Program, caster: typeof wizardId): Program {
+    const completion = yield* child;
+    const world = yield {
+      kind: "read",
+      query: (state) => {
+        if (caster === wizardId && throwInFirst)
+          throw new Error("Injected outer Core read failure.");
+        const fighter = fighterState(state);
+        return {
+          caster,
+          fighterHp: Number(fighter.hp),
+          speed: fighter.speed,
+          wizardBHp: Number(requireCombatant(state, secondWizardId).hp),
+        };
+      },
+    };
+    returns.push(world as World);
+    return completion;
+  }
+
+  const host = vi
+    .spyOn(attackExecution, "executeCandidateAttack")
+    .mockImplementation((program, state, settle) => {
+      const subject =
+        currentInterruptCheckpoint(state)?.activeInterrupt?.subject;
+      return execute(
+        subject?.command === "releaseReadiedSpell"
+          ? caller(program, subject.readiedSpellCasterId)
+          : program,
+        state,
+        settle,
+      );
+    });
+  return {
+    host,
+    returns,
+    throwDuringFirstReturn: () => {
+      throwInFirst = true;
+    },
+    allowFirstReturn: () => {
+      throwInFirst = false;
+    },
+  };
+}
+
+function nestedRayFinished(result: BattleRuntimeTransactionResult, hp: number) {
+  const finished = requireSettled(result);
+  expect(fighterState(finished.session.state)).toMatchObject({ hp, speed: 20 });
+  expect(secondWindUses(finished.session)).toBe(2);
+  expect(finished.resolution.movements).toEqual([
+    expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
+  ]);
+  for (const caster of [wizardId, secondWizardId]) {
+    expect(finished.session.state.readiedSpells.has(caster)).toBe(false);
+    expect(requireCombatant(finished.session.state, caster)).toMatchObject({
+      reactionAvailable: false,
+      concentration: null,
+    });
+  }
+  expect(
+    requireCombatant(finished.session.state, druidId).concentration,
+  ).not.toBeNull();
+  expect(
+    snapshotBattle(endTurn(finished.session, fighterId).state).currentActorId,
+  ).toBe(druidId);
+  return finished;
+}
+
+function nestedRayResponse(
+  session: BattleRuntimeSession,
+  caster: typeof wizardId,
+) {
+  const decision = battleFrontierInterruptDecisionForState(session.state);
+  if (decision?.trigger !== "afterDamage")
+    throw new Error("Expected a native after-damage reply to the Ray.");
+  expect(currentInterruptCheckpoint(session.state)).toMatchObject({
+    damageResult: {
+      sourceId: caster,
+      targetId: fighterId,
+      amount: 4,
+      hpLoss: 4,
+    },
+  });
+  expect(decision.decisionHole.eligibleResponders).toContain(fighterId);
+  return decision;
+}
+
+test.for([false, true])(
+  "a selected inner Ready Ray misses with outer Rebuke %s",
+  (outerRebuke, { onTestFinished }) => {
+    const { host, returns } = observeNestedReturns();
+    onTestFinished(() => host.mockRestore());
+    const { secondRay, selected, resolveRay } = openSecondRay(outerRebuke);
+    const target = transactionHoleForTest(selected, "targetChoice");
+    const atTarget = restoreNestedRay(
+      transactionNextAnswerForTest(selected),
+      resolveRay,
+    );
+    const targeted = settleBattleRuntimeTransaction({
+      ...atTarget,
+      operation: ordinary(
+        secondRay,
+        nestedRayTarget(target, secondWizardId, outerRebuke),
+      ),
+    });
+    const attack = transactionHoleForTest(targeted, "attackRoll");
+    const rolled = transactionNextAnswerForTest(targeted);
+    expect(returns).toEqual([]);
+    const miss = attackRollFill(attack, {
+      total: 1 + Number(attack.attackBonus),
+      naturalD20: 1,
+    });
+    if (!outerRebuke) {
+      const comparison = restoreNestedRay(rolled, resolveRay);
+      const rolledHit = settleBattleRuntimeTransaction({
+        ...comparison,
+        operation: ordinary(
+          secondRay,
+          attackRollFill(attack, {
+            total: 15 + Number(attack.attackBonus),
+            naturalD20: 15,
+          }),
+        ),
+      });
+      const unasked = damageRollFill(
+        transactionHoleForTest(rolledHit, "rolledDice"),
+        4,
+      );
+      const refused = settleBattleRuntimeTransaction({
+        ...rolled,
+        operation: ordinary(secondRay, miss, unasked),
+      });
+      if (refused.tag !== "invalid")
+        throw new Error("Expected retry for unasked Ray damage.");
+      expect(refused.resolution.session).toBe(rolled.session);
+      expect(refused.transaction).toBe(rolled.transaction);
+      expect(returns.filter(({ caster }) => caster === wizardId)).toEqual([]);
+      returns.length = 0;
+    }
+    const missed = settleBattleRuntimeTransaction({
+      ...rolled,
+      operation: ordinary(secondRay, miss),
+    });
+    if (outerRebuke) {
+      const pending = transactionNextAnswerForTest(missed);
+      expect(returns.map(({ caster }) => caster)).toEqual([secondWizardId]);
+      const old = settleBattleRuntimeTransaction({
+        ...rolled,
+        operation: ordinary(secondRay, miss),
+      });
+      expect(old).toMatchObject({
+        tag: "defect",
+        issue: { tag: "foreignTransaction" },
+      });
+      nestedRayFinished(
+        settleBattleRuntimeTransaction({
+          ...pending,
+          operation: declineRayOperation(
+            nestedRayResponse(pending.session, wizardId),
+          ),
+        }),
+        22,
+      );
+    } else {
+      nestedRayFinished(missed, 22);
+    }
+    expect(
+      returns.map(({ caster, fighterHp, speed }) => ({
+        caster,
+        fighterHp,
+        speed,
+      })),
+    ).toEqual(
+      [secondWizardId, wizardId].map((caster) => ({
+        caster,
+        fighterHp: 14,
+        speed: 20,
+      })),
+    );
+  },
+);
+
+test.for(["decline", "rollback"] as const)(
+  "two selected Ready Rays wait through native reactions (%s)",
+  (reply, { onTestFinished }) => {
+    const observation = observeNestedReturns();
+    const { host, returns } = observation;
+    onTestFinished(() => host.mockRestore());
+    const { firstResponse, secondRay, selected, resolveRay } =
+      openSecondRay(true);
+    const target = transactionHoleForTest(selected, "targetChoice");
+    const targeted = answer(
+      selected,
+      secondRay,
+      nestedRayTarget(target, secondWizardId, true),
+    );
+    const attack = transactionHoleForTest(targeted, "attackRoll");
+    const rolled = answer(
+      targeted,
+      secondRay,
+      attackRollFill(attack, {
+        total: 15 + Number(attack.attackBonus),
+        naturalD20: 15,
+      }),
+    );
+    const damage = damageRollFill(
+      transactionHoleForTest(rolled, "rolledDice"),
+      4,
+    );
+    const pending = transactionNextAnswerForTest(
+      answer(rolled, secondRay, damage),
+    );
+    expect(fighterState(pending.session.state)).toMatchObject({
+      hp: 10,
+      speed: 20,
+    });
+    const source = nestedRayResponse(pending.session, secondWizardId);
+    expect(returns).toEqual([]);
+
+    const stale = settleBattleRuntimeTransaction({
+      ...firstResponse,
+      operation: declineRayOperation(
+        nestedRayResponse(firstResponse.session, wizardId),
+      ),
+    });
+    expect(stale).toMatchObject({
+      tag: "defect",
+      issue: { tag: "foreignTransaction" },
+    });
+    const restored = restoreNestedRay(pending, resolveRay);
+    const refused = settleBattleRuntimeTransaction({
+      ...restored,
+      operation: ordinary(secondRay, damage),
+    });
+    if (refused.tag !== "invalid" || refused.transaction === null)
+      throw new Error(
+        "Expected the old Ray damage answer to leave the native reply open.",
+      );
+    const retry = {
+      session: refused.resolution.session,
+      transaction: refused.transaction,
+    };
+    expect(nestedRayResponse(retry.session, secondWizardId)).toEqual(source);
+    expect(returns).toEqual([]);
+
+    const wizardBHp = Number(
+      requireCombatant(retry.session.state, secondWizardId).hp,
+    );
+    if (reply === "decline") {
+      const pastB = transactionNextAnswerForTest(
+        settleBattleRuntimeTransaction({
+          ...retry,
+          operation: declineRayOperation(source),
+        }),
+      );
+      expect(returns.map(({ caster }) => caster)).toEqual([secondWizardId]);
+      nestedRayFinished(
+        settleBattleRuntimeTransaction({
+          ...pastB,
+          operation: declineRayOperation(
+            nestedRayResponse(pastB.session, wizardId),
+          ),
+        }),
+        18,
+      );
+    } else {
+      const rebuke = source.choices.find(
+        (choice) =>
+          choice.kind === "nestedProcedure" &&
+          choice.subject.command === "castTriggeredReactionSpell",
+      );
+      if (
+        rebuke?.kind !== "nestedProcedure" ||
+        rebuke.subject.command !== "castTriggeredReactionSpell"
+      )
+        throw new Error("Expected the Fighter's offered Rebuke on Wizard B.");
+      const rebukePending = settleBattleRuntimeTransaction({
+        ...retry,
+        operation: {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(source.decisionHole, {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: rebuke.subject.procedureRef,
+              fills: [],
+            },
+          }),
+        },
+      });
+      const save = savingThrowOutcomeFill(
+        transactionHoleForTest(rebukePending, "savingThrowOutcome"),
+        [{ targetId: secondWizardId, succeeded: true, withoutRoll: true }],
+      );
+      const fire = findHole(rebuke.initialHoles, "rolledDice");
+      const refusal = answer(
+        rebukePending,
+        rebuke.subject,
+        save,
+        damageRollFillWithGroups(fire, [[4, 11]]),
+      );
+      if (refusal.tag !== "invalid" || refusal.transaction === null)
+        throw new Error("Expected a retry at Rebuke damage on Wizard B.");
+      const fireRetry = {
+        session: refusal.resolution.session,
+        transaction: refusal.transaction,
+      };
+      const before = battlePendingTransactionEnvelopeForSession(
+        fireRetry.transaction,
+        fireRetry.session,
+      );
+      if (before.tag !== "valid" || before.envelope.frontier.kind !== "holes")
+        throw new Error("Expected the admitted Rebuke damage envelope.");
+      expect(before.envelope.frontier.holes.map(({ kind }) => kind)).toEqual([
+        "rolledDice",
+      ]);
+      const operation = ordinary(
+        rebuke.subject,
+        damageRollFillWithGroups(
+          findHole(before.envelope.frontier.holes, "rolledDice"),
+          [[4, 6]],
+        ),
+      );
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          fireRetry.session,
+          fireRetry.transaction,
+        ),
+      );
+      expect(returns).toEqual([]);
+      observation.throwDuringFirstReturn();
+      const failed = settleBattleRuntimeTransaction({
+        ...fireRetry,
+        operation,
+      });
+      expect(failed).toMatchObject({
+        tag: "defect",
+        resolution: {
+          message: expect.stringContaining("Injected outer Core read failure."),
+          envelope: before.envelope,
+        },
+      });
+      expect(failed.resolution.session).toBe(fireRetry.session);
+      expect(returns).toEqual([
+        {
+          caster: secondWizardId,
+          fighterHp: 10,
+          speed: 20,
+          wizardBHp: wizardBHp - 5,
+        },
+      ]);
+      expect(
+        settleBattleRuntimeTransaction({ ...fireRetry, operation }),
+      ).toMatchObject({
+        tag: "defect",
+        issue: { tag: "foreignTransaction" },
+      });
+      expect(returns).toHaveLength(1);
+      returns.length = 0;
+      observation.allowFirstReturn();
+      const fresh = restoreNestedRayFrom(retained, resolveRay);
+      expect(returns).toEqual([]);
+      const finished = nestedRayFinished(
+        settleBattleRuntimeTransaction({ ...fresh, operation }),
+        18,
+      );
+      const fighter = requireCombatant(finished.session.state, fighterId);
+      expect(fighter.reactionAvailable).toBe(false);
+      expect(
+        fighter.origin.kind === "character" &&
+          fighter.origin.spellcasting?.spellSlots.find(
+            ({ slotPool }) => slotPool === "pactMagic",
+          )?.expended,
+      ).toBe(1);
+    }
+    expect(returns).toEqual(
+      [secondWizardId, wizardId].map((caster) => ({
+        caster,
+        fighterHp: 10,
+        speed: 20,
+        wizardBHp: reply === "rollback" ? wizardBHp - 5 : wizardBHp,
+      })),
+    );
+  },
+);
 
 function readyRayResponse(session: BattleRuntimeSession) {
   const decision = battleFrontierInterruptDecisionForState(session.state);
