@@ -1,0 +1,20 @@
+{
+  "series_revision": "25c167dda3266dbeb3e153d32e710ee9c8131f4f",
+  "base_core": "bc8bc80adff44918ad02af292bffb1b95eb3925b",
+  "repaired_core": "b4c39711dbd4de33a4a64b5933683c4f09da485d",
+  "integration": "ea29fa23bcd81d458bb2ac9eedd70aca5f4d467a",
+  "seed": 1349,
+  "independent_seeded_draws": 512,
+  "explicit_cases": 42,
+  "node": "22.22.2",
+  "independent_mass": false,
+  "mass_seeded_draws": 20000,
+  "sha256": {
+    "README.md": "232528497e828e9cd6e0d85351bb9da833bf19e7c2df98a180a83375e68e4a7a",
+    "author-base-20000.log": "73966395b7d0b83d0bebe81aa31cf28fae57ad9d20fa2b765d7e022ba21c48b1",
+    "author-core-20000.log": "a66dfaef18456a79a9d0fbf33ec02a164da07ac3c485862377e48d573653b632",
+    "independent-base-512.log": "368362fce2c22c52e05794df16d83e455edaa3d5c22cc70058d0e871cac7a563",
+    "independent-core-512.log": "5bf61b52b3db8d37f086ffad0f56a18160ea2adb1f8b1e7c5760a1179a94db70",
+    "integrated-core-512.log": "f786262205b36b287717efa2440ea3d0b97fb56b33297337964f4c361682b527"
+  }
+}
