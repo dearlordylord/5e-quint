@@ -37,9 +37,5 @@
    "end",
    "d20 20"
   ]
- ],
- "known": {
-  "finding": "F35",
-  "says": "at input 2 \"end & dice 2\": TS [rejected: unexpected-input] Lean [accepted]"
- }
+ ]
 }

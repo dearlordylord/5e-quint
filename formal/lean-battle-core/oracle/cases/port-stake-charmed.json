@@ -44,9 +44,5 @@
   "d20 20",
   "end",
   "d20 20"
- ],
- "known": {
-  "finding": "F30",
-  "says": "at input 1 \"hypnotic-pattern fighter & d20 2 20\": TS [rejected: bad-roll-shape; asks: save by fighter wis] Lean [accepted; turn.action: 1 -> 0; wizard.slot3: 3 -> 2; asks: command]"
- }
+ ]
 }

@@ -1,6 +1,6 @@
 # Reached stale-exception retirements
 
-Production stays frozen at `45e71b9e65b80655e34725479f20d581596dd6d5`; no production rule changes. Each unit reaches the disputed event in actual engines and detects an isolated old fault before exact retirement. Saved expectations and classifier predicates are counted separately. Post-retirement full-inventory verification is pending.
+Production stays frozen at `45e71b9e65b80655e34725479f20d581596dd6d5`; no production rule changes. Each unit reaches the disputed event in actual engines and detects an isolated old fault before exact retirement. Saved expectations and classifier predicates are counted separately. The first four retirements pass [full post-removal replay](2026-12-29-retirement-recheck.json): all 382 classifications unchanged, only four metadata rows change, other 378 rows identical. F30/F35 and the new dice parser still await their combined post-removal replay.
 
 ## F43 critical Spiritual Weapon
 
@@ -20,7 +20,7 @@ SRD `spells.md:4909` permits Shield when hit by an attack roll or targeted by Ma
 
 ## Reproduction and limits
 
-From `formal/lean-battle-core`, use normal resource ownership and set frozen `DND_REPO`, `ORACLE_ENGINE`, actual `FUZZ_LEAN` and merged `FUZZ_SHEETS`, after content generation/build:
+From `formal/lean-battle-core`, use normal resource ownership and set frozen `DND_REPO`, `ORACLE_ENGINE`, actual `FUZZ_LEAN`, `ORACLE_LEAN="$FUZZ_LEAN"` and merged `FUZZ_SHEETS`, after content generation/build:
 
 ```sh
 node oracle/spiritual-weapon-critical-engine.test.mjs
@@ -33,7 +33,7 @@ Raw controls, faults, exact argv/exits and hashes are checkpointed under `/tmp/l
 
 Three clean comparisons agree: successful repeat save removes Prone/Incapacitated and Concentration; failed repeat save retains both; waking from Sleep removes Unconscious but leaves independent Prone. The old-translation fault changes only generated Hideous Laughter content: remove bound Prone, add an independent Prone effect. Its native build passes normal proof imports. Of 817 model sources, only that file changes. Actual `Duel.step` then reports `end: TS [- X has prone] Lean []` in real Hideous Laughter context; failed-save and Sleep siblings still agree. The full original classifier identifies F82; deleting only its exact predicate leaves the reached difference unclassified.
 
-SRD `spells.md:3188` gives both conditions for the duration, and `:3190` ends the spell on a successful repeat save. `rules-glossary.md:1507` leaves Prone when Unconscious ends, explaining the independent Sleep control. Independent review passed `ada7d7aee8`, integrated as `2ee713485b`. Retire one saved expectation and one predicate (original index 27). Source/native/bundle inputs stay unchanged outside the disposable fault build. Run `node oracle/fuzz/hideous-laughter.test.mjs` with the configured environment above. Full raw evidence is in `/tmp/lean1229/suppression-next/F82`.
+SRD `spells.md:3188` gives both conditions for the duration, and `:3190` ends the spell on a successful repeat save. `rules-glossary.md:1507` leaves Prone when Unconscious ends, explaining the independent Sleep control. Independent review passed `ada7d7aee8`, integrated as `2ee713485b`. Retire one saved expectation and one predicate (original index 27). Source/native/bundle inputs stay unchanged outside the disposable fault build. Run `F82_QUALIFY=1 node oracle/fuzz/hideous-laughter.test.mjs` with the configured environment above. Full raw evidence is in `/tmp/lean1229/suppression-next/F82`.
 
 ## F86 Blessed Healer
 
@@ -42,3 +42,15 @@ Clean controls agree: wounded other target 60→68 and Cleric 52→55; full-HP o
 Nine scenario executions are three profiles across clean/fault/restored, not nine completed battles or nine identically shaped raw pairs. Three marker evaluations belong to one full-target fault history. The compiled-object fault is executable-only, without proof-validation claims. All 821 original source/native/link input hashes stay unchanged. Independent review passed `2ecc730fbf`, integrated as `5ecaf5dfc0`.
 
 SRD `classes.md:3007` requires a slotted spell restoring another creature's HP; `playing-the-game.md:1207` caps healing at maximum HP. Retire one saved expectation and the exact `healer-alone` predicate (original index 37). Run `node oracle/fuzz/blessed-healer-native.test.mjs` with the configured environment above. Evidence is in `/tmp/lean1229/suppression-next/F86`.
+
+## F30 Fey Ancestry
+
+The complete two-engine fixture verifies Advantage against Hypnotic Pattern's Charm, ordinary Hold Person initial save and ordinary repeat save. Concrete production holes expose those modes; premature save refusal preserves state. One immutable runtime fault removes only area-control avoided-condition classification. The actual Hypnotic Pattern hole becomes ordinary, rejects two dice and reproduces the saved comparison exactly. Hold Person controls remain ordinary and agree under that bundle, with no fault-branch visits. Counts of 29 prefix evaluations and 87 separate Duel evaluations are not casts. Independent review passed `17167799cc`, integrated as `72cc242ccb`.
+
+SRD `character-origins.md:229` grants Fey Ancestry Advantage against Charmed; `spells.md:3255` makes Hypnotic Pattern inflict Charmed, while `spells.md:3216` gives Hold Person Paralysis. Remove one saved expectation and zero predicates: F30 has none among the original 109. This does not close broader historical #1284. Run `F30_QUALIFY=1 node oracle/fuzz/fey-ancestry.test.mjs` using the common environment. Evidence is in `/tmp/lean1229/suppression-next/F30`.
+
+## F35 stat-block Confusion
+
+Monster and character histories reach the actual turn-start 1d10, behavior 2's blocked attack, failed repeat save, next-turn 10 with a legal missed attack, successful repeat save and no next behavior die. Pending die/save refusal forks preserve question, session, accepted ledger and state; native negatives are checked separately. One immutable runtime fault removes only the stat-block rolled-turn binding. Actual `end & dice 2` exactly reproduces historical TS unexpected-input versus native acceptance. The clean hole assertion fails on that reached fault. The character sibling still agrees. One phase-local binding evaluation, two total evaluations, are not multiple casts. Independent review passed `17b5dc3399`, integrated as `b577260f40`.
+
+SRD `spells.md:1157` requires the turn-start die, `:1173` forbids movement/actions on 2–6, `:1181` permits chosen behavior on 9–10, and `:1186` ends the spell on successful repeat save. Remove one saved expectation and zero predicates: F35 has none. Other bindings/spells in historical #1283 remain unqualified. Run `node oracle/fuzz/confusion-binding.test.mjs`. Evidence is in `/tmp/lean1229/suppression-next/F35`.
