@@ -62,6 +62,7 @@ import {
   pendingDamageRelationshipResult,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -472,7 +473,10 @@ export function resolvePreparedSlotSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */

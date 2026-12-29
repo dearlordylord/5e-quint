@@ -99,6 +99,7 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -1915,7 +1916,10 @@ function resolveTargetedSpellSourceDamagePreparation(
       result: invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       ),
     };
   }

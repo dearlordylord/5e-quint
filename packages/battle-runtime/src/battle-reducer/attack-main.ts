@@ -147,6 +147,7 @@ import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 
 import {
+  damageRollAdjustmentRefusal,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -2648,7 +2649,10 @@ function resolveSelectedAttackBeforeDamage<
       return invalidResult(
         input.state,
         "invalidFill",
-        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+        damageRollAdjustmentRefusal(
+          spellReduction,
+          "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -3144,7 +3148,10 @@ function resolveSelectedAttackBeforeDamage<
       return invalidResult(
         input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -3186,7 +3193,10 @@ function resolveSelectedAttackBeforeDamage<
       return invalidResult(
         input.state,
         "invalidFill",
-        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+        damageRollAdjustmentRefusal(
+          spellReduction,
+          "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -6957,7 +6967,10 @@ function followUpAttackDamageEvent(
       result: invalidResult(
         input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       ),
     };
   }
@@ -6998,9 +7011,7 @@ function followUpAttackSourceDamageRollPenalty(input: {
   readonly damageByType: ReadonlyMap<DamageType, number>;
   readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
   readonly sourceDamageRollPenaltyRolls: ParsedAttackFillSet["sourceDamageRollPenaltyRolls"];
-}):
-  | ReturnType<typeof applyAvailableSourceDamageRollPenalty>
-  | { readonly tag: "invalid" } {
+}): ReturnType<typeof applyAvailableSourceDamageRollPenalty> {
   const holeId = input.damageRoll.holeId;
   const expectedHole = sourceDamageRollPenaltyRollHoleForDamageRoll(
     input.damageSource,
@@ -7014,7 +7025,7 @@ function followUpAttackSourceDamageRollPenalty(input: {
       expectedHole === null ? [] : [expectedHole],
     ) !== undefined
   ) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   /* v8 ignore stop -- @preserve */
   return applyAvailableSourceDamageRollPenalty(

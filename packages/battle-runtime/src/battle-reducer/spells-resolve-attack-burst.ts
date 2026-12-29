@@ -99,6 +99,7 @@ import {
   damageRelationshipFillBelongsToEvent,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -1129,7 +1130,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        attackSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1669,7 +1673,10 @@ function resolveAttackBurstSourcePenalty(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        burstSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

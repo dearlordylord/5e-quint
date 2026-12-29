@@ -539,6 +539,7 @@ export type ReleaseGlyphExplosiveRuneResult =
       readonly state: BattleState;
       readonly sourceEffectId: BattleSpellEffectOccurrenceId;
       readonly reason: GlyphExplosiveRuneReleaseWitnessValidationFailure;
+      readonly diceRefusal?: string;
     }
   | {
       readonly tag: "needsHoles";
@@ -586,6 +587,7 @@ type GlyphExplosiveRuneDamageLifecycleCheck =
   | {
       readonly tag: "invalid";
       readonly reason: GlyphExplosiveRuneReleaseWitnessValidationFailure;
+      readonly diceRefusal?: string;
     };
 type GlyphExplosiveRuneSavingThrowCheck =
   | {
@@ -994,6 +996,7 @@ export function releaseGlyphExplosiveRune(input: {
       state: input.state,
       sourceEffectId,
       reason: lifecycle.reason,
+      ...optionalProperty("diceRefusal", lifecycle.diceRefusal),
     };
   }
   if (lifecycle.tag === "needsHoles") {
@@ -1076,6 +1079,7 @@ function releasedGlyphExplosiveRune(input: {
       state: input.state,
       sourceEffectId,
       reason: applied.reason,
+      ...optionalProperty("diceRefusal", applied.diceRefusal),
     };
   }
   return {
@@ -3052,7 +3056,16 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag === "invalid") {
-      return { tag: "invalid", reason: "spellDamageReductionMismatch" };
+      return {
+        tag: "invalid",
+        reason: "spellDamageReductionMismatch",
+        ...optionalProperty(
+          "diceRefusal",
+          spellReduction.reason === "invalidDice"
+            ? spellReduction.message
+            : undefined,
+        ),
+      };
     }
     if (spellReduction.tag === "needsHoles") {
       return { tag: "invalid", reason: "spellDamageReductionMismatch" };
@@ -3300,6 +3313,7 @@ function applyGlyphExplosiveRuneDamage(input: {
         GlyphExplosiveRuneReleaseWitnessValidationFailure,
         "damageDispositionMismatch" | "spellDamageReductionMismatch"
       >;
+      readonly diceRefusal?: string;
     } {
   const areaMembership = input.witness.areaMembership;
   if (areaMembership.kind === "noCreaturesInArea") {
@@ -3323,7 +3337,17 @@ function applyGlyphExplosiveRuneDamage(input: {
       spellDamageReductionRoll,
     );
     if (spellReduction.tag !== "ok") {
-      return { tag: "invalid", reason: "spellDamageReductionMismatch" };
+      return {
+        tag: "invalid",
+        reason: "spellDamageReductionMismatch",
+        ...optionalProperty(
+          "diceRefusal",
+          spellReduction.tag === "invalid" &&
+            spellReduction.reason === "invalidDice"
+            ? spellReduction.message
+            : undefined,
+        ),
+      };
     }
     const damage = damageTakenByTarget(
       state,

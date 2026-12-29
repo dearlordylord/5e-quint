@@ -98,6 +98,7 @@ import {
 } from "./marked-secondary-damage.ts";
 import { isDamageRelationshipAnswer } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applySpellDamageReductionConsumption,
   damageTakenByTarget,
@@ -1097,7 +1098,10 @@ function penalizedAreaDamageRoll(input: UnitFeatureAreaDamageInput):
     return { tag: "needsHoles", missingHoles: penalized.holes };
   }
   if (penalized.tag === "invalid") {
-    return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(penalized, LOWERING_DIE_MISMATCH),
+    };
   }
   return {
     tag: "ok",
@@ -1142,7 +1146,10 @@ function loweredAreaDamage(
       input.loweringDice,
     );
     if (reduced.tag === "invalid") {
-      return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
+      return {
+        tag: "invalid",
+        message: damageRollAdjustmentRefusal(reduced, LOWERING_DIE_MISMATCH),
+      };
     }
     if (reduced.tag === "needsHoles") missingHoles.push(...reduced.holes);
     else targets.push(reduced);

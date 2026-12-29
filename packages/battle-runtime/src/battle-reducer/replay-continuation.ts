@@ -631,6 +631,7 @@ function resolveGlyphStoredSpellReplayContinuationFromState(
         invalid.state,
         "invalidFill",
         invalid.message ??
+          ("diceRefusal" in invalid ? invalid.diceRefusal : undefined) ??
           `Glyph stored spell release replay witness is invalid: ${invalid.reason}.`,
       ),
     ),
