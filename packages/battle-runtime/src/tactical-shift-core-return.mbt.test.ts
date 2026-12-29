@@ -3,13 +3,18 @@ import {
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
+import {
+  characterLevel,
+  proficiencyBonusForCharacterLevel,
+} from "@dnd/shared/types";
 import { Result } from "effect";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   battleActUnitPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
@@ -17,6 +22,7 @@ import {
   defineDriver,
   mbtPickSchemas,
   numberFromQuintInt,
+  quintList,
   quintRecordField,
   quintStateRecord,
   stateCheck,
@@ -53,12 +59,16 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   interruptChoiceResponderId,
+  type BattleDamageResult,
   type BattleFill,
   type BattleHole,
+  type BattleState,
 } from "./battle-state-execution.ts";
 import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
+import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import {
@@ -136,7 +146,23 @@ function role(id: CombatantId | undefined) {
   throw new Error(`Unknown battle participant ${id}.`);
 }
 
-function initialBattle(maxHp: number, tempHp: number) {
+function damageReceipt(damage: BattleDamageResult | undefined) {
+  return damage === undefined
+    ? { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
+    : {
+        source: role(damage.sourceId),
+        target: role(damage.targetId),
+        amount: damage.amount,
+        hpLoss: damage.hpLoss,
+        hit: damage.hit !== undefined,
+      };
+}
+
+function initialBattle(
+  maxHp: number,
+  tempHp: number,
+  withDamageReaction = false,
+) {
   return startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-ray-quint"),
     combatants: [
@@ -172,9 +198,30 @@ function initialBattle(maxHp: number, tempHp: number) {
         combatantId: F,
         initiative: 10,
         attack: null,
-        classLevels: [{ className: "fighter", level: 5 }],
-        // A table fixture with unarmored AC 13, Speed 30, and one creature moving.
-        d20Statistics: testCharacterD20Statistics({ dex: 16 }),
+        classLevels: [
+          { className: "fighter", level: 5 },
+          ...(withDamageReaction
+            ? [{ className: "warlock" as const, level: 1 }]
+            : []),
+        ],
+        ...(withDamageReaction
+          ? {
+              d20Statistics: testCharacterD20Statistics({ str: 16, cha: 16 }),
+              spellcasting: {
+                ...wizardSpellcasting({
+                  className: "warlock",
+                  cantrips: [],
+                  preparedSpells: [spellRecord("hellish_rebuke")],
+                  spellSlots: [
+                    { slotPool: "pactMagic", spellLevel: 1, count: 1 },
+                  ],
+                }),
+                proficiencyBonus: proficiencyBonusForCharacterLevel(
+                  characterLevel(6),
+                ),
+              },
+            }
+          : { d20Statistics: testCharacterD20Statistics({ dex: 16 }) }),
         currentHp: 22,
         maxHp,
         tempHp,
@@ -210,8 +257,8 @@ const resolveRay: BattleProcedureRoute["resolve"] = ({
   return resolveCoreReadiedSpell({ ...input, subject }, interruptRouteOptions);
 };
 
-function driver() {
-  return defineDriver(actions, () => {
+function tacticalShiftFixture(withDamageReaction = false) {
+  return () => {
     let session: BattleRuntimeSession;
     let transaction: BattlePendingTransaction | null = null;
     let movementCount = 0;
@@ -223,6 +270,7 @@ function driver() {
       { tag: "runtimeCommand"; command: "releaseReadiedSpell" }
     > | null = null;
     let rayResolverCalls = 0;
+    let rayDamage: BattleFill | undefined;
     const selectedRay: BattleProcedureRoute["resolve"] = (args) => {
       rayResolverCalls++;
       return resolveRay(args);
@@ -331,9 +379,20 @@ function driver() {
       return parent.checkpoint;
     }
 
+    function rebukeDecision() {
+      const next = frontier();
+      if (
+        next?.kind !== "interruptDecision" ||
+        next.trigger !== "afterDamage"
+      ) {
+        throw new Error("Expected the Fighter's response to Ray damage.");
+      }
+      return next;
+    }
+
     return {
       initOrdinaryHit: () => {
-        session = initialBattle(40, 0);
+        session = initialBattle(40, 0, withDamageReaction);
       },
       initBufferedHit: () => {
         session = initialBattle(25, 2);
@@ -379,7 +438,7 @@ function driver() {
         secondWind = offered.subject;
         start(secondWind);
       },
-      doRollHealing({ healingDie }) {
+      doRollHealing({ healingDie }: { readonly healingDie: number }) {
         const roll = hole("rolledDice");
         expect(roll.label).toBe("Self-healing (1d10)");
         answer(damageRollFill(roll, healingDie));
@@ -410,7 +469,13 @@ function driver() {
           }),
         );
       },
-      doRollSpikeDamage({ firstSpikeDie, secondSpikeDie }) {
+      doRollSpikeDamage({
+        firstSpikeDie,
+        secondSpikeDie,
+      }: {
+        readonly firstSpikeDie: number;
+        readonly secondSpikeDie: number;
+      }) {
         const roll = hole("rolledDice");
         expect(roll).toMatchObject({
           critical: false,
@@ -463,7 +528,23 @@ function driver() {
       },
       doTargetRay() {
         expect(ordinary().replaySubject).toEqual(ray);
-        answer(spellTargetFill(hole("targetChoice"), "ray_of_frost", W, F));
+        const targetHole = hole("targetChoice");
+        const target = spellTargetFill(targetHole, "ray_of_frost", W, F);
+        answer(
+          withDamageReaction
+            ? {
+                ...target,
+                spatialFacts: [
+                  ...(target.spatialFacts ?? []),
+                  ...damageSourceFactsAsAsked(targetHole, {
+                    nearSourceId: W,
+                    reactorIds: [F],
+                    reactorSeesSource: true,
+                  }),
+                ],
+              }
+            : target,
+        );
       },
       doRestoreRay() {
         const attack = hole("attackRoll");
@@ -520,7 +601,7 @@ function driver() {
         expect(session.state).toEqual(state);
         expect(frontier()).toEqual(before);
       },
-      doCorrectRayAttack({ natural }) {
+      doCorrectRayAttack({ natural }: { readonly natural: number }) {
         const attack = hole("attackRoll");
         expect(attack.attackBonus).toBe(5);
         const before = rayResolverCalls;
@@ -529,12 +610,65 @@ function driver() {
         );
         expect(rayResolverCalls).toBeGreaterThan(before);
       },
-      doRollRayDamage({ cold }) {
+      doRollRayDamage({ cold }: { readonly cold: number }) {
         const roll = hole("rolledDice");
         expect(roll.label).toBe("Spell damage (1d8-cold)");
-        answer(damageRollFill(roll, cold));
+        rayDamage = damageRollFill(roll, cold);
+        answer(rayDamage);
+      },
+      restoreRebuke() {
+        const pending = rebukeDecision();
+        const retained = Result.getOrThrow(
+          retainBattleRuntimeContinuation(session, transaction),
+        );
+        ({ session, transaction } = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            structuredClone(retained),
+            undefined,
+            new Map([[implementationId, selectedRay]]),
+          ),
+        ));
+        expect(rebukeDecision()).toEqual(pending);
+      },
+      rejectStaleRayDamage() {
+        const pending = rebukeDecision();
+        if (ray === null || rayDamage === undefined) {
+          throw new Error("Expected the accepted Ready Ray damage reply.");
+        }
+        const refused = settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: ray,
+            fills: [rayDamage],
+          },
+        });
+        if (refused.tag !== "invalid" || refused.transaction === null) {
+          throw new Error("Expected refusal with the same pending Rebuke.");
+        }
+        session = refused.resolution.session;
+        transaction = refused.transaction;
+        expect(rebukeDecision()).toEqual(pending);
+      },
+      declineRebuke() {
+        submit({
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(rebukeDecision().decisionHole, {
+            kind: "decline",
+            responderId: F,
+          }),
+        });
       },
       doFighterEndTurn: () => endTurn(F),
+      getCurrentDamageReceipt() {
+        const checkpoint = currentInterruptCheckpoint(session.state);
+        return damageReceipt(
+          checkpoint?.trigger === "afterDamage"
+            ? checkpoint.damageResult
+            : undefined,
+        );
+      },
       getState(): TacticalShiftView {
         const state = session.state;
         const snapshot = snapshotBattle(state);
@@ -621,20 +755,11 @@ function driver() {
           druidConcentrating: druid.concentration !== null,
           druidSlotsSpent: slots(druid),
           wizardSlotsSpent: slots(wizard),
-          receipt:
-            damage === undefined
-              ? { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
-              : {
-                  source: role(damage.sourceId),
-                  target: role(damage.targetId),
-                  amount: damage.amount,
-                  hpLoss: damage.hpLoss,
-                  hit: damage.hit !== undefined,
-                },
+          receipt: damageReceipt(damage),
         };
       },
     };
-  });
+  };
 }
 
 function stringField(
@@ -648,10 +773,19 @@ function stringField(
   return value;
 }
 
+function decodeDamageReceipt(receipt: Readonly<Record<string, unknown>>) {
+  return {
+    source: stringField(receipt, "source"),
+    target: stringField(receipt, "target"),
+    hit: booleanField(receipt, "hit"),
+    amount: numberFromQuintInt(receipt.amount, "amount"),
+    hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
+  };
+}
+
 function decodeView(raw: unknown): TacticalShiftView {
   const scene = quintRecordField(quintStateRecord(raw), "scene");
   const view = quintRecordField(scene, "view");
-  const receipt = quintRecordField(view, "receipt");
   const count = (field: string) => numberFromQuintInt(view[field], field);
   return {
     actor: stringField(view, "actor"),
@@ -673,13 +807,7 @@ function decodeView(raw: unknown): TacticalShiftView {
     druidConcentrating: booleanField(view, "druidConcentrating"),
     druidSlotsSpent: count("druidSlotsSpent"),
     wizardSlotsSpent: count("wizardSlotsSpent"),
-    receipt: {
-      source: stringField(receipt, "source"),
-      target: stringField(receipt, "target"),
-      hit: booleanField(receipt, "hit"),
-      amount: numberFromQuintInt(receipt.amount, "amount"),
-      hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
-    },
+    receipt: decodeDamageReceipt(quintRecordField(view, "receipt")),
   };
 }
 
@@ -697,10 +825,161 @@ it.each([
       ),
       init,
       step: "step",
-      driver: driver(),
+      driver: defineDriver(actions, tacticalShiftFixture()),
       maxSteps,
       needsAllSteps: true,
       stateCheck: stateCheck(decodeView, (expected, actual) => {
+        expect(actual).toEqual(expected);
+        return true;
+      }),
+    });
+  },
+  MBT_TEST_TIMEOUT_MS,
+);
+
+function fighterWorld(state: BattleState) {
+  const fighter = state.combatants.get(F);
+  if (fighter === undefined) throw new Error("Expected the Fighter.");
+  return {
+    hp: fighter.hp,
+    speed: effectiveWalkSpeed(state, fighter),
+    movementSpent: fighter.movementSpentFeet,
+  };
+}
+
+const callerActions = {
+  initRayDamageQuestion: {},
+  doAnswerRayDamage: { cold: mbtPickSchemas.int },
+  doRestoreRebuke: {},
+  doRejectStaleRayDamage: {},
+  doDeclineRebuke: {},
+  doFighterEndTurn: {},
+} as const;
+
+function decodeCallerView(raw: unknown) {
+  const view = quintRecordField(quintStateRecord(raw), "view");
+  const count = (field: string) => numberFromQuintInt(view[field], field);
+  return {
+    actor: stringField(view, "actor"),
+    frontier: stringField(view, "frontier"),
+    hp: count("hp"),
+    speed: count("speed"),
+    movementCount: count("movementCount"),
+    movementCost: count("movementCost"),
+    normalMoveBudget: count("normalMoveBudget"),
+    bonusAvailable: booleanField(view, "bonusAvailable"),
+    secondWindUses: count("secondWindUses"),
+    damageApplications: count("damageApplications"),
+    currentDamage: decodeDamageReceipt(quintRecordField(view, "currentDamage")),
+    parentReads: quintList(view.parentReads, "parentReads").map((read) => {
+      const fields = quintStateRecord(read);
+      return {
+        hp: numberFromQuintInt(fields.hp, "parent read HP"),
+        speed: numberFromQuintInt(fields.speed, "parent read Speed"),
+        movementSpent: numberFromQuintInt(
+          fields.movementSpent,
+          "parent read regular movement spent",
+        ),
+      };
+    }),
+  };
+}
+
+it(
+  "matches Quint when a Core caller waits for the Ready Ray response",
+  async ({ onTestFinished }) => {
+    const createFixture = tacticalShiftFixture(true);
+    const execute = attackExecution.executeCandidateAttack;
+    type Program = Parameters<typeof execute>[0];
+    let parentReads: ReturnType<typeof decodeCallerView>["parentReads"] = [];
+    let damageApplications = 0;
+
+    function* parent(child: Program): Program {
+      const result = yield* child;
+      const world = (yield {
+        kind: "read",
+        query: fighterWorld,
+      }) as ReturnType<typeof fighterWorld>;
+      parentReads.push(world);
+      return result;
+    }
+
+    // Compose the caller around the actual program that Runtime selected.
+    const host = vi
+      .spyOn(attackExecution, "executeCandidateAttack")
+      .mockImplementation((child, state, applyDamage) =>
+        execute(parent(child), state, (request) => {
+          damageApplications++;
+          return applyDamage(request);
+        }),
+      );
+    onTestFinished(() => host.mockRestore());
+
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-core-caller-ray-response.mbt.qnt",
+      ),
+      init: "initRayDamageQuestion",
+      step: "step",
+      driver: defineDriver(callerActions, () => {
+        const fixture = createFixture();
+        parentReads = [];
+        damageApplications = 0;
+        return {
+          initRayDamageQuestion() {
+            fixture.initOrdinaryHit();
+            fixture.doCastSpikeGrowth();
+            fixture.doDruidEndTurn();
+            fixture.doReadyRay();
+            fixture.doWizardEndTurn();
+            fixture.doOfferSecondWind();
+            fixture.doRollHealing({ healingDie: 3 });
+            fixture.doUseSecondWind();
+            fixture.doChooseMoveFirst();
+            fixture.doMoveThroughSpikes();
+            fixture.doRollSpikeDamage({ firstSpikeDie: 2, secondSpikeDie: 2 });
+            fixture.doReleaseRay();
+            fixture.doTargetRay();
+            fixture.doCorrectRayAttack({ natural: 15 });
+          },
+          doAnswerRayDamage: fixture.doRollRayDamage,
+          doRestoreRebuke: fixture.restoreRebuke,
+          doRejectStaleRayDamage: fixture.rejectStaleRayDamage,
+          doDeclineRebuke: fixture.declineRebuke,
+          doFighterEndTurn: fixture.doFighterEndTurn,
+          getState() {
+            const {
+              actor,
+              frontier,
+              hp,
+              speed,
+              movementCount,
+              movementCost,
+              normalMoveBudget,
+              bonusAvailable,
+              secondWindUses,
+            } = fixture.getState();
+            return {
+              actor,
+              frontier,
+              hp,
+              speed,
+              movementCount,
+              movementCost,
+              normalMoveBudget,
+              bonusAvailable,
+              secondWindUses,
+              damageApplications,
+              currentDamage: fixture.getCurrentDamageReceipt(),
+              parentReads,
+            };
+          },
+        };
+      }),
+      maxSteps: 5,
+      needsAllSteps: true,
+      stateCheck: stateCheck(decodeCallerView, (expected, actual) => {
         expect(actual).toEqual(expected);
         return true;
       }),

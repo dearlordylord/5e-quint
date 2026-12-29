@@ -1,5 +1,6 @@
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
+import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -658,7 +659,11 @@ function withoutConcentrationOfIncapacitated(
   resumedFrom: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  if (result.tag === "invalid" || !interruptedProcedureIsDone(result))
+  if (
+    result.tag === "invalid" ||
+    isDeferredCoreReturn(result) ||
+    !interruptedProcedureIsDone(result)
+  )
     return result;
   const state = [...result.state.combatants.values()]
     .filter(
@@ -711,7 +716,14 @@ function resolveAdmittedActiveInterruptSubject(
         "staleSubject",
         "The selected procedure route is unavailable.",
       );
-    return route.resolve(admitted);
+    return (
+      bindCorePause(route.resolve(admitted), route) ??
+      invalidResult(
+        admitted.input.state,
+        "staleSubject",
+        "The selected Core call did not open its native response window.",
+      )
+    );
   }
   return resolveBattleSubjectInternal(
     {

@@ -77,6 +77,7 @@ import { resultWithCommittedState } from "./battle-reducer/committed-result-stat
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { isDeferredCoreReturn } from "./battle-core-wait.ts";
 import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
@@ -474,38 +475,15 @@ function battleResolutionWithExecutionSnapshot(
   mechanicalResult: BattleResolutionResult,
   handledInterruptTrigger?: BattleInterruptTrigger,
 ): BattleResolutionResult {
+  if (isDeferredCoreReturn(mechanicalResult)) return mechanicalResult;
   const result = withThrownWeaponDropsReported({
     stateBefore: inputState,
     result: mechanicalResult,
   });
   if (result.tag === "invalid")
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
-  if (result.tag === "resolved") {
-    const phase = result.state.subjectResolutionPhase;
-    if (result.completion?.kind === "returnToInvocation") {
-      if (
-        phase.kind !== "subjectContinuation" ||
-        !sameBattleSubject(phase.subject, result.completion.subject)
-      )
-        return {
-          tag: "invalid",
-          reason: "staleSubject",
-          message: "Invocation return has no matching unfinished caller.",
-          snapshot: snapshotBattleFromState(inputState),
-        };
-      return completeBattleResolution(result);
-    }
-    return completeBattleResolution({
-      ...result,
-      state: {
-        ...result.state,
-        subjectResolutionPhase: completedReportedReadyResumePhase(
-          inputState,
-          result.state,
-        ) ?? { kind: "subjectSelection" },
-      },
-    });
-  }
+  if (result.tag === "resolved")
+    return completedResolutionWithExecutionSnapshot(inputState, result);
   const state = battleStateWithoutTerminalAttunementBenefits({
     ...result.state,
     subjectResolutionPhase: pendingSubjectResolutionPhase(
@@ -519,6 +497,36 @@ function battleResolutionWithExecutionSnapshot(
     { ...result, state, snapshot: snapshotBattleFromState(state) },
     normalizeBattleHolds,
   );
+}
+
+function completedResolutionWithExecutionSnapshot(
+  inputState: BattleState,
+  result: Extract<BattleResolutionResult, { readonly tag: "resolved" }>,
+): BattleResolutionResult {
+  if (result.completion?.kind === "returnToInvocation") {
+    const phase = result.state.subjectResolutionPhase;
+    if (
+      phase.kind !== "subjectContinuation" ||
+      !sameBattleSubject(phase.subject, result.completion.subject)
+    )
+      return {
+        tag: "invalid",
+        reason: "staleSubject",
+        message: "Invocation return has no matching unfinished caller.",
+        snapshot: snapshotBattleFromState(inputState),
+      };
+    return completeBattleResolution(result);
+  }
+  return completeBattleResolution({
+    ...result,
+    state: {
+      ...result.state,
+      subjectResolutionPhase: completedReportedReadyResumePhase(
+        inputState,
+        result.state,
+      ) ?? { kind: "subjectSelection" },
+    },
+  });
 }
 
 function completeBattleResolution(
