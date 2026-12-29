@@ -83,6 +83,7 @@ function battleWithReanimatedCreature(
         atZeroHitPoints: false,
         whenSummonerDies: false,
         whenSummonedAgain: false,
+        whenSpellEnds: false,
       },
       mountOfSummoner: false,
       command: { withinFeet: ordersWithinFeet, orders: "none" },

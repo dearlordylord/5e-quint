@@ -99,18 +99,15 @@ export function castSteed(
   session: BattleRuntimeSession,
   placement: Placement = {},
   slotLevel = 2,
+  spellId = findSteedUnitId,
 ): BattleRuntimeTransactionResult {
-  return answered(
-    session,
-    spellAct({ session, spellId: findSteedUnitId, slotLevel }),
-    [
-      (result) =>
-        summonedCreaturePlacementFill(
-          transactionHoleForTest(result, "summonedCreaturePlacement"),
-          { combatantId: steedId, ...placement },
-        ),
-    ],
-  );
+  return answered(session, spellAct({ session, spellId, slotLevel }), [
+    (result) =>
+      summonedCreaturePlacementFill(
+        transactionHoleForTest(result, "summonedCreaturePlacement"),
+        { combatantId: steedId, ...placement },
+      ),
+  ]);
 }
 
 /** The battle after a casting, on the caster's turn. */
@@ -148,6 +145,7 @@ export function attacked(
   targetId: CombatantId,
   die: number,
   disposition?: "ordinaryDamage" | "knockOut",
+  laterAnswers: Parameters<typeof answered>[2] = [],
 ): BattleRuntimeSession {
   const act = actOf(
     session,
@@ -184,6 +182,7 @@ export function attacked(
                 { kind: disposition },
               ),
           ]),
+      ...laterAnswers,
     ]),
   );
 }

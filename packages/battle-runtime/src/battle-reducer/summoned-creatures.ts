@@ -4,8 +4,12 @@
 // Creatures that a spell brought into the battle, and what ends their stay.
 // RAW: .references/srd-5.2.1/spells.md, "Find Steed" ("If you already have a
 // steed from this spell, the steed is replaced by the new one. ... The steed
-// disappears if it drops to 0 Hit Points or if you die.").
+// disappears if it drops to 0 Hit Points or if you die."), and "Giant Insect"
+// ("The creature disappears when it drops to 0 Hit Points or when the spell
+// ends.").
 
+import { activeEffectOutlivesSource } from "../active-effect/source.ts";
+import type { SpellBroughtCreatureEffect } from "../active-effect/types.ts";
 import type { StatBlockCombatantTemplate } from "../stat-block-combatant-template.ts";
 import type {
   BattleCreatureState,
@@ -36,8 +40,35 @@ export function summonedCreatureIsLeaving(
     (departure.atZeroHitPoints && zeroHpLifecycleIsTerminal(creature)) ||
     (departure.whenSummonerDies &&
       summoner !== undefined &&
-      zeroHpLifecycleIsTerminal(summoner))
+      zeroHpLifecycleIsTerminal(summoner)) ||
+    (departure.whenSpellEnds &&
+      spellBroughtCreatureEffect(creature) === undefined)
   );
+}
+
+/** The spell that keeps the creature in the battle, while it lasts. */
+function spellBroughtCreatureEffect({
+  activeEffects,
+}: BattleCreatureState): SpellBroughtCreatureEffect | undefined {
+  return activeEffects.find((effect) => effect.kind === "spellBroughtCreature");
+}
+
+/**
+ * The creatures that stay no longer than spells whose effects end when their
+ * casters leave the battle, for the casters who leave.
+ */
+export function creaturesLeavingWithSummoners(
+  state: SummoningBattle,
+  summonerIds: ReadonlySet<CombatantId>,
+): readonly CombatantId[] {
+  return [...state.combatants.values()].flatMap((creature) => {
+    const spell = spellBroughtCreatureEffect(creature);
+    return spell !== undefined &&
+      summonerIds.has(spell.sourceCombatantId) &&
+      !activeEffectOutlivesSource(spell)
+      ? [creature.combatantId]
+      : [];
+  });
 }
 
 /** The creatures that another casting of the summoner's spell replaces. */

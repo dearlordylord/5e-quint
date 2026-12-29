@@ -50,6 +50,13 @@ export type SummonedCreatureDeparture = {
   readonly whenSummonerDies: boolean;
   /** Its summoner has one at a time: another casting replaces it. */
   readonly whenSummonedAgain: boolean;
+  readonly whenSpellEnds: boolean;
+};
+
+/** The duration of a spell whose creature disappears when the spell ends. */
+export type SummonedCreatureStay = {
+  readonly kind: "concentration";
+  readonly durationTicks: ElapsedTimeTicks;
 };
 
 /**
@@ -72,6 +79,8 @@ export type SpellCreatureSummoning = {
     readonly size: Size;
   }>;
   readonly departure: SummonedCreatureDeparture;
+  /** How long it stays at most; absent for an Instantaneous spell. */
+  readonly stay?: SummonedCreatureStay;
   /** The creature is a controlled mount while its summoner rides it. */
   readonly mountOfSummoner: boolean;
 };

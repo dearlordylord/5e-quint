@@ -78,6 +78,16 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `spells.md`, "Animate Dead" says that a creature "takes the Dodge action and moves only to avoid harm" when "you issue no commands", and that "you animate ... two additional Undead creatures for each spell slot level above 3", but not when in its turn it Dodges, whether the additional ones can be of the other kind, or what happens when the caster dies. `playing-the-game.md`, "Initiative" has the GM roll once for a group of identical creatures.
 
+## A222: A summoned creature whose spell lasts disappears the moment that spell ends
+
+**Assumption:** The spell that keeps a creature in the battle (Giant Insect) is an effect on that creature. The creature disappears once the effect is gone: when its caster stops concentrating, when the duration is over, or when Dispel Magic ends the spell on the creature. What the creature's own attacks and Bonus Actions left on others goes with it.
+
+- **At 0 Hit Points:** The creature disappears, and its caster's Concentration goes on until the caster ends it or it is broken.
+- **When its caster leaves:** A creature whose spell needs its caster's Concentration leaves the battle with a caster whom the table takes out of it.
+- **Commands:** What the creature does on its turn is what its caster commands, which takes no action. When its caster commands nothing, the table takes the Dodge action for it and moves it out of danger. Whether it hears its caster, and what danger is, are for the table to say.
+
+**Rules basis / gap:** `spells.md`, "Giant Insect" says that the creature "disappears when it drops to 0 Hit Points or when the spell ends", and "If you don't issue any, it takes the Dodge action and uses its movement to avoid danger", but not whether the spell ends with a creature that dropped to 0 Hit Points, or how the table tells an uncommanded creature. A caster who can't command it because of the Incapacitated condition has lost Concentration, so that its creature is gone.
+
 ## A213: Riding the steed of Find Steed
 
 **Assumption:** A caster can ride the steed its Find Steed brought, as a controlled mount, while the steed is at least one size larger than it.

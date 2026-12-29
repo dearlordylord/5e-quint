@@ -351,6 +351,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellDamageZeroHitPointProtection: nonSpatialActiveEffectOccurrence,
   unhinderedMovement: nonSpatialActiveEffectOccurrence,
   mistCloudForm: nonSpatialActiveEffectOccurrence,
+  spellBroughtCreature: nonSpatialActiveEffectOccurrence,
   nextAttackRollAgainstSelf: nonSpatialActiveEffectOccurrence,
   nextAttackRollBySelf: nonSpatialActiveEffectOccurrence,
   vexNextAttackRoll: nonSpatialActiveEffectOccurrence,

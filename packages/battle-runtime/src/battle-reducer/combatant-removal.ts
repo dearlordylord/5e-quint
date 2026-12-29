@@ -36,6 +36,7 @@ import {
   fallIsSlowedBySpell,
   isTableFallResolutionFrame,
 } from "./falling-creature.ts";
+import { creaturesLeavingWithSummoners } from "./summoned-creatures.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
@@ -89,10 +90,7 @@ export function removeCombatantsFromBattle(input: {
   readonly state: BattleState;
   readonly combatantIds: readonly CombatantId[];
 }): Result.Result<BattleState, BattleStateInitIssue> {
-  const removeIds = combatantIdsWithPresentSpawnedCompanionDependents(
-    input.state,
-    input.combatantIds,
-  );
+  const removeIds = combatantIdsWithDependents(input.state, input.combatantIds);
   if (removeIds.size === 0) return Result.succeed(input.state);
   const removalIssue = combatantRemovalIssue(input.state, removeIds);
   if (removalIssue !== null) return battleStateInitIssue(removalIssue);
@@ -327,7 +325,7 @@ function hidePrerequisiteReferencedCombatantIds(
     : [combatantId];
 }
 
-function combatantIdsWithPresentSpawnedCompanionDependents(
+function combatantIdsWithDependents(
   state: BattleState,
   combatantIds: readonly CombatantId[],
 ): ReadonlySet<CombatantId> {
@@ -336,6 +334,9 @@ function combatantIdsWithPresentSpawnedCompanionDependents(
     if (companion.status === "present" && removeIds.has(companion.ownerId)) {
       removeIds.add(companion.combatantId);
     }
+  }
+  for (const id of creaturesLeavingWithSummoners(state, removeIds)) {
+    removeIds.add(id);
   }
   return removeIds;
 }

@@ -10,6 +10,7 @@
 // (character-summonable-creatures.ts). A casting picks one of them.
 
 import {
+  spellDurationValuePath,
   spellMechanicsHeaderPath,
   spellSpawnedCreatureControlPath,
   spellSpawnedCreatureDismissalPath,
@@ -21,6 +22,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import { PositiveInteger } from "@dnd/shared/types";
 import { Schema } from "effect";
 
@@ -38,8 +40,10 @@ import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combini
 import type {
   SpellCreatureSummoning,
   SummonedCreatureDeparture,
+  SummonedCreatureStay,
   SummoningCast,
 } from "../../procedure-execution/spell-execution-vocabulary.ts";
+import { optionalProperty } from "../../optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "../../readonly-non-empty-array.ts";
 import {
   printedSummonableCreatures,
@@ -51,8 +55,10 @@ import {
   MovementFeet,
   SpellCreatureSummoningFormsSchema,
 } from "../codec-building-blocks.ts";
+import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 import { fillsOfKind } from "../damage-lifecycle-answers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
+import { castEffectiveSpellLevel } from "../metamagic-support.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "../result-helpers.ts";
 import {
@@ -78,8 +84,11 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
+  isSpellCanonicalDurationValue,
   spellConsumedMaterialEvidencePaths,
   spellDefinitionPointRangeFeet,
+  spellDurationChildCoordinates,
+  spellDurationTicksFromCanonicalValue,
   spellMechanicsObjectHasOnlyKeys,
   spellProcedureNonEmpty,
   unsupportedSpellMechanics,
@@ -111,7 +120,10 @@ function issue(
   };
 }
 
-/** The creature acts on its own turn, on its summoner's Initiative count. */
+/**
+ * The creature acts on its own turn, on its summoner's Initiative count. What
+ * it does when nobody commands it is for the table to say (ASSUMPTIONS.md A222).
+ */
 function controlIsSupported({ control }: SpawnedCreatureMechanics): boolean {
   return (
     control?.initiative === "shared_with_caster" &&
@@ -122,16 +134,22 @@ function controlIsSupported({ control }: SpawnedCreatureMechanics): boolean {
       "turnOrder",
       "telepathy",
       "oneAtATime",
+      "defaultBehavior",
     ])
   );
 }
 
-/** Where what the creature wore or carried lies is for the table to say. */
-function dismissalIsSupported({
-  dismissal,
-}: SpawnedCreatureMechanics): boolean {
+/**
+ * A spell that lasts takes its creature away when it ends, and an Instantaneous
+ * one leaves it. Where what the creature wore or carried lies is for the table
+ * to say.
+ */
+function dismissalIsSupported(
+  { dismissal }: SpawnedCreatureMechanics,
+  stay: SummonedCreatureStay | undefined,
+): boolean {
   return (
-    dismissal.onSpellEnd === "persists" &&
+    dismissal.onSpellEnd === (stay === undefined ? "persists" : "disappears") &&
     spellMechanicsObjectHasOnlyKeys(dismissal, [
       "onSpellEnd",
       "onZeroHp",
@@ -149,6 +167,7 @@ function departureFacts({
     atZeroHitPoints: dismissal.onZeroHp === "disappears",
     whenSummonerDies: dismissal.casterDies === "disappears",
     whenSummonedAgain: control?.oneAtATime === true,
+    whenSpellEnds: dismissal.onSpellEnd === "disappears",
   };
 }
 
@@ -170,10 +189,32 @@ function summonableForms(
     : null;
 }
 
+/**
+ * How long the spell keeps its creature in the battle: undefined for an
+ * Instantaneous one, whose creature needs no spell to stay, and null for a
+ * duration that this procedure can't run.
+ */
+function spellStay({
+  duration,
+}: SpawnedCreatureMechanics): SummonedCreatureStay | undefined | null {
+  if (duration.kind === "instantaneous") return undefined;
+  return duration.kind === "concentration" &&
+    isSpellCanonicalDurationValue(duration.upTo) &&
+    spellDurationChildCoordinates(duration).length === 0
+    ? {
+        kind: "concentration",
+        durationTicks: spellDurationTicksFromCanonicalValue(duration.upTo),
+      }
+    : null;
+}
+
 const creatureIssue = () => issue("creature", spellSpawnedCreaturePath());
 
 /** What battle can't run, apart from the range and the creatures. */
-function otherIssues(mechanics: SpawnedCreatureMechanics): readonly Issue[] {
+function otherIssues(
+  mechanics: SpawnedCreatureMechanics,
+  stay: SummonedCreatureStay | undefined,
+): readonly Issue[] {
   return [
     ...(mechanics.castingTime.kind === "action"
       ? []
@@ -181,9 +222,29 @@ function otherIssues(mechanics: SpawnedCreatureMechanics): readonly Issue[] {
     ...(controlIsSupported(mechanics)
       ? []
       : [issue("control", spellSpawnedCreatureControlPath())]),
-    ...(dismissalIsSupported(mechanics)
+    ...(dismissalIsSupported(mechanics, stay)
       ? []
       : [issue("dismissal", spellSpawnedCreatureDismissalPath())]),
+  ];
+}
+
+function consumedPaths(
+  { components }: SpawnedCreatureMechanics,
+  stay: SummonedCreatureStay | undefined,
+): readonly [SpellMechanicsBranchPath, ...SpellMechanicsBranchPath[]] {
+  return [
+    spellMechanicsHeaderPath("family"),
+    spellMechanicsHeaderPath("level"),
+    spellMechanicsHeaderPath("school"),
+    spellMechanicsHeaderPath("castingTime"),
+    spellMechanicsHeaderPath("range"),
+    spellMechanicsHeaderPath("components"),
+    spellMechanicsHeaderPath("duration"),
+    ...(stay === undefined ? [] : [spellDurationValuePath()]),
+    spellSpawnedCreaturePath(),
+    spellSpawnedCreatureControlPath(),
+    spellSpawnedCreatureDismissalPath(),
+    ...spellConsumedMaterialEvidencePaths(components),
   ];
 }
 
@@ -198,14 +259,15 @@ function admitMechanics(
   const { mechanics } = source;
   if (
     mechanics.family !== "spawned_creature" ||
-    !spellPrintsItsCreature(mechanics) ||
-    mechanics.duration.kind !== "instantaneous"
+    !spellPrintsItsCreature(mechanics)
   ) {
     return { tag: "notRepresented" };
   }
+  const stay = spellStay(mechanics);
+  if (stay === null) return { tag: "notRepresented" };
   const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
   const forms = summonableForms(mechanics);
-  const others = otherIssues(mechanics);
+  const others = otherIssues(mechanics, stay);
   if (rangeFeet === undefined)
     return unsupportedSpellMechanics(
       issue("range", spellMechanicsHeaderPath("range")),
@@ -231,32 +293,17 @@ function admitMechanics(
         }),
       ),
       departure: departureFacts(mechanics),
+      ...optionalProperty("stay", stay),
       mountOfSummoner: mechanics.mount !== undefined,
     },
   };
-  const consumed: readonly [
-    SpellMechanicsBranchPath,
-    ...SpellMechanicsBranchPath[],
-  ] = [
-    spellMechanicsHeaderPath("family"),
-    spellMechanicsHeaderPath("level"),
-    spellMechanicsHeaderPath("school"),
-    spellMechanicsHeaderPath("castingTime"),
-    spellMechanicsHeaderPath("range"),
-    spellMechanicsHeaderPath("components"),
-    spellMechanicsHeaderPath("duration"),
-    spellSpawnedCreaturePath(),
-    spellSpawnedCreatureControlPath(),
-    spellSpawnedCreatureDismissalPath(),
-    ...spellConsumedMaterialEvidencePaths(mechanics.components),
-  ];
   return {
     tag: "supported",
     admitted: {
       binding: "ready",
       procedure: PROCEDURE,
       facts,
-      evidence: { consumed, unowned: [] },
+      evidence: { consumed: consumedPaths(mechanics, stay), unowned: [] },
       admit: (spell, ctx) => {
         const casterNumbers = summonerNumbers(ctx);
         return casterNumbers === null
@@ -389,21 +436,52 @@ function resolveSummoning(
   if (summoner === undefined || template === undefined)
     throw new Error("A summoning spell has a Stat Block for each form.");
   /* v8 ignore stop -- @preserve */
+  const joined = battleWithSummonedCreature({
+    state: cast.state,
+    summoner,
+    combatantId,
+    template,
+    summoning: {
+      sourceProcedureRef,
+      formOrdinal,
+      spellCombiningKey,
+      departure: summoning.departure,
+      mountOfSummoner: summoning.mountOfSummoner,
+    },
+  });
   return resolvedResult(
-    battleWithSummonedCreature({
-      state: cast.state,
-      summoner,
-      combatantId,
-      template,
-      summoning: {
-        sourceProcedureRef,
-        formOrdinal,
-        spellCombiningKey,
-        departure: summoning.departure,
-        mountOfSummoner: summoning.mountOfSummoner,
-      },
-    }),
+    summoning.stay === undefined
+      ? joined
+      : battleWithSpellOnItsCreature(joined, input, {
+          combatantId,
+          stay: summoning.stay,
+        }),
   );
+}
+
+/** The spell lasts on the creature it brought, and keeps it in the battle. */
+function battleWithSpellOnItsCreature(
+  state: BattleState,
+  { actorId, invocation, metamagicApplications }: ResolveInput,
+  {
+    combatantId,
+    stay,
+  }: {
+    readonly combatantId: CombatantId;
+    readonly stay: SummonedCreatureStay;
+  },
+): BattleState {
+  return replaceTargetSpellActiveEffect(state, combatantId, () => false, {
+    kind: "spellBroughtCreature",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: actorId,
+    sourceSpellLevel: castEffectiveSpellLevel(
+      invocation,
+      metamagicApplications,
+    ),
+    spellCombiningKey: invocation.spellCombiningKey,
+    expiresAt: { ...stay, combatantId: actorId },
+  });
 }
 
 export const creatureSummoningProfile: SpellProcedureDeclaration<
@@ -427,7 +505,14 @@ export const creatureSummoningProfile: SpellProcedureDeclaration<
           atZeroHitPoints: Schema.Boolean,
           whenSummonerDies: Schema.Boolean,
           whenSummonedAgain: Schema.Boolean,
+          whenSpellEnds: Schema.Boolean,
         }),
+        stay: Schema.optionalKey(
+          Schema.Struct({
+            kind: Schema.Literal("concentration"),
+            durationTicks: ElapsedTimeTicksSchema,
+          }),
+        ),
         mountOfSummoner: Schema.Boolean,
       }),
     }),

@@ -83,6 +83,7 @@ const EFFECT_WORDS: Readonly<
   spellConcentrationDuration: "spell",
   spellCreatedHeldObject: "magic object in its hand",
   spellCreatureSizeChange: "changed size",
+  spellBroughtCreature: "spell that keeps it here",
   spellCurse: "curse",
   spellDamageReduction: "reduced damage",
   spellDamageZeroHitPointProtection: "protection from dropping to 0 Hit Points",

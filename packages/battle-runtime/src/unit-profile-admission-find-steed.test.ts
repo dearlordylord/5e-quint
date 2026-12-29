@@ -411,6 +411,7 @@ describe("creatureSummoning admission", () => {
               atZeroHitPoints: true,
               whenSummonerDies: true,
               whenSummonedAgain: true,
+              whenSpellEnds: false,
             },
           },
         },
@@ -418,7 +419,42 @@ describe("creatureSummoning admission", () => {
     });
   });
 
+  const lasting = (
+    mechanics: SummoningMechanics,
+    onSpellEnd: "disappears" | "persists",
+  ) => ({
+    ...mechanics,
+    duration: { kind: "concentration", upTo: { unit: "minute", amount: 10 } },
+    dismissal: { ...mechanics.dismissal, onSpellEnd },
+  });
+
+  test("admits a spell with Concentration whose creature disappears as it ends", () => {
+    expect(
+      admissionOf((mechanics) => lasting(mechanics, "disappears")),
+    ).toMatchObject({
+      tag: "supported",
+      admitted: {
+        facts: {
+          summoning: {
+            departure: { whenSpellEnds: true },
+            stay: { kind: "concentration", durationTicks: 100 },
+          },
+        },
+      },
+    });
+  });
+
+  test("leaves a spell that lasts without Concentration to others", () => {
+    expect(
+      admissionOf((mechanics) => ({
+        ...lasting(mechanics, "disappears"),
+        duration: { kind: "timed", value: { unit: "hour", amount: 1 } },
+      })),
+    ).toEqual({ tag: "notRepresented" });
+  });
+
   test.each<[string, (mechanics: SummoningMechanics) => unknown]>([
+    ["dismissal", (mechanics) => lasting(mechanics, "persists")],
     [
       "castingTime",
       (mechanics) => ({ ...mechanics, castingTime: { kind: "bonus_action" } }),

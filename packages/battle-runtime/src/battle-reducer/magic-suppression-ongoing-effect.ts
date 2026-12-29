@@ -34,6 +34,7 @@ type TrackedOngoingSpellActiveEffect =
           | "turnEndEtherealPhase"
           | "phantasm"
           | "enclosingBarrier"
+          | "spellBroughtCreature"
           | "creatureTypeWardedArea"
           | "soundlessArea";
       }
