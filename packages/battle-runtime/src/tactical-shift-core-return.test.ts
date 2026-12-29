@@ -39,11 +39,8 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleFrontierInterruptDecisionForState } from "./battle-session-execution.ts";
-import type {
-  BattleFill,
-  BattleState,
-  BattleSubject,
-} from "./battle-state-execution.ts";
+import type { BattleFill, BattleState } from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
 import { combatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";

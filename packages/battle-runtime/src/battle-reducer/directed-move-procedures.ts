@@ -276,7 +276,14 @@ function resolveDirectedMoveAfterMovement(input: {
       invalidResult(state, "invalidFill", message),
     ),
     Match.when({ tag: "resolved" }, (settled) =>
-      settledMoveResult({ state, movement, movementEffects: settled }),
+      settledMoveResult({
+        state,
+        movement,
+        movementEffects: {
+          ...settled,
+          damageResults: movementEffects.damageResults,
+        },
+      }),
     ),
     Match.exhaustive,
   );
