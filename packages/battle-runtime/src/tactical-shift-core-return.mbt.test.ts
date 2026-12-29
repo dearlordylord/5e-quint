@@ -438,7 +438,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
         secondWind = offered.subject;
         start(secondWind);
       },
-      doRollHealing({ healingDie }) {
+      doRollHealing({ healingDie }: { readonly healingDie: number }) {
         const roll = hole("rolledDice");
         expect(roll.label).toBe("Self-healing (1d10)");
         answer(damageRollFill(roll, healingDie));
@@ -469,7 +469,13 @@ function tacticalShiftFixture(withDamageReaction = false) {
           }),
         );
       },
-      doRollSpikeDamage({ firstSpikeDie, secondSpikeDie }) {
+      doRollSpikeDamage({
+        firstSpikeDie,
+        secondSpikeDie,
+      }: {
+        readonly firstSpikeDie: number;
+        readonly secondSpikeDie: number;
+      }) {
         const roll = hole("rolledDice");
         expect(roll).toMatchObject({
           critical: false,
@@ -595,7 +601,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
         expect(session.state).toEqual(state);
         expect(frontier()).toEqual(before);
       },
-      doCorrectRayAttack({ natural }) {
+      doCorrectRayAttack({ natural }: { readonly natural: number }) {
         const attack = hole("attackRoll");
         expect(attack.attackBonus).toBe(5);
         const before = rayResolverCalls;
@@ -604,7 +610,7 @@ function tacticalShiftFixture(withDamageReaction = false) {
         );
         expect(rayResolverCalls).toBeGreaterThan(before);
       },
-      doRollRayDamage({ cold }) {
+      doRollRayDamage({ cold }: { readonly cold: number }) {
         const roll = hole("rolledDice");
         expect(roll.label).toBe("Spell damage (1d8-cold)");
         rayDamage = damageRollFill(roll, cold);
