@@ -10,11 +10,12 @@ From the repository root, run:
 
 ```sh
 pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/trial.ts
+pnpm exec tsx docs/design/battle-execution/experiments/ordered-hit/authority-trial.ts
 pnpm exec tsc --noEmit --strict --types node --skipLibCheck --module NodeNext --moduleResolution NodeNext docs/design/battle-execution/experiments/ordered-hit/*.ts
 ```
 
-[Core](core.ts) reads and changes the latest fixture world through pure
-`Query` and `Transition` functions. Synchronous generators delegate with
+[Core](core.ts) reads a snapshot of the current fixture world and applies
+changes through its own operations. Synchronous generators delegate with
 `yield*`. The driver immediately resolves reads and changes. It consumes an
 answer only on an explicit question. Core walks the candidates supplied by
 the fixture. Each candidate determines its eligibility and can read the world
@@ -40,8 +41,8 @@ the outcome point and puts the liveness check in Topple's own procedure.
 | Misuse                       | What catches it and what remains possible                                                                                                                                                                                                                                                                                              |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AC before Shield             | The shared attack reads AC by target identity again after the Reaction. A deliberately captured creature record still reports a hit despite AC 20. Both queries typecheck.                                                                                                                                                             |
-| HP before intervening damage | A healing transition using live HP produces 18 from 22 − 8 + 4. A well-typed closure keeping HP 22 heals to 22. Types and the driver allow the stale closure.                                                                                                                                                                          |
-| Repeated damage              | The transition rejects another application with the same fixture hit ID. Deliberately repeating the call throws. The caller controls IDs and can still provide a different ID, so the experiment supplies no general proof of unique or authorized settlement.                                                                         |
+| HP before intervening damage | `heal` uses HP at the time of healing and produces 18 from 22 − 8 + 4. The earlier `update` accepted a closure that kept HP 22 and healed to 22. The effect update now excludes Hit Points.                                                                                                                                            |
+| Repeated damage              | `applyDamage` rejects another application with the same occurrence ID for both a hit and a retaliation. A second ID still admits another application.                                                                                                                                                                                  |
 | Choice from a different hit  | Brutal Strike's contribution is local to the attack generator. Trip is local to the current damage contribution and the turn records only Sneak Attack use. The same-turn and next-turn cases exercise those lifetimes. A rule can still capture values in its own closure and the scripted driver has no independent answer identity. |
 | Identical replacement        | Cleanup for E1 leaves E2 in place, and it clears the link when E1 still occupies it. The lookup requires the exact occurrence. This fixture relies on distinct IDs supplied by the caller and has no per-target binding lifecycle.                                                                                                     |
 
@@ -59,10 +60,51 @@ nothing about what Surface can decode. The Orb leap and same-size damage
 extension are synthetic; the trial holds damage defenses, response placement,
 range, and visibility fixed. It models two orderable items and script-supplied
 save outcomes. Hamstring's speed reduction and Holy Aura's Blinded outcome are
-observed in state, with expiry out of scope. Hellish Rebuke uses a fixture-local
-HP change for its one successful-save path. This is disposable uninterrupted
-execution evidence, with production routing, loaded rules, normal play,
-restart, and Quint-to-production MBT outside its scope.
+observed in state, with expiry out of scope. This is uninterrupted fixture
+evidence. Production routing, loaded rules, restart, and Quint-to-production
+MBT are outside these fixture checks.
+
+## Who can change Hit Points?
+
+[Hellish Rebuke](../../../../../.references/srd-5.2.1/spells.md#L3134)
+deals half damage on the successful save used here. The
+[Round Down rule](../../../../../.references/srd-5.2.1/rules-glossary.md#L1228)
+makes rolls of 1 and 2 deal 1 Fire damage. The 2-of-8 HP striker survives
+with 1 HP, accepts Topple, and knocks the Wizard Prone. With rolls of 10 and
+10, 10 Fire leaves 8 damage after the striker drops to 0 HP.
+[Massive Damage](../../../../../.references/srd-5.2.1/playing-the-game.md#L1221)
+kills the striker. The old direct subtraction first diverged at `maul Topple?`.
+The repaired trial ends at Rebuke's damage question with the striker dead at
+0 HP. Both cases record two HP losses, one for the hit and one for the
+retaliation, and spend the Wizard's Reaction and slot once. Disabling the
+shared death test makes the otherwise repaired trial ask `maul Topple?` again.
+
+A rule supplies `DamageOccurrence` with the occurrence ID, source, target,
+and damage amount. The attack and the save-based retaliation call the same
+`applyDamage` procedure. The authority trial also applies a synthetic Flare
+without constructing an attack. The HP loss recorded for lethal Flare is 2,
+even though it deals 10 damage. The procedure uses all 10 for the death test.
+
+Routing Rebuke through `applyDamage` left four well-typed bypasses in
+`88f28e3163`. Returning `hp: -8` from `update`, returning a replacement world
+from `apply`, yielding the old plain `apply` operation, and mutating a read
+through a writable `{ hp: number }` alias all left −8 HP, no death, and no
+damage recorded. The authority trial checks that a direct HP update and a
+forged operation fail TypeScript and runtime checks. An HP edit hidden by
+TypeScript structural assignment fails at runtime. A procedure can change
+its local query snapshot or an object it supplied to the driver, but those
+objects no longer share the live world's HP. Core alone creates world changes.
+Rule code can call named damage and healing procedures, use sanctioned effect
+updates, and mark Sneak Attack use for the current turn. The fixture's rule
+hooks still omit a declaration of the effects their procedures may yield.
+
+The second Spark in the authority trial supplies a fresh ID for the same
+4-damage input and reduces the caster from 18 to 14 HP. The driver can reject
+an exact duplicate ID but cannot tell whether two caller-supplied IDs have the
+same cause. The trial grants rule code access to damage and healing amounts
+and assumes it runs trusted TypeScript. It covers the fixture HP and instant
+death calculation. Damage defenses, death save failures, and general damage
+responses to non-attack damage are outside this check.
 
 ## Readied Ray in MCP
 

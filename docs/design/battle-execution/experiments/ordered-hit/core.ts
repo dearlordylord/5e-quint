@@ -22,9 +22,22 @@ export type World = Readonly<{
 
 export type Query<S, A> = (state: S) => A;
 export type Transition<S, A> = (state: S) => readonly [S, A];
+class WorldChange {
+  readonly kind = "apply";
+  readonly #change: Transition<World, unknown>;
+
+  constructor(change: Transition<World, unknown>) {
+    this.#change = change;
+  }
+
+  static apply(operation: WorldChange, world: World) {
+    return operation.#change(world);
+  }
+}
+
 type Operation =
   | { kind: "read"; query: Query<World, unknown> }
-  | { kind: "apply"; change: Transition<World, unknown> }
+  | WorldChange
   | { kind: "ask"; prompt: string };
 export type Procedure<A> = Generator<Operation, A, unknown>;
 
@@ -32,8 +45,8 @@ export function* read<A>(query: Query<World, A>): Procedure<A> {
   return (yield { kind: "read", query }) as A;
 }
 
-export function* apply<A>(change: Transition<World, A>): Procedure<A> {
-  return (yield { kind: "apply", change }) as A;
+function* apply<A>(change: Transition<World, A>): Procedure<A> {
+  return (yield new WorldChange(change)) as A;
 }
 
 export function markSneakAttackUsed() {
@@ -75,17 +88,17 @@ export function run<A>(
   initial: World,
   answers: readonly unknown[],
 ) {
-  let world = initial;
+  let world = structuredClone(initial);
   const questions = [];
   let step = procedure.next();
   while (!step.done) {
     const operation = step.value;
     switch (operation.kind) {
       case "read":
-        step = procedure.next(operation.query(world));
+        step = procedure.next(operation.query(structuredClone(world)));
         break;
       case "apply": {
-        const [next, value] = operation.change(world);
+        const [next, value] = WorldChange.apply(operation, world);
         world = next;
         step = procedure.next(value);
         break;
@@ -113,17 +126,48 @@ export function changeCreature(
   return { ...world, creatures: { ...world.creatures, [id]: creature } };
 }
 
-export function update(id: string, change: (creature: Creature) => Creature) {
-  return apply((world) => [
-    changeCreature(world, id, change(world.creatures[id])),
-    undefined,
-  ]);
+type CreatureEffects = Omit<Creature, "hp" | "maxHp" | "dead">;
+type CreatureEffectChange = CreatureEffects & {
+  hp?: never;
+  maxHp?: never;
+  dead?: never;
+};
+
+export function update(
+  id: string,
+  change: (effects: CreatureEffects) => CreatureEffectChange,
+) {
+  return apply((world) => {
+    const creature = world.creatures[id];
+    const { hp, maxHp, dead, ...effects } = structuredClone(creature);
+    const next = change(effects);
+    if ("hp" in next || "maxHp" in next || "dead" in next) {
+      throw new Error("Creature effects cannot change Hit Points or death");
+    }
+    return [changeCreature(world, id, { ...creature, ...next }), undefined];
+  });
 }
 
 export function endAura(id: string, effectId: string) {
   return update(id, (current) =>
     current.aura?.id === effectId ? { ...current, aura: undefined } : current,
   );
+}
+
+function checkHitPointAmount(amount: number) {
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    throw new Error(`Invalid Hit Point amount: ${amount}`);
+  }
+}
+
+export function heal(id: string, amount: number) {
+  return apply((world) => {
+    checkHitPointAmount(amount);
+    const creature = world.creatures[id];
+    if (creature.dead) return [world, 0];
+    const hp = Math.min(creature.maxHp, creature.hp + amount);
+    return [changeCreature(world, id, { ...creature, hp }), hp - creature.hp];
+  });
 }
 
 export type Attack = Readonly<{
@@ -175,7 +219,9 @@ function damageMeetsHitPointMaximumDeathTest(
 
 export function applyDamage({ id, target, amount }: DamageOccurrence) {
   return apply((world) => {
-    if (id in world.losses) throw new Error(`Repeated damage: ${id}`);
+    checkHitPointAmount(amount);
+    if (Object.hasOwn(world.losses, id))
+      throw new Error(`Repeated damage: ${id}`);
     const creature = world.creatures[target];
     const loss = Math.min(creature.hp, amount);
     const dead =

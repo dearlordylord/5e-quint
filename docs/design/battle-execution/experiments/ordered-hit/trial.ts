@@ -3,6 +3,7 @@ import {
   applyDamage,
   changeCreature,
   endAura,
+  heal,
   read,
   resolveAttack,
   run,
@@ -88,7 +89,10 @@ assert.deepEqual(toppleFirst.questions.slice(3), [
   "maul Hellish Rebuke save succeeds",
   "maul Hellish Rebuke damage",
 ]);
-assert.deepEqual(toppleFirst.world.losses, { maul: 17, "maul Hellish Rebuke": 5 });
+assert.deepEqual(toppleFirst.world.losses, {
+  maul: 17,
+  "maul Hellish Rebuke": 5,
+});
 assert.equal(toppleFirst.world.creatures.ally.reaction, false);
 assert.equal(toppleFirst.world.creatures.target.reaction, false);
 assert.equal(toppleFirst.world.creatures.target.slot, false);
@@ -127,7 +131,10 @@ assert.deepEqual(damageFirst.questions.slice(3), [
   "maul readied Ray after failed save?",
   "maul Ray attack",
 ]);
-assert.deepEqual(damageFirst.world.losses, { maul: 17, "maul Hellish Rebuke": 5 });
+assert.deepEqual(damageFirst.world.losses, {
+  maul: 17,
+  "maul Hellish Rebuke": 5,
+});
 assert.equal(damageFirst.world.creatures.ally.reaction, false);
 assert.equal(damageFirst.world.creatures.target.slot, false);
 assert.equal(damageFirst.world.creatures.striker.hp, 20);
@@ -360,19 +367,13 @@ const stale = run(staleAC(), world(wizard), [true]);
 assert.equal(stale.world.creatures.target.ac, 20);
 assert.equal(stale.result, true);
 
-function* oldHp(keepSnapshot: boolean) {
-  const hp = yield* read(({ creatures }) => creatures.target.hp);
+function* damageAndHealing() {
   yield* applyDamage(damage);
-  yield* update("target", (current) => ({
-    ...current,
-    hp: Math.min(current.maxHp, (keepSnapshot ? hp : current.hp) + 4),
-  }));
+  return yield* heal("target", 4);
 }
-assert.equal(
-  run(oldHp(false), world(wizard), []).world.creatures.target.hp,
-  18,
-);
-assert.equal(run(oldHp(true), world(wizard), []).world.creatures.target.hp, 22);
+const healed = run(damageAndHealing(), world(wizard), []);
+assert.equal(healed.result, 4);
+assert.equal(healed.world.creatures.target.hp, 18);
 
 function* replacement() {
   const occurrence = yield* read(({ creatures }) => creatures.target.aura!.id);
@@ -450,5 +451,5 @@ for (const [label, trial] of Object.entries({
   console.log(label, trial.questions.join(" → "));
 }
 console.log(
-  "Stale healing remains representable. Duplicate hit damage was rejected. Exact cleanup preserved the replacement.",
+  "Healing used current HP. Duplicate attack and retaliation damage were rejected. Exact cleanup preserved the replacement.",
 );
