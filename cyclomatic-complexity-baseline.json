@@ -150,13 +150,10 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts": {
       "module/binding:attackDamageContinuationCunningStrikeFillSet": 9,
       "module/binding:resolveAttackDamageContinuationCunningStrike": 9,
-      "module/binding:resumeInterruptedProcedure": 14
+      "module/binding:resumeInterruptedProcedure": 12
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
       "module/binding:stateForOpeningInterruptCheckpoint": 9
-    },
-    "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts": {
-      "module/binding:resolveInterruptLifecycleDecision": 13
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-stack-routes.ts": {
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
