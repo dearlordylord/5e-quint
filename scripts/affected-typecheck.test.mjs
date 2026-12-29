@@ -686,10 +686,24 @@ test("unit-feature dice refusals require both complete existing consumers", () =
         "src/druid-lands-aid-area-save-damage-healing.test.ts",
       ],
     },
+    {
+      package: "@dnd/mcp",
+      cwd: "packages/mcp",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "run",
+        "test",
+        "src/cleric-divine-spark-play.test.ts",
+        "src/lowering-dice-features-play.test.ts",
+      ],
+    },
   ];
   for (const paths of [
     [unitFeatures],
     [damageHelpers],
+    ["packages/battle-runtime/src/battle-reducer/damage-helpers.ts"],
     [unitFeatures, damageHelpers, unitFeatures],
   ])
     assert.deepEqual(plan(paths).earlyTests, expected);
@@ -731,5 +745,59 @@ test("dice refusal prerequisites do not trigger for unrelated files or the consu
         affected: packages,
       }).earlyTests,
       [],
+    );
+});
+
+test("spell targeting changes require all three complete Total Cover play consumers", () => {
+  const plan = (paths) =>
+    verificationPlan({
+      base: "base",
+      revision: "head",
+      paths,
+      lintPaths: [],
+      packages,
+      affected: packages,
+    });
+  const producer =
+    "packages/battle-runtime/src/battle-reducer/spells-targeting.ts";
+  const expected = [
+    {
+      package: "@dnd/mcp",
+      cwd: "packages/mcp",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "run",
+        "test",
+        "src/impossible-readied-spell.test.ts",
+        "src/resilient-sphere-played.test.ts",
+        "src/sphere-and-familiar-targets-play.test.ts",
+      ],
+    },
+  ];
+  assert.deepEqual(plan([producer]).earlyTests, expected);
+  assert.deepEqual(plan([producer, producer]).earlyTests, expected);
+  for (const path of [
+    producer.replace(".ts", ".test.ts"),
+    "packages/mcp/src/resilient-sphere-played.test.ts",
+    "packages/battle-runtime/src/battle-reducer/spells-resolve.test.ts",
+  ])
+    assert.deepEqual(plan([path]).earlyTests, []);
+  const dice = "packages/battle-runtime/src/battle-reducer/unit-features.ts";
+  assert.deepEqual(plan([dice, producer]).earlyTests, [
+    ...plan([dice]).earlyTests,
+    ...expected,
+  ]);
+  for (const field of [
+    "packages",
+    "typechecks",
+    "typecheckExecution",
+    "tests",
+    "lints",
+  ])
+    assert.deepEqual(
+      plan([producer])[field],
+      plan(["packages/battle-runtime/src/battle-reducer/other.ts"])[field],
     );
 });
