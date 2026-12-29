@@ -1,0 +1,39 @@
+[offload] dependencies installed in 5s
+b5b6f683852590854ced97fa8efced1aad97e3e2
+3e64cd37444f32e945d797c439ed732a42ae4fc4
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: bash at 2026-12-29T14:49:36Z holder: 2026-12-29T14:48:39Z pid=1667862 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: bash at 2026-12-29T14:49:36Z after 265ms
+
+> @dnd/mcp@ typecheck /workspace/typescript/dnd-1349-ordinary-move-public-combined/packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec /workspace/typescript/dnd-1349-ordinary-move-public-combined/packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13780,"refinements":65,"bytes":2390815}
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public-combined/packages/mcp[39m
+
+ [31m❯[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 46962[2mms[22m[39m
+[31m   [31m×[31m ordinary Move on regular returns from a selected Ready Ray restored in a new process[39m[33m 46957[2mms[22m[39m
+   [90m·[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/ordinary-move-core-ray-public.test.ts[2m > [22mordinary Move on regular returns from a selected Ready Ray restored in a new process
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:51:49
+[2m   Duration [22m 79.77s[2m (transform 21.05s, setup 0ms, import 32.61s, tests 46.96s, environment 0ms)[22m
+
+[31m[1mSchemaError[22m: Missing key
+  at ["damageTakenReactionRequests"][39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[offload] exit 1 after 214s on 16-core server
+[offload] changed files brought back
