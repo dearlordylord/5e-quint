@@ -1,0 +1,16 @@
+aarch64
+v24.22.3
+[broad-workspace-check] waiting: env at 2026-12-29T11:35:16Z holder: 2026-12-29T11:34:44Z pid=823934 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: env at 2026-12-29T11:35:16Z after 249ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-ready-ray-zero-hp/packages/battle-runtime
+
+ ✓ src/tactical-shift-core-return.test.ts (15 tests | 14 skipped) 1037ms
+   ✓ native and selected Ready Ray remove actual Darkness before Tactical Shift heals  1033ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 14 skipped (15)
+   Start at  11:35:17
+   Duration  22.12s (transform 15.15s, setup 0ms, import 20.90s, tests 1.04s, environment 0ms)
+
+[offload] exit 0 after 24s on 16-core server
