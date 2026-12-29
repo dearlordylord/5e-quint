@@ -1,0 +1,79 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T16:47:21Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T16:47:22Z after 47ms
+Base 3be48e97026a238354890e0de29fb355a39c3d24
+fa128afb4b77d34157f23eafd16bebdce04ce8aa914424ad81fa250ea99edcf9  docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+
+Positive: pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+PASS aura holds: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS aura ends and Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+Shared ordered hit fixture: 1 distinct set, 2 passing variants, 0 sets with failures
+
+Mutation: pin roll mode to initial aura
+PASS aura holds: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: aura ends and Shield blocks, question 3
++ actual - expected
+
++ 'Ray attack (disadvantage)'
+- 'Ray attack'
+             ^
+
+    at observeQuestion (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:64:14)
+    at execute (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:11)
+    at run (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:61:21)
+    at Object.<anonymous> (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:88:99)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/workspace/typescript/dnd/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'Ray attack (disadvantage)',
+  expected: 'Ray attack',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+Mutation: remove second wouldHit check after defend in shared ordered-hit
+PASS aura holds: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: aura ends and Shield blocks, question 5
++ actual - expected
+
++ 'Ray damage Ray of Frost'
+- undefined
+
+    at observeQuestion (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:64:14)
+    at execute (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:11)
+    at run (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:61:21)
+    at Object.<anonymous> (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:88:99)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/workspace/typescript/dnd/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'Ray damage Ray of Frost',
+  expected: undefined,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0
+
+Restored source hashes
+fa128afb4b77d34157f23eafd16bebdce04ce8aa914424ad81fa250ea99edcf9  docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts

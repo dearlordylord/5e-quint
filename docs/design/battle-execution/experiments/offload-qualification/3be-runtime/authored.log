@@ -1,0 +1,19 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:46:20Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:46:20Z after 54ms
+
+> @ check:authored-id-dispatch /tmp/1349-runtime-3be
+> node scripts/check-authored-id-dispatch-boundary.cjs
+
+authored-identity dispatch boundary check passed
+authored identity literals discovered: 8104
+decoded Surface spell records: 291
+exact execution collision exemptions exercised: 1019
+reviewed execution collision sites exercised: 2011 sites / 2185 occurrences
+checked source files: 1420
+excluded files: 1909
+allowlisted files: 8
+allowlist usage by boundary:
+  - catalog-boundary: 3
+  - character-creation-support-profile-boundary: 2
+  - character-sheet-retained-companion-support-admission-boundary: 1
+  - composition-selection-boundary: 2

@@ -1,0 +1,11 @@
+[broad-workspace-check] waiting: pnpm at 2026-12-29T16:40:35Z holder: 2026-12-29T16:40:31Z pid=34253 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T16:40:35Z after 115ms
+
+ RUN  v4.1.11 /tmp/1349-runtime-3be/packages/battle-runtime
+
+
+ Test Files  30 passed (30)
+      Tests  471 passed (471)
+   Start at  11:40:36
+   Duration  71.10s (transform 27.91s, setup 0ms, import 30.78s, tests 40.18s, environment 0ms)
+

@@ -1,0 +1,61 @@
+[broad-workspace-check] waiting: bash at 2026-12-29T16:47:08Z holder: unknown
+[broad-workspace-check] acquired: bash at 2026-12-29T16:47:08Z after 49ms
+Base 3be48e97026a238354890e0de29fb355a39c3d24
+c3a66b00fd89824d627b4439c5d62f1f7592b68bf52f600edd287a1c6ea6cc71  docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+9fe32b9d44a606ef0c0e86c814a4b0eb24c478ef48c8ee772e561277ebb37906  packages/battle-runtime/src/ordered-hit.ts
+
+Positive: pnpm exec tsx docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    ac: 15,
+    aura: {
+      dc: 17,
+      id: 'Aura I'
+    },
++   dead: false,
+    hp: 18,
+    maxHp: 22,
+    reaction: true,
+    slot: true
+  }
+
+    at observeQuestion (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:66:14)
+    at execute (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:129:11)
+    at execute (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:124:13)
+    at run (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/ordered-hit/core.ts:141:18)
+    at assert (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:61:21)
+    at Object.<anonymous> (/tmp/battle-1349-core-admission-sol/docs/design/battle-execution/experiments/composition-series/aura-shield-after-spikes.ts:88:99)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/workspace/typescript/dnd/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    hp: 18,
+    maxHp: 22,
+    ac: 15,
+    reaction: true,
+    slot: true,
+    aura: { id: 'Aura I', dc: 17 },
+    dead: false
+  },
+  expected: {
+    hp: 18,
+    maxHp: 22,
+    ac: 15,
+    reaction: true,
+    slot: true,
+    aura: { id: 'Aura I', dc: 17 }
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.20.0

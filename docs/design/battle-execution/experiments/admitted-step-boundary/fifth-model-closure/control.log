@@ -1,0 +1,115 @@
++ role=control
++++ dirname /tmp/1349-fifth-closure-evidence/strict-replay.sh
+++ cd /tmp/1349-fifth-closure-evidence
+++ pwd
++ evidence=/tmp/1349-fifth-closure-evidence
++ git rev-parse HEAD 'HEAD^{tree}'
+4041f2ad133282a41e132461e666880a1d539dd9
+dbd00e3094141e5de2d98d684e34f9bbc65254b2
++ git status --porcelain=v1
++ uname -srm
+Linux 7.3.7-orbstack aarch64
++ node --version
+v24.20.0
++ pnpm --version
+10.29.3
++ pnpm exec quint --version
+0.35.1
++ pnpm --dir packages/battle-runtime exec vitest --version
+vitest/4.1.11 linux-arm64 node-v24.20.0
++ . scripts/resource-lock-owner.sh
++ export CI=1 NO_COLOR=1 QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1
++ CI=1
++ NO_COLOR=1
++ QUINT_SEED=1349
++ MBT_BACKEND=rust
++ MBT_TRACES=1
++ MBT_MAX_SAMPLES=1
++ export MBT_REACH_FILE=/tmp/1349-fifth-closure-evidence/control-reach.jsonl
++ MBT_REACH_FILE=/tmp/1349-fifth-closure-evidence/control-reach.jsonl
++ :
++ result=0
++ with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose
++ '[' 11 -eq 0 ']'
+++ uname -s
++ '[' Linux = Darwin ']'
++ establish_resource_lock_owner
++ owner_pid=81250
++ '[' '!' -r /proc/81250/stat ']'
+++ sed 's/^.*) //' /proc/81250/stat
+++ awk '{ print $20 }'
++ owner_start_time=166912
++ case "$owner_start_time" in
++ export DND_RESOURCE_LOCK_OWNER_PID=81250
++ DND_RESOURCE_LOCK_OWNER_PID=81250
++ export DND_RESOURCE_LOCK_OWNER_START_TIME=166912
++ DND_RESOURCE_LOCK_OWNER_START_TIME=166912
++ scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts --maxWorkers=1 --bail=1 --reporter=verbose
+[mbt-proof-check] waiting: pnpm at 2026-12-29T16:44:40Z holder: 2026-12-29T16:44:09Z pid=76284 event=broad-workspace-check command=pnpm
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 6 of 44 GiB and 1 of 1 commands are taken
+[mbt-proof-check] acquired: pnpm at 2026-12-29T16:45:51Z after 70677ms
+
+ RUN  v4.1.11 /tmp/1349-fifth-omit-ready-move-publication/packages/battle-runtime
+
+stderr | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/ready-movement-unopposed.mbt.test.ts
+
+ × src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes 1668ms
+   → Action handler failed: AssertionError: expected undefined to match object { movementCostFeet: 5, …(2) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ready-movement-unopposed.mbt.test.ts > reports a Ready movement without Opportunity Attack when the original Move completes
+TraceReplayError: Action handler failed: AssertionError: expected undefined to match object { movementCostFeet: 5, …(2) }
+ ❯ traceReplayError ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
+ ❯ OnFailureImpl.~effect/Effect/failureCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:2750:61
+ ❯ ExitPrimitive.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1158:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _tag: 'TraceReplayError', traceIndex: +0, stepIndex: 19, action: 'rollCold' }
+Caused by: AssertionError: expected undefined to match object { movementCostFeet: 5, …(2) }
+
+- Expected:
+{
+  "movementCostFeet": 5,
+  "provokedOpportunityAttacks": [],
+  "spendsTurnMovement": false,
+}
+
++ Received:
+undefined
+
+ ❯ Object.rollCold [as handler] src/ready-movement-unopposed.mbt.test.ts:680:66
+ ❯ Object.handler ../shared/src/mbt-runner.test-support.ts:261:25
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:36:67
+ ❯ MixedScheduler.<anonymous> ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:819:3
+ ❯ AsyncImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:854:38
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:493:99
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:426:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  11:45:51
+   Duration  19.03s (transform 14.77s, setup 0ms, import 17.19s, tests 1.72s, environment 0ms)
+
++ result=1
++ printf '%s exit %s\n' control 1
+control exit 1
++ cat /tmp/1349-fifth-closure-evidence/control-reach.jsonl
++ git rev-parse HEAD 'HEAD^{tree}'
+4041f2ad133282a41e132461e666880a1d539dd9
+dbd00e3094141e5de2d98d684e34f9bbc65254b2
++ git status --porcelain=v1
++ exit 1
