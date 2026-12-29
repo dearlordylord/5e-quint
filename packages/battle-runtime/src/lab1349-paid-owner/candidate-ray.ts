@@ -43,7 +43,10 @@ import {
   applyAvailableSpellDamageReduction,
   damageAmountByTypeAfterTargetAdjustments,
 } from "../battle-reducer/damage-helpers.ts";
-import { resolveDamageRelationshipApplication } from "../battle-reducer/damage-relationship-decisions.ts";
+import {
+  resolveDamageRelationshipApplication,
+  type DamageRelationshipApplicationResolution,
+} from "../battle-reducer/damage-relationship-decisions.ts";
 import { needsHolesResult } from "../battle-reducer/needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "../battle-reducer/reaction-triggered-spells.ts";
 import { heldReadiedSpellInvocation } from "../battle-reducer/readied-initial-holes.ts";
@@ -80,6 +83,11 @@ import {
   type ReadiedCreatureSpellFillSet,
 } from "../battle-reducer/spells-resolve-readied-target.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "../battle-reducer/staged-condition-repeat-save.ts";
+import {
+  executeCandidateAttack,
+  type CandidateAttackRequest,
+  type DamageApplicationRequest,
+} from "./candidate-attack-execution.ts";
 
 type ReleaseSubject = Extract<
   BattleSubject,
@@ -322,10 +330,15 @@ function rollAttack(release: TargetedRelease): BattleResolutionResult {
   if (roll.tag === "result") return roll.result;
   const hit = assessAttack(release, roll.value);
   if (hit.tag === "result") return hit.result;
-  return finishAttack(
+  const prepared = prepareAttackSettlement(
     release,
     hit.value,
     hit.value.wouldHit(release.input.state),
+  );
+  if (prepared.tag === "result") return prepared.result;
+  return finishAppliedDamage(
+    prepared.value.release,
+    resolveDamageRelationshipApplication(prepared.value.damageInput),
   );
 }
 
@@ -337,17 +350,16 @@ type AssessedAttack = {
   readonly wouldHit: (state: BattleState) => boolean;
 };
 
-type AttackRequest =
-  | { readonly kind: "read"; readonly query: (state: BattleState) => unknown }
-  | { readonly kind: "return"; readonly result: BattleResolutionResult }
-  | {
-      readonly kind: "settle";
-      readonly transition: () => BattleResolutionResult;
-    };
+type PreparedAttackDamage = {
+  readonly release: RolledDamage;
+  readonly damageInput: Parameters<
+    typeof resolveDamageRelationshipApplication
+  >[0];
+};
 
 function* attackValue<T>(
   step: AttackStep<T>,
-): Generator<AttackRequest, T, unknown> {
+): Generator<CandidateAttackRequest, T, unknown> {
   if (step.tag === "ready") return step.value;
   yield { kind: "return", result: step.result };
   throw new Error("A suspended attack cannot advance without an answer.");
@@ -355,8 +367,9 @@ function* attackValue<T>(
 
 function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
   let settledHit: BattleResolutionResult | undefined;
+  let preparedDamage: PreparedAttackDamage | undefined;
   const program = resolveOrderedHit<
-    AttackRequest,
+    CandidateAttackRequest,
     AssessedAttack,
     BattleResolutionResult
   >({
@@ -371,17 +384,23 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
       // This bounded Ray route does not exercise an in-attack defense.
     },
     *miss(roll) {
-      return finishAttack(release, roll, false);
+      const missed = prepareAttackSettlement(release, roll, false);
+      if (missed.tag === "ready") throw new Error("A miss prepared damage.");
+      return missed.result;
     },
     *items(roll) {
       return [
         {
           name: "damage",
           *resolve() {
-            settledHit = (yield {
-              kind: "settle",
-              transition: () => finishAttack(release, roll, true),
-            }) as BattleResolutionResult;
+            const prepared = yield* attackValue(
+              prepareAttackSettlement(release, roll, true),
+            );
+            preparedDamage = prepared;
+            const result = (yield damageApplicationRequest(
+              prepared.release,
+            )) as DamageRelationshipApplicationResolution;
+            settledHit = finishAppliedDamage(prepared.release, result);
           },
         },
       ];
@@ -394,17 +413,31 @@ function runCoreAttack(release: TargetedRelease): BattleResolutionResult {
       return settledHit;
     },
   });
-  let step = program.next();
-  while (!step.done) {
-    const request = step.value;
-    if (request.kind === "return") return request.result;
-    step = program.next(
-      request.kind === "read"
-        ? request.query(release.input.state)
-        : request.transition(),
-    );
-  }
-  return step.value;
+  return executeCandidateAttack(program, release.input.state, (request) => {
+    const prepared = preparedDamage;
+    preparedDamage = undefined;
+    if (prepared === undefined)
+      throw new Error("No damage was prepared for this attack request.");
+    const { casterId, answers, amount } = prepared.release;
+    if (
+      request.sourceId !== casterId ||
+      request.targetId !== answers.targetId ||
+      request.amount !== amount
+    )
+      throw new Error("Damage request does not match the prepared attack.");
+    return resolveDamageRelationshipApplication(prepared.damageInput);
+  });
+}
+
+function damageApplicationRequest(
+  release: RolledDamage,
+): DamageApplicationRequest {
+  return {
+    kind: "applyDamage",
+    sourceId: release.casterId,
+    targetId: release.answers.targetId,
+    amount: release.amount,
+  };
 }
 
 function assessAttack(
@@ -454,11 +487,11 @@ function assessAttack(
   };
 }
 
-function finishAttack(
+function prepareAttackSettlement(
   release: TargetedRelease,
   { afterRoll }: AssessedAttack,
   hit: boolean,
-): BattleResolutionResult {
+): AttackStep<PreparedAttackDamage> {
   const { input, casterId, spell, invalid, answers, target } = release;
   const { state } = input;
   const { targetSpatialFacts, targetId } = answers;
@@ -482,14 +515,16 @@ function finishAttack(
       answers.damageRoll !== undefined ||
       answers.concentrationSavingThrows.length > 0
     )
-      return invalid(
-        "A missed readied spell attack cannot deal damage or prompt a Concentration save.",
+      return stop(
+        invalid(
+          "A missed readied spell attack cannot deal damage or prompt a Concentration save.",
+        ),
       );
-    return {
+    return stop({
       tag: "resolved",
       state: released,
       snapshot: snapshotBattle(released),
-    };
+    });
   }
 
   const critical = spellAttackRollHitIsCritical({
@@ -504,7 +539,7 @@ function finishAttack(
   return rollDamage({ ...release, rolledState, critical, hit: afterRoll.roll });
 }
 
-function rollDamage(release: ReleaseHit): BattleResolutionResult {
+function rollDamage(release: ReleaseHit): AttackStep<PreparedAttackDamage> {
   const { input, casterId, spell, invalid, answers, rolledState, critical } =
     release;
   const { state, subject } = input;
@@ -518,8 +553,10 @@ function rollDamage(release: ReleaseHit): BattleResolutionResult {
     attackKey: SINGLE_ATTACK_KEY,
   });
   if (riders.tag === "result" || riders.riders.length > 0)
-    return invalid(
-      "Candidate release does not cover an additional spell damage rider.",
+    return stop(
+      invalid(
+        "Candidate release does not cover an additional spell damage rider.",
+      ),
     );
   const hitUses = resolveAnyAttackHitUsesForSubject({
     state: rolledState,
@@ -539,8 +576,10 @@ function rollDamage(release: ReleaseHit): BattleResolutionResult {
     }),
   });
   if (hitUses.tag === "result" || hitUses.shovePushes.length > 0)
-    return invalid(
-      "Candidate release does not cover a triggered hit use requiring a question or push.",
+    return stop(
+      invalid(
+        "Candidate release does not cover a triggered hit use requiring a question or push.",
+      ),
     );
   return damageRollAnswer(release, hitUses.state);
 }
@@ -548,7 +587,7 @@ function rollDamage(release: ReleaseHit): BattleResolutionResult {
 function damageRollAnswer(
   release: ReleaseHit,
   damageState: BattleState,
-): BattleResolutionResult {
+): AttackStep<PreparedAttackDamage> {
   const {
     input,
     casterId,
@@ -563,20 +602,23 @@ function damageRollAnswer(
   const caster = rolledState.combatants.get(casterId);
   const damage = answers.damageRoll;
   if (damage === undefined)
-    return needsHolesResult(state, subject, [
-      withSpellDamageRollAbilityModifierOptions(
-        spellDamageHole(spell, critical),
-        spellAttackDamageRollAbilityModifierOptions(caster, spell),
-      ),
-    ]);
+    return stop(
+      needsHolesResult(state, subject, [
+        withSpellDamageRollAbilityModifierOptions(
+          spellDamageHole(spell, critical),
+          spellAttackDamageRollAbilityModifierOptions(caster, spell),
+        ),
+      ]),
+    );
   const damageIssue = validateSpellDamageFill(damage, spell, critical);
-  if (damageIssue !== null) return invalid(damageIssue);
+  if (damageIssue !== null) return stop(invalid(damageIssue));
   const optionsApplied = spellAttackDamageWithRollOptionsWithoutReroll(
     caster,
     spell,
     damage,
   );
-  if (optionsApplied.tag === "invalid") return invalid(optionsApplied.message);
+  if (optionsApplied.tag === "invalid")
+    return stop(invalid(optionsApplied.message));
   const damagingSpell = optionsApplied.invocation;
   const byType = spellDamageByTypeForTarget(
     damageState,
@@ -596,8 +638,10 @@ function damageRollAnswer(
     ).tag !== "ok" ||
     applyAvailableSpellDamageReduction(target, byType, undefined).tag !== "ok"
   )
-    return invalid(
-      "Candidate release does not cover damage roll penalties or reductions.",
+    return stop(
+      invalid(
+        "Candidate release does not cover damage roll penalties or reductions.",
+      ),
     );
   const amount = damageAmountByTypeAfterTargetAdjustments(
     damageState,
@@ -615,7 +659,7 @@ function damageRollAnswer(
 
 function answerDamageConsequences(
   release: RolledDamage,
-): BattleResolutionResult {
+): AttackStep<PreparedAttackDamage> {
   const {
     input,
     casterId,
@@ -633,9 +677,10 @@ function answerDamageConsequences(
     damageAmount: amount,
     fills: answers.concentrationSavingThrows,
   });
-  if (concentration.tag === "invalid") return invalid(concentration.message);
+  if (concentration.tag === "invalid")
+    return stop(invalid(concentration.message));
   if (concentration.tag === "needsHoles")
-    return needsHolesResult(state, subject, concentration.holes);
+    return stop(needsHolesResult(state, subject, concentration.holes));
 
   const disposition = zeroHitPointReplacementDispositionHole({
     state: damageState,
@@ -644,8 +689,10 @@ function answerDamageConsequences(
     damageAmount: amount,
   });
   if (disposition !== null || answers.damageDispositions.length > 0)
-    return invalid(
-      "Candidate release does not cover a choice about reducing the target to zero Hit Points.",
+    return stop(
+      invalid(
+        "Candidate release does not cover a choice about reducing the target to zero Hit Points.",
+      ),
     );
 
   const occurrenceKey = saveGatedConditionDamageOccurrenceKeyForHole(
@@ -659,14 +706,14 @@ function answerDamageConsequences(
       fills: answers.saveGatedConditionWithRepeatDamageRepeatSaves,
       damageOccurrenceKey: occurrenceKey,
     });
-  if (repeatSave.tag === "invalid") return invalid(repeatSave.message);
+  if (repeatSave.tag === "invalid") return stop(invalid(repeatSave.message));
   if (repeatSave.tag === "needsHoles")
-    return needsHolesResult(state, subject, repeatSave.holes);
+    return stop(needsHolesResult(state, subject, repeatSave.holes));
 
-  return dealDamage(release, concentration.holes, occurrenceKey);
+  return prepareRayDamage(release, concentration.holes, occurrenceKey);
 }
 
-function dealDamage(
+function prepareRayDamage(
   release: RolledDamage,
   concentrationHoles: Extract<
     ReturnType<typeof damageLifecycleConcentrationSavingThrowFillCheck>,
@@ -675,21 +722,18 @@ function dealDamage(
   occurrenceKey: ReturnType<
     typeof saveGatedConditionDamageOccurrenceKeyForHole
   >,
-): BattleResolutionResult {
+): AttackStep<PreparedAttackDamage> {
   const {
     input,
-    options,
     casterId,
     invalid,
     answers,
-    spell,
     damageState,
     damagingSpell,
     damage,
     critical,
-    amount,
   } = release;
-  const { state, subject, fills } = input;
+  const { fills } = input;
   const { targetId, targetSpatialFacts } = answers;
   const save = concentrationHoles.find((hole) => hole.combatantId === targetId);
   const application = spellDamageApplication(
@@ -714,12 +758,24 @@ function dealDamage(
     },
   );
   if (application === undefined)
-    return invalid("Candidate release cannot apply this spell damage.");
-  const applied = resolveDamageRelationshipApplication({
-    application,
-    damageEventHoleId: damage.holeId,
-    fills,
-  });
+    return stop(invalid("Candidate release cannot apply this spell damage."));
+  return {
+    tag: "ready",
+    value: {
+      release,
+      damageInput: { application, damageEventHoleId: damage.holeId, fills },
+    },
+  };
+}
+
+function finishAppliedDamage(
+  release: RolledDamage,
+  applied: DamageRelationshipApplicationResolution,
+): BattleResolutionResult {
+  const { input, invalid, options, casterId, answers, spell, damage, amount } =
+    release;
+  const { state, subject } = input;
+  const { targetId, targetSpatialFacts } = answers;
   if (applied.tag === "invalid") return invalid(applied.message);
   if (applied.tag === "needsHoles")
     return needsHolesResult(state, subject, applied.holes);
