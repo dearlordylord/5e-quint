@@ -68,6 +68,7 @@ const ANSWER_KINDS = {
   notTaken: "tableFact",
   objectInteractionRuling: "tableFact",
   persistentAreaSourceTurnTranslation: "tableFact",
+  persistentAreaSourceTurnStrike: "tableFact",
   spawnedCompanionConnection: "tableFact",
   targetSpatialFacts: "tableFact",
   temporaryAbilityCheckRollModeActiveEffectCount: "tableFact",

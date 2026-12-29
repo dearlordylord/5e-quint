@@ -136,6 +136,9 @@ function areaCastingOf(
         savedThisTurn: effect.savedThisTurn,
         unaffectedIds: [effect.sourceCombatantId],
       }),
+      // It strikes a creature it picks, so nothing about membership decides its
+      // save: `sourceTurnStrikeHole` leaves out a creature another casting struck.
+      sourceTurnStrike: () => undefined,
       collisionReposition: () => undefined,
       directedReposition: () => undefined,
     }),

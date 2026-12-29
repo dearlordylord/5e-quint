@@ -43,6 +43,9 @@ import type {
   BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole,
   BattleSpatialManifestationPersistentAreaSaveDamageTrigger,
   SpatialManifestationPersistentAreaSaveDamageActiveEffect,
+  BattleSourceTurnStrikePersistentAreaSaveDamageRollHole,
+  BattleSourceTurnStrikePersistentAreaSaveDamageSavingThrowOutcomeHole,
+  SourceTurnStrikePersistentAreaSaveDamageActiveEffect,
   BattleTranslatingPersistentAreaSaveDamageRollHole,
   BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole,
   BattleTranslatingPersistentAreaSaveDamageTrigger,
@@ -92,6 +95,7 @@ import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-dama
 import type {
   CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution,
+  SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution,
   SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution,
   SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution,
   StationaryPersistentAreaSaveDamageSpellProcedureExecution,
@@ -113,6 +117,7 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import {
   casterSightOfTarget,
   casterSightSpatialIssue,
@@ -141,6 +146,7 @@ import {
 import {
   markCasterMoveRepositionPersistentAreaSavedThisTurn,
   markOriginAttachedPersistentAreaAreaHazardSavedThisTurn,
+  markSourceTurnStrikeSavedThisTurn,
   markTranslatingPersistentAreaAreaHazardSavedThisTurn,
   markStationaryPersistentAreaAreaHazardSavedThisTurn,
   stateAfterSpatialManifestationPersistentAreaSave,
@@ -225,12 +231,23 @@ type SpatialManifestationPersistentAreaAreaHazardEffect =
     readonly endsAfterTotalDamage: SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution["lifecycle"]["endsAfterTotalDamage"];
   };
 
+// The save and damage of what strikes at the start of its caster's turns.
+type SourceTurnStrikePersistentAreaAreaHazardEffect =
+  SourceTurnStrikePersistentAreaSaveDamageActiveEffect & {
+    readonly save: {
+      readonly ability: SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution["ability"];
+      readonly dc: SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution["dc"];
+    };
+    readonly damage: SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution["damage"];
+  };
+
 // The areas whose damage is rolled.
 type PersistentAreaAreaHazardEffect =
   | StationaryPersistentAreaAreaHazardEffect
   | TranslatingPersistentAreaAreaHazardEffect
   | OriginAttachedPersistentAreaAreaHazardEffect
-  | CasterMoveRepositionPersistentAreaAreaHazardEffect;
+  | CasterMoveRepositionPersistentAreaAreaHazardEffect
+  | SourceTurnStrikePersistentAreaAreaHazardEffect;
 
 /**
  * The casting a persistent area's damage roll belongs to: its spell procedure
@@ -250,6 +267,7 @@ function persistentAreaDamageRollSource(
           appearanceOccurrence,
         originAttached: ({ castOn }) => castOn,
         casterMoveReposition: ({ castOn }) => castOn,
+        sourceTurnStrike: ({ castOn }) => castOn,
       }),
     ),
   };
@@ -289,12 +307,26 @@ type PersistentAreaProcedureName =
   | "translating persistent area"
   | "origin-attached persistent area"
   | "caster-moved persistent area"
+  | "source-turn strike"
   | "spatial-manifestation persistent area";
 
 export type TranslatingPersistentAreaMovementSaveDamageRequest = {
+  readonly kind: "translation";
   readonly effect: TranslatingPersistentAreaAreaHazardEffect;
   readonly subject: TranslatingPersistentAreaResolutionInput["subject"];
 };
+
+/** The strike of something a spell put in a space against one creature. */
+export type SourceTurnStrikeSaveDamageRequest = {
+  readonly kind: "strike";
+  readonly effect: SourceTurnStrikePersistentAreaSaveDamageActiveEffect;
+  readonly targetId: CombatantId;
+};
+
+/** A save and its damage that belong to the start of a turn. */
+export type StartTurnPersistentAreaSaveDamageRequest =
+  | TranslatingPersistentAreaMovementSaveDamageRequest
+  | SourceTurnStrikeSaveDamageRequest;
 
 type PersistentAreaResolvedHoleIds = {
   /** Null when the area damages the creature without a save. */
@@ -440,7 +472,22 @@ type RolledPersistentAreaSaveDamageProcedure = Exclude<
   { readonly kind: "spatialManifestationPersistentArea" }
 >;
 
+/**
+ * A strike at the start of its caster's turn. No report brings it about: the
+ * start of the turn already asked the table for the creature.
+ */
+type SourceTurnStrikeSaveDamageProcedure = {
+  readonly kind: "sourceTurnStrikePersistentArea";
+  readonly resolution: BattleResolutionInput;
+  readonly target: BattleCreatureState;
+  readonly locatedEffect: LocatedAreaHazardEffect<SourceTurnStrikePersistentAreaAreaHazardEffect>;
+};
+
 type ParsedPersistentAreaSaveDamageProcedure =
+  | ParsedPersistentAreaReport
+  | SourceTurnStrikeSaveDamageProcedure;
+
+type ParsedPersistentAreaReport =
   | {
       readonly kind: "stationaryPersistentArea";
       readonly resolution: StationaryPersistentAreaResolutionInput;
@@ -558,6 +605,10 @@ type RolledPersistentAreaHoles =
   | {
       readonly saveHole: BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole;
       readonly damageHole: BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole;
+    }
+  | {
+      readonly saveHole: BattleSourceTurnStrikePersistentAreaSaveDamageSavingThrowOutcomeHole;
+      readonly damageHole: BattleSourceTurnStrikePersistentAreaSaveDamageRollHole;
     };
 
 /** A procedure with the holes it asks for, by how its damage comes about. */
@@ -587,10 +638,10 @@ type PersistentAreaReportFactsMissing = {
 type PersistentAreaProcedureParseResult =
   | {
       readonly tag: "parsed";
-      readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
+      readonly procedure: ParsedPersistentAreaReport;
     }
   | (PersistentAreaReportFactsMissing & {
-      readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
+      readonly procedure: ParsedPersistentAreaReport;
     })
   | PersistentAreaReportRefusal;
 
@@ -792,7 +843,7 @@ function persistentAreaAppearanceTriggerMatchesCastOccurrence(
 export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input: {
   readonly advancedState: BattleState;
   readonly parent: ReplayParentContinuation;
-  readonly requests: readonly TranslatingPersistentAreaMovementSaveDamageRequest[];
+  readonly requests: readonly StartTurnPersistentAreaSaveDamageRequest[];
   readonly turnBoundaryRequest: {
     readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
   };
@@ -821,7 +872,7 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
   let state = input.advancedState;
 
   for (const [requestIndex, request] of input.requests.entries()) {
-    const step = resolveTranslatingPersistentAreaMovementSaveDamageRequest({
+    const step = resolveStartTurnPersistentAreaSaveDamageRequest({
       state,
       parent: input.parent,
       request,
@@ -881,23 +932,30 @@ function translatingPersistentAreaRequestSetAside(
   );
 }
 
-function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
+type StartTurnPersistentAreaRequestInput<
+  Request extends StartTurnPersistentAreaSaveDamageRequest,
+> = {
   readonly state: BattleState;
   readonly parent: ReplayParentContinuation;
-  readonly request: TranslatingPersistentAreaMovementSaveDamageRequest;
+  readonly request: Request;
   readonly turnBoundaryRequest: {
     readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
   };
   readonly replayPlan: TranslatingPersistentAreaMovementReplayPlan;
   readonly isFirstRequest: boolean;
-}): TranslatingPersistentAreaMovementRequestStep {
+};
+
+/** The parent whose question a request's own question becomes. */
+function startTurnPersistentAreaRequestParent(
+  input: StartTurnPersistentAreaRequestInput<StartTurnPersistentAreaSaveDamageRequest>,
+): ReplayParentContinuation {
   const resumedRequestParent = () =>
     replayParentContinuationFor({
       state: input.state,
       subject: input.parent.subject,
       fills: input.parent.fills,
     });
-  const requestParent = Match.value(input.replayPlan).pipe(
+  return Match.value(input.replayPlan).pipe(
     byTranslatingPersistentAreaMovementReplayPlanKind(
       "turnBoundaryReplay",
       () => input.parent,
@@ -912,6 +970,70 @@ function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
     ),
     Match.exhaustive,
   );
+}
+
+function resolveStartTurnPersistentAreaSaveDamageRequest(
+  input: StartTurnPersistentAreaRequestInput<StartTurnPersistentAreaSaveDamageRequest>,
+): TranslatingPersistentAreaMovementRequestStep {
+  const { request } = input;
+  return request.kind === "strike"
+    ? resolveSourceTurnStrikeRequest({ ...input, request })
+    : resolveTranslatingPersistentAreaMovementSaveDamageRequest({
+        ...input,
+        request,
+      });
+}
+
+// The strike's save and damage against the creature the table named.
+function resolveSourceTurnStrikeRequest(
+  input: StartTurnPersistentAreaRequestInput<SourceTurnStrikeSaveDamageRequest>,
+): PersistentAreaSaveDamageStep {
+  const { state, parent, request, replayPlan, turnBoundaryRequest } = input;
+  const requestParent = startTurnPersistentAreaRequestParent(input);
+  const locatedEffect = persistentAreaSaveDamageEffectForRef(
+    state,
+    request.effect.effectRef,
+    "sourceTurnStrike",
+  );
+  const target = state.combatants.get(request.targetId);
+  if (locatedEffect === undefined || target === undefined) {
+    return {
+      tag: "result",
+      result: projectReplayChildResult(
+        requestParent,
+        invalidResult(
+          state,
+          "staleSubject",
+          "What strikes at the start of this turn, or the creature it strikes, is no longer available.",
+        ),
+      ),
+    };
+  }
+  return resolvePersistentAreaSaveDamageStep({
+    procedure: {
+      kind: "sourceTurnStrikePersistentArea",
+      resolution: { state, subject: parent.subject, fills: parent.fills },
+      target,
+      locatedEffect,
+    },
+    context: {
+      kind: "replayParent",
+      parent: requestParent,
+      replayPlan,
+      startTurnOccurrence: turnBoundaryRequest.occurrence,
+      occurrence: {
+        kind: "persistentAreaStrikeSaveDamage",
+        effectRef: request.effect.effectRef,
+        targetId: request.targetId,
+      },
+    },
+  });
+}
+
+function resolveTranslatingPersistentAreaMovementSaveDamageRequest(
+  input: StartTurnPersistentAreaRequestInput<TranslatingPersistentAreaMovementSaveDamageRequest>,
+): TranslatingPersistentAreaMovementRequestStep {
+  const requestParent = startTurnPersistentAreaRequestParent(input);
   const locatedActiveEffect = persistentAreaSaveDamageEffectForRef(
     input.state,
     input.request.effect.effectRef,
@@ -1053,7 +1175,11 @@ function sameTranslatingPersistentAreaMovementChild(
   left: BattleStartTurnOccurrenceSequenceCheckpoint["child"],
   right: BattleStartTurnOccurrenceSequenceCheckpoint["child"],
 ): boolean {
-  return left.effectRef === right.effectRef && left.targetId === right.targetId;
+  return (
+    left.kind === right.kind &&
+    left.effectRef === right.effectRef &&
+    left.targetId === right.targetId
+  );
 }
 
 function sameRoundDurationCohort(
@@ -1239,7 +1365,7 @@ function parsePersistentAreaSaveDamageProcedure(
 
 /** The report as it stands beside other castings of the spell over the creature. */
 function persistentAreaProcedureAfterOverlap(
-  procedure: ParsedPersistentAreaSaveDamageProcedure,
+  procedure: ParsedPersistentAreaReport,
   sightIssue: PersistentAreaReportFactsMissing | null,
 ): PersistentAreaProcedureParseResult {
   const overlap = sameSpellAreaOverlap({
@@ -1289,7 +1415,7 @@ function persistentAreaDamageWithoutSaveTrigger(
 // A wall's damage without a save is apart from that: entering it and ending a
 // turn by it each deal the damage once a turn (ASSUMPTIONS.md A152).
 function persistentAreaAlreadyAffectedIssue(
-  procedure: ParsedPersistentAreaSaveDamageProcedure,
+  procedure: ParsedPersistentAreaReport,
 ): string | null {
   const { effect } = procedure.locatedEffect;
   const targetId = procedure.resolution.subject.actorId;
@@ -1398,7 +1524,7 @@ function persistentAreaAppearanceIssue(
 function isParsedPersistentAreaSaveDamageProcedure(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): candidate is PersistentAreaSaveDamageProcedureCandidate &
-  ParsedPersistentAreaSaveDamageProcedure {
+  ParsedPersistentAreaReport {
   return (
     candidate.locatedEffect !== undefined && candidate.target !== undefined
   );
@@ -1487,7 +1613,7 @@ function resolvePersistentAreaDamage(
 ): PersistentAreaSaveDamageStep {
   const { holes, context, procedureName, save } = input;
   const { procedure, saveHole, damageHole } = holes;
-  const { resolution } = procedure;
+  const { resolution, target } = procedure;
   const { effect } = procedure.locatedEffect;
   const damageStage = resolvePersistentAreaDamageStage({
     holes,
@@ -1536,7 +1662,7 @@ function resolvePersistentAreaDamage(
 
   const afterDamage = applyPreparedSlotSpellDamage(
     resolution.state,
-    resolution.subject.actorId,
+    target.combatantId,
     damageStage.value.adjustedDamage,
     {
       saveGatedConditionDamageRepeatSave: damageRepeatSaveStage.value.context,
@@ -1546,7 +1672,7 @@ function resolvePersistentAreaDamage(
           ? []
           : [dispositionStage.value.hole],
         dispositionStage.value.fills,
-        resolution.subject.actorId,
+        target.combatantId,
       ),
       sharedDamageDispositions: dispositionStage.value.shared,
       ...concentrationStage.value.answers,
@@ -1598,6 +1724,7 @@ function persistentAreaHarmlessOnSuccess(
 ): boolean {
   return (
     effect.lifecycle === "casterMoveReposition" ||
+    effect.lifecycle === "sourceTurnStrike" ||
     (effect.lifecycle === "stationary" &&
       effect.hazard.kind === "damageAndRestrained")
   );
@@ -1641,7 +1768,7 @@ function stateAfterPersistentAreaRestraint(
   state: BattleState,
 ): BattleState {
   const { effect } = procedure.locatedEffect;
-  const target = state.combatants.get(procedure.resolution.subject.actorId);
+  const target = state.combatants.get(procedure.target.combatantId);
   if (
     saveOutcome?.succeeded !== false ||
     effect.lifecycle !== "stationary" ||
@@ -1717,6 +1844,7 @@ function resolvePersistentAreaSaveStage(input: {
   readonly matchedHandledPosition: boolean;
 }> {
   const { resolution } = input.procedure;
+  const targetId = input.procedure.target.combatantId;
   const { effect } = input.procedure.locatedEffect;
   const saveFills = resolution.fills.filter(
     (
@@ -1755,7 +1883,7 @@ function resolvePersistentAreaSaveStage(input: {
   }
   const parsedSave = parseSingleTargetPersistentAreaSave(
     saveFill,
-    resolution.subject.actorId,
+    targetId,
     input.procedureName,
   );
   /* v8 ignore start -- @preserve -- Malformed fill: the save outcome must answer the discovered single-target hole for the triggering actor. */
@@ -1775,7 +1903,7 @@ function resolvePersistentAreaSaveStage(input: {
       resolution.state,
       {
         trigger: "saveFailed",
-        targetId: resolution.subject.actorId,
+        targetId,
         sourceProcedureRef: effect.sourceProcedureRef,
         continuation: persistentAreaInterruptContinuation(
           input.context,
@@ -1785,8 +1913,10 @@ function resolvePersistentAreaSaveStage(input: {
       },
       persistentAreaHandledInterruptTrigger(
         input.context,
-        resolution.handledSaveFailedOccurrence,
-        resolution.subject.actorId,
+        "handledSaveFailedOccurrence" in resolution
+          ? resolution.handledSaveFailedOccurrence
+          : undefined,
+        targetId,
         effect.sourceProcedureRef,
         matchedHandledPosition,
       ),
@@ -2398,10 +2528,7 @@ function persistentAreaHandledPositionMatches(
 
 function persistentAreaInterruptContinuation(
   context: PersistentAreaResolutionContext,
-  resolution:
-    | StationaryPersistentAreaResolutionInput
-    | TranslatingPersistentAreaResolutionInput
-    | SpatialManifestationPersistentAreaResolutionInput,
+  resolution: BattleResolutionInput,
   replayPosition: BattleStartTurnOccurrenceSequenceCheckpoint | undefined,
 ) {
   return Match.value(context).pipe(
@@ -2575,6 +2702,21 @@ function rolledPersistentAreaProcedureHoles(
         ),
       }),
     ),
+    byPersistentAreaProcedureKind(
+      "sourceTurnStrikePersistentArea",
+      ({ resolution, target, locatedEffect: { effect } }) => ({
+        saveHole: sourceTurnStrikeSavingThrowOutcomeHole(
+          resolution.state,
+          target.combatantId,
+          effect,
+        ),
+        damageHole: sourceTurnStrikeDamageRollHole(
+          resolution.state,
+          target.combatantId,
+          effect,
+        ),
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -2678,6 +2820,22 @@ function stateAfterRolledPersistentAreaSave(
         );
       },
     ),
+    byPersistentAreaProcedureKind(
+      "sourceTurnStrikePersistentArea",
+      ({ target, locatedEffect }) => {
+        // The active effect alone is stored back, without the save and damage
+        // read from its execution.
+        const {
+          save: _save,
+          damage: _damage,
+          ...effect
+        } = locatedEffect.effect;
+        return markSourceTurnStrikeSavedThisTurn(state, target.combatantId, {
+          effectOwnerId: locatedEffect.effectOwnerId,
+          effect,
+        });
+      },
+    ),
     Match.exhaustive,
   );
 }
@@ -2701,6 +2859,10 @@ function persistentAreaProcedureName(
     Match.when(
       "casterMoveRepositionPersistentArea",
       () => "caster-moved persistent area" as const,
+    ),
+    Match.when(
+      "sourceTurnStrikePersistentArea",
+      () => "source-turn strike" as const,
     ),
     Match.when(
       "spatialManifestationPersistentArea",
@@ -2744,11 +2906,12 @@ function parseSingleTargetPersistentAreaSave(
 // The persistent area effects a membership trigger can resolve against: the
 // areas that give a save when they appear, the Emanations attached to their
 // casters, the packs their casters move, and the manifestations that stay
-// where they appeared.
+// where they appeared; and what strikes at the start of its caster's turns.
 type AreaHazardPersistentAreaSaveDamageEffect =
   | PersistentAreaSaveDamageOccurrence
   | OriginAttachedPersistentAreaSaveDamageActiveEffect
   | CasterMoveRepositionPersistentAreaSaveDamageActiveEffect
+  | SourceTurnStrikePersistentAreaSaveDamageActiveEffect
   | SpatialManifestationPersistentAreaSaveDamageActiveEffect;
 
 type AreaHazardLifecycle =
@@ -2788,6 +2951,13 @@ function persistentAreaSaveDamageEffectForRef(
   expectedLifecycle: "casterMoveReposition",
 ):
   | LocatedAreaHazardEffect<CasterMoveRepositionPersistentAreaAreaHazardEffect>
+  | undefined;
+function persistentAreaSaveDamageEffectForRef(
+  state: BattleState,
+  effectRef: BattleEffectExecutionRef,
+  expectedLifecycle: "sourceTurnStrike",
+):
+  | LocatedAreaHazardEffect<SourceTurnStrikePersistentAreaAreaHazardEffect>
   | undefined;
 function persistentAreaSaveDamageEffectForRef(
   state: BattleState,
@@ -2855,6 +3025,11 @@ function areaHazardEffectWithFacts(
         save: { ability: facts.ability, dc: facts.dc },
         damage: facts.damage,
       }),
+      sourceTurnStrike: ({ effect, facts }) => ({
+        ...effect,
+        save: { ability: facts.ability, dc: facts.dc },
+        damage: facts.damage,
+      }),
       spatialManifestation: ({ effect, facts }) => ({
         ...effect,
         save: { ability: facts.ability, dc: facts.dc },
@@ -2901,6 +3076,7 @@ function isAreaHazardPersistentAreaSaveDamage(
     Match.when("originAttached", () => true),
     Match.when("casterMoveReposition", () => true),
     Match.when("spatialManifestation", () => true),
+    Match.when("sourceTurnStrike", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => false),
     Match.exhaustive,
@@ -2958,6 +3134,7 @@ function persistentAreaSavingThrowHoleFacts<
     | TranslatingPersistentAreaAreaHazardEffect["save"]
     | OriginAttachedPersistentAreaAreaHazardEffect["save"]
     | CasterMoveRepositionPersistentAreaAreaHazardEffect["save"]
+    | SourceTurnStrikePersistentAreaAreaHazardEffect["save"]
     | SpatialManifestationPersistentAreaAreaHazardEffect["save"],
 >(
   state: BattleState,
@@ -3128,12 +3305,94 @@ export function translatingPersistentAreaSaveDamageSavingThrowOutcomeHole(
   };
 }
 
-export function persistentAreaSourceTurnTranslationSavingThrowHoleId(
+export function startTurnPersistentAreaSavingThrowHoleId(
   checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
 ): BattleHoleId {
   const { child, sourceTurn } = checkpoint;
-  return holeId(
-    `battle:translating-persistent-area-save-damage-save:${child.targetId}:${child.effectRef}:movesIntoSpace:${sourceTurn.actorId}:${Number(sourceTurn.round)}`,
+  return child.kind === "persistentAreaStrikeSaveDamage"
+    ? holeId(
+        sourceTurnStrikeHoleKeyOf("save", {
+          targetId: child.targetId,
+          effectRef: child.effectRef,
+          sourceTurn,
+        }),
+      )
+    : holeId(
+        `battle:translating-persistent-area-save-damage-save:${child.targetId}:${child.effectRef}:movesIntoSpace:${sourceTurn.actorId}:${Number(sourceTurn.round)}`,
+      );
+}
+
+/** The key of what one strike asks for: its caster's turn tells it from others. */
+function sourceTurnStrikeHoleKeyOf(
+  asked: "save" | "damage",
+  strike: {
+    readonly targetId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly sourceTurn: BattleTurnAnchor;
+  },
+): string {
+  const { targetId, effectRef, sourceTurn } = strike;
+  return `battle:source-turn-strike-persistent-area-save-damage-${asked}:${targetId}:${effectRef}:${sourceTurn.actorId}:${Number(sourceTurn.round)}`;
+}
+
+function sourceTurnStrikeSavingThrowOutcomeHole(
+  state: BattleState,
+  targetId: CombatantId,
+  effect: SourceTurnStrikePersistentAreaAreaHazardEffect,
+): BattleSourceTurnStrikePersistentAreaSaveDamageSavingThrowOutcomeHole {
+  const key = sourceTurnStrikeHoleKeyOf("save", {
+    targetId,
+    effectRef: effect.effectRef,
+    sourceTurn: currentTurnAnchor(state),
+  });
+  return {
+    kind: "savingThrowOutcome",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: `start-turn strike ${effect.save.ability.toUpperCase()} save`,
+    persistentAreaSaveDamage: {
+      topology: "sourceTurnStrike",
+      targetId,
+      effectRef: effect.effectRef,
+      sourceProcedureRef: effect.sourceProcedureRef,
+      sourceCombatantId: effect.sourceCombatantId,
+      areaId: effect.areaId,
+      save: effect.save,
+    },
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
+  };
+}
+
+function sourceTurnStrikeDamageRollHole(
+  state: BattleState,
+  targetId: CombatantId,
+  effect: SourceTurnStrikePersistentAreaAreaHazardEffect,
+): BattleSourceTurnStrikePersistentAreaSaveDamageRollHole {
+  const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
+  const key = `${sourceTurnStrikeHoleKeyOf("damage", {
+    targetId,
+    effectRef: effect.effectRef,
+    sourceTurn: currentTurnAnchor(state),
+  })}:${expr}`;
+  return laterSpellDamageRollHole<BattleSourceTurnStrikePersistentAreaSaveDamageRollHole>(
+    state,
+    persistentAreaDamageRoll(effect, targetId),
+    {
+      kind: "rolledDice",
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+      label: `start-turn strike ${effect.damage.damageType} damage (${expr})`,
+      persistentAreaSaveDamage: {
+        topology: "sourceTurnStrike",
+        targetId,
+        effectRef: effect.effectRef,
+        sourceProcedureRef: effect.sourceProcedureRef,
+        sourceCombatantId: effect.sourceCombatantId,
+        areaId: effect.areaId,
+        damage: effect.damage,
+      },
+      critical: false,
+    },
   );
 }
 

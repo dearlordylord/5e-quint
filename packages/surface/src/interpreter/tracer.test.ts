@@ -12,6 +12,7 @@ import blinkInput from "../../content/blink.json";
 import chillTouchInput from "../../content/chill_touch.json";
 import classFighterInput from "../../content/class_fighter.json";
 import conjureAnimalsInput from "../../content/conjure_animals.json";
+import faithfulHoundInput from "../../content/faithful_hound.json";
 import guardianOfFaithInput from "../../content/guardian_of_faith.json";
 import dispelMagicInput from "../../content/dispel_magic.json";
 import dispelEvilAndGoodInput from "../../content/dispel_evil_and_good.json";
@@ -2776,6 +2777,24 @@ describe("Surface trace interpreter", () => {
           to === "guardian_of_faith_save" && relation === "limits",
       ),
     ).toHaveLength(2);
+  });
+
+  test("renders Faithful Hound's watchdog, bite, move and separation", () => {
+    const trace = traceUnit(decodeUnitRecordSync(faithfulHoundInput));
+    const everything = trace.nodes.map(({ label }) => label).join("\n");
+    for (const line of [
+      "appearance: phantom_watchdog",
+      "tangibility: intangible",
+      "durability: invulnerable",
+      "visible to: caster_only",
+      "truesight 30 ft",
+      "barks_loudly: small or larger creature within 30 ft unless creature_first_speaks_password",
+      "target: one enemy within 5 ft of spatial manifestation",
+      "max 30 ft",
+      "caster and spatial manifestation more than 300 ft apart",
+    ]) {
+      expect(everything).toContain(line);
+    }
   });
 
   test("renders Conjure Animals pack occurrence, caster movement, visible-creature triggers, and shared per-turn fence", () => {

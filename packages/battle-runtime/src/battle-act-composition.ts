@@ -1270,16 +1270,18 @@ function runtimeSpellCommandPresentationText(
       suffixOperation: ({ operation }) => `${spellName}: ${operation}`,
     }),
   );
+  const areaId = runtimeCommandAreaId(subject);
   return {
     label,
-    summary:
-      presentation.kind === "disperse"
-        ? dispersalSummary(state, spellName, runtimeCommandAreaId(subject))
-        : `Use ${label}.`,
+    // The id the table gave the area tells two castings of one spell apart.
+    summary: Match.value(presentation.kind).pipe(
+      Match.when("disperse", () => dispersalSummary(state, spellName, areaId)),
+      Match.when("moveArea", () => `Use ${label} (${areaId}).`),
+      Match.orElse(() => `Use ${label}.`),
+    ),
   };
 }
 
-/** The id the table gave the area tells two castings of one spell apart. */
 function dispersalSummary(
   state: BattleState,
   spellName: string,

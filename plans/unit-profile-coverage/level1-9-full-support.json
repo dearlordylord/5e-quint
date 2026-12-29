@@ -4038,6 +4038,44 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
+      "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Faithful Hound admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Faithful Hound",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_faithful_hound",
+          "levelBand": "spell-level-4",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 10958,
+            "lineStart": 10958,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "faithful_hound"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
       "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Fear admission owner",
@@ -10611,7 +10649,7 @@
       ]
     },
     {
-      "count": 47,
+      "count": 48,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10634,6 +10672,7 @@
         "dispel_evil_and_good",
         "dominate_beast",
         "enlarge_reduce",
+        "faithful_hound",
         "fear",
         "fire_shield",
         "freedom_of_movement",
@@ -10716,8 +10755,8 @@
       "numerator": 1067,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 766,
-        "accepted-no-battle-effect": 301,
+        "accepted": 767,
+        "accepted-no-battle-effect": 300,
         "owner-evidence-required": 3
       }
     },
@@ -10742,13 +10781,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 377,
+      "denominator": 378,
       "numerator": 217,
-      "percent": "57.6%"
+      "percent": "57.4%"
     },
     "strictTargetClosure": {
-      "denominator": 377,
-      "numerator": 377,
+      "denominator": 378,
+      "numerator": 378,
       "percent": "100%"
     }
   },
@@ -10843,47 +10882,6 @@
           }
         ],
         "unitId": "create_or_destroy_water"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-              "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Faithful Hound",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_faithful_hound",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Faithful Hound",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_faithful_hound",
-            "levelBand": "spell-level-4",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 10958,
-              "lineStart": 10958,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "faithful_hound"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -21877,16 +21875,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 321,
-      "numerator": 321,
+      "denominator": 322,
+      "numerator": 322,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 73,
+      "not-applicable": 74,
       "witness-present": 248
     },
     "rowsByStatus": {
-      "not-applicable": 73,
+      "not-applicable": 74,
       "not-required": 56,
       "witness-present": 248
     }
@@ -24112,7 +24110,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 104,
+      "profile-subset-supported": 105,
       "supported-profile": 217,
       "unsupported-profile": 56
     },
@@ -24121,11 +24119,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 47,
+      "closed-outside-battle-runtime-boundary": 48,
       "closed-runtime-detached-table-adjudication": 96,
       "supported-profile": 217
     },
-    "nonSupportedFrontier": 160,
-    "strictDenominator": 377
+    "nonSupportedFrontier": 161,
+    "strictDenominator": 378
   }
 }

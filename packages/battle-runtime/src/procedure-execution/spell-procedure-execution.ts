@@ -1118,6 +1118,46 @@ export type CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution 
     readonly spellCombiningKey: SpellCombiningKey;
   };
 
+// Something the spell puts in a space that strikes one enemy of its caster near
+// it at the start of each of the caster's turns (Faithful Hound): a Dexterity
+// save against damage that a success avoids. Its caster can take a Magic action
+// on a later turn to move it, and it is gone once the two are too far apart.
+export type SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "dex";
+    readonly access: LeveledSpellAccess;
+    readonly damage: SourceTurnStrikePersistentAreaDamage;
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: SourceTurnStrikePersistentAreaLifecycle;
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    /** The radius is how near to it the creature it strikes must be. */
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "unoccupiedSpaceOriginEmanation" }
+    >;
+    /** The spell, for "Combining Spell Effects" between castings that strike one creature. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+/** The damage of a strike at the start of the caster's turn, rolled at each failed save. */
+export type SourceTurnStrikePersistentAreaDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
+
+/**
+ * How far a Magic action moves what strikes at the start of the caster's
+ * turns, and how far from it the caster can be before the spell ends.
+ */
+export type SourceTurnStrikePersistentAreaLifecycle = {
+  readonly kind: "sourceTurnStrike";
+  readonly maxMoveFeet: MovementFeet;
+  readonly endsBeyondCasterFeet: MovementFeet;
+};
+
 /** The save damage of a pack its caster moves, rolled at each failed save. */
 export type CasterMoveRepositionPersistentAreaDamage = {
   readonly expr: DiceExpr;
@@ -2298,6 +2338,7 @@ export interface SpellProcedureExecutionByProcedure {
     | OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
     | SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
     | CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution
+    | SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution
     | CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution;
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;

@@ -102,6 +102,7 @@ function classifyWeaponAttackOverrideFill(
       movableZoneRamMovement: ordinaryFillIsInvalid,
       movableZoneRepositionMovement: ordinaryFillIsInvalid,
       persistentAreaSourceTurnTranslation: ordinaryFillIsInvalid,
+      persistentAreaSourceTurnStrike: ordinaryFillIsInvalid,
       endTurnOccurrenceOrder: ordinaryFillIsInvalid,
       selfRestorationChoice: ordinaryFillIsInvalid,
       startTurnOccurrenceOrder: ordinaryFillIsInvalid,

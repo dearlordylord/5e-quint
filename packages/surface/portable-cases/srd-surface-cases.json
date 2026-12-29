@@ -6158,6 +6158,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "faithful_hound",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "fire_shield",
                     "spellLevel": 4
                   },
@@ -6409,6 +6413,7 @@
                   "dimension_door",
                   "divination",
                   "fabricate",
+                  "faithful_hound",
                   "fire_shield",
                   "greater_invisibility",
                   "ice_storm",
@@ -43432,6 +43437,119 @@
               "section": "spells.md#Fabricate"
             },
             "rulesExcerpt": "#### Fabricate\n\n_Level 4 Transmutation (Wizard)_\n\n**Casting Time:** 10 minutes\n**Range:** 120 feet\n**Components:** V, S\n**Duration:** Instantaneous\n\nYou convert raw materials into products of the same material. For example, you can fabricate a wooden bridge from a clump of trees, a rope from a patch of hemp, or clothes from flax or wool.\n\nChoose raw materials that you can see within range. You can fabricate a Large or smaller object (contained within a 10-foot Cube or eight connected 5-foot Cubes) given a sufficient quantity of material. If you're working with metal, stone, or another mineral substance, however, the fabricated object can be no larger than Medium (contained within a 5-foot Cube). The quality of any fabricated objects is based on the quality of the raw materials.\n\nCreatures and magic items can't be created by this spell. You also can't use it to create items that require a high degree of skill—such as weapons and armor—unless you have proficiency with the type of Artisan's Tools used to craft such objects."
+          },
+          {
+            "id": "faithful_hound",
+            "name": "Faithful Hound",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a silver whistle"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 8
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "caster_separated_from_spatial_manifestation",
+                    "beyondFeet": 300
+                  }
+                ]
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "faithful_hound_watchdog",
+                "value": {
+                  "kind": "spell_spatial_manifestation",
+                  "manifestation": {
+                    "appearance": "phantom_watchdog",
+                    "tangibility": "intangible",
+                    "durability": "invulnerable",
+                    "visibleTo": "caster_only",
+                    "truesightFeet": 30,
+                    "alarm": {
+                      "kind": "barks_loudly",
+                      "creatureWithinFeet": 30,
+                      "minimumCreatureSize": "small",
+                      "unless": "creature_first_speaks_password",
+                      "passwordSpecifiedBy": "caster_when_casting"
+                    }
+                  },
+                  "placement": {
+                    "kind": "visible_unoccupied_space_within_range",
+                    "chooser": "caster"
+                  }
+                },
+                "label": "Phantom watchdog"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "on_caster_turn_start"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "force",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 4,
+                          "dieSize": 8
+                        }
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    },
+                    "target": {
+                      "kind": "one_creature_near_spatial_manifestation",
+                      "distanceFeet": 5,
+                      "creatureDispositionFilter": "hostile_to_source"
+                    }
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_caster_spends_action",
+                    "cost": {
+                      "kind": "standard_action",
+                      "action": "magic"
+                    },
+                    "laterTurnsOnly": true
+                  },
+                  "effect": {
+                    "kind": "reposition_attachment",
+                    "maxMoveFeet": 30
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Faithful Hound"
+            },
+            "rulesExcerpt": "#### Faithful Hound\n\n_Level 4 Conjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a silver whistle)\n**Duration:** 8 hours\n\nYou conjure a phantom watchdog in an unoccupied space that you can see within range. The hound remains for the duration or until the two of you are more than 300 feet apart from each other.\n\nNo one but you can see the hound, and it is intangible and invulnerable. When a Small or larger creature comes within 30 feet of it without first speaking the password that you specify when you cast this spell, the hound starts barking loudly. The hound has Truesight with a range of 30 feet.\n\nAt the start of each of your turns, the hound attempts to bite one enemy within 5 feet of it. That enemy must succeed on a Dexterity saving throw or take 4d8 Force damage.\n\nOn your later turns, you can take a Magic action to move the hound up to 30 feet."
           }
         ],
         "statBlocks": [
@@ -126243,6 +126361,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "faithful_hound",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "fire_shield",
                     "spellLevel": 4
                   },
@@ -126494,6 +126616,7 @@
                   "dimension_door",
                   "divination",
                   "fabricate",
+                  "faithful_hound",
                   "fire_shield",
                   "greater_invisibility",
                   "ice_storm",

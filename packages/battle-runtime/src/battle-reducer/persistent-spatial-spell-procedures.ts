@@ -85,6 +85,7 @@ import { snapshotBattle } from "./battle-snapshot.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
 import { resolveCasterMovedPackReposition } from "./caster-move-reposition.ts";
+import { resolveSourceTurnStrikerReposition } from "./source-turn-strike.ts";
 import {
   movableZoneDistanceIssue,
   repositionMovementFillIssue,
@@ -435,6 +436,9 @@ export function resolvePersistentSpatialSpellProcedureCommand(
       );
       if (bound?.kind === "casterMoveReposition") {
         return resolveCasterMovedPackReposition({ ...input, subject });
+      }
+      if (bound?.kind === "sourceTurnStrike") {
+        return resolveSourceTurnStrikerReposition({ ...input, subject });
       }
       return resolveMovablePersistentAreaRepositionCommand({
         ...input,
@@ -1197,6 +1201,7 @@ function persistentAreaSaveDamageLifecycleFor(
   | "originAttached"
   | "casterMoveReposition"
   | "spatialManifestation"
+  | "sourceTurnStrike"
   | undefined {
   const binding = boundPersistentAreaSaveDamageEffectForArea(
     state,
@@ -1370,6 +1375,11 @@ function resolvePersistentAreaSaveDamageCommand(
             ),
         ),
         Match.exhaustive,
+      ),
+    ),
+    Match.when("sourceTurnStrike", () =>
+      staleSubject(
+        "A strike at the start of its caster's turn resolves only through that turn's start.",
       ),
     ),
     Match.exhaustive,

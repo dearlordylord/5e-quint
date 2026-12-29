@@ -415,8 +415,8 @@ describe("SRD Unit catalog boundary", () => {
   });
 
   // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
-  // the spells with no Surface record yet: Faithful Hound, Giant Insect,
-  // Hallucinatory Terrain, Private Sanctum and Secret Chest.
+  // the spells with no Surface record yet: Giant Insect, Hallucinatory
+  // Terrain, Private Sanctum and Secret Chest.
   // A list goes up to the highest Spell Slot of its class's progression, so
   // the Ranger's stops at level 4.
   test.each([
@@ -561,6 +561,7 @@ describe("SRD Unit catalog boundary", () => {
         "dimension_door",
         "divination",
         "fabricate",
+        "faithful_hound",
         "fire_shield",
         "greater_invisibility",
         "ice_storm",

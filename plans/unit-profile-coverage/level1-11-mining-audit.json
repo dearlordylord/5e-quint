@@ -23,10 +23,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 87,
+      "catalog-installed-owner-evidence-present": 88,
       "catalog-only/dead-for-now": 29,
       "missing-authored-record": 15,
-      "missing-authored-runtime-closed": 5
+      "missing-authored-runtime-closed": 4
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 768,
-      "accepted-no-battle-effect": 338,
+      "accepted": 769,
+      "accepted-no-battle-effect": 337,
       "battle-runtime-required": 27,
       "owner-evidence-required": 28
     },
     "rowsByCatalogAdmission": {
-      "installed": 1077,
-      "not-installed": 84
+      "installed": 1078,
+      "not-installed": 83
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,12 +63,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 772,
+      "catalog-installed-owner-evidence-present": 773,
       "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 194,
       "class-progression-follow-up-required": 4,
       "missing-authored-record": 27,
-      "missing-authored-runtime-closed": 8,
+      "missing-authored-runtime-closed": 7,
       "non-runtime": 132
     },
     "rowsByLevelBand": {
@@ -107,9 +107,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 62,
-      "profile-subset-supported": 243,
+      "profile-subset-supported": 244,
       "supported-profile": 399,
-      "unsupported-profile": 457
+      "unsupported-profile": 456
     }
   },
   "rows": [
@@ -51218,26 +51218,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+          "state": "authored-record-present",
+          "unitId": "faithful_hound"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-          "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "faithful_hound"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -64088,26 +64090,28 @@
       "spellName": "Faithful Hound",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+          "state": "authored-record-present",
+          "unitId": "faithful_hound"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-          "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "faithful_hound"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

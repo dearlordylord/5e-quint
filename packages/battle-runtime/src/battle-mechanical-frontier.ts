@@ -264,6 +264,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       persistentAreaSourceTurnTranslation: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      persistentAreaSourceTurnStrike: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       readyDeclaration: (value) => projectHoleWithoutPresentationLabel(value),
       rolledDice: (value) => projectMechanicalRolledDiceHole(value),
       savingThrowOutcome: (value) => projectMechanicalSavingThrowHole(value),

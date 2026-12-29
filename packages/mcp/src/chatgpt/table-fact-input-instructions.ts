@@ -32,6 +32,7 @@ import {
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION,
+  SOURCE_TURN_STRIKE_INSTRUCTION,
   SPELL_ADDRESSEE_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
@@ -197,6 +198,10 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "targetChoice" &&
       hole.visibleSecondaryDamageTargetRequest !== undefined,
     instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+  },
+  {
+    applies: ({ kind }) => kind === "persistentAreaSourceTurnStrike",
+    instruction: SOURCE_TURN_STRIKE_INSTRUCTION,
   },
   {
     applies: (hole) => "sphereTargetsFactRequest" in hole,

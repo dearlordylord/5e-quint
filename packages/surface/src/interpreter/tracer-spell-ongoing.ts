@@ -55,6 +55,14 @@ function saveGateVisibilityLabel(
   return visibility === "caster_can_see" ? "\ntarget: caster can see" : "";
 }
 
+function saveGateTargetLabel(
+  target: { readonly distanceFeet: number } | undefined,
+): string {
+  return target === undefined
+    ? ""
+    : `\ntarget: one enemy within ${target.distanceFeet} ft of spatial manifestation`;
+}
+
 function authoredConditionalMechanicTraceNode(
   mechanic: AuthoredConditionalMechanic,
 ): Pick<TraceNode, "category" | "label"> {
@@ -920,7 +928,7 @@ export function traceOngoingOpEffect(
         id: sgId,
         category: "resolution",
         atomKind: "save_gate",
-        label: `save_gate\n${eff.ability.toUpperCase()} vs ${describeDc(eff.dc)}${application}${visibility}`,
+        label: `save_gate\n${eff.ability.toUpperCase()} vs ${describeDc(eff.dc)}${application}${visibility}${saveGateTargetLabel(eff.target)}`,
       });
       edges.push({ from: hostId, to: sgId, relation: hostRelation });
       edges.push({ from: sgId, to: saveAttachmentId, relation: "attaches_to" });

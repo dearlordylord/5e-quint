@@ -333,6 +333,8 @@ export function fillCreatureIds(
           : [],
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
+      persistentAreaSourceTurnStrike: ({ value }) =>
+        value.kind === "strikesEnemyWithinReach" ? [value.targetId] : [],
       savingThrowOutcome: (save) =>
         savingThrowFillCreatureIds(save, ownTurnActorIds),
     }),

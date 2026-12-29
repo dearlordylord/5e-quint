@@ -33,6 +33,7 @@ import type {
   BattleExecutableSpellInvocation,
   BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
   BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  BattleSourceTurnStrikePersistentAreaSaveDamageInvocation,
   BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
   BattleSpellAreaIdentityChoice,
   BattleSpellAreaChoice,
@@ -55,6 +56,7 @@ import {
   applyTranslatingPersistentAreaAreaHazardCastEffect,
   applyOriginAttachedPersistentAreaAreaHazardCastEffect,
   applyCasterMoveRepositionPersistentAreaCastEffect,
+  applySourceTurnStrikePersistentAreaCastEffect,
   applySpatialManifestationPersistentAreaCastEffect,
   applyStationaryPersistentAreaAreaHazardCastEffect,
   applyMovablePersistentAreaCastEffect,
@@ -278,6 +280,7 @@ export function resolveStoredGlyphAreaOngoingSpellRelease(input: {
       Match.whenOr(
         { lifecycle: { kind: "spatialManifestation" } },
         { lifecycle: { kind: "casterMoveReposition" } },
+        { lifecycle: { kind: "sourceTurnStrike" } },
         () =>
           invalidResult(
             input.input.state,
@@ -1317,7 +1320,8 @@ function casterManifestationHoldsArea(
       ?.activeEffects.some(
         (effect) =>
           effect.kind === "persistentAreaSaveDamage" &&
-          effect.lifecycle === "spatialManifestation" &&
+          (effect.lifecycle === "spatialManifestation" ||
+            effect.lifecycle === "sourceTurnStrike") &&
           effect.areaId === areaId,
       ) === true
   );
@@ -1325,8 +1329,8 @@ function casterManifestationHoldsArea(
 
 /**
  * Casts a spell that puts a manifestation in an unoccupied space its caster
- * can see (Guardian of Faith, Conjure Animals). The table places it, and says
- * what the caster's view of the space is.
+ * can see (Guardian of Faith, Faithful Hound, Conjure Animals). The table
+ * places it, and says what the caster's view of the space is.
  */
 export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
   readonly input:
@@ -1335,6 +1339,7 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation:
     | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleSourceTurnStrikePersistentAreaSaveDamageInvocation
     | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
@@ -1376,6 +1381,14 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
       "The caster must see the unoccupied space the manifestation appears in.",
     );
   }
+  const { rangeFeet } = input.invocation;
+  if (areaChoice.casterSightFacts.distanceFeet > rangeFeet) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      `The space the manifestation appears in must be within ${rangeFeet} feet of the caster.`,
+    );
+  }
   if (casterManifestationHoldsArea(state, input.actorId, areaChoice.areaId)) {
     return invalidResult(
       state,
@@ -1411,6 +1424,7 @@ function stateWithCastManifestation({
   readonly areaId: BattleAreaId;
   readonly invocation:
     | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleSourceTurnStrikePersistentAreaSaveDamageInvocation
     | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
 }): BattleState {
   return Match.value(invocation).pipe(
@@ -1418,6 +1432,12 @@ function stateWithCastManifestation({
       applySpatialManifestationPersistentAreaCastEffect({
         ...cast,
         invocation: guardian,
+      }),
+    ),
+    Match.when({ lifecycle: { kind: "sourceTurnStrike" } }, (striker) =>
+      applySourceTurnStrikePersistentAreaCastEffect({
+        ...cast,
+        invocation: striker,
       }),
     ),
     Match.when({ lifecycle: { kind: "casterMoveReposition" } }, (pack) =>

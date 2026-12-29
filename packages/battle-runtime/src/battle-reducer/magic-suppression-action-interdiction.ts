@@ -169,8 +169,9 @@ function activeMagicActionPersistentAreaEffectForRepositionSubject(
     subject.areaId,
   );
   return (
-    bound?.facts.lifecycle.kind === "casterActionReposition" &&
-    bound.facts.lifecycle.actionCost === "magicAction"
+    bound?.kind === "sourceTurnStrike" ||
+    (bound?.facts.lifecycle.kind === "casterActionReposition" &&
+      bound.facts.lifecycle.actionCost === "magicAction")
   );
 }
 

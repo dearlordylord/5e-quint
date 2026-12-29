@@ -345,7 +345,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 127,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 82,
+    "levelFourInstalledSpellPressureRows": 83,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -421,8 +421,8 @@
       "numerator": 90,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 61,
-        "accepted-no-battle-effect": 29
+        "accepted": 62,
+        "accepted-no-battle-effect": 28
       }
     },
     "levelFiveSpellBattleReadiness": {
@@ -546,12 +546,12 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 798,
+      "catalog-installed-owner-evidence-present": 799,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
       "catalog-only/dead-for-now": 237,
-      "missing-authored-runtime-closed": 8,
+      "missing-authored-runtime-closed": 7,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
     },
@@ -568,12 +568,12 @@
       "catalog-only/dead-for-now": 49
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 61,
-      "missing-authored-runtime-closed": 8,
+      "catalog-installed-owner-evidence-present": 62,
+      "missing-authored-runtime-closed": 7,
       "catalog-only/dead-for-now": 21
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 61,
+      "catalog-installed-owner-evidence-present": 62,
       "catalog-only/dead-for-now": 21
     },
     "levelFiveSpellPressureRowsByDisposition": {
@@ -65638,25 +65638,38 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "faithful_hound",
+        "sourceRecordPath": "packages/surface/content/faithful_hound.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "faithful_hound"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-        "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "table spatial owner; broader ongoing Spell Effect occurrence model",
+        "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit faithful_hound is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-FAITHFUL-HOUND at packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_fire_shield",

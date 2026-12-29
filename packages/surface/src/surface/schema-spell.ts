@@ -2438,6 +2438,9 @@ type OngoingEffect =
       readonly saveApplication?: {
         readonly kind: "caster_may_force_target_save";
       };
+      readonly target?: Schema.Schema.Type<
+        typeof SpatialManifestationTargetSchema
+      >;
     }
   | {
       readonly kind: "ability_check_gate";
@@ -2665,6 +2668,11 @@ export const DurationEndTriggerSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("spell_has_dealt_total_damage"),
     amount: PositiveIntegerSchema,
+  }),
+  // "until the two of you are more than 300 feet apart from each other."
+  Schema.Struct({
+    kind: Schema.Literal("caster_separated_from_spatial_manifestation"),
+    beyondFeet: PositiveIntegerSchema,
   }),
 ]);
 
@@ -3252,7 +3260,32 @@ const SpellSpatialManifestationSchema = Schema.Union([
     durability: Schema.Literal("invulnerable"),
     motion: Schema.Literal("hovers"),
   }),
+  // A watchdog that only its caster sees. The rules give it no size.
+  Schema.Struct({
+    appearance: Schema.Literal("phantom_watchdog"),
+    tangibility: Schema.Literal("intangible"),
+    durability: Schema.Literal("invulnerable"),
+    visibleTo: Schema.Literal("caster_only"),
+    truesightFeet: PositiveIntegerSchema,
+    // "When a Small or larger creature comes within 30 feet of it without
+    // first speaking the password that you specify when you cast this spell,
+    // the hound starts barking loudly."
+    alarm: Schema.Struct({
+      kind: Schema.Literal("barks_loudly"),
+      creatureWithinFeet: PositiveIntegerSchema,
+      minimumCreatureSize: SizeSchema,
+      unless: Schema.Literal("creature_first_speaks_password"),
+      passwordSpecifiedBy: Schema.Literal("caster_when_casting"),
+    }),
+  }),
 ]);
+
+/** One creature near a spell's manifestation that the manifestation acts on. */
+const SpatialManifestationTargetSchema = Schema.Struct({
+  kind: Schema.Literal("one_creature_near_spatial_manifestation"),
+  distanceFeet: PositiveIntegerSchema,
+  creatureDispositionFilter: Schema.Literal("hostile_to_source"),
+});
 
 export const SpellSpatialManifestationAttachmentBaseSchema = Schema.Struct({
   kind: Schema.Literal("spell_spatial_manifestation"),
@@ -5483,6 +5516,7 @@ function ongoingEffectSchema(): Schema.Codec<
           kind: Schema.Literal("caster_may_force_target_save"),
         }),
       ),
+      target: optionalExact(SpatialManifestationTargetSchema),
     }),
     Schema.Struct({
       kind: Schema.Literal("ability_check_gate"),
