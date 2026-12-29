@@ -1,0 +1,69 @@
+29ae043f48fd662b993698863d993184e4a1c140
+v24.22.3
+aarch64
+[mbt-proof-check] waiting: env at 2026-12-29T09:36:15Z holder: unknown
+[mbt-proof-check] acquired: env at 2026-12-29T09:36:15Z after 244ms
+
+ RUN  v4.1.11 /workspace/typescript/dnd-1349-core-caller-quint/packages/battle-runtime
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stderr | src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+[mbt] Failed. Reproduce from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/tactical-shift-core-return.mbt.test.ts
+
+ ❯ src/tactical-shift-core-return.mbt.test.ts (4 tests | 1 failed | 3 skipped) 3000ms
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initOrdinaryHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initBufferedHit)
+   ↓ matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (initNaturalMiss)
+   × matches Quint when a Core caller waits for the Ready Ray response 2997ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/tactical-shift-core-return.mbt.test.ts > matches Quint when a Core caller waits for the Ready Ray response
+AssertionError: expected { actor: 'Fighter', …(10) } to deeply equal { actor: 'Fighter', …(10) }
+
+- Expected
++ Received
+
+@@ -5,9 +5,15 @@
+    "frontier": "afterDamage:Fighter:castTriggeredReactionSpell",
+    "hp": 14,
+    "movementCost": 0,
+    "movementCount": 0,
+    "normalMoveBudget": 0,
+-   "parentReads": [],
++   "parentReads": [
++     {
++       "hp": 14,
++       "movementSpent": 0,
++       "speed": 30,
++     },
++   ],
+    "secondWindUses": 2,
+    "speed": 20,
+  }
+
+ ❯ Object.compareState src/tactical-shift-core-return.mbt.test.ts:956:24
+    954|       needsAllSteps: true,
+    955|       stateCheck: stateCheck(decodeCallerView, (expected, actual) => {
+    956|         expect(actual).toEqual(expected);
+       |                        ^
+    957|         return true;
+    958|       }),
+ ❯ ../../node_modules/.pnpm/@firfi+quint-connect@4.1.0_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/state-check.ts:47:25
+ ❯ IteratorImpl.~effect/Effect/successCont ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1496:27
+ ❯ PrimitiveImpl.~effect/Effect/evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1041:30
+ ❯ FiberImpl.runLoop ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ ../../node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  09:36:16
+   Duration  25.55s (transform 15.96s, setup 0ms, import 22.29s, tests 3.00s, environment 0ms)
+

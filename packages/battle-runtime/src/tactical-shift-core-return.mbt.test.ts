@@ -868,12 +868,15 @@ it(
     const createFixture = tacticalShiftFixture(true);
     const execute = attackExecution.executeCandidateAttack;
     type Program = Parameters<typeof execute>[0];
-    let parentReads: unknown[] = [];
+    let parentReads: ReturnType<typeof decodeCallerView>["parentReads"] = [];
     let damageApplications = 0;
 
     function* parent(child: Program): Program {
       const result = yield* child;
-      const world = yield { kind: "read", query: fighterWorld };
+      const world = (yield {
+        kind: "read",
+        query: fighterWorld,
+      }) as ReturnType<typeof fighterWorld>;
       parentReads.push(world);
       return result;
     }
