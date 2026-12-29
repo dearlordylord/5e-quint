@@ -4,13 +4,13 @@ One native consequence interaction replayed through both ordinary Ready Ray and 
 
 ARM Node 24.22.3 passed one focused comparison at `ca75359bbbb4b31189da62cea80c3f92c70ef931`, based on Runtime `1060c7d88c958a893cdf0d9f97eb68177c01c4d5`. Both paths matched the same checks in order. The other 14 tests in the file were skipped. [ARM log](ray-concentration-phenomenon-arm.log)
 
-| Boundary | Observed on both paths |
-| --- | --- |
-| Fighter casts innate Darkness through the native spell procedure | Concentrating on that exact effect. Runtime projects the chosen 15-foot Darkness sphere. |
-| Fighter moves first through Spike Growth and passes the DC 10 Constitution save | 18 HP. The same Concentration, effect and zone remain. |
-| Readied Ray hits and Fighter fails a different DC 10 save | 14 HP and Speed 20, with unchanged effective conditions. Concentration, the active Darkness effect and its projected zone are all gone by Runtime's returned Hellish Rebuke decision. |
-| Fighter declines Rebuke | Tactical Shift reports one 10-foot movement without spending regular movement. Second Wind heals to 22 HP and has spent one use. Darkness stays absent and Druid Concentration remains. |
-| Fighter selects End Turn | Druid becomes active. |
+| Boundary                                                                        | Observed on both paths                                                                                                                                                                  |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fighter casts innate Darkness through the native spell procedure                | Concentrating on that exact effect. Runtime projects the chosen 15-foot Darkness sphere.                                                                                                |
+| Fighter moves first through Spike Growth and passes the DC 10 Constitution save | 18 HP. The same Concentration, effect and zone remain.                                                                                                                                  |
+| Readied Ray hits and Fighter fails a different DC 10 save                       | 14 HP and Speed 20, with unchanged effective conditions. Concentration, the active Darkness effect and its projected zone are all gone by Runtime's returned Hellish Rebuke decision.   |
+| Fighter declines Rebuke                                                         | Tactical Shift reports one 10-foot movement without spending regular movement. Second Wind heals to 22 HP and has spent one use. Darkness stays absent and Druid Concentration remains. |
+| Fighter selects End Turn                                                        | Druid becomes active.                                                                                                                                                                   |
 
 The two preflight runs confirmed the Darkness cast and the native after-damage response, respectively. The early stops came from fixture assertions about representation. The area ID is nested under the zone's area, and the native interrupt need not include the richer damage receipt attached by selected Core. The final comparison checks the observable decision and the common damage source, target and amount.
 

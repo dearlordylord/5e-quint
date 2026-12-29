@@ -8,14 +8,14 @@ allowed sample per test. The log contains 39 simulation and replay
 receipts. The reach file contains 39 rows with reached actions, grouped
 below. [ARM log](arm.log) · [Reach](reach.jsonl) · [Exit](result.txt)
 
-| Quint → TypeScript comparison | Completed traces |
-| --- | --- |
-| Movement, Grapple and declining an Opportunity Attack | 1 |
-| Cunning Strike source pools | 4 |
-| Shield while Grease is suspended | 6 |
-| Vampiric Touch → Ray → Vampiric Touch | 24 |
-| Cunning Strike Trip → restored Core Ray → Hellish Rebuke | 3 |
-| Reactions, readied movement and Concentration | 1 |
+| Quint → TypeScript comparison                            | Completed traces |
+| -------------------------------------------------------- | ---------------- |
+| Movement, Grapple and declining an Opportunity Attack    | 1                |
+| Cunning Strike source pools                              | 4                |
+| Shield while Grease is suspended                         | 6                |
+| Vampiric Touch → Ray → Vampiric Touch                    | 24               |
+| Cunning Strike Trip → restored Core Ray → Hellish Rebuke | 3                |
+| Reactions, readied movement and Concentration            | 1                |
 
 The six driver files match the earlier `7580abf05d` comparisons. Paired
 with the separately recorded six Tactical Shift replays on
