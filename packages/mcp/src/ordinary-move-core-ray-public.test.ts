@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { combatantId } from "@dnd/battle-runtime";
+import { combatantD20ProficiencyBonus, combatantId } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { collectedArmorClass } from "../../battle-runtime/src/battle-reducer/armor-class-collector.ts";
@@ -207,6 +207,10 @@ async function openMoveRay(table: Table, surface: Surface, path: string) {
   const caster = initial.combatants.get(WIZARD_A);
   assert(caster?.origin.kind === "character");
   expect(caster.origin.d20Statistics.abilityScores.int).toBe(16);
+  expect(caster.origin.classLevels).toEqual([
+    { className: "wizard", level: 1 },
+  ]);
+  expect(combatantD20ProficiencyBonus(caster)).toBe(2);
   const mover = initial.combatants.get(MOVER);
   assert(mover);
   expect(collectedArmorClass(initial, mover)).toBe(13);

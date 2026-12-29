@@ -1,0 +1,9 @@
+diff --git a/packages/battle-runtime/src/ordered-hit.ts b/packages/battle-runtime/src/ordered-hit.ts
+index e47a79aa56..4ef68abc8d 100644
+--- a/packages/battle-runtime/src/ordered-hit.ts
++++ b/packages/battle-runtime/src/ordered-hit.ts
+@@ -38 +38,3 @@ export function* resolveOrderedHit<Step, Roll, Result>(
+-  if (!(yield* operations.wouldHit(roll))) return yield* operations.miss(roll);
++  const forceMiss = true;
++  if (!(yield* operations.wouldHit(roll)) || forceMiss)
++    return yield* operations.miss(roll);

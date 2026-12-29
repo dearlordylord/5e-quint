@@ -1,0 +1,21 @@
+8dd89517cf046c2bc7b91844d03d50d116cac52d
+94d6066439978463e6e0551aba0a9d1a16efeb20
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T14:57:29Z holder: 2026-12-29T14:56:16Z pid=1729967 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T14:57:30Z after 260ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public-combined/packages/mcp[39m
+
+ [32m✓[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 162053[2mms[22m[39m
+   [33m[2m✓[22m[39m ordinary Move on regular returns from a selected Ready Ray restored in a new process [33m 78298[2mms[22m[39m
+   [33m[2m✓[22m[39m ordinary Move on chatgpt returns from a selected Ready Ray restored in a new process [33m 83751[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:57:31
+[2m   Duration [22m 195.19s[2m (transform 21.35s, setup 0ms, import 32.92s, tests 162.05s, environment 0ms)[22m
+
+[offload] exit 0 after 197s on 16-core server
+[offload] changed files brought back

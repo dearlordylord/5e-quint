@@ -1,0 +1,22 @@
+[offload] dependencies installed in 5s
+5130d19806d88f15744d96ea34c0a868d9f322d6
+a4f56cac07497b22ea4a9f3471a345a22a35ece0
+v24.22.3
+10.29.3
+aarch64
+[broad-workspace-check] waiting: pnpm at 2026-12-29T15:02:56Z holder: 2026-12-29T15:02:29Z pid=1752061 event=broad-workspace-check command=pnpm;2026-12-29T15:02:37Z pid=1752827 event=broad-workspace-check command=pnpm
+[broad-workspace-check] position 1 in the queue of this machine, needs 3 GiB: 10 of 22 GiB and 2 of 2 commands are taken
+[broad-workspace-check] acquired: pnpm at 2026-12-29T15:05:16Z after 139252ms
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/typescript/dnd-1349-ordinary-move-public-core-miss/packages/mcp[39m
+
+ [32m✓[39m src/ordinary-move-core-ray-public.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 88150[2mms[22m[39m
+   [33m[2m✓[22m[39m ordinary Move on regular returns from a selected Ready Ray restored in a new process [33m 88148[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 15:05:17
+[2m   Duration [22m 120.56s[2m (transform 20.64s, setup 0ms, import 32.23s, tests 88.15s, environment 0ms)[22m
+
+[offload] exit 0 after 262s on 16-core server
+[offload] changed files brought back
