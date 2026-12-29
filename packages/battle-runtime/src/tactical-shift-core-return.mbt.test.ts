@@ -983,10 +983,15 @@ function tacticalShiftFixture(
           throw new Error(
             `Expected a refusal with the Shield offer outstanding; got ${refused.tag}.`,
           );
+        const returned = refused.resolution.envelope.frontier;
+        if (returned.kind !== "interruptDecision")
+          throw new Error("Refusal must return the pending Shield decision.");
         session = refused.resolution.session;
         transaction = refused.transaction;
+        publishedFrontier = returned;
         expect(session.state).toEqual(state);
-        expect(shieldDecision()).toEqual(decision);
+        expect(returned).toEqual(decision);
+        expect(shieldDecision()).toEqual(returned);
       },
       answerShield(use: boolean) {
         const decision = shieldDecision();
