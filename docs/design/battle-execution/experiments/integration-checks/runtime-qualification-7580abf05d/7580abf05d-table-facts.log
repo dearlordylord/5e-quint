@@ -1,0 +1,21 @@
+server=bedr-offload-1 source=7580abf05dcc6e8de190211eaadd300697bcc291
+v24.22.3
+10.29.3
+v24.22.3
+
+STAGE test-table-facts
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:54:57Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:54:57Z after 252ms
+
+> @ check:test-table-facts /tmp/1349-qualification-complexity-repair
+> node scripts/check-test-table-facts.cjs
+
+packages/mcp/src/tactical-shift-return-public.test.ts: 1 table facts written by hand, 0 allowed (lines 206).
+
+Do not write the fact or call the engine's resolver yourself, nor a helper that passes your answers to it. Take the act from what the engine offers, as activations does in packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test-support.ts, and answer only what the engine asks, as damageSourceFactsAsAsked does in packages/battle-runtime/src/damage-source-facts.test-support.ts. A fact that spreads the hole's request, or takes its `kind` from it, and writes no `kind` of its own, such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that spreads the question's request; name the parameter that takes it `request`. See CONTRIBUTING.md: a play "volunteers no fact that they don't ask for".
+Does the hole that you answer carry no request at all? Then no form of the fact passes. Don't disguise it: write the fact plainly, name the open issue about that question in the pull request (open one if there is none), and leave this check red. The integrator adds the count; don't edit the list yourself.
+An MBT driver plays through settleBattleRuntimeTransaction, which refuses a fact that nobody asked for; the resolver doesn't. See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts. To end a turn, send it the operation { kind: "ordinarySubject", subject: { tag: "runtimeCommand", command: "endTurn", actorId }, fills: [] }, as that test does. While a question stays open, battleTable from packages/battle-runtime/src/battle-table.test-support.ts keeps the session and transaction for you; it throws on an answer that settles, so don't finish an action or end a turn with it.
+Only a test that expects a wrong fact to be refused may write it, under a "// refused-fact: <reason>" line directly above the object.
+Renamed a file? Rename its entry in scripts/check-test-table-facts.baseline.json.
+ ELIFECYCLE  Command failed with exit code 1.
+[offload] exit 1 after 8s on 16-core server

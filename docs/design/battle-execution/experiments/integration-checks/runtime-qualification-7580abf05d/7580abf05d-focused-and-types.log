@@ -1,0 +1,36 @@
+server=bedr-offload-1 source=7580abf05dcc6e8de190211eaadd300697bcc291
+v24.22.3
+10.29.3
+v24.22.3
+
+STAGE focused-runtime
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:56:36Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:56:36Z after 270ms
+
+ RUN  v4.1.11 /tmp/1349-qualification-complexity-repair/packages/battle-runtime
+
+ ✓ src/battle-runtime-cunning-strike.test.ts (44 tests) 6816ms
+     ✓ exposes typed Cunning Strike options from an eligible Sneak Attack damage rider  303ms
+   ✓ restore failed Cunning Strike then release Ray of Frost and finish outer attack  365ms
+   ✓ a selected shared-Core Ray returns to the restored Trip damage response with +0 Temporary Hit Points  896ms
+   ✓ a selected shared-Core Ray returns to the restored Trip damage response with 10 Temporary Hit Points  544ms
+   ✓ a selected shared-Core Ray returns to the restored Trip damage response with 18 Temporary Hit Points  513ms
+   ✓ Fire Bolt object outcomes survive Cunning Strike and saved primary work: {"withHellishRebukeTarget":false,"withSlowSling":true}  332ms
+ ✓ src/unit-profile-admission-spike-growth-movement-hazard.test.ts (19 tests) 797ms
+ ✓ src/tactical-shift-selected-identity.test.ts (1 test) 105ms
+ ✓ src/battle-runtime-monk-focus-carried-spike-growth.test.ts (1 test) 159ms
+
+ Test Files  4 passed (4)
+      Tests  65 passed (65)
+   Start at  06:56:37
+   Duration  33.80s (transform 18.46s, setup 0ms, import 25.72s, tests 7.88s, environment 0ms)
+
+
+STAGE runtime-typecheck
+[broad-workspace-check] waiting: pnpm at 2026-12-29T06:57:12Z holder: 2026-12-29T06:54:25Z pid=189008 event=broad-workspace-check command=pnpm
+[broad-workspace-check] acquired: pnpm at 2026-12-29T06:57:12Z after 259ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-qualification-complexity-repair/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+[offload] exit 0 after 198s on 16-core server
