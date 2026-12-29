@@ -387,7 +387,10 @@ function rayOffer(result: BattleRuntimeTransactionResult) {
   return { subject: option.subject, decisionHole: frontier.decisionHole };
 }
 
-function playChildMovement(outer: BattleRuntimeTransactionResult) {
+function playChildMovement(
+  outer: BattleRuntimeTransactionResult,
+  leavesOgreReach = true,
+) {
   const parent = transactionNextAnswerForTest(outer);
   const report = discoverBattleActs(parent.session).find(
     ({ subject }) =>
@@ -424,12 +427,16 @@ function playChildMovement(outer: BattleRuntimeTransactionResult) {
     release,
     movementFill(hole, {
       distanceFeet: 5,
-      provokedOpportunityAttacks: [ogreThreat(parent.session.state)],
+      provokedOpportunityAttacks: leavesOgreReach
+        ? [ogreThreat(parent.session.state)]
+        : [],
     }),
   );
-  const opportunity = decision(threatened, "opportunityAttack");
-  expect(opportunity.decisionHole.eligibleResponders).toEqual([ogreId]);
-  const returned = declineOgreAttack(threatened);
+  if (leavesOgreReach)
+    expect(
+      decision(threatened, "opportunityAttack").decisionHole.eligibleResponders,
+    ).toEqual([ogreId]);
+  const returned = leavesOgreReach ? declineOgreAttack(threatened) : threatened;
   const state = returned.resolution.session.state;
   expect(requireCombatant(state, childMoverId)).toMatchObject({
     reactionAvailable: false,
@@ -937,4 +944,31 @@ test("restores ordinary Move ownership with an earlier Ready movement in the res
   expect(
     snapshotBattle(endTurn(second.session, moverId).state).currentActorId,
   ).toBe(druidId);
+});
+
+test("reports a nested Ready Move without an Opportunity Attack", () => {
+  const { session, areaId } = setUpMove(true);
+  const first = throughSpike(session, areaId).result;
+  const offer = rayOffer(first);
+  // B's whole path is on clear ground and outside the Ogre's reach.
+  const parent = playChildMovement(first, false);
+  expect(rayOffer(parent)).toEqual(offer);
+  expectMover(parent.resolution.session.state, 18, 10, 30);
+  const hit = correctRestoredRay(parent);
+  const cold = transactionHoleForTest(hit, "rolledDice");
+  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+  expectMover(returned.session.state, 15, 10, 20);
+  expectCastingCosts(returned.session.state);
+  expect(returned.resolution.movements).toEqual([
+    expect.objectContaining({
+      moverId,
+      movementCostFeet: 10,
+      spendsTurnMovement: true,
+    }),
+    expect.objectContaining({
+      moverId: childMoverId,
+      movementCostFeet: 5,
+      spendsTurnMovement: false,
+    }),
+  ]);
 });
