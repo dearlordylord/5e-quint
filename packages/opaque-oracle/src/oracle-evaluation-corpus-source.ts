@@ -897,16 +897,9 @@ function battleExecutableChoiceOptions(
   unitLibrary: OracleEvaluationServices["unitLibrary"],
 ): Extract<CreationHole, { readonly kind: "choice" }>["options"] {
   if (
-    hole.source.tag === "unitChoice" &&
-    hole.source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY
-  ) {
-    return hole.options.filter(
-      (option) => option.unitRef?.unitId === "weapon_longsword",
-    );
-  }
-  if (
     hole.source.tag !== "unitChoice" ||
-    hole.source.choiceKey !== WEAPON_MASTERY_OPTIONS_CHOICE_KEY
+    (hole.source.choiceKey !== WEAPON_MASTERY_OPTIONS_CHOICE_KEY &&
+      hole.source.choiceKey !== EQUIPMENT_PURCHASE_CHOICE_KEY)
   ) {
     return hole.options;
   }
