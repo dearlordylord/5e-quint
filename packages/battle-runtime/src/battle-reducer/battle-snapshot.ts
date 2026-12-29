@@ -129,6 +129,7 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       direction: ward.direction,
       insideIds: creaturesSeenInsideWard(state, ward),
     })),
+    movementCostAreas: state.movementCostAreas,
     soundlessAreas: soundlessAreas(state).map((area) => ({
       sourceCombatantId: area.sourceCombatantId,
       effectRef: area.effectRef,

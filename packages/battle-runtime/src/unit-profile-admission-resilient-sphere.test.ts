@@ -3,7 +3,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.ENCLOSING_BARRIER
 //
 // RAW: .references/srd-5.2.1/spells.md, "Resilient Sphere".
-import { difficultyClass } from "@dnd/shared/types";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { difficultyClass, PositiveInteger } from "@dnd/shared/types";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -589,6 +590,7 @@ describe("a spell that leaves an area behind", () => {
     ["call_lightning", 3],
     ["darkness", 2],
     ["fog_cloud", 1],
+    ["plant_growth", 3],
     [greaseUnitId, 1],
     [gustOfWindUnitId, 2],
     [moonbeamUnitId, 2],
@@ -942,7 +944,7 @@ describe("how an enclosed creature moves", () => {
 
   test("the roll asks about no space or surface that a barrier can't cross", () => {
     // A Monk 9 runs along walls, and the target's space can be crossed.
-    const session = sphereBattle({
+    const open = sphereBattle({
       casterClassLevels: [{ className: "monk", level: 9 }],
       casterUnitRefs: [
         supportedBattleUnitRef(
@@ -951,11 +953,21 @@ describe("how an enclosed creature moves", () => {
       ],
       targetConditions: ["incapacitated"],
     });
+    const session = battleRuntimeSessionForTest({
+      ...open,
+      state: {
+        ...open.state,
+        movementCostAreas: [
+          { areaId: battleAreaId("thicket"), feetPerFoot: PositiveInteger(4) },
+        ],
+      },
+    });
     const asks = (play: BattlePlay) =>
       askedHole(play, "movement").factRequests.map(({ kind }) => kind);
     expect(asks(takes(session, isCommand("move")))).toEqual([
       "creatureSpaceTraversal",
       "acrobaticMovement",
+      "movementCostArea",
     ]);
     expect(
       asks(

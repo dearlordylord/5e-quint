@@ -1227,7 +1227,10 @@ export type ControlledVerticalSuspensionSpellProcedureExecution =
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
     readonly activeEffect: Omit<
-      Omit<ControlledVerticalSuspensionActiveEffect, "altitudeFeet">,
+      Omit<
+        ControlledVerticalSuspensionActiveEffect,
+        "altitudeFeet" | "targetIsWilling"
+      >,
       "sourceProcedureRef" | "effectRef"
     >;
     readonly dc: DcSource;
@@ -1283,6 +1286,19 @@ export type SunlightEmissionSpellProcedureExecution =
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
       readonly kind: "pointOrObjectOriginSphere";
+      readonly radiusFeet: MovementFeet;
+    };
+  };
+
+export type MovementCostAreaSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly feetPerFoot: PositiveInteger;
+    readonly procedure: "movementCostArea";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "pointOriginSphere";
       readonly radiusFeet: MovementFeet;
     };
   };
@@ -2340,6 +2356,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly creatureTypeWardedArea: CreatureTypeWardedAreaSpellProcedureExecution;
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
+  readonly movementCostArea: MovementCostAreaSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;

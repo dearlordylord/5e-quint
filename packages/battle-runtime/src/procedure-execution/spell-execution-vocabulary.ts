@@ -67,6 +67,8 @@ export type SpellCreatureSummoning = {
     readonly size: Size;
   }>;
   readonly departure: SummonedCreatureDeparture;
+  /** The creature is a controlled mount while its summoner rides it. */
+  readonly mountOfSummoner: boolean;
 };
 
 export type BattleLightEmission =

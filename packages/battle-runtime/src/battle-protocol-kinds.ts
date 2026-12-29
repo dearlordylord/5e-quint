@@ -620,7 +620,15 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
     )
-    .pipe(byCommand("creatureFalls", () => "runtimeMovement" as const))
+    .pipe(
+      byCommand("creatureFalls", () => "runtimeMovement" as const),
+      byCommand("mountCreature", () => "runtimeMovement" as const),
+      byCommand("dismount", () => "runtimeMovement" as const),
+      byCommand("moveMount", () => "runtimeMovement" as const),
+      byCommand("directMount", () => "runtimeMovement" as const),
+      byCommand("standMountFromProne", () => "runtimeMovement" as const),
+      byCommand("saveToStayMounted", () => "runtimeSavingThrow" as const),
+    )
     .pipe(
       byCommand("detachFromCreature", () => "runtimeMovement" as const),
       byCommand("endAttachment", () => "runtimeEffectCleanup" as const),

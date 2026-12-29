@@ -2175,6 +2175,7 @@ export type BattleMovementFillValueCommon = {
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
+  readonly movementCostArea?: BattleMovementCostAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   /** Required for each of the movement hole's `frightenedSourceIds`. */
   readonly frightenedSourceApproaches?: readonly BattleFrightenedSourceApproachFact[];
@@ -2290,6 +2291,17 @@ export type BattleDirectionalPersistentAreaMovementFact = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly areaId: BattleAreaId;
   readonly directionId: BattleLineDirectionId;
+};
+/**
+ * How much of the route is inside areas where each foot costs more. A foot
+ * inside two of them counts in one.
+ */
+export type BattleMovementCostAreaMovementFact = {
+  readonly kind: "movementCostArea";
+  readonly crossings: ReadonlyNonEmptyArray<{
+    readonly areaId: BattleAreaId;
+    readonly distanceFeet: MovementFeet;
+  }>;
 };
 export type BattleCreatureSpaceTraversalMovementFact = {
   readonly kind: "occupiedCreatureSpaceTraversal";
@@ -2972,6 +2984,12 @@ export type BattleTargetSpatialFact =
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
     }
+  /** The rider is within 5 feet of the creature it mounts (`targetId`). */
+  | {
+      readonly kind: "mountWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
   | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
       readonly actorId: CombatantId;
@@ -3277,6 +3295,8 @@ export type BattleResolvedMovement = {
   readonly movementCostFeet: MovementFeet;
   /** The whole path is crawled, the only one a Prone mover can take. */
   readonly crawled?: true;
+  /** The creatures the mover's grapples drag along. */
+  readonly draggedCreatureIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
   readonly spendsTurnMovement: boolean;
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
@@ -3470,6 +3490,12 @@ export type BattleSpellAreaIdentityChoice =
       readonly kind: "soundlessArea";
       readonly areaId: BattleAreaId;
       readonly insideIds: readonly CombatantId[];
+    }
+  | {
+      // The part of the spell's area that slows movement, without the areas
+      // that the caster excluded.
+      readonly kind: "movementCostArea";
+      readonly areaId: BattleAreaId;
     }
   | {
       // A self-origin Emanation and the creatures its caster designated, at
@@ -3762,7 +3788,10 @@ type ControlledVerticalSuspensionSpellInvocationShape = {
   readonly dc: DcSource;
   readonly targeting: SpellTargetListTargeting;
   readonly activeEffect: BattleSpellActiveEffectTemplate<
-    Omit<ControlledVerticalSuspensionActiveEffect, "altitudeFeet">
+    Omit<
+      ControlledVerticalSuspensionActiveEffect,
+      "altitudeFeet" | "targetIsWilling"
+    >
   >;
   readonly maxAltitudeChangeFeet: MovementFeet;
   readonly maxInitialRiseFeet: MovementFeet;
@@ -5279,6 +5308,18 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "movementCostArea";
+      readonly spell: BattleSpellExecutionSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginSphere" }
+      >;
+      readonly feetPerFoot: PositiveIntegerType;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "magicSuppressionEmanation";
       readonly spell: BattleSpellExecutionSource;
       readonly targeting: Extract<
@@ -5667,6 +5708,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "creatureTypeWardedArea"
       | "sunlightEmission"
       | "soundlessArea"
+      | "movementCostArea"
       | "magicSuppressionEmanation"
       | "areaMovementDistanceDamage"
       | "chainedSpellAttackDamage";
@@ -6064,6 +6106,32 @@ export type BattleCreatureSummoning = {
   readonly formOrdinal: PositiveIntegerType;
   readonly spellCombiningKey: SpellCombiningKey;
   readonly departure: SummonedCreatureDeparture;
+  readonly mountOfSummoner: boolean;
+};
+
+/**
+ * The mount a creature rides, and what the saves against falling off it have
+ * settled: a Prone condition asks for one save, not for one after another.
+ */
+export type BattleRiding = {
+  readonly mountId: CombatantId;
+  readonly riderProneSettled: boolean;
+  readonly mountProneSettled: boolean;
+  /** Something moved the mount against its will since the last save. */
+  readonly mountMoved: boolean;
+};
+
+/**
+ * What a controlled mount has of its turn, which it takes on its rider's
+ * (SRD 5.2.1 "Controlling a Mount"). It stays until the mount's own place in
+ * the Initiative order has passed, where a mount that used it does nothing
+ * more (ASSUMPTIONS.md A213).
+ */
+export type BattleTurnAsMount = {
+  readonly used: boolean;
+  readonly actionTaken: boolean;
+  readonly dashMovementBonusFeet: MovementFeet;
+  readonly disengaged: boolean;
 };
 
 type BattleCreatureStateCommon = {
@@ -6096,6 +6164,9 @@ type BattleCreatureStateCommon = {
   readonly onAnotherPlane?: true;
   /** The spell that brought the creature into the battle, if one did. */
   readonly summoning?: BattleCreatureSummoning;
+  /** The mount the creature is on, if any. */
+  readonly riding?: BattleRiding;
+  readonly turnAsMount?: BattleTurnAsMount;
   /**
    * The lights the table last reported the creature in, of those its traits
    * name (Sunlight Sensitivity). Absent while it is in none.
@@ -6405,6 +6476,11 @@ export type BattleState = {
    * per aura. An aura with no entry has only its origin in it.
    */
   readonly emanationAuraMembers: readonly BattleEmanationAuraMembers[];
+  /**
+   * The areas that each cost a creature extra feet to move through, for good:
+   * the spells that made them were instantaneous.
+   */
+  readonly movementCostAreas: readonly BattleMovementCostArea[];
   readonly interruptStack: readonly BattleInterruptFrame[];
   /**
    * The damage spells deal back for hits of an attack that isn't over yet.
@@ -6412,6 +6488,12 @@ export type BattleState = {
    */
   readonly pendingMeleeHitRetaliatoryDamage: readonly BattleMeleeHitRetaliatoryDamageFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
+};
+
+/** An area where each foot of any movement costs `feetPerFoot` feet. */
+export type BattleMovementCostArea = {
+  readonly areaId: BattleAreaId;
+  readonly feetPerFoot: PositiveIntegerType;
 };
 
 export type BattleStateInitIssueFacts =
@@ -7416,6 +7498,18 @@ export type BattleAttachedMonsterReachFactsHole = {
     { readonly kind: "monsterDetacherWithin5Feet" }
   >;
 };
+/** Asks the table whether a creature is close enough to its mount to mount it. */
+export type BattleMountReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly mountReachRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "mountWithin5Feet" }
+  >;
+};
 /**
  * Asked beside a leap's target: the table's other answer, that nobody is near
  * enough to leap to, which ends the spell.
@@ -7449,6 +7543,8 @@ export type BattleSpellAreaChoiceHole = {
   readonly label: string;
   /** The caster must see the point or the space: the area takes `casterSightFacts`. */
   readonly requiresCasterSight?: true;
+  /** The caster can leave parts of the area out: the answer is what remains. */
+  readonly casterMayExcludeAreas?: true;
   readonly area: BattleSpellAreaChoiceArea;
   // The standing areas and lights the table is asked about: those the new area
   // would dispel, or be dispelled by, where they overlap.
@@ -10637,6 +10733,10 @@ export type BattleMovementFactRequest = MovementValueRequest<
       readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
     }
   | {
+      readonly kind: "movementCostArea";
+      readonly areas: ReadonlyNonEmptyArray<BattleMovementCostArea>;
+    }
+  | {
       /** Surface climbing, or the caster's offered own-turn vertical movement. */
       readonly kind: "controlledVerticalSuspensionMovement";
       readonly required: true;
@@ -11019,6 +11119,7 @@ export type BattleHole =
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
   | BattleAttachedMonsterReachFactsHole
+  | BattleMountReachFactsHole
   | BattleNoSpellLeapTargetFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
@@ -12456,6 +12557,7 @@ export type BattleSnapshot = {
   readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
   readonly creatureTypeWardedAreas: readonly BattleCreatureTypeWardedAreaSnapshot[];
   readonly soundlessAreas: readonly BattleSoundlessAreaSnapshot[];
+  readonly movementCostAreas: readonly BattleMovementCostArea[];
 };
 
 /**
@@ -12533,6 +12635,8 @@ type BattleCreatureSnapshotCommon = {
   readonly combatantId: CombatantId;
   /** Whose spell brought the creature into the battle, if one did. */
   readonly summonerId?: CombatantId;
+  /** The mount the creature rides, if any. */
+  readonly mountId?: CombatantId;
   readonly initiative: InitiativeScore;
   readonly hp: Hp;
   readonly maxHp: Hp;

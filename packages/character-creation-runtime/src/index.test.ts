@@ -2305,6 +2305,7 @@ describe("character creation hole discovery", () => {
       kind: "choice",
       cardinality: { tag: "between", min: 1, max: 3 },
       options: [
+        { optionId: "potion_of_healing" },
         { optionId: "armor_hide_armor" },
         {
           optionId: "weapon_light_crossbow",
@@ -10998,6 +10999,156 @@ describe("character creation finalization", () => {
     ).toEqual(expect.arrayContaining(["weapon_dagger", "weapon_quarterstaff"]));
   });
 
+  test("buys the offered ordinary Potion of Healing as one intact owned instance", () => {
+    const draft = completeWizardDraft({
+      coinEquipmentUnitIds: ["potion_of_healing"],
+    });
+    const result = finalizeCharacterDraft({ draft, unitLibrary });
+    expect(result.tag, JSON.stringify(result)).toBe("ready");
+    if (result.tag !== "ready") return;
+    expect(result.build.equipment).toMatchObject({
+      startingEquipmentCurrencyRemainderCp: 5500,
+      owned: [
+        {
+          kind: "itemInstance",
+          instanceId: "purchase:1:potion_of_healing",
+          definitionId: "potion_of_healing",
+          remaining: 1,
+        },
+      ],
+    });
+    expect(finalizeCharacterDraft({ draft, unitLibrary })).toEqual(result);
+  });
+
+  test("keeps potion instances distinct from other purchased equipment", () => {
+    const draft = completeWizardDraft({
+      coinEquipmentUnitIds: ["weapon_quarterstaff", "potion_of_healing"],
+    });
+    const result = finalizeCharacterDraft({ draft, unitLibrary });
+    expect(result.tag, JSON.stringify(result)).toBe("ready");
+    if (result.tag !== "ready") return;
+    expect(result.build.equipment.startingEquipmentCurrencyRemainderCp).toBe(
+      5480,
+    );
+    expect(result.build.equipment.owned).toEqual(
+      expect.arrayContaining([
+        {
+          kind: "itemInstance",
+          instanceId: "purchase:2:potion_of_healing",
+          definitionId: "potion_of_healing",
+          remaining: 1,
+        },
+        {
+          kind: "catalogItem",
+          itemId: testCharacterEquipmentItemId("main", "weapon_quarterstaff"),
+          quantity: 1,
+        },
+      ]),
+    );
+  });
+
+  test("charges the authored potion price and refuses an unaffordable purchase total", () => {
+    const draft = completeWizardDraft({
+      coinEquipmentUnitIds: ["weapon_quarterstaff"],
+    });
+    const selections = finalizedSelections(draft);
+    if (selections === undefined)
+      throw new Error("Expected complete selections.");
+    const result = finalizedBuildEquipment(
+      {
+        ...selections,
+        equipment: {
+          selectedUnitIds: [
+            authoredUnitId("armor_chain_mail"),
+            authoredUnitId("potion_of_healing"),
+          ],
+        },
+      },
+      unitLibrary,
+    );
+    expect(result).toMatchObject({
+      _tag: "Failure",
+      failure: [
+        {
+          cause: {
+            tag: "startingCurrencyInsufficientForEquipmentPurchases",
+            availableCp: 10500,
+            purchaseCostCp: 12500,
+          },
+        },
+      ],
+    });
+  });
+
+  test("retains a distinct paid instance for each selected consumable occurrence", () => {
+    const selections = finalizedSelections(
+      completeWizardDraft({ coinEquipmentUnitIds: ["weapon_quarterstaff"] }),
+    );
+    if (selections === undefined)
+      throw new Error("Expected complete selections.");
+    const result = finalizedBuildEquipment(
+      {
+        ...selections,
+        equipment: {
+          selectedUnitIds: [
+            authoredUnitId("potion_of_healing"),
+            authoredUnitId("potion_of_healing"),
+          ],
+        },
+      },
+      unitLibrary,
+    );
+    expect(result).toMatchObject({
+      _tag: "Success",
+      success: {
+        startingEquipmentCurrencyRemainderCp: 500,
+        owned: [
+          {
+            kind: "itemInstance",
+            instanceId: "purchase:1:potion_of_healing",
+            definitionId: "potion_of_healing",
+            remaining: 1,
+          },
+          {
+            kind: "itemInstance",
+            instanceId: "purchase:2:potion_of_healing",
+            definitionId: "potion_of_healing",
+            remaining: 1,
+          },
+        ],
+      },
+    });
+  });
+
+  test("offers the ordinary healing potion, not its unpriced magic-item tiers", () => {
+    const holes = discoverCreationHoles({
+      draft: draftWithSelections({
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_fighter"),
+          1,
+        ),
+        background: authoredUnitId("background_soldier"),
+        choices: [
+          selectedChoice("class_fighter", "class_equipment_choice", "option_c"),
+          selectedChoice(
+            "background_soldier",
+            "background_equipment_choice",
+            "option_b",
+          ),
+        ],
+      }),
+      unitLibrary,
+    });
+    const options = optionIds(
+      holeById(holes, testUnitHoleId("class_fighter", "equipment_purchase")),
+    );
+    expect(options).toContain("potion_of_healing");
+    expect(options).not.toContain("magic_item_potion_of_healing_greater");
+    expect(options).not.toContain("magic_item_potion_of_healing_superior");
+    expect(options).not.toContain("magic_item_potion_of_healing_supreme");
+  });
+
   test("sums class and background starting currency", () => {
     const wizard = completeWizardDraft({
       classEquipmentOption: "option_a",
@@ -13983,32 +14134,32 @@ function completeWizardDraft(
     }),
   );
 
+  const purchasedIds = input.coinEquipmentUnitIds ?? [
+    "weapon_longsword",
+    "weapon_dagger",
+    "equipment_shield",
+  ];
+  const weaponId = purchasedIds.find((unitId) => unitId.startsWith("weapon_"));
+  const loadoutFills = [
+    ...(purchasedIds.includes("equipment_shield")
+      ? [choiceFill(testLoadoutHoleId("equipment_shield", "shield"), "wielded")]
+      : []),
+    ...(weaponId === undefined
+      ? []
+      : [
+          choiceFill(
+            testLoadoutHoleId(weaponId, "weapon"),
+            "wielded_one_handed",
+          ),
+        ]),
+  ];
+  if (loadoutFills.length === 0) return afterPurchase;
   return requireAcceptedBatch(
     fillCreationHoles({
       draft: afterPurchase,
       unitLibrary,
       expectedRevision: afterPurchase.revision,
-      fills: [
-        ...((input.coinEquipmentUnitIds ?? ["equipment_shield"]).includes(
-          "equipment_shield",
-        )
-          ? [
-              choiceFill(
-                testLoadoutHoleId("equipment_shield", "shield"),
-                "wielded",
-              ),
-            ]
-          : []),
-        choiceFill(
-          testLoadoutHoleId(
-            input.coinEquipmentUnitIds?.find((unitId) =>
-              unitId.startsWith("weapon_"),
-            ) ?? "weapon_longsword",
-            "weapon",
-          ),
-          "wielded_one_handed",
-        ),
-      ],
+      fills: loadoutFills,
     }),
   );
 }

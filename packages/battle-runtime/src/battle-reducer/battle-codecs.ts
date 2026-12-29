@@ -544,6 +544,11 @@ const BattleDirectionalPersistentAreaMovementFactSchema = Schema.Struct({
   directionId: BattleLineDirectionId,
 });
 
+const BattleMovementCostAreaSchema = Schema.Struct({
+  areaId: BattleAreaId,
+  feetPerFoot: PositiveIntegerSchema,
+});
+
 const BattleMovementFactRequestSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("creatureSpaceTraversal"),
@@ -575,6 +580,10 @@ const BattleMovementFactRequestSchema = Schema.Union([
     areas: Schema.NonEmptyArray(
       BattleDirectionalPersistentAreaMovementFactSchema,
     ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("movementCostArea"),
+    areas: Schema.NonEmptyArray(BattleMovementCostAreaSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("controlledVerticalSuspensionMovement"),
@@ -1501,6 +1510,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("monsterDetacherWithin5Feet"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("mountWithin5Feet"),
     actorId: CombatantId,
     targetId: CombatantId,
   }),
@@ -3978,6 +3992,16 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
+    mountReachRequest: Schema.Struct({
+      kind: Schema.Literal("mountWithin5Feet"),
+      actorId: CombatantId,
+      targetId: CombatantId,
+    }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
     noLeapTargetRequest: Schema.Struct(NoSpellLeapTargetFactFields),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -4931,6 +4955,7 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("spellAreaChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
+    casterMayExcludeAreas: Schema.optionalKey(Schema.Literal(true)),
     area: Schema.Union([
       Schema.Struct({
         kind: Schema.Literal("pointOriginSphere"),
@@ -6391,6 +6416,14 @@ const BattleMovementFillValueCommonSchemaFields = {
   directionalPersistentAreaMovement: Schema.optionalKey(
     BattleDirectionalPersistentAreaMovementFactSchema,
   ),
+  movementCostArea: Schema.optionalKey(
+    Schema.Struct({
+      kind: Schema.Literal("movementCostArea"),
+      crossings: Schema.NonEmptyArray(
+        Schema.Struct({ areaId: BattleAreaId, distanceFeet: MovementFeet }),
+      ),
+    }),
+  ),
   creatureSpaceTraversal: Schema.optionalKey(
     Schema.Struct({
       kind: Schema.Literal("occupiedCreatureSpaceTraversal"),
@@ -7058,6 +7091,10 @@ const battleFillUnionSchema = () =>
           kind: Schema.Literal("soundlessArea"),
           areaId: BattleAreaId,
           insideIds: Schema.Array(CombatantId),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("movementCostArea"),
+          areaId: BattleAreaId,
         }),
         Schema.Struct({
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
@@ -8960,6 +8997,7 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
   summonerId: Schema.optionalKey(CombatantId),
+  mountId: Schema.optionalKey(CombatantId),
   initiative: InitiativeScoreSchema,
   hp: HpSchema,
   maxHp: HpSchema,
@@ -10309,6 +10347,7 @@ function serializedBattleHoleExecutionReferences(
         acrobaticMovement: () => [],
         fixedCostMovementReplacement: () => [],
         directedMove: () => [],
+        movementCostArea: () => [],
         areaDifficultTerrain: ({ sources }) =>
           sources.flatMap((area) => [
             owned(area.sourceProcedureRef, area.sourceCombatantId),
@@ -10667,6 +10706,7 @@ function serializedBattleHoleExecutionReferences(
             ),
           ]),
           Match.when({ attachedMonsterReachRequest: Match.any }, () => []),
+          Match.when({ mountReachRequest: Match.any }, () => []),
           Match.when({ noLeapTargetRequest: Match.any }, (hole) => [
             source(
               hole.noLeapTargetRequest.sourceProcedureRef,
@@ -11256,6 +11296,12 @@ function serializedRuntimeCommandReferencePolicy(
       persistentAreaSaveCompositeSave: actorOwned,
       standFromProne: actorOwned,
       dropProne: actorOwned,
+      mountCreature: actorOwned,
+      dismount: actorOwned,
+      moveMount: actorOwned,
+      directMount: actorOwned,
+      standMountFromProne: actorOwned,
+      saveToStayMounted: actorOwned,
       escapeGrappleWithMovement: actorOwned,
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,
@@ -12604,6 +12650,7 @@ const BattleSnapshotCommonFields = {
       insideIds: Schema.Array(CombatantId),
     }),
   ),
+  movementCostAreas: Schema.Array(BattleMovementCostAreaSchema),
   soundlessAreas: Schema.Array(
     Schema.Struct({
       sourceCombatantId: CombatantId,

@@ -51,6 +51,12 @@ import {
 import type { BattleInterruptTrigger } from "./battle-interrupt-triggers.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { discoverBattleActCandidatesWithExecutionRegistry } from "./battle-reducer/battle-discovery.ts";
+import {
+  battleAfterCreaturesWereMoved,
+  battleWithRidePartedAt,
+  battleWithRidesUpToDate,
+  creaturesMovedByPushes,
+} from "./battle-reducer/mounted-combat.ts";
 import { actsPossibleInSoundlessAreas } from "./battle-reducer/soundless-area-cast-discovery.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -60,6 +66,7 @@ import {
   currentInterruptCheckpoint,
 } from "./battle-reducer/battle-snapshot.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
+import { subjectIsInProgress } from "./battle-reducer/subject-in-progress.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
@@ -539,9 +546,25 @@ function completeBattleResolution(
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
   const state = stateAfterCompletedProcedure(
-    stateWithDueMeleeHitRetaliatoryDamage(result.state),
+    stateWithDueMeleeHitRetaliatoryDamage(stateAfterForcedMovement(result)),
   );
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
+}
+
+/** The battle once its riders have answered for the pushes and teleports. */
+function stateAfterForcedMovement({
+  state,
+  shovePushes = [],
+  teleports = [],
+}: Extract<BattleResolutionResult, { readonly tag: "resolved" }>): BattleState {
+  return teleports.reduce(
+    (battle, outcome) =>
+      battleWithRidePartedAt(
+        battle,
+        outcome.kind === "selfTeleport" ? outcome.actorId : outcome.travellerId,
+      ),
+    battleAfterCreaturesWereMoved(state, creaturesMovedByPushes(shovePushes)),
+  );
 }
 
 /** The battle without the grapples and other holds that have ended. */
@@ -558,11 +581,14 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
-      ended.interruptStack.length > 0 ||
-        ended.subjectResolutionPhase.kind === "subjectContinuation"
+      subjectIsInProgress(ended)
         ? ended
-        : battleWithoutLeavingSummonedCreatures(
-            battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
+        : battleWithRidesUpToDate(
+            battleWithoutLeavingSummonedCreatures(
+              battleStateWithRecordedDeaths(
+                advancePastActorWithoutTurns(ended),
+              ),
+            ),
           ),
     ),
   );

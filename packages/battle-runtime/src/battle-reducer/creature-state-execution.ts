@@ -445,6 +445,7 @@ export function combatantSnapshot(
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
     ...optionalProperty("summonerId", combatant.summoning?.summonerId),
+    ...optionalProperty("mountId", combatant.riding?.mountId),
     initiative: combatant.initiative,
     hp: combatant.hp,
     maxHp: effectiveHitPointMaximum(combatant),

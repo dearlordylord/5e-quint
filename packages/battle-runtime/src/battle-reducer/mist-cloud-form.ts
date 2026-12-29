@@ -301,6 +301,13 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   completeSuggestedActivity: null,
   // A jump is another method of movement than its Fly Speed.
   fixedCostMovementReplacement: "moveOtherwise",
+  mountCreature: "moveOtherwise",
+  // It is off its mount already, and a mount isn't the one who does these.
+  dismount: null,
+  moveMount: null,
+  standMountFromProne: null,
+  directMount: null,
+  saveToStayMounted: null,
   grantedAreaSaveDamageAction: null,
   replaceSelfTransformationMode: null,
   executeCompelledGrovel: null,

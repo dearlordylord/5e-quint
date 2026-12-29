@@ -232,7 +232,7 @@
     "packages/mcp/src/cancelled-battle-action.test.ts": 2,
     "packages/mcp/src/chatgpt/allocated-damage-input.test.ts": 1,
     "packages/mcp/src/chatgpt/attack-target-input-guidance.test.ts": 8,
-    "packages/mcp/src/chatgpt/battle-area-input-guidance.test.ts": 13,
+    "packages/mcp/src/chatgpt/battle-area-input-guidance.test.ts": 12,
     "packages/mcp/src/chatgpt/battle-newcomer-recovery.test.ts": 20,
     "packages/mcp/src/chatgpt/dead-creature-revival-input.test.ts": 2,
     "packages/mcp/src/chatgpt/frightened-source-input-guidance.test.ts": 1,

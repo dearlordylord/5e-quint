@@ -58,6 +58,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       // A new light gets its identity from its position.
       "movableLightPlacement.lights": "order",
       "movement.additionalSpeedSegments": "order",
+      "movementCostArea.crossings": "set",
       // The spell damages its targets in this order.
       "objectContactTargets.targetIds": "order",
       "objectDropResolution.outcomes": "set",

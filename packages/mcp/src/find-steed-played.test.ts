@@ -10,11 +10,9 @@ import {
   confirmsEachRelationship,
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
-import { tenFeet } from "./damage-reaction-battle.test-support.ts";
 import {
   accepted,
   type CharacterWishes,
-  createsCharacter,
 } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
@@ -27,60 +25,37 @@ import {
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import {
-  JsonSchema,
-  type Played,
-} from "./damage-reaction-played.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   hitPointsOf,
-  type Json,
   offeredCommands,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import {
+  appears,
+  cancelsAction,
+  checkpointOf,
+  COMMON,
+  creatureOf,
+  FEY,
+  FIEND,
+  findSteed,
+  MONSTER,
+  nextTurn,
+  PALADIN,
+  plays,
+  SORCERER,
+  STEED,
+  walksAwayFrom,
+} from "./find-steed-played.test-support.ts";
 
-const PALADIN = "paladin";
-const SORCERER = "sorcerer";
 const WARLOCK = "warlock";
-const MONSTER = "monster";
-const STEED = "steed";
 const SECOND_STEED = "second-steed";
 const CAST_REACTION_SPELL = "castTriggeredReactionSpell";
 const OGRES_HIT_POINTS = 68;
-
-const COMMON = ["background_soldier", "species_human", "option_b"];
-const PALADIN_WISHES: CharacterWishes = {
-  name: PALADIN,
-  classPath: [
-    "class_paladin",
-    "class_paladin",
-    "class_paladin",
-    "class_paladin",
-    "class_paladin",
-  ],
-  abilityScores: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 },
-  options: [...COMMON, "two_and_one:str:con"],
-};
-const SORCERER_WISHES: CharacterWishes = {
-  name: SORCERER,
-  classPath: [
-    "class_sorcerer",
-    "class_sorcerer",
-    "class_sorcerer",
-    "class_sorcerer",
-    "class_sorcerer",
-  ],
-  abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
-  options: [
-    ...COMMON,
-    "two_and_one:cha:con",
-    "shield",
-    "ice_knife",
-    "scorching_ray",
-  ],
-};
 
 const WARLOCK_WISHES: CharacterWishes = {
   name: WARLOCK,
@@ -94,91 +69,6 @@ const WARLOCK_WISHES: CharacterWishes = {
   abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
   options: [...COMMON, "two_and_one:cha:con", "hellish_rebuke"],
 };
-
-/** The tools make the Paladin and an ally, who act before the monster. */
-async function startsBattle(
-  table: Table,
-  statBlockId: string,
-  ally: CharacterWishes,
-): Promise<void> {
-  const joins = async (wishes: CharacterWishes, initiative: number) => ({
-    kind: "characterSession",
-    characterId: await createsCharacter(table, wishes),
-    combatantId: wishes.name,
-    initiative,
-    ammunitionStocks: [],
-  });
-  await table.played("start_battle", {
-    battleId: "battle:steed",
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      await joins(PALADIN_WISHES, 18),
-      await joins(ally, 12),
-      {
-        kind: "statBlock",
-        statBlockId,
-        combatantId: MONSTER,
-        initiative: 7,
-        ammunitionStocks: [],
-        admissionSource: { kind: "encounterParticipant" },
-      },
-    ],
-  });
-}
-
-const plays =
-  (
-    surface: (typeof SURFACES)[number],
-    play: (table: Table) => Promise<void>,
-    { statBlockId = "stat_block_ogre", ally = SORCERER_WISHES } = {},
-  ) =>
-  () =>
-    Table.openSaved(surface, async (table) => {
-      await startsBattle(table, statBlockId, ally);
-      await play(table);
-    });
-
-const FormsSchema = Schema.Struct({
-  forms: Schema.Array(
-    Schema.Struct({
-      formOrdinal: Schema.Number,
-      creatureType: Schema.String,
-    }),
-  ),
-});
-const FEY = { creatureType: "fey" };
-const FIEND = { creatureType: "fiend" };
-
-/** The steed appears beside its caster, unless `value` says otherwise. */
-const appears =
-  ({ creatureType }: typeof FEY, value: Json = {}): Answer =>
-  (hole) =>
-    hole.kind === "summonedCreaturePlacement"
-      ? {
-          value: {
-            combatantId: STEED,
-            formOrdinal: Schema.decodeUnknownSync(FormsSchema)(hole).forms.find(
-              (form) => form.creatureType === creatureType,
-            )?.formOrdinal,
-            positionId: "beside-the-paladin",
-            distanceFeet: 5,
-            occupancy: "unoccupied",
-            ...value,
-          },
-        }
-      : undefined;
-
-type Act = Parameters<Parameters<Table["act"]>[0]>[0];
-/** The casting with a Spell Slot is listed first, before Faithful Steed's. */
-function findSteed(casting: "spellSlot" | "faithfulSteed") {
-  let earlier = casting === "spellSlot" ? 0 : -1;
-  return ({ label }: Act) => label === "Find Steed" && ++earlier === 1;
-}
-
-/** Ends the turn, and gives the battle at the start of the next one. */
-const nextTurn = (table: Table): Promise<Played> =>
-  table.act(({ label }) => label === "End Turn", []);
 
 const slams = (table: Table, answers: readonly Answer[]) =>
   table.act(
@@ -224,13 +114,6 @@ const monsterAttacks = (
     [attacksFrom(targetId, 5), ...answers],
   );
 
-const walksAwayFrom =
-  (reactorId: string): Answer =>
-  ({ kind }) =>
-    kind === "movement"
-      ? { value: tenFeet("walk", [{ reactorId, distanceFeet: 5 }]) }
-      : undefined;
-
 /** From the Paladin's turn to the Sorcerer's, with a steed at 17 Hit Points. */
 async function sorcerersTurnWithAWoundedSteed(table: Table): Promise<void> {
   await table.act(findSteed("spellSlot"), [appears(FEY)]);
@@ -246,15 +129,6 @@ async function sorcerersTurnWithAWoundedSteed(table: Table): Promise<void> {
   await table.endTurn();
   await table.endTurn();
 }
-
-const checkpointOf = (played: Played) =>
-  played.operation.result.envelope.checkpoint;
-const creatureOf = (played: Played, id: string) =>
-  checkpointOf(played).combatants.find(({ combatantId }) => combatantId === id);
-
-const CancellationSchema = Schema.Struct({
-  actionCancellation: Schema.Struct({ arguments: JsonSchema }),
-});
 
 const CharactersSchema = Schema.Struct({
   characters: Schema.Array(JsonSchema),
@@ -502,13 +376,7 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
         );
       }
 
-      await accepted(
-        table,
-        "cancel_battle_action",
-        Schema.decodeUnknownSync(CancellationSchema)(
-          await accepted(table, "read_battle_state", {}),
-        ).actionCancellation.arguments,
-      );
+      await cancelsAction(table);
       const next = await nextTurn(table);
       expect(checkpointOf(next).currentActorId).toBe(SORCERER);
       expect(creatureOf(next, STEED)).toBeUndefined();

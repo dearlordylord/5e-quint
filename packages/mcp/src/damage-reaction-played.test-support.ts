@@ -56,6 +56,7 @@ export const PlayedSchema = Schema.Struct({
             Schema.Struct({
               combatantId: Schema.String,
               summonerId: Schema.optionalKey(Schema.String),
+              mountId: Schema.optionalKey(Schema.String),
               hp: Schema.Number,
               conditions: Schema.Array(Schema.String),
               reactionAvailable: Schema.Boolean,

@@ -201,20 +201,23 @@ describe("Battle area input guidance", () => {
     );
   });
 
-  it("pins the reach answer to the creature and the attached monster", () => {
-    const attachedMonsterReachRequest = {
-      kind: "monsterDetacherWithin5Feet",
+  it.each([
+    ["attachedMonsterReachRequest", "monsterDetacherWithin5Feet"],
+    ["mountReachRequest", "mountWithin5Feet"],
+  ] as const)("pins the answer to the creatures in %s", (field, kind) => {
+    const fact = {
+      kind,
       actorId,
-      targetId: combatantId("synthetic-attached-monster"),
+      targetId: combatantId("synthetic-reached-creature"),
     } as const;
     const hole = {
       kind: "targetSpatialFacts",
       holeId: holeBase.holeId,
       holeInstanceKey: holeBase.holeInstanceKey,
-      label: "Synthetic reach of an attached monster",
+      label: "Synthetic reach of another creature",
       requiresTableSpatialFact: true,
-      attachedMonsterReachRequest,
-    } satisfies BattleHole;
+      [field]: fact,
+    } as BattleHole;
     expect(
       Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
     ).toBe(true);
@@ -228,7 +231,6 @@ describe("Battle area input guidance", () => {
       holeId: hole.holeId,
       spatialFacts,
     });
-    const fact = attachedMonsterReachRequest;
 
     expect(validate(fill([fact])).valid).toBe(true);
     expect(validate(fill([])).valid).toBe(false);
@@ -236,9 +238,7 @@ describe("Battle area input guidance", () => {
     expect(
       validate(fill([{ ...fact, targetId: "another-monster" }])).valid,
     ).toBe(false);
-    expect(guidance.instructions.join(" ")).toContain(
-      "matching attachedMonsterReachRequest",
-    );
+    expect(guidance.instructions.join(" ")).toContain(`matching ${field}`);
   });
 
   it.each([

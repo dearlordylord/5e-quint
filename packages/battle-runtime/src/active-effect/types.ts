@@ -219,6 +219,8 @@ export type ControlledVerticalSuspensionActiveEffect = BattleSpellEffectBase &
   BattleReplayAddressableEffect & {
     readonly kind: "controlledVerticalSuspension";
     readonly altitudeFeet: MovementFeet;
+    /** The creature let the spell take it, without a saving throw. */
+    readonly targetIsWilling?: true;
     readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
   };
 /** A barrier around the creature that nothing passes in or out. */

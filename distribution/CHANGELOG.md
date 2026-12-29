@@ -2,6 +2,26 @@
 
 ## 0.2.0 — unreleased
 
+- Added: mounted combat with the steed of Find Steed (ASSUMPTIONS A213). Six new
+  runtime commands: `mountCreature` (with `mountId`), `dismount`, `moveMount`,
+  `directMount` (with `mountAction`: `dash`, `disengage` or `dodge`),
+  `standMountFromProne` and `saveToStayMounted`. Mounting asks a
+  `targetSpatialFacts` hole for the fact in its `mountReachRequest`, a new fact
+  kind `mountWithin5Feet`. A mounted creature's snapshot has `mountId`, and
+  `move` isn't offered to it. When a rider owes the saving throw against falling
+  off, `saveToStayMounted` is the only act offered, whoever's turn it is. A
+  rider's Readied movement, and movement that a feature gives it, are shorter by
+  half its Speed, which it pays to get off. Other
+  mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
+- Plant Growth's Overgrowth runs in battle, through a new spell procedure,
+  `movementCostArea`. Its `spellAreaChoice` hole says `casterMayExcludeAreas`;
+  answer it with a `movementCostArea` value that names the area. The area stays
+  for the rest of the battle, in the snapshot's `movementCostAreas`. While there
+  is one, the `movement` hole asks for `movementCostArea`: state the feet of the
+  path inside each area, and each of them costs 4 feet of movement, plus the
+  extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217). A
+  jump of the Jump spell doesn't ask for it, since it keeps its own price.
+  Enrichment takes 8 hours to cast and stays outside battle.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction

@@ -1,6 +1,6 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-movement-cost-area
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
-// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.MOVEMENT_COST_AREA
 //
 // Movement path pricing: the runtime derives a move's cost from the path
 // segments the table supplies, instead of accepting a caller-supplied total.
@@ -16,7 +16,9 @@
 // smaller. A Speed halved in a Spirit Guardians Emanation doubles what each
 // foot costs a member (ASSUMPTIONS A100). Difficult Terrain and such an
 // Emanation cost a creature whose movement is kept free nothing extra (Freedom
-// of Movement, ASSUMPTIONS A127). Route and terrain adjudication stay
+// of Movement, ASSUMPTIONS A127). An area that a spell such as Plant Growth
+// overgrew has its own price for each foot, and the extra costs above are added
+// to it (ASSUMPTIONS A217). Route and terrain adjudication stay
 // with the table: the table says which segments are Difficult Terrain and how
 // the creature moves along each.
 import {
@@ -50,6 +52,8 @@ import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.t
 import {
   areaDifficultTerrainAreas,
   directionalPersistentAreaForMovementFact,
+  movementCostAreasPrice,
+  movementDistanceIsValid,
   sameDifficultTerrainArea,
 } from "./movement-areas.ts";
 import type { BoundDirectionalPersistentAreaEffect } from "./persistent-spell-area-binding.ts";
@@ -73,7 +77,7 @@ export type BattleMovementPathCostResult =
 export function carriedMovementPathCost(
   path: BattleMovementPath,
 ): BattleMovementPathCostResult {
-  return path.every(segmentDistanceIsValid)
+  return path.every(movementDistanceIsValid)
     ? {
         tag: "ok",
         distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
@@ -118,8 +122,9 @@ export const MIST_CLOUD_MOVEMENT_PATH_MESSAGE =
  * crawl. A segment inside a cited spell area's Difficult
  * Terrain needs the `areaDifficultTerrain` fact, and that fact needs at least
  * one such segment. The same holds for moving closer through a directional
- * persistent area and its `directionalPersistentAreaMovement` fact. A dragged
- * creature must be Grappled by the mover.
+ * persistent area and its `directionalPersistentAreaMovement` fact. The feet of
+ * a `movementCostArea` fact are part of the path's distance. A dragged creature
+ * must be Grappled by the mover.
  */
 export function priceBattleMovementPath(
   state: BattleState,
@@ -156,7 +161,15 @@ export function priceBattleMovementPath(
   if (directional.tag === "invalid") {
     return directional;
   }
-  let extraCostFeet = 0;
+  const costAreas = movementCostAreasPrice(
+    state,
+    value.movementCostArea,
+    distanceFeet,
+  );
+  if (costAreas.tag === "invalid") {
+    return costAreas;
+  }
+  let { extraCostFeet } = costAreas;
   for (const segment of segments) {
     const priced = priceBattleMovementPathSegment(
       state,
@@ -258,6 +271,15 @@ export function battleMovementPathDragsGrappledCreature(
   );
 }
 
+/** Each creature the mover's grapples drag along some segment, once. */
+export function battleMovementPathDraggedCreatureIds(
+  path: BattleMovementPath,
+): readonly CombatantId[] {
+  return [
+    ...new Set(path.flatMap((segment) => segment.draggedGrappledTargetIds)),
+  ];
+}
+
 /** Whether every segment of the path is climbing. */
 export function battleMovementPathIsClimbing(
   path: BattleMovementPath,
@@ -303,18 +325,12 @@ function movementPathActivity(
 const SEGMENT_DISTANCE_MESSAGE =
   "Movement path segment distance must be a positive integer.";
 
-function segmentDistanceIsValid({
-  distanceFeet,
-}: BattleMovementPathSegment): boolean {
-  return Number.isInteger(distanceFeet) && Number(distanceFeet) > 0;
-}
-
 function movementPathSegmentIssue(
   state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
-  if (!segmentDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
+  if (!movementDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
   if (
     plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"

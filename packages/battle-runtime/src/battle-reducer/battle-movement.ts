@@ -15,6 +15,7 @@ import {
   selfAltitudeMovementStillValid,
   applyControlledVerticalSuspensionMovement,
 } from "./controlled-vertical-suspension.ts";
+import { battleAfterOwnMovement } from "./mounted-combat.ts";
 import { readiedMovementBudgetForActor } from "./movement-holes.ts";
 import { plainStepMovementActivity } from "./movement-path.ts";
 import {
@@ -101,5 +102,8 @@ export function applyBattleMovement(
         : state.currentTurnResources,
     combatants,
   });
-  return applyControlledVerticalSuspensionMovement(movedState, movement);
+  return applyControlledVerticalSuspensionMovement(
+    battleAfterOwnMovement(movedState, movement),
+    movement,
+  );
 }

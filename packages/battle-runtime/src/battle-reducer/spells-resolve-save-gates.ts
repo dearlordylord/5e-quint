@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import { battleAfterAreaPushes } from "./mounted-combat.ts";
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import type {
@@ -2399,7 +2400,7 @@ export function resolveSaveGateDamageSpellAct(input: {
   }
   return settleSaveGateDamageCast({
     input,
-    state: spentResources.state,
+    state: battleAfterAreaPushes(spentResources.state, savingThrowArea),
     resolvedTargetDamages,
     failedTargets,
     objectDamages,

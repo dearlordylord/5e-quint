@@ -76,6 +76,12 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.creatureFalls": tool("report_creature_fall"),
   "runtimeCommand.dropProne": tool("drop_prone"),
+  "runtimeCommand.mountCreature": tool("mount_or_dismount"),
+  "runtimeCommand.dismount": tool("mount_or_dismount"),
+  "runtimeCommand.moveMount": tool("direct_mount"),
+  "runtimeCommand.directMount": tool("direct_mount"),
+  "runtimeCommand.standMountFromProne": tool("direct_mount"),
+  "runtimeCommand.saveToStayMounted": tool("stay_mounted"),
   "runtimeCommand.escapeGrappleWithMovement": tool("escape_grapple"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(
     "report_condition_attempt",

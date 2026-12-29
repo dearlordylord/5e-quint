@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 258,
-      "numerator": 247,
-      "percent": "95.7%"
+      "denominator": 259,
+      "numerator": 248,
+      "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 304,
-      "numerator": 290,
+      "denominator": 305,
+      "numerator": 291,
       "percent": "95.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 304,
-      "numerator": 302,
+      "denominator": 305,
+      "numerator": 303,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 258,
-      "numerator": 253,
+      "denominator": 259,
+      "numerator": 254,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11703,18 +11703,50 @@
           "ownerPath": "packages/battle-runtime/src/creature-type-warded-area.mbt.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-movement-cost-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored modal activation Surface record by shape: an instantaneous spell with a mode cast as a Magic action, whose point-origin Sphere sets the feet of movement that each foot costs and lets the caster exclude areas. A mode that takes hours stays unowned. The runtime owns the casting, keeps the area for the rest of the battle and prices each foot the table reports inside it (ASSUMPTIONS A217). Where the plants are and what the caster excludes stay with the table.",
+      "taskRefs": [
+        "SPELLS-L3-PLANT-GROWTH-QNT",
+        "SPELLS-L3-PLANT-GROWTH"
+      ],
+      "title": "Spell invocation overgrows an area where each foot of movement costs more",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/movement-cost-area.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 304,
-        "numerator": 290,
+        "denominator": 305,
+        "numerator": 291,
         "percent": "95.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 304,
-        "numerator": 302,
+        "denominator": 305,
+        "numerator": 303,
         "percent": "99.3%"
       }
     },
@@ -16879,6 +16911,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+          },
+          {
             "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
             "runtime": "battle",
             "status": "covered",
@@ -16985,6 +17023,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-creature-type-warded-area-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.MOVEMENT_COST_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's area sets what each foot of movement through it costs, for the rest of the battle"
+          }
+        ],
+        "profileId": "spell.invocation-movement-cost-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
         ]
       }
     ],
@@ -33614,6 +33668,22 @@
         "spell.invocation-turn-end-ethereal-phase"
       ],
       "taskId": "SPELLS-L3-BLINK"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model charges 4 feet for each foot inside an area and 1 foot outside, adds Difficult Terrain's extra foot, counts a foot inside two areas once, and refuses a report that names an area that isn't there or more feet than the walk has.",
+      "profileIds": [
+        "spell.invocation-movement-cost-area"
+      ],
+      "taskId": "SPELLS-L3-PLANT-GROWTH-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Plant Growth from its Surface record and refuse records of another shape. They cast it, walk through one and two areas, crawl, cross Difficult Terrain with and without Freedom of Movement, walk against a Gust of Wind and in a Spirit Guardians Emanation, jump with the Jump spell, refuse reports that don't fit and walks that cost too much, and keep the area when its caster is dead and against Dispel Magic. The focused MBT replays two casters who grow areas and walk in turns.",
+      "profileIds": [
+        "spell.invocation-movement-cost-area"
+      ],
+      "taskId": "SPELLS-L3-PLANT-GROWTH"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33664,14 +33734,14 @@
         "installedUnitDenominator": 257,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 254,
-        "profileSubsetSupportedUnits": 92,
+        "profileFactDenominator": 255,
+        "profileSubsetSupportedUnits": 93,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 63
+        "unsupportedOrOtherUnits": 62
       },
       {
         "executableUnitDenominator": 157,
@@ -64650,15 +64720,7 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
-              "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature."
-            },
-            "mechanic": "riding the steed as a controlled mount"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
+              "owner": "future steed owner",
               "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
             },
             "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
@@ -64666,7 +64728,7 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
+              "owner": "future steed owner",
               "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
             },
             "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
@@ -64700,7 +64762,8 @@
           "the Otherworldly Steed's Armor Class, Hit Points, Speeds and Slam for the level of the slot and the caster's spell attack modifier",
           "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
           "another casting replaces the steed",
-          "the steed disappears when it drops to 0 Hit Points or its caster dies"
+          "the steed disappears when it drops to 0 Hit Points or its caster dies",
+          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)"
         ],
         "tag": "profile-subset-supported"
       },
@@ -64764,7 +64827,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/find-steed-played.test.ts"
+          "packages/mcp/src/find-steed-played.test.ts",
+          "packages/mcp/src/mounted-combat-played.test.ts"
         ]
       },
       "unitId": "find_steed"
@@ -68459,19 +68523,124 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached table/spatial/exploration/economy owner",
-          "reason": "Plant Growth supplies table-facing terrain and agriculture facts, but promoted battle runtime does not own normal-plant area membership, excluded-area geometry, pathfinding or travel-pacing derivation through overgrown terrain, plant-world state, harvest timing, food yield, or settlement economy."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime movement cost area owner plus table spatial owner",
+          "reason": "The runtime owns spell admission, resource spend, the area's name and the price of movement. Where the area is, and how many feet of a path are inside it, are caller-supplied facts."
         },
-        "reason": "Plant Growth is authored and installed as an SRD Surface Spell Definition with a modal Action Overgrowth or 8-hour Enrichment casting, 150-foot range, V/S components, Instantaneous spell duration, Overgrowth point-origin 100-foot-radius Sphere, normal-plant overgrowth, 4-feet-per-1-foot movement cost, caster-chosen excluded areas of any size, and Enrichment half-mile-radius plant enrichment for 365 days with twice-normal harvested food yield and one Plant Growth benefit per year. Task 1 claims no promoted battle-runtime profile because normal-plant area membership, excluded-area geometry, pathfinding and movement-distance derivation through overgrown terrain, table-travel effects, plant-world state, harvest timing, food yield, and settlement economy are runtime-detached table/spatial/exploration/economy facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "downtime agriculture owner",
+              "reason": "Its casting time is 8 hours, and its richer harvest over 365 days changes nothing in a battle."
+            },
+            "mechanic": "Enrichment, cast over 8 hours"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The battle keeps no map and no plants. The table says where the plants grow before it names the area."
+            },
+            "mechanic": "whether the area holds normal plants, and which areas the caster excludes"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future readied movement cost area owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and this one isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The question about a rolled sphere asks for no terrain, so the table rules on what the plants do to it."
+            },
+            "mechanic": "a Resilient Sphere rolled through the plants"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future battle setup movement cost area owner",
+              "reason": "The overgrown area outlasts a battle, but a battle starts without such areas and its setup has no field to name one."
+            },
+            "mechanic": "plants overgrown before the battle"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-movement-cost-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Plant Growth admission owner",
+          "reason": "Plant Growth is a spell-slot casting with table-supplied area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting of Overgrowth from the authored SRD Plant Growth Unit, spending a level-3-or-higher Spell Slot",
+          "a 100-foot-radius Sphere on a point within 150 feet, less the areas the caster excludes, named by the table",
+          "each foot of movement inside the area costs 4 feet, with other extra feet added (ASSUMPTIONS A217)",
+          "the area stays for the rest of the battle, since the spell is Instantaneous"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-PLANT-GROWTH"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-movement-cost-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movement-cost-area.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored modal activation Surface record by shape: an instantaneous spell with a mode cast as a Magic action, whose point-origin Sphere sets the feet of movement that each foot costs and lets the caster exclude areas. A mode that takes hours stays unowned. The runtime owns the casting, keeps the area for the rest of the battle and prices each foot the table reports inside it (ASSUMPTIONS A217). Where the plants are and what the caster excludes stay with the table.",
+          "taskRefs": [
+            "SPELLS-L3-PLANT-GROWTH-QNT",
+            "SPELLS-L3-PLANT-GROWTH"
+          ],
+          "title": "Spell invocation overgrows an area where each foot of movement costs more",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/movement-cost-area.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/plant_growth.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/plant-growth-played.test.ts"
+        ]
+      },
       "unitId": "plant_growth"
     },
     {
@@ -73414,6 +73583,7 @@
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/plant-growth-played.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
@@ -78165,14 +78335,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.owned-consumable-healing"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/potion-of-healing-created-play.test.ts"
+        ]
       },
       "unitId": "potion_of_healing"
     },

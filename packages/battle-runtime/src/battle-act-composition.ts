@@ -1,3 +1,4 @@
+import { effectiveHeldOwnedItem } from "./battle-reducer/character-effective-loadout.ts";
 import {
   monkFocusResourceForActor,
   monkFocusFlurryOfBlowsStrikeCount,
@@ -98,7 +99,10 @@ import type {
   OngoingFeatureLifecycleProfile,
   OngoingFeatureSenseGrant,
 } from "./unit-feature-execution-constants.ts";
-import { characterProcedureBinding } from "./character-execution-queries.ts";
+import {
+  characterHeldItemProcedureRef,
+  characterProcedureBinding,
+} from "./character-execution-queries.ts";
 import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
@@ -720,27 +724,16 @@ function intrinsicSubjectPresentation(
 ): BattleActPresentation | undefined {
   if (
     subject.tag === "runtimeCommand" &&
+    subject.command === "consumeHeldPotion"
+  ) {
+    return heldPotionPresentation(state, subject);
+  }
+  if (
+    subject.tag === "runtimeCommand" &&
     (subject.command === "opportunityAttack" ||
       subject.command === "retaliationAttack")
   ) {
-    const attack = attackActionOptionsForActor(state, subject.reactorId).find(
-      (candidate) =>
-        boundAttackExecutionSelectionMatchesOption(subject, candidate),
-    );
-    if (attack === undefined) return undefined;
-    const name = attackActionOptionPresentationName(
-      state,
-      context,
-      subject.reactorId,
-      attack,
-    );
-    return Result.isFailure(name)
-      ? { kind: "presentationIssue", issue: name.failure }
-      : {
-          kind: "attack",
-          procedureRef: subject.procedureRef,
-          name: name.success,
-        };
+    return reactionAttackPresentation(state, context, subject);
   }
   const attackSubject = isWeaponAttackActSubject(subject) ? subject : undefined;
   if (attackSubject !== undefined) {
@@ -767,6 +760,60 @@ function intrinsicSubjectPresentation(
     return undefined;
   }
   return statBlockProcedureOrIntrinsicPresentation(state, context, subject);
+}
+
+function reactionAttackPresentation(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    IntrinsicBattleSubject,
+    {
+      readonly tag: "runtimeCommand";
+      readonly command: "opportunityAttack" | "retaliationAttack";
+    }
+  >,
+): BattleActPresentation | undefined {
+  const attack = attackActionOptionsForActor(state, subject.reactorId).find(
+    (candidate) =>
+      boundAttackExecutionSelectionMatchesOption(subject, candidate),
+  );
+  if (attack === undefined) return undefined;
+  const name = attackActionOptionPresentationName(
+    state,
+    context,
+    subject.reactorId,
+    attack,
+  );
+  return Result.isFailure(name)
+    ? { kind: "presentationIssue", issue: name.failure }
+    : {
+        kind: "attack",
+        procedureRef: subject.procedureRef,
+        name: name.success,
+      };
+}
+
+function heldPotionPresentation(
+  state: BattleState,
+  subject: Extract<
+    IntrinsicBattleSubject,
+    { readonly tag: "runtimeCommand" }
+  > & { readonly command: "consumeHeldPotion" },
+): BattleActPresentation | undefined {
+  const actor = state.combatants.get(subject.actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return undefined;
+  const held = effectiveHeldOwnedItem(state, actor);
+  const consumable = actor.origin.heldConsumable;
+  if (held?.instanceId !== subject.instanceId || consumable === undefined)
+    return undefined;
+  const procedureRef = characterHeldItemProcedureRef(actor.origin.execution, {
+    kind: "heldConsumable",
+    instanceId: subject.instanceId,
+  });
+  return procedureRef === undefined
+    ? undefined
+    : { kind: "unit", procedureRef, unitId: consumable.definitionId };
 }
 
 /** The attacks the act can be among: those after its weapon change, if any. */
@@ -955,6 +1002,8 @@ function tableReportSummary(
   subject: IntrinsicBattleSubject,
 ): string | undefined {
   if (subject.tag !== "runtimeCommand") return undefined;
+  if (subject.command === "saveToStayMounted")
+    return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
   if (subject.command === "reportLightExposure") {
     return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
   }
@@ -1616,6 +1665,12 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   standFromProne: "Stand",
   detachFromCreature: "Detach",
   dropProne: "Drop Prone",
+  mountCreature: "Mount",
+  dismount: "Dismount",
+  moveMount: "Move Mount",
+  directMount: "Direct Mount",
+  standMountFromProne: "Stand Mount Up",
+  saveToStayMounted: "Stay Mounted Saving Throw",
   escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
@@ -1692,9 +1747,10 @@ function intrinsicActPresentationLabel(
         ? `${INTRINSIC_ACTION_LABELS.escapeGrapple} (${ESCAPE_GRAPPLE_SKILL_NAMES[value.skill]})`
         : INTRINSIC_ACTION_LABELS[value.action],
     ),
-    byTag(
-      "runtimeCommand",
-      (value) => INTRINSIC_RUNTIME_COMMAND_LABELS[value.command],
+    byTag("runtimeCommand", (value) =>
+      value.command === "directMount"
+        ? `${INTRINSIC_RUNTIME_COMMAND_LABELS.directMount}: ${INTRINSIC_ACTION_LABELS[value.mountAction]}`
+        : INTRINSIC_RUNTIME_COMMAND_LABELS[value.command],
     ),
     byTag("bonusAction", (value) =>
       value.action === "offHandAttack"

@@ -1163,6 +1163,7 @@ function initialBattleState(
     helpAbilityChecks: [],
     grapples: [],
     emanationAuraMembers: [],
+    movementCostAreas: [],
     pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,

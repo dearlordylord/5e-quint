@@ -1072,6 +1072,7 @@ export function spellAreaChoiceHole(
           | "creatureTypeWardedArea"
           | "sunlightEmission"
           | "soundlessArea"
+          | "movementCostArea"
           | "magicSuppressionEmanation"
           | "magicSuppressionOngoingSpellEffect"
           | "persistentAreaSaveDamage"
@@ -1100,6 +1101,9 @@ export function spellAreaChoiceHole(
         : invocation.targeting,
     ...(spellAreaNeedsCasterSight(invocation, chosenBy)
       ? { requiresCasterSight: true as const }
+      : {}),
+    ...(invocation.procedure === "movementCostArea"
+      ? { casterMayExcludeAreas: true as const }
       : {}),
   };
 }
@@ -1133,6 +1137,7 @@ export function spellAreaChoiceHoleId(
         | "creatureTypeWardedArea"
         | "sunlightEmission"
         | "soundlessArea"
+        | "movementCostArea"
         | "magicSuppressionEmanation"
         | "magicSuppressionOngoingSpellEffect"
         | "persistentAreaSaveDamage"

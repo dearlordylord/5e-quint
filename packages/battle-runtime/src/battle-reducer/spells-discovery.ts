@@ -251,6 +251,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       soundlessArea: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      movementCostArea: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicalDarknessPointOrigin: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicSuppressionEmanation: (value) =>

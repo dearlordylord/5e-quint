@@ -26,7 +26,7 @@ type WillingTargetSaveInvocation =
   BattleExecutableSpellInvocation<UnwillingTargetSaveInvocation>;
 
 export type WillingTargetSaveGate =
-  | { readonly tag: "affected" }
+  | { readonly tag: "affected"; readonly targetIsWilling: boolean }
   | { readonly tag: "unaffected" }
   | {
       readonly tag: "resolutionRequired";
@@ -90,7 +90,7 @@ export function resolveWillingTargetSaveGate(input: {
   );
   if (targetIsWilling) {
     return input.savingThrowOutcomes === undefined
-      ? { tag: "affected" }
+      ? { tag: "affected", targetIsWilling: true }
       : {
           tag: "resolutionRequired",
           resolution: invalidResult(
@@ -136,5 +136,5 @@ export function resolveWillingTargetSaveGate(input: {
   }
   return validation.success.outcomes[0]?.succeeded === true
     ? { tag: "unaffected" }
-    : { tag: "affected" };
+    : { tag: "affected", targetIsWilling: false };
 }

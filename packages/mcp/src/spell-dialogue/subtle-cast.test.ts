@@ -54,6 +54,7 @@ test("no subtle spell drops out of the sweep unseen", () => {
       "daylight",
       "dimension_door",
       "phantasmal_force",
+      "plant_growth",
     ]),
   );
   expect(

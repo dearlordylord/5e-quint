@@ -88,6 +88,13 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   standFromProne: "move",
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: "action",
+  mountCreature: "move",
+  dismount: "move",
+  // A creature that rolled what it does directs nobody.
+  moveMount: "action",
+  directMount: "action",
+  standMountFromProne: "action",
+  saveToStayMounted: "neither",
   // With no action there is none to interact with an object during (SRD 5.2.1
   // "Your Turn").
   interactWithObject: "action",
