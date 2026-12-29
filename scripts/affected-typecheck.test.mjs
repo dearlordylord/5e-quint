@@ -801,3 +801,58 @@ test("spell targeting changes require all three complete Total Cover play consum
       plan(["packages/battle-runtime/src/battle-reducer/other.ts"])[field],
     );
 });
+
+test("healing potion data requires the complete wand inventory consumer", () => {
+  const plan = (paths) =>
+    verificationPlan({
+      base: "base",
+      revision: "head",
+      paths,
+      lintPaths: [],
+      packages,
+      affected: packages,
+    });
+  const expected = [
+    {
+      package: "@dnd/character-battle-runtime",
+      cwd: "packages/character-battle-runtime",
+      argv: [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "test",
+        "src/wand-of-paralysis-sdk-handoff.test.ts",
+      ],
+    },
+  ];
+  for (const extension of ["dhall", "json"]) {
+    const producer = `packages/surface/content/magic_item_potions_of_healing.${extension}`;
+    assert.deepEqual(plan([producer]).earlyTests, expected);
+    assert.deepEqual(plan([producer, producer]).earlyTests, expected);
+    for (const field of [
+      "packages",
+      "typechecks",
+      "typecheckExecution",
+      "tests",
+      "lints",
+    ])
+      assert.deepEqual(
+        plan([producer])[field],
+        plan(["packages/surface/content/other.json"])[field],
+      );
+  }
+  for (const path of [
+    "packages/surface/content/magic_item_potions_of_healing.json.bak",
+    "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts",
+  ])
+    assert.deepEqual(plan([path]).earlyTests, []);
+  const catalog = "packages/mcp/src/chatgpt/battle-tool-registration.ts";
+  assert.deepEqual(
+    plan([
+      catalog,
+      "packages/surface/content/magic_item_potions_of_healing.json",
+    ]).earlyTests,
+    [...expected, ...plan([catalog]).earlyTests],
+  );
+});
