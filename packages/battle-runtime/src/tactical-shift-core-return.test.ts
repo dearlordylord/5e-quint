@@ -8,6 +8,7 @@ import {
   battleActUnitPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
+import * as battleActs from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import * as damageRelationships from "./battle-reducer/damage-relationship-decisions.ts";
@@ -525,7 +526,7 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
   expect(secondWindUses(ended)).toBe(2);
 });
 
-function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
+function targetReadyRay(spikeDamage: BattleRuntimeTransactionResult) {
   const { ray, release } = releaseRay(spikeDamage, coreRay);
   const targetHole = transactionHoleForTest(release, "targetChoice");
   const target = spellTargetFill(
@@ -546,6 +547,11 @@ function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
     ],
   });
   const attack = transactionHoleForTest(targeted, "attackRoll");
+  return { ray, targeted, attack };
+}
+
+function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
+  const { ray, targeted, attack } = targetReadyRay(spikeDamage);
   const rolled = answer(
     targeted,
     ray,
@@ -643,6 +649,129 @@ test("selected Ready Ray can read the Fighter's HP after applying damage", ({
   readyRayResponse(pending.session);
   expect(fighterState(pending.session.state).hp).toBe(14);
   expect(observedHp).toEqual([14]);
+});
+
+test.for(["miss", "unasked damage"] as const)(
+  "a selected Ready Ray returns only after an accepted miss (%s)",
+  (scenario, { onTestFinished }) => {
+    const { ray, targeted, attack } = targetReadyRay(
+      openSpikeRoll(startFighterTurn()),
+    );
+    const hit = answer(
+      targeted,
+      ray,
+      attackRollFill(attack, {
+        total: 15 + Number(attack.attackBonus),
+        naturalD20: 15,
+      }),
+    );
+    const unaskedDamage = damageRollFill(
+      transactionHoleForTest(hit, "rolledDice"),
+      4,
+    );
+    const execute = attackExecution.executeCandidateAttack;
+    type Program = Parameters<typeof execute>[0];
+    const callerReads: unknown[] = [];
+    function* caller(child: Program): Program {
+      const completion = yield* child;
+      callerReads.push(
+        yield {
+          kind: "read",
+          query: (state) => {
+            const wizard = requireCombatant(state, wizardId);
+            return {
+              ready: state.readiedSpells.has(wizardId),
+              concentrating: wizard.concentration !== null,
+              reaction: wizard.reactionAvailable,
+            };
+          },
+        },
+      );
+      return completion;
+    }
+    const host = vi
+      .spyOn(attackExecution, "executeCandidateAttack")
+      .mockImplementation((child, state, settle) =>
+        execute(caller(child), state, settle),
+      );
+    onTestFinished(() => host.mockRestore());
+    const miss = attackRollFill(attack, {
+      total: 1 + Number(attack.attackBonus),
+      naturalD20: 1,
+    });
+    if (scenario === "unasked damage") {
+      const refused = answer(targeted, ray, miss, unaskedDamage);
+      expect(refused.tag).toBe("invalid");
+      expect(callerReads).toEqual([]);
+      return;
+    }
+    const finished = requireSettled(answer(targeted, ray, miss));
+    expect(fighterState(finished.session.state)).toMatchObject({
+      hp: 26,
+      speed: 30,
+    });
+    expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
+    expect(callerReads).toEqual([
+      { ready: false, concentrating: false, reaction: false },
+    ]);
+  },
+);
+
+test("a selected Core return cannot publish a session that failed final settlement", ({
+  onTestFinished,
+}) => {
+  const { ray, rolled, damage } = readyRayDamageRoll(
+    openSpikeRoll(startFighterTurn(true)),
+  );
+  const pending = transactionNextAnswerForTest(answer(rolled, ray, damage));
+  const response = readyRayResponse(pending.session);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const discover = battleActs.discoverBattleActs;
+  const finalDiscovery = vi
+    .spyOn(battleActs, "discoverBattleActs")
+    .mockImplementation((session) =>
+      fighterState(session.state).hp === 22 &&
+      session.state.interruptStack.length === 0
+        ? []
+        : discover(session),
+    );
+  onTestFinished(() => finalDiscovery.mockRestore());
+  const operation = declineRayOperation(response);
+  const failed = settleBattleRuntimeTransaction({ ...pending, operation });
+  expect(failed).toMatchObject({
+    tag: "defect",
+    issue: { tag: "emptyActsAtSettledPoint" },
+  });
+  expect(failed.resolution.session).toBe(pending.session);
+  expect(fighterState(failed.resolution.session.state)).toMatchObject({
+    hp: 14,
+    speed: 20,
+  });
+  const used = settleBattleRuntimeTransaction({ ...pending, operation });
+  expect(used).toMatchObject({
+    tag: "defect",
+    issue: { tag: "foreignTransaction" },
+  });
+  finalDiscovery.mockRestore();
+  const recovered = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      structuredClone(retained),
+      undefined,
+      new Map([[rayImplementationId, coreRay]]),
+    ),
+  );
+  if (recovered.transaction === null)
+    throw new Error("Expected a fresh native response.");
+  const finished = declineRayResponse(
+    { session: recovered.session, transaction: recovered.transaction },
+    readyRayResponse(recovered.session),
+  );
+  expect(fighterState(finished.session.state)).toMatchObject({
+    hp: 22,
+    speed: 20,
+  });
 });
 
 test.for(["decline", "rebuke", "throw"] as const)(
