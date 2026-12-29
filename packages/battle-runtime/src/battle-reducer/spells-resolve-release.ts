@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
@@ -98,6 +99,7 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -1203,7 +1205,16 @@ function resolveTargetedSpellRelease(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Readied spell target must be a combatant within the selected spell's supported range.",
+      storedGlyphRetargetingMatches
+        ? "Readied spell target must be a combatant within the selected spell's supported range."
+        : spellTargetRefusal(
+            "Readied spell target must be a combatant within the selected spell's supported range.",
+            input.state,
+            input.subject.actorId,
+            targetId,
+            invocation,
+            fillSet.targetSpatialFacts,
+          ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1905,7 +1916,10 @@ function resolveTargetedSpellSourceDamagePreparation(
       result: invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       ),
     };
   }

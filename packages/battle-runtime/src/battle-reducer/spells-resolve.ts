@@ -175,6 +175,7 @@ import {
   isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
@@ -256,6 +257,7 @@ import {
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
 import {
+  spellTargetRefusal,
   isTargetNotTaken,
   spatialMeleeSpellAttackProxyPositionHole,
   spatialMeleeSpellAttackProxyPositionInvalidReason,
@@ -3091,7 +3093,15 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        input.state,
+        subject.actorId,
+        target.combatantId,
+        invocationForResolution,
+        fillSet.targetSpatialFacts,
+        spellTargetLegalityOptions,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -3191,7 +3201,15 @@ function resolveSpellActInternal(
         return invalidResult(
           input.state,
           "invalidFill",
-          "attack-redirection ward replacement spell target must be legal for the selected spell.",
+          spellTargetRefusal(
+            "attack-redirection ward replacement spell target must be legal for the selected spell.",
+            input.state,
+            subject.actorId,
+            interdictionCheck.targetId,
+            invocationForResolution,
+            interdictionCheck.spatialFacts,
+            spellTargetLegalityOptions,
+          ),
         );
       }
       /* v8 ignore stop -- @preserve */
@@ -3987,7 +4005,10 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -4007,7 +4028,10 @@ function resolveSpellActInternal(
     return invalidResult(
       input.state,
       "invalidFill",
-      "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      damageRollAdjustmentRefusal(
+        spellReduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

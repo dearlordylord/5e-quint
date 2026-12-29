@@ -27,7 +27,6 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
-  MISMATCH,
   RESISTANCE_DIE,
   WRONG_D4,
   actsUpTo,
@@ -157,7 +156,10 @@ describe.each(SURFACES)(
             rollsFor("Spell turn-end damage (2d4)", [2, 2]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "runtimeProcedure");
         const burned = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [3]),
@@ -186,7 +188,10 @@ describe.each(SURFACES)(
             rollsFor("ends-turn-in-area damage", [5, 5]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const lit = await answersRest(table, [rollsFor(RESISTANCE_DIE, [3])]);
         // 68, less 10 radiant lowered by 3.
@@ -219,7 +224,10 @@ describe.each(SURFACES)(
             ],
           ),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table);
         const guarded = await answersRest(table, [
           rollsFor(RESISTANCE_DIE, [3]),
@@ -259,7 +267,10 @@ describe.each(SURFACES)(
             rollsFor("Turn-start damage (1d6)", [4]),
           ]),
         ).toBe(RESISTANCE_DIE);
-        expect(await refusals(table, WRONG_D4)).toEqual([MISMATCH, MISMATCH]);
+        expect(await refusals(table, WRONG_D4)).toEqual([
+          "filled die roll 5 is outside d4",
+          "filled dice count does not match current phase",
+        ]);
         await cannotCancel(table, "runtimeProcedure");
         const bound = await answersRest(table, [rollsFor(RESISTANCE_DIE, [3])]);
         // 68, less 5 piercing lowered by 1, then 4 piercing lowered by 3.

@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "../spells-targeting.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { spellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
@@ -933,7 +934,14 @@ function resolveTargetingSaveInterdiction(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "attack-redirection ward target must be a combatant within range.",
+      spellTargetRefusal(
+        "attack-redirection ward target must be a combatant within range.",
+        spellCastState,
+        input.actorId,
+        targetId,
+        input.invocation,
+        targetList.spatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
