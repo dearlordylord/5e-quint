@@ -44,3 +44,7 @@ ARM Node 24.22.3 with locked Rust, seed 1349, one trace and one sample per case 
 - Decline preserved AC 10, the Reaction and both payment resources. The Ray dealt 4 Cold, leaving 14 HP and Speed 20, and Runtime offered Hellish Rebuke. Declining it allowed Second Wind to heal once to 22 HP. End Turn advanced to the Druid.
 
 The two new traces exercised the free-cast and decline choices. They verified that the spell-slot choice was offered.
+
+## Both Shield payments on the baseline
+
+The corrected model and driver also ran unchanged on Runtime `5c6fd34545862bf28ced7b3df436c3d7c4a4f89f`. The detached run used exact tree `81a4a2eb6482f1893e72e8ff7cedce0826632b11`. Its two source blobs match the passing candidate input. Both new traces submitted the attack roll and failed at `doAnswerAttack`. The actual returned question requested damage (`rolledDice`) and offered no reaction. The model expected both legal Shield payments. The Fighter had 18 HP, AC 10, an available Reaction, one free use and an unspent Pact slot. Restore, refusal, correction and later effects were unreached. The six earlier traces were filtered. [Locked ARM log](baseline-5c6-payments-arm.log)
