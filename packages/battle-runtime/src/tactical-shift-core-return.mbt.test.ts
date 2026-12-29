@@ -1,0 +1,653 @@
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import { Result } from "effect";
+import { expect, it } from "vitest";
+import {
+  battleActUnitPresentation,
+  discoverBattleActs,
+} from "./battle-act-composition.ts";
+import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import {
+  booleanField,
+  defineDriver,
+  mbtPickSchemas,
+  numberFromQuintInt,
+  quintRecordField,
+  quintStateRecord,
+  stateCheck,
+} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  battlePendingTransactionEnvelopeForSession,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+  settleBattleRuntimeTransactionWithProcedure,
+  type BattlePendingTransaction,
+  type BattleRuntimeTransactionOperation,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
+import {
+  attackRollFill,
+  battleId,
+  cantripSpellInvocationRef,
+  characterSeed,
+  damageRollFill,
+  damageRollFillWithGroups,
+  findAct,
+  findHole,
+  interruptDecisionFill,
+  movementFill,
+  resource,
+  startBattleSessionRight,
+  supportedBattleUnitRef,
+  testCharacterD20Statistics,
+  testMovementPath,
+  unitFeatureDecisionFill,
+  unitLibrary,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  interruptChoiceResponderId,
+  type BattleFill,
+  type BattleHole,
+} from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { combatantId, type CombatantId } from "./identity.ts";
+import { snapshotBattle } from "./index.ts";
+import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
+import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  movementHazardTerrainAsAsked,
+  spellAct,
+  spellTargetFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+
+const actions = {
+  initOrdinaryHit: {},
+  initBufferedHit: {},
+  initNaturalMiss: {},
+  doCastSpikeGrowth: {},
+  doDruidEndTurn: {},
+  doReadyRay: {},
+  doWizardEndTurn: {},
+  doOfferSecondWind: {},
+  doRollHealing: { healingDie: mbtPickSchemas.int },
+  doUseSecondWind: {},
+  doChooseMoveFirst: {},
+  doMoveThroughSpikes: {},
+  doRollSpikeDamage: {
+    firstSpikeDie: mbtPickSchemas.int,
+    secondSpikeDie: mbtPickSchemas.int,
+  },
+  doReleaseRay: {},
+  doTargetRay: {},
+  doRestoreRay: {},
+  doRejectRay: {},
+  doCorrectRayAttack: { natural: mbtPickSchemas.int },
+  doRollRayDamage: { cold: mbtPickSchemas.int },
+  doFighterEndTurn: {},
+} as const;
+
+const D = combatantId("shift-quint-druid");
+const W = combatantId("shift-quint-wizard");
+const F = combatantId("shift-quint-fighter");
+const implementationId = "lab1349/tactical-shift-core-ray-mbt";
+
+function role(id: CombatantId | undefined) {
+  if (id === D) return "Druid";
+  if (id === W) return "Wizard";
+  if (id === F) return "Fighter";
+  throw new Error(`Unknown battle participant ${id}.`);
+}
+
+function initialBattle(maxHp: number, tempHp: number) {
+  return startBattleSessionRight({
+    battleId: battleId("tactical-shift-spike-ray-quint"),
+    combatants: [
+      characterSeed({
+        combatantId: D,
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "druid", level: 3 }],
+        d20Statistics: testCharacterD20Statistics({ wis: 16 }),
+        spellcasting: wizardSpellcasting({
+          className: "druid",
+          cantrips: [],
+          preparedSpells: [spellRecord(spikeGrowthUnitId)],
+          spellSlots: [
+            { spellLevel: 1, count: 4 },
+            { spellLevel: 2, count: 2 },
+          ],
+        }),
+      }),
+      characterSeed({
+        combatantId: W,
+        initiative: 15,
+        attack: null,
+        classLevels: [{ className: "wizard", level: 1 }],
+        d20Statistics: testCharacterD20Statistics({ int: 16 }),
+        spellcasting: wizardSpellcasting({
+          cantrips: [spellRecord("ray_of_frost")],
+          preparedSpells: [],
+          spellSlots: [{ spellLevel: 1, count: 2 }],
+        }),
+      }),
+      characterSeed({
+        combatantId: F,
+        initiative: 10,
+        attack: null,
+        classLevels: [{ className: "fighter", level: 5 }],
+        // A table fixture with unarmored AC 13, Speed 30, and one creature moving.
+        d20Statistics: testCharacterD20Statistics({ dex: 16 }),
+        currentHp: 22,
+        maxHp,
+        tempHp,
+        resources: [resource()],
+        characterUnitRefs: [
+          supportedBattleUnitRef(
+            unitLibrary.requireUnit("fighter_tactical_shift"),
+          ),
+        ],
+      }),
+    ],
+  });
+}
+
+function creature(session: BattleRuntimeSession, id: CombatantId) {
+  const creature = session.state.combatants.get(id);
+  if (creature?.origin.kind !== "character")
+    throw new Error(`Expected ${role(id)}.`);
+  return { ...creature, origin: creature.origin };
+}
+
+const resolveRay: BattleProcedureRoute["resolve"] = ({
+  input,
+  interruptRouteOptions,
+}) => {
+  const { subject } = input;
+  if (
+    subject.tag !== "runtimeCommand" ||
+    subject.command !== "releaseReadiedSpell"
+  ) {
+    throw new Error("Expected the admitted Ready Ray release.");
+  }
+  return resolveCoreReadiedSpell({ ...input, subject }, interruptRouteOptions);
+};
+
+function driver() {
+  return defineDriver(actions, () => {
+    let session: BattleRuntimeSession;
+    let transaction: BattlePendingTransaction | null = null;
+    let movementCount = 0;
+    let movementCost = 0;
+    let secondWind: BattleSubject;
+    let ray: Extract<
+      BattleSubject,
+      { tag: "runtimeCommand"; command: "releaseReadiedSpell" }
+    >;
+    let rayResolverCalls = 0;
+    const selectedRay: BattleProcedureRoute["resolve"] = (args) => {
+      rayResolverCalls++;
+      return resolveRay(args);
+    };
+
+    function frontier() {
+      if (transaction === null) return null;
+      const pending = battlePendingTransactionEnvelopeForSession(
+        transaction,
+        session,
+      );
+      if (pending.tag !== "valid")
+        throw new Error(`Expected a current frontier, got ${pending.tag}.`);
+      return pending.envelope.frontier;
+    }
+
+    function ordinary() {
+      const next = frontier();
+      if (next?.kind !== "holes")
+        throw new Error(`Expected ordinary questions, got ${next?.kind}.`);
+      return next;
+    }
+
+    function hole<const Kind extends BattleHole["kind"]>(kind: Kind) {
+      return findHole(ordinary().holes, kind);
+    }
+
+    function accept(result: BattleRuntimeTransactionResult) {
+      if (result.tag !== "settled" && result.tag !== "needsHoles") {
+        const message =
+          result.resolution.tag === "invalid" ? result.resolution.message : "";
+        throw new Error(
+          `Expected an accepted operation, got ${result.tag}: ${message}`,
+        );
+      }
+      session = result.resolution.session;
+      transaction = result.tag === "settled" ? null : result.transaction;
+      if (result.resolution.tag === "resolved") {
+        for (const move of result.resolution.movements ?? []) {
+          expect(move).toMatchObject({ moverId: F, spendsTurnMovement: false });
+          movementCount++;
+          movementCost += move.movementCostFeet;
+        }
+      }
+    }
+
+    function submit(operation: BattleRuntimeTransactionOperation) {
+      accept(
+        settleBattleRuntimeTransaction({ session, transaction, operation }),
+      );
+    }
+
+    function start(subject: BattleSubject, fills: readonly BattleFill[] = []) {
+      expect(transaction).toBeNull();
+      submit({ kind: "ordinarySubject", subject, fills });
+    }
+
+    function answer(fill: BattleFill) {
+      submit({
+        kind: "ordinarySubject",
+        subject: ordinary().replaySubject,
+        fills: [fill],
+      });
+    }
+
+    function endTurn(actorId: CombatantId) {
+      start(
+        findAct(session, { tag: "runtimeCommand", command: "endTurn", actorId })
+          .subject,
+      );
+    }
+
+    function spikeArea() {
+      const area = creature(session, D).activeEffects.find(
+        ({ kind }) => kind === "areaMovementDistanceDamage",
+      );
+      if (area?.kind !== "areaMovementDistanceDamage")
+        throw new Error("Expected the Druid's Spike Growth area.");
+      return area;
+    }
+
+    function assertPendingParent() {
+      const checkpoint = currentInterruptCheckpoint(session.state);
+      expect(checkpoint?.trigger).toBe("afterDamage");
+      expect(checkpoint?.continuation).toMatchObject({
+        kind: "afterDamageSequence",
+        subject: secondWind,
+      });
+      return checkpoint;
+    }
+
+    return {
+      initOrdinaryHit: () => {
+        session = initialBattle(40, 0);
+      },
+      initBufferedHit: () => {
+        session = initialBattle(25, 2);
+      },
+      initNaturalMiss: () => {
+        session = initialBattle(40, 0);
+      },
+      doCastSpikeGrowth() {
+        const cast = spellAct({
+          session,
+          spellId: spikeGrowthUnitId,
+          slotLevel: 2,
+        });
+        start(cast.subject, [
+          spikeGrowthAreaFill(findHole(cast.initialHoles, "spellAreaChoice")),
+        ]);
+        expect(spikeArea().sourceProcedureRef).toBe(cast.subject.procedureRef);
+      },
+      doDruidEndTurn: () => endTurn(D),
+      doReadyRay() {
+        start(
+          findAct(session, {
+            tag: "actionSpell",
+            actorId: W,
+            invocation: cantripSpellInvocationRef(
+              "ray_of_frost",
+              "spellAttackDamage",
+            ),
+            // The table sees the step into the spikes and the injury that follows.
+            mode: { tag: "ready", trigger: "afterDamage" },
+          }).subject,
+        );
+      },
+      doWizardEndTurn: () => endTurn(W),
+      doOfferSecondWind() {
+        const offered = discoverBattleActs(session).find(
+          (act) =>
+            act.subject.tag === "unitFeature" &&
+            battleActUnitPresentation(act)?.unitId === "fighter_second_wind",
+        );
+        if (offered === undefined)
+          throw new Error("Expected offered Second Wind.");
+        secondWind = offered.subject;
+        start(secondWind);
+      },
+      doRollHealing({ healingDie }) {
+        answer(damageRollFill(hole("rolledDice"), healingDie));
+      },
+      doUseSecondWind() {
+        answer(unitFeatureDecisionFill(hole("unitFeatureDecision"), "use"));
+      },
+      doChooseMoveFirst() {
+        answer(
+          unitFeatureDecisionFill(hole("unitFeatureDecision"), "moveFirst"),
+        );
+      },
+      doMoveThroughSpikes() {
+        const movement = hole("movement");
+        expect(movement.movementBudgetFeet).toBe(15);
+        // Table observation: this whole five-foot step is inside these thorns.
+        answer(
+          movementFill(movement, {
+            path: testMovementPath({
+              distanceFeet: 5,
+              difficultTerrain: "areaDifficultTerrain",
+            }),
+            provokedOpportunityAttacks: [],
+            areaDifficultTerrain: movementHazardTerrainAsAsked(movement, {
+              areaId: spikeArea().areaId,
+              damageDistanceFeet: 5,
+            }),
+          }),
+        );
+      },
+      doRollSpikeDamage({ firstSpikeDie, secondSpikeDie }) {
+        const roll = hole("rolledDice");
+        expect(roll).toMatchObject({
+          critical: false,
+          areaMovementDistanceDamage: {
+            sourceCombatantId: D,
+            targetId: F,
+            areaId: spikeArea().areaId,
+            distanceFeet: 5,
+            damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
+          },
+        });
+        answer(
+          damageRollFillWithGroups(roll, [[firstSpikeDie, secondSpikeDie]]),
+        );
+      },
+      doReleaseRay() {
+        assertPendingParent();
+        const next = frontier();
+        if (next?.kind !== "interruptDecision")
+          throw new Error("Expected Ready after the Spike damage.");
+        const [choice, ...otherChoices] = next.choices;
+        expect(otherChoices).toEqual([]);
+        if (
+          choice?.kind !== "nestedProcedure" ||
+          choice.subject.command !== "releaseReadiedSpell"
+        ) {
+          throw new Error("Expected an offered Ready Ray release.");
+        }
+        expect(interruptChoiceResponderId(choice)).toBe(W);
+        ray = choice.subject;
+        accept(
+          settleBattleRuntimeTransactionWithProcedure({
+            session,
+            transaction,
+            operation: {
+              kind: "interruptDecision",
+              fill: interruptDecisionFill(next.decisionHole, {
+                kind: "resolve",
+                responderId: W,
+                choice: {
+                  kind: "releaseReadiedSpell",
+                  procedureRef: ray.procedureRef,
+                  fills: [],
+                },
+              }),
+            },
+            procedure: { subject: ray, implementationId, resolve: selectedRay },
+          }),
+        );
+      },
+      doTargetRay() {
+        expect(ordinary().replaySubject).toEqual(ray);
+        answer(spellTargetFill(hole("targetChoice"), "ray_of_frost", W, F));
+      },
+      doRestoreRay() {
+        const attack = hole("attackRoll");
+        const state = session.state;
+        const before = frontier();
+        const checkpoint = assertPendingParent();
+        expect(checkpoint?.activeInterrupt).toMatchObject({
+          procedureRouteId: expect.any(String),
+          subject: ray,
+        });
+        const retained = Result.getOrThrow(
+          retainBattleRuntimeContinuation(session, transaction),
+        );
+        expect(
+          restoreBattleRuntimeContinuation(structuredClone(retained)),
+        ).toMatchObject({
+          _tag: "Failure",
+          failure: "The selected procedure dependency is unavailable.",
+        });
+        ({ session, transaction } = Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            structuredClone(retained),
+            undefined,
+            new Map([[implementationId, selectedRay]]),
+          ),
+        ));
+        expect(session.state).toEqual(state);
+        expect(frontier()).toEqual(before);
+        expect(hole("attackRoll")).toEqual(attack);
+        expect(assertPendingParent()?.activeInterrupt).toEqual(
+          checkpoint?.activeInterrupt,
+        );
+      },
+      doRejectRay() {
+        const state = session.state;
+        const before = frontier();
+        const attack = hole("attackRoll");
+        const refused = settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: ordinary().replaySubject,
+            fills: [attackRollFill(attack, { naturalD20: 15, total: 15.5 })],
+          },
+        });
+        if (refused.tag !== "invalid" || refused.transaction === null)
+          throw new Error("Expected refusal with the same pending Ray.");
+        expect(refused.resolution.message).toContain(
+          "outside the d20 attack-roll protocol",
+        );
+        session = refused.resolution.session;
+        transaction = refused.transaction;
+        expect(session.state).toEqual(state);
+        expect(frontier()).toEqual(before);
+      },
+      doCorrectRayAttack({ natural }) {
+        const attack = hole("attackRoll");
+        expect(attack.attackBonus).toBe(5);
+        const before = rayResolverCalls;
+        answer(
+          attackRollFill(attack, { naturalD20: natural, total: natural + 5 }),
+        );
+        expect(rayResolverCalls).toBeGreaterThan(before);
+      },
+      doRollRayDamage({ cold }) {
+        const roll = hole("rolledDice");
+        expect(roll.label).toBe("Spell damage (1d8-cold)");
+        answer(damageRollFill(roll, cold));
+      },
+      doFighterEndTurn: () => endTurn(F),
+      getState() {
+        const state = session.state;
+        const snapshot = snapshotBattle(state);
+        const currentActor = snapshot.currentActorId;
+        const next = frontier();
+        const fighter = creature(session, F);
+        const wizard = creature(session, W);
+        const druid = creature(session, D);
+        const pool = session.context.characters
+          .get(F)
+          ?.resourceOwnership.find(
+            ({ unit }) => unit.id === "fighter_second_wind",
+          );
+        const secondWindUses = fighter.origin.resources.find(
+          ({ resourcePoolRef }) => resourcePoolRef === pool?.resourcePoolRef,
+        )?.usesRemaining;
+        const slots = (actor: typeof wizard) => {
+          if (actor.origin.spellcasting === undefined)
+            throw new Error("Expected spell slot pools.");
+          return actor.origin.spellcasting.spellSlots.reduce(
+            (spent, slot) => spent + slot.expended,
+            0,
+          );
+        };
+        const checkpoint = currentInterruptCheckpoint(state);
+        const damage =
+          next?.kind === "interruptDecision" &&
+          checkpoint?.trigger === "afterDamage"
+            ? checkpoint.damageResult
+            : undefined;
+        const pending =
+          next?.kind === "holes"
+            ? next.replaySubject
+            : next?.kind === "interruptDecision" &&
+                checkpoint?.continuation.kind === "afterDamageSequence"
+              ? checkpoint.continuation.subject
+              : null;
+        const owner =
+          pending === null
+            ? ""
+            : pending.procedureRef === secondWind?.procedureRef
+              ? "Second Wind"
+              : pending.procedureRef === ray?.procedureRef
+                ? "Ready Ray"
+                : "";
+        const normalMove =
+          next === null && currentActor === F
+            ? findAct(session, {
+                tag: "runtimeCommand",
+                command: "move",
+                actorId: F,
+              })
+            : null;
+        return {
+          actor: role(currentActor),
+          frontier:
+            next?.kind === "interruptDecision"
+              ? [
+                  next.trigger,
+                  ...next.choices.map(
+                    (choice) =>
+                      `${role(interruptChoiceResponderId(choice))}:${choice.kind === "nestedProcedure" ? choice.subject.command : choice.kind}`,
+                  ),
+                ].join(":")
+              : next?.kind === "holes"
+                ? next.holes.map(({ kind }) => kind).join(",")
+                : "settled",
+          pendingOwner: owner,
+          hp: fighter.hp,
+          maxHp: fighter.maxHp,
+          tempHp: fighter.tempHp,
+          speed: effectiveWalkSpeed(state, fighter),
+          regularMovementSpent: fighter.movementSpentFeet,
+          normalMoveBudget:
+            normalMove === null
+              ? 0
+              : findHole(normalMove.initialHoles, "movement")
+                  .movementBudgetFeet,
+          movementCount,
+          movementCost,
+          bonusAvailable: snapshot.turn.bonusActionQuotaAvailable,
+          secondWindUses,
+          wizardReaction: wizard.reactionAvailable,
+          wizardReady: state.readiedSpells.has(W),
+          wizardConcentrating: wizard.concentration !== null,
+          druidConcentrating: druid.concentration !== null,
+          druidSlotsSpent: slots(druid),
+          wizardSlotsSpent: slots(wizard),
+          receipt:
+            damage === undefined
+              ? { source: "", target: "", amount: 0, hpLoss: 0, hit: false }
+              : {
+                  source: role(damage.sourceId),
+                  target: role(damage.targetId),
+                  amount: damage.amount,
+                  hpLoss: damage.hpLoss,
+                  hit: damage.hit !== undefined,
+                },
+        };
+      },
+    };
+  });
+}
+
+function decodeView(raw: unknown) {
+  const scene = quintRecordField(quintStateRecord(raw), "scene");
+  const view = quintRecordField(scene, "view");
+  const receipt = quintRecordField(view, "receipt");
+  const count = (field: string) => numberFromQuintInt(view[field], field);
+  return {
+    actor: view.actor,
+    frontier: view.frontier,
+    pendingOwner: view.pendingOwner,
+    hp: count("hp"),
+    maxHp: count("maxHp"),
+    tempHp: count("tempHp"),
+    speed: count("speed"),
+    regularMovementSpent: count("regularMovementSpent"),
+    normalMoveBudget: count("normalMoveBudget"),
+    movementCount: count("movementCount"),
+    movementCost: count("movementCost"),
+    bonusAvailable: booleanField(view, "bonusAvailable"),
+    secondWindUses: count("secondWindUses"),
+    wizardReaction: booleanField(view, "wizardReaction"),
+    wizardReady: booleanField(view, "wizardReady"),
+    wizardConcentrating: booleanField(view, "wizardConcentrating"),
+    druidConcentrating: booleanField(view, "druidConcentrating"),
+    druidSlotsSpent: count("druidSlotsSpent"),
+    wizardSlotsSpent: count("wizardSlotsSpent"),
+    receipt: {
+      source: receipt.source,
+      target: receipt.target,
+      hit: booleanField(receipt, "hit"),
+      amount: numberFromQuintInt(receipt.amount, "amount"),
+      hpLoss: numberFromQuintInt(receipt.hpLoss, "hpLoss"),
+    },
+  };
+}
+
+it.each([
+  ["initOrdinaryHit", 17],
+  ["initBufferedHit", 17],
+  ["initNaturalMiss", 16],
+] as const)(
+  "matches Quint for Tactical Shift, Spike Growth and the restored Ready Ray (%s)",
+  async (init, maxSteps) => {
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-tactical-shift-core-return.mbt.qnt",
+      ),
+      init,
+      step: "step",
+      driver: driver(),
+      maxSteps,
+      needsAllSteps: true,
+      stateCheck: stateCheck(decodeView, (expected, actual) => {
+        expect(actual).toEqual(expected);
+        return true;
+      }),
+    });
+  },
+  MBT_TEST_TIMEOUT_MS,
+);
