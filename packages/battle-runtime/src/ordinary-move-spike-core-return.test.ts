@@ -8,7 +8,10 @@ import {
   battleActUnitPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
-import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+import type {
+  BattleProcedureDependencies,
+  BattleProcedureRoute,
+} from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
@@ -17,6 +20,7 @@ import {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
+  type BattleRuntimeContinuation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import {
@@ -465,7 +469,10 @@ function declineOgreAttack(result: BattleRuntimeTransactionResult) {
   });
 }
 
-function correctRestoredRay(outer: BattleRuntimeTransactionResult) {
+function correctRestoredRay(
+  outer: BattleRuntimeTransactionResult,
+  verifyUniqueMove = false,
+) {
   const ray = rayOffer(outer);
   const resolve = vi.fn(resolveCoreRay);
   const selectOfferedInterruptProcedure = vi.fn(() => implementationId);
@@ -542,6 +549,8 @@ function correctRestoredRay(outer: BattleRuntimeTransactionResult) {
   const retained = Result.getOrThrow(
     retainBattleRuntimeContinuation(pending.session, pending.transaction),
   );
+  if (verifyUniqueMove)
+    expectDuplicateOriginalMoveRefused(retained, dependencies);
   const restored = Result.getOrThrow(
     restoreBattleRuntimeContinuation(
       structuredClone(retained),
@@ -608,6 +617,55 @@ function correctRestoredRay(outer: BattleRuntimeTransactionResult) {
   expect(resolve).toHaveBeenCalled();
   expect(selectOfferedInterruptProcedure).toHaveBeenCalledTimes(1);
   return hit;
+}
+
+function expectDuplicateOriginalMoveRefused(
+  retained: BattleRuntimeContinuation,
+  dependencies: BattleProcedureDependencies,
+) {
+  const saved = structuredClone(retained);
+  const current = saved.sessions[saved.currentSession];
+  const entry = current?.state.interruptStack.at(-1);
+  if (current === undefined || entry?.kind !== "interruptCheckpoint")
+    throw new Error("Expected the retained Ray checkpoint.");
+  const outcomes = entry.frame.objectOutcomes;
+  const original = outcomes?.movements?.find(
+    ({ spendsTurnMovement }) => spendsTurnMovement,
+  );
+  if (outcomes?.movements === undefined || original === undefined)
+    throw new Error("Expected the retained original Move to duplicate.");
+  const duplicated = {
+    ...current,
+    state: {
+      ...current.state,
+      interruptStack: [
+        ...current.state.interruptStack.slice(0, -1),
+        {
+          ...entry,
+          frame: {
+            ...entry.frame,
+            objectOutcomes: {
+              ...outcomes,
+              movements: [...outcomes.movements, original] as const,
+            },
+          },
+        },
+      ],
+    },
+  };
+  const tampered = {
+    ...saved,
+    sessions: saved.sessions.map((session, index) =>
+      index === saved.currentSession ? duplicated : session,
+    ),
+  };
+  expect(
+    restoreBattleRuntimeContinuation(tampered, undefined, dependencies),
+  ).toEqual(
+    Result.fail(
+      "Saved movement outcomes require exactly one original Move for its actor and debit.",
+    ),
+  );
 }
 
 function expectMover(
@@ -850,7 +908,7 @@ test("restores ordinary Move ownership with an earlier Ready movement in the res
     { moverId: childMoverId, movementCostFeet: 5, spendsTurnMovement: false },
     { moverId, movementCostFeet: 10, spendsTurnMovement: true },
   ]);
-  const hit = correctRestoredRay(damaged);
+  const hit = correctRestoredRay(damaged, true);
   const cold = transactionHoleForTest(hit, "rolledDice");
   const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
   expectMover(returned.session.state, 15, 10, 20);

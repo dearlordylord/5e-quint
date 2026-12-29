@@ -1947,10 +1947,10 @@ function validateRetainedCompletedMovementCheckpoints(
       );
     if (
       continuation.kind === "afterDamageSequence" &&
-      !retainedOrdinaryMoveHasOutcome(state, continuation, movements[0])
+      !retainedOrdinaryMoveHasOutcome(state, continuation, movements)
     )
       return Result.fail(
-        "Saved movement outcomes must keep the original Move first.",
+        "Saved movement outcomes require exactly one original Move for its actor and debit.",
       );
   }
   return Result.succeed(undefined);
@@ -1973,7 +1973,7 @@ function retainedOrdinaryMoveHasOutcome(
     BattleInterruptedProcedure,
     { readonly kind: "afterDamageSequence" }
   >,
-  movement: BattleMovementOutcome | undefined,
+  movements: readonly BattleMovementOutcome[],
 ): boolean {
   const { subject } = continuation;
   if (subject.tag !== "runtimeCommand" || subject.command !== "move")
@@ -1982,18 +1982,19 @@ function retainedOrdinaryMoveHasOutcome(
     continuation.completion === undefined &&
     continuation.resumeSpellFills === undefined &&
     continuation.resumeGlyphStoredSpellReleaseReplay === undefined &&
-    retainedOriginalMoveMatchesDebit(state, subject.actorId, movement)
+    movements.filter((movement) =>
+      retainedOriginalMoveMatchesDebit(state, subject.actorId, movement),
+    ).length === 1
   );
 }
 
 function retainedOriginalMoveMatchesDebit(
   state: RetainedBattleState,
   moverId: CombatantId,
-  movement: BattleMovementOutcome | undefined,
+  movement: BattleMovementOutcome,
 ): boolean {
   const mover = state.combatants.get(moverId);
   return (
-    movement !== undefined &&
     mover !== undefined &&
     currentActorId(state) === moverId &&
     movement.moverId === moverId &&
