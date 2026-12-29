@@ -64,6 +64,11 @@ def field (α : Type) [Lean.FromJson α] (j : Json) (key : String) (default : α
 
 def strings (j : Json) (key : String) : Result (List String) := field (List String) j key []
 
+/-- A case may override either profile's default team; invalid labels refuse setup. -/
+def readTeam (entry : Json) (default : Team) : Result Team := do
+  let fallback := match default with | .party => "party" | .foes => "foes"
+  look "team" [("party", Team.party), ("foes", Team.foes)] (← field String entry "team" fallback)
+
 /-! ## Roster -/
 
 /-- What a feature or spell on the sheet does to the creature. -/
@@ -146,7 +151,7 @@ def readStatBlock (name monster : String) (sheet entry : Json) : Result (Named �
   let variant := match sheet.getObjValAs? String "choice" with | .ok c => "/" ++ c | .error _ => ""
   let some become := modules.findSome? (·.grants.lookup (srd monster ++ variant))
     | throw s!"unsupported: the translator has no {monster}{variant}"
-  let c := become { team := if (← field String entry "team" "foes") == "party" then .party else .foes, type := .ooze, level := 1, abilities := ⟨1, 1, 1, 1, 1, 1⟩, maxHp := 1, hp := 1
+  let c := become { team := ← readTeam entry .foes, type := .ooze, level := 1, abilities := ⟨1, 1, 1, 1, 1, 1⟩, maxHp := 1, hp := 1
                     armorClass := 1, weapon := weapon 1 1 .str .acid }
   let hp ← field Nat entry "hp" c.maxHp
   let numbers ← field (Lean.Json) sheet "attacks" (.mkObj [])
@@ -183,7 +188,7 @@ def readCreature (content : Bool) (sheet entry : Json) : Result (Named × Creatu
   let maxHp ← sheet.getObjValAs? Nat "maxHp"
   let hp ← field Nat entry "hp" maxHp
   let base : Creature :=
-    { team := if monster || (← field String entry "team" "party") == "foes" then .foes else .party
+    { team := ← readTeam entry (if monster then .foes else .party)
       speed := (← field Nat sheet "speed" 30) / 5
       speeds := ← [("fly", SpeedKind.fly), ("swim", .swim), ("climb", .climb), ("burrow", .burrow)].filterMapM
         fun (word, kind) => do
