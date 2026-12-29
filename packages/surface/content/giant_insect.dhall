@@ -122,7 +122,7 @@ let giantInsect =
       , name = "Giant Insect"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "spells.md#Giant Insect; spells.md:2735-2822"
+          , section = "spells.md#Giant Insect; spells.md:2749-2822"
           }
       , mechanics =
           { family = "spawned_creature"
