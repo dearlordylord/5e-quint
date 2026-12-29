@@ -1,6 +1,6 @@
 # Frozen expectations before executing Holy Aura → Blinded → reaction eligibility
 
-Source EA ea752a66a032222a7a936dbad6a57d1a1997d6a2, isolated branch research/1349-aura-blinded-rebuke-series. Status prediction only.
+Source EA ea752a66a032222a7a936dbad6a57d1a1997d6a2, isolated branch research/1349-aura-blinded-rebuke-series. The original predictions are preserved below. The observed result follows them.
 
 Stand expressivity gap: SRD rules-glossary.md:1187 gives Stand a movement cost of half Speed, rounded down, and forbids it at Speed 0. Production has standFromProneCostFeet and a Stand command. The shared experiment has neither a Stand admission nor a movement-budget operation, so it has no lawful Topple→Stand fixture path.
 
@@ -28,7 +28,7 @@ The full composition first becomes available at level 15 with weight 48.4210526.
 
 ## Reproduce
 
-Run each trace from the repository root using the normal resource lock and Node 24. Record each process exit and the first mismatch separately. Its runner checks the question before returning any answer, and reports the question and live state on mismatch. Source review pending. No observed outcome yet.
+Run each trace from the repository root using the normal resource lock and Node 24. Record each process exit and the first mismatch separately. Its runner checks the question before returning any answer, and reports the question and live state on mismatch. Terra and the coordinator allowed one focused server launch after source review.
 
 ```sh
 probe=docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts
@@ -36,3 +36,17 @@ pnpm exec tsx "$probe" sighted
 pnpm exec tsx "$probe" blinded
 pnpm exec tsx "$probe" drop-live-source
 ```
+
+## Observed at 55a56f2ce1
+
+One Node 24.22.3 / pnpm 10.29.3 offload dispatch held the normal broad lock. Exact source was `55a56f2ce1c843a46723ae03e9c7c01c6e141240`, tree `e2f5dfe3148b71f2c46039bf1db6988611661d40`. Git identity, clean status and selected input bytes matched before and after inside the lock. Client, remote dispatch and runner each exited 1. The remotely archived per-trace exits and log hashes verified after read-only retrieval. No retry.
+
+| Trace | Exit | Observed boundary |
+| --- | --- | --- |
+| Sighted | 0 | Ten questions completed. Both sword attacks dealt 7. Fiend accepted Rebuke once, spent its slot and reaction, and dealt 5 to the sword user. Holy Aura remained active. |
+| Blinded | 1 | The seventh question resolved the second sword's damage after its Advantage roll. The eighth question offered Hellish Rebuke where completion was expected. At that moment the Fiend was Blinded at 23 HP with both resources intact, caster was at 23 and sword user at 30. No answer was submitted to the offer. |
+| Drop live condition source | 1 | Question six offered a normal roll where Advantage was expected. The Fiend was already Blinded, with only the initial 7 damage to the caster recorded. No roll was submitted for the wrong question. |
+
+The two domain variants exercise one configured set with one completed pass and one first divergence. The rejected causal control is counted separately. Shared attack depth was zero. Ready remained provided by the fixture. The first mismatch demonstrates the limit of the experiment's sight premise when an earlier independent rule really changes sight. It establishes neither a native Runtime defect nor a full successful set. The smallest observed failing prefix ends on the eighth question. Removing the first trigger would require supplying Blinded, losing the composition that produced the fact.
+
+Durable server archive `/srv/logs/1349-aura-blinded-rebuke-55a56f2ce1.tar.gz`, SHA-256 `2a055a63f798ccd47a6f3c4528b7ed2c3400ebe45602c0de47f30e309324e6f8`. Verified local copy and raw logs are in `/tmp/1349-aura-blinded-rebuke-evidence`. Runner SHA-256 `542158b32b05eacd35dd46fbce6b0ee853759a1c59cd7175c7bf13aded9ca964`.
