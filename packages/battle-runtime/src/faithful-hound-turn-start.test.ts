@@ -33,7 +33,12 @@ import {
   withHound,
 } from "./faithful-hound.test-support.ts";
 import { battleAreaId, combatantId } from "./identity.ts";
-import type { BattleFill, BattleHole, BattleRuntimeSession } from "./index.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleRuntimeSession,
+  CombatantId,
+} from "./index.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -96,15 +101,49 @@ const inOfferedOrder = ({
   },
 });
 
+/** The caster casts Hideous Laughter on the creature, whose save fails. */
+function withHideousLaughter(
+  play: BattlePlay,
+  targetId: CombatantId,
+): BattlePlay {
+  const casting = begun(
+    play,
+    spellAct({
+      session: play.session,
+      spellId: "hideous_laughter",
+      slotLevel: 1,
+    }),
+  );
+  const saving = answered(
+    casting,
+    spellTargetListFillForTest(
+      askedHole(casting, "spellTargetList"),
+      spellCasterId,
+      targetId,
+    ),
+  );
+  return afterBiteSave(saving, targetId, false);
+}
+
 /**
  * The caster has a hound for each bite and is about to start a turn. The first
  * enemy holds a Readied Ray of Frost, so a failed save asks about its Reaction.
  */
-function beforeTheBites(hounds: number): BattleRuntimeSession {
+function beforeTheBites(
+  hounds: number,
+  laughingId: EnemyId | null = null,
+): BattleRuntimeSession {
   let play = openedPlay(
     spellBattleWithTargetRayOfFrost({
       ...HOUND_BATTLE,
-      spellSlots: [{ spellLevel: 4, count: 3 }],
+      preparedSpells: [
+        spellRecord("faithful_hound"),
+        spellRecord("hideous_laughter"),
+      ],
+      spellSlots: [
+        { spellLevel: 4, count: 3 },
+        { spellLevel: 1, count: 1 },
+      ],
       extraTargetIds: [secondId, thirdId],
       extraTargetHp: TARGET_HP,
       extraTargetMaxHp: TARGET_HP,
@@ -114,11 +153,18 @@ function beforeTheBites(hounds: number): BattleRuntimeSession {
     if (hound > 0) play = nextCasterTurn(play);
     play = withHound(play, { areaId: houndName(hound) });
   }
+  if (laughingId !== null) {
+    play = withHideousLaughter(nextCasterTurn(play), laughingId);
+  }
   const readied = endCasterTurnAndReadyTargetRayOfFrost({
     session: play.session,
     casterId: spellCasterId,
   });
-  return endedTurn(endedTurn(openedPlay(readied))).session;
+  const beforeLastTurn = endedTurn(endedTurn(openedPlay(readied)));
+  // The spell's own save at the end of the laughing creature's turn fails.
+  return laughingId === null
+    ? beforeLastTurn.session
+    : afterBiteSave(beforeLastTurn, laughingId, false).session;
 }
 
 function biteAnswer(hole: BattleHole, bites: readonly Bite[]): BattleFill {
@@ -141,7 +187,8 @@ function biteAnswer(hole: BattleHole, bites: readonly Bite[]): BattleFill {
   }
   if (hole.kind === "savingThrowOutcome") {
     if (!("persistentAreaSaveDamage" in hole)) {
-      throw new Error("Expected a bite's save.");
+      // The new save against Hideous Laughter that the bite's damage asks for.
+      return singleTargetSavingThrowOutcomeFill(hole, secondId, true);
     }
     const saving = hole.persistentAreaSaveDamage;
     const bite = biteOf(saving.areaId);
@@ -285,6 +332,20 @@ describe("a turn that starts with bites and Reactions", () => {
       zeroHpLifecycle: { deathSaves: { deathSaves: { failures: 1 } } },
     });
   });
+
+  test("a window, then the new save of a creature under Hideous Laughter", () => {
+    const started = turnStarted(beforeTheBites(1, secondId), [
+      { fails: secondId },
+    ]);
+    expect(started.windows).toBe(1);
+    expect(started.asked).toEqual([
+      "persistentAreaSourceTurnStrike",
+      "savingThrowOutcome",
+      "rolledDice",
+      "savingThrowOutcome",
+    ]);
+    expect(damageOf(started, secondId)).toBe(BITE_DAMAGE);
+  });
 });
 
 test("a bite on a creature under Hideous Laughter asks for its new save", () => {
@@ -305,23 +366,7 @@ test("a bite on a creature under Hideous Laughter asks for its new save", () => 
     ),
   );
   const cast = afterStrikeAnswer(nextOwnTurn, { kind: "noEnemyWithinReach" });
-  let laughing = begun(
-    cast,
-    spellAct({
-      session: cast.session,
-      spellId: "hideous_laughter",
-      slotLevel: 1,
-    }),
-  );
-  laughing = answered(
-    laughing,
-    spellTargetListFillForTest(
-      askedHole(laughing, "spellTargetList"),
-      spellCasterId,
-      spellTargetId,
-    ),
-  );
-  laughing = afterBiteSave(laughing, spellTargetId, false);
+  const laughing = withHideousLaughter(cast, spellTargetId);
   // The spell's own save at the end of the target's turn fails too.
   const atBite = afterBiteSave(
     endedTurn(endedTurn(laughing)),
