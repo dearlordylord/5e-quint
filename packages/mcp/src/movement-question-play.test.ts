@@ -31,6 +31,52 @@ import {
   movesBy,
 } from "./movement-answers.test-support.ts";
 
+/** Creates the existing public Levitator and two Ogres, without prepared state. */
+async function startsCreatedLevitateBattle(table: Table, battleId: string) {
+  const characterId = await createsCharacter(table, {
+    name: CASTER,
+    classPath: [
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+      "class_sorcerer",
+    ],
+    abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
+    options: [
+      "background_soldier",
+      "species_human",
+      "option_b",
+      "two_and_one:cha:con",
+      "levitate",
+      "shield",
+      "dispel_magic",
+    ],
+  });
+  await table.played("start_battle", {
+    battleId,
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId,
+        combatantId: CASTER,
+        ammunitionStocks: [],
+        initiative: 20,
+      },
+      ...[MONSTER, "second-monster"].map((combatantId, index) => ({
+        kind: "statBlock",
+        statBlockId: "stat_block_ogre",
+        combatantId,
+        ammunitionStocks: [],
+        initiative: 10 - index,
+        admissionSource: { kind: "encounterParticipant" },
+      })),
+    ],
+  });
+}
+
 const labelled = (label: string) => (act: { readonly label: string }) =>
   act.label === label;
 const isMove = labelled("Move");
@@ -132,48 +178,7 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
   // Levitate: changing your own altitude is part of your move, up to 20 feet.
   it("keeps one self-altitude budget across a recast and resets it next turn", async () => {
     await Table.open(surface, async (table) => {
-      const characterId = await createsCharacter(table, {
-        name: CASTER,
-        classPath: [
-          "class_sorcerer",
-          "class_sorcerer",
-          "class_sorcerer",
-          "class_sorcerer",
-          "class_sorcerer",
-        ],
-        abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
-        options: [
-          "background_soldier",
-          "species_human",
-          "option_b",
-          "two_and_one:cha:con",
-          "levitate",
-          "shield",
-          "dispel_magic",
-        ],
-      });
-      await table.played("start_battle", {
-        battleId: "battle:levitate-turn-budget",
-        initiativeMode: "direct",
-        companionAdmissions: [],
-        initialCombatants: [
-          {
-            kind: "characterSession",
-            characterId,
-            combatantId: CASTER,
-            ammunitionStocks: [],
-            initiative: 20,
-          },
-          ...[MONSTER, "second-monster"].map((combatantId, index) => ({
-            kind: "statBlock",
-            statBlockId: "stat_block_ogre",
-            combatantId,
-            ammunitionStocks: [],
-            initiative: 10 - index,
-            admissionSource: { kind: "encounterParticipant" },
-          })),
-        ],
-      });
+      await startsCreatedLevitateBattle(table, "battle:levitate-turn-budget");
       const levitates = () =>
         table.act(castsSpell("Levitate"), [
           castsAt(CASTER),
@@ -206,6 +211,129 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
             ]),
           },
         ],
+      });
+    });
+  });
+
+  // Levitate's other target still climbs against a fixed surface; it cannot
+  // use the caster's self-altitude exception (spells.md, "Levitate").
+  it("requires a surface for another levitating creature and accepts its corrected climb", async () => {
+    await Table.open(surface, async (table) => {
+      await startsCreatedLevitateBattle(table, "battle:levitate-other-target");
+      await table.act(castsSpell("Levitate"), [
+        castsAt(MONSTER),
+        failsSave(MONSTER),
+        answers("controlledVerticalSuspensionInitialRise", {
+          distanceFeet: 10,
+        }),
+      ]);
+      await table.endTurn();
+      const move = (await table.acts()).find(isMove);
+      if (move === undefined)
+        throw new Error("The target's Move is not offered.");
+      const [ready] = move.readyCalls ?? [];
+      if (surface === "chatgpt" && ready === undefined)
+        throw new Error("The target's Move has no ready call.");
+      const opened =
+        surface === "chatgpt" && ready !== undefined
+          ? await table.played(ready.tool, ready.arguments)
+          : await table.played("resolve_battle_act", { subject: move.subject });
+      const { frontier, checkpoint } = opened.operation.result.envelope;
+      expect(checkpoint.currentActorId).toBe(MONSTER);
+      const hole = frontier.holes?.find(({ kind }) => kind === "movement");
+      if (hole === undefined)
+        throw new Error("The target has no movement question.");
+      const witnessed = movesBy(
+        "controlledVerticalSuspensionMovement",
+        { distanceFeet: 5, activity: "climbing" },
+        ({
+          required: _required,
+          maxAltitudeChangeFeet: _maximum,
+          selfAltitude,
+          ...binding
+        }) => {
+          expect(selfAltitude).toBeUndefined();
+          return {
+            ...binding,
+            fixedObjectOrSurfaceWithinReach: true,
+            altitudeChange: { direction: "up", distanceFeet: 5 },
+          };
+        },
+      )(hole);
+      if (witnessed === undefined)
+        throw new Error("No answer to the movement question.");
+      const value = Schema.decodeUnknownSync(JsonSchema)(witnessed.value);
+      const witness = Schema.decodeUnknownSync(JsonSchema)(
+        value.controlledVerticalSuspensionMovement,
+      );
+      const fill = (movement: Json) => ({
+        kind: hole.kind,
+        holeId: hole.holeId,
+        ...witnessed,
+        value: movement,
+      });
+      const sends = (movement: Json) =>
+        table.call(
+          surface === "chatgpt" ? "provide_battle_input" : "fill_battle_hole",
+          surface === "chatgpt"
+            ? { fill: fill(movement) }
+            : {
+                subject: frontier.replaySubject ?? move.subject,
+                fill: fill(movement),
+              },
+        );
+      const unchanged = async () => ({
+        battle: Schema.decodeUnknownSync(
+          Schema.Struct({
+            operation: Schema.Struct({
+              result: Schema.Struct({
+                envelope: Schema.Struct({
+                  checkpoint: JsonSchema,
+                  frontier: JsonSchema,
+                }),
+              }),
+            }),
+          }),
+        )((await table.call("read_battle_state", {})).json),
+        characters: await accepted(table, "list_characters", {}),
+      });
+      const before = await unchanged();
+      // false is deliberately outside the public literal-true schema. This
+      // proves the schema boundary, not the reducer's fixed-surface diagnostic.
+      const missingSurface = await sends({
+        ...value,
+        controlledVerticalSuspensionMovement: {
+          ...witness,
+          fixedObjectOrSurfaceWithinReach: false,
+        },
+      });
+      expect(missingSurface.refused, missingSurface.text).toBe(true);
+      expect(missingSurface.text).toContain("fixedObjectOrSurfaceWithinReach");
+      expect(await unchanged()).toEqual(before);
+      // Omitting the optional fact is well-formed input, but the runtime
+      // still requires the witness named by this other creature's question.
+      const {
+        controlledVerticalSuspensionMovement: _witness,
+        ...withoutSurface
+      } = value;
+      const unwitnessed = await sends(withoutSurface);
+      expect(unwitnessed.text).toContain(
+        "ControlledVerticalSuspension movement requires its requested witness: the caster's vertical movement when offered, or climbing with a fixed object or surface within reach.",
+      );
+      expect(await unchanged()).toEqual(before);
+      const corrected = await sends(value);
+      expect(corrected.refused, corrected.text).toBe(false);
+      expect(await movementSpentBy(table, MONSTER)).toBe(10);
+      await table.goesOn();
+      const ended = await table.call("read_battle_state", {});
+      expect(ended.refused, ended.text).toBe(false);
+      expect(ended.json).toMatchObject({
+        operation: {
+          result: {
+            envelope: null,
+            session: { battleState: { tag: "none" } },
+          },
+        },
       });
     });
   });
