@@ -150,6 +150,8 @@ function admitCollectionUnit(input: InstalledUnitAdmissionInput) {
 }
 
 const srdWitnesses = new Set<string>();
+// Rogue and Goblin Warrior exercise the canonical owners. Other SRD roots
+// pass through this fixture so it measures mixed installation plumbing.
 const canonicalAdmission: SurfaceMechanicsAdmission = {
   admitUnit: (input) => {
     if (input.unit.id !== rogue) return { tag: "admitted" };
