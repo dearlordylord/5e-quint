@@ -6,7 +6,9 @@ import {
 } from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import * as damageRelationships from "./battle-reducer/damage-relationship-decisions.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
+import * as readiedSpells from "./battle-reducer/readied-initial-holes.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
@@ -39,10 +41,16 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleFrontierInterruptDecisionForState } from "./battle-session-execution.ts";
-import type { BattleFill, BattleState } from "./battle-state-execution.ts";
+import type {
+  BattleCreatureState,
+  BattleFill,
+  BattleState,
+} from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { combatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
+import * as attackExecution from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import { resolveCoreReadiedSpell } from "./lab1349-paid-owner/candidate-ray.ts";
 import { spikeGrowthUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -131,7 +139,7 @@ function secondWindUses(session: BattleRuntimeSession) {
   )?.usesRemaining;
 }
 
-function startFighterTurn() {
+function startFighterTurn(withDamageReaction = false) {
   const initial = startBattleSessionRight({
     battleId: battleId("tactical-shift-spike-core-ray"),
     combatants: [
@@ -170,7 +178,25 @@ function startFighterTurn() {
         displayName: "Fighter",
         initiative: 10,
         attack: null,
-        classLevels: [{ className: "fighter", level: 5 }],
+        classLevels: [
+          { className: "fighter", level: 5 },
+          ...(withDamageReaction
+            ? [{ className: "warlock" as const, level: 1 }]
+            : []),
+        ],
+        ...(withDamageReaction
+          ? {
+              d20Statistics: testCharacterD20Statistics({ str: 16, cha: 16 }),
+              spellcasting: wizardSpellcasting({
+                className: "warlock",
+                cantrips: [],
+                preparedSpells: [spellRecord("hellish_rebuke")],
+                spellSlots: [
+                  { slotPool: "pactMagic", spellLevel: 1, count: 1 },
+                ],
+              }),
+            }
+          : {}),
         currentHp: 22,
         maxHp: 40,
         resources: [resource()],
@@ -195,15 +221,7 @@ function startFighterTurn() {
     ),
   );
   const wizardTurn = endTurn(grown.session, druidId);
-  // The Wizard sees the thorns injure the Fighter.
-  const ready = findAct(wizardTurn, {
-    tag: "actionSpell",
-    actorId: wizardId,
-    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
-    mode: { tag: "ready", trigger: "afterDamage" },
-  });
-  const readied = requireSettled(act(wizardTurn, ready.subject));
-  const session = endTurn(readied.session, wizardId);
+  const session = readyRayAndEndWizardTurn(wizardTurn);
   expect(snapshotBattle(session.state).currentActorId).toBe(fighterId);
   expect(secondWindUses(session)).toBe(3);
   expect(
@@ -220,6 +238,18 @@ function startFighterTurn() {
   }
   expect(druid.concentration).not.toBeNull();
   return { session, spike };
+}
+
+function readyRayAndEndWizardTurn(wizardTurn: BattleRuntimeSession) {
+  // The Wizard sees the thorns injure the Fighter.
+  const ready = findAct(wizardTurn, {
+    tag: "actionSpell",
+    actorId: wizardId,
+    invocation: cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+    mode: { tag: "ready", trigger: "afterDamage" },
+  });
+  const readied = requireSettled(act(wizardTurn, ready.subject));
+  return endTurn(readied.session, wizardId);
 }
 
 function fighterState(state: BattleState) {
@@ -300,6 +330,51 @@ function openSpikeRoll({
   return answer(moved, subject, damageRollFillWithGroups(spikeRoll, [[2, 2]]));
 }
 
+function releaseRay(
+  spikeDamage: BattleRuntimeTransactionResult,
+  resolve: BattleProcedureRoute["resolve"],
+) {
+  const decision = battleFrontierInterruptDecisionForState(
+    spikeDamage.resolution.session.state,
+  );
+  const choice = decision?.choices.find(
+    (candidate) =>
+      candidate.kind === "nestedProcedure" &&
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "releaseReadiedSpell" &&
+      candidate.subject.readiedSpellCasterId === wizardId,
+  );
+  if (
+    decision?.trigger !== "afterDamage" ||
+    choice?.kind !== "nestedProcedure"
+  ) {
+    throw new Error(
+      "Expected the Wizard's admitted damage-triggered Ready Ray.",
+    );
+  }
+  const ray = choice.subject;
+  if (ray.tag !== "runtimeCommand" || ray.command !== "releaseReadiedSpell") {
+    throw new Error("Expected the offered Ready Ray subject.");
+  }
+  const release = settleBattleRuntimeTransactionWithProcedure({
+    ...transactionNextAnswerForTest(spikeDamage),
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "resolve",
+        responderId: wizardId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: ray.procedureRef,
+          fills: [],
+        },
+      }),
+    },
+    procedure: { subject: ray, implementationId: rayImplementationId, resolve },
+  });
+  return { ray, release };
+}
+
 test("a restored Core Ray returns to the pending Tactical Shift healing after Spike Growth damage", () => {
   const spikeDamage = openSpikeRoll(startFighterTurn());
   const state = spikeDamage.resolution.session.state;
@@ -328,43 +403,8 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
   expect(frame).not.toHaveProperty("damageResult.hit");
   expect(snapshotBattle(state).turn.bonusActionQuotaAvailable).toBe(false);
   expect(secondWindUses(spikeDamage.resolution.session)).toBe(2);
-  const decision = battleFrontierInterruptDecisionForState(state);
-  const choice = decision?.choices.find(
-    (candidate) =>
-      candidate.kind === "nestedProcedure" &&
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "releaseReadiedSpell" &&
-      candidate.subject.readiedSpellCasterId === wizardId,
-  );
-  if (
-    decision?.trigger !== "afterDamage" ||
-    choice?.kind !== "nestedProcedure"
-  ) {
-    throw new Error(
-      "Expected the Wizard's admitted damage-triggered Ready Ray.",
-    );
-  }
-  const ray = choice.subject;
-  if (ray.tag !== "runtimeCommand" || ray.command !== "releaseReadiedSpell") {
-    throw new Error("Expected the offered Ready Ray subject.");
-  }
   const resolve = vi.fn(coreRay);
-  const release = settleBattleRuntimeTransactionWithProcedure({
-    ...transactionNextAnswerForTest(spikeDamage),
-    operation: {
-      kind: "interruptDecision",
-      fill: interruptDecisionFill(decision.decisionHole, {
-        kind: "resolve",
-        responderId: wizardId,
-        choice: {
-          kind: "releaseReadiedSpell",
-          procedureRef: ray.procedureRef,
-          fills: [],
-        },
-      }),
-    },
-    procedure: { subject: ray, implementationId: rayImplementationId, resolve },
-  });
+  const { ray, release } = releaseRay(spikeDamage, resolve);
   const target = transactionHoleForTest(release, "targetChoice");
   const targeted = answer(
     release,
@@ -474,4 +514,254 @@ test("a restored Core Ray returns to the pending Tactical Shift healing after Sp
   expect(snapshotBattle(ended.state).currentActorId).toBe(druidId);
   expect(fighterState(ended.state)).toMatchObject({ hp: 23, speed: 20 });
   expect(secondWindUses(ended)).toBe(2);
+});
+
+function readyRayDamageRoll(spikeDamage: BattleRuntimeTransactionResult) {
+  const { ray, release } = releaseRay(spikeDamage, coreRay);
+  const targetHole = transactionHoleForTest(release, "targetChoice");
+  const target = spellTargetFill(
+    targetHole,
+    "ray_of_frost",
+    wizardId,
+    fighterId,
+  );
+  const targeted = answer(release, ray, {
+    ...target,
+    spatialFacts: [
+      ...(target.spatialFacts ?? []),
+      ...damageSourceFactsAsAsked(targetHole, {
+        nearSourceId: wizardId,
+        reactorIds: [fighterId],
+        reactorSeesSource: true,
+      }),
+    ],
+  });
+  const attack = transactionHoleForTest(targeted, "attackRoll");
+  const rolled = answer(
+    targeted,
+    ray,
+    attackRollFill(attack, {
+      total: 15 + Number(attack.attackBonus),
+      naturalD20: 15,
+    }),
+  );
+  return {
+    ray,
+    rolled,
+    damage: damageRollFill(transactionHoleForTest(rolled, "rolledDice"), 4),
+  };
+}
+
+function readyRayResponse(session: BattleRuntimeSession) {
+  const decision = battleFrontierInterruptDecisionForState(session.state);
+  if (decision?.trigger !== "afterDamage")
+    throw new Error("Expected Ray's after-damage response.");
+  expect(decision.choices).toContainEqual(
+    expect.objectContaining({ kind: "nestedProcedure" }),
+  );
+  expect(currentInterruptCheckpoint(session.state)).toMatchObject({
+    damageResult: {
+      sourceId: wizardId,
+      targetId: fighterId,
+      amount: 4,
+      hpLoss: 4,
+      hit: expect.objectContaining({ naturalD20: 15 }),
+    },
+  });
+  return decision;
+}
+
+function declineRayResponse(
+  pending: ReturnType<typeof transactionNextAnswerForTest>,
+  decision: ReturnType<typeof readyRayResponse>,
+) {
+  return requireSettled(
+    settleBattleRuntimeTransaction({
+      ...pending,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(decision.decisionHole, {
+          kind: "decline",
+          responderId: fighterId,
+        }),
+      },
+    }),
+  );
+}
+
+test("restored Ready Ray asks for its response once and another Ready Ray applies independently", ({
+  onTestFinished,
+}) => {
+  const execute = attackExecution.executeCandidateAttack;
+  const lookup = readiedSpells.heldReadiedSpellInvocation;
+  const apply = damageRelationships.resolveDamageRelationshipApplication;
+  const requests: (attackExecution.DamageApplicationRequest & {
+    routeId: string | undefined;
+    beforeHp: number;
+  })[] = [];
+  let spellName: string | undefined;
+  let invalidRequest = false;
+  let appliedHp: BattleCreatureState["hp"] | undefined;
+  const host = vi
+    .spyOn(attackExecution, "executeCandidateAttack")
+    .mockImplementation((program, state, settle) =>
+      execute(program, state, (request) => {
+        requests.push({
+          ...request,
+          routeId:
+            currentInterruptCheckpoint(state)?.activeInterrupt
+              ?.procedureRouteId,
+          beforeHp: requireCombatant(state, fighterId).hp,
+        });
+        return settle(
+          invalidRequest ? { ...request, amount: request.amount + 1 } : request,
+        );
+      }),
+    );
+  const spell = vi
+    .spyOn(readiedSpells, "heldReadiedSpellInvocation")
+    .mockImplementation((...args) => {
+      const invocation = lookup(...args);
+      return invocation === undefined || spellName === undefined
+        ? invocation
+        : { ...invocation, spell: { ...invocation.spell, name: spellName } };
+    });
+  const damage = vi
+    .spyOn(damageRelationships, "resolveDamageRelationshipApplication")
+    .mockImplementation((input) => {
+      if (
+        appliedHp === undefined ||
+        input.application.damageSourceId !== wizardId
+      )
+        return apply(input);
+      const { application } = input;
+      const target = { ...application.target, hp: appliedHp };
+      const combatants = new Map(application.state.combatants).set(
+        target.combatantId,
+        target,
+      );
+      return apply({
+        ...input,
+        application: {
+          ...application,
+          state: { ...application.state, combatants },
+          target,
+        },
+      });
+    });
+  onTestFinished(() => {
+    host.mockRestore();
+    spell.mockRestore();
+    damage.mockRestore();
+  });
+
+  const { session, spike } = startFighterTurn(true);
+  const first = readyRayDamageRoll(openSpikeRoll({ session, spike }));
+  invalidRequest = true;
+  expect(() => answer(first.rolled, first.ray, first.damage)).toThrow(
+    "Damage request does not match the prepared attack.",
+  );
+  invalidRequest = false;
+  requests.length = 0;
+  const firstDamage = answer(first.rolled, first.ray, first.damage);
+  const pending = transactionNextAnswerForTest(firstDamage);
+  const firstResponse = readyRayResponse(pending.session);
+  expect(fighterState(pending.session.state)).toMatchObject({
+    hp: 14,
+    speed: 20,
+  });
+  const firstRequest = requests.at(-1);
+  expect(firstRequest).toEqual({
+    kind: "applyDamage",
+    sourceLabel: spellRecord("ray_of_frost").name,
+    sourceId: wizardId,
+    targetId: fighterId,
+    amount: 4,
+    routeId: expect.any(String),
+    beforeHp: 18,
+  });
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(pending.session, pending.transaction),
+  );
+  const saved = JSON.stringify(retained);
+  const restore = () =>
+    restoreBattleRuntimeContinuation(
+      JSON.parse(saved),
+      undefined,
+      new Map([[rayImplementationId, coreRay]]),
+    );
+  spellName = "Renamed Ray";
+  appliedHp = requireCombatant(pending.session.state, fighterId).hp;
+  expect(Result.isFailure(restore())).toBe(true);
+  appliedHp = undefined;
+  requests.length = 0;
+  const restored = Result.getOrThrow(restore());
+  if (restored.transaction === null)
+    throw new Error("Expected the restored response transaction.");
+  expect(requests).toEqual([{ ...firstRequest, sourceLabel: "Renamed Ray" }]);
+  expect(readyRayResponse(restored.session)).toEqual(firstResponse);
+  expect(fighterState(restored.session.state)).toMatchObject({
+    hp: 14,
+    speed: 20,
+  });
+  expect(secondWindUses(restored.session)).toBe(2);
+
+  const refused = settleBattleRuntimeTransaction({
+    ...restored,
+    operation: ordinary(first.ray, first.damage),
+  });
+  if (refused.tag !== "invalid" || refused.transaction === null)
+    throw new Error("Expected to retry at the still open Ray response.");
+  const retrySession = refused.resolution.session;
+  expect(readyRayResponse(retrySession)).toEqual(firstResponse);
+  const finished = declineRayResponse(
+    { session: retrySession, transaction: refused.transaction },
+    firstResponse,
+  );
+  expect(requests).toHaveLength(1);
+  expect(fighterState(finished.session.state)).toMatchObject({
+    hp: 22,
+    speed: 20,
+  });
+  expect(secondWindUses(finished.session)).toBe(2);
+  expect(
+    snapshotBattle(finished.session.state).turn.bonusActionQuotaAvailable,
+  ).toBe(false);
+  expect(finished.resolution.movements).toEqual([
+    expect.objectContaining({ moverId: fighterId, movementCostFeet: 10 }),
+  ]);
+
+  spellName = undefined;
+  const druidTurn = endTurn(finished.session, fighterId);
+  expect(snapshotBattle(druidTurn.state).currentActorId).toBe(druidId);
+  const wizardTurn = endTurn(druidTurn, druidId);
+  expect(fighterState(wizardTurn.state)).toMatchObject({ hp: 22, speed: 30 });
+  expect(requireCombatant(wizardTurn.state, wizardId).reactionAvailable).toBe(
+    true,
+  );
+  const nextFighterTurn = readyRayAndEndWizardTurn(wizardTurn);
+  const second = readyRayDamageRoll(
+    openSpikeRoll({ session: nextFighterTurn, spike }),
+  );
+  const next = transactionNextAnswerForTest(
+    answer(second.rolled, second.ray, second.damage),
+  );
+  expect(requests.at(-1)).toEqual({
+    ...firstRequest,
+    routeId: expect.any(String),
+  });
+  expect(requests.at(-1)?.routeId).not.toBe(firstRequest?.routeId);
+  expect(fighterState(next.session.state)).toMatchObject({ hp: 14, speed: 20 });
+  expect(secondWindUses(next.session)).toBe(1);
+  expect(requireCombatant(next.session.state, wizardId).reactionAvailable).toBe(
+    false,
+  );
+  const ended = declineRayResponse(next, readyRayResponse(next.session));
+  expect(fighterState(ended.session.state)).toMatchObject({
+    hp: 22,
+    speed: 20,
+  });
+  expect(
+    snapshotBattle(endTurn(ended.session, fighterId).state).currentActorId,
+  ).toBe(druidId);
 });
