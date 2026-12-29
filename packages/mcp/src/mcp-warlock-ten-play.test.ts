@@ -1,3 +1,4 @@
+import { ordinaryFixtureChoiceOptions } from "../test-support/creation-fixture-options.ts";
 // SRD 5.2.1 classes.md:8849-8858: a Warlock 10 has two level 5 Pact Magic
 // slots, and classes.md:8982: a Short Rest restores them. classes.md:9788-9790:
 // Fiendish Resilience resists one damage type other than Force, chosen on a
@@ -95,7 +96,10 @@ function fillFor(hole: typeof HoleSchema.Type) {
     holeId,
     optionIds:
       preferred.get(holeId) ??
-      (hole.options ?? []).slice(0, count).map(({ optionId }) => optionId),
+      ordinaryFixtureChoiceOptions(
+        holeId,
+        (hole.options ?? []).map(({ optionId }) => optionId),
+      ).slice(0, count),
   };
 }
 
