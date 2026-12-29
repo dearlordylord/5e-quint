@@ -60,7 +60,9 @@
                 {
                   "target": "creature",
                   "attackSource": "weapon",
-                  "weaponProperties": ["finesse"]
+                  "weaponProperties": [
+                    "finesse"
+                  ]
                 }
               ]
             }
