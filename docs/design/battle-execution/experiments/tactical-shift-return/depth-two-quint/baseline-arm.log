@@ -58,4 +58,3 @@ Caused by: Error: Expected an accepted operation, got defect: A second selected 
       Tests  2 failed | 4 skipped (6)
    Start at  10:59:01
    Duration  25.18s (transform 16.98s, setup 0ms, import 23.62s, tests 1.29s, environment 0ms)
-

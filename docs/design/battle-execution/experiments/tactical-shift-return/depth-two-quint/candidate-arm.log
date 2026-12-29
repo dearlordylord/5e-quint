@@ -53,4 +53,3 @@ stdout | src/tactical-shift-core-return.mbt.test.ts > matches Quint when two sel
       Tests  6 passed (6)
    Start at  10:59:52
    Duration  47.72s (transform 16.99s, setup 0ms, import 23.45s, tests 24.07s, environment 0ms)
-
