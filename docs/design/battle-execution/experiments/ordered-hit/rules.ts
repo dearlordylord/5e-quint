@@ -2,7 +2,6 @@ import {
   applyDamage,
   ask,
   endAura,
-  markSneakAttackUsed,
   read,
   resolveAttack,
   roll,
@@ -10,7 +9,7 @@ import {
   update,
   yesNo,
 } from "./core";
-import type { Attack, Hit, Procedure, Rules } from "./core";
+import type { Hit, Procedure, Rules } from "./core";
 
 export const shield: Rules = {
   *defend({ id, target }) {
@@ -76,7 +75,7 @@ function* readiedRay(hit: Hit, holder: string) {
   }
 }
 
-function* proneOnFailedSave(hit: Hit, save: string, holder: string) {
+export function* proneOnFailedSave(hit: Hit, save: string, holder: string) {
   if (yield* yesNo(`${hit.attack.id} ${save} fails?`)) {
     yield* update(hit.attack.target, (creature) => ({
       ...creature,
@@ -100,29 +99,6 @@ export function topple(holder: string): Rules {
           if (alive && (yield* yesNo(`${id} Topple?`))) {
             yield* proneOnFailedSave(hit, "Topple Constitution DC 16", holder);
           }
-        },
-      };
-    },
-  };
-}
-
-export function sneakAttackWithTrip(holder: string): Rules {
-  // This fixture supplies a qualifying ranged hit against a Medium target.
-  return {
-    *damage(hit) {
-      const { id } = hit.attack;
-      const available = yield* read((world) => world.turn !== world.sneakUsed);
-      if (!available || !(yield* yesNo(`${id} Sneak Attack?`))) return;
-      const trip = yield* yesNo(`${id} Trip?`);
-      return {
-        source: {
-          name: "Sneak Attack",
-          dice: { count: trip ? 2 : 3, sides: 6 },
-        },
-        *afterDamage() {
-          yield* markSneakAttackUsed();
-          if (trip)
-            yield* proneOnFailedSave(hit, "Trip Dexterity DC 15", holder);
         },
       };
     },

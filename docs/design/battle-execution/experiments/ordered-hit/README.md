@@ -106,6 +106,33 @@ and assumes it runs trusted TypeScript. It covers the fixture HP and instant
 death calculation. Damage defenses, death save failures, and general damage
 responses to non-attack damage are outside this check.
 
+## Independent die costs
+
+The level 5 Goliath Rogue uses a shortbow with Advantage and a +4 Dexterity
+modifier against a Medium target. [Sneak Attack](sneak-attack.ts) supplies
+3d6. [Trip](cunning-strike-trip.ts) can forgo one die from that grant.
+[Fire's Burn](fires-burn.ts) supplies 1d10 and spends one of the Rogue's three
+uses on acceptance under [A199](../../../../assumptions/rolls-hits-and-reactions.md#a199-a-giant-ancestry-benefit-after-a-hit-is-offered-while-a-use-is-left-and-spends-it-when-taken).
+
+The two registration orders each apply one 23 HP loss to the target. The
+shortbow supplies `4 + 4`, the remaining Sneak Attack dice supply `5 + 3`, and
+Fire's Burn supplies `7`. The loss is already visible when Trip asks for the
+DC 15 Dexterity save. The target falls Prone and the ally spends its Reaction
+on readied Ray before the target gets the Hellish Rebuke offer. Declining
+Sneak Attack leaves 15 damage. Removing only Trip's registration leaves all
+3d6 and produces 24 damage with the supplied rolls.
+
+The fixture connects Trip to the configured Sneak Attack grant by symbol. Core
+builds the available pools for each hit and pays the cost against the matching
+pool before rolling. An unrelated 3d6 pool with the same display name remains
+intact when Sneak Attack is declined. A mutation that selects by display name
+instead of grant asks an unexpected Trip question on that case. A mutation
+that delays damage until after Trip fails at the save because no loss has
+been applied. Both checks stop before answering the failed assertion's question.
+The fixture supplies the qualifying facts and the grant relationship directly.
+Surface admission, competing costs on a single pool, and recovery of these
+choices remain outside this trial.
+
 ## Readied Ray in MCP
 
 The fixture and the selected Runtime Ray use the same

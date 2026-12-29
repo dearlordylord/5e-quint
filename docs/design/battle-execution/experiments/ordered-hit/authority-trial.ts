@@ -57,6 +57,17 @@ assert.equal(
   2,
 );
 
+const observed = core.run(
+  core.yesNo("Observe striker?"),
+  initial,
+  [true],
+  (_prompt, { creatures }) => {
+    const writable: { hp: number } = creatures.striker;
+    writable.hp = -8;
+  },
+);
+assert.equal(observed.world.creatures.striker.hp, 2);
+
 const suppliedWorld = structuredClone(initial);
 function* mutateSuppliedWorld(): Procedure<void> {
   const writable: { hp: number } = suppliedWorld.creatures.striker;

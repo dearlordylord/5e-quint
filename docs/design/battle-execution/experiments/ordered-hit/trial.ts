@@ -10,7 +10,16 @@ import {
   update,
   yesNo,
 } from "./core";
-import type { Attack, Creature, DamageOccurrence, World } from "./core";
+import type {
+  Attack,
+  Creature,
+  DamageOccurrence,
+  RolledSource,
+  Rules,
+  World,
+} from "./core";
+import { cunningStrikeTrip } from "./cunning-strike-trip";
+import { firesBurn } from "./fires-burn";
 import {
   brutalStrike,
   chooseOrbType,
@@ -18,9 +27,9 @@ import {
   hellishRebuke,
   holyAura,
   shield,
-  sneakAttackWithTrip,
   topple,
 } from "./rules";
+import { sneakAttack } from "./sneak-attack";
 
 function world(target: Creature): World {
   return {
@@ -230,7 +239,14 @@ const shot: Attack = {
   baseDamage: { name: "weapon", dice: { count: 1, sides: 6 } },
   rollMode: "advantage",
 };
-const rogueRules = [shield, sneakAttackWithTrip("ally"), hellishRebuke];
+const sneakGrant = Symbol();
+const sneak = sneakAttack(sneakGrant, 3);
+const trip = cunningStrikeTrip(sneakGrant, {
+  holder: "ally",
+  dc: 15,
+  targetIsLargeOrSmaller: true,
+});
+const rogueRules = [shield, sneak, trip, hellishRebuke];
 const guard = { hp: 30, maxHp: 30, ac: 15, reaction: true, slot: true };
 const shotBlocked = run(
   resolveAttack(shot, rogueRules, collect),
@@ -297,7 +313,7 @@ const nextTurn = run(
 );
 assert.deepEqual(nextTurn.result, [
   { name: "weapon", dice: [4] },
-  { name: "Sneak Attack", dice: [5, 3, 1] },
+  { name: "Sneak Attack", poolGrant: sneakGrant, dice: [5, 3, 1] },
 ]);
 
 const afterDecline = run(
@@ -307,6 +323,190 @@ const afterDecline = run(
 );
 assert.deepEqual(afterDecline.world.losses, { shot: 8, "second shot": 17 });
 assert.equal(afterDecline.world.sneakUsed, 1);
+
+const fireGrant = Symbol();
+const fire = firesBurn(fireGrant);
+const weaponGrant = Symbol();
+const goliathShot = {
+  ...shot,
+  baseDamage: { ...shot.baseDamage, poolGrant: weaponGrant },
+};
+const rogueWorld = world(guard);
+const goliath = {
+  ...rogueWorld,
+  creatures: {
+    ...rogueWorld.creatures,
+    striker: { ...rogueWorld.creatures.striker, fireBurnUses: 3 },
+  },
+};
+
+type ShotAnswer = readonly [question: string, answer: unknown];
+function playGoliathShot(
+  rules: readonly Rules[],
+  script: readonly ShotAnswer[],
+  observe?: (prompt: string, state: World) => void,
+) {
+  return run(
+    resolveAttack(goliathShot, [shield, ...rules, hellishRebuke], collect),
+    goliath,
+    script.map(([, answer]) => answer),
+    (prompt, state, index) => {
+      assert.equal(
+        prompt,
+        script[index]?.[0],
+        `Unexpected question ${index + 1}`,
+      );
+      observe?.(prompt, state);
+    },
+  );
+}
+
+const opening: readonly ShotAnswer[] = [
+  ["shot attack (advantage)", [9, 2]],
+  ["shot Shield?", false],
+];
+const acceptSneak: ShotAnswer = ["shot Sneak Attack?", true];
+const acceptFire: ShotAnswer = ["shot Fire's Burn?", true];
+const rollWeapon: ShotAnswer = ["shot damage weapon", [4]];
+const rollSneak: ShotAnswer = ["shot damage Sneak Attack", [5, 3]];
+const rollFire: ShotAnswer = ["shot damage Fire's Burn", [7]];
+const failedTrip: ShotAnswer = ["shot Trip Dexterity DC 15 fails?", true];
+const weaponDice: RolledSource = {
+  name: "weapon",
+  poolGrant: weaponGrant,
+  dice: [4],
+};
+const sneakDice: RolledSource = {
+  name: "Sneak Attack",
+  poolGrant: sneakGrant,
+  dice: [5, 3],
+};
+const fireDice: RolledSource = {
+  name: "Fire's Burn",
+  poolGrant: fireGrant,
+  dice: [7],
+};
+const withTrip = [sneak, trip, fire];
+const withTripAndFireFirst = [trip, fire, sneak];
+for (const { rules, declarations, rolls, sources, label } of [
+  {
+    rules: withTrip,
+    declarations: [acceptSneak, acceptFire],
+    rolls: [rollSneak, rollFire],
+    sources: [sneakDice, fireDice],
+    label: "sneak first",
+  },
+  {
+    rules: withTripAndFireFirst,
+    declarations: [acceptFire, acceptSneak],
+    rolls: [rollFire, rollSneak],
+    sources: [fireDice, sneakDice],
+    label: "trip registered first, fire contributed first",
+  },
+]) {
+  const composed = playGoliathShot(
+    rules,
+    [
+      ...opening,
+      ...declarations,
+      ["shot Trip?", true],
+      rollWeapon,
+      ...rolls,
+      failedTrip,
+      ["shot readied Ray after failed save?", true],
+      ["shot Ray attack", [3]],
+      ["shot Hellish Rebuke?", true],
+      ["shot Hellish Rebuke save succeeds", true],
+      ["shot Hellish Rebuke damage", [4, 6]],
+    ],
+    (prompt, state) => {
+      if (prompt === failedTrip[0]) {
+        assert.deepEqual(state.losses, { shot: 23 });
+        assert.equal(state.creatures.target.hp, 7);
+        assert.equal(state.creatures.target.prone, undefined);
+        assert.equal(state.creatures.striker.fireBurnUses, 2);
+      }
+      if (prompt === "shot Hellish Rebuke?") {
+        assert.equal(state.creatures.target.prone, true);
+        assert.equal(state.creatures.ally.reaction, false);
+      }
+    },
+  );
+  assert.deepEqual(composed.result, [weaponDice, ...sources]);
+  assert.deepEqual(composed.world.losses, {
+    shot: 23,
+    "shot Hellish Rebuke": 5,
+  });
+  assert.equal(composed.world.creatures.target.hp, 7);
+  assert.equal(composed.world.creatures.striker.hp, 20);
+  console.log(label, composed.questions.join(" → "));
+}
+
+const burnWithoutSneak = playGoliathShot(withTrip, [
+  ...opening,
+  ["shot Sneak Attack?", false],
+  acceptFire,
+  rollWeapon,
+  rollFire,
+  ["shot Hellish Rebuke?", false],
+]);
+assert.deepEqual(burnWithoutSneak.result, [weaponDice, fireDice]);
+assert.deepEqual(burnWithoutSneak.world.losses, { shot: 15 });
+assert.equal(burnWithoutSneak.world.sneakUsed, undefined);
+assert.equal(burnWithoutSneak.world.creatures.striker.fireBurnUses, 2);
+
+const burnWithoutTrip = playGoliathShot(
+  withTrip.filter((rule) => rule !== trip),
+  [
+    ...opening,
+    acceptSneak,
+    acceptFire,
+    rollWeapon,
+    ["shot damage Sneak Attack", [5, 3, 1]],
+    rollFire,
+    ["shot Hellish Rebuke?", false],
+  ],
+);
+assert.deepEqual(burnWithoutTrip.result, [
+  weaponDice,
+  { ...sneakDice, dice: [5, 3, 1] },
+  fireDice,
+]);
+assert.deepEqual(burnWithoutTrip.world.losses, { shot: 24 });
+assert.equal(burnWithoutTrip.world.sneakUsed, 1);
+assert.equal(burnWithoutTrip.world.creatures.striker.fireBurnUses, 2);
+
+const otherGrant = Symbol();
+const otherDice: RolledSource = {
+  ...sneakDice,
+  poolGrant: otherGrant,
+  dice: [1, 2, 3],
+};
+const sameLookingPool: Rules = {
+  *damage() {
+    return {
+      source: {
+        name: otherDice.name,
+        poolGrant: otherGrant,
+        dice: { count: 3, sides: 6 },
+      },
+    };
+  },
+};
+const wrongGrant = playGoliathShot(
+  [sameLookingPool, ...withTrip],
+  [
+    ...opening,
+    ["shot Sneak Attack?", false],
+    acceptFire,
+    rollWeapon,
+    ["shot damage Sneak Attack", [1, 2, 3]],
+    rollFire,
+    ["shot Hellish Rebuke?", false],
+  ],
+);
+assert.deepEqual(wrongGrant.result, [weaponDice, otherDice, fireDice]);
+assert.deepEqual(wrongGrant.world.losses, { shot: 21 });
 
 const fiend: Attack = { ...maul, id: "fiend", rollMode: "disadvantage" };
 const protectedCleric = world({
@@ -444,6 +644,9 @@ for (const [label, trial] of Object.entries({
   tripped,
   sameTurn,
   nextTurn,
+  burnWithoutSneak,
+  burnWithoutTrip,
+  wrongGrant,
   aura,
   echoDoubles,
   orbDoubles,
