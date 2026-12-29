@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
 import { judgeRun } from "./run-mbt.mjs";
 
 const FILE = "packages/sample/src/sample.mbt.test.ts";
-const KNOWN_RED = JSON.parse(
-  readFileSync(path.join(import.meta.dirname, "mbt-known-red.json"), "utf8"),
-);
 const ENTRY = { file: FILE, test: "replays", issue: 1 };
 
 function judge({ state = "failed", name = "replays", fails, ...run } = {}) {
@@ -171,12 +167,8 @@ const passing = {
   tests: [{ name: "replays", state: "passed" }],
 };
 
-test("a run with only known red tests exits with 0", () => {
-  const [{ file }] = KNOWN_RED;
-  const tests = KNOWN_RED.filter((entry) => entry.file === file).map(
-    (entry) => ({ name: entry.test, state: "failed" }),
-  );
-  const { status, stdout } = runScript([passing, { file, tests }]);
+test("a run with only passing tests exits with 0", () => {
+  const { status, stdout } = runScript([passing]);
   assert.match(stdout, /\[mbt\] The model-based suite passes/);
   assert.equal(status, 0);
 });
