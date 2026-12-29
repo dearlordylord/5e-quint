@@ -50,6 +50,7 @@ function run(name, engine, planted) {
   receipt.runs.at(-1).startedHistories = observation.scenarios.length;
   receipt.runs.at(-1).reachedCuttingWords = observation.scenarios.filter((row) => row.afterCut).length;
   receipt.runs.at(-1).completedHistories = observation.scenarios.filter((row) => ["command", "finished"].includes(row.final?.ask.kind)).length;
+  receipt.runs.at(-1).exportReplayEquivalenceChecks = observation.scenarios.filter((row) => row.exportReplay?.matchesAfterCut && row.exportReplay.matchesFinal).length;
   receipt.runs.at(-1).faultHits = observation.faultHits;
   receipt.runs.at(-1).perHistoryFaultHits = observation.scenarios.map((row) => ({ name: row.scenario.name,
     before: row.faultHitsBefore, after: row.faultHitsAfter, delta: row.faultHitDelta }));

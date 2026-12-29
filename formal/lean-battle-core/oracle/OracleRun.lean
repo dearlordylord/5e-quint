@@ -478,13 +478,34 @@ def eachDie : List String → State → State
       | .error _ => s
     | _, _ => s
 
-/-- The shared protocol lists commands that TS performs without a question. Only an
-exact listed word is automatic; aliases and voluntary reactions are not inferred. -/
-def automaticWithoutOffer (automatic : List String) (s : State) (line : String) : Bool :=
-  let word := (((line.splitOn " ").headD "").splitOn "/").headD ""
-  automatic.contains word && !(match s.stack.head?.bind (·.need allRules s) with
-    | some (.choice id ..) => word == reactionWord id
-    | _ => false)
+/-- Listed helpers are silent only when they answer no current choice and are not
+an explicit action at a command frontier. Resolve the speaker's generated verb,
+not its shortened observation label: `share` and `warding-bond.suffer` name real
+choices even though the log calls them `cloaker` and `warding-bond`. -/
+def automaticWithoutOffer (automatic : List String) (named : List Named) (s : State) (line : String) : Bool :=
+  let raw := (line.splitOn " ").headD ""
+  let word := (raw.splitOn "/").headD ""
+  let who := match s.stack with
+    | .offer r _ _ :: _ => some r
+    | _ => s.actorId?
+  let speaker := who.bind (named[·]?) |>.bind (·.speaker)
+  let resolved := match speaker with
+    | some sp => (sp.word raw).1
+    | none => raw
+  -- Keep malformed slot/option arguments for the parser to refuse, too.
+  let families := match speaker with
+    | some sp => (sp.word word).1 :: sp.names word
+    | none => [word]
+  let offered := match s.stack.head?.bind (·.need allRules s) with
+    | some (.choice id ..) => modules.any fun m => m.verbs.any fun
+      | (w, .reaction id') => id' == id &&
+          (w == resolved || families.contains ((w.splitOn "/").headD ""))
+      | _ => false
+    | _ => false
+  let action := s.stack.isEmpty && modules.any fun m => m.verbs.any fun
+    | (w, .action _) => w == resolved || families.contains ((w.splitOn "/").headD "")
+    | _ => false
+  automatic.contains word && !offered && !action
 
 /-- The inputs of one line of the case. In a block the answers go to whatever is asked, in the
 model's own order. A refusal ends the block. -/
@@ -495,7 +516,7 @@ def advance (automatic : List String) (named : List Named) (unasked : Option (Li
     -- Only what fits nowhere else comes here with a `?`.
     if line.startsWith "?" && !answers names s line then return ← advance automatic named unasked false fuel rest s
     let line := plainLine line
-    if automaticWithoutOffer automatic s line then
+    if automaticWithoutOffer automatic named s line then
       return ← advance automatic named unasked false fuel rest s
     if (line.startsWith "decline " || (line.splitOn " for=").length > 1) && !answers names s line then return (s, some .unexpectedInput)
     let groups := match s.stack.head?.bind (·.need allRules s) with

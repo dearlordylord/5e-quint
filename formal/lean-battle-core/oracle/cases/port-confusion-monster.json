@@ -31,7 +31,12 @@
    "end",
    "d20 1"
   ],
-  "end"
+  "end",
+  "dice 10",
+  [
+   "end",
+   "d20 20"
+  ]
  ],
  "known": {
   "finding": "F35",
