@@ -13,20 +13,11 @@ export type NonHitDamageHost<Actor, Amount, State, Result> = Readonly<{
   applyOnce: (
     request: NonHitDamageRequest<Actor, Amount>,
   ) => AppliedNonHitDamage<Actor, Amount, State> | undefined;
-  withoutResponse: (
-    applied: AppliedNonHitDamage<Actor, Amount, State>,
-  ) => Result;
-  respondToDamage: (
-    applied: AppliedNonHitDamage<Actor, Amount, State>,
-  ) => Result;
+  withoutResponse: (applied: AppliedNonHitDamage<Actor, Amount, State>) => Result;
+  respondToDamage: (applied: AppliedNonHitDamage<Actor, Amount, State>) => Result;
 }>;
 
-export function resolveNonHitDamage<
-  Actor,
-  Amount extends number,
-  State,
-  Result,
->(
+export function resolveNonHitDamage<Actor, Amount extends number, State, Result>(
   request: NonHitDamageRequest<Actor, Amount>,
   host: NonHitDamageHost<Actor, Amount, State, Result>,
 ): { tag: "resolved"; result: Result } | { tag: "rejected" } {
