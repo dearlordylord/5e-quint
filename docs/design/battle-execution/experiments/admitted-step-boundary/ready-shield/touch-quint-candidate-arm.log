@@ -1,0 +1,31 @@
+4ac8c203fd1494d3f701c3783a3a4e34c9028f25
+[broad-workspace-check] waiting: pnpm at 2026-12-29T13:14:17Z holder: unknown
+[broad-workspace-check] acquired: pnpm at 2026-12-29T13:14:17Z after 250ms
+
+> @dnd/battle-runtime@0.0.0 typecheck /tmp/1349-ready-shield-touch-quint-candidate/packages/battle-runtime
+> tsc --noEmit --singleThreaded
+
+Battle Runtime package typecheck passed.
+[mbt-proof-check] waiting: env at 2026-12-29T13:16:54Z holder: 2026-12-29T13:16:02Z pid=1164151 event=broad-workspace-check command=bash
+[mbt-proof-check] position 2 in the queue of this machine
+[mbt-proof-check] position 1 in the queue of this machine, needs 3 GiB: 7 of 22 GiB and 2 of 2 commands are taken
+[mbt-proof-check] acquired: env at 2026-12-29T13:18:20Z after 86061ms
+
+ RUN  v4.1.11 /tmp/1349-ready-shield-touch-quint-candidate/packages/battle-runtime
+
+stderr | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[quint-connect] seed: 0x545 (compiled-input path)
+
+stdout | src/touch-ready-ray-shield.mbt.test.ts > restores Shield against the selected Ready Ray and finishes the same Vampiric Touch
+[mbt] battle-runtime-touch-ready-ray-shield.mbt.qnt: 1 traces, cache hit 30 ms, simulation 97 ms, replay 990 ms. Repeat from the repository root: QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 pnpm --dir packages/battle-runtime exec vitest run src/touch-ready-ray-shield.mbt.test.ts
+
+ ✓ src/touch-ready-ray-shield.mbt.test.ts (1 test) 1122ms
+   ✓ restores Shield against the selected Ready Ray and finishes the same Vampiric Touch  1120ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:18:21
+   Duration  25.50s (transform 17.33s, setup 0ms, import 24.16s, tests 1.12s, environment 0ms)
+
+[offload] exit 0 after 270s on 16-core server
+[offload] changed files brought back
