@@ -598,6 +598,48 @@ function declineRayResponse(
   );
 }
 
+test("selected Ready Ray can read the Fighter's HP after applying damage", ({
+  onTestFinished,
+}) => {
+  const execute = attackExecution.executeCandidateAttack;
+  const observedHp: unknown[] = [];
+
+  function* observeDamage(
+    program: Parameters<typeof execute>[0],
+  ): Parameters<typeof execute>[0] {
+    let step = program.next();
+    while (!step.done) {
+      const request = step.value;
+      const response = yield request;
+      if (request.kind === "applyDamage") {
+        observedHp.push(
+          yield {
+            kind: "read",
+            query: (state) => requireCombatant(state, request.targetId).hp,
+          },
+        );
+      }
+      step = program.next(response);
+    }
+    return step.value;
+  }
+
+  const host = vi
+    .spyOn(attackExecution, "executeCandidateAttack")
+    .mockImplementation((program, state, settle) =>
+      execute(observeDamage(program), state, settle),
+    );
+  onTestFinished(() => host.mockRestore());
+
+  const spikeDamage = openSpikeRoll(startFighterTurn(true));
+  const { ray, rolled, damage } = readyRayDamageRoll(spikeDamage);
+  expect(fighterState(rolled.resolution.session.state).hp).toBe(18);
+  const pending = transactionNextAnswerForTest(answer(rolled, ray, damage));
+  readyRayResponse(pending.session);
+  expect(fighterState(pending.session.state).hp).toBe(14);
+  expect(observedHp).toEqual([14]);
+});
+
 test("restored Ready Ray asks for its response once and another Ready Ray applies independently", ({
   onTestFinished,
 }) => {
