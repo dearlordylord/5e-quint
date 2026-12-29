@@ -10,6 +10,39 @@ checking and one model-only TypeScript simulation per initializer
 reached the terminal witness on the dedicated ARM server with Node 24.
 Those simulations establish reachability in the model. [ARM model log](aab0-model-arm.log)
 
+## Qualified Runtime revision
+
+The dedicated ARM server ran Node 24.22.3. Full Battle Runtime
+package types and four strict Rust Quint-to-Runtime walks passed.
+Each used seed 1349 and requested one trace and one sample. Each
+checked every step against live Runtime responses and reached
+its final End Turn.
+
+| Scene | Checked operations after initialization | Final operation |
+| --- | ---: | --- |
+| Ordinary Move, primary | 17 | `endMover` |
+| Ordinary Move with post-path Ready movement and declined Opportunity Attack | 24 | `endMover` |
+| Tactical Shift with post-path Ready movement and declined Opportunity Attack | 27 | `endFighter` |
+| Ordinary Move with Ready movement before the Fighter leaves reach | 25 | `endFighter` |
+
+The 93 operations count four fixed scenes. The Tactical Shift
+case observed 17 HP in the Core Ray result and 23 HP in the
+completed Second Wind. The two expected movement orders both
+passed. The run covers the experimental route and these four
+scenes. [ARM log](15a6-strict-arm.log) · [Reached operations](15a6-reach.jsonl)
+
+| Item | Object |
+| --- | --- |
+| Runtime source | `ef19b369acf2c94cdfd3bd37243500a7e4c45743` |
+| Combined commit and remote HEAD | `15a6f7b1ab1e4abb499d6a737996b73768eea204` |
+| Local and remote tree | `14942d0768c187b7b429bf3b5f3b4e801bd565f3` |
+| Ordinary Move model and driver | `ad856bae74cac97cc9d40c5d52fd77f0f8c4dcda`, `f3ab8015e1fece1ed2b1f7333a04121d9e863cea` |
+| Movement order model and driver | `414e6a19c71d599e3922a79942e7628847d11c9a`, `64322f39111262e4ef475a1621c123cdd9afd3a4` |
+
+The combined tree adds only the four frozen model and driver files
+to the Runtime source. The ARM log prints the same tree before
+and after the run.
+
 ## Tactical Shift moves before Second Wind heals
 
 The independent profile is a level 5 Fighter with Constitution 10,
@@ -101,6 +134,31 @@ comparing it with the model count. This change was frozen at
 `16232738f706b4d00d03a649f5b5c529b64878ea`, blob
 `64322f39111262e4ef475a1621c123cdd9afd3a4`. The Quint model and
 the required counts stayed the same.
+
+## Reproduce
+
+Check out the combined commit. The command runs package types
+first and starts strict replay only when types pass. Replay bails
+on the first failure and prints its reach rows.
+
+```sh
+OFFLOAD_TIMEOUT=900 /workspace/.bedr-offload/offload --pull --node 24 bash -c '
+  set -eu
+  uname -m
+  node --version
+  git rev-parse HEAD HEAD^ HEAD^{tree}
+  . scripts/resource-lock-owner.sh
+  with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm --filter @dnd/battle-runtime typecheck
+  reach_file=$(mktemp /tmp/movement-order-quint-reach.XXXXXX)
+  trap "rm -f -- \"$reach_file\"" EXIT
+  rc=0
+  QUINT_SEED=1349 MBT_BACKEND=rust MBT_TRACES=1 MBT_MAX_SAMPLES=1 MBT_REACH_FILE="$reach_file" with_resource_lock_owner scripts/with-mbt-lock.sh pnpm --dir packages/battle-runtime exec vitest run src/ordinary-move-spike-ray.mbt.test.ts src/movement-return-order.mbt.test.ts --no-file-parallelism --bail=1 || rc=$?
+  cat "$reach_file"
+  git status --short
+  git rev-parse HEAD^{tree}
+  exit "$rc"
+'
+```
 
 [model]: ../../../../../../packages/battle-runtime/battle-runtime-movement-return-order.mbt.qnt
 [driver]: ../../../../../../packages/battle-runtime/src/movement-return-order.mbt.test.ts
