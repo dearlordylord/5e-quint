@@ -1,10 +1,12 @@
 import {
   apply,
+  applyDamage,
   ask,
   endAura,
   read,
   resolveAttack,
   roll,
+  roundDown,
   update,
   yesNo,
 } from "./core";
@@ -131,7 +133,8 @@ export function sneakAttackWithTrip(holder: string): Rules {
 }
 
 export const hellishRebuke: Rules = {
-  *damageTaken({ attack: { id, attacker, target } }) {
+  *damageTaken({ attack: { id, attacker, target } }, loss) {
+    if (loss === 0) return;
     const available = yield* read(
       ({ creatures }) =>
         !creatures[target].dead &&
@@ -151,11 +154,12 @@ export const hellishRebuke: Rules = {
         (answer): answer is true => answer === true,
       );
       const [first, second] = yield* roll(`${id} Hellish Rebuke damage`, 2, 10);
-      const roundDown = Math.floor;
-      yield* update(attacker, (creature) => ({
-        ...creature,
-        hp: creature.hp - roundDown((first + second) / 2),
-      }));
+      yield* applyDamage({
+        id: `${id} Hellish Rebuke`,
+        source: target,
+        target: attacker,
+        amount: roundDown((first + second) / 2),
+      });
     }
   },
 };

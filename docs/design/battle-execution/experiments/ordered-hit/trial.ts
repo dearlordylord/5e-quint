@@ -9,7 +9,7 @@ import {
   update,
   yesNo,
 } from "./core";
-import type { Attack, Creature, World } from "./core";
+import type { Attack, Creature, DamageOccurrence, World } from "./core";
 import {
   brutalStrike,
   chooseOrbType,
@@ -88,7 +88,7 @@ assert.deepEqual(toppleFirst.questions.slice(3), [
   "maul Hellish Rebuke save succeeds",
   "maul Hellish Rebuke damage",
 ]);
-assert.deepEqual(toppleFirst.world.losses, { maul: 17 });
+assert.deepEqual(toppleFirst.world.losses, { maul: 17, "maul Hellish Rebuke": 5 });
 assert.equal(toppleFirst.world.creatures.ally.reaction, false);
 assert.equal(toppleFirst.world.creatures.target.reaction, false);
 assert.equal(toppleFirst.world.creatures.target.slot, false);
@@ -127,12 +127,70 @@ assert.deepEqual(damageFirst.questions.slice(3), [
   "maul readied Ray after failed save?",
   "maul Ray attack",
 ]);
-assert.deepEqual(damageFirst.world.losses, { maul: 17 });
+assert.deepEqual(damageFirst.world.losses, { maul: 17, "maul Hellish Rebuke": 5 });
 assert.equal(damageFirst.world.creatures.ally.reaction, false);
 assert.equal(damageFirst.world.creatures.target.slot, false);
 assert.equal(damageFirst.world.creatures.striker.hp, 20);
 assert.equal(damageFirst.world.creatures.target.reaction, false);
 assert.equal(damageFirst.world.creatures.target.hp, 5);
+
+const lowHpStriker = changeCreature(world(wizard), "striker", {
+  hp: 2,
+  maxHp: 8,
+  ac: 15,
+});
+const retaliationRules = [topple("ally"), hellishRebuke];
+const lethalRebuke = run(barbarian(retaliationRules), lowHpStriker, [
+  [8],
+  true,
+  [3, 4],
+  true,
+  true,
+  [10, 10],
+]);
+assert.deepEqual(lethalRebuke.questions, [
+  "maul attack",
+  "maul damage first?",
+  "maul damage weapon",
+  "maul Hellish Rebuke?",
+  "maul Hellish Rebuke save succeeds",
+  "maul Hellish Rebuke damage",
+]);
+assert.equal(lethalRebuke.world.creatures.striker.hp, 0);
+assert.equal(lethalRebuke.world.creatures.striker.dead, true);
+assert.equal(lethalRebuke.world.creatures.target.reaction, false);
+assert.equal(lethalRebuke.world.creatures.target.slot, false);
+assert.deepEqual(lethalRebuke.world.losses, {
+  maul: 11,
+  "maul Hellish Rebuke": 2,
+});
+
+const survivedRebuke = run(barbarian(retaliationRules), lowHpStriker, [
+  [8],
+  true,
+  [3, 4],
+  true,
+  true,
+  [1, 2],
+  true,
+  true,
+  false,
+]);
+assert.deepEqual(survivedRebuke.questions, [
+  ...lethalRebuke.questions,
+  "maul Topple?",
+  "maul Topple Constitution DC 16 fails?",
+  "maul readied Ray after failed save?",
+]);
+assert.equal(survivedRebuke.world.creatures.striker.hp, 1);
+assert.equal(survivedRebuke.world.creatures.striker.dead, false);
+assert.equal(survivedRebuke.world.creatures.target.prone, true);
+assert.equal(survivedRebuke.world.creatures.target.reaction, false);
+assert.equal(survivedRebuke.world.creatures.target.slot, false);
+assert.deepEqual(survivedRebuke.world.losses, {
+  maul: 11,
+  "maul Hellish Rebuke": 1,
+});
 
 const dead = run(barbarian(), world({ ...wizard, hp: 5, maxHp: 12 }), [
   true,
@@ -211,7 +269,7 @@ assert.deepEqual(tripped.questions, [
   "shot Hellish Rebuke save succeeds",
   "shot Hellish Rebuke damage",
 ]);
-assert.deepEqual(tripped.world.losses, { shot: 16 });
+assert.deepEqual(tripped.world.losses, { shot: 16, "shot Hellish Rebuke": 5 });
 assert.equal(tripped.world.creatures.target.hp, 14);
 assert.equal(tripped.world.creatures.target.prone, true);
 assert.equal(tripped.world.creatures.striker.hp, 20);
@@ -268,10 +326,29 @@ assert.equal(aura.world.creatures.target.aura, undefined);
 assert.equal(aura.world.creatures.target.hp, 28);
 assert.equal(aura.world.creatures.striker.blinded, true);
 
-const hit = { attack: maul, total: 16 };
+const damage: DamageOccurrence = {
+  id: maul.id,
+  source: maul.attacker,
+  target: maul.target,
+  amount: 8,
+};
 assert.throws(
-  () => run(applyDamage(hit, 17), toppleFirst.world, []),
+  () => run(applyDamage(damage), toppleFirst.world, []),
   /Repeated damage/,
+);
+assert.throws(
+  () =>
+    run(
+      applyDamage({
+        id: "maul Hellish Rebuke",
+        source: "target",
+        target: "striker",
+        amount: 10,
+      }),
+      lethalRebuke.world,
+      [],
+    ),
+  /Repeated damage: maul Hellish Rebuke/,
 );
 
 function* staleAC() {
@@ -285,7 +362,7 @@ assert.equal(stale.result, true);
 
 function* oldHp(keepSnapshot: boolean) {
   const hp = yield* read(({ creatures }) => creatures.target.hp);
-  yield* applyDamage(hit, 8);
+  yield* applyDamage(damage);
   yield* update("target", (current) => ({
     ...current,
     hp: Math.min(current.maxHp, (keepSnapshot ? hp : current.hp) + 4),
@@ -356,6 +433,8 @@ for (const [label, trial] of Object.entries({
   blocked,
   toppleFirst,
   damageFirst,
+  lethalRebuke,
+  survivedRebuke,
   dead,
   dying,
   shotBlocked,

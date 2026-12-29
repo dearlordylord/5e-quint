@@ -62,6 +62,10 @@ export function roll(prompt: string, count: number, sides: number) {
   );
 }
 
+export function roundDown(value: number) {
+  return Math.floor(value);
+}
+
 export function run<A>(
   procedure: Procedure<A>,
   initial: World,
@@ -150,13 +154,28 @@ export type Rules = Readonly<{
   damageTaken?: (hit: Hit, loss: number) => Procedure<void>;
 }>;
 
-export function applyDamage(hit: Hit, amount: number) {
+export type DamageOccurrence = Readonly<{
+  id: string;
+  source: string;
+  target: string;
+  amount: number;
+}>;
+
+function damageMeetsHitPointMaximumDeathTest(
+  { hp, maxHp }: Creature,
+  amount: number,
+): boolean {
+  const remainingDamage = amount - hp;
+  return remainingDamage > 0 && remainingDamage >= maxHp;
+}
+
+export function applyDamage({ id, target, amount }: DamageOccurrence) {
   return apply((world) => {
-    const { id, target } = hit.attack;
     if (id in world.losses) throw new Error(`Repeated damage: ${id}`);
     const creature = world.creatures[target];
     const loss = Math.min(creature.hp, amount);
-    const dead = creature.dead || amount - creature.hp >= creature.maxHp;
+    const dead =
+      creature.dead || damageMeetsHitPointMaximumDeathTest(creature, amount);
     return [
       {
         ...changeCreature(world, target, {
@@ -210,7 +229,12 @@ export function* resolveAttack<A>(
           rolled.push({ name: source.name, dice });
           amount += dice.reduce((sum, die) => sum + die, 0);
         }
-        const loss = yield* applyDamage(hit, amount);
+        const loss = yield* applyDamage({
+          id: attack.id,
+          source: attack.attacker,
+          target: attack.target,
+          amount,
+        });
         for (const consequence of consequences) yield* consequence(loss);
         for (const rule of rules) {
           if (rule.damageTaken) yield* rule.damageTaken(hit, loss);
