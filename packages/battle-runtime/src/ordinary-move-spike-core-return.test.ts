@@ -4,7 +4,10 @@ import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { expect, test, vi } from "vitest";
-import { discoverBattleActs } from "./battle-act-composition.ts";
+import {
+  battleActUnitPresentation,
+  discoverBattleActs,
+} from "./battle-act-composition.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -30,13 +33,16 @@ import {
   interruptDecisionFill,
   movementFill,
   readyDeclarationFillForTest,
+  resource,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   statBlockCatalog,
+  supportedBattleUnitRef,
   testCharacterD20Statistics,
   testMovementPath,
   transactionHoleForTest,
   transactionNextAnswerForTest,
+  unitFeatureDecisionFill,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -161,7 +167,7 @@ function readyChild(session: BattleRuntimeSession) {
   return endTurn(endTurn(declared.session, childMoverId), ogreId);
 }
 
-function setUpMove(withChild: boolean) {
+function setUpMove(withChild: boolean, withTacticalShift = false) {
   const armor = defaultArmorClassState();
   const initial = startBattleSessionRight({
     battleId: battleId("ordinary-move-spike-core-ray"),
@@ -224,13 +230,26 @@ function setUpMove(withChild: boolean) {
         initiative: 10,
         attack: null,
         classLevels: [
-          { className: withChild ? "fighter" : "wizard", level: 3 },
+          {
+            className: withChild ? "fighter" : "wizard",
+            level: withTacticalShift ? 5 : 3,
+          },
         ],
         d20Statistics: testCharacterD20Statistics(
           withChild ? { con: 10, dex: 14 } : { con: 14, dex: 16 },
         ),
         currentHp: 22,
-        maxHp: 22,
+        maxHp: withTacticalShift ? 40 : 22,
+        ...(withTacticalShift
+          ? {
+              resources: [resource()],
+              characterUnitRefs: [
+                supportedBattleUnitRef(
+                  unitLibrary.requireUnit("fighter_tactical_shift"),
+                ),
+              ],
+            }
+          : {}),
         armorClass: {
           ...armor,
           abilityModifiers: {
@@ -299,22 +318,37 @@ function throughSpike(
     actorId: moverId,
   });
   const hole = findHole(move.initialHoles, "movement");
-  const terrain = movementHazardTerrainAsAsked(hole, {
-    areaId,
-    damageDistanceFeet: 5,
-  });
-  const moved = act(
-    session,
-    move.subject,
-    movementFill(hole, {
-      path: testMovementPath({
-        distanceFeet: 5,
-        difficultTerrain: "areaDifficultTerrain",
-      }),
-      provokedOpportunityAttacks: [],
-      areaDifficultTerrain: terrain,
+  const fill = moveThroughSpikeFill(hole, areaId);
+  const moved = act(session, move.subject, fill);
+  const result = answerSpikeDamage(moved, areaId);
+  return {
+    result,
+    subject: move.subject,
+    terrain: fill.value.areaDifficultTerrain,
+  };
+}
+
+function moveThroughSpikeFill(
+  hole: Extract<Parameters<typeof movementFill>[0], { kind: "movement" }>,
+  areaId: ReturnType<typeof setUpMove>["areaId"],
+) {
+  return movementFill(hole, {
+    path: testMovementPath({
+      distanceFeet: 5,
+      difficultTerrain: "areaDifficultTerrain",
     }),
-  );
+    provokedOpportunityAttacks: [],
+    areaDifficultTerrain: movementHazardTerrainAsAsked(hole, {
+      areaId,
+      damageDistanceFeet: 5,
+    }),
+  });
+}
+
+function answerSpikeDamage(
+  moved: BattleRuntimeTransactionResult,
+  areaId: ReturnType<typeof setUpMove>["areaId"],
+) {
   const dice = transactionHoleForTest(moved, "rolledDice");
   expect(dice).toMatchObject({
     critical: false,
@@ -326,8 +360,7 @@ function throughSpike(
       damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
     },
   });
-  const result = answer(moved, damageRollFillWithGroups(dice, [[2, 2]]));
-  return { result, subject: move.subject, terrain };
+  return answer(moved, damageRollFillWithGroups(dice, [[2, 2]]));
 }
 
 function rayOffer(result: BattleRuntimeTransactionResult) {
@@ -414,6 +447,7 @@ function playChildMovement(outer: BattleRuntimeTransactionResult) {
   expect(requireCombatant(state, childMoverId)).toMatchObject({
     reactionAvailable: false,
     movementSpentFeet: 0,
+    hp: requireCombatant(parent.session.state, childMoverId).hp,
   });
   expect(requireCombatant(state, ogreId).reactionAvailable).toBe(true);
   expect(state.readiedResponses.has(childMoverId)).toBe(false);
@@ -618,4 +652,107 @@ test.for([
     effectiveWalkSpeed(ended.state, requireCombatant(ended.state, moverId)),
   ).toBe(20);
   expectCastingCosts(ended.state);
+});
+
+function tacticalShiftThroughSpike(
+  session: BattleRuntimeSession,
+  areaId: ReturnType<typeof setUpMove>["areaId"],
+) {
+  const secondWind = discoverBattleActs(session).find(
+    (act) => battleActUnitPresentation(act)?.unitId === "fighter_second_wind",
+  );
+  if (secondWind === undefined)
+    throw new Error("Expected offered Second Wind.");
+  const healing = act(
+    session,
+    secondWind.subject,
+    damageRollFill(findHole(secondWind.initialHoles, "rolledDice"), 3),
+  );
+  const use = answer(
+    healing,
+    unitFeatureDecisionFill(
+      transactionHoleForTest(healing, "unitFeatureDecision"),
+      "use",
+    ),
+  );
+  const order = answer(
+    use,
+    unitFeatureDecisionFill(
+      transactionHoleForTest(use, "unitFeatureDecision"),
+      "moveFirst",
+    ),
+  );
+  const move = transactionHoleForTest(order, "movement");
+  expect(move.movementBudgetFeet).toBe(15);
+  const moved = answer(order, moveThroughSpikeFill(move, areaId));
+  return {
+    result: answerSpikeDamage(moved, areaId),
+    subject: secondWind.subject,
+  };
+}
+
+function expectSecondWindCost(session: BattleRuntimeSession) {
+  const fighter = requireCombatant(session.state, moverId);
+  const pool = session.context.characters
+    .get(moverId)
+    ?.resourceOwnership.find(({ unit }) => unit.id === "fighter_second_wind");
+  if (fighter.origin.kind !== "character" || pool === undefined)
+    throw new Error("Expected the Fighter's Second Wind pool.");
+  expect(fighter.origin.resources).toContainEqual(
+    expect.objectContaining({
+      resourcePoolRef: pool.resourcePoolRef,
+      usesRemaining: 2,
+    }),
+  );
+  expect(snapshotBattle(session.state).turn.bonusActionQuotaAvailable).toBe(
+    false,
+  );
+}
+
+test("returns Tactical Shift's earlier movement before the nested Ready Move", () => {
+  const { session, areaId } = setUpMove(true, true);
+  const tactical = tacticalShiftThroughSpike(session, areaId);
+  const ray = rayOffer(tactical.result);
+  const pause = transactionNextAnswerForTest(tactical.result).session;
+  expectMover(pause.state, 18, 0, 30);
+  expectSecondWindCost(pause);
+  expect(currentInterruptCheckpoint(pause.state)?.continuation).toMatchObject({
+    kind: "afterDamageSequence",
+    subject: tactical.subject,
+    completion: { kind: "bonusActionHealingMovement" },
+  });
+  const parent = playChildMovement(tactical.result);
+  expect(rayOffer(parent)).toEqual(ray);
+  expectMover(parent.resolution.session.state, 18, 0, 30);
+  const hit = correctRestoredRay(parent);
+  const cold = transactionHoleForTest(hit, "rolledDice");
+  const returned = requireSettled(answer(hit, damageRollFill(cold, 3)));
+  expectMover(returned.session.state, 23, 0, 20);
+  expectSecondWindCost(returned.session);
+  expectCastingCosts(returned.session.state);
+  expect(returned.resolution.movements).toEqual([
+    expect.objectContaining({
+      moverId,
+      movementCostFeet: 10,
+      spendsTurnMovement: false,
+    }),
+    expect.objectContaining({
+      moverId: childMoverId,
+      movementCostFeet: 5,
+      spendsTurnMovement: false,
+    }),
+  ]);
+  const next = requireSettled(throughSpike(returned.session, areaId).result);
+  expectMover(next.session.state, 19, 10, 20);
+  expectSecondWindCost(next.session);
+  expect(next.resolution.movements).toEqual([
+    expect.objectContaining({
+      moverId,
+      movementCostFeet: 10,
+      spendsTurnMovement: true,
+    }),
+  ]);
+  expect(
+    snapshotBattle(endTurn(next.session, moverId).state).currentActorId,
+  ).toBe(druidId);
 });
