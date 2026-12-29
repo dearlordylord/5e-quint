@@ -1841,6 +1841,18 @@ type EffectAtom =
     }
   | {
       /**
+       * A mount's teleport to a space it needn't see (Fey Step): "The
+       * description of a teleportation effect tells you if you must see the
+       * teleportation's destination."
+       */
+      readonly kind: "teleport";
+      readonly maxFeet: number;
+      readonly destination: "unoccupied_space";
+      /** The one the teleporting creature takes along. */
+      readonly transports: "rider";
+    }
+  | {
+      /**
        * A teleport to a space its caster sees, visualizes or describes, which
        * can bring one willing creature (Dimension Door).
        */
@@ -4884,6 +4896,12 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         Schema.Struct({
           kind: Schema.Literal("teleport"),
+          maxFeet: Schema.Finite,
+          destination: Schema.Literal("unoccupied_space"),
+          transports: Schema.Literal("rider"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("teleport"),
           maxFeet: PositiveIntegerSchema,
           destination: Schema.Literal("seen_visualized_or_described_space"),
           companion: Schema.Struct({
@@ -6832,13 +6850,14 @@ export const CreatureNamedSaveGateSchema = Schema.Union([
     target: Schema.Struct({
       kind: Schema.Literal("one_creature_in_range"),
       rangeFeet: Schema.Finite,
+      visibility: optionalExact(Schema.Literal("creature_can_see")),
     }),
   }),
 ]);
 
 export const CreatureNamedSupportSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
-  target: Schema.Literals(["self", "ally_in_range"]),
+  target: Schema.Literals(["self", "ally_in_range", "creature_in_range"]),
   rangeFeet: optionalExact(Schema.Finite),
   effect: EffectAtomSchema,
   multiattackCount: optionalExact(StatBlockValueSchema),
@@ -6935,6 +6954,7 @@ export const CreatureLimitedUseSchema = Schema.Union([
     minimumRoll: CreatureRechargeMinimumRollSchema,
   }),
   Schema.Struct({ kind: Schema.Literal("recharge_after_rest") }),
+  Schema.Struct({ kind: Schema.Literal("recharge_after_long_rest") }),
 ]);
 
 export const CreatureLegendaryActionsSchema = Schema.Struct({

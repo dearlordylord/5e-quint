@@ -112,9 +112,9 @@ export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
 export const OBJECT_IGNITION_INSTRUCTION =
   "When requiresObjectIgnition is true, include one spellObjectIgnition fact {casterId, objectId, sourceProcedureRef, disposition: {kind: flammableUnattended, notFlammable or wornOrCarried}}.";
 
-/** SRD 5.2.1 "Warding Bond". */
+/** SRD 5.2.1 "Warding Bond", and "Life Bond" of Find Steed's steed. */
 export const LINKED_EFFECT_INSTRUCTION =
-  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation reports that the two are farther apart than maxDistanceFeet: copy it with distanceFeet in the same way. If they aren't, cancel the act.";
+  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation asks how far apart the two are: copy it with distanceFeet in the same way. For Warding Bond it reports that they are farther apart than maxDistanceFeet; if they aren't, cancel the act. For shareRegainedHitPoints (Life Bond) report any distance: within maxDistanceFeet the creature regains its share, and farther away it regains nothing.";
 
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =

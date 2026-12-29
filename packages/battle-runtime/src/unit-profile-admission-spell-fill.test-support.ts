@@ -766,7 +766,7 @@ export function teleportDestinationFill(input: {
     kind: "teleportDestination",
     holeId: input.hole.holeId,
     value: {
-      kind: "unoccupiedVisibleDestination",
+      kind: input.hole.destinationKind,
       actorId: input.hole.actorId,
       sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
         input.hole,

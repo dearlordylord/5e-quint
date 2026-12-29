@@ -309,6 +309,9 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   standMountFromProne: null,
   directMount: null,
   saveToStayMounted: null,
+  // They are neither attacks nor spells.
+  takeStatBlockBonusAction: null,
+  shareRegainedHitPoints: null,
   grantedAreaSaveDamageAction: null,
   replaceSelfTransformationMode: null,
   executeCompelledGrovel: null,

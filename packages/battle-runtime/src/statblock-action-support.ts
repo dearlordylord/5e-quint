@@ -343,6 +343,7 @@ function addStatBlockTraitCategory(
         categories.add("traitDerivedOpportunityAttackReactionPerExtraHead"),
       failedSavingThrowSuccess: () =>
         categories.add("traitDerivedFailedSavingThrowSuccess"),
+      summonerHealingLink: () => categories.add("tableOrProseOnlyTrait"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),
       unsupported: () => categories.add("tableOrProseOnlyTrait"),
     }),

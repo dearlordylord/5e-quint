@@ -4125,7 +4125,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
+      "reason": "The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"

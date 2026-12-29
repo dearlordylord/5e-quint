@@ -76,6 +76,12 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   mount_or_dismount: defineChatGptBattleTool("mount_or_dismount"),
   direct_mount: defineChatGptBattleTool("direct_mount"),
   stay_mounted: defineChatGptBattleTool("stay_mounted"),
+  take_stat_block_bonus_action: defineChatGptBattleTool(
+    "take_stat_block_bonus_action",
+  ),
+  share_regained_hit_points: defineChatGptBattleTool(
+    "share_regained_hit_points",
+  ),
   stanch_wound: defineChatGptBattleTool("stanch_wound"),
   study_phantasm: defineChatGptBattleTool("study_phantasm"),
   deal_phantasm_damage: defineChatGptBattleTool("deal_phantasm_damage"),

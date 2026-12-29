@@ -164,7 +164,7 @@ export function teleportDestination(
     kind: "teleportDestination",
     holeId: question.holeId,
     value: {
-      kind: "unoccupiedVisibleDestination",
+      kind: question.destinationKind,
       actorId: question.actorId,
       sourceProcedureRef: question.sourceProcedureRef,
       destinationId: POSITION_ID,

@@ -1,4 +1,4 @@
-{"toolCount":162,"totalBytes":291408,"definitionCount":174,"responseBytes":291442}
+{"toolCount":164,"totalBytes":294094,"definitionCount":174,"responseBytes":294128}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -145,6 +145,7 @@
 {"name":"set_equipment_loadout","totalBytes":1963,"inputBytes":1581,"outputBytes":0,"descriptionBytes":97,"definitionCount":2,"sha256":"51841e4e0b762e5bdacab5dde5e4cffce9cc2f4eaac76cecddf5e9f2f64de2a5"}
 {"name":"shake_awake","totalBytes":2228,"inputBytes":1666,"outputBytes":0,"descriptionBytes":297,"definitionCount":2,"sha256":"4d92fb1a53ff7ed28a152ccb69c1cea39badadf5ddc75c722e9d8eea2f08c646"}
 {"name":"share_companion_senses","totalBytes":1298,"inputBytes":651,"outputBytes":0,"descriptionBytes":360,"definitionCount":0,"sha256":"3786d3b37b063b54df0b29f0d0581acfac32ed1a5cd878fb1ca552d468ec712b"}
+{"name":"share_regained_hit_points","totalBytes":1331,"inputBytes":651,"outputBytes":0,"descriptionBytes":387,"definitionCount":0,"sha256":"f3e511d9a6da5b60740777875ac07bd079217a35a1e606e2a9606914ac9302ef"}
 {"name":"shove","totalBytes":2827,"inputBytes":2341,"outputBytes":0,"descriptionBytes":233,"definitionCount":4,"sha256":"531f7cfa887203e8f98452d90759080a69f0e2cdbe8e6ed93007b1b2720a3b96"}
 {"name":"spend_limited_use","totalBytes":1661,"inputBytes":1105,"outputBytes":0,"descriptionBytes":279,"definitionCount":0,"sha256":"aa9b40112fa09363c47866fd936216e72262114c0d70268416857b60435c43f7"}
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
@@ -157,6 +158,7 @@
 {"name":"steady_aim","totalBytes":1257,"inputBytes":651,"outputBytes":0,"descriptionBytes":343,"definitionCount":0,"sha256":"caa064941adf4333cf123f2799f942e9320f8b88d9a1557d755e3a6bc42a109e"}
 {"name":"study_phantasm","totalBytes":2343,"inputBytes":1666,"outputBytes":0,"descriptionBytes":406,"definitionCount":2,"sha256":"0c6a452b21093c767068fd62ef3bea9f4422d8e0f34f6006ed55d842244d4186"}
 {"name":"sustain_ongoing_feature","totalBytes":1313,"inputBytes":651,"outputBytes":0,"descriptionBytes":373,"definitionCount":0,"sha256":"747fa5b52be759b15a425f0cc96d02159da7176b9ec54c30a607d193e27aec9a"}
+{"name":"take_stat_block_bonus_action","totalBytes":1353,"inputBytes":651,"outputBytes":0,"descriptionBytes":403,"definitionCount":0,"sha256":"3c69558c2d8c30aec6e223cafb645ab7fdc77a70ebcfbfe6a0ccaf58010deaa2"}
 {"name":"temporarily_dismiss_companion","totalBytes":1309,"inputBytes":651,"outputBytes":0,"descriptionBytes":357,"definitionCount":0,"sha256":"da78b863d109bc5bdbca5b2350f1961109e2970bc0e3b088dd2982394c49933c"}
 {"name":"transfer_spell_mark","totalBytes":1285,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"4f0d413f60c5a7e042e214d8b91e460748cf97d8b44d49ed4239a5ddc93ccbf0"}
 {"name":"use_granted_area_damage_action","totalBytes":1318,"inputBytes":651,"outputBytes":0,"descriptionBytes":364,"definitionCount":0,"sha256":"a86183f312ba05be959ebbe4cf3dd64d598ea82871447d36c6cf8eaf6e06c3a5"}

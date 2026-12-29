@@ -260,6 +260,16 @@ import {
   resolveSaveToStayMounted,
   type MountedCombatSubject,
 } from "./mounted-combat-procedures.ts";
+import {
+  isSharedHealingSubject,
+  resolveSharedHealing,
+  sharedHealingSubjectIssue,
+} from "./shared-spell-healing.ts";
+import {
+  isStatBlockBonusActionSubject,
+  resolveStatBlockBonusActionEffect,
+  type StatBlockBonusActionSubject,
+} from "./stat-block-bonus-action-effects.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
   isHeldItemDestructionRollSubject,
@@ -1468,6 +1478,7 @@ function battleSubjectObligationAdmissionResult(
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
   if (isOwedRollSubject(input.subject)) return null;
   const turnIssue =
+    sharedHealingSubjectIssue(input.state, input.subject) ??
     mountedCombatSubjectIssue(input.state, input.subject) ??
     pendingTurnStartIssue(input) ??
     owedDestructionRollIssue(input.state, input.subject);
@@ -1691,16 +1702,23 @@ function isOrdinarySpellAttackSubject(
 
 type OwedRollSubject = Extract<
   BattleSubject,
-  { readonly command: "rollHeldItemDestruction" | "saveToStayMounted" }
+  {
+    readonly command:
+      | "rollHeldItemDestruction"
+      | "saveToStayMounted"
+      | "shareRegainedHitPoints";
+  }
 >;
 
 /**
- * An item rolls for its last charge, and a rider saves to stay mounted,
- * whatever its holder or the turn owes.
+ * An item rolls for its last charge, a rider saves to stay mounted, and a
+ * creature shares its summoner's healing, whatever its holder or the turn owes.
  */
 function isOwedRollSubject(subject: BattleSubject): subject is OwedRollSubject {
   return (
-    isHeldItemDestructionRollSubject(subject) || isFallSaveSubject(subject)
+    isHeldItemDestructionRollSubject(subject) ||
+    isFallSaveSubject(subject) ||
+    isSharedHealingSubject(subject)
   );
 }
 
@@ -1713,6 +1731,8 @@ function resolveOwedRoll(
   },
 ): BattleResolutionResult {
   const { subject } = input;
+  if (isSharedHealingSubject(subject))
+    return resolveSharedHealing({ ...input, subject });
   return isFallSaveSubject(subject)
     ? resolveSaveToStayMounted({ ...input, subject })
     : resolveHeldItemDestructionRoll({ ...input, subject });
@@ -1925,11 +1945,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         ...interruptConsumerOptions,
       });
     }
-    if (
-      subject.tag === "bonusAction" &&
-      subject.action === "statBlockActionOption"
-    ) {
-      return resolveStatBlockBonusActionOptionSubject(input, subject);
+    if (isBonusActionOfStatBlockSubject(subject)) {
+      return resolveBonusActionOfStatBlock(input, subject);
     }
     if (subject.tag === "companionLifecycle") {
       return resolveCompanionLifecycleSubject({ ...input, subject });
@@ -2361,15 +2378,42 @@ function resolveMultiattackSubject(
   });
 }
 
+type StatBlockBonusActionOptionSubject = Extract<
+  BattleSubject,
+  { readonly tag: "bonusAction"; readonly action: "statBlockActionOption" }
+>;
+type BonusActionOfStatBlockSubject =
+  | StatBlockBonusActionOptionSubject
+  | StatBlockBonusActionSubject;
+
+function isBonusActionOfStatBlockSubject(
+  subject: BattleSubject,
+): subject is BonusActionOfStatBlockSubject {
+  return (
+    isStatBlockBonusActionSubject(subject) ||
+    (subject.tag === "bonusAction" &&
+      subject.action === "statBlockActionOption")
+  );
+}
+
+function resolveBonusActionOfStatBlock(
+  input: Extract<
+    AdmittedBattleResolutionInput,
+    { readonly admissionKind: "general" }
+  >,
+  subject: BonusActionOfStatBlockSubject,
+): BattleResolutionResult {
+  return isStatBlockBonusActionSubject(subject)
+    ? resolveStatBlockBonusActionEffect({ ...input, subject })
+    : resolveStatBlockBonusActionOptionSubject(input, subject);
+}
+
 function resolveStatBlockBonusActionOptionSubject(
   input: Extract<
     AdmittedBattleResolutionInput,
     { readonly admissionKind: "general" }
   >,
-  subject: Extract<
-    BattleSubject,
-    { readonly tag: "bonusAction"; readonly action: "statBlockActionOption" }
-  >,
+  subject: StatBlockBonusActionOptionSubject,
 ): BattleResolutionResult {
   const actor = input.state.combatants.get(subject.actorId);
   if (

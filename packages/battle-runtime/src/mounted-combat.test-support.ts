@@ -102,6 +102,7 @@ const CASTING_FOE: SteedBattle = {
     ],
   }),
 };
+export const besideSteedAndCaster = (): BattlePlay => besideSteed(CASTING_FOE);
 /** The caster's turn beside its steed, once it has cast Blink. */
 export function blinkingBesideSteedAndCaster(): BattlePlay {
   const play = nextRound(

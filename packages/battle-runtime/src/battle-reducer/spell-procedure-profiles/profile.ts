@@ -39,6 +39,7 @@ import {
   attackBonus,
   DistanceFeet,
   type AttackBonus,
+  type DifficultyClass,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
 } from "@dnd/shared/types";
@@ -86,7 +87,10 @@ import {
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
 import { cantripInvocationFeatures } from "../cantrip-invocation-features.ts";
-import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
+import {
+  characterCastingSaveDc,
+  spellDefinitionRuleFactsAtSlotLevel,
+} from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
@@ -646,6 +650,20 @@ export function spellAdmissionAttackBonus(
     ? attackBonus(
         Number(ctx.castingSource.abilityModifier) +
           Number(ctx.actor.origin.spellcasting.proficiencyBonus),
+      )
+    : null;
+}
+
+/** The caster's spell save DC, before what raises it for a while in battle. */
+export function spellAdmissionSaveDc(
+  ctx: SpellAdmissionContext,
+): DifficultyClass | null {
+  if (ctx.kind === "statBlock")
+    return Option.getOrNull(ctx.castingSource.spellSaveDc);
+  return ctx.actor.origin.kind === "character"
+    ? characterCastingSaveDc(
+        ctx.castingSource,
+        ctx.actor.origin.spellcasting?.proficiencyBonus,
       )
     : null;
 }
