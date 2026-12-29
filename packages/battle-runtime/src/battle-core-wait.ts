@@ -97,7 +97,10 @@ export function coreWaitRemainsOpen(
       .slice(outer + 1)
       .some(
         (checkpoint) =>
-          interruptCheckpointIdentity(checkpoint) === binding.nativeCheckpoint,
+          interruptCheckpointIdentity(checkpoint) ===
+            binding.nativeCheckpoint &&
+          checkpoint.continuation.kind === "resolved" &&
+          sameBattleSubject(checkpoint.continuation.subject, binding.subject),
       )
   );
 }
