@@ -1,0 +1,37 @@
+Trip answered before the hit's damage responses [
+  'shot attack (advantage)',
+  'shot Shield?',
+  'shot Sneak Attack?',
+  'shot Trip?',
+  'shot damage weapon',
+  'shot damage Sneak Attack',
+  'shot Trip Dexterity DC 15 fails?',
+  'shot readied Ray after failed save?',
+  'shot Ray attack',
+  'shot Ray damage Ray of Frost',
+  'shot Hellish Rebuke?',
+  'shot Hellish Rebuke save succeeds',
+  'shot Hellish Rebuke damage'
+]
+sneak first shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot Trip? → shot damage weapon → shot damage Sneak Attack → shot damage Fire's Burn → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+trip registered first, fire contributed first shot attack (advantage) → shot Shield? → shot Fire's Burn? → shot Sneak Attack? → shot Trip? → shot damage weapon → shot damage Fire's Burn → shot damage Sneak Attack → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+blocked maul forgo Advantage for Brutal Strike (Hamstring Blow)? → maul attack → maul Shield?
+toppleFirst maul forgo Advantage for Brutal Strike (Hamstring Blow)? → maul attack → maul Shield? → maul damage first? → maul Topple? → maul Topple Constitution DC 16 fails? → maul readied Ray after failed save? → maul Ray attack → maul damage weapon → maul damage Brutal Strike → maul Hellish Rebuke? → maul Hellish Rebuke save succeeds → maul Hellish Rebuke damage
+damageFirst maul forgo Advantage for Brutal Strike (Hamstring Blow)? → maul attack → maul Shield? → maul damage first? → maul damage weapon → maul damage Brutal Strike → maul Hellish Rebuke? → maul Hellish Rebuke save succeeds → maul Hellish Rebuke damage → maul Topple? → maul Topple Constitution DC 16 fails? → maul readied Ray after failed save? → maul Ray attack
+lethalRebuke maul attack → maul damage first? → maul damage weapon → maul Hellish Rebuke? → maul Hellish Rebuke save succeeds → maul Hellish Rebuke damage
+survivedRebuke maul attack → maul damage first? → maul damage weapon → maul Hellish Rebuke? → maul Hellish Rebuke save succeeds → maul Hellish Rebuke damage → maul Topple? → maul Topple Constitution DC 16 fails? → maul readied Ray after failed save?
+dead maul forgo Advantage for Brutal Strike (Hamstring Blow)? → maul attack → maul Shield? → maul damage first? → maul damage weapon → maul damage Brutal Strike
+dying maul forgo Advantage for Brutal Strike (Hamstring Blow)? → maul attack → maul Shield? → maul damage first? → maul damage weapon → maul damage Brutal Strike → maul Topple? → maul Topple Constitution DC 16 fails? → maul readied Ray after failed save?
+shotBlocked shot attack (advantage) → shot Shield?
+declined shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot damage weapon → shot Hellish Rebuke?
+afterDecline second shot attack (advantage) → second shot Shield? → second shot Sneak Attack? → second shot Trip? → second shot damage weapon → second shot damage Sneak Attack → second shot Hellish Rebuke?
+tripped shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Trip? → shot damage weapon → shot damage Sneak Attack → shot Trip Dexterity DC 15 fails? → shot readied Ray after failed save? → shot Ray attack → shot Hellish Rebuke? → shot Hellish Rebuke save succeeds → shot Hellish Rebuke damage
+sameTurn second shot attack (advantage) → second shot damage weapon
+nextTurn second shot attack (advantage) → second shot Sneak Attack? → second shot Trip? → second shot damage weapon → second shot damage Sneak Attack
+burnWithoutSneak shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot damage weapon → shot damage Fire's Burn → shot Hellish Rebuke?
+burnWithoutTrip shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot damage weapon → shot damage Sneak Attack → shot damage Fire's Burn → shot Hellish Rebuke?
+wrongGrant shot attack (advantage) → shot Shield? → shot Sneak Attack? → shot Fire's Burn? → shot damage weapon → shot damage Sneak Attack → shot damage Fire's Burn → shot Hellish Rebuke?
+aura fiend attack (disadvantage) → fiend damage first? → fiend damage weapon → fiend Concentration DC 10 at Advantage fails? → fiend Holy Aura Constitution DC 17 fails?
+echoDoubles Orb damage type → orb attack → orb damage Orb → orb damage Echo Die
+orbDoubles Orb damage type → orb attack → orb damage Orb → orb damage Echo Die → Orb leap to ally? → orb leap attack → orb leap damage Orb
+Healing used current HP. Duplicate attack and retaliation damage were rejected. Exact cleanup preserved the replacement.
