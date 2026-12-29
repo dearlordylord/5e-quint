@@ -288,11 +288,13 @@ describe("Remove Curse", () => {
   });
 
   test("isn't offered to be readied", () => {
-    const readied = discoverBattleActs(curseRemovalBattle()).filter(
-      ({ subject }) =>
-        subject.tag === "actionSpell" && subject.mode.tag !== "cast",
+    const modes = discoverBattleActs(curseRemovalBattle()).flatMap((act) =>
+      act.subject.tag === "actionSpell" &&
+      battleActSpellPresentation(act)?.invocation.procedure === "curseRemoval"
+        ? [act.subject.mode.tag]
+        : [],
     );
-    expect(readied).toEqual([]);
+    expect(new Set(modes)).toEqual(new Set(["cast"]));
   });
 
   test("ends no curse until Counterspell has been answered", () => {
