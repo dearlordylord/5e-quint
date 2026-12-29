@@ -19,7 +19,7 @@ import {
   type DamageType,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts } from "@dnd/surface/surface/types";
 import { Match, Option, Result, Schema } from "effect";
 
 import { itemInstanceLacksAttunement } from "./character-build-attunement.ts";
@@ -30,7 +30,7 @@ import {
   type CharacterBuildOwnedItemInstance,
   type CharacterBuildProjection,
   type NonEmptyReadonlyArray,
-  type UnitCatalog,
+  type CreationUnitCatalog,
 } from "./types.ts";
 
 export type CharacterBuildWornItemIssue = {
@@ -162,7 +162,7 @@ export type WornItemDefinitionBenefit =
  * any other Unit and for one with a mechanic that doesn't run.
  */
 export function wornItemDefinitionBenefits(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): ReadonlyNonEmptyArray<WornItemDefinitionBenefit> | undefined {
   if (
     unit.kind !== "magic_item" ||
@@ -241,7 +241,7 @@ function wornRollBonuses({
 
 /** The damage types the GM chooses from for a copy of this worn item, if any. */
 export function wornItemDamageTypeOptions(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): readonly DamageType[] {
   return (wornItemDefinitionBenefits(unit) ?? []).flatMap((benefit) =>
     benefit.kind === "damageResistanceChoice" ? benefit.damageTypes : [],
@@ -272,7 +272,7 @@ function wornItemBenefits(
  */
 export function characterBuildWornItems(input: {
   readonly equipment: RetainedCharacterEquipment;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Result.Result<
   readonly WornItem[],
   NonEmptyReadonlyArray<CharacterBuildWornItemIssue>
@@ -302,7 +302,7 @@ export function characterBuildWornItems(input: {
  */
 export function characterBuildAbilityScoresInEffect(
   build: Pick<CharacterBuildProjection, "abilityScores" | "equipment">,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): CharacterBuildAbilityScores {
   return abilityScoresWithWornItems(
     build.abilityScores,
@@ -316,7 +316,7 @@ export function characterBuildAbilityScoresInEffect(
 function wornItem(input: {
   readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
   readonly equipment: RetainedCharacterEquipment;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Result.Result<WornItem, CharacterBuildWornItemIssue> {
   const { instanceId, equipment, unitLibrary } = input;
   const copy = equipment.owned.find(

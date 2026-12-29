@@ -1,3 +1,4 @@
+import type { CreationUnitCatalog } from "./types.ts";
 import { Match, Option, Result } from "effect";
 import { ABILITIES } from "@dnd/shared/game-facts";
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
@@ -581,7 +582,7 @@ export function progressionFillClassPath(
 
 type CreationDraftFillInput = {
   readonly draftId: string;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly fillForHole: (hole: CreationHole) => CreationFill;
   readonly selectLoadout?: (source: LoadoutSource) => boolean;
   readonly supportProfile?: CharacterCreationSupportProfile;

@@ -71,7 +71,7 @@ import {
   type NonEmptyReadonlyArray,
   type ProgressionCreationFill,
   type ProgressionCreationHole,
-  type UnitCatalog,
+  type CreationUnitCatalog,
   type UnitChoiceSource,
 } from "./types.ts";
 
@@ -145,7 +145,7 @@ type LoadoutSourcedChoiceCreationHole = ChoiceCreationHole & {
 
 export function fillCreationHoles(
   input: CreationBatchFillInput & {
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile?: CharacterCreationSupportProfile;
   },
 ): CreationBatchFillResult {
@@ -190,7 +190,7 @@ export function fillCreationHoles(
 
 function acceptedCreationBatchFillResult(
   input: CreationBatchFillInput & {
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
   draft: CharacterDraft,
@@ -210,7 +210,7 @@ function acceptedCreationBatchFillResult(
 }
 
 export function creationFillIssues(
-  input: CreationBatchFillInput & { readonly unitLibrary: UnitCatalog },
+  input: CreationBatchFillInput & { readonly unitLibrary: CreationUnitCatalog },
   holeIndex: CreationHoleIndex,
 ): readonly CreationBatchFillIssue[] {
   return acceptedCreationFills(
@@ -224,7 +224,7 @@ export function creationFillIssues(
 
 function acceptedCreationFills(
   input: CreationBatchFillInput & {
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
   holeIndex: CreationHoleIndex,
@@ -611,7 +611,7 @@ function acceptedProgressionFill(
   hole: ProgressionCreationHole,
   fill: CreationFill,
   fillIndex: FillIndex,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): Result.Result<
   AcceptedCreationFill,
   NonEmptyReadonlyArray<CreationFillIssue>

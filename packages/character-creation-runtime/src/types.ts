@@ -55,6 +55,7 @@ import type {
 } from "@dnd/surface/surface/character-creation-readers";
 import type {
   Ability,
+  AuthoredUnitFacts,
   ActivationResource,
   ArmorTrainingCategory,
   ClassSpellcastingCreation,
@@ -87,6 +88,7 @@ import type {
 
 export { SUPPORTED_ABILITY_SCORE_METHODS, abilityScoreAssignment };
 export type { SupportedAbilityScoreMethod };
+export type CreationUnitCatalog = UnitCatalog<AuthoredUnitFacts>;
 export type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 
 export type CreationSessionId = string & Brand.Brand<"CreationSessionId">;

@@ -1,5 +1,7 @@
 import type {
   Ability,
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   ArmorTrainingCategory,
   BackgroundAbilityScoreIncrease,
   BackgroundRecord,
@@ -9,14 +11,12 @@ import type {
   ClassSpellcastingCreation,
   FeatRecord,
   MagicInitiateMechanics,
-  NonWizardClassRecord,
   OrcSpeciesRecord,
   PrimaryAbilityExpression,
   SpeciesRecord,
   SubclassRecord,
   StartingEquipmentChoice,
   UnitRecord,
-  WizardClassRecord,
   WizardSpellcastingCreation,
   WeaponProficiency,
   Skill,
@@ -39,7 +39,9 @@ export type UnitReaderResult<T> =
       readonly issues: readonly [SurfaceReadIssue, ...SurfaceReadIssue[]];
     };
 
-type CommonClassCreationFacts<TClassRecord extends ClassRecord> = {
+type CommonClassCreationFacts<
+  TClassRecord extends AuthoredUnitFactsOf<"class">,
+> = {
   readonly recordId: TClassRecord["id"];
   readonly className: TClassRecord["className"];
   readonly primaryAbilities: PrimaryAbilityExpression;
@@ -61,20 +63,23 @@ type CommonClassCreationFacts<TClassRecord extends ClassRecord> = {
   }[];
 };
 
-export type WizardClassCreationFacts =
-  CommonClassCreationFacts<WizardClassRecord> & {
-    readonly spellcasting: WizardSpellcastingCreation;
-  };
+export type WizardClassCreationFacts = CommonClassCreationFacts<
+  Extract<AuthoredUnitFactsOf<"class">, { className: "wizard" }>
+> & {
+  readonly spellcasting: WizardSpellcastingCreation;
+};
 
-export type NonWizardSpellcastingClassCreationFacts =
-  CommonClassCreationFacts<NonWizardClassRecord> & {
-    readonly spellcasting: ClassSpellcastingCreation;
-  };
+export type NonWizardSpellcastingClassCreationFacts = CommonClassCreationFacts<
+  Exclude<AuthoredUnitFactsOf<"class">, { className: "wizard" }>
+> & {
+  readonly spellcasting: ClassSpellcastingCreation;
+};
 
-export type NonSpellcastingClassCreationFacts =
-  CommonClassCreationFacts<NonWizardClassRecord> & {
-    readonly spellcasting?: never;
-  };
+export type NonSpellcastingClassCreationFacts = CommonClassCreationFacts<
+  Exclude<AuthoredUnitFactsOf<"class">, { className: "wizard" }>
+> & {
+  readonly spellcasting?: never;
+};
 
 export type NonWizardClassCreationFacts =
   | NonWizardSpellcastingClassCreationFacts
@@ -163,7 +168,7 @@ export type OrcSpeciesCreationFacts = SpeciesCreationFacts & {
 };
 
 export function readClassCreationFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<ClassCreationFacts> {
   if (unit.kind !== "class") {
     return unsupportedKind(unit, "class");
@@ -172,7 +177,9 @@ export function readClassCreationFacts(
   return { tag: "readable", value: classCreationFacts(unit) };
 }
 
-export function classCreationFacts(unit: ClassRecord): ClassCreationFacts {
+export function classCreationFacts(
+  unit: AuthoredUnitFactsOf<"class">,
+): ClassCreationFacts {
   if (isWizardSpellcastingClassRecord(unit)) {
     return {
       ...readCommonClassCreationFacts(unit),
@@ -191,17 +198,17 @@ export function classCreationFacts(unit: ClassRecord): ClassCreationFacts {
 }
 
 function isWizardSpellcastingClassRecord(
-  unit: ClassRecord,
-): unit is WizardClassRecord {
+  unit: AuthoredUnitFactsOf<"class">,
+): unit is Extract<AuthoredUnitFactsOf<"class">, { className: "wizard" }> {
   return (
     "spellcasting" in unit &&
     unit.spellcasting?.kind === "wizard_spellcasting_creation"
   );
 }
 
-function readCommonClassCreationFacts<TClassRecord extends ClassRecord>(
-  unit: TClassRecord,
-): CommonClassCreationFacts<TClassRecord> {
+function readCommonClassCreationFacts<
+  TClassRecord extends AuthoredUnitFactsOf<"class">,
+>(unit: TClassRecord): CommonClassCreationFacts<TClassRecord> {
   return {
     recordId: unit.id,
     className: unit.className,
@@ -223,7 +230,7 @@ function readCommonClassCreationFacts<TClassRecord extends ClassRecord>(
 }
 
 export function readBackgroundCreationFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<BackgroundCreationFacts> {
   if (unit.kind !== "background") {
     return unsupportedKind(unit, "background");
@@ -236,7 +243,7 @@ export function readBackgroundCreationFacts(
 }
 
 export function backgroundCreationFacts(
-  unit: BackgroundRecord,
+  unit: AuthoredUnitFactsOf<"background">,
 ): BackgroundCreationFacts {
   return {
     recordId: unit.id,
@@ -249,7 +256,7 @@ export function backgroundCreationFacts(
 }
 
 export function readSubclassCreationFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<SubclassCreationFacts> {
   if (unit.kind !== "subclass") {
     return unsupportedKind(unit, "subclass");
@@ -262,7 +269,7 @@ export function readSubclassCreationFacts(
 }
 
 export function subclassCreationFacts(
-  unit: SubclassRecord,
+  unit: AuthoredUnitFactsOf<"subclass">,
 ): SubclassCreationFacts {
   return {
     recordId: unit.id,
@@ -272,7 +279,7 @@ export function subclassCreationFacts(
 }
 
 export function readMagicInitiateSpellAccessSourceFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<MagicInitiateSpellAccessSourceFacts> {
   if (unit.kind !== "feat" || unit.mechanics.family !== "magic_initiate") {
     return {
@@ -300,7 +307,7 @@ export function readMagicInitiateSpellAccessSourceFacts(
 }
 
 export function readSpeciesCreationFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<SpeciesCreationFacts> {
   if (unit.kind !== "species") {
     return unsupportedKind(unit, "species");
@@ -313,7 +320,7 @@ export function readSpeciesCreationFacts(
 }
 
 export function speciesCreationFacts(
-  unit: SpeciesRecord,
+  unit: AuthoredUnitFactsOf<"species">,
 ): SpeciesCreationFacts {
   if ("draconicAncestry" in unit) {
     return {
@@ -338,7 +345,7 @@ export function speciesCreationFacts(
 }
 
 export function readOrcSpeciesCreationFacts(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<OrcSpeciesCreationFacts> {
   if (unit.kind !== "species" || unit.species !== "orc") {
     return unsupportedKind(unit, "species");
@@ -350,7 +357,9 @@ export function readOrcSpeciesCreationFacts(
   };
 }
 
-function readOrcSpeciesRecord(unit: OrcSpeciesRecord): OrcSpeciesCreationFacts {
+function readOrcSpeciesRecord(
+  unit: Extract<AuthoredUnitFactsOf<"species">, { species: "orc" }>,
+): OrcSpeciesCreationFacts {
   return {
     recordId: unit.id,
     species: unit.species,
@@ -362,7 +371,7 @@ function readOrcSpeciesRecord(unit: OrcSpeciesRecord): OrcSpeciesCreationFacts {
 }
 
 function unsupportedKind(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   expectedKind:
     | ClassRecord["kind"]
     | SubclassRecord["kind"]

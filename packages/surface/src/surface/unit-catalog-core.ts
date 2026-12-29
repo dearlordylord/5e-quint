@@ -3,14 +3,16 @@ import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
 import type {
   ArmorRecord,
   ArmorTemplateRecord,
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   MagicEquipmentVariant,
   MasteryRecord,
   ShieldRecord,
   ShieldTemplateRecord,
-  SpellcastingClassRecord,
   Provenance,
   SrdProvenance,
   SrdUnitRecord,
+  SpellcastingClassRecord,
   StartingEquipmentChoice,
   UnitRecord,
   WeaponRecord,
@@ -60,6 +62,22 @@ export type InstalledUnit =
       readonly owner: MushroomCollections["unitCollection"]["provenance"];
       readonly record: MushroomUnit;
     };
+
+export function installedUnitFactsView(
+  catalog: UnitCatalog<InstalledUnit>,
+): UnitCatalog<AuthoredUnitFacts> {
+  return {
+    getUnit: (id) => Option.map(catalog.getUnit(id), installedUnitFacts),
+    listUnits: () => catalog.listUnits().map(installedUnitFacts),
+    requireUnit: (id) => installedUnitFacts(catalog.requireUnit(id)),
+  };
+}
+
+function installedUnitFacts(entry: InstalledUnit): AuthoredUnitFacts {
+  if (entry.owner === "mushroom-playbook") return entry.record;
+  const { provenance: _provenance, ...facts } = entry.record;
+  return facts;
+}
 
 type InstalledRecordLocation = {
   readonly owner: InstalledUnit["owner"];
@@ -386,14 +404,19 @@ export type ClassSpellList = {
   }[];
 };
 
-function isSpellcastingClassRecord(
-  unit: UnitRecord,
-): unit is SpellcastingClassRecord {
+type SpellcastingClassFacts = Extract<
+  AuthoredUnitFactsOf<"class">,
+  { readonly spellcasting: unknown }
+>;
+
+function isSpellcastingClassRecord<Entry extends AuthoredUnitFacts>(
+  unit: Entry,
+): unit is Entry & SpellcastingClassFacts {
   return unit.kind === "class" && unit.spellcasting !== undefined;
 }
 
 function classSpellListFromRecord(
-  classRecord: SpellcastingClassRecord,
+  classRecord: SpellcastingClassFacts,
 ): ClassSpellList {
   const spellcasting = classRecord.spellcasting;
   const leveled =
@@ -413,25 +436,27 @@ function classSpellListFromRecord(
 }
 
 export function classSpellListForSpellcastingClassRecord(
-  classRecord: SpellcastingClassRecord,
+  classRecord: SpellcastingClassFacts,
 ): ClassSpellList {
   return classSpellListFromRecord(classRecord);
 }
 
-export function spellcastingClassRecordForClassName(input: {
-  readonly unitLibrary: UnitCatalog;
+export function spellcastingClassRecordForClassName<
+  Entry extends AuthoredUnitFacts,
+>(input: {
+  readonly unitLibrary: UnitCatalog<Entry>;
   readonly className: string;
-}): SpellcastingClassRecord | undefined {
+}): (Entry & SpellcastingClassFacts) | undefined {
   return input.unitLibrary
     .listUnits()
     .find(
-      (unit): unit is SpellcastingClassRecord =>
+      (unit): unit is Entry & SpellcastingClassFacts =>
         isSpellcastingClassRecord(unit) && unit.className === input.className,
     );
 }
 
 export function classSpellListForClassName(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly className: string;
 }): ClassSpellList | undefined {
   const classRecord = spellcastingClassRecordForClassName(input);
@@ -441,7 +466,7 @@ export function classSpellListForClassName(input: {
 }
 
 export function classSpellListPreparedSpellLevel(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly className: string;
   readonly spellId: UnitId;
 }): number | undefined {
@@ -451,7 +476,7 @@ export function classSpellListPreparedSpellLevel(input: {
 }
 
 export function allCantripsFromClassSpellList(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly className: string;
   readonly spellIds: readonly UnitId[];
 }): boolean {
@@ -460,7 +485,7 @@ export function allCantripsFromClassSpellList(input: {
 }
 
 export function allCantripsFromAnyClassSpellList(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly spellIds: readonly UnitId[];
 }): boolean {
   return input.spellIds.every((spellId) =>
@@ -478,7 +503,7 @@ export function allCantripsFromAnyClassSpellList(input: {
 }
 
 export function allLeveledSpellsFromAnyClassSpellList(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly spells: readonly {
     readonly spellId: UnitId;
     readonly spellLevel: number;

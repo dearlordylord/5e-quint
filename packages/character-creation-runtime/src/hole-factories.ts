@@ -207,7 +207,9 @@ export function holeIdForSource(source: CreationHoleSource): CreationHoleId {
   );
 }
 
-export function unitOption(unit: UnitRecord): CreationChoiceOption {
+export function unitOption(
+  unit: Pick<UnitRecord, "id" | "name">,
+): CreationChoiceOption {
   return {
     optionId: creationChoiceOptionId(unit.id),
     label: unit.name,

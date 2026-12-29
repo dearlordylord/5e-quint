@@ -20,6 +20,13 @@ import type {
   UnitRecord,
 } from "./schema-nonspell.ts";
 
+export type AuthoredUnitFacts = Schema.Schema.Type<
+  typeof SurfaceSchema.CollectionOwnedUnitRecordSchema
+>;
+
+export type AuthoredUnitFactsOf<Kind extends AuthoredUnitFacts["kind"]> =
+  Extract<AuthoredUnitFacts, { readonly kind: Kind }>;
+
 export type { SrdSurface, SrdUnitRecord } from "./srd-surface-types.ts";
 export type { SrdProvenance } from "./srd-provenance.ts";
 

@@ -34,6 +34,8 @@ import {
   SKILLS,
 } from "@dnd/surface/surface/types";
 import type {
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   BackgroundToolProficiency,
   ClassFeatureRecord,
   DragonbornSpeciesRecord,
@@ -138,7 +140,7 @@ import {
   type CreationHoleSource,
   type ProgressionCreationHole,
   type ToolProficiencyId,
-  type UnitCatalog,
+  type CreationUnitCatalog,
   type UnitChoiceKey,
 } from "./types.ts";
 import {
@@ -227,7 +229,7 @@ export const doNotIgnoreSelection: (
 
 export function discoverCreationHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile?: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   const discoveryInput = {
@@ -245,7 +247,7 @@ export function discoverCreationHoles(input: {
 }
 export function discoverInitialDraftHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   return INITIAL_CHARACTER_DRAFT_PATHS.flatMap((path) => {
@@ -264,7 +266,7 @@ export function discoverInitialDraftHoles(input: {
 
 export function discoverClassGrantedHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   const progression = input.draft.selections.progression;
@@ -401,7 +403,7 @@ function discoverClassSpellcastingHoles(
   facts: ReadableClassCreationFacts,
   draft: CreationSelectionsInput,
   supportProfile: CharacterCreationSupportProfile,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   classFeatureGrantHoles: readonly CreationHole[],
 ): readonly CreationHole[] {
   return classSpellcastingChoiceHoles(
@@ -509,7 +511,7 @@ export function classSpellcastingChoiceHoles(
   classUnitId: UnitRecord["id"],
   facts: ReadableClassCreationFacts,
   classLevel: number,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly ChoiceCreationHole[] {
   const spellcasting = classSpellcastingCreation(facts, classLevel);
   if (spellcasting == null) {
@@ -682,7 +684,7 @@ function discoverSubclassHoles(
   facts: ReadableClassCreationFacts,
   input: {
     readonly draft: CreationSelectionsInput;
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
 ): readonly CreationHole[] {
@@ -700,7 +702,7 @@ export function subclassChoiceHolesAtLevel(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly classLevel: number;
   readonly facts: ReadableClassCreationFacts;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly ChoiceCreationHole[] {
   return input.facts.subclassChoices
     .filter((choice) => choice.level <= input.classLevel)
@@ -723,7 +725,7 @@ function discoverSelectedSubclassFeatureGrantHoles(
   facts: ReadableClassCreationFacts,
   input: {
     readonly draft: CreationSelectionsInput;
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
 ): readonly CreationHole[] {
@@ -778,7 +780,7 @@ function discoverAdditionalClassGrantedHoles(
   classUnitId: UnitRecord["id"],
   classLevel: number,
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationHole[] {
   const classUnit = unitLibrary.getUnit(classUnitId);
@@ -851,7 +853,7 @@ function discoverClassFeatureGrantHolesInLevelOrder(
   featureGrants: ReadableClassCreationFacts["featureGrants"],
   classLevel: number,
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   deferOwnedSkillExpertiseChoices: boolean,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationHole[] {
@@ -902,7 +904,7 @@ export function classFeatureOccurrenceLevels(
   featureGrants: ReadableClassCreationFacts["featureGrants"],
   grant: ReadableClassCreationFacts["featureGrants"][number],
   classLevel: number,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): ClassFeatureOccurrenceLevels {
   if (!classFeatureHasOwnedSkillExpertiseChoice(grant.unitId, unitLibrary))
     return { classLevel };
@@ -924,7 +926,7 @@ export function isClassFeatureProficiencySelectionForGrant(
   selection: CharacterChoiceSelection,
   featureUnitId: UnitRecord["id"],
   grantLevel: number | undefined,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): boolean {
   if (
     selection.kind !== "unitChoice" ||
@@ -944,7 +946,7 @@ export function isClassFeatureProficiencySelectionForGrant(
 
 function classFeatureHasOwnedSkillExpertiseChoice(
   featureUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): boolean {
   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
   if (feature === undefined || feature.mechanics.family !== "passive") {
@@ -978,7 +980,7 @@ type GrantSpellAccessChoice = Extract<
 type ClassFeatureAcquisitionCantripGrantSpellList = ClassSpellListName;
 
 function classFeatureAcquisitionCantripGrantSpellList(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   spellList: GrantSpellAccessChoice["spellList"],
 ): ClassFeatureAcquisitionCantripGrantSpellList | undefined {
   /* v8 ignore start -- @preserve -- Supported acquisition cantrip grants name an installed class spell list. */
@@ -989,7 +991,7 @@ function classFeatureAcquisitionCantripGrantSpellList(
 }
 
 function isClassFeatureAcquisitionCantripGrantSpellList(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   spellList: GrantSpellAccessChoice["spellList"],
 ): spellList is ClassFeatureAcquisitionCantripGrantSpellList {
   return (
@@ -1003,7 +1005,7 @@ type SelectedClassFeatureAcquisitionGrantChoiceHolesInput = {
   readonly classUnitId: UnitRecord["id"];
   readonly classFacts: ReadableClassCreationFacts;
   readonly classLevel: number;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 };
 
 export function selectedClassFeatureAcquisitionGrantChoiceHoles(
@@ -1161,7 +1163,7 @@ function selectedClassFeatureCantripGrantHole(
 
 /** The ability scores to raise with a feat that this feature gives, if the feat raises any. */
 export function featAbilityScoreIncreaseHole(
-  feat: UnitRecord,
+  feat: AuthoredUnitFacts,
   featureUnitId: UnitRecord["id"],
   grantLevel?: Extract<
     ChoiceCreationHole["source"],
@@ -1186,7 +1188,7 @@ export function featAbilityScoreIncreaseHole(
 
 function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   return input.draft.selections.choices.flatMap((selection) => {
@@ -1218,7 +1220,7 @@ function discoverSelectedFeatAbilityScoreIncreaseHoles(input: {
 
 export function discoverBackgroundGrantedHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   const backgroundUnitId = input.draft.selections.background;
@@ -1276,7 +1278,7 @@ export function discoverBackgroundGrantedHoles(input: {
 
 function discoverBackgroundOriginFeatGrantHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   const backgroundUnitId = input.draft.selections.background;
@@ -1330,7 +1332,7 @@ function discoverBackgroundOriginFeatGrantHoles(input: {
 
 function discoverSpeciesGrantedHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   return [
@@ -1345,7 +1347,7 @@ function discoverSpeciesGrantedHoles(input: {
 
 function speciesTraitGrantChoiceHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly ChoiceCreationHole[] {
   const backgroundMagicInitiateSpellLists = magicInitiateSpellListsForUnitIds(
     backgroundOriginFeatUnitIds(input.draft, input.unitLibrary),
@@ -1440,7 +1442,7 @@ function isChoiceCreationHole(
 
 function speciesSelectedOriginFeatGrantChoiceHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly ChoiceCreationHole[] {
   return selectedSpeciesOriginFeatUnitIds(input.draft).flatMap((featUnitId) =>
     originFeatGrantChoiceHoles(featUnitId, input.unitLibrary, {
@@ -1469,7 +1471,7 @@ function speciesSelectedOriginFeatGrantChoiceHoles(input: {
 
 function selectedSpeciesTraitUnits(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly {
   readonly unitId: UnitRecord["id"];
   readonly facts: CharacterCreationSpeciesTraitFacts;
@@ -1592,7 +1594,7 @@ export function backgroundToolChoiceSpec(
 
 export function discoverEquipmentHoles(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly CreationHole[] {
   const classUnitId =
@@ -1658,7 +1660,7 @@ export function discoverEquipmentHoles(input: {
 
 function selectedStartingEquipmentUnitIdsForDraft(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly UnitRecord["id"][] {
   const progression = input.draft.selections.progression;
@@ -1673,7 +1675,7 @@ function selectedStartingEquipmentUnitIdsForDraft(input: {
 function selectedClassStartingEquipmentUnitIdsForDraft(
   input: {
     readonly draft: CreationSelectionsInput;
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
   classUnitId: UnitRecord["id"] | undefined,
@@ -1703,7 +1705,7 @@ function selectedClassStartingEquipmentUnitIdsForDraft(
 
 function selectedBackgroundStartingEquipmentUnitIdsForDraft(input: {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 }): readonly UnitRecord["id"][] {
   const backgroundUnitId = input.draft.selections.background;
@@ -1781,7 +1783,7 @@ export function startingEquipmentChoiceHole(
 
 type SupportedStartingCurrencyEquipmentPathInput = {
   readonly draft: CreationSelectionsInput;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly supportProfile: CharacterCreationSupportProfile;
 };
 
@@ -1857,7 +1859,7 @@ function supportedStartingCurrencyEquipmentSelectionIds(
 
 function supportedStartingCurrencyEquipmentClassFacts(
   classUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ) {
   const classUnit = unitLibrary.getUnit(classUnitId);
   /* v8 ignore start -- @preserve -- Supported starting-currency-path admission resolves both selected Units and parses their creation facts in this catalog. */
@@ -1875,7 +1877,7 @@ function supportedStartingCurrencyEquipmentClassFacts(
 
 function supportedStartingCurrencyEquipmentBackgroundFacts(
   backgroundUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ) {
   const backgroundUnit = unitLibrary.getUnit(backgroundUnitId);
   /* v8 ignore start -- @preserve -- Supported starting-currency-path admission resolves both selected Units and parses their creation facts in this catalog. */
@@ -2226,7 +2228,7 @@ function sameMultiset<T>(
 export function discoverClassFeatureGrantHoles(
   featureUnitId: UnitRecord["id"],
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: {
     readonly levels: ClassFeatureOccurrenceLevels;
     readonly deferOwnedSkillExpertiseChoices?: boolean;
@@ -2278,7 +2280,7 @@ export function discoverClassFeatureGrantHoles(
 
 export function classFeatureGrantChoiceHoles(
   featureUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: ClassFeatureGrantChoiceInput = {},
 ): readonly ChoiceCreationHole[] {
   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
@@ -2307,7 +2309,7 @@ export function classFeatureGrantChoiceHoles(
 
 function classFeatureGrantBaseChoiceHoles(
   featureUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: ClassFeatureGrantChoiceInput = {},
 ): readonly ChoiceCreationHole[] {
   const feature = projectClassFeatureFacts(unitLibrary, featureUnitId);
@@ -2368,7 +2370,7 @@ type ClassFeatureGrantChoiceInput = {
 function classFeatureSpellChoiceHoles(
   featureUnitId: UnitRecord["id"],
   feature: CharacterCreationClassFeatureFacts,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: ClassFeatureGrantChoiceInput,
 ): readonly ChoiceCreationHole[] | undefined {
   const mechanics = feature.mechanics;
@@ -2394,7 +2396,7 @@ function classFeatureSpellChoiceHoles(
 function classFeatureOptionChoiceHoles(
   featureUnitId: UnitRecord["id"],
   mechanics: CharacterCreationClassFeatureFacts["mechanics"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: ClassFeatureGrantChoiceInput,
 ): readonly ChoiceCreationHole[] | undefined {
   if (mechanics.family === "class_feature_acquisition_choice")
@@ -2422,7 +2424,7 @@ function passiveClassFeatureGrantChoiceHoles(
     CharacterCreationClassFeatureFacts["mechanics"],
     { readonly family: "passive" }
   >,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: ClassFeatureGrantChoiceInput,
 ): readonly ChoiceCreationHole[] {
   const knownLanguages = uniqueLanguages([
@@ -2516,7 +2518,7 @@ function chosenPreparedSpellAccessChoiceHoles(
     CharacterCreationClassFeatureFacts["mechanics"],
     { readonly family: "chosen_prepared_spell_access" }
   >,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   classLevel: number | undefined,
 ): readonly ChoiceCreationHole[] {
   const unit = unitLibrary.getUnit(featureUnitId);
@@ -2544,7 +2546,7 @@ function chosenPreparedSpellAccessChoiceHoles(
 
 export function originFeatGrantChoiceHoles(
   featUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: {
     readonly ownedSkillProficiencies?: readonly Skill[];
     readonly ownedToolProficiencies?: readonly ToolProficiencyId[];
@@ -2632,7 +2634,7 @@ function wizardSpellbookLearningChoiceHoles(
     ClassFeatureRecord["mechanics"],
     { readonly family: "wizard_spellbook_learning" }
   >,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: { readonly classLevel?: number },
 ): readonly ChoiceCreationHole[] {
   const acquisitionGrant = mechanics.grants.find(
@@ -2677,7 +2679,7 @@ function wizardSpellbookLearningChoiceHoles(
 }
 
 function wizardSpellbookLearningOptions(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly eligibility: {
     readonly className: "wizard";
     readonly school: string;
@@ -2771,7 +2773,7 @@ function sorcererMetamagicChoiceHoles(
 function eldritchInvocationChoiceHoles(
   featureUnitId: UnitRecord["id"],
   mechanics: FeatureChoiceMechanics,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: Pick<
     ClassFeatureGrantChoiceInput,
     "classLevel" | "chosenWarlockCantripIds"
@@ -2808,7 +2810,7 @@ function eldritchInvocationChoiceHoles(
 export function passiveGrantChoiceHoles(
   featureUnitId: UnitRecord["id"],
   grant: EffectAtom,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: {
     readonly classLevel?: number;
     readonly classLevelBeforeRepeatingExpertiseGrant?: number;
@@ -2949,7 +2951,7 @@ function fixedPassiveGrantLanguages(
 function draftKnownLanguages(
   draft: CreationSelectionsInput,
   languageChoiceSourceUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly Language[] {
   const originLanguages =
     draft.selections.languages ??
@@ -2971,7 +2973,7 @@ function draftKnownLanguages(
 function draftOwnedFixedClassFeatureLanguages(
   draft: CreationSelectionsInput,
   languageChoiceSourceUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly Language[] {
   const progression = draft.selections.progression;
   if (progression == null) {
@@ -3006,7 +3008,7 @@ function draftOwnedFixedClassFeatureLanguages(
 
 function fixedClassFeatureLanguages(
   featureUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly Language[] {
   const unit = unitLibrary.getUnit(featureUnitId);
   if (Option.isNone(unit)) {
@@ -3106,7 +3108,7 @@ export function eligibleExpertiseSkills(
 
 export function skillExpertiseFromChoiceSelections(
   choices: readonly CharacterChoiceSelection[],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   shouldIgnoreSelection: (
     selection: CharacterChoiceSelection,
   ) => boolean = doNotIgnoreSelection,
@@ -3133,7 +3135,7 @@ export function skillExpertiseFromChoiceSelections(
 
 export function grantExpertiseSkillSourceForSelection(
   selection: CharacterChoiceSelection,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): GrantExpertiseSkillSource | undefined {
   if (selection.kind !== "unitChoice") {
     return undefined;
@@ -3165,7 +3167,7 @@ function skillFromChoiceOptionId(
 
 function draftOwnedSkillProficiencies(
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   shouldIgnoreSelection: (selection: CharacterChoiceSelection) => boolean,
 ): readonly Skill[] {
   const backgroundSkills =
@@ -3186,7 +3188,7 @@ function draftOwnedSkillProficiencies(
 
 function draftOwnedToolProficiencies(
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   shouldIgnoreSelection: (
     selection: CharacterChoiceSelection,
   ) => boolean = doNotIgnoreSelection,
@@ -3228,7 +3230,7 @@ function draftBackgroundToolProficiencies(
 
 function draftFixedClassToolProficiencies(
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly ToolProficiencyId[] {
   const progression = draft.selections.progression;
   if (progression == null) {
@@ -3317,7 +3319,7 @@ function toolProficienciesFromChoiceSelection(
 
 function backgroundSkillProficiencies(
   backgroundUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly Skill[] {
   const backgroundUnit = unitLibrary.getUnit(backgroundUnitId);
   /* v8 ignore start -- @preserve -- Background proficiency projection receives the admitted selected background from this catalog. */
@@ -3376,7 +3378,7 @@ function fixedProficiencySubjects(
 }
 
 function projectClassFeatureFacts(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   featureUnitId: UnitRecord["id"],
 ): CharacterCreationClassFeatureFacts | undefined {
   const feature = unitLibrary.getUnit(featureUnitId);
@@ -3397,7 +3399,7 @@ function projectClassFeatureFacts(
 }
 
 function requireOriginFeat(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   featUnitId: UnitRecord["id"],
 ): CharacterCreationFeatFacts | undefined {
   const feat = unitLibrary.getUnit(featUnitId);
@@ -3420,7 +3422,7 @@ function requireOriginFeat(
 function featGrantFeatureHoleSource(
   featureUnitId: UnitRecord["id"],
   grant: Extract<EffectAtom, { readonly kind: "grant_feat" }>,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: {
     readonly featChoiceKey?: UnitChoiceKey;
     readonly characterLevel?: number;
@@ -3431,7 +3433,7 @@ function featGrantFeatureHoleSource(
   const options = unitLibrary
     .listUnits()
     .filter(
-      (unit): unit is FeatRecord =>
+      (unit): unit is AuthoredUnitFactsOf<"feat"> =>
         unit.kind === "feat" &&
         categories.includes(unit.category) &&
         !magicInitiateFeatUsesAnySpellList(
@@ -3479,7 +3481,7 @@ export function isFeatHole({ source }: ChoiceCreationHole): boolean {
 export function withoutOwnedFeats(
   hole: ChoiceCreationHole,
   owned: ReadonlySet<UnitRecord["id"]>,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): ChoiceCreationHole {
   if (!isFeatHole(hole)) return hole;
   return {
@@ -3496,7 +3498,7 @@ export function withoutOwnedFeats(
 function unselectedClassFeatureChoiceHole(
   draft: CreationSelectionsInput,
   hole: ChoiceCreationHole,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationHole[] {
   const otherFeats = draft.selections.choices.flatMap((selection) =>
@@ -3517,7 +3519,7 @@ function unselectedClassFeatureChoiceHole(
 
 function backgroundOriginFeatUnitIds(
   draft: CreationSelectionsInput,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly UnitRecord["id"][] {
   const backgroundUnitId = draft.selections.background;
   if (backgroundUnitId == null) return [];
@@ -3531,7 +3533,7 @@ function backgroundOriginFeatUnitIds(
 
 export function magicInitiateSpellListsForUnitIds(
   unitIds: readonly UnitRecord["id"][],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly ClassSpellListName[] {
   return unitIds.flatMap((unitId) => {
     const unit = unitLibrary.getUnit(unitId);
@@ -3548,7 +3550,7 @@ export function magicInitiateSpellListsForUnitIds(
 }
 
 function magicInitiateFeatUsesAnySpellList(
-  feat: FeatRecord,
+  feat: AuthoredUnitFactsOf<"feat">,
   spellLists: readonly ClassSpellListName[],
 ): boolean {
   const facts = readMagicInitiateSpellAccessSourceFacts(feat);
@@ -3648,7 +3650,7 @@ function proficiencyGrantChoiceHole(
 }
 
 export function abilityScoreIncreaseOptions(
-  feat: FeatRecord & {
+  feat: AuthoredUnitFactsOf<"feat"> & {
     readonly abilityScoreIncreaseChoice: NonNullable<
       FeatRecord["abilityScoreIncreaseChoice"]
     >;
@@ -3658,7 +3660,7 @@ export function abilityScoreIncreaseOptions(
 }
 
 export function selectedFeatAbilityScoreIncreaseOptions(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): readonly CreationChoiceOption[] {
   const projection = projectCharacterCreationFeature(unit);
   return projection.tag === "readable" &&
@@ -3672,7 +3674,7 @@ export function selectedFeatAbilityScoreIncreaseOptions(
 
 function weaponMasteryFeatureHoleSource(
   featureUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   input: { readonly classLevel?: number },
 ): ChoiceCreationHole | undefined {
   const profile = weaponMasteryChoiceProfileForFeature({
@@ -3715,7 +3717,7 @@ function requireChoiceCreationHole(
 
 export function draftHole(
   path: (typeof INITIAL_CHARACTER_DRAFT_PATHS)[number],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   _draft?: CreationSelectionsInput,
   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
 ): CreationHole | undefined {
@@ -3791,7 +3793,7 @@ function abilityScoreGenerationDraftHole(): Extract<
 
 function speciesSizeDraftHole(
   path: "draft.speciesSize",
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   draft: CreationSelectionsInput | undefined,
 ): CreationHole | undefined {
   const speciesId = draft?.selections.species;
@@ -3814,7 +3816,7 @@ function speciesSizeDraftHole(
 
 function draconicAncestryDraftHole(
   path: "draft.draconicAncestry",
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   draft: CreationSelectionsInput | undefined,
 ): CreationHole | undefined {
   const speciesId = draft?.selections.species;
@@ -3861,7 +3863,7 @@ function draconicAncestryOption(
 }
 
 function initialProgressionHole(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   supportProfile: CharacterCreationSupportProfile,
 ): ProgressionCreationHole {
   const classUnits = unitLibrary

@@ -14,7 +14,7 @@ import {
   type ListPreparedReadableSpellcasting,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
-import type { UnitCatalog } from "./types.ts";
+import type { CreationUnitCatalog } from "./types.ts";
 
 export type PreparedSpellListExpansion = {
   readonly acquiredAtLevel: number;
@@ -25,7 +25,7 @@ export function preparedSpellListExpansions(input: {
   readonly featureUnitIds: readonly UnitRecord["id"][];
   readonly className: string;
   readonly classLevel: number;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly PreparedSpellListExpansion[] {
   return input.featureUnitIds.flatMap((featureUnitId) => {
     const unit = input.unitLibrary.getUnit(featureUnitId);
@@ -63,7 +63,7 @@ type ClassPreparedSpellFacts = {
 function classExpansions(
   facts: ClassPreparedSpellFacts,
   classLevel: number,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly PreparedSpellListExpansion[] {
   return preparedSpellListExpansions({
     featureUnitIds: facts.featureGrants
@@ -79,7 +79,7 @@ export function listPreparedSpellOptionsAtClassLevel(input: {
   readonly facts: ClassPreparedSpellFacts;
   readonly spellcasting: ListPreparedReadableSpellcasting;
   readonly classLevel: number;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly { readonly spellId: string; readonly spellLevel: number }[] {
   const own = listPreparedSpellOptionsAvailableToSpellcasting(
     input.spellcasting,
@@ -124,7 +124,7 @@ export function listPreparedSpellOptionsAtClassLevel(input: {
 export function addedListPreparedSpellMaximum(input: {
   readonly facts: ClassPreparedSpellFacts;
   readonly classLevel: number;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): number | undefined {
   const { facts, classLevel, unitLibrary } = input;
   const current = listPreparedAt(facts, classLevel);
@@ -158,7 +158,7 @@ export function preparedSpellsFitListExpansions(input: {
   readonly facts: ClassPreparedSpellFacts;
   readonly classLevel: number;
   readonly preparedSpellIds: readonly UnitRecord["id"][];
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): boolean {
   const maximum = addedListPreparedSpellMaximum(input);
   return (

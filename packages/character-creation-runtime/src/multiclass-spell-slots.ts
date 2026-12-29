@@ -11,7 +11,10 @@ import {
   classSpellcastingCreationAtLevel,
   isPactMagicSpellcastingCreation,
 } from "./class-spellcasting.ts";
-import type { CharacterBuildSpellSlotPools, UnitCatalog } from "./types.ts";
+import type {
+  CharacterBuildSpellSlotPools,
+  CreationUnitCatalog,
+} from "./types.ts";
 
 /**
  * RAW: SRD 5.2.1 character-creation.md Multiclassing > Spellcasting: a character
@@ -22,7 +25,7 @@ import type { CharacterBuildSpellSlotPools, UnitCatalog } from "./types.ts";
  */
 export function spellcastingSlotPoolForProgression(input: {
   readonly progression: CharacterProgression;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Pick<CharacterBuildSpellSlotPools, "spellcasting"> {
   const spellcastingClasses = progressionClassLevels(input.progression).flatMap(
     ({ classUnitId, classLevel }) => {

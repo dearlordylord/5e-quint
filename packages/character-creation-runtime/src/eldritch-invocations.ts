@@ -5,6 +5,8 @@ import { allCantripsFromClassSpellList } from "@dnd/surface/surface/unit-catalog
 import {
   isFixedDistancePointRange,
   type EffectAtom,
+  type AuthoredUnitFacts,
+  type AuthoredUnitFactsOf,
   type FeatRecord,
   type SpellRecord,
   type UnitRecord,
@@ -21,7 +23,7 @@ import {
   type CreationChoiceOption,
   type CreationChoiceOptionId,
   type EldritchInvocationId,
-  type UnitCatalog,
+  type CreationUnitCatalog,
 } from "./types.ts";
 
 export type EldritchInvocationPrerequisite =
@@ -340,7 +342,7 @@ export const CREATION_ELDRITCH_INVOCATION_OPTIONS: readonly EldritchInvocationOp
   );
 
 export type EldritchInvocationPrerequisiteFacts = {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly warlockLevel: number;
   readonly knownInvocationIds: readonly EldritchInvocationId[];
   readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
@@ -455,7 +457,7 @@ export function eldritchInvocationSelectionIssue(
 }
 
 function invalidRepeatableChoiceIssue(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
   readonly selection: EldritchInvocationSelection;
   readonly repeatability: EldritchInvocationOption["repeatability"];
@@ -501,7 +503,7 @@ function invalidRepeatableChoiceIssue(input: {
 }
 
 function repeatableChoiceAvailable(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
   readonly choiceRule: EldritchInvocationRepeatableChoiceRule;
   readonly repeatableChoice: CharacterBuildEldritchInvocationRepeatableChoice;
@@ -525,7 +527,7 @@ function repeatableChoiceAvailable(input: {
 /** The cantrips chosen for a Warlock at creation, or undefined while that question is open. */
 export function chosenWarlockCantripIds(input: {
   readonly choices: readonly CharacterChoiceSelection[];
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly UnitRecord["id"][] | undefined {
   for (const choice of input.choices) {
     if (
@@ -541,7 +543,7 @@ export function chosenWarlockCantripIds(input: {
 }
 
 function isWarlockClass(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   classUnitId: UnitRecord["id"],
 ): boolean {
   const unit = Option.getOrUndefined(unitLibrary.getUnit(classUnitId));
@@ -551,7 +553,7 @@ function isWarlockClass(
 export function knownWarlockCantripIds(input: {
   readonly build: Pick<CharacterBuildProjection, "spellcasting">;
   readonly classUnitId: UnitRecord["id"];
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly UnitRecord["id"][] {
   /* v8 ignore start -- @preserve -- A Warlock build always has its Pact Magic spellcasting source. */
   const cantripIds =
@@ -614,7 +616,7 @@ export function eldritchInvocationChoiceFollowsCantrips(
 
 /** Every option that some answer to the creation question can include at this Warlock level. */
 export function eldritchInvocationCreationChoiceOptions(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly warlockLevel: number;
   readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
 }): readonly CreationChoiceOption[] {
@@ -644,7 +646,7 @@ function cantripTiedChoiceOptions(
   option: EldritchInvocationOption,
   choiceRule: EldritchInvocationRepeatableChoiceRule,
   input: {
-    readonly unitLibrary: UnitCatalog;
+    readonly unitLibrary: CreationUnitCatalog;
     readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
   },
 ): readonly CreationChoiceOption[] {
@@ -673,7 +675,7 @@ function cantripTiedChoiceOptions(
  * attack that a cantrip makes, True Strike's, takes none of these invocations
  * in battle yet (ASSUMPTIONS.md A191 and A193), so its options say so.
  */
-function cantripChoiceName(cantrip: UnitRecord): string {
+function cantripChoiceName(cantrip: AuthoredUnitFacts): string {
   return cantrip.kind === "spell" && makesWeaponAttack(cantrip)
     ? `${cantrip.name}; no effect in battle yet`
     : cantrip.name;
@@ -733,7 +735,7 @@ export function isRepeatableEldritchInvocation(
 }
 
 export function eldritchInvocationRepeatableChoiceSatisfiesRule(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly choiceRule: EldritchInvocationRepeatableChoiceRule;
   readonly repeatableChoice: CharacterBuildEldritchInvocationRepeatableChoice;
 }): boolean {
@@ -758,7 +760,7 @@ export function eldritchInvocationRepeatableChoiceSatisfiesRule(input: {
 }
 
 export function knownWarlockCantripSatisfiesEldritchInvocationRule(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly cantripId: UnitRecord["id"];
   readonly cantrip: Extract<
     EldritchInvocationPrerequisite,
@@ -806,7 +808,7 @@ export function selectedEldritchInvocationFeatures(input: {
 }
 
 function isOriginFeat(
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
   featUnitId: UnitRecord["id"],
 ): boolean {
   const unit = unitLibrary.getUnit(featUnitId);
@@ -817,7 +819,10 @@ function isOriginFeat(
   );
 }
 
-function spellRangeIsAtLeast(spell: SpellRecord, minimumFeet: number): boolean {
+function spellRangeIsAtLeast(
+  spell: AuthoredUnitFactsOf<"spell">,
+  minimumFeet: number,
+): boolean {
   const range = spell.mechanics.range;
   return (
     spell.mechanics.family === "activation" &&
@@ -826,7 +831,7 @@ function spellRangeIsAtLeast(spell: SpellRecord, minimumFeet: number): boolean {
   );
 }
 
-function isDamageCantrip(spell: SpellRecord): boolean {
+function isDamageCantrip(spell: AuthoredUnitFactsOf<"spell">): boolean {
   return (
     spell.mechanics.family === "activation" &&
     spell.mechanics.level === 0 &&
@@ -834,7 +839,9 @@ function isDamageCantrip(spell: SpellRecord): boolean {
   );
 }
 
-function isAttackRollDamageCantrip(spell: SpellRecord): boolean {
+function isAttackRollDamageCantrip(
+  spell: AuthoredUnitFactsOf<"spell">,
+): boolean {
   return (
     spell.mechanics.family === "activation" &&
     spell.mechanics.level === 0 &&
@@ -842,7 +849,7 @@ function isAttackRollDamageCantrip(spell: SpellRecord): boolean {
   );
 }
 
-function makesWeaponAttack(spell: SpellRecord): boolean {
+function makesWeaponAttack(spell: AuthoredUnitFactsOf<"spell">): boolean {
   return (
     spell.mechanics.family === "activation" &&
     spell.mechanics.phases.some(

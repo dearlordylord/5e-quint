@@ -7,7 +7,7 @@ import {
 import { traverseValidation } from "@dnd/shared/validation";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 
 import {
   characterProgressionEntry,
@@ -71,7 +71,7 @@ export function parseCharacterProgressionShape(input: {
 }
 
 export function classNameFromClassUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<ClassName, ClassUnitNameIssue> {
   if (unit.kind !== "class") {
     return Result.fail({
@@ -85,7 +85,7 @@ export function classNameFromClassUnit(
 }
 
 export function classUnitIdFromClassUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<ClassUnitId, ClassUnitNameIssue> {
   return unit.kind === "class"
     ? Result.succeed(classUnitId(unit.id))
@@ -97,7 +97,7 @@ export function classUnitIdFromClassUnit(
 }
 
 export function classUnitIdToClassName(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly classUnitId: UnitRecord["id"];
 }): Result.Result<ClassName, ClassUnitNameIssue> {
   const unit = input.unitLibrary.getUnit(input.classUnitId);
@@ -113,7 +113,7 @@ export function classUnitIdToClassName(input: {
 }
 
 export function classUnitIdFromUnitId(input: {
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: UnitCatalog<AuthoredUnitFacts>;
   readonly classUnitId: UnitRecord["id"];
 }): Result.Result<ClassUnitId, ClassUnitNameIssue> {
   return Result.map(classUnitRecordFromUnitId(input), (unit) =>
@@ -121,11 +121,13 @@ export function classUnitIdFromUnitId(input: {
   );
 }
 
-export function classUnitRecordFromUnitId(input: {
-  readonly unitLibrary: UnitCatalog;
+export function classUnitRecordFromUnitId<
+  Entry extends AuthoredUnitFacts,
+>(input: {
+  readonly unitLibrary: UnitCatalog<Entry>;
   readonly classUnitId: UnitRecord["id"];
 }): Result.Result<
-  Extract<UnitRecord, { readonly kind: "class" }>,
+  Extract<Entry, { readonly kind: "class" }>,
   ClassUnitNameIssue
 > {
   const unit = input.unitLibrary.getUnit(input.classUnitId);
@@ -137,11 +139,17 @@ export function classUnitRecordFromUnitId(input: {
     });
   }
 
-  return unit.value.kind === "class"
+  return isClassUnit(unit.value)
     ? Result.succeed(unit.value)
     : Result.fail({
         code: "nonClassUnit",
         unitId: unit.value.id,
         unitKind: unit.value.kind,
       });
+}
+
+function isClassUnit<Entry extends AuthoredUnitFacts>(
+  unit: Entry,
+): unit is Extract<Entry, { readonly kind: "class" }> {
+  return unit.kind === "class";
 }

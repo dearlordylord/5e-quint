@@ -3,7 +3,7 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import type { ClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { Option } from "effect";
-import type { UnitCatalog } from "./types.ts";
+import type { CreationUnitCatalog } from "./types.ts";
 import { classFeaturePreparedSpellIds } from "@dnd/surface/surface/types";
 import type {
   PassiveMechanics,
@@ -35,7 +35,7 @@ export function availableSpellSlotLevels(
 
 export function spellsAlwaysPreparedFromFirstClassLevel(
   facts: Pick<ClassCreationFacts, "featureGrants" | "className">,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): ReadonlySet<UnitRecord["id"]> {
   const spells = facts.featureGrants.flatMap(({ level, unitId }) => {
     if (level !== 1) return [];

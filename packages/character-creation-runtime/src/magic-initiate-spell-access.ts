@@ -1,3 +1,4 @@
+import type { CreationUnitCatalog } from "./types.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
@@ -5,10 +6,7 @@ import {
   readMagicInitiateSpellAccessSourceFacts,
   type MagicInitiateSpellAccessSourceFacts,
 } from "@dnd/surface/surface/character-creation-readers";
-import {
-  classSpellListForClassName,
-  type UnitCatalog,
-} from "@dnd/surface/surface/unit-catalog-core";
+import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
 
@@ -40,7 +38,7 @@ export type MagicInitiateAbility =
 export function parseCharacterBuildMagicInitiateSpellAccesses(input: {
   readonly value: unknown;
   readonly build: MagicInitiateSpellAccessBuildContext;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Result.Result<
   readonly CharacterBuildMagicInitiateSpellAccess[],
   readonly [
@@ -119,7 +117,7 @@ function magicInitiateGrantInstanceIssues(
 
 function magicInitiateParsedSpellListIssues(
   accesses: readonly CharacterBuildMagicInitiateSpellAccess[],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly CharacterBuildMagicInitiateSpellAccessIssue[] {
   const parsedSpellLists = accesses.flatMap((access) => {
     const grant = magicInitiateGrantInstance(access.featUnitId, unitLibrary);
@@ -144,7 +142,7 @@ function magicInitiateParsedSpellListIssues(
 export function characterBuildSpeciesOriginFeatUnitIds(input: {
   readonly species: CharacterBuild["species"];
   readonly features: CharacterBuild["features"];
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly UnitRecord["id"][] {
   const species = input.unitLibrary.getUnit(input.species);
   if (Option.isNone(species)) return [];
@@ -205,7 +203,7 @@ function parseMagicInitiateSpellAccessEntry(input: {
   readonly value: unknown;
   readonly index: number;
   readonly grantInstances: readonly MagicInitiateGrantInstance[];
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Result.Result<
   CharacterBuildMagicInitiateSpellAccess,
   readonly [
@@ -321,7 +319,7 @@ function magicInitiateSpellListIssues(input: {
 
 function magicInitiateGrantInstances(
   build: MagicInitiateSpellAccessBuildContext,
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly MagicInitiateGrantInstance[] {
   const grants: MagicInitiateGrantInstance[] = [];
   const background = unitLibrary.getUnit(build.background);
@@ -351,7 +349,7 @@ function magicInitiateGrantInstances(
 
 function magicInitiateGrantInstance(
   featUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): MagicInitiateGrantInstance | undefined {
   const feat = unitLibrary.getUnit(featUnitId);
   if (Option.isNone(feat)) return undefined;

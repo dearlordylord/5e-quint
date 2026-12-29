@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.ITEM.ATTUNEMENT
 import type { UnattunedTemplateMagic } from "@dnd/shared-algebras/armor-magic-algebra";
 import type {
+  AuthoredUnitFacts,
   MagicItemAttunement,
   UnitRecord,
 } from "@dnd/surface/surface/types";
@@ -341,7 +342,7 @@ export function equipmentIsAttunedToItem(
 
 /** Whether this item instance's Unit requires Attunement that its owner lacks. */
 export function itemInstanceLacksAttunement(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
   readonly instanceId: Extract<
     CharacterItemAttunement,
     { readonly kind: "itemInstance" }

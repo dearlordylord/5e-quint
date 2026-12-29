@@ -35,7 +35,7 @@ import {
   type SelectableStandardLanguage,
   type SupportedAbilityScoreMethod,
   type TwoAndOneBackgroundAbilityScoreIncreaseSelection,
-  type UnitCatalog,
+  type CreationUnitCatalog,
   type UnitRef,
 } from "./types.ts";
 import {
@@ -798,7 +798,7 @@ function failIssue<T>(issue: CharacterDraftParseIssue): ParseResult<T> {
 let nextDraftOrdinal = 0;
 
 export function createCharacterDraft(input: {
-  readonly unitLibrary?: UnitCatalog;
+  readonly unitLibrary?: CreationUnitCatalog;
   readonly draftId?: CharacterDraftId;
 }): CharacterDraft {
   void input.unitLibrary;

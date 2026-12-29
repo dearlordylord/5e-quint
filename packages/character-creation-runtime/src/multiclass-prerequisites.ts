@@ -11,7 +11,7 @@ import type { ClassUnitId } from "./character-progression-types.ts";
 import {
   nonEmptyReadonlyArray,
   type AbilityScoreAssignment,
-  type UnitCatalog,
+  type CreationUnitCatalog,
 } from "./types.ts";
 
 export type MulticlassPrerequisiteShortfall = {
@@ -30,7 +30,7 @@ export function multiclassPrerequisiteShortfall(input: {
   readonly abilityScores: AbilityScoreAssignment;
   readonly currentClassUnitIds: ReadonlyNonEmptyArray<ClassUnitId>;
   readonly gainedClassUnitId: ClassUnitId;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): Option.Option<MulticlassPrerequisiteShortfall> {
   const { abilityScores, currentClassUnitIds, gainedClassUnitId } = input;
   if (currentClassUnitIds.includes(gainedClassUnitId)) return Option.none();

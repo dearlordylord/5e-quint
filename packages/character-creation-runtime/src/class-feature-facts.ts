@@ -3,7 +3,7 @@ import type {
   ClassFeatureRecord,
   UnitRecord,
 } from "@dnd/surface/surface/types";
-import type { UnitCatalog } from "./types.ts";
+import type { CreationUnitCatalog } from "./types.ts";
 import type { CharacterBuild } from "./types.ts";
 import {
   classLevelForUnit,
@@ -17,7 +17,7 @@ export type CharacterBuildClassFeatureOwnerLevelIssue = {
 
 type ClassFeatureOwnerInput = {
   readonly build: Pick<CharacterBuild, "progression">;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly feature: Pick<ClassFeatureRecord, "className">;
 };
 

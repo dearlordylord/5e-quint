@@ -10,28 +10,29 @@ import {
   type UnitMechanicsPath,
 } from "@dnd/surface/surface/mechanics-graph-path";
 import type {
-  ClassFeatureRecord,
-  FeatRecord,
-  SpeciesTraitRecord,
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   UnitRecord,
 } from "@dnd/surface/surface/types";
-import type { UnitCatalog } from "./types.ts";
+import type { CreationUnitCatalog } from "./types.ts";
 
 type SourceFreeFeatureFacts<Record> = Omit<
   Record,
   "id" | "kind" | "name" | "provenance"
 >;
 
-export type CharacterCreationClassFeatureFacts =
-  SourceFreeFeatureFacts<ClassFeatureRecord>;
+export type CharacterCreationClassFeatureFacts = SourceFreeFeatureFacts<
+  AuthoredUnitFactsOf<"class_feature">
+>;
 export const FEAT_REPEATABILITIES = ["once", "repeatable"] as const;
 export type FeatRepeatability = (typeof FEAT_REPEATABILITIES)[number];
 export type CharacterCreationFeatFacts = Omit<
-  SourceFreeFeatureFacts<FeatRecord>,
+  SourceFreeFeatureFacts<AuthoredUnitFactsOf<"feat">>,
   "repeatable"
 > & { readonly repeatability: FeatRepeatability };
-export type CharacterCreationSpeciesTraitFacts =
-  SourceFreeFeatureFacts<SpeciesTraitRecord>;
+export type CharacterCreationSpeciesTraitFacts = SourceFreeFeatureFacts<
+  AuthoredUnitFactsOf<"species_trait">
+>;
 
 /**
  * Character Creation owns one parse-once boundary for the three feature-root
@@ -138,7 +139,7 @@ export type PartialCharacterCreationFeatureProjectionResult =
     };
 
 // Made once: a character's features are all projected again at each call.
-const featureProjectionOf = Match.type<UnitRecord>().pipe(
+const featureProjectionOf = Match.type<AuthoredUnitFacts>().pipe(
   Match.withReturnType<UnitReaderResult<CharacterCreationFeatureProjection>>(),
   Match.discriminatorsExhaustive("kind")({
     class_feature: (feature) => ({
@@ -174,14 +175,16 @@ const featureProjectionOf = Match.type<UnitRecord>().pipe(
 
 /** Project one already-decoded feature root without live character state. */
 export function projectCharacterCreationFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<CharacterCreationFeatureProjection> {
   return featureProjectionOf(unit);
 }
 
 export function projectCharacterCreationClassFeatureFacts<
-  Record extends ClassFeatureRecord,
->(record: Record): SourceFreeFeatureFacts<Record> {
+  Record extends AuthoredUnitFactsOf<"class_feature">,
+>(
+  record: Record & { readonly provenance?: unknown },
+): SourceFreeFeatureFacts<Record> {
   return sourceFreeFeatureFacts(record);
 }
 
@@ -192,7 +195,7 @@ export type CharacterCreationClassFeatureSource = {
 
 export function projectCharacterCreationClassFeatureSources(
   unitIds: readonly UnitRecord["id"][],
-  unitLibrary: UnitCatalog,
+  unitLibrary: CreationUnitCatalog,
 ): readonly CharacterCreationClassFeatureSource[] {
   return unitIds.flatMap((unitId) => {
     const unit = unitLibrary.getUnit(unitId);
@@ -212,7 +215,7 @@ export function projectCharacterCreationClassFeatureSources(
  * determine every disposition.
  */
 export function projectPartialCharacterCreationFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): PartialCharacterCreationFeatureProjectionResult {
   const projected = projectCharacterCreationFeature(unit);
   if (projected.tag !== "readable") {
@@ -586,8 +589,13 @@ function partialFeatureRootIssue(
 }
 
 function sourceFreeFeatureFacts<
-  Record extends ClassFeatureRecord | FeatRecord | SpeciesTraitRecord,
->(record: Record): SourceFreeFeatureFacts<Record> {
+  Record extends
+    | AuthoredUnitFactsOf<"class_feature">
+    | AuthoredUnitFactsOf<"feat">
+    | AuthoredUnitFactsOf<"species_trait">,
+>(
+  record: Record & { readonly provenance?: unknown },
+): SourceFreeFeatureFacts<Record> {
   const {
     id: _id,
     kind: _kind,
@@ -598,7 +606,9 @@ function sourceFreeFeatureFacts<
   return facts;
 }
 
-function unsupportedFeatureRoot(unit: UnitRecord): UnitReaderResult<never> {
+function unsupportedFeatureRoot(
+  unit: AuthoredUnitFacts,
+): UnitReaderResult<never> {
   return {
     tag: "unreadable",
     issues: [
@@ -612,7 +622,7 @@ function unsupportedFeatureRoot(unit: UnitRecord): UnitReaderResult<never> {
 }
 
 function characterCreationFeatFacts(
-  feat: FeatRecord,
+  feat: AuthoredUnitFactsOf<"feat">,
 ): CharacterCreationFeatFacts {
   const { repeatable, ...facts } = sourceFreeFeatureFacts(feat);
   return {

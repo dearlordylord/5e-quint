@@ -5,7 +5,7 @@ import {
   progressionClassUnitIds,
   type CharacterProgression,
 } from "./character-progression-types.ts";
-import type { UnitCatalog } from "./types.ts";
+import type { CreationUnitCatalog } from "./types.ts";
 
 /**
  * The character's levels up to the one that earns a class feature, or its later
@@ -15,7 +15,7 @@ export function featureAcquisitionProgression(input: {
   readonly featureUnitId: UnitRecord["id"];
   readonly grantLevel: number | undefined;
   readonly progression: CharacterProgression;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): CharacterProgression | undefined {
   const { progression, unitLibrary } = input;
   const feature = Option.getOrUndefined(

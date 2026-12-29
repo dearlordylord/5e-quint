@@ -29,7 +29,8 @@ import {
 import type {
   SrdSurface,
   SrdUnitRecord,
-  ClassRecord,
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 
@@ -93,7 +94,7 @@ export type CharacterDefinitionSpeciesFacts = Extract<
  * it does not re-recognize authored mechanics or maintain another fact store.
  */
 export function projectCharacterDefinition(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<CharacterDefinitionProjection> {
   return Match.value(unit).pipe(
     Match.when({ kind: "class" }, (classUnit) => ({
@@ -512,7 +513,7 @@ function addAdmissionIssue(
 }
 
 function unsupportedCharacterDefinitionUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<never> {
   return {
     tag: "unreadable",
@@ -527,7 +528,7 @@ function unsupportedCharacterDefinitionUnit(
 }
 
 export function projectClassDefinitionFacts(
-  unit: ClassRecord,
+  unit: AuthoredUnitFactsOf<"class">,
 ): CharacterDefinitionClassFacts {
   const facts = classCreationFacts(unit);
   if (isWizardClassCreationFacts(facts)) {

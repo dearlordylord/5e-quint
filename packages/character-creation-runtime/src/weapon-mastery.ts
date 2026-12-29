@@ -6,10 +6,10 @@ import {
 } from "@dnd/shared/game-facts";
 import type {
   ClassFeatureRecord,
-  ClassRecord,
+  AuthoredUnitFacts,
+  AuthoredUnitFactsOf,
   ClassLevelChoiceCount,
   UnitRecord,
-  WeaponRecord,
 } from "@dnd/surface/surface/types";
 import { weaponMatchesProficiency } from "@dnd/shared-algebras/weapon-proficiency-algebra";
 import { classLevelChoiceCountAtLevel } from "./class-level-scaling.ts";
@@ -26,30 +26,38 @@ type WeaponMasteryChoiceMechanics = Extract<
   { readonly family: "weapon_mastery_choice" }
 >;
 
-export type WeaponMasteryChoiceFeature = ClassFeatureRecord & {
+export type WeaponMasteryChoiceFeature<
+  Entry extends AuthoredUnitFacts = UnitRecord,
+> = Extract<Entry, { readonly kind: "class_feature" }> & {
   readonly mechanics: WeaponMasteryChoiceMechanics;
 };
 
-export type WeaponMasteryChoiceProfile = {
-  readonly feature: WeaponMasteryChoiceFeature;
-  readonly classRecord: ClassRecord;
+export type WeaponMasteryChoiceProfile<
+  Entry extends AuthoredUnitFacts = UnitRecord,
+> = {
+  readonly feature: WeaponMasteryChoiceFeature<Entry>;
+  readonly classRecord: Extract<Entry, { readonly kind: "class" }>;
   readonly choiceCount: number;
   readonly longRestChangeCount: number;
-  readonly eligibleWeapons: readonly WeaponRecord[];
+  readonly eligibleWeapons: readonly Extract<
+    Entry,
+    { readonly kind: "weapon" }
+  >[];
 };
 
-export type WeaponMasteryChoiceProfileAtClassLevel = Omit<
-  WeaponMasteryChoiceProfile,
-  "choiceCount"
-> & {
+export type WeaponMasteryChoiceProfileAtClassLevel<
+  Entry extends AuthoredUnitFacts = UnitRecord,
+> = Omit<WeaponMasteryChoiceProfile<Entry>, "choiceCount"> & {
   readonly classLevel: CharacterClassLevel;
   readonly choiceCount: number;
 };
 
-export function weaponMasteryChoiceProfileForFeature(input: {
+export function weaponMasteryChoiceProfileForFeature<
+  Entry extends AuthoredUnitFacts,
+>(input: {
   readonly featureUnitId: UnitRecord["id"];
-  readonly unitLibrary: UnitCatalog;
-}): WeaponMasteryChoiceProfile | undefined {
+  readonly unitLibrary: UnitCatalog<Entry>;
+}): WeaponMasteryChoiceProfile<Entry> | undefined {
   const featureUnit = input.unitLibrary.getUnit(input.featureUnitId);
   if (Option.isNone(featureUnit)) return undefined;
   const feature = featureUnit.value;
@@ -73,10 +81,12 @@ export function weaponMasteryChoiceProfileForFeature(input: {
   };
 }
 
-export function weaponMasteryChoiceProfileAtClassLevel(
-  profile: WeaponMasteryChoiceProfile,
+export function weaponMasteryChoiceProfileAtClassLevel<
+  Entry extends AuthoredUnitFacts,
+>(
+  profile: WeaponMasteryChoiceProfile<Entry>,
   classLevel: CharacterClassLevel,
-): WeaponMasteryChoiceProfileAtClassLevel {
+): WeaponMasteryChoiceProfileAtClassLevel<Entry> {
   return {
     ...profile,
     classLevel,
@@ -87,18 +97,22 @@ export function weaponMasteryChoiceProfileAtClassLevel(
   };
 }
 
-export function weaponMasteryChoiceProfileForProgression(
-  profile: WeaponMasteryChoiceProfile,
+export function weaponMasteryChoiceProfileForProgression<
+  Entry extends AuthoredUnitFacts,
+>(
+  profile: WeaponMasteryChoiceProfile<Entry>,
   progression: CharacterProgression,
-): Option.Option<WeaponMasteryChoiceProfileAtClassLevel> {
+): Option.Option<WeaponMasteryChoiceProfileAtClassLevel<Entry>> {
   const classLevel = classLevelForUnit(progression, profile.classRecord.id);
   return weaponMasteryChoiceProfileForClassLevel(profile, classLevel);
 }
 
-export function weaponMasteryChoiceProfileForClassLevel(
-  profile: WeaponMasteryChoiceProfile,
+export function weaponMasteryChoiceProfileForClassLevel<
+  Entry extends AuthoredUnitFacts,
+>(
+  profile: WeaponMasteryChoiceProfile<Entry>,
   classLevel: number,
-): Option.Option<WeaponMasteryChoiceProfileAtClassLevel> {
+): Option.Option<WeaponMasteryChoiceProfileAtClassLevel<Entry>> {
   const supportedClassLevel = CHARACTER_CLASS_LEVELS.find(
     (level) => level === classLevel,
   );
@@ -121,24 +135,24 @@ export function weaponMasteryChoiceCountAtClassLevel(
     : classLevelChoiceCountAtLevel(choiceCount, classLevel);
 }
 
-export function isWeaponMasteryChoiceFeature(
-  unit: UnitRecord,
-): unit is WeaponMasteryChoiceFeature {
+export function isWeaponMasteryChoiceFeature<Entry extends AuthoredUnitFacts>(
+  unit: Entry,
+): unit is WeaponMasteryChoiceFeature<Entry> {
   return (
     unit.kind === "class_feature" &&
     unit.mechanics.family === "weapon_mastery_choice"
   );
 }
 
-function eligibleWeaponMasteryWeapons(input: {
-  readonly feature: WeaponMasteryChoiceFeature;
-  readonly classRecord: ClassRecord;
-  readonly unitLibrary: UnitCatalog;
-}): readonly WeaponRecord[] {
+function eligibleWeaponMasteryWeapons<Entry extends AuthoredUnitFacts>(input: {
+  readonly feature: WeaponMasteryChoiceFeature<Entry>;
+  readonly classRecord: AuthoredUnitFactsOf<"class">;
+  readonly unitLibrary: UnitCatalog<Entry>;
+}): readonly Extract<Entry, { readonly kind: "weapon" }>[] {
   return input.unitLibrary
     .listUnits()
     .filter(
-      (unit): unit is WeaponRecord =>
+      (unit): unit is Extract<Entry, { readonly kind: "weapon" }> =>
         unit.kind === "weapon" &&
         weaponMatchesMasteryEligibility(
           unit,
@@ -148,22 +162,22 @@ function eligibleWeaponMasteryWeapons(input: {
     );
 }
 
-function classRecordForFeature(
-  feature: ClassFeatureRecord,
-  unitLibrary: UnitCatalog,
-): ClassRecord | undefined {
+function classRecordForFeature<Entry extends AuthoredUnitFacts>(
+  feature: AuthoredUnitFactsOf<"class_feature">,
+  unitLibrary: UnitCatalog<Entry>,
+): Extract<Entry, { readonly kind: "class" }> | undefined {
   return unitLibrary
     .listUnits()
     .find(
-      (unit): unit is ClassRecord =>
+      (unit): unit is Extract<Entry, { readonly kind: "class" }> =>
         unit.kind === "class" && unit.className === feature.className,
     );
 }
 
 function weaponMatchesMasteryEligibility(
-  weapon: WeaponRecord,
+  weapon: AuthoredUnitFactsOf<"weapon">,
   eligibility: WeaponMasteryChoiceMechanics["eligibleWeapons"],
-  classRecord: ClassRecord,
+  classRecord: AuthoredUnitFactsOf<"class">,
 ): boolean {
   return Match.value(eligibility).pipe(
     byKind(

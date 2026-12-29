@@ -3,13 +3,13 @@
 import { Option, Result } from "effect";
 import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
 import type {
-  ClassFeatureRecord,
+  AuthoredUnitFactsOf,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import type {
   CharacterBuild,
   CharacterBuildFeature,
-  UnitCatalog,
+  CreationUnitCatalog,
 } from "./types.ts";
 import {
   classLevelForUnit,
@@ -29,9 +29,9 @@ export const CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY =
   "chosen_prepared_spell_access" as const;
 
 export function eligibleChosenPreparedSpellIds(input: {
-  readonly feature: ClassFeatureRecord;
+  readonly feature: AuthoredUnitFactsOf<"class_feature">;
   readonly classLevel: number;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
 }): readonly UnitRecord["id"][] {
   if (input.feature.mechanics.family !== "chosen_prepared_spell_access")
     return [];
@@ -93,7 +93,7 @@ export function selectedPreparedSpellAccess(input: {
 /** Storage admission checks the retained source against earned catalog grants. */
 export function validateChosenPreparedSpellAccessBuild(input: {
   readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
+  readonly unitLibrary: CreationUnitCatalog;
   readonly earnedFeatureUnitIds: readonly UnitRecord["id"][];
 }): Result.Result<void, string> {
   const expected = input.earnedFeatureUnitIds.flatMap((id) => {
