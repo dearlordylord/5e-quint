@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { combatantId } from "@dnd/battle-runtime";
+import {
+  BattlePresentedCheckpointFrontierEnvelopeSchema,
+  combatantId,
+} from "@dnd/battle-runtime";
 import {
   rebuildCharacterSheet,
   type CharacterSheet,
@@ -196,6 +199,15 @@ test(
             SURFACE,
             producer.client,
             async (table) => {
+              const { spellSlots: moverSlots } = await characterSheet(
+                table,
+                moverId,
+              );
+              expect(moverSlots).toEqual([
+                { spellLevel: 1, count: 4, expended: 0 },
+                { spellLevel: 2, count: 3, expended: 0 },
+                { spellLevel: 3, count: 2, expended: 0 },
+              ]);
               const druidId = await createsCharacter(table, spikeDruid);
               const wizardId = await createsCharacter(table, rayWizard);
               await table.played("start_battle", {
@@ -278,7 +290,7 @@ test(
                 amount: 4,
                 hpLoss: 0,
               });
-              return { record, played, druidId, wizardId };
+              return { record, played, druidId, wizardId, moverSlots };
             },
             id,
           );
@@ -380,9 +392,41 @@ test(
               kind: "scalar",
               value: CORE_RAY_IMPLEMENTATION,
             });
-            const cold = await reply(table, attack, "attackRoll", (hole) =>
+            const hit = await reply(table, attack, "attackRoll", (hole) =>
               rayRoll(hole, 15),
             );
+            const {
+              envelope: { frontier: defenses },
+            } = Schema.decodeUnknownSync(
+              Schema.Struct({
+                envelope: BattlePresentedCheckpointFrontierEnvelopeSchema,
+              }),
+            )(await accepted(table, "read_battle_state", {}));
+            assert(defenses.kind === "interruptDecision");
+            expect(defenses.decisionHole).toMatchObject({
+              trigger: "attackHit",
+              eligibleResponders: [MOVER],
+            });
+            expect(defenses.decisionHole.holeId).toBe(
+              envelope(hit).frontier.decisionHole?.holeId,
+            );
+            expect(defenses.choices).toHaveLength(3);
+            for (const offer of defenses.choices) {
+              assert("subject" in offer.choice && "presentation" in offer);
+              expect(offer.choice.subject).toMatchObject({
+                command: "castTriggeredReactionSpell",
+                reactorId: MOVER,
+              });
+              expect(offer.presentation).toMatchObject({
+                kind: "spell",
+                invocation: {
+                  spellId: "shield",
+                  procedure: "triggeredArmorDefense",
+                },
+              });
+            }
+            const cold = await table.declinesFor(hit, MOVER);
+            expect(creature(cold, MOVER).reactionAvailable).toBe(true);
             expect(question(cold, "rolledDice").label).toBe(
               "Spell damage (1d8-cold)",
             );
@@ -400,7 +444,9 @@ test(
             const next = await table.played("read_battle_state", {});
             expect(envelope(next).checkpoint.currentActorId).toBe(DRUID);
             await accepted(table, "end_battle", {});
-            expect((await characterSheet(table, moverId)).currentHp).toBe(14);
+            const moverAfterBattle = await characterSheet(table, moverId);
+            expect(moverAfterBattle.currentHp).toBe(14);
+            expect(moverAfterBattle.spellSlots).toEqual(paused.moverSlots);
             expect(
               (await characterSheet(table, paused.druidId)).spellSlots,
             ).toContainEqual({ spellLevel: 2, count: 2, expended: 1 });
