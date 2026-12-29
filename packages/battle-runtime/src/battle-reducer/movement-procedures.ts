@@ -1600,9 +1600,7 @@ export function resolveMovementEffectsAfterMovement(input: {
         damageRepeatSave.missingHoles,
       );
     }
-    for (const fill of damageRepeatSave.context.fills) {
-      consumedFills.add(fill);
-    }
+    damageRepeatSave.context.fills.forEach((fill) => consumedFills.add(fill));
     const movementDamage = {
       state: input.state,
       subject: input.subject,

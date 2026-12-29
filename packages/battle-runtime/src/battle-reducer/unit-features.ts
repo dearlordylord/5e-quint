@@ -3832,21 +3832,11 @@ function finishSelfBonusActionHealingUnitFeature(
     );
   }
 
-  const actor = spendsHeroicInspiration
-    ? characterAfterHeroicInspirationSpend(movedActor)
-    : movedActor;
-  const resourcedActor = {
-    ...actor,
-    origin: {
-      ...actor.origin,
-      resources: actor.origin.resources.map((candidate) =>
-        candidate.resourcePoolRef === resource.resourcePoolRef &&
-        resourceHasUsesRemaining(candidate)
-          ? spendCharacterResourceUse(candidate)
-          : candidate,
-      ),
-    },
-  };
+  const resourcedActor = spendSelfHealingResources(
+    movedActor,
+    resource,
+    spendsHeroicInspiration,
+  );
   const activated = {
     ...movement.state,
     combatants: new Map(movement.state.combatants).set(
@@ -3857,7 +3847,7 @@ function finishSelfBonusActionHealingUnitFeature(
       movement.state.currentTurnResources,
     ),
   };
-  const healAfterMovement =
+  const healingRemains =
     movement.tag === "ok" || movement.order === "moveFirst";
   // This path handles one damage application. Multiple applications need their
   // own timing and retained work before they can open movement responses here.
@@ -3870,7 +3860,7 @@ function finishSelfBonusActionHealingUnitFeature(
         completion: {
           kind: "bonusActionHealingMovement",
           movement: movement.movement,
-          ...(healAfterMovement ? { healingRoll } : {}),
+          ...(healingRemains ? { healingRoll } : {}),
         },
         events: [
           {
@@ -3888,7 +3878,7 @@ function finishSelfBonusActionHealingUnitFeature(
       });
     }
   }
-  const nextState = healAfterMovement
+  const nextState = healingRemains
     ? applySelfBonusActionHealing(
         activated,
         resourcedActor,
@@ -3901,6 +3891,28 @@ function finishSelfBonusActionHealingUnitFeature(
     state: nextState,
     snapshot: snapshotBattle(nextState),
     ...(movement.tag === "moved" ? { movements: [movement.movement] } : {}),
+  };
+}
+
+function spendSelfHealingResources(
+  movedActor: CharacterBattleCreatureState,
+  resource: CharacterBattleResourceState,
+  spendsHeroicInspiration: boolean,
+): CharacterBattleCreatureState {
+  const actor = spendsHeroicInspiration
+    ? characterAfterHeroicInspirationSpend(movedActor)
+    : movedActor;
+  return {
+    ...actor,
+    origin: {
+      ...actor.origin,
+      resources: actor.origin.resources.map((candidate) =>
+        candidate.resourcePoolRef === resource.resourcePoolRef &&
+        resourceHasUsesRemaining(candidate)
+          ? spendCharacterResourceUse(candidate)
+          : candidate,
+      ),
+    },
   };
 }
 

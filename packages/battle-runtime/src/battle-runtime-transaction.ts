@@ -1867,22 +1867,10 @@ function validateRetainedDamageConsequenceCheckpoints(
   state: RetainedBattleState,
 ): Result.Result<void, string> {
   for (const [index, frame] of state.interruptStack.entries()) {
-    if (frame.kind === "interruptCheckpoint") {
-      const { continuation } = frame.frame;
-      if (
-        continuation.kind === "afterDamageSequence" &&
-        continuation.completion !== undefined &&
-        bonusActionHealingMovementOwner(
-          state,
-          continuation.subject,
-          continuation.completion,
-        ) === undefined
-      ) {
-        return Result.fail(
-          "Saved healing movement requires the original self-healing feature.",
-        );
-      }
-    }
+    if (!retainedHealingMovementHasOwner(state, frame))
+      return Result.fail(
+        "Saved healing movement requires the original self-healing feature.",
+      );
     if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
     const event =
       frame.continuation.continuation.damageRelationships?.damageEventHoleId ??
@@ -1913,6 +1901,26 @@ function validateRetainedDamageConsequenceCheckpoints(
       );
   }
   return Result.succeed(undefined);
+}
+
+function retainedHealingMovementHasOwner(
+  state: RetainedBattleState,
+  frame: RetainedInterruptFrame,
+): boolean {
+  if (frame.kind !== "interruptCheckpoint") return true;
+  const { continuation } = frame.frame;
+  if (
+    continuation.kind !== "afterDamageSequence" ||
+    continuation.completion === undefined
+  )
+    return true;
+  return (
+    bonusActionHealingMovementOwner(
+      state,
+      continuation.subject,
+      continuation.completion,
+    ) !== undefined
+  );
 }
 
 function retainedDamageConsequenceFrontierMatches(
