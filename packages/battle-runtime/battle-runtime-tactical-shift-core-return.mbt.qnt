@@ -4,6 +4,7 @@ module battleRuntimeTacticalShiftCoreReturn {
   import hitPointRecovery.* from "../shared-algebras/proofs/rule-core/hit-point-recovery"
   import actionTurnProcedures.movementCostFeet from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import spellDamageProjectionCore.* from "../shared-algebras/proofs/rule-core/spell-damage-projection-core"
+  import damageComponentAdjustments.ColdDamage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
   import battleRuntimePersistentAreaCore.* from "./battle-runtime-persistent-area-core"
 
