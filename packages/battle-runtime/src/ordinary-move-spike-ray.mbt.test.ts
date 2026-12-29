@@ -435,7 +435,7 @@ function createDriver() {
     const { replaySubject, holes } = frontier;
     const [asked] = holes;
     if (asked.kind === "rolledDice") {
-      if (asked.areaMovementDistanceDamage !== undefined) {
+      if ("areaMovementDistanceDamage" in asked) {
         expect(replaySubject).toMatchObject({
           tag: "runtimeCommand",
           command: "move",
