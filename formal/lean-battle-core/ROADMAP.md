@@ -2,25 +2,39 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Stable public qualification
+## Current decision · Independent checks for BEDR
 
-[Wave 9](oracle/reports/2026-12-30-wave9-stable-public.md) closes the staged finite scheduler qualification. The specifically authorized non-20 `Dying.dying_turn` result uses actual finite advancement with all original premises, Natural 20 recovery and exact ended-state handling preserved. The restricted literal corollary has a checked adjacent-active domain, permitting Stable creatures elsewhere. The [existing oracle](oracle/StableDyingTurnObstruction.lean) retains the negative and proves both positive branches. Prior public resource, pending-frame, life and same-turn guarantees keep their statements; [Wave 8](oracle/reports/2026-12-30-wave8-stable-dying.md) records the earlier boundary.
+The BEDR planner commissions checks and decides what a result changes. Use [the delegation brief](BEDR-VERIFICATION.md) and [the execution laws](EXECUTION-LAWS.md). The work continues across planner changes. The verifier can run a check without a permanent Lean session.
 
-Fresh ordinary gate, native and OracleRun pass. On current production after #1771, the historical native fails the original input18 temporary-HP grant; final native passes it and five controls. Six histories contain 115 accepted inputs, one expected refusal and 159 callbacks; none is a completed battle. Independent final18 execution and nonauthor proof/code/raw reviews pass. All 114 scenarios retain their outputs. The fixed 384 files return 312 agreements, 71 existing known divergences and one explicit skip, with no new signatures or infrastructure failures and all deltas explained.
+**Shield pilot, 30 December 2026.** The planner delegated an independent Lean check and accepted the ordinary hit threshold and the price of a single Shield within the model. [Reproduce the Lean check](EXECUTION-LAWS.md#shield-pilot). The [TypeScript and Quint reference](https://github.com/dearlordylord/5e-quint/commit/1bdb0c88519249a75de8a186f742b9c7f438dca7) supplies totals 14 and 15 with the same natural 9. Check the actual offered bonus and legal die faces in D2 before crediting both as legal rolls for one attacker.
 
-The first full replay exposed unread Hex curse metadata. Its target effect now retains that data, restoring existing partial support without adding ignores, cuts or normalization exceptions. Remove Curse and the structured Major Image profile remain unsupported. F79 stale metadata and the owed-Attack skip stay explicit. These Lean/native/SDK checks do not replace Quint MBT or MCP play.
+**Pending comparison.** The planner owns the first completed D1 revision that exposes this decision. Pin it and compare it with the independent Lean prediction and the reference. Check a second AC so a fixed cutoff fails. Record what actually ran, the first divergence or unsupported step, and the decision in the BEDR handoff. Link the result here. Matching the hit threshold alone establishes neither payment in D1 nor correct returns, Brutal Strike or process recovery. Keep D1 independent of this check.
 
-The [#1333 diagnostic](oracle/issue1333.md) remains historical at production `0b267d62…`: eight Sphere/Cloudkill/Readied Ray histories, three RAW passes and five failures, all independently replayed. [The existing issue](https://github.com/dearlordylord/5e-quint/issues/1333#issuecomment-8209805687) remains open; no new repetition, production fix or closure is claimed. More Ready/#1716/Stable variants have poor returns.
+## Completed campaigns
 
-Authored scope remains formal only; production, Quint, workflows, BEDR and suppressions are unchanged. While `MASTER-HOLD` exists, only the integrator pushes master. A complete reviewed candidate can land by normal fast-forward only when the hold is absent.
+[Wave 10](oracle/reports/2026-12-30-wave10-mounted-interruption.md) checks fresh Find Steed and Phantom Steed against the same lethal, mount-targeted Opportunity Attack, with a declined control. All three actual runtime histories and the exact-byte typecheck pass. They contain 80 submitted requests, 78 accepted requests and two expected atomic refusals, with no completed battle. Find Steed disappears and its rider can move on foot; dead Phantom Steed retains its rider and zero movement payment until genuine ten-round expiry. The control pays the mount's 10-foot movement and the rider's remaining 15 feet to dismount. Independent Phantom execution reproduces the full raw history exactly. No production defect is observed.
 
-## Next waves
+On production base `b734ca33fe` the unchanged mounted probe passed its focused TypeScript check and all three runtime histories again. The fault and MBT results below remain pinned to the original Wave 10 report.
 
-| Candidate | Concrete boundary | Evidence needed |
+A reached private movement-owner fault makes the dead Phantom pay 10 feet and fails the intended counter assertion; the declined control passes with zero hits. Corrected source-bound Quint MBT passes three owners and 24 traces. The first fault attempt correctly rejected foreign dependency links before any test; those same links make the first MBT pass diagnostic only. Local links are repaired and the same three owners pass with unchanged source/link pins, without a broad sweep. Named-action reach is 16/20 mounted, 7/8 fading and 4/5 selected identity. Their specifications do not include OA-interrupted mounted departure. Production API traces, Quint MBT and MCP play answer separate questions; no MCP readiness or new Lean support is claimed.
+
+[Wave 9](oracle/reports/2026-12-30-wave9-stable-public.md) remains accepted and closed: finite Stable traversal, authorized Dying non-20 result and restricted literal corollary retain the other public laws. Its ordinary gate, native, public-path histories, 114 scenarios and fixed 384-file qualification are not repeated here. The [#1333 diagnostic](oracle/issue1333.md) remains historical at `0b267d62…`; [the existing issue](https://github.com/dearlordylord/5e-quint/issues/1333#issuecomment-8209805687) stays open. More Ready, #1716 or Stable variants have poor returns.
+
+Authored scope remains formal only. While `MASTER-HOLD` exists, only the integrator pushes master. A complete reviewed candidate can land by normal fast-forward when the hold is absent and the fresh master is covered by its evidence.
+
+## Research queue
+
+The wave numbers identify work, not a required sequence of merges. The production check and the BEDR pilot can run independently. Before dispatch, check the planner's current assignment and the linked evidence.
+
+| Wave | Owner and question | Decision or stopping point |
 | --- | --- | --- |
-| Mounted movement interrupted by a lethal Opportunity Attack | Find Steed disappears; Phantom Steed retains its dead fading body and rider | One actual cast/mount/move pair, accepted lethal Reaction, canceled movement payment, preserved resource/source identity and next lawful decision. Keep its Quint MBT owner; no broad corpus expansion. |
+| 11 | Lean lead. Mounted probe rechecked on `b734ca33fe`. Compare the Cleave fix in [#1421](https://github.com/dearlordylord/5e-quint/issues/1421) with its parent only for a gap left by the existing Quint and host tests. | Check affected paths only. Close the mounted pair. Skip Cleave if the same branch and control already run. |
+| 12 | BEDR planner. Shield pilot above. | Record the extra work to connect the two implementations and whether the result changes a transfer decision. |
+| 13 | Lean lead with a named BEDR caller. Can a child return past a waiting caller? | Produce a scoped theorem and a real probe that distinguishes an incorrect return. Stop if the chosen path cannot expose caller identity. |
+| 14 | Lean lead. Can resumption duplicate or omit one accepted cost? | Vary owner or level while keeping the total fixed. Reuse Ready evidence and pursue only an uncovered interaction. |
+| 15 | BEDR planner and Lean lead. Which checks earned reuse? | Keep cheap reproducible cases, record avoided work or decisions changed and retire unproductive directions. A successor should be able to run the next request from the repository. |
 
-When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
+Prefer laws with practical consequences and targeted regression checks over more random seeds. No separate restart campaign. Polymorph on a mount is an optional extreme stress test only. Reopen either topic for a concrete decision, not as routine coverage.
 
 ## Later candidates
 
