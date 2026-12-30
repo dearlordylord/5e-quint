@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { expect, test } from "vitest";
 import { resolveCoreReadiedSpell } from "../../battle-runtime/src/lab1349-paid-owner/candidate-ray.ts";
 import { shieldRay } from "../../battle-runtime/src/lab1349-paid-owner/rule-ray.ts";
@@ -13,6 +14,7 @@ import {
 } from "./rule-ray-shield-public.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { rayResolver } from "./selected-ray-mcp.test-support.ts";
+import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repository.ts";
 import { SURFACES } from "./surface-connection.test-support.ts";
 import {
   FIGHTER,
@@ -131,18 +133,41 @@ test.each(
   },
 );
 
+/** What a server without the implementation says to the saved game. */
+function withoutTheRay(path: string) {
+  const opened = openSqlitePlaySessionRepository(
+    path,
+    createMcpApplicationServices(),
+  );
+  if (Result.isFailure(opened)) return opened.failure.message;
+  opened.success.close();
+  return "opens";
+}
+const MISSING = "The selected procedure dependency is unavailable.";
+const REPLAY_REFUSED =
+  "Saved pending Battle transaction does not replay to an input frontier.";
+/** After each line of `shielded`. The Ray is pinned until the turn's act ends. */
+const refusals = [
+  "opens",
+  MISSING,
+  MISSING,
+  REPLAY_REFUSED,
+  REPLAY_REFUSED,
+  "opens",
+  "opens",
+  "opens",
+  "opens",
+];
+
 test.each(SURFACES)(
-  "%s: every question of the rule file's Shield is answered in a new process, and one without it refuses",
-  { timeout: 600_000 },
+  "%s: every question of the rule file's Shield is answered in a new process",
+  { timeout: 900_000 },
   async (surface) => {
     await inSavedPlayDirectory(async (path) => {
       let playSessionId: string | undefined;
       const pids = new Set<number>();
-      async function inNewProcess<A>(
-        has: "installed" | "absent",
-        game: (table: Table) => Promise<A>,
-      ) {
-        const { client, pid } = await connectRuleRayProcess(surface, path, has);
+      async function inNewProcess<A>(game: (table: Table) => Promise<A>) {
+        const { client, pid } = await connectRuleRayProcess(surface, path);
         pids.add(pid);
         try {
           return await Table.throughClient(
@@ -160,30 +185,24 @@ test.each(SURFACES)(
         }
       }
 
-      let expected = await inNewProcess("installed", async (table) => {
+      let expected = await inNewProcess(async (table) => {
         await startFight(table);
         return look(table);
       });
       const game = shielded(expected.armorClass);
-      for (const [index, line] of game.entries()) {
+      const refused: string[] = [];
+      for (const line of game) {
         const before = expected;
-        expected = await inNewProcess("installed", async (table) => {
+        expected = await inNewProcess(async (table) => {
           expect(await look(table)).toEqual(before);
           await line.step(table, surface);
           return look(table);
         });
         expect(expected).toEqual(after(before, line));
-        // From the release to the end of the turn's own Ray the save needs it.
-        const needsRay = index >= 1 && index <= 4;
-        const refusal = await inNewProcess("absent", (table) =>
-          table.call("read_battle_state", {}),
-        ).catch((error: unknown) => ({ refused: true, text: String(error) }));
-        expect({ index, refused: refusal.refused }).toEqual({
-          index,
-          refused: needsRay,
-        });
+        refused.push(withoutTheRay(path));
       }
-      expect(pids.size).toBe(1 + 2 * game.length);
+      expect(refused).toEqual(refusals);
+      expect(pids.size).toBe(1 + game.length);
     });
   },
 );

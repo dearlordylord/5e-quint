@@ -10,8 +10,7 @@ import {
 } from "./selected-ray-mcp.test-support.ts";
 import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repository.ts";
 
-const [has, path, surface] = process.argv.slice(2);
-assert(has === "installed" || has === "absent");
+const [path, surface] = process.argv.slice(2);
 assert(path);
 assert(surface === "regular" || surface === "chatgpt");
 
@@ -21,16 +20,9 @@ const services = createMcpApplicationServices({
     subject.command === "releaseReadiedSpell"
       ? shieldRay.implementationId
       : undefined,
-  battleProcedureDependencies: new Map(
-    has === "installed"
-      ? [
-          [
-            shieldRay.implementationId,
-            rayResolver(() => false, shieldRay.resolve),
-          ],
-        ]
-      : [],
-  ),
+  battleProcedureDependencies: new Map([
+    [shieldRay.implementationId, rayResolver(() => false, shieldRay.resolve)],
+  ]),
 });
 const host = createDndMcpProtocolServer(services, undefined, {
   playSessionRepository: value(

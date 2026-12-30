@@ -193,12 +193,8 @@ export const steps = {
 } as const;
 export type Step = (table: Table, surface: Surface) => Promise<Played | void>;
 
-/** A server of its own process. `absent` has no implementation for the Ray. */
-export async function connectRuleRayProcess(
-  surface: Surface,
-  path: string,
-  has: "installed" | "absent",
-) {
+/** A server of its own process, with the rule file's Ray. */
+export async function connectRuleRayProcess(surface: Surface, path: string) {
   const client = new Client({ name: "rule-ray", version: "1" });
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -208,7 +204,6 @@ export async function connectRuleRayProcess(
       fileURLToPath(
         new URL("./rule-ray-shield-process.test-worker.ts", import.meta.url),
       ),
-      has,
       path,
       surface,
     ],
