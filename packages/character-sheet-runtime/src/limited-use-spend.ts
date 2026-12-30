@@ -5,6 +5,7 @@ import {
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Hp, characterLevel } from "@dnd/shared/types";
+import { giantAncestryBenefitBattleRun } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Match, Result } from "effect";
 
@@ -88,14 +89,19 @@ export function spendCharacterSheetLimitedUse<
             `${name} can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.`,
         ),
         Match.when(
-          "runsAfterHit",
+          "afterHit",
           () =>
             `${name} is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.`,
         ),
         Match.when(
-          "runsOnDamageTaken",
+          "damageTaken",
           () =>
             `${name} is used in a battle, as a Reaction to the rolled damage of a weapon or stat block attack that hits the character: the Character Sheet can't spend its uses outside one.`,
+        ),
+        Match.when(
+          "retaliation",
+          () =>
+            `${name} is used in a battle, as a Reaction when a creature within 60 feet damages the character: the Character Sheet can't spend its uses outside one.`,
         ),
         Match.when(
           "notBenefitChoice",
@@ -159,12 +165,12 @@ function hasBattleOnlyCost(
 
 /**
  * Whether the trait is a choice of benefits, and whether a battle runs the one
- * the character chose: one that acts after a hit or on damage taken does.
+ * the character chose, and how.
  */
 function benefitChoice(
   sheet: CharacterSheet<SheetBuildHistory>,
   unit: UnitRecord,
-): "notBenefitChoice" | "notRunYet" | "runsAfterHit" | "runsOnDamageTaken" {
+): "notBenefitChoice" | ReturnType<typeof giantAncestryBenefitBattleRun> {
   const projection = projectCharacterSheetFeature(unit);
   if (
     projection.tag !== "readable" ||
@@ -175,19 +181,12 @@ function benefitChoice(
     return "notBenefitChoice";
   }
   const benefitId = sheet.build.speciesChoiceFacts?.giantAncestry?.benefitId;
-  return chosenBenefitRun(
-    projection.value.facts.mechanics.options.find(
-      (option) => option.id === benefitId,
-    ),
+  const chosen = projection.value.facts.mechanics.options.find(
+    (option) => option.id === benefitId,
   );
-}
-
-function chosenBenefitRun(
-  chosen: object | undefined,
-): "notRunYet" | "runsAfterHit" | "runsOnDamageTaken" {
-  if (chosen === undefined) return "notRunYet";
-  if ("afterHit" in chosen) return "runsAfterHit";
-  return "damageTaken" in chosen ? "runsOnDamageTaken" : "notRunYet";
+  return chosen === undefined
+    ? "notRunYet"
+    : giantAncestryBenefitBattleRun(chosen);
 }
 
 function sheetSpendableFeature(

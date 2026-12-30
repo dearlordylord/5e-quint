@@ -318,6 +318,17 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
     );
   });
 
+  test("Storm's Thunder counts its uses, and the refusal says that a battle spends them", () => {
+    const sheet = sheetFor(
+      createdBuild("fighter", "species_goliath", 5, "storms_thunder"),
+    );
+    const trait = "species_goliath_giant_ancestry";
+    expect(pool(sheet, trait)).toMatchObject({ count: 3, expended: 0 });
+    expect(failureMessage(spend(sheet, trait))).toBe(
+      "Giant Ancestry is used in a battle, as a Reaction when a creature within 60 feet damages the character: the Character Sheet can't spend its uses outside one.",
+    );
+  });
+
   test("Innate Sorcery without uses names the cost that Sorcery Incarnate adds", () => {
     // SRD 5.2.1 classes.md, Sorcery Incarnate (Sorcerer level 7): "you can use
     // it if you spend 2 Sorcery Points". The sheet can't take them yet.

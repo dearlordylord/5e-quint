@@ -1334,6 +1334,8 @@ type EffectAtom =
         | "spell_duration"
         | "until_long_rest_or_greater_restoration"
         | "start_of_caster_next_turn"
+        /** The next turn of the creature that did it, not of a spell's caster. */
+        | "start_of_source_next_turn"
         | Pick<DurationValue, "unit" | "amount">;
     }
   | {
@@ -3304,6 +3306,12 @@ const SpellSpatialManifestationSchema = Schema.Union([
   }),
 ]);
 
+/** "In an unoccupied space that you can see within range." */
+const VisibleUnoccupiedSpacePlacementSchema = Schema.Struct({
+  kind: Schema.Literal("visible_unoccupied_space_within_range"),
+  chooser: Schema.Literal("caster"),
+});
+
 /** One creature near a spell's manifestation that the manifestation acts on. */
 const SpatialManifestationTargetSchema = Schema.Struct({
   kind: Schema.Literal("one_creature_near_spatial_manifestation"),
@@ -3314,10 +3322,7 @@ const SpatialManifestationTargetSchema = Schema.Struct({
 export const SpellSpatialManifestationAttachmentBaseSchema = Schema.Struct({
   kind: Schema.Literal("spell_spatial_manifestation"),
   manifestation: SpellSpatialManifestationSchema,
-  placement: Schema.Struct({
-    kind: Schema.Literal("visible_unoccupied_space_within_range"),
-    chooser: Schema.Literal("caster"),
-  }),
+  placement: VisibleUnoccupiedSpacePlacementSchema,
   rangeOrigin: optionalExact(AttachmentRangeOriginSchema),
 });
 
@@ -3923,6 +3928,7 @@ const SpellApplyConditionEffectSchema = Schema.Struct({
     Schema.Union([
       RelativeConditionDurationSchema,
       Schema.Literal("start_of_caster_next_turn"),
+      Schema.Literal("start_of_source_next_turn"),
       Schema.Struct({
         unit: DurationValueSchema.fields.unit,
         amount: DurationValueSchema.fields.amount,
@@ -6442,6 +6448,14 @@ const StatBlockPreventReactionsEffectSchema = Schema.Struct({
   }),
 });
 
+/** "The target's Speed is reduced to 0 until the start of the insect's next turn." */
+const CreatureAttackReduceSpeedToZeroEffectSchema = Schema.Struct({
+  kind: Schema.Literal("reduce_speed_to_zero"),
+  expiresAt: Schema.Struct({
+    kind: Schema.Literal("source_next_turn_start"),
+  }),
+});
+
 /** "The target's Speed decreases by 10 feet until the end of its next turn." */
 const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
   kind: Schema.Literal("decrease_speed"),
@@ -6800,6 +6814,7 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
   StatBlockPreventReactionsEffectSchema,
   StatBlockStartBurningEffectSchema,
   Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
+  CreatureAttackReduceSpeedToZeroEffectSchema,
   Schema.Struct(
     statBlockAttachToTargetFields(
       Schema.Finite,
@@ -6917,15 +6932,39 @@ export const CreatureNamedSupportSchema = Schema.Struct({
   ),
 });
 
+/** "A number of attacks equal to half this spell's level (round down)." */
+const HalfSpellLevelCountSchema = Schema.Struct({
+  kind: Schema.Literal("half_spell_level"),
+  rounding: Schema.Literal("down"),
+});
+
+const CreatureMultiattackCountSchema = Schema.Union([
+  StatBlockValueSchema,
+  HalfSpellLevelCountSchema,
+]);
+
+/** Some of one action, or attacks that can each be any of several. */
 export const CreatureNamedMultiattackSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
   dispatches: nonEmpty(
-    Schema.Struct({
-      name: surfaceIdentity(Schema.String, "name"),
-      count: StatBlockValueSchema,
-    }),
+    Schema.Union([
+      Schema.Struct({
+        name: surfaceIdentity(Schema.String, "name"),
+        count: CreatureMultiattackCountSchema,
+      }),
+      Schema.Struct({
+        anyOf: nonEmpty(surfaceIdentity(Schema.String, "name")),
+        count: CreatureMultiattackCountSchema,
+      }),
+    ]),
   ),
 });
+
+/** The actions that each attack of a Multiattack's dispatch can be. */
+export const multiattackDispatchActionNames = (
+  dispatch: (typeof CreatureNamedMultiattackSchema.Type)["dispatches"][number],
+): ReadonlyNonEmptyArray<string> =>
+  "anyOf" in dispatch ? dispatch.anyOf : [dispatch.name];
 
 export const CreatureNamedActionOptionSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
@@ -9314,6 +9353,8 @@ export const SpawnedCreatureStatBlockSchema = Schema.Union([
 
 export const SpawnedCreaturePayloadSchema = Schema.Struct({
   creature: SpawnedCreatureStatBlockSchema,
+  /** Without it, the record doesn't say whether the caster must see the space. */
+  placement: optionalExact(VisibleUnoccupiedSpacePlacementSchema),
   mode: optionalExact(CreatureModeSchema),
   mount: optionalExact(SpawnedCreatureMountSchema),
   control: optionalExact(CreatureControlSchema),

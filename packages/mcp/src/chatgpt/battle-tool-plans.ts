@@ -152,6 +152,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a combatant prepares an available action or movement for a future trigger. Record the chosen response and trigger, then wait for that trigger before releasing the response.",
   },
+  deal_reaction_damage: {
+    family: "reactions",
+    description:
+      "Use an admitted Reaction procedure to deal damage to the creature that damaged the reactor.",
+  },
   reduce_ability_check: {
     family: "reactions",
     description:

@@ -30,10 +30,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 96,
+      "catalog-installed-owner-evidence-present": 97,
       "catalog-only/dead-for-now": 31,
       "missing-authored-record": 29,
-      "missing-authored-runtime-closed": 4
+      "missing-authored-runtime-closed": 3
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -50,14 +50,14 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 802,
-      "accepted-no-battle-effect": 408,
+      "accepted": 803,
+      "accepted-no-battle-effect": 407,
       "battle-runtime-required": 60,
       "owner-evidence-required": 105
     },
     "rowsByCatalogAdmission": {
-      "installed": 1183,
-      "not-installed": 192
+      "installed": 1184,
+      "not-installed": 191
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 280,
@@ -72,12 +72,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 806,
+      "catalog-installed-owner-evidence-present": 807,
       "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 205,
       "class-progression-follow-up-required": 50,
       "missing-authored-record": 60,
-      "missing-authored-runtime-closed": 7,
+      "missing-authored-runtime-closed": 6,
       "non-runtime": 192
     },
     "rowsByLevelBand": {
@@ -123,9 +123,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 172,
-      "profile-subset-supported": 272,
+      "profile-subset-supported": 273,
       "supported-profile": 404,
-      "unsupported-profile": 527
+      "unsupported-profile": 526
     }
   },
   "rows": [
@@ -55496,26 +55496,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/giant_insect.json",
+          "state": "authored-record-present",
+          "unitId": "giant_insect"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future summoned creature lifecycle/control owner plus stat-block attack procedure owners",
-          "reason": "A future owner must create and remove the summoned creature, retain form choice, slot-scaled AC/HP/attacks, Initiative sharing, ally relation, command/default behavior, movement, Multiattack, Poison Jab, Spider Web Bolt Speed 0 rider, and Centipede Poisoned save. It must consume generic companion-control, stat-block attack, condition, speed-effect, and Character Sheet handoff owners instead of adding spell-local creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the insect; table spatial owner; future readied summoning spell owner",
+          "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none.; The table knows the surfaces, and the battle asks for no check to climb them.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.; The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "giant_insect"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -75927,26 +75929,28 @@
       "spellName": "Giant Insect",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/giant_insect.json",
+          "state": "authored-record-present",
+          "unitId": "giant_insect"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future summoned creature lifecycle/control owner plus stat-block attack procedure owners",
-          "reason": "A future owner must create and remove the summoned creature, retain form choice, slot-scaled AC/HP/attacks, Initiative sharing, ally relation, command/default behavior, movement, Multiattack, Poison Jab, Spider Web Bolt Speed 0 rider, and Centipede Poisoned save. It must consume generic companion-control, stat-block attack, condition, speed-effect, and Character Sheet handoff owners instead of adding spell-local creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the insect; table spatial owner; future readied summoning spell owner",
+          "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none.; The table knows the surfaces, and the battle asks for no check to climb them.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.; The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "giant_insect"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

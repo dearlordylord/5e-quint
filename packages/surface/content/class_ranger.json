@@ -568,8 +568,8 @@
       "id": "option_a",
       "items": [
         {
-          "itemName": "Studded Leather Armor",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "armor_studded_leather_armor"
         },
         {
           "kind": "unit_ref",

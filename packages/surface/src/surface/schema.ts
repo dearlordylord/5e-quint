@@ -256,6 +256,7 @@ export {
   TargetTypeFilterSchema,
   TimedPermanentAfterSchema,
   TriggeredReactionMechanicsSchema,
+  multiattackDispatchActionNames,
 } from "./schema-spell.ts";
 export {
   AbilitySchema,

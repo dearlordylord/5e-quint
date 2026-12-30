@@ -9,6 +9,24 @@
   to the `endMistCloudForm` Magic action, which ends only a casting's form.
   `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
   potion's recipients, and Dispel Magic doesn't end what the potion gave.
+- Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
+  Steed. Druids can prepare it, and it is in the SRD unit catalog
+  (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's
+  `forms` has an `optionId` (`centipede`, `spider` or `wasp`), and with
+  `requiresCasterSight` the answer needs `casterSightFacts`, the caster's view of
+  the space at the same `distanceFeet`. The insect has the numbers for the slot's
+  level, a Multiattack of half that level, and for the spider a Web Bolt that
+  reduces its target's Speed to 0 until the start of the insect's next turn. The
+  centipede can take its Bonus Action Venomous Spew with
+  `takeStatBlockBonusAction` on each of its turns. The insect
+  leaves the battle when it drops to 0 Hit Points or when the spell ends, as
+  another casting, lost Concentration or Dispel Magic ends it (ASSUMPTIONS A222).
+  The table takes the Dodge action for an insect that gets no command.
+- Surface: a spawned creature's `placement` can say
+  `visible_unoccupied_space_within_range`. A Stat Block attack's hit can have the
+  effect `reduce_speed_to_zero`, a condition's `duration` can be
+  `start_of_source_next_turn`, and a named Multiattack's `count` can be
+  `half_spell_level`, with `anyOf` for a choice of attacks.
 - The GM can give a character a magic item over MCP: the operation
   `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
   `give_magic_item`. It takes every published magic item except ammunition,
@@ -729,9 +747,8 @@
   joins the battle as a combatant with the Otherworldly Steed's numbers for that
   slot. Its turn comes directly after its caster's (ASSUMPTIONS A215), and its
   snapshot names the caster as `summonerId`. It leaves the battle when it drops
-  to 0 Hit Points, when its caster dies, or when another casting replaces it.
-  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
-  with the character after the battle.
+  to 0 Hit Points, when its caster dies, or when another casting replaces it. It
+  doesn't stay with the character after the battle yet.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Outside a battle,
@@ -832,7 +849,7 @@
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
   Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
-  SRD unit catalog. Still missing, with no record yet: Giant Insect,
+  SRD unit catalog. Still missing, with no record yet:
   Hallucinatory Terrain, Private Sanctum and Secret Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
   Person, Geas, Greater Restoration, Remove Curse or

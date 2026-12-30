@@ -19,6 +19,7 @@ module statBlockShortLivedEffectOnHitTests {
     assert(effectAfterAttack(AdvantageAgainstTarget, AttackHit, ObjectTarget) == NothingHeld),
     assert(effectAfterAttack(ReactionsPrevented, AttackHit, ObjectTarget) == NothingHeld),
     assert(effectAfterAttack(SpeedDecreasedBy(10), AttackHit, ObjectTarget) == NothingHeld),
+    assert(effectAfterAttack(SpeedReducedToZero, AttackHit, ObjectTarget) == NothingHeld),
   }
 
   run theNextRollAgainstTheTargetHasAdvantageWhoeverMakesIt = {
@@ -104,10 +105,26 @@ module statBlockShortLivedEffectOnHitTests {
     }
   }
 
+  run aWebHoldsTheTargetUntilTheAttackersNextTurn = {
+    val webbed = allHeldAfterAttack(hitAgain([]), hitWith(SpeedReducedToZero))
+    val throughTheRound =
+      [TurnEnd(Attacker), TurnStart(HitTarget), TurnEnd(HitTarget)].foldl(webbed, allHeldAfterBoundary)
+    all {
+      assert(speedLeft(40, hitAgain([])) == 30),
+      assert(speedLeft(5, hitAgain([])) == 0),
+      assert(speedLeft(40, webbed) == 0),
+      assert(speedLeft(40, throughTheRound) == 0),
+      assert(speedLeft(40, allHeldAfterBoundary(throughTheRound, TurnStart(Attacker))) == 40),
+      assert(targetCanTakeReaction(hitWith(SpeedReducedToZero), LaterTrigger)),
+      assert(not(rollHasAdvantage(hitWith(SpeedReducedToZero), AttackerAgainstTarget))),
+    }
+  }
+
   run onlyASpeedDecreaseDecreasesSpeed = all {
     assert(speedDecreaseFeet(hitWith(ReactionsPrevented)) == 0),
     assert(speedDecreaseFeet(hitWith(AdvantageAgainstTarget)) == 0),
     assert(speedDecreaseFeet(hitWith(AdvantageForAttacker)) == 0),
+    assert(speedDecreaseFeet(hitWith(SpeedReducedToZero)) == 0),
   }
 
   run whatGivesNoAdvantageStaysThroughAttackRolls = all {
@@ -115,6 +132,8 @@ module statBlockShortLivedEffectOnHitTests {
       == hitWith(ReactionsPrevented)),
     assert(effectAfterAttackRoll(hitWith(SpeedDecreasedBy(10)), AttackerAgainstTarget)
       == hitWith(SpeedDecreasedBy(10))),
+    assert(effectAfterBoundary(hitWith(SpeedReducedToZero), TurnEnd(Attacker))
+      == hitWith(SpeedReducedToZero)),
     assert(effectAfterAttackRoll(NothingHeld, AttackerAgainstTarget) == NothingHeld),
     assert(effectAfterBoundary(NothingHeld, TurnStart(Attacker)) == NothingHeld),
   }

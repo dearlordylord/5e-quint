@@ -238,10 +238,10 @@
   [ { coinsGp = 15
     , id = "option_a"
     , items = Some
-      [ { itemName = Some "Leather Armor"
-        , kind = "draft_owned_item"
+      [ { itemName = None Text
+        , kind = "unit_ref"
         , quantity = None Natural
-        , unitId = None Text
+        , unitId = Some "armor_leather"
         }
       , { itemName = None Text
         , kind = "unit_ref"

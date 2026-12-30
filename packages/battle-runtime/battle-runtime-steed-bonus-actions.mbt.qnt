@@ -94,7 +94,7 @@ module battleRuntimeSteedBonusActionsMbt {
         owed: 0,
       },
       qFoe: { hp: 40, maximum: 100 },
-      qSteed: { usesLeft: 1, canAct: true, limit: limit, spent: NOTHING_SPENT },
+      qSteed: { uses: UsesLeft(1), canAct: true, limit: limit, spent: NOTHING_SPENT },
       qTurn: CastersTurn,
       qCasterFear: NotAfraid,
       qFoeFear: NotAfraid,

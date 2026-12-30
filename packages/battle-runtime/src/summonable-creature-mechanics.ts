@@ -6,12 +6,16 @@ import {
   attackBonus,
   difficultyClass,
   movementFeet,
+  PositiveInteger,
   proficiencyBonus,
+  roundDown,
   spellSlotLevel,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import { multiattackDispatchActionNames } from "@dnd/surface/surface/schema";
 import type {
   CreatureNamedAttackRoll,
+  CreatureNamedMultiattack,
   CreatureNamedSaveGate,
   CreatureNamedSupport,
   CreatureStatBlock,
@@ -25,10 +29,11 @@ import type {
 
 import { optionalProperty } from "./optional-property.ts";
 import type { SummoningCast } from "./procedure-execution/spell-execution-vocabulary.ts";
-import type {
-  BattleStatBlockRuntimeProcedure,
-  BattleStatBlockRuntimeSpeed,
-  StatBlockBonusActionEffect,
+import {
+  STAT_BLOCK_BONUS_ACTION_CONDITIONS,
+  type BattleStatBlockRuntimeProcedure,
+  type BattleStatBlockRuntimeSpeed,
+  type StatBlockBonusActionEffect,
 } from "./stat-block-execution-state.ts";
 import { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
 
@@ -71,13 +76,17 @@ export function spellNamesItsCreature(
 /** One creature a casting can bring in, with every number of its Stat Block settled. */
 export type SettledCreature = Pick<
   CreatureStatBlock,
-  "abilityScores" | "displayName" | "traits"
+  "abilityScores" | "displayName" | "senses" | "traits"
 > & {
+  /** What the caster chooses to get this creature, where the spell gives a choice. */
+  readonly optionId?: string;
+  readonly languages?: "caster_languages";
   readonly size: Extract<CreatureStatBlock["size"], string>;
   readonly creatureType: Extract<CreatureStatBlock["creatureType"], string>;
   readonly ac: StatBlockLiteralValue;
   readonly hp: StatBlockLiteralValue;
   readonly speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>;
+  readonly multiattacks: readonly SettledMultiattack[];
   readonly attacks: readonly SettledAttack[];
   readonly bonusActions: readonly SettledBonusAction[];
 };
@@ -89,7 +98,7 @@ export type SettledCreature = Pick<
 export function printedSummonableCreatures(
   mechanics: InlineCreatureMechanics,
 ): ReadonlyNonEmptyArray<
-  Pick<SettledCreature, "creatureType" | "size">
+  Pick<SettledCreature, "creatureType" | "optionId" | "size">
 > | null {
   return settledSummonableCreatures(mechanics, {
     spellLevel: spellSlotLevel(mechanics.level),
@@ -107,9 +116,13 @@ export function settledSummonableCreatures(
   mechanics: InlineCreatureMechanics,
   cast: SummoningCast,
 ): ReadonlyNonEmptyArray<SettledCreature> | null {
-  const [first, ...rest] = (
-    mechanics.mode?.options.map(({ overrides }) => overrides) ?? [{}]
-  ).map((overrides) => settledCreature(mechanics, cast, overrides));
+  const [first, ...rest] =
+    mechanics.mode === undefined
+      ? [settledCreature(mechanics, cast, {})]
+      : mechanics.mode.options.map(({ id, overrides }) => {
+          const creature = settledCreature(mechanics, cast, overrides);
+          return creature === null ? null : { ...creature, optionId: id };
+        });
   return first === undefined || first === null || !rest.every(isSettled)
     ? null
     : [first, ...rest];
@@ -124,26 +137,32 @@ function settledCreature(
   cast: SummoningCast,
   overrides: CreatureStatBlockOverrides,
 ): SettledCreature | null {
+  const statBlock: CreatureStatBlock = {
+    ...mechanics.creature.statBlock,
+    ...overrides,
+  };
   const {
     displayName,
-    size,
-    creatureType,
+    size: _size,
+    creatureType: _creatureType,
+    languages: _languages,
     ac,
     hp,
     speeds: printedSpeeds,
     abilityScores,
     traits,
+    senses,
     actions,
     bonusActions: printedBonusActions,
     ...unsupportedFacts
-  }: CreatureStatBlock = { ...mechanics.creature.statBlock, ...overrides };
+  } = statBlock;
+  const kind = settledKind(statBlock);
   const armorClass = settledValue(ac, cast);
   const hitPoints = settledValue(hp, cast);
   const speeds = settledSpeeds(printedSpeeds, cast);
   const acts = settledActs(actions, printedBonusActions, cast);
   return Object.keys(unsupportedFacts).length > 0 ||
-    typeof size !== "string" ||
-    typeof creatureType !== "string" ||
+    kind === null ||
     armorClass === null ||
     hitPoints === null ||
     speeds === null ||
@@ -151,27 +170,40 @@ function settledCreature(
     ? null
     : {
         displayName,
-        size,
-        creatureType,
+        ...kind,
         ac: armorClass,
         hp: hitPoints,
         speeds,
         abilityScores,
         ...optionalProperty("traits", traits),
+        ...optionalProperty("senses", senses),
         ...acts,
       };
 }
 
+/** One size, one creature type, and no languages but those its caster knows. */
+function settledKind({
+  size,
+  creatureType,
+  languages,
+}: Pick<CreatureStatBlock, "size" | "creatureType" | "languages">) {
+  return typeof size !== "string" ||
+    typeof creatureType !== "string" ||
+    !(languages === undefined || languages === "caster_languages")
+    ? null
+    : { size, creatureType, ...optionalProperty("languages", languages) };
+}
+
 function settledActs(
-  actions: CreatureStatBlock["actions"],
+  printedActions: CreatureStatBlock["actions"],
   printedBonusActions: CreatureStatBlock["bonusActions"],
   cast: SummoningCast,
-): Pick<SettledCreature, "attacks" | "bonusActions"> | null {
-  const attacks = settledAttacks(actions, cast);
+): Pick<SettledCreature, "attacks" | "bonusActions" | "multiattacks"> | null {
+  const actions = settledActions(printedActions, cast);
   const bonusActions = settledBonusActions(printedBonusActions, cast);
-  return attacks === null || bonusActions === null
+  return actions === null || bonusActions === null
     ? null
-    : { attacks, bonusActions };
+    : { ...actions, bonusActions };
 }
 
 export function settledSpeeds(
@@ -200,15 +232,73 @@ type SettledAttack = {
   >["attack"];
 };
 
+/** A number of attacks, each of which can be any of some. */
+type SettledMultiattack = {
+  readonly name: string;
+  readonly dispatches: ReadonlyNonEmptyArray<{
+    /** Places in the creature's list of attacks. */
+    readonly attackIndices: ReadonlyNonEmptyArray<number>;
+    readonly count: PositiveInteger;
+  }>;
+};
+
 /** The creature's attacks, or null when it can do anything else. */
-function settledAttacks(
+function settledActions(
   actions: CreatureStatBlock["actions"],
   cast: SummoningCast,
-): readonly SettledAttack[] | null {
-  const { attacks = [], ...otherActions } = actions ?? {};
+): Pick<SettledCreature, "attacks" | "multiattacks"> | null {
+  const { attacks = [], multiattacks = [], ...otherActions } = actions ?? {};
   if (Object.keys(otherActions).length > 0) return null;
-  const settled = attacks.map((attack) => settledAttack(attack, cast));
-  return settled.every(isSettled) ? settled : null;
+  const settledAttacks = attacks.map((attack) => settledAttack(attack, cast));
+  const settledMultiattacks = multiattacks.map((multiattack) =>
+    settledMultiattack(
+      multiattack,
+      attacks.map(({ name }) => name),
+      cast,
+    ),
+  );
+  return settledAttacks.every(isSettled) && settledMultiattacks.every(isSettled)
+    ? { attacks: settledAttacks, multiattacks: settledMultiattacks }
+    : null;
+}
+
+function settledMultiattack(
+  { name, dispatches }: CreatureNamedMultiattack,
+  attackNames: readonly string[],
+  cast: SummoningCast,
+): SettledMultiattack | null {
+  const [first, ...rest] = dispatches.map((dispatch) =>
+    settledDispatch(dispatch, attackNames, cast),
+  );
+  return first === undefined || first === null || !rest.every(isSettled)
+    ? null
+    : { name, dispatches: [first, ...rest] };
+}
+
+type MultiattackDispatch = CreatureNamedMultiattack["dispatches"][number];
+
+function settledDispatch(
+  dispatch: MultiattackDispatch,
+  attackNames: readonly string[],
+  cast: SummoningCast,
+): SettledMultiattack["dispatches"][number] | null {
+  const count = settledAttackCount(dispatch.count, cast);
+  const [first, ...rest] = multiattackDispatchActionNames(dispatch).map(
+    (name) => attackNames.indexOf(name),
+  );
+  return first === undefined || [first, ...rest].includes(-1) || count < 1
+    ? null
+    : { attackIndices: [first, ...rest], count: PositiveInteger(count) };
+}
+
+/** No attack at all when battle can't tell how many. */
+function settledAttackCount(
+  count: MultiattackDispatch["count"],
+  cast: SummoningCast,
+): number {
+  return count.kind === "half_spell_level"
+    ? roundDown(Number(cast.spellLevel) / 2)
+    : (settledValue(count, cast)?.value ?? 0);
 }
 
 function settledAttack(
@@ -240,9 +330,10 @@ function settledAttack(
     : null;
 }
 
-/** A Bonus Action the creature takes once, until a Long Rest. */
 type SettledBonusAction = {
   readonly name: string;
+  /** Taken once, until a Long Rest, or once on each turn. */
+  readonly uses: "oncePerLongRest" | "atWill";
   readonly effect: StatBlockBonusActionEffect;
 };
 
@@ -270,41 +361,72 @@ function settledBonusAction(
   }: CreatureNamedSaveGate | CreatureNamedSupport,
   effect: StatBlockBonusActionEffect | null,
 ): SettledBonusAction | null {
-  return effect === null ||
-    limitedUse?.kind !== "recharge_after_long_rest" ||
-    multiattackCount !== undefined
+  const uses = settledUses(limitedUse);
+  return effect === null || uses === null || multiattackCount !== undefined
     ? null
-    : { name, effect };
+    : { name, uses, effect };
 }
 
-/** A save or have a condition until the end of the caster's next turn. */
+function settledUses(
+  limitedUse: CreatureNamedSaveGate["limitedUse"],
+): SettledBonusAction["uses"] | null {
+  if (limitedUse === undefined) return "atWill";
+  return limitedUse.kind === "recharge_after_long_rest"
+    ? "oncePerLongRest"
+    : null;
+}
+
+/** A save or have a condition for a while. */
 function saveEffect(
   save: CreatureNamedSaveGate,
   cast: SummoningCast,
 ): StatBlockBonusActionEffect | null {
   if (!("target" in save)) return null;
   const { ability, dc, target, onFail, onSuccess } = save;
-  return dc.kind === "caster_spell_save_dc" &&
+  const failure = failedSaveCondition(onFail);
+  return failure !== null &&
+    dc.kind === "caster_spell_save_dc" &&
     target.kind === "one_creature_in_range" &&
     target.visibility === "creature_can_see" &&
-    frightensUntilCastersNextTurnEnds(onFail) &&
     onSuccess.kind === "none"
     ? {
         kind: "savingThrowCondition",
         ability,
         dc: cast.spellSaveDc,
-        condition: "frightened",
+        ...failure,
         rangeFeet: movementFeet(target.rangeFeet),
       }
     : null;
 }
 
-const frightensUntilCastersNextTurnEnds = (
+type SavingThrowCondition = Extract<
+  StatBlockBonusActionEffect,
+  { readonly kind: "savingThrowCondition" }
+>;
+
+function failedSaveCondition(
   effect: CreatureNamedSaveGate["onFail"],
-): boolean =>
-  effect.kind === "apply_condition" &&
-  effect.condition === "frightened" &&
-  effect.duration === "end_of_caster_next_turn";
+): Pick<SavingThrowCondition, "condition" | "until"> | null {
+  if (effect.kind !== "apply_condition") return null;
+  const condition = STAT_BLOCK_BONUS_ACTION_CONDITIONS.find(
+    (supported) => supported === effect.condition,
+  );
+  const until = conditionEnd(effect.duration);
+  return condition === undefined || until === null
+    ? null
+    : { condition, until };
+}
+
+function conditionEnd(
+  duration: Extract<
+    CreatureNamedSaveGate["onFail"],
+    { readonly kind: "apply_condition" }
+  >["duration"],
+): SavingThrowCondition["until"] | null {
+  // A spell's creature calls its caster "you".
+  if (duration === "end_of_caster_next_turn") return "summonerNextTurnEnd";
+  return duration === "start_of_source_next_turn" ? "ownNextTurnStart" : null;
+}
 
 function supportEffect(
   support: CreatureNamedSupport,
