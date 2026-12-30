@@ -105,8 +105,7 @@ import { attackDamageDieFloorChoiceProcedureRefs } from "./attack-damage-die-flo
 import {
   damageAllowsKnockOut,
   hpDamageProjection,
-  projectPositiveHpDamageOutcome,
-  zeroHitPointReplacementCapabilities,
+  zeroHitPointReplacementChoicesForProjection,
 } from "./damage-apply.ts";
 import {
   attackActionOptionName,
@@ -536,27 +535,6 @@ export function zeroHitPointReplacementChoices(
     state,
     target,
     hpDamageProjection(target, damageAmount),
-  );
-}
-
-function zeroHitPointReplacementChoicesForProjection(
-  state: BattleState,
-  target: BattleCreatureState,
-  projection: HpDamageProjection,
-): readonly BattleAttackDamageDisposition[] {
-  if (
-    projectPositiveHpDamageOutcome({ state, target, projection }).kind !==
-      "ordinaryDropToZero" ||
-    projection.hitPointMaximumDeathTestKills ||
-    target.origin.kind !== "character"
-  ) {
-    return [];
-  }
-  return zeroHitPointReplacementCapabilities(target.origin).map(
-    (capability) => ({
-      kind: "zeroHitPointReplacement" as const,
-      procedureRef: capability.procedureRef,
-    }),
   );
 }
 

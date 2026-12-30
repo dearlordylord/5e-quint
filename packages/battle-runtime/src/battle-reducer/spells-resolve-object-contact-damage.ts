@@ -816,6 +816,7 @@ function resolveObjectContactDamage(input: {
   }
   const dealt = dealSpellDamageToSeveralCreatures({
     state: input.state,
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
     casterId: input.actorId,
     damageRollHoleId: damageRoll.holeId,
     creatures,
@@ -831,7 +832,7 @@ function resolveObjectContactDamage(input: {
   const damagedHoldingOrWearingTargets =
     objectContactDamagedHoldingOrWearingTargets({
       state: input.state,
-      damageResults: dealt.damageResults,
+      damageResults: dealt.results,
       holdingOrWearingByTarget: input.holdingOrWearingByTarget,
     });
   const objectContactSaveHole = objectContactSavingThrowOutcomeHole({
@@ -969,7 +970,7 @@ function resolveObjectContactDamage(input: {
     tag: "resolved",
     state: penalized,
     droppedObjects,
-    events: dealt.damageResults.map(({ targetId, amount }) => ({
+    events: dealt.results.map(({ targetId, amount }) => ({
       damageSourceId: input.actorId,
       damagedId: targetId,
       damageAmount: amount,

@@ -31,7 +31,6 @@ const NO_BANE =
 
 /** What is wrong today, scene by scene. A repair turns its scene red here. */
 const WRONG: Readonly<Record<string, readonly string[]>> = {
-  "share-drops-the-caster": [SURPLUS_SAVE],
   "unseen-attacker": [
     'b a1.hit: the options: expected "decline, shield", got "decline, shield, uncannyDodge"',
   ],
@@ -58,11 +57,6 @@ const WRONG: Readonly<Record<string, readonly string[]>> = {
   "reaction-first-bane": [NO_BANE],
   "attacker-orders-save-first-bane": [NEVER_ASKED("a1.order")],
   "attacker-orders-reaction-first-bane": [NO_BANE, NEVER_ASKED("a1.order")],
-  "fireball-blesser-saves-first": [
-    'a fireball.concentration.holder: the dice added to holder\'s save: expected [], got ["+1d4"]',
-    NEVER_ASKED("fireball.order"),
-  ],
-  "fireball-holder-saves-first": [NEVER_ASKED("fireball.order")],
   "nick-keeps-the-bonus-action": [
     'b turn.bonusAction: the options: expected "dash, decline, disengage, sleightOfHand, steadyAim, useAnObject", got "dash, decline, disengage, steadyAim"',
   ],
@@ -74,10 +68,10 @@ const wrongs = (scene: Scene, options?: PlayOptions) =>
     .differences.filter(({ class: kind }) => kind === "a" || kind === "b")
     .map(({ class: kind, at, what }) => `${kind} ${at}: ${what}`);
 
-test("there are 36 scenes, and 12 of them are wrong today", () => {
+test("there are 36 scenes, and 9 of them are wrong today", () => {
   expect(new Set(ids).size).toBe(36);
-  expect(ids.filter((id) => id in WRONG)).toHaveLength(12);
-  expect(Object.keys(WRONG)).toHaveLength(12);
+  expect(ids.filter((id) => id in WRONG)).toHaveLength(9);
+  expect(Object.keys(WRONG)).toHaveLength(9);
 });
 
 describe("the battle plays the scene as it is frozen", () => {

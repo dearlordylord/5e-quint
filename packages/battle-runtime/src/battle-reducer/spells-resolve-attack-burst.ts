@@ -84,7 +84,6 @@ import {
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
-  damageLifecycleConcentrationSavingThrowHoles,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   fillsMatchingHoleIds,
@@ -93,7 +92,10 @@ import {
   resolveDamageRelationshipSequence,
   pendingDamageRelationshipResult,
 } from "./damage-relationship-decisions.ts";
-import type { DamageQuestionKeys } from "./damage-lifecycle-answers.ts";
+import {
+  damageLifecycleConcentrationAnswers,
+  type DamageQuestionKeys,
+} from "./damage-lifecycle-answers.ts";
 import { dealSpellDamageToSeveralCreatures } from "./spell-damage-to-several-creatures.ts";
 import {
   damageRollAdjustmentRefusal,
@@ -157,7 +159,6 @@ import {
 } from "./spells-resolve-resources.ts";
 import { resolveSavingThrowOutcomes } from "./spells-resolve-save-gates.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import {
   type BattleSpellDamageRollAbilityModifierOption,
@@ -1235,41 +1236,34 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const attackConcentrationLifecycleHoles =
-    damageLifecycleConcentrationSavingThrowHoles({
-      state: postAttackHitUsesState,
-      target,
-      damageAmount: attackDamageAmount,
-    });
-  const attackConcentrationLifecycleFills = fillsMatchingHoleIds(
-    input.fillSet.concentrationSavingThrows,
-    attackConcentrationLifecycleHoles,
-  );
+  const attackConcentration = damageLifecycleConcentrationAnswers({
+    state: postAttackHitUsesState,
+    target,
+    damageAmount: attackDamageAmount,
+    fills: input.fillSet.concentrationSavingThrows,
+  });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: the fill set refuses a second answer to one Concentration save. */
+  if (attackConcentration.tag === "duplicateFill")
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      "Concentration Saving Throw was filled twice.",
+    );
+  /* v8 ignore stop -- @preserve */
+  if (attackConcentration.tag === "needsHoles")
+    return needsHolesResult(
+      input.input.state,
+      input.input.subject,
+      attackConcentration.holes,
+    );
   const attackStagedConditionLifecycleFills = fillsMatchingHoleIds(
     input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
     attackStagedConditionSaveHoles,
   );
-
-  const missingAttackConcentration = attackConcentrationLifecycleHoles.filter(
-    (hole) =>
-      concentrationSavingThrowFillFor(
-        input.fillSet.concentrationSavingThrows,
-        hole,
-      ) === undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingAttackConcentration))
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingAttackConcentration,
-    );
   const attackDamageDisposition = damageDispositionForTarget(
     attackDamageDispositionHoles,
     input.fillSet.damageDispositions,
     target.combatantId,
-  );
-  const primaryAttackConcentration = attackConcentrationLifecycleHoles.find(
-    (hole) => hole.combatantId === target.combatantId,
   );
   const attackApplication =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
@@ -1280,15 +1274,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           input.fillSet.attackBurstDamageRoll,
           critical,
           {
-            concentrationSavingThrow:
-              primaryAttackConcentration === undefined
-                ? undefined
-                : concentrationSavingThrowFillFor(
-                    input.fillSet.concentrationSavingThrows,
-                    primaryAttackConcentration,
-                  ),
-            linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-              attackConcentrationLifecycleFills,
+            ...attackConcentration.answers,
             damageDisposition: attackDamageDisposition,
             spellTargetDamageRiders: attackDamageRiders,
             saveGatedConditionDamageRepeatSave: {
@@ -1358,16 +1344,18 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       "The settled attack must retain its accepted answers.",
     );
   const completedLifecycleFillHoleIds = [
-    ...attackConcentrationLifecycleFills,
-    ...attackStagedConditionLifecycleFills,
-    ...fillsMatchingHoleIds(
-      input.fillSet.damageDispositions,
-      attackDamageDispositionHoles,
-    ),
-    ...input.fillSet.sourceDamageRollPenaltyRolls.filter(
-      (fill) => fill.holeId === attackExpectedSourcePenaltyHole?.holeId,
-    ),
-  ].map((fill) => fill.holeId);
+    ...attackConcentration.holeIds,
+    ...[
+      ...attackStagedConditionLifecycleFills,
+      ...fillsMatchingHoleIds(
+        input.fillSet.damageDispositions,
+        attackDamageDispositionHoles,
+      ),
+      ...input.fillSet.sourceDamageRollPenaltyRolls.filter(
+        (fill) => fill.holeId === attackExpectedSourcePenaltyHole?.holeId,
+      ),
+    ].map((fill) => fill.holeId),
+  ];
   const attackProgress = {
     sourceProcedureRef: input.invocation.sourceProcedureRef,
     resource: input.invocation.resource,
@@ -1682,6 +1670,7 @@ function dealAttackBurstDamage(
   const { input, damagedByAttack, failedTargets, burstSourcePenalty } = context;
   const dealt = dealSpellDamageToSeveralCreatures({
     state: damagedByAttack,
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
     casterId: input.actorId,
     // Nobody is damaged, and nothing asked, unless the burst was rolled.
     damageRollHoleId: input.fillSet.damageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
@@ -1702,7 +1691,7 @@ function dealAttackBurstDamage(
   return openAfterDamageSequenceInterruptWindow({
     state: dealt.state,
     subject: input.input.subject,
-    events: dealt.damageResults
+    events: dealt.results
       .filter(({ amount }) => amount > 0)
       .map(({ targetId, amount }) => ({
         damageSourceId: input.actorId,

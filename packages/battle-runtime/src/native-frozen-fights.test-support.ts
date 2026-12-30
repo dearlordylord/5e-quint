@@ -173,6 +173,8 @@ export const TRANSLATION = {
   unitFeatureDecision:
     "Use Horde Breaker: no step. Nobody else stands within 5 feet, so the scene leaves it out",
   simultaneousEffectOrder: "The order of push and damage: `a1.order`",
+  simultaneousDamageOrder:
+    "Whose damage, with the save it calls for, comes first: `fireball.order`",
   targetChoice:
     "Where the push ends: the distance in `a1.push`. The target of an attack or spell: the scene's words",
   rolledDice:
@@ -770,6 +772,25 @@ export function playFrozenFight(
                 : [ATTACK_DAMAGE, USE_PUSH]),
               ...(names.includes(USE_HORDE_BREAKER) ? [USE_HORDE_BREAKER] : []),
             ]),
+        };
+      }
+      case "simultaneousDamageOrder": {
+        const [one, other] = hole.damagedIds;
+        const found = find(isLegal(String(one), String(other)));
+        return {
+          decider: String(hole.actorId),
+          asks: "order",
+          options: hole.damagedIds.map(String),
+          indexes: place(found),
+          check() {},
+          fill: () => ({
+            kind: hole.kind,
+            holeId: hole.holeId,
+            value: {
+              damagedIds:
+                found?.step.answer === other ? [other, one] : [one, other],
+            },
+          }),
         };
       }
       case "targetChoice": {

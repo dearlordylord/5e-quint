@@ -2008,6 +2008,7 @@ export function resolveSaveGateDamageSpellAct(input: {
   }
   const dealt = dealSpellDamageToSeveralCreatures({
     state: stateAfterCastConcentrationBreak,
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
     casterId: input.actorId,
     damageRollHoleId: damageRoll.holeId,
     creatures: sourceAdjustedTargets.map(
@@ -2078,7 +2079,7 @@ export function resolveSaveGateDamageSpellAct(input: {
   return settleSaveGateDamageCast({
     input,
     state: spentResources.state,
-    damageResults: dealt.damageResults,
+    damageResults: dealt.results,
     failedTargets,
     objectDamages,
     objectIgnitions,
@@ -2095,6 +2096,7 @@ function saveGateDamageOnlyFillsReceived(
 ): boolean {
   return (
     fillSet.damageRoll !== undefined ||
+    fillSet.simultaneousDamageOrders.length > 0 ||
     fillSet.damageDispositions.length > 0 ||
     fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
     cantripDamageTemporaryHitPointsFillsReceived(

@@ -31,6 +31,7 @@ import {
   type BattleFill,
   type BattleHoleId,
   type BattleSpellAreaIdentityChoice,
+  type BattleSimultaneousDamageOrderFill,
   type BattleSpellSavingThrowOutcomeValue,
   type BattleSpellTargetAllocation,
   type BattleSpellTargetAllocationSpatialFact,
@@ -354,6 +355,7 @@ export type SpellFillSet =
       readonly damageTypeChoice:
         | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
         | undefined;
+      readonly simultaneousDamageOrders: readonly BattleSimultaneousDamageOrderFill[];
       readonly concentrationSavingThrows: readonly Extract<
         BattleFill,
         { readonly kind: "concentrationSavingThrow" }
@@ -527,13 +529,15 @@ const isTeleportationFill = (fill: BattleFill): fill is TeleportationFill =>
   fill.kind === "teleportDestination" ||
   fill.kind === "accompaniedTeleportation";
 
-/** The blocked arrival checks the order, with everything else its damage asks. */
-const ordersBlockedArrivalDamage = (
-  { procedure }: RuntimeSpellProcedure,
-  { kind }: BattleFill,
-): boolean =>
-  procedure === "accompaniedTeleportation" &&
-  kind === "simultaneousDamageOrder";
+/** The spells that can damage several creatures with one roll, who check the order. */
+const ordersSimultaneousDamage = ({
+  procedure,
+}: RuntimeSpellProcedure): boolean =>
+  procedure === "accompaniedTeleportation" ||
+  procedure === "attackBurstSaveDamage" ||
+  procedure === "objectContactDamage" ||
+  procedure === "repeatedDamageAllocation" ||
+  procedure === "saveGatedDamage";
 
 /** Why the fill can't be the teleport the spell act asks for. */
 function teleportationFillIssue(
@@ -713,6 +717,7 @@ export function spellFillSet(
   let damageTypeChoice:
     | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
     | undefined;
+  const simultaneousDamageOrders: BattleSimultaneousDamageOrderFill[] = [];
   const concentrationSavingThrows: Extract<
     BattleFill,
     { readonly kind: "concentrationSavingThrow" }
@@ -2217,7 +2222,13 @@ export function spellFillSet(
       continue;
     }
 
-    if (ordersBlockedArrivalDamage(invocation, fill)) continue;
+    if (
+      fill.kind === "simultaneousDamageOrder" &&
+      ordersSimultaneousDamage(invocation)
+    ) {
+      simultaneousDamageOrders.push(fill);
+      continue;
+    }
 
     if (fill.kind === "attackDamageDisposition") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2349,6 +2360,7 @@ export function spellFillSet(
     spatialMeleeSpellAttackProxyPosition,
     movableLightPlacement,
     damageTypeChoice,
+    simultaneousDamageOrders,
     concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDispositions,

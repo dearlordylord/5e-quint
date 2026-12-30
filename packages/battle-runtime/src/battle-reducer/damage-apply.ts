@@ -2474,6 +2474,46 @@ function concentrationEndsAfterDamage(
   );
 }
 
+/** What can happen instead of a drop to 0 Hit Points, if the creature drops. */
+export function zeroHitPointReplacementChoicesForProjection(
+  state: BattleState,
+  target: BattleCreatureState,
+  projection: HpDamageProjection,
+): readonly BattleAttackDamageDisposition[] {
+  if (
+    projectPositiveHpDamageOutcome({ state, target, projection }).kind !==
+      "ordinaryDropToZero" ||
+    projection.hitPointMaximumDeathTestKills ||
+    target.origin.kind !== "character"
+  ) {
+    return [];
+  }
+  return zeroHitPointReplacementCapabilities(target.origin).map(
+    (capability) => ({
+      kind: "zeroHitPointReplacement" as const,
+      procedureRef: capability.procedureRef,
+    }),
+  );
+}
+
+/**
+ * Whether the damage drops the creature whatever it chooses. A knocked out
+ * creature is Unconscious, so its Concentration ends too.
+ */
+function dropsWithoutAlternative(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageAmount: number,
+): boolean {
+  const projection = hpDamageProjection(target, damageAmount);
+  return (
+    projectPositiveHpDamageOutcome({ state, target, projection }).kind ===
+      "ordinaryDropToZero" &&
+    zeroHitPointReplacementChoicesForProjection(state, target, projection)
+      .length === 0
+  );
+}
+
 export function concentrationSavingThrowHole(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -2483,7 +2523,10 @@ export function concentrationSavingThrowHole(
   if (
     combatant.concentration === null ||
     effectiveDamage <= 0 ||
-    spellConcentrationIsProtectedFromDamage(combatant)
+    spellConcentrationIsProtectedFromDamage(combatant) ||
+    // "Your Concentration ends if you have the Incapacitated condition or you
+    // die" (rules-glossary.md, "Concentration"), so no save can keep it.
+    dropsWithoutAlternative(state, combatant, effectiveDamage)
   ) {
     return null;
   }

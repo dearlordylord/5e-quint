@@ -4,12 +4,18 @@ import type { DamageType } from "@dnd/surface/surface/types";
 
 import type {
   BattleDamageResult,
+  BattleFill,
   BattleHoleId,
   BattleState,
+  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
-import type { BattleHitPointDamageApplication } from "./damage-apply.ts";
+import {
+  dealDamageEvent,
+  type DamageEvent,
+  type DealtDamage,
+} from "./damage-event.ts";
 import {
   applySpellDamageReductionFromRolls,
   damageByTypeWithCurseDamage,
@@ -18,11 +24,11 @@ import {
 } from "./damage-helpers.ts";
 import {
   damageApplicationAnswers,
-  fillsAnswerDistinctHoles,
+  fillsOfKind,
   type DamageQuestionKeys,
 } from "./damage-lifecycle-answers.ts";
 import {
-  resolveDamageRelationshipSequence,
+  resolveDamageRelationshipApplication,
   type UnansweredDamage,
 } from "./damage-relationship-decisions.ts";
 import {
@@ -40,101 +46,87 @@ export type SpellDamageToCreature = {
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
 };
 
-type SpellDamageToSeveralCreatures = {
-  /** The battle that the first of them is damaged in. */
-  readonly state: BattleState;
+type SpellDamageToSeveralCreatures = Pick<
+  DamageEvent<SpellDamageToCreature, BattleDamageResult>,
+  "state" | "damageRollHoleId" | "sourceProcedureRef" | "creatures"
+> & {
   readonly casterId: CombatantId;
-  readonly damageRollHoleId: BattleHoleId;
-  /** In the order the table lists them. */
-  readonly creatures: readonly SpellDamageToCreature[];
   readonly curseDamage: readonly SpellCurseDamage[];
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   /** A casting with two damage rolls tells their questions apart. */
   readonly questionKeys?: (targetId: CombatantId) => DamageQuestionKeys;
 };
 
-/**
- * Damages each creature in turn, on what the damage before it left, and asks
- * what that damage asks. The roll is one for all, but the first damage can end
- * what protects the next creature, such as a Warding Bond, and a creature's own
- * damage and what it shares can drop it to 0 Hit Points only together.
- */
+/** Gives one damage roll of a casting to the owner of damage events. */
 export function dealSpellDamageToSeveralCreatures(
   input: SpellDamageToSeveralCreatures,
-):
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly damageResults: readonly BattleDamageResult[];
-    }
-  | UnansweredDamage {
-  const { damageRollHoleId, creatures, fillSet } = input;
-  const askedHoleIds: BattleHoleId[] = [];
-  const dealt = resolveDamageRelationshipSequence({
-    state: input.state,
-    items: creatures,
-    application: (state, creature) => {
-      const asked = spellDamageToCreature(input, state, creature);
-      if (asked === undefined || asked.tag !== "ok") return asked;
-      askedHoleIds.push(...asked.holeIds);
-      return asked.application;
-    },
-    damageEventHoleId: damageRollHoleId,
-    fills: fillSet.damageRelationshipDecisions.fillsForEvent(damageRollHoleId),
-    scope: {
-      kind: "targets",
-      targetIds: creatures.map(({ targetId }) => targetId),
-    },
+): ReturnType<
+  typeof dealDamageEvent<SpellDamageToCreature, BattleDamageResult>
+> {
+  const { fillSet } = input;
+  const { state, damageRollHoleId, sourceProcedureRef, creatures } = input;
+  return dealDamageEvent({
+    state,
+    damageRollHoleId,
+    sourceProcedureRef,
+    creatures,
+    fills: [
+      ...fillSet.simultaneousDamageOrders,
+      ...fillSet.spellDamageReductionRolls,
+      ...fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+      ...fillSet.concentrationSavingThrows,
+      ...fillSet.damageDispositions,
+      ...fillSet.damageRelationshipDecisions.fillsForEvent(damageRollHoleId),
+    ],
+    damage: (battle, creature, fills) =>
+      damageCreatureWithSpell(
+        {
+          damageRollHoleId,
+          damageSourceId: input.casterId,
+          curseDamage: input.curseDamage,
+          spatialFacts: fillSet.targetSpatialFacts,
+          targetIds: creatures.map(({ targetId }) => targetId),
+          questionKeys: input.questionKeys,
+        },
+        battle,
+        creature,
+        fills,
+      ),
   });
-  if (dealt.tag !== "ok") return dealt;
-  return fillsAnswerDistinctHoles(
-    [...fillSet.spellDamageReductionRolls, ...damageLifecycleFills(fillSet)],
-    askedHoleIds,
-  )
-    ? dealt
-    : {
-        tag: "invalid",
-        message:
-          "Each answer to spell damage must match a question that the damage asks.",
-      };
 }
 
-function damageLifecycleFills(
-  fillSet: SpellDamageToSeveralCreatures["fillSet"],
-) {
-  return [
-    ...fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-    ...fillSet.concentrationSavingThrows,
-    ...fillSet.damageDispositions,
-  ];
-}
+/** What the damage of one roll has in common for every creature that takes it. */
+type SpellDamage = {
+  readonly damageRollHoleId: BattleHoleId;
+  /** The caster, or the creature that breathes the caster's spell. */
+  readonly damageSourceId: CombatantId;
+  readonly curseDamage: readonly SpellCurseDamage[];
+  readonly spatialFacts: readonly BattleTargetSpatialFact[];
+  readonly targetIds: readonly CombatantId[];
+  readonly questionKeys?:
+    | SpellDamageToSeveralCreatures["questionKeys"]
+    | undefined;
+};
 
-/** The damage that one creature takes now, with what it answers. */
-function spellDamageToCreature(
-  input: SpellDamageToSeveralCreatures,
+/** The damage that one creature takes on this battle, with what it answers. */
+export function damageCreatureWithSpell(
+  spell: SpellDamage,
   state: BattleState,
   { targetId, damageByType, hitPointMaximumDecrease }: SpellDamageToCreature,
-):
-  | {
-      readonly tag: "ok";
-      readonly application: BattleHitPointDamageApplication;
-      readonly holeIds: readonly BattleHoleId[];
-    }
-  | UnansweredDamage
-  | undefined {
-  const { casterId, fillSet } = input;
-  const target = state.combatants.get(targetId);
-  /* v8 ignore start -- @preserve -- The table lists creatures of this battle, and one that drops leaves it only when the step is complete. */
-  if (target === undefined) return undefined;
-  /* v8 ignore stop -- @preserve */
+  fills: readonly BattleFill[],
+): DealtDamage<BattleDamageResult> | UnansweredDamage {
+  const { damageSourceId, damageRollHoleId } = spell;
+  // The table lists creatures of this battle, and one that drops leaves it only
+  // when the step is complete.
+  const target = state.combatants.get(targetId)!;
   const { roll, result: reduced } = applySpellDamageReductionFromRolls(
     target,
     damageByTypeWithCurseDamage(
       state,
       damageByType,
-      spellCurseDamageTo(input.curseDamage, targetId),
+      spellCurseDamageTo(spell.curseDamage, targetId),
     ),
-    fillSet.spellDamageReductionRolls,
+    fillsOfKind(fills, "rolledDice"),
   );
   if (reduced.tag === "needsHoles") return reduced;
   /* v8 ignore start -- @preserve -- Malformed resolution input: the fill set accepts a reduction die only by the identity of its hole, and dice of the wrong size contradict that hole. */
@@ -156,18 +148,17 @@ function spellDamageToCreature(
     state,
     target: reduced.target,
     damageAmount: taken.damageAmount,
-    damageSourceId: casterId,
-    fills: damageLifecycleFills(fillSet),
-    ...(input.questionKeys?.(targetId) ?? {
+    damageSourceId,
+    fills,
+    ...(spell.questionKeys?.(targetId) ?? {
       damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-        holeId: input.damageRollHoleId,
+        holeId: damageRollHoleId,
         targetId,
       }),
     }),
   });
   if (asked.tag !== "ok") return asked;
-  return {
-    tag: "ok",
+  const applied = resolveDamageRelationshipApplication({
     application: resolvedSpellDamageApplication(
       state,
       {
@@ -178,11 +169,24 @@ function spellDamageToCreature(
       false,
       {
         ...asked.answers,
-        damageSourceId: casterId,
-        spatialFacts: fillSet.targetSpatialFacts,
+        damageSourceId,
+        spatialFacts: spell.spatialFacts,
         hitPointMaximumDecrease,
       },
     ),
-    holeIds: [...(roll === undefined ? [] : [roll.holeId]), ...asked.holeIds],
+    damageEventHoleId: damageRollHoleId,
+    fills,
+    scope: { kind: "targets", targetIds: spell.targetIds },
+  });
+  if (applied.tag !== "ok") return applied;
+  return {
+    tag: "ok",
+    state: applied.state,
+    result: applied.damageResult,
+    holeIds: [
+      ...(roll === undefined ? [] : [roll.holeId]),
+      ...asked.holeIds,
+      ...applied.consumedFills.map(({ holeId }) => holeId),
+    ],
   };
 }

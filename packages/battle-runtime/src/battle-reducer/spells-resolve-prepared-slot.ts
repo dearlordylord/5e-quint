@@ -476,6 +476,7 @@ export function resolvePreparedSlotSpellAct(input: {
             input.input.state,
             input.actorId,
           ),
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
     casterId: input.actorId,
     damageRollHoleId: damageRoll.holeId,
     creatures,
@@ -494,7 +495,7 @@ export function resolvePreparedSlotSpellAct(input: {
   }
   const nextState = spent.state;
   if (input.opensAfterDamageReactionWindow !== false) {
-    const afterDamageEvents = dealt.damageResults.map(
+    const afterDamageEvents = dealt.results.map(
       ({ targetId, amount }): BattleAfterDamageEvent => ({
         damageSourceId: input.actorId,
         damagedId: targetId,
