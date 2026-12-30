@@ -10016,6 +10016,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
+  readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 } & (
   | {
       readonly areaInput: {

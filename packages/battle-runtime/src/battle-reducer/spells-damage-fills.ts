@@ -28,6 +28,7 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
+import type { AnsweredHitPointDamageApplication } from "./damage-lifecycle-answers.ts";
 import {
   applySaveDamageResult,
   halfDamageSaveResult,
@@ -2462,7 +2463,7 @@ export function resolvedSpellDamageApplication(
   resolved: ResolvedSpellDamage,
   critical: boolean,
   context: ResolvedSpellDamageContext,
-): Parameters<typeof applyBattleHitPointDamage>[0] {
+): AnsweredHitPointDamageApplication {
   const {
     concentrationSavingThrow,
     linkedDefenseResistanceDamageShareConcentrationSavingThrows,
@@ -2588,7 +2589,7 @@ export function spellDamageApplication(
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   critical: boolean,
   context: SpellDamageContext,
-): Parameters<typeof applyBattleHitPointDamage>[0] | undefined {
+): AnsweredHitPointDamageApplication | undefined {
   const target = state.combatants.get(targetId);
   if (target == null) {
     return undefined;

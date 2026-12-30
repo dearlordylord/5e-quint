@@ -41,12 +41,12 @@ import {
   type AttackDamageApplication,
   attackHitPointDamageApplication,
   finishAttackDamageApplication,
-  applyBattleHitPointDamage,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowHoles,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
+import type { AnsweredHitPointDamageApplication } from "./damage-lifecycle-answers.ts";
 import {
   damageDispositionFillsValidation,
   zeroHitPointReplacementDispositionHole,
@@ -567,7 +567,7 @@ type AttributedDamageResult =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
-type PrimaryDamage = Parameters<typeof applyBattleHitPointDamage>[0] & {
+type PrimaryDamage = AnsweredHitPointDamageApplication & {
   readonly damageSourceId: CombatantId;
 };
 

@@ -114,6 +114,7 @@ import {
   combatantsReachableBy,
 } from "./enclosing-barrier.ts";
 import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -1068,6 +1069,21 @@ function attackActionAreaSaveDamageReplacementProcedureForResource(
     : null;
 }
 
+/** The creatures that a feature's magical effect can reach. */
+function magicalEffectTargetIds(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly CombatantId[] {
+  return combatantIdsReachableBy(state, actorId).filter(
+    (targetId) =>
+      magicalEffectTargetsInterdictionMessage({
+        state,
+        source: OTHER_MAGICAL_EFFECT_SOURCE,
+        targetIds: [targetId],
+      }) === null,
+  );
+}
+
 export function attackActionAreaSaveDamageReplacementSavingThrowHole(
   state: BattleState,
   actor: CharacterBattleCreatureState,
@@ -1077,6 +1093,7 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
   BattleUnitFeatureSavingThrowOutcomeHole,
   { readonly areaInput: object }
 > {
+  const targetIds = magicalEffectTargetIds(state, actor.combatantId);
   return {
     kind: "savingThrowOutcome",
     holeId:
@@ -1103,19 +1120,17 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
           },
         }
       : {}),
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: actor.combatantId,
+      damagedIds: targetIds,
+      distanceIsAsked: false,
+    }),
     ability: unitFeature.breath.save.ability,
     dc: {
       kind: "fixed",
       dc: attackActionAreaSaveDamageReplacementDc(actor, unitFeature),
     },
-    targetIds: combatantIdsReachableBy(state, actor.combatantId).filter(
-      (targetId) =>
-        magicalEffectTargetsInterdictionMessage({
-          state,
-          source: OTHER_MAGICAL_EFFECT_SOURCE,
-          targetIds: [targetId],
-        }) === null,
-    ),
+    targetIds,
     ...savingThrowTargetModifiers(
       state,
       {
@@ -1392,6 +1407,7 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
   unitFeature: MagicActionAreaSaveDamageHealingProfile,
   spellSaveDc: DifficultyClass,
 ): BattleUnitFeatureSavingThrowOutcomeHole {
+  const targetIds = magicalEffectTargetIds(state, actorId);
   return {
     kind: "savingThrowOutcome",
     holeId: magicActionAreaSaveDamageHealingSavingThrowHoleId(procedureRef),
@@ -1410,16 +1426,14 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
           },
         }
       : {}),
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: actorId,
+      damagedIds: targetIds,
+      distanceIsAsked: false,
+    }),
     ability: unitFeature.damageHealing.save.ability,
     dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: combatantIdsReachableBy(state, actorId).filter(
-      (targetId) =>
-        magicalEffectTargetsInterdictionMessage({
-          state,
-          source: OTHER_MAGICAL_EFFECT_SOURCE,
-          targetIds: [targetId],
-        }) === null,
-    ),
+    targetIds,
     ...savingThrowTargetModifiers(
       state,
       {
@@ -1444,14 +1458,7 @@ export function magicActionAreaSaveDamageHealingHealingTargetHole(
         procedureRef,
       ),
     label: "Magic Action damage and healing target",
-    choices: combatantIdsReachableBy(state, actorId).filter(
-      (targetId) =>
-        magicalEffectTargetsInterdictionMessage({
-          state,
-          source: OTHER_MAGICAL_EFFECT_SOURCE,
-          targetIds: [targetId],
-        }) === null,
-    ),
+    choices: magicalEffectTargetIds(state, actorId),
   };
 }
 
