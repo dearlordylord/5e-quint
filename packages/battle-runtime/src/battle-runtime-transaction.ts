@@ -2793,6 +2793,29 @@ export function battlePendingTransactionView(
 }
 
 /**
+ * How many answers the act in progress has already taken to questions with this
+ * identity: two attacks of one act ask with the same one. A saved act keeps its
+ * answers, so the count is the same after a restart.
+ */
+export function battlePendingAnswerCount(
+  transaction: BattlePendingTransaction,
+  holeId: BattleHoleId,
+): number {
+  const operations =
+    pendingTransactionReplay.get(transaction)?.operations ?? [];
+  return operations
+    .flatMap((operation): readonly BattleFill[] =>
+      Match.value(operation).pipe(
+        Match.when({ kind: "ordinarySubject" }, ({ fills }) => fills),
+        Match.when({ kind: "interruptDecision" }, ({ fill }) => [fill]),
+        Match.when({ kind: "creatureFalls" }, () => []),
+        Match.exhaustive,
+      ),
+    )
+    .filter((fill) => fill.holeId === holeId).length;
+}
+
+/**
  * Validate and project a transaction for the exact runtime session that will
  * be stored with its next frontier. Callers cannot inspect or reconstruct
  * the transaction's parent.

@@ -277,7 +277,9 @@ export function createMcpSessionStore(input: {
             session,
           );
           if (Result.isFailure(lineage)) return lineage;
-          return storeActiveBattleSession(session);
+          return actionSelection.settle(() =>
+            storeActiveBattleSession(session),
+          );
         }),
         Match.when({ tag: "needsHoles" }, ({ resolution, transaction }) =>
           storePending(expectedSession, resolution.session, transaction),

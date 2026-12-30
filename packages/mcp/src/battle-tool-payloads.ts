@@ -22,6 +22,7 @@ import {
 } from "./session-snapshot-output.ts";
 import type { BattleResolutionResultPayload } from "./battle-tool-output.ts";
 import { errorContent } from "./tool-content.ts";
+import { frontierAsShown } from "./battle-question-instance.ts";
 
 import {
   battleActionCancellationGuidance,
@@ -143,7 +144,7 @@ export function battleResolutionPayload(
     result.envelope,
   );
   return Result.map(presentation, (presented) => {
-    const envelope = withAreaReportsGrouped(presented);
+    const envelope = envelopeAsShown(root, presented);
     const battleState = battleStateSnapshot(root.sessionStore.battleState);
     if (battleState.tag !== "activeBattle") {
       throw new Error("Battle resolution requires an active battle state.");
@@ -197,8 +198,16 @@ export function battlePresentationEnvelopeForSession(
   const source = battleEnvelopeSourceForSession(root, session);
   return Result.map(
     presentBattleCheckpointFrontierEnvelope(source.session, source.envelope),
-    withAreaReportsGrouped,
+    (presented) => envelopeAsShown(root, presented),
   );
+}
+
+function envelopeAsShown(
+  { sessionStore }: McpPlaySessionRoot,
+  presented: BattlePresentedCheckpointFrontierEnvelope,
+): BattlePresentedCheckpointFrontierEnvelope {
+  const { checkpoint, frontier } = withAreaReportsGrouped(presented);
+  return { checkpoint, frontier: frontierAsShown(sessionStore, frontier) };
 }
 
 /** Read the mechanics envelope before a consumer performs a presentation join. */

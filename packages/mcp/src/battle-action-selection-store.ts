@@ -31,6 +31,10 @@ function selectionIdForOrdinal(ordinal: bigint): BattleActionSelectionId {
   );
 }
 
+/** The number of the act that the id names, among those begun at this table. */
+export const selectionNumber = (selectionId: BattleActionSelectionId): string =>
+  selectionId.slice(selectionId.lastIndexOf(":") + 1);
+
 export function selectionOrdinalOwnsId(
   ordinal: bigint,
   selectionId: BattleActionSelectionId,
@@ -66,6 +70,15 @@ export function createBattleActionSelectionStore(
     },
     clear(): void {
       selection = null;
+    },
+    /** An act that its first call finished counts too, so the next has another id. */
+    settle(
+      commitSession: () => Result.Result<void, McpBattleStateTransitionIssue>,
+    ): Result.Result<void, McpBattleStateTransitionIssue> {
+      const begun = selection !== null;
+      const committed = commitSession();
+      if (Result.isSuccess(committed) && !begun) ordinal += 1n;
+      return committed;
     },
     commitContinuation(
       transaction: BattlePendingTransaction,

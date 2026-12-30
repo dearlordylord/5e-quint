@@ -34,6 +34,7 @@ import {
   currentAttackTargetHoleForFill,
   pendingFillFrontierIssue,
 } from "./battle-tool-frontier.ts";
+import { fillAsAsked, frontierAsShown } from "./battle-question-instance.ts";
 import { schemaJsonContent, type ToolError } from "./schema-codec.ts";
 import { errorContent } from "./tool-content.ts";
 import type { BattleToolResult } from "./battle-tool-types.ts";
@@ -141,7 +142,10 @@ function admitBattleFillToolInput(
     visibleSession.success,
   ).frontier;
   const frontierIssue = pendingFillFrontierIssue(
-    frontierWithPresentedTriggeredUses(visibleSession.success, frontier),
+    frontierAsShown(
+      root.sessionStore,
+      frontierWithPresentedTriggeredUses(visibleSession.success, frontier),
+    ),
     input.fill,
     input.subject,
   );
@@ -161,10 +165,11 @@ function admitBattleFillToolInput(
       }),
     );
   }
+  const fill = fillAsAsked(input.fill);
   const factIdIssue = attackTargetFillFactIdIssue(
     visibleSession.success,
     frontier,
-    input,
+    { subject: input.subject, fill },
   );
   if (factIdIssue !== null) {
     return Result.fail(
@@ -178,7 +183,7 @@ function admitBattleFillToolInput(
     session: visibleSession.success,
     previous,
     subject: input.subject,
-    fill: input.fill,
+    fill,
   });
 }
 

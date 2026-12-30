@@ -826,6 +826,7 @@ export {
   settleCreatureFallsRuntimeTransaction,
   admitBattleRuntimeTransactionOperation,
   battlePendingActionCancellationForSession,
+  battlePendingAnswerCount,
   BATTLE_ACTION_CANCELLATION_UNAVAILABLE_REASONS,
   type BattleActionCancellation,
   type BattleActionCancellationUnavailableReason,

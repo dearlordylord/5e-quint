@@ -20,6 +20,7 @@ import { battleActionCancellationGuidance } from "../battle-action-cancellation-
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 import type { McpPlaySessionRoot } from "../composition-root.ts";
 import { battleMechanicsEnvelopeForSession } from "../battle-tool-payloads.ts";
+import { frontierAsShown } from "../battle-question-instance.ts";
 import { readyBattleInterruptCalls } from "./battle-interrupt-call-guidance.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
 import {
@@ -138,7 +139,9 @@ export function chatGptBattleGuidance(
     } as const;
   const envelope = battleMechanicsEnvelopeForSession(root, battle.session);
   const selections = battleActSelections(root, playSessionId);
-  return Match.value(envelope.frontier).pipe(
+  return Match.value(
+    frontierAsShown(root.sessionStore, envelope.frontier),
+  ).pipe(
     Match.when({ kind: "acts" }, (frontier) => ({
       kind: "acts" as const,
       acts: presentBattleActs(battle.session, frontier.acts).map((act) => {
