@@ -2097,26 +2097,38 @@ function goOnFleeing(
   const chosen = anotherWayOfFlight(state, movement, hole, way, fleesFromId);
   if (chosen.tag === "invalid")
     return invalidResult(before, "invalidFill", chosen.message);
-  const next = { ...chosen.movement, completion };
+  return startAnotherWay({
+    before,
+    state,
+    subject,
+    movement: { ...chosen.movement, completion },
+    remainingFills,
+    battleObserverSenses,
+  });
+}
+
+/** The Opportunity Attacks that the way provokes, and then its first feet. */
+function startAnotherWay(
+  move: MoveAfterMovement & {
+    readonly before: BattleState;
+    readonly movement: BattleMovementBeforeAfterDamage;
+  },
+): BattleResolutionResult {
+  const { before, state, subject, movement } = move;
   const window = openOpportunityAttackWindow({
     state: before,
     windowState: state,
-    movement: next,
-    continuation: { kind: "movement", subject, movement: next },
-    battleObserverSenses,
+    movement,
+    continuation: { kind: "movement", subject, movement },
+    battleObserverSenses: move.battleObserverSenses,
     handledInterruptTrigger: undefined,
   });
   return window === null
     ? resolveMoveAfterMovement({
-        before,
-        state,
-        subject,
-        movement: next,
-        remainingFills,
+        ...move,
         moveDamageRoute: MoveDamageRoute.native,
-        battleObserverSenses,
       })
-    : (remainingMoveFillIssue(before, remainingFills) ?? window);
+    : (remainingMoveFillIssue(before, move.remainingFills) ?? window);
 }
 
 /** The chosen way, with the feet of the flight before it as walked already. */

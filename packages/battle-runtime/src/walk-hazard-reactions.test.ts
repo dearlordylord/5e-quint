@@ -862,8 +862,12 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       t.take(attackerId, "opportunityAttack");
       t.roll(18);
       t.damage([1]);
-      t.answer(triggeredUseDecisionFill(t.hole("triggeredUseDecision"), "use"));
-      while (t.asks() === RAY_OFFER) t.pass(C);
+      while (t.asks() === RAY_OFFER || t.asks() === "triggeredUseDecision")
+        if (t.asks() === RAY_OFFER) t.pass(C);
+        else
+          t.answer(
+            triggeredUseDecisionFill(t.hole("triggeredUseDecision"), "use"),
+          );
     };
 
     test("an Opportunity Attack that slows A makes it flee another way", () => {

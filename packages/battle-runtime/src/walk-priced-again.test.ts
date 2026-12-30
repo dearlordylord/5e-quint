@@ -39,6 +39,8 @@ import {
   type Traits,
 } from "./hunt-reactions-table.test-support.ts";
 import type { CombatantId } from "./identity.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { spiritGuardiansAreaFill } from "./resilient-sphere.test-support.ts";
 import {
   among,
   druid,
@@ -98,6 +100,31 @@ const strikes = (t: HuntTable, target: CombatantId) => {
 const spent = (t: HuntTable, id: CombatantId) => {
   expect(t.asks()).toBe("nothing");
   return { spent: t.feetSpent(id), moved: t.moves().map(({ feet }) => feet) };
+};
+
+/** E's Spirit Guardians, with A in its Emanation. */
+const guards = (t: HuntTable) => {
+  t.cast("spirit_guardians");
+  t.answer(spiritGuardiansAreaFill(t.hole("spellAreaChoice")));
+  t.answer({
+    kind: "damageTypeChoice",
+    holeId: t.hole("damageTypeChoice").holeId,
+    value: "radiant",
+  });
+  const aura = snapshotBattle(t.state()).emanationAuras.find(
+    ({ originId }) => originId === E,
+  );
+  if (aura === undefined)
+    throw new Error(`Expected the Emanation, got ${t.asks()}.`);
+  t.begin({
+    tag: "runtimeCommand",
+    actorId: E,
+    command: "reportEmanationAuraMembers",
+    originId: E,
+    auraRef: aura.auraRef,
+    memberIds: [A],
+  });
+  expect(t.asks()).toBe("nothing");
 };
 
 describe.each(PLAYS)("%s", (_play, saved) => {
@@ -171,7 +198,6 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     );
     spikesOf(t, D);
     t.endTurn(D);
-    t.cast("spirit_guardians");
     guards(t);
     t.endTurn(E);
     t.cast("ray_of_frost", "ready", "afterDamage");
@@ -206,11 +232,3 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     expect(t.moves()).toEqual([{ moverId: A, feet: 30 }]);
   });
 });
-
-/** Everything that Spirit Guardians asks, with A in its Emanation and saved. */
-const guards = (t: HuntTable) => {
-  while (t.asks() !== "nothing") {
-    const [hole] = t.holes().holes;
-    throw new Error(`Spirit Guardians asks ${JSON.stringify(hole)}`);
-  }
-};
