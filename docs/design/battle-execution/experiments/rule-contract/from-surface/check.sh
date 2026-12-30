@@ -20,7 +20,7 @@ play)
   pnpm exec tsx third.ts
   pnpm exec tsx play.ts more
   # Two scenes differ because the records leave out "that you can see".
-  pnpm exec tsx play.ts scenes | tee /dev/stderr | grep -c '^FAIL' | grep -qx 2
+  { pnpm exec tsx play.ts scenes || true; } | tee /dev/stderr | grep -c '^FAIL' | grep -qx 2
   ;;
 orders)
   pnpm exec tsx play.ts list | xargs -P 8 -I{} pnpm exec tsx play.ts orders {}
