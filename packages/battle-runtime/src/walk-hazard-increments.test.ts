@@ -20,11 +20,18 @@
 // - The table says how far the path goes in each area, and not where. Damage
 //   counts from the path's first feet in an area's Difficult Terrain, area by area
 //   in the order it lists them. Fewer than 5 feet deal none.
-import { movementFeet } from "@dnd/shared/types";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+} from "@dnd/shared/game-facts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { d20Roll, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   attackDamageDispositionFill,
   battleId,
+  concentrationSavingThrowFill,
+  damageRollFillWithGroups,
   heightenedStepOfTheWindCarryFillsForTest,
   monksFocusResource,
   movementFill,
@@ -54,7 +61,10 @@ import {
   combatantId,
   type CombatantId,
 } from "./identity.ts";
-import { optionalProperty } from "./optional-property.ts";
+import {
+  HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleFill,
+} from "./battle-state-execution.ts";
 import {
   directedMoveDirectionChoiceFill,
   spellTargetListFill,
@@ -510,6 +520,62 @@ describe.each(PLAYS)("%s", (_play, saved) => {
 
   // classes.md:5228: a Monk of level 10 moves a willing creature with it. Each of
   // the two takes its own damage for the same 5 feet, the Monk first.
+  const monk = (hitPoints: number): Traits => {
+    const focus = monksFocusResource({ usesRemaining: 10 });
+    return {
+      currentHp: hitPoints,
+      classLevels: [{ className: "monk", level: 10 }],
+      resources: [focus],
+      characterUnitRefs: [supportedBattleUnitRef(focus.unit)],
+    };
+  };
+  /** The Monk A takes B along through these areas. */
+  const carriesB = (
+    t: HuntTable,
+    feet: number,
+    areas: { readonly monk: InSpikesOf; readonly carried: InSpikesOf },
+  ) => {
+    const wind = t
+      .acts()
+      .find(
+        ({ subject }) =>
+          subject.tag === "monkFocusOption" &&
+          subject.option === "stepOfTheWind" &&
+          subject.mode === "focusDisengageDash" &&
+          subject.speedKind === "walk",
+      )?.subject;
+    if (wind?.tag !== "monkFocusOption")
+      throw new Error("Expected the Step of the Wind.");
+    t.begin(
+      wind,
+      ...heightenedStepOfTheWindCarryFillsForTest(
+        { state: t.state(), subject: wind },
+        B,
+      ),
+    );
+    t.begin(moveOf(A));
+    const [source, ...more] = areaSources(t, areas.carried);
+    if (source === undefined) throw new Error("Expected the spikes.");
+    const fill = pathThrough(t, areas.monk, [inside(feet)]);
+    if (fill.value.brutalStrikeForcefulBlow !== undefined)
+      throw new Error("Expected an ordinary Move.");
+    t.answer({
+      ...fill,
+      value: {
+        ...fill.value,
+        carriedCreaturePlacement: {
+          combatantId: B,
+          sourceProcedureRef: wind.procedureRef,
+          destinationId: battleTablePositionId("beside the Monk"),
+          areaCrossing: {
+            kind: "movementDistanceDamage",
+            sources: [source, ...more],
+          },
+        },
+      },
+    });
+  };
+
   test.each([
     [
       40,
@@ -533,63 +599,35 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   ] as const)(
     "a Monk with %i Hit Points and the creature it takes along",
     (hitPoints, rolls, expected) => {
-      const focus = monksFocusResource({ usesRemaining: 10 });
-      const t = spiked(
-        saved,
-        40,
-        {
-          currentHp: hitPoints,
-          classLevels: [{ className: "monk", level: 10 }],
-          resources: [focus],
-          characterUnitRefs: [supportedBattleUnitRef(focus.unit)],
-        },
-        person(B, 20, 40),
-      );
-      const wind = t
-        .acts()
-        .find(
-          ({ subject }) =>
-            subject.tag === "monkFocusOption" &&
-            subject.option === "stepOfTheWind" &&
-            subject.mode === "focusDisengageDash" &&
-            subject.speedKind === "walk",
-        )?.subject;
-      if (wind?.tag !== "monkFocusOption")
-        throw new Error("Expected the Step of the Wind.");
-      t.begin(
-        wind,
-        ...heightenedStepOfTheWindCarryFillsForTest(
-          { state: t.state(), subject: wind },
-          B,
-        ),
-      );
-      t.begin(moveOf(A));
-      const [source] = areaSources(t, [[D, 10]]);
-      if (source === undefined) throw new Error("Expected the spikes.");
-      const fill = pathThrough(t, [[D, 10]], [inside(10)]);
-      if (fill.value.brutalStrikeForcefulBlow !== undefined)
-        throw new Error("Expected an ordinary Move.");
-      t.answer({
-        ...fill,
-        value: {
-          ...fill.value,
-          ...optionalProperty("carriedCreaturePlacement", {
-            combatantId: B,
-            sourceProcedureRef: wind.procedureRef,
-            destinationId: battleTablePositionId("beside the Monk"),
-            areaCrossing: {
-              kind: "movementDistanceDamage",
-              sources: [source],
-            },
-          }),
-        },
-      });
+      const t = spiked(saved, 40, monk(hitPoints), person(B, 20, 40));
+      carriesB(t, 10, { monk: [[D, 10]], carried: [[D, 10]] });
       for (const [id, die] of rolls) hurts(t, [die, die], fiveFeet(id));
-      const { hp: monk, ...paid } = over(t);
-      expect({ monk, carried: t.hp(B), ...paid }).toEqual(expected);
+      const { hp, ...paid } = over(t);
+      expect({ monk: hp, carried: t.hp(B), ...paid }).toEqual(expected);
       expect(t.feetSpent(B)).toBe(0);
     },
   );
+
+  test("two areas that hurt at the same foot ask two questions", () => {
+    const t = among(
+      saved,
+      druid(D, 60),
+      druid(E, 50),
+      person(A, 30, 40, monk(40)),
+      person(B, 20, 40),
+    );
+    spikesOf(t, D);
+    t.endTurn(D);
+    spikesOf(t, E);
+    t.endTurn(E);
+    carriesB(t, 5, { monk: [[D, 5]], carried: [[E, 5]] });
+    const first = t.hole("rolledDice").holeId;
+    hurts(t, [2, 2], fiveFeet(A, D));
+    expect(t.hole("rolledDice").holeId).not.toBe(first);
+    hurts(t, [1, 1], fiveFeet(B, E));
+    expect(t.hp(B)).toBe(38);
+    expect(over(t)).toEqual({ hp: 36, spent: 10, moved: [10] });
+  });
 
   // The other walks let nobody react to the spikes, but they end the same way: the
   // table is told the feet that the creature really went. Each is 15 feet, for 30.

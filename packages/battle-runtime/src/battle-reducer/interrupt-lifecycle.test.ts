@@ -677,6 +677,7 @@ describe("interrupt lifecycle", () => {
           moverId: secondWizardId,
           speedKind: "walk",
           movementCostFeet: movementFeet(5),
+          legs: [],
           provokedOpportunityAttacks: [threat],
           spendsTurnMovement: false,
         },

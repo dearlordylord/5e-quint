@@ -1290,7 +1290,6 @@ function resolveCompelledFleeAfterMovement(input: {
   if (subjectAnswersDashAwayCondition(input.state, input.subject)) {
     return settledMoveResult({
       state: input.state,
-      movement: input.movement,
       movementEffects: {
         ...movementEffects,
         state: stateWithFlightStage(
@@ -1311,7 +1310,6 @@ function resolveCompelledFleeAfterMovement(input: {
   if (fleeEffect === null) {
     return settledMoveResult({
       state: input.state,
-      movement: input.movement,
       movementEffects,
     });
   }

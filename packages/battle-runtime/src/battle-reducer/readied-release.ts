@@ -569,9 +569,8 @@ export function resolveReleaseReadiedMovementCommand(
   }
   /* v8 ignore stop -- @preserve */
   const movements = settledMoveOutcomes(
-    input.state,
     movementEffects.state,
-    movement.movement,
+    movementEffects.movement,
   );
   const stateWithoutReadied = withoutReadiedResponse(
     movementEffects.state,

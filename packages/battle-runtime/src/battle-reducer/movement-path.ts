@@ -120,11 +120,15 @@ export const MIST_CLOUD_MOVEMENT_PATH_MESSAGE =
  * one such segment. The same holds for moving closer through a directional
  * persistent area and its `directionalPersistentAreaMovement` fact. A dragged
  * creature must be Grappled by the mover.
+ *
+ * It prices the path up to the foot where `stretch` stops, all of it unless said
+ * otherwise.
  */
 export function priceBattleMovementPath(
   state: BattleState,
   mover: BattleCreatureState,
   value: BattleMovementFillValueCommon,
+  stretch: BattleMovementPathStretch = WHOLE_PATH,
 ): BattleMovementPathCostResult {
   const segments = value.path;
   for (const segment of segments) {
@@ -156,8 +160,9 @@ export function priceBattleMovementPath(
   if (directional.tag === "invalid") {
     return directional;
   }
+  const travelled = travelledSegments(segments, stretch);
   let extraCostFeet = 0;
-  for (const segment of segments) {
+  for (const segment of travelled) {
     const priced = priceBattleMovementPathSegment(
       state,
       mover,
@@ -169,9 +174,61 @@ export function priceBattleMovementPath(
     extraCostFeet += Number(priced.extraCostFeet);
   }
   return emanationAuraPricedPath(state, mover, {
-    distanceFeet,
+    distanceFeet: sumFeet(travelled, (segment) => segment.distanceFeet),
     extraCostFeet: movementFeet(extraCostFeet),
   });
+}
+
+/** The first feet of a path, and whether its areas' terrain is counted. */
+export type BattleMovementPathStretch = {
+  readonly stopsAtFoot: number;
+  readonly areaGround: "difficult" | "plain";
+};
+
+const WHOLE_PATH: BattleMovementPathStretch = {
+  stopsAtFoot: Number.POSITIVE_INFINITY,
+  areaGround: "difficult",
+};
+
+function travelledSegments(
+  path: readonly BattleMovementPathSegment[],
+  { stopsAtFoot, areaGround }: BattleMovementPathStretch,
+): readonly BattleMovementPathSegment[] {
+  let feetLeft = stopsAtFoot;
+  return path.flatMap((segment) => {
+    const distanceFeet = Math.min(Number(segment.distanceFeet), feetLeft);
+    feetLeft -= distanceFeet;
+    if (distanceFeet <= 0) return [];
+    return [
+      {
+        ...segment,
+        distanceFeet: movementFeet(distanceFeet),
+        difficultTerrain:
+          areaGround === "plain" &&
+          segment.difficultTerrain === "areaDifficultTerrain"
+            ? ("none" as const)
+            : segment.difficultTerrain,
+      },
+    ];
+  });
+}
+
+/** The foot of the path where the mover has travelled so far in spell areas. */
+export function pathFootAtAreaFoot(
+  path: BattleMovementPath,
+  areaFoot: number,
+): number {
+  let foot = 0;
+  let areaFeet = 0;
+  for (const { distanceFeet, difficultTerrain } of path) {
+    if (difficultTerrain === "areaDifficultTerrain") {
+      if (areaFeet + Number(distanceFeet) >= areaFoot)
+        return foot + areaFoot - areaFeet;
+      areaFeet += Number(distanceFeet);
+    }
+    foot += Number(distanceFeet);
+  }
+  return foot;
 }
 
 // A member of an Emanation that halves its Speed pays each foot of the move

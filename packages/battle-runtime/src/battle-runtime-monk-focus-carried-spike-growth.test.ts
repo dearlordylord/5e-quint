@@ -189,8 +189,8 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
   expect(companionRoll.areaMovementDistanceDamage).toMatchObject({
     targetId: companionId,
     effectRef: hazard.effectRef,
-    distanceFeet: 10,
-    damage: { expr: { dice: 4, dieSize: 4 } },
+    distanceFeet: 5,
+    damage: { expr: { dice: 2, dieSize: 4 } },
   });
   for (const pending of [first, second]) {
     expect(pending.resolution).not.toHaveProperty("movements");
@@ -209,7 +209,7 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
     transaction: second.transaction,
     operation: operation(
       damageRollFillWithGroups(carrierRoll, [[2, 1]]),
-      damageRollFillWithGroups(companionRoll, [[2, 2, 2, 2]]),
+      damageRollFillWithGroups(companionRoll, [[2, 2]]),
     ),
   });
   expect(replacement.tag).toBe("invalid");
@@ -234,19 +234,31 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
     tag: "valid",
     envelope: second.resolution.envelope,
   });
-  const answer = operation(
-    damageRollFillWithGroups(companionRoll, [[2, 2, 2, 2]]),
-  );
-  const resumed = settleBattleRuntimeTransaction({
-    session: restored.session,
-    transaction: restored.transaction,
-    operation: answer,
-  });
-  const uninterrupted = settleBattleRuntimeTransaction({
-    session: second.resolution.session,
-    transaction: second.transaction,
-    operation: answer,
-  });
+  // The companion travels 10 feet in the area: 2d4 for each 5 of them.
+  const settlesFrom = (
+    from: Pick<Pending["resolution"], "session">,
+    transaction: Pending["transaction"],
+  ) => {
+    const third = settleBattleRuntimeTransaction({
+      session: from.session,
+      transaction,
+      operation: operation(damageRollFillWithGroups(companionRoll, [[2, 2]])),
+    });
+    if (third.tag !== "needsHoles")
+      throw new Error("Expected the companion's next 5 feet.");
+    const nextRoll = damageHole(third);
+    expect(nextRoll.holeId).not.toBe(companionRoll.holeId);
+    expect(nextRoll.areaMovementDistanceDamage).toEqual(
+      companionRoll.areaMovementDistanceDamage,
+    );
+    return settleBattleRuntimeTransaction({
+      session: third.resolution.session,
+      transaction: third.transaction,
+      operation: operation(damageRollFillWithGroups(nextRoll, [[2, 2]])),
+    });
+  };
+  const resumed = settlesFrom(restored, restored.transaction);
+  const uninterrupted = settlesFrom(second.resolution, second.transaction);
   if (resumed.tag !== "settled" || uninterrupted.tag !== "settled")
     throw new Error("Expected both Move resolutions to settle.");
   expect(snapshotBattle(resumed.resolution.session.state)).toEqual(

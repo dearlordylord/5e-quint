@@ -66,6 +66,8 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleResolvedMovement,
+  BattleMovementHurt,
+  BattleMovementLeg,
   BattleMovementOutcome,
   BattleAreaMovementDistanceDamageRollHole,
   BattleState,
@@ -87,8 +89,14 @@ import {
   damageDispositionForTarget,
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
-import { applyBattleMovement } from "./battle-movement.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import {
+  walkedMovementCostFeet,
+  walkNextMovementLeg,
+} from "./battle-movement.ts";
+import {
+  maybeOpenInterruptWindow,
+  openAfterDamageSequenceInterruptWindow,
+} from "./interrupt-execution.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
@@ -145,6 +153,7 @@ import {
   battleMovementPathDragsGrappledCreature,
   battleMovementPathIsCrawled,
   carriedMovementPathCost,
+  pathFootAtAreaFoot,
   plainStepMovementActivity,
   priceBattleMovementPath,
   type BattleMovementPathCost,
@@ -309,7 +318,7 @@ function resolveDeclaredMove(
   // Asked before any Reaction to the path and any cost of it.
   if (
     input.moveDamageRoute.selected !== undefined &&
-    !selectedMoveDamageCovers(input.state, movement, path)
+    !selectedMoveDamageCovers(movement, path)
   )
     return invalidResult(
       input.state,
@@ -885,6 +894,10 @@ export function parseBattleMovement(
       ),
       speedKind: fill.value.speedKind,
       movementCostFeet,
+      legs: movementLegs(state, mover, fill.value, {
+        movementCostFeet,
+        paidAtOnce: mode.kind === "fixedCostMovementReplacement",
+      }),
       ...(battleMovementPathIsCrawled(fill.value.path)
         ? { crawled: true as const }
         : {}),
@@ -922,6 +935,116 @@ function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {
   return mode.kind === "budgetedMovement"
     ? mode.spendsTurnMovement
     : mode.kind !== "brutalStrikeForcefulBlow" && mode.kind !== "rollOfBarrier";
+}
+
+/**
+ * The path cut after each 5 feet for which an area hurts the mover, and after
+ * each for which one hurts the creature that it takes along.
+ *
+ * SRD 5.2.1 spells.md, "Spike Growth": "it takes 2d4 Piercing damage for every 5
+ * feet it travels." The table says how far the path goes in each area, and not
+ * where: its feet count from the first ones in an area's Difficult Terrain, area
+ * by area in the table's order. The creature taken along travels beside the
+ * mover, so its first 5 feet in an area go with the mover's first, and any that
+ * the mover has none for come at the end.
+ */
+function movementLegs(
+  state: BattleState,
+  mover: BattleCreatureState,
+  value: BattleMovementFillValue,
+  cost: {
+    readonly movementCostFeet: MovementFeet;
+    /** The Jump spell's jump costs its 10 feet however far it goes. */
+    readonly paidAtOnce: boolean;
+  },
+): readonly BattleMovementLeg[] {
+  const crossing = value.carriedCreaturePlacement?.areaCrossing;
+  const carriedHurts =
+    value.carriedCreaturePlacement === undefined ||
+    crossing === undefined ||
+    crossing === "none"
+      ? []
+      : hurtsForEvery5Feet(
+          state,
+          value.carriedCreaturePlacement.combatantId,
+          crossing.sources,
+        ).map(({ hurt }) => hurt);
+  const moverHurts = hurtsForEvery5Feet(
+    state,
+    mover.combatantId,
+    value.areaDifficultTerrain?.sources ?? [],
+  );
+  const paidUpTo = (
+    stopsAtFoot: number,
+    areaGround: "difficult" | "plain",
+  ): number => {
+    const priced = priceBattleMovementPath(state, mover, value, {
+      stopsAtFoot,
+      areaGround,
+    });
+    return priced.tag === "ok" ? Number(battleMovementPathCostFeet(priced)) : 0;
+  };
+  const wholeCostFeet = Number(cost.movementCostFeet);
+  const paid = moverHurts.map(({ areaFoot }) => {
+    const foot = pathFootAtAreaFoot(value.path, areaFoot);
+    return cost.paidAtOnce
+      ? { costFeet: wholeCostFeet, plainCostFeet: wholeCostFeet }
+      : {
+          costFeet: paidUpTo(foot, "difficult"),
+          plainCostFeet: paidUpTo(foot, "plain"),
+        };
+  });
+  const whole = {
+    costFeet: wholeCostFeet,
+    plainCostFeet:
+      cost.paidAtOnce || moverHurts.length === 0
+        ? wholeCostFeet
+        : paidUpTo(Number.POSITIVE_INFINITY, "plain"),
+  };
+  const legs = [...paid, whole].map((upTo, index) => {
+    const before = paid[index - 1] ?? { costFeet: 0, plainCostFeet: 0 };
+    const hurt = moverHurts[index]?.hurt;
+    const carried =
+      hurt === undefined
+        ? carriedHurts.slice(index)
+        : carriedHurts.slice(index, index + 1);
+    return {
+      costFeet: movementFeet(upTo.costFeet - before.costFeet),
+      plainCostFeet: movementFeet(upTo.plainCostFeet - before.plainCostFeet),
+      hurts: [...(hurt === undefined ? [] : [hurt]), ...carried],
+    };
+  });
+  return legs.filter(
+    ({ costFeet, hurts }) => Number(costFeet) > 0 || hurts.length > 0,
+  );
+}
+
+/** Every damage that these areas deal to a creature that goes this far in them. */
+function hurtsForEvery5Feet(
+  state: BattleState,
+  targetId: CombatantId,
+  sources: BattleAreaDifficultTerrainMovementFact["sources"],
+): readonly { readonly hurt: BattleMovementHurt; readonly areaFoot: number }[] {
+  let areaFeetBefore = 0;
+  return sources.flatMap((source) => {
+    if (source.kind !== "areaMovementDistanceDamage") return [];
+    const effect = areaMovementDistanceDamageEffectFor(state, source);
+    if (effect === undefined) return [];
+    const startsAt = areaFeetBefore;
+    areaFeetBefore += Number(source.damageDistanceFeet);
+    const everyFeet = Number(effect.damagePerFeet);
+    return Array.from(
+      { length: Math.floor(Number(source.damageDistanceFeet) / everyFeet) },
+      (_, index) => ({
+        areaFoot: startsAt + (index + 1) * everyFeet,
+        hurt: {
+          targetId,
+          effectRef: source.effectRef,
+          travelledFeet: movementFeet((index + 1) * everyFeet),
+        },
+      }),
+    );
+  });
 }
 
 /** Why the table's route is one the mover can't take, or carry another on. */
@@ -1160,8 +1283,8 @@ type AreaMovementDistanceDamageEffect = BoundAreaMovementDistanceDamageEffect;
 type AreaMovementDistanceDamageRequest = {
   readonly targetId: CombatantId;
   readonly effect: AreaMovementDistanceDamageEffect;
-  readonly distanceFeet: MovementFeet;
-  readonly damage: AreaMovementDistanceDamageEffect["damage"];
+  /** The feet that this damage is for, as far as the creature is in the area. */
+  readonly travelledFeet: MovementFeet;
 };
 
 function areaMovementDistanceDamageEffectFor(
@@ -1183,82 +1306,25 @@ function areaMovementDistanceDamageEffectFor(
     : undefined;
 }
 
-function scaledAreaMovementDistanceDamageDamage(
-  effect: AreaMovementDistanceDamageEffect,
-  distanceFeet: MovementFeet,
-): AreaMovementDistanceDamageEffect["damage"] | null {
-  const increments = Math.floor(
-    Number(distanceFeet) / Number(effect.damagePerFeet),
-  );
-  if (increments <= 0) {
-    return null;
-  }
-  return {
-    expr: {
-      dice: effect.damage.expr.dice * increments,
-      dieSize: effect.damage.expr.dieSize,
-      ...(effect.damage.expr.flat === undefined
-        ? {}
-        : { flat: effect.damage.expr.flat * increments }),
-    },
-    damageType: effect.damage.damageType,
-  };
-}
-
-function areaMovementDistanceDamageRequests(
+/** What the area deals now, or nothing once it is over. */
+function areaMovementDistanceDamageRequest(
   state: BattleState,
   movement: BattleResolvedMovement,
-): readonly AreaMovementDistanceDamageRequest[] {
-  const carrier = movement.areaDifficultTerrain?.sources ?? [];
-  const placement = movement.carriedCreaturePlacement;
-  const companion = placement?.areaCrossing;
-  return [
-    ...movementDistanceDamageRequestsForTarget(
-      state,
-      movement.moverId,
-      carrier,
-    ),
-    ...(placement === undefined ||
-    companion === undefined ||
-    companion === "none"
-      ? []
-      : movementDistanceDamageRequestsForTarget(
-          state,
-          placement.combatantId,
-          companion.sources,
-        )),
-  ];
-}
-
-// SRD 5.2.1 spells.md, Spike Growth: damage follows the creature that travels within the area.
-function movementDistanceDamageRequestsForTarget(
-  state: BattleState,
-  targetId: CombatantId,
-  sources: BattleAreaDifficultTerrainMovementFact["sources"],
-): readonly AreaMovementDistanceDamageRequest[] {
-  return sources.flatMap((source) => {
-    if (source.kind !== "areaMovementDistanceDamage") {
-      return [];
-    }
-    const effect = areaMovementDistanceDamageEffectFor(state, source);
-    if (effect === undefined) {
-      return [];
-    }
-    const damage = scaledAreaMovementDistanceDamageDamage(
-      effect,
-      source.damageDistanceFeet,
-    );
-    return damage === null
-      ? []
-      : [
-          {
-            targetId,
-            effect,
-            distanceFeet: source.damageDistanceFeet,
-            damage,
-          },
-        ];
-  });
+  { targetId, effectRef, travelledFeet }: BattleMovementHurt,
+): AreaMovementDistanceDamageRequest | undefined {
+  const crossing = movement.carriedCreaturePlacement?.areaCrossing;
+  const sources =
+    targetId === movement.moverId
+      ? (movement.areaDifficultTerrain?.sources ?? [])
+      : crossing === undefined || crossing === "none"
+        ? []
+        : crossing.sources;
+  const source = sources.find((candidate) => candidate.effectRef === effectRef);
+  const effect =
+    source?.kind === "areaMovementDistanceDamage"
+      ? areaMovementDistanceDamageEffectFor(state, source)
+      : undefined;
+  return effect && { targetId, effect, travelledFeet };
 }
 
 function areaMovementDistanceDamageRoll(
@@ -1266,7 +1332,7 @@ function areaMovementDistanceDamageRoll(
 ): LaterSpellDamageRoll {
   return {
     source: request.effect,
-    damage: request.damage,
+    damage: request.effect.damage,
     targetIds: [request.targetId],
   };
 }
@@ -1276,7 +1342,7 @@ function areaMovementDistanceDamageRollHole(
   targetId: CombatantId,
   request: AreaMovementDistanceDamageRequest,
 ): BattleAreaMovementDistanceDamageRollHole {
-  const key = `battle:area-movement-distance-damage-movement-damage:${targetId}:${request.effect.effectRef}:${request.distanceFeet}`;
+  const key = `battle:area-movement-distance-damage-movement-damage:${targetId}:${request.effect.effectRef}:${request.travelledFeet}`;
   return laterSpellDamageRollHole<BattleAreaMovementDistanceDamageRollHole>(
     state,
     areaMovementDistanceDamageRoll(request),
@@ -1291,8 +1357,8 @@ function areaMovementDistanceDamageRollHole(
         sourceProcedureRef: request.effect.sourceProcedureRef,
         sourceCombatantId: request.effect.sourceCombatantId,
         areaId: request.effect.areaId,
-        distanceFeet: request.distanceFeet,
-        damage: request.damage,
+        distanceFeet: movementFeet(Number(request.effect.damagePerFeet)),
+        damage: request.effect.damage,
       },
       critical: false,
     },
@@ -1377,7 +1443,7 @@ function checkAreaMovementDistanceDamage(input: {
       result: invalidResult(input.state, "invalidFill", issue),
     };
   const step = laterSpellDamageReductionStep({
-    state: input.state,
+    state: input.nextState,
     target: input.target,
     damageRoll: areaMovementDistanceDamageRoll(input.request),
     fill: input.damageFill,
@@ -1408,6 +1474,8 @@ type MovementEffectsAfterMovementResult =
       readonly state: BattleState;
       readonly remainingFills: readonly BattleFill[];
       readonly damageResults: readonly BattleDamageResult[];
+      /** The movement as far as it was made. */
+      readonly movement: BattleResolvedMovement;
     }
   | Extract<BattleResolutionResult, { readonly tag: "invalid" | "needsHoles" }>;
 
@@ -1423,11 +1491,24 @@ function unconsumedMovementFills<Fill extends BattleFill>(
   );
 }
 
+/** The fills that no damage has used. One given twice is left over once. */
+function fillsLeftOver(
+  fills: readonly BattleFill[],
+  consumedFills: ReadonlySet<BattleFill>,
+): readonly BattleFill[] {
+  const used = new Set(consumedFills);
+  return fills.filter((fill) => !used.delete(fill));
+}
+
 type MovementDamage = {
+  /** The battle to give back with a question, as it was before the answers. */
   readonly state: BattleState;
+  /** The battle that the damage falls on. */
+  readonly damagedState: BattleState;
   readonly subject: BattleSubject;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
+  readonly damageHoleId: BattleHoleId;
   /** The fills that this move's damage has used, which each damage adds to. */
   readonly consumedFills: Set<BattleFill>;
 };
@@ -1439,9 +1520,15 @@ type MovementDamagePending = Extract<
 
 /** The saves that one damage of the move repeats against lasting conditions. */
 function movementDamageRepeatSave(
-  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
-  nextState: BattleState,
-  damageHoleId: BattleHoleId,
+  {
+    state,
+    damagedState,
+    subject,
+    target,
+    damageAmount,
+    damageHoleId,
+    consumedFills,
+  }: MovementDamage,
   extraFills: readonly BattleFill[],
 ):
   | {
@@ -1453,7 +1540,7 @@ function movementDamageRepeatSave(
     }
   | MovementDamagePending {
   const saves = resolveSaveGatedConditionDamageRepeatSave({
-    state: nextState,
+    state: damagedState,
     target,
     damageAmount,
     fills: extraFills.filter(
@@ -1477,7 +1564,14 @@ function movementDamageRepeatSave(
 
 /** The Concentration saves that one damage of the move asks for. */
 function movementDamageConcentration(
-  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
+  {
+    state,
+    damagedState,
+    subject,
+    target,
+    damageAmount,
+    consumedFills,
+  }: MovementDamage,
   concentrationFills: readonly Extract<
     BattleFill,
     { readonly kind: "concentrationSavingThrow" }
@@ -1487,7 +1581,7 @@ function movementDamageConcentration(
   | MovementDamagePending {
   const fills = unconsumedMovementFills(concentrationFills, consumedFills);
   const concentration = damageLifecycleConcentrationAnswers({
-    state,
+    state: damagedState,
     target,
     damageAmount,
     fills,
@@ -1512,12 +1606,16 @@ function movementDamageConcentration(
 
 /** What the mover, and whoever shares the damage, choose for a drop to 0. */
 function movementDamageDispositions(
-  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
-  damagedState: BattleState,
-  source: {
-    readonly damageSourceId: CombatantId;
-    readonly damageEventHoleId: BattleHoleId;
-  },
+  {
+    state,
+    damagedState,
+    subject,
+    target,
+    damageAmount,
+    damageHoleId,
+    consumedFills,
+  }: MovementDamage,
+  damageSourceId: CombatantId,
   dispositionFills: readonly Extract<
     BattleFill,
     { readonly kind: "attackDamageDisposition" }
@@ -1533,7 +1631,7 @@ function movementDamageDispositions(
   | MovementDamagePending {
   const hole = zeroHitPointReplacementDispositionHole({
     state: damagedState,
-    damageSourceId: source.damageSourceId,
+    damageSourceId,
     target,
     damageAmount,
   });
@@ -1552,7 +1650,7 @@ function movementDamageDispositions(
     state: damagedState,
     target,
     damageAmount,
-    damageEventHoleId: source.damageEventHoleId,
+    damageEventHoleId: damageHoleId,
     fills: dispositionFills,
   });
   if (shared.tag === "invalid") {
@@ -1575,16 +1673,6 @@ function movementDamageDispositions(
   };
 }
 
-function settledMovementDamageRequests(
-  before: BattleState,
-  after: BattleState,
-  movement: BattleResolvedMovement,
-): readonly AreaMovementDistanceDamageRequest[] {
-  return after === before
-    ? []
-    : areaMovementDistanceDamageRequests(after, movement);
-}
-
 type MovementEffectsInput = {
   readonly state: BattleState;
   readonly subject: BattleSubject;
@@ -1603,75 +1691,85 @@ type PreparedMovementDamage = {
   readonly apply: () => AppliedMovementDamage;
 };
 
-/** Applies prepared damage, or keeps it for its owner and leaves the state. */
-type MovementDamageWriter = (
-  prepared: PreparedMovementDamage,
-) => AppliedMovementDamage;
+/** Where a movement is, with the damage that its last leg still owes. */
+type MovementPosition = {
+  readonly state: BattleState;
+  readonly movement: BattleResolvedMovement;
+  readonly owedHurts: readonly BattleMovementHurt[];
+};
 
-const nativeMovementDamageWriter: MovementDamageWriter = ({ apply }) => apply();
-
-/** The effects of a movement whose damage this runtime applies itself. */
-export function resolveMovementEffectsAfterMovement(
-  input: MovementEffectsInput,
-): MovementEffectsAfterMovementResult {
-  return resolveMovementEffects(input, nativeMovementDamageWriter);
-}
-
-function resolveMovementEffects(
-  input: MovementEffectsInput,
-  writeDamage: MovementDamageWriter,
-): MovementEffectsAfterMovementResult {
-  const consumedFills = new Set<BattleFill>();
-  const movedState = applyBattleMovement(input.state, input.movement);
-  const requests = settledMovementDamageRequests(
-    input.state,
-    movedState,
-    input.movement,
+/** How far a movement gets without a question: to its next damage, or its end. */
+type MovementProgress = MovementPosition &
+  (
+    | { readonly tag: "damage"; readonly damage: PreparedMovementDamage }
+    | { readonly tag: "over" }
   );
-  if (requests.length === 0) {
-    return {
-      tag: "resolved",
-      state: movedState,
-      remainingFills: input.extraFills,
-      damageResults: [],
-    };
-  }
 
-  let nextState = movedState;
-  const damageResults: BattleDamageResult[] = [];
-  for (const request of requests) {
-    const target = nextState.combatants.get(request.targetId);
-    /* v8 ignore start -- @preserve -- Internal resolved-movement invariant: callers admit movement while its mover exists, applyBattleMovement preserves combatant keys, and area movement-distance damage damage never removes a combatant. This fallback only protects a direct malformed continuation call. */
-    if (target === undefined) {
-      return {
-        tag: "resolved",
-        state: nextState,
-        damageResults,
-        remainingFills: input.extraFills.filter(
-          (fill) => !consumedFills.has(fill),
-        ),
+function walkToNextDamage(
+  input: MovementEffectsInput,
+  from: MovementPosition,
+  consumedFills: Set<BattleFill>,
+): MovementProgress | MovementDamagePending {
+  let position = from;
+  for (;;) {
+    const { state, movement } = position;
+    const [hurt, ...owedHurts] = position.owedHurts;
+    if (hurt === undefined) {
+      const walked = walkNextMovementLeg(state, movement);
+      if (walked === null) return { tag: "over", ...position };
+      position = {
+        state: walked.state,
+        movement: walked.movement,
+        owedHurts: walked.hurts,
       };
+      continue;
     }
-    /* v8 ignore stop -- @preserve */
-    const prepared = answeredMovementDamage(input, {
-      nextState,
+    position = { state, movement, owedHurts };
+    const request = areaMovementDistanceDamageRequest(state, movement, hurt);
+    const target = state.combatants.get(hurt.targetId);
+    if (request === undefined || target === undefined) continue;
+    const answered = answeredMovementDamage(input, {
+      nextState: state,
       target,
       request,
       consumedFills,
     });
-    if (prepared.tag !== "answered") return prepared;
-    const applied = writeDamage(prepared.damage);
+    return answered.tag === "answered"
+      ? { tag: "damage", ...position, damage: answered.damage }
+      : answered;
+  }
+}
+
+/** The effects of a movement whose damage lets nobody react. */
+export function resolveMovementEffectsAfterMovement(
+  input: MovementEffectsInput,
+): MovementEffectsAfterMovementResult {
+  const consumedFills = new Set<BattleFill>();
+  const damageResults: BattleDamageResult[] = [];
+  const { state, movement } = input;
+  let position: MovementPosition = { state, movement, owedHurts: [] };
+  for (;;) {
+    const progress = walkToNextDamage(input, position, consumedFills);
+    if (progress.tag === "needsHoles" || progress.tag === "invalid")
+      return progress;
+    if (progress.tag === "over")
+      return finishMovementDamage({
+        state: input.state,
+        nextState: progress.state,
+        movement: progress.movement,
+        extraFills: input.extraFills,
+        consumedFills,
+        damageResults,
+      });
+    const applied = progress.damage.apply();
     if (applied.damageResult !== undefined)
       damageResults.push(applied.damageResult);
-    nextState = applied.state;
+    position = {
+      state: applied.state,
+      movement: progress.movement,
+      owedHurts: progress.owedHurts,
+    };
   }
-  return finishMovementDamage({
-    state: input.state,
-    nextState,
-    extraFills: input.extraFills,
-    consumedFills,
-    damageResults,
-  });
 }
 
 /** One damage of the movement with all its answers, or the next question. */
@@ -1722,7 +1820,7 @@ function answeredMovementDamage(
   checked.reductionRolls.forEach((fill) => consumedFills.add(fill));
 
   const damage = areaMovementDistanceDamage(
-    state,
+    nextState,
     target,
     request,
     damageFill,
@@ -1730,18 +1828,14 @@ function answeredMovementDamage(
   );
   const movementDamage = {
     state,
+    damagedState: nextState,
     subject,
     target,
     damageAmount: damage.damageAmount,
+    damageHoleId: damageHole.holeId,
     consumedFills,
   };
-  const damageEventHoleId = damageHole.holeId;
-  const repeatSave = movementDamageRepeatSave(
-    movementDamage,
-    nextState,
-    damageEventHoleId,
-    extraFills,
-  );
+  const repeatSave = movementDamageRepeatSave(movementDamage, extraFills);
   if (repeatSave.tag !== "answered") return repeatSave;
   const concentration = movementDamageConcentration(
     movementDamage,
@@ -1758,8 +1852,7 @@ function answeredMovementDamage(
   const damageSourceId = request.effect.sourceCombatantId;
   const dispositions = movementDamageDispositions(
     movementDamage,
-    nextState,
-    { damageSourceId, damageEventHoleId },
+    damageSourceId,
     extraFills.filter(
       (
         fill,
@@ -1825,31 +1918,46 @@ function preparedMovementDamage(input: {
   };
 }
 
+/**
+ * A second fill for a question of the movement's damage still belongs to that
+ * damage, even though its kind is shared with other procedures.
+ */
+function repeatedFillIssue(
+  state: BattleState,
+  remainingFills: readonly BattleFill[],
+  consumedFills: ReadonlySet<BattleFill>,
+) {
+  const consumedHoleIds = new Set(
+    [...consumedFills].map((fill) => fill.holeId),
+  );
+  return remainingFills.some((fill) => consumedHoleIds.has(fill.holeId))
+    ? invalidResult(
+        state,
+        "invalidFill",
+        "Move received a fill that does not match a pending area movement-distance damage movement damage hole.",
+      )
+    : undefined;
+}
+
 function finishMovementDamage(input: {
   readonly state: BattleState;
   readonly nextState: BattleState;
+  readonly movement: BattleResolvedMovement;
   readonly extraFills: readonly BattleFill[];
   readonly consumedFills: ReadonlySet<BattleFill>;
   readonly damageResults: readonly BattleDamageResult[];
 }): MovementEffectsAfterMovementResult {
-  const remainingFills = input.extraFills.filter(
-    (fill) => !input.consumedFills.has(fill),
+  const remainingFills = fillsLeftOver(input.extraFills, input.consumedFills);
+  const issue = repeatedFillIssue(
+    input.state,
+    remainingFills,
+    input.consumedFills,
   );
-  const consumedHoleIds = new Set(
-    [...input.consumedFills].map((fill) => fill.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: a duplicate fill for a consumed area movement-distance damage hole is still owned by this procedure, even though fill kinds are shared with other procedures. */
-  if (remainingFills.some((fill) => consumedHoleIds.has(fill.holeId))) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Move received a fill that does not match a pending area movement-distance damage movement damage hole.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  if (issue !== undefined) return issue;
   return {
     tag: "resolved",
     state: input.nextState,
+    movement: input.movement,
     remainingFills,
     damageResults: input.damageResults,
   };
@@ -1862,53 +1970,57 @@ type MoveAfterMovement = {
   readonly remainingFills: readonly BattleFill[];
 };
 
+/**
+ * Makes a movement from where it is: walks to its next damage, deals it, lets a
+ * Reaction answer it, and goes on. SRD 5.2.1 playing-the-game.md, "Reactions": a
+ * Reaction "takes place immediately after its trigger", so before the next feet.
+ */
 export function resolveMoveAfterMovement({
   moveDamageRoute,
   ...move
 }: MoveAfterMovement & {
   readonly moveDamageRoute: MoveDamageRoute;
 }): BattleResolutionResult {
-  if (moveDamageRoute.selected !== undefined)
-    return resolveSelectedMoveAfterMovement(
-      move,
-      moveDamageRoute.selected.callee,
+  const callee = moveDamageRoute.selected?.callee;
+  const input = { ...move, extraFills: move.remainingFills };
+  const consumedFills = new Set<BattleFill>();
+  const goOnFrom = (
+    position: MovementPosition,
+    calleeHasActed: boolean,
+  ): BattleResolutionResult => {
+    const progress = walkToNextDamage(input, position, consumedFills);
+    if (progress.tag === "needsHoles" || progress.tag === "invalid")
+      return progress;
+    const { movement, owedHurts } = progress;
+    const remainingFills = fillsLeftOver(move.remainingFills, consumedFills);
+    if (progress.tag === "over")
+      return (
+        repeatedFillIssue(move.state, remainingFills, consumedFills) ??
+        settledMoveResult({
+          state: move.state,
+          movementEffects: { state: progress.state, movement, remainingFills },
+        })
+      );
+    const respond = ({
+      state,
+      damageResult,
+    }: AppliedMovementDamage): BattleResolutionResult => {
+      const damaged = { state, movement, owedHurts };
+      return (
+        openMoveDamageResponse(move, damaged, damageResult, remainingFills) ??
+        goOnFrom(damaged, true)
+      );
+    };
+    if (callee === undefined) return respond(progress.damage.apply());
+    // A Move is admitted with one damage at most. Losing another one would be silent.
+    if (calleeHasActed) return refusedMoveDamage(move.state);
+    return (
+      remainingMoveFillIssue(move.state, remainingFills) ??
+      settlePreparedMoveDamage(move.state, progress.damage, callee, respond)
     );
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    ...move,
-    extraFills: move.remainingFills,
-  });
-  return movementEffects.tag === "resolved"
-    ? settledMoveResult({ ...move, movementEffects })
-    : movementEffects;
-}
-
-/**
- * Finishes a Move whose damage another implementation applies. The writer below
- * only keeps the damage, so nothing here can apply it natively: it goes to the
- * callee, or the step is refused.
- */
-function resolveSelectedMoveAfterMovement(
-  move: MoveAfterMovement,
-  callee: MoveDamageCallee,
-): BattleResolutionResult {
-  const kept: PreparedMovementDamage[] = [];
-  const movementEffects = resolveMovementEffects(
-    { ...move, extraFills: move.remainingFills },
-    (prepared) => {
-      kept.push(prepared);
-      return { state: prepared.state, damageResult: undefined };
-    },
-  );
-  if (movementEffects.tag !== "resolved") return movementEffects;
-  const [damage] = kept;
-  if (damage === undefined)
-    return settledMoveResult({ ...move, movementEffects });
-  // A Move is admitted with one damage at most. Losing another one would be silent.
-  if (kept.length > 1) return refusedMoveDamage(move.state);
-  return (
-    remainingMoveFillIssue(move.state, movementEffects.remainingFills) ??
-    settlePreparedMoveDamage(move, damage, callee)
-  );
+  };
+  const { state, movement } = move;
+  return goOnFrom({ state, movement, owedHurts: [] }, false);
 }
 
 /**
@@ -1918,11 +2030,10 @@ function resolveSelectedMoveAfterMovement(
  * "Spike Growth" it owes damage of its own, which the movement does not carry.
  */
 function selectedMoveDamageCovers(
-  state: BattleState,
   movement: BattleResolvedMovement,
   path: Extract<BattleFill, { readonly kind: "movement" }>,
 ): boolean {
-  const damages = areaMovementDistanceDamageRequests(state, movement).length;
+  const damages = movement.legs.flatMap(({ hurts }) => hurts).length;
   return (
     damages === 0 ||
     (damages === 1 &&
@@ -1952,9 +2063,11 @@ type AppliedMoveDamage = AppliedNonHitDamage<
  * applied here counts.
  */
 function settlePreparedMoveDamage(
-  { state: initial, subject, movement }: MoveAfterMovement,
+  initial: BattleState,
   prepared: PreparedMovementDamage,
   callee: MoveDamageCallee,
+  /** Goes on with the Move once the damage and any Reaction to it are over. */
+  respond: (applied: AppliedMovementDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const heldState = new HeldByHost("state");
   const results = new Map<MoveDamageAnswer, BattleResolutionResult>();
@@ -1984,27 +2097,11 @@ function settlePreparedMoveDamage(
         return applied && { state: heldState, receipt: { ...applied.receipt } };
       },
       withoutResponse: finish(({ state }) =>
-        settledMoveResult({
-          state: initial,
-          movement,
-          movementEffects: {
-            tag: "resolved",
-            state,
-            remainingFills: [],
-            damageResults: [],
-          },
-        }),
+        respond({ state, damageResult: undefined }),
       ),
-      respondToDamage: finish(({ state, receipt }) => {
-        const [completedMovement] =
-          settledMoveOutcomes(initial, state, movement) ?? [];
-        return openMoveDamageResponse(
-          state,
-          subject,
-          completedMovement,
-          receipt,
-        );
-      }),
+      respondToDamage: finish(({ state, receipt }) =>
+        respond({ state, damageResult: receipt }),
+      ),
     },
   );
   return (
@@ -2056,30 +2153,78 @@ function remainingMoveFillIssue(
       );
 }
 
+/**
+ * The Reaction window of one damage of an ordinary Move, or undefined when
+ * nobody can react. The rest of the walk waits behind the window.
+ */
 function openMoveDamageResponse(
-  state: BattleState,
-  subject: BattleSubject,
-  movement: BattleMovementOutcome | undefined,
-  damage: BattleDamageResult & { sourceId: CombatantId },
-) {
-  return openAfterDamageSequenceInterruptWindow({
+  { state: initial, subject }: MoveAfterMovement,
+  { state, movement }: MovementPosition,
+  damageResult: BattleDamageResult | undefined,
+  remainingFills: readonly BattleFill[],
+): BattleResolutionResult | undefined {
+  const event = isOrdinaryMoveOfItsOwn(subject, movement)
+    ? singleSourcedMovementDamageEvent(damageResult, movement.moverId)
+    : undefined;
+  if (event === undefined) return undefined;
+  const issue = remainingMoveFillIssue(initial, remainingFills);
+  // The window of the walk's last damage tells the table of the whole walk.
+  if (movement.legs.length === 0) {
+    const [completedMovement] = settledMoveOutcomes(state, movement) ?? [];
+    return (
+      issue ??
+      openAfterDamageSequenceInterruptWindow({
+        state,
+        subject,
+        ...optionalProperty("completedMovement", completedMovement),
+        events: [event],
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: undefined,
+      })
+    );
+  }
+  const window = maybeOpenInterruptWindow(
     state,
-    subject,
-    ...optionalProperty("completedMovement", movement),
-    events: [
-      {
+    {
+      trigger: "afterDamage",
+      ...event,
+      continuation: { kind: "movement", subject, movement },
+    },
+    undefined,
+  );
+  return window === null ? undefined : (issue ?? window);
+}
+
+function isOrdinaryMoveOfItsOwn(
+  subject: BattleSubject,
+  movement: BattleResolvedMovement,
+): boolean {
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "move" &&
+    movement.carriedCreaturePlacement === undefined &&
+    movement.spendsTurnMovement &&
+    walkedMovementCostFeet(movement) > 0
+  );
+}
+
+function singleSourcedMovementDamageEvent(
+  damage: BattleDamageResult | undefined,
+  moverId: CombatantId,
+) {
+  return damage?.sourceId === undefined ||
+    damage.amount <= 0 ||
+    damage.targetId !== moverId
+    ? undefined
+    : {
         damageSourceId: damage.sourceId,
         damagedId: damage.targetId,
         damageAmount: damage.amount,
         damageResult: damage,
         reactionSpellTargetFacts: [],
-      },
-    ],
-    objectDamages: [],
-    objectIgnitions: [],
-    droppedObjects: [],
-    handledInterruptTrigger: undefined,
-  });
+      };
 }
 
 /**
@@ -2088,11 +2233,9 @@ function openMoveDamageResponse(
  */
 export function settledMoveResult(input: {
   readonly state: BattleState;
-  readonly subject?: BattleSubject;
-  readonly movement: BattleResolvedMovement;
-  readonly movementEffects: Extract<
-    MovementEffectsAfterMovementResult,
-    { readonly tag: "resolved" }
+  readonly movementEffects: Pick<
+    Extract<MovementEffectsAfterMovementResult, { readonly tag: "resolved" }>,
+    "state" | "remainingFills" | "movement"
   >;
 }): BattleResolutionResult {
   const { movementEffects } = input;
@@ -2103,133 +2246,57 @@ export function settledMoveResult(input: {
   );
   if (issue) return issue;
   /* v8 ignore stop @preserve */
-  const movements = settledMoveOutcomes(
-    input.state,
-    movementEffects.state,
-    input.movement,
-  );
-  if (movements === undefined)
-    return {
-      tag: "resolved",
-      state: input.state,
-      snapshot: snapshotBattle(input.state),
-    };
-  const [movement] = movements;
-  const { subject } = input;
-  const damage = ordinaryMovementDamageResponse(
-    subject,
-    movement,
-    movementEffects.damageResults,
-  );
-  if (damage !== undefined) {
-    return openAfterDamageSequenceInterruptWindow({
-      state: movementEffects.state,
-      subject: damage.subject,
-      completedMovement: movement,
-      events: [damage.event],
-      objectDamages: [],
-      objectIgnitions: [],
-      droppedObjects: [],
-      handledInterruptTrigger: undefined,
-    });
-  }
   return {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    movements,
+    ...optionalProperty(
+      "movements",
+      settledMoveOutcomes(movementEffects.state, movementEffects.movement),
+    ),
   };
 }
 
-function ordinaryMovementDamageResponse(
-  subject: BattleSubject | undefined,
-  movement: BattleMovementOutcome,
-  damageResults: readonly BattleDamageResult[],
-) {
-  if (
-    subject?.tag !== "runtimeCommand" ||
-    subject.command !== "move" ||
-    movement.carriedCreature !== undefined ||
-    !movement.spendsTurnMovement ||
-    movement.movementCostFeet <= 0
-  )
-    return undefined;
-  const event = singleSourcedMovementDamageEvent(
-    damageResults,
-    subject.actorId,
-  );
-  return event === undefined ? undefined : { subject, event };
-}
-
-function singleSourcedMovementDamageEvent(
-  damageResults: readonly BattleDamageResult[],
-  moverId: CombatantId,
-) {
-  const [damage] = damageResults;
-  if (
-    damageResults.length !== 1 ||
-    damage?.sourceId === undefined ||
-    damage.amount <= 0 ||
-    damage.targetId !== moverId
-  )
-    return undefined;
-  return {
-    damageSourceId: damage.sourceId,
-    damagedId: damage.targetId,
-    damageAmount: damage.amount,
-    damageResult: damage,
-    reactionSpellTargetFacts: [],
-  };
-}
-
-// SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
-// the Monk and does not provoke Opportunity Attacks from that movement.
+/**
+ * What the table is told of a movement, as far as it was made: nothing when the
+ * creature stayed. The facts of the path are left out of a movement that was cut
+ * short, since the table gave them for all of it.
+ */
 export function settledMoveOutcomes(
-  before: BattleState,
-  after: BattleState,
+  state: BattleState,
   movement: BattleResolvedMovement,
 ): readonly [BattleMovementOutcome] | undefined {
-  // An interrupted move that could not complete left the battle as it was.
-  if (before === after) return undefined;
-  const { carriedCreaturePlacement, ...outcome } = movement;
-  const { moverId, movementCostFeet } = outcome;
-  if (
+  const { moverId } = movement;
+  const walkedCostFeet = walkedMovementCostFeet(movement);
+  if (walkedCostFeet <= 0) return undefined;
+  if (movement.legs.length > 0)
+    return [
+      {
+        moverId,
+        speedKind: movement.speedKind,
+        movementCostFeet: walkedCostFeet,
+        ...optionalProperty("crawled", movement.crawled),
+        provokedOpportunityAttacks: movement.provokedOpportunityAttacks,
+        spendsTurnMovement: movement.spendsTurnMovement,
+      },
+    ];
+  const { carriedCreaturePlacement, legs: _legs, ...outcome } = movement;
+  // SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
+  // the Monk and does not provoke Opportunity Attacks from that movement.
+  return [
+    carriedCreaturePlacement === undefined ||
     !movement.spendsTurnMovement ||
-    movementCostFeet <= 0 ||
-    moverId !== currentActorId(before) ||
+    moverId !== currentActorId(state) ||
     !ordinaryCarryRoute(movement)
-  )
-    return [outcome];
-  if (!spentMovementAsDeclared(before, after, moverId, movementCostFeet))
-    return [outcome];
-
-  return carriedCreaturePlacement === undefined
-    ? [outcome]
-    : [
-        {
+      ? outcome
+      : {
           ...outcome,
           carriedCreature: {
             ...carriedCreaturePlacement,
             provokesOpportunityAttacks: false,
           },
         },
-      ];
-}
-
-function spentMovementAsDeclared(
-  before: BattleState,
-  after: BattleState,
-  moverId: CombatantId,
-  movementCostFeet: MovementFeet,
-): boolean {
-  const moverBefore = before.combatants.get(moverId);
-  const moverAfter = after.combatants.get(moverId);
-  return (
-    moverBefore !== undefined &&
-    moverAfter !== undefined &&
-    moverAfter.movementSpentFeet - moverBefore.movementSpentFeet ===
-      movementCostFeet
-  );
+  ];
 }
 
 const ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE =

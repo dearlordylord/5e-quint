@@ -368,7 +368,10 @@ describe.each(PLAYS)("%s", (_play, saved) => {
         },
       );
       slows(t);
-      if (expected.moved.length > 0) t.damage([2, 2, 2, 2]);
+      if (expected.moved.length > 0) {
+        t.damage([2, 2]);
+        t.damage([2, 2]);
+      }
       expect(outcome(t)).toEqual(expected);
       expect(t.hp(A)).toBe(hitPoints);
     },

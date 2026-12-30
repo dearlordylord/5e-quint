@@ -3284,11 +3284,29 @@ export type BattleAbilityCheckSpatialFact = Extract<
       | "monsterDetacherWithin5Feet";
   }
 >;
+/** A creature that an area hurts for the feet it has just travelled there. */
+export type BattleMovementHurt = {
+  readonly targetId: CombatantId;
+  /** The area, which the movement names among the ones it crosses. */
+  readonly effectRef: BattleEffectExecutionRef;
+  /** The feet that the creature has travelled in the area so far. */
+  readonly travelledFeet: MovementFeet;
+};
+/** A part of a movement, up to the next feet that hurt somebody or to its end. */
+export type BattleMovementLeg = {
+  readonly costFeet: MovementFeet;
+  /** What it costs once its areas' Difficult Terrain is gone. */
+  readonly plainCostFeet: MovementFeet;
+  readonly hurts: readonly BattleMovementHurt[];
+};
 export type BattleResolvedMovement = {
   readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
   readonly moverId: CombatantId;
   readonly speedKind: BattleMovementSpeedKind;
+  /** What the walked legs have cost and the others are declared to cost. */
   readonly movementCostFeet: MovementFeet;
+  /** The legs still to be walked. */
+  readonly legs: readonly BattleMovementLeg[];
   /** The whole path is crawled, the only one a Prone mover can take. */
   readonly crawled?: true;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
@@ -3314,7 +3332,7 @@ export type BattleDivineSenseOutcome = {
 
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
-  "carriedCreaturePlacement"
+  "carriedCreaturePlacement" | "legs"
 > & {
   readonly carriedCreature?: BattleCarriedCreaturePlacement & {
     readonly provokesOpportunityAttacks: false;

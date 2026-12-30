@@ -61,6 +61,7 @@ import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import {
   applyBattleMovement,
   battleMovementCanStillBeMade,
+  walkedMovementCostFeet,
 } from "./battle-movement.ts";
 import {
   attackDamageEventAmountForTarget,
@@ -621,7 +622,11 @@ function resumeMovementContinuation(input: {
 }): BattleResolutionResult {
   const { continuation } = input;
   const state = stateForSubjectContinuation(input.state, continuation);
-  if (!declaredMovementStillFits(state, continuation))
+  // A walk that has begun ends where a Reaction leaves it, and tells how far.
+  if (
+    Number(walkedMovementCostFeet(continuation.movement)) === 0 &&
+    !declaredMovementStillFits(state, continuation)
+  )
     return resolvedResult(
       stateAfterCanceledMovement(state, continuation.subject),
     );

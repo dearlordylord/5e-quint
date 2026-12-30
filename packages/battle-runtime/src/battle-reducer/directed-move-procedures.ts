@@ -259,7 +259,7 @@ function resolveDirectedMoveAfterMovement(input: {
   readonly movement: BattleResolvedMovement;
   readonly extraFills: readonly BattleFill[];
 }): BattleResolutionResult {
-  const { state, subject, movement } = input;
+  const { state, subject } = input;
   const movementEffects = resolveMovementEffectsAfterMovement(input);
   if (movementEffects.tag !== "resolved") return movementEffects;
   const moved = stateAfterDirectedMove(movementEffects.state, subject);
@@ -278,11 +278,7 @@ function resolveDirectedMoveAfterMovement(input: {
     Match.when({ tag: "resolved" }, (settled) =>
       settledMoveResult({
         state,
-        movement,
-        movementEffects: {
-          ...settled,
-          damageResults: movementEffects.damageResults,
-        },
+        movementEffects: { ...settled, movement: movementEffects.movement },
       }),
     ),
     Match.exhaustive,

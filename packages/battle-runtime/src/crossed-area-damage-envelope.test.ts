@@ -233,6 +233,7 @@ describe("a host reads each question of a route through Spike Growth", () => {
       cast: orderedToFlee,
       command: "executeCompelledFlee",
       goes: flees,
+      feet: 15,
     },
     {
       name: "the Jump spell's jump",
@@ -241,8 +242,9 @@ describe("a host reads each question of a route through Spike Growth", () => {
       cast: enabledToJump,
       command: "fixedCostMovementReplacement",
       goes: jumps,
+      feet: 30,
     },
-  ])("$name", ({ spellId, act, cast, command, goes }) => {
+  ])("$name", ({ spellId, act, cast, command, goes, feet }) => {
     const casterTurn = concentratesAmongSpikes(spellId);
     const { subject } = act({ session: casterTurn, spellId, slotLevel: 1 });
     const targetTurn = afterTurnOf(
@@ -257,8 +259,10 @@ describe("a host reads each question of a route through Spike Growth", () => {
     if (route === undefined) throw new Error(`Expected ${command}.`);
     expect(plays(targetTurn, route.subject, goes).asked).toEqual([
       "movement",
-      "rolledDice",
-      "concentrationSavingThrow",
+      ...Array.from({ length: feet / 5 }, () => [
+        "rolledDice",
+        "concentrationSavingThrow",
+      ]).flat(),
     ]);
   });
 });

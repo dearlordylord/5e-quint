@@ -832,7 +832,7 @@ describe("battle runtime: the modifier on Spike Growth rolls within one move", (
       }),
     );
     expect(offeredModifiers(second.hole)).toBeUndefined();
-    const companionRoll = damageRollFillWithGroups(second.hole, [[1, 1, 1, 1]]);
+    const companionRoll = damageRollFillWithGroups(second.hole, [[1, 1]]);
     const settle = (roll: RolledDiceFill) =>
       settleBattleRuntimeTransaction({
         session: second.result.resolution.session,
@@ -842,7 +842,14 @@ describe("battle runtime: the modifier on Spike Growth rolls within one move", (
     expect(settle(withChosenModifier(companionRoll, option)).tag).toBe(
       "invalid",
     );
-    const settled = settle(companionRoll);
+    // The companion's next 5 feet ask for their own 2d4.
+    const third = pendingRoll(settle(companionRoll));
+    expect(offeredModifiers(third.hole)).toBeUndefined();
+    const settled = settleBattleRuntimeTransaction({
+      session: third.result.resolution.session,
+      transaction: third.result.transaction,
+      operation: operation(damageRollFillWithGroups(third.hole, [[1, 1]])),
+    });
     if (settled.tag !== "settled") throw new Error("Expected the move.");
     const after = settled.resolution.session.state;
     // The carrier's 2 plus Charisma +3; the companion's 4 alone.
