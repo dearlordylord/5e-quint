@@ -189,7 +189,10 @@ export function kernelOf<Step>(
             ),
             isIdle: () =>
               (may !== undefined &&
-                (!host.canPay(named(doing, may.by), may, instance) ||
+                (!host.canPay(
+                  ...([named(doing, may.by), may, instance] as const),
+                  actsOn(operations, who),
+                ) ||
                   !canDo(doing, operations))) ||
               (isOver(instance) && onlyEndsItself(operations)),
             run: () =>
@@ -644,6 +647,13 @@ const everyOperation = (
         ? everyOperation(one.options.flatMap((option) => option.do))
         : []),
   ]);
+/** On whom these act, and so whom a casting has to reach. */
+const actsOn = (operations: readonly Operation[], who: People) =>
+  everyOperation(operations).flatMap((one) => {
+    const { to } = (unreadIn(one) ?? one) as { to?: Ref };
+    const ref = one.kind === "save" ? one.who : to;
+    return ref ? (who[ref] ?? []) : [];
+  });
 const onlyEndsItself = (operations: readonly Operation[]): boolean =>
   everyOperation(operations).every(
     ({ kind }) => kind === "end_this" || kind === "save",

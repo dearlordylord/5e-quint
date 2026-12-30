@@ -28,6 +28,7 @@ const DERIVED = [
   "maximum",
   "conditions",
   "speed",
+  "climbSpeed",
   "armorClass",
   "concentratesOn",
 ];

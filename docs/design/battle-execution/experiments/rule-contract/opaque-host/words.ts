@@ -4,14 +4,18 @@
 import { Schema } from "effect";
 import type { DamageType, Given } from "../prototype/schema";
 import type { World } from "../prototype/world";
+import type { Around } from "./drawn-words";
 import type { Cause, Id, Procedure, Tells, Words } from "./host";
 
-export type Condition = "paralyzed" | "prone" | "restrained";
+export type Condition = "deafened" | "paralyzed" | "prone" | "restrained";
 /** What is true of a creature meanwhile, in the host's own terms. */
 export type State =
   | Exclude<Given, { kind: "option" | "condition" }>
   | Readonly<{ kind: "condition"; condition: Condition }>
   | Readonly<{ kind: "maximum"; more: number }>
+  | Readonly<{ kind: "climbs" }>
+  | Readonly<{ kind: "darkvision"; feet: number }>
+  | Readonly<{ kind: "barrier"; stops: "travel" | "spells"; around: Around }>
   | Readonly<{
       kind: "change";
       amount: "damage_taken" | "damage_dice";
@@ -39,6 +43,8 @@ type Sheet = World["creatures"][Id] &
 export type From = Readonly<{
   level: number;
   sheet: Sheet;
+  /** The unread place of the same rule. */
+  area?: Words;
   weapon?: Readonly<{ attackBonus: number; abilityModifier: number }>;
 }>;
 export type Entry = Readonly<{
@@ -58,19 +64,19 @@ export type Entry = Readonly<{
     tools: Tools<any>,
     from: From,
   ) => Procedure<any, void>;
-  /** A number that is settled when it begins and kept with it. */
-  settle?: (words: Words, from: From) => number;
-  meanwhile?: (words: Words, settled: number) => readonly State[];
+  /** What is settled when it begins, such as a number, and kept with it. */
+  settle?: (words: Words, from: From) => unknown;
+  meanwhile?: (words: Words, settled: any) => readonly State[];
   begins?: (
     words: Words,
     id: Id,
-    settled: number,
+    settled: any,
     tools: Tools<any>,
   ) => Procedure<any, void>;
   ends?: (
     words: Words,
     id: Id,
-    settled: number,
+    settled: any,
     tools: Tools<any>,
   ) => Procedure<any, void>;
 }>;

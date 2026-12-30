@@ -10,6 +10,7 @@ import {
 } from "../prototype/own-scenes";
 import type { OwnScene } from "../prototype/own-scenes";
 import { begun, held } from "../prototype/table";
+import type { HostOptions } from "./battle";
 
 export type UnreadScene = Omit<OwnScene, "steps"> &
   Readonly<{
@@ -22,6 +23,8 @@ export type UnreadScene = Omit<OwnScene, "steps"> &
     )[];
     /** It can't come out right, and why. */
     fails?: string;
+    /** With this change of the interface it does. */
+    repair?: HostOptions;
   }>;
 
 export const inTurn = (who: string) => ({ turn: who });

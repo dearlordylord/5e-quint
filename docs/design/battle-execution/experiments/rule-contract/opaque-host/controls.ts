@@ -8,7 +8,7 @@ import type { HostOptions } from "./battle";
 import { first, play, published } from "./play";
 import { Refused } from "../prototype/world";
 import { asWritten } from "./rules";
-import { scenes, units } from "./units";
+import { PROBED, scenes, units } from "./units";
 import { entries } from "./words";
 import type { Entry } from "./words";
 
@@ -29,7 +29,7 @@ function noticing(options: HostOptions, isMasked: boolean): readonly Seen[] {
     return frozen
       .filter(({ id }) => id !== "great-weapon-savage-attacker")
       .flatMap(({ id, judge }) => seen(id, () => judge(core).problem));
-  const rules = published(units);
+  const rules = published([...units, PROBED]);
   return scenes
     .filter(({ fails }) => !fails)
     .flatMap((scene) => seen(scene.id, () => play(core, scene, rules).problem));

@@ -154,6 +154,9 @@ export function split(
   );
   // Level 0 stands in the header, and the host knows that it needs no slot.
   report.needs.delete("level:cantrip");
+  // Nor can anybody cast this in a fight. What it began can be there already.
+  if (report.needs.delete("castingTime:minutes") && rule?.spell)
+    Object.assign(rule.spell, { time: "minutes" });
   const needs = [...report.needs].toSorted();
   return {
     ...(needs.length === 0 && rule ? { rule } : {}),

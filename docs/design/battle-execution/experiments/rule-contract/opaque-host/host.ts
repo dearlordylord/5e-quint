@@ -50,9 +50,19 @@ export type UnreadDamage = Pick<Plain.Damage, "path" | "whole" | "halved"> &
 
 export type Host<Step> = Omit<
   Plain.Host<Step>,
-  "damage" | "end" | "savingThrow"
+  "canPay" | "damage" | "end" | "savingThrow"
 > &
   Readonly<{
+    /**
+     * `whom` is there for the repair that Tiny Hut needs: on whom a casting
+     * would act. A host without the repair ignores it.
+     */
+    canPay: (
+      payer: Id,
+      price: Plain.Price,
+      instance: Plain.Instance,
+      whom?: readonly Id[],
+    ) => boolean;
     /** A `dc` can be unread as well. */
     savingThrow: (
       cause: Plain.Cause,

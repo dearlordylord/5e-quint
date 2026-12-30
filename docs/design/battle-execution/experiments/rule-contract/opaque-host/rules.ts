@@ -136,6 +136,8 @@ export function decodeRule(
   const readable = standIn(document, "");
   // A cantrip has level 0, which no written rule needed.
   if (readable.spell?.level === 0) readable.spell.level = 1;
+  // Casting that takes minutes is over before the fight. The host refuses it.
+  if (readable.spell?.time === "minutes") readable.spell.time = "action";
   decodeContract(readable);
   if (tellsOf === asWritten && checks === "all") known.set(key, document);
   return document;

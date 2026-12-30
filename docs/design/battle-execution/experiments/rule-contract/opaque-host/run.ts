@@ -15,7 +15,7 @@ import { UNWRITTEN } from "../prototype/settings";
 import { checkControls, checkUnknown } from "./controls";
 import { coreWith } from "./cores";
 import { play, published } from "./play";
-import { scenes, units } from "./units";
+import { PROBED, scenes, units } from "./units";
 
 const [what = "scenes"] = process.argv.slice(2);
 let failed = 0;
@@ -33,7 +33,7 @@ const permutations = <A>(items: readonly A[]): A[][] =>
       );
 
 function checkScenes() {
-  const rules = published(units);
+  const rules = published([...units, PROBED]);
   let questions = 0;
   for (const scene of scenes) {
     const { problem, asked } = play(core, scene, rules);
@@ -44,6 +44,11 @@ function checkScenes() {
         `${scene.id} fails as expected. ${scene.fails}: ${problem}`,
       );
     else report(problem, `${scene.id}, ${asked.length} questions`);
+    if (scene.repair)
+      report(
+        play(coreWith(scene.repair), scene, rules).problem,
+        `${scene.id} passes with ${Object.keys(scene.repair).join()}`,
+      );
   }
   console.log(`${playable.length} scenes, ${questions} questions`);
 }
@@ -67,7 +72,7 @@ function checkHidden() {
   console.log(`${questions} questions with every effect unread`);
 }
 function checkOrders() {
-  const rules = published(units);
+  const rules = published([...units, PROBED]);
   let total = 0;
   for (const scene of playable) {
     const ask = (installed = scene.rules) => {
@@ -102,7 +107,7 @@ function inNewProcess(job: unknown): Promise<any> {
   });
 }
 async function checkRestarts() {
-  const rules = published(units);
+  const rules = published([...units, PROBED]);
   let restarts = 0;
   let refused = 0;
   for (const scene of playable) {
@@ -135,7 +140,7 @@ async function checkRestarts() {
 }
 /** Without the Unit's own statements every one of its scenes has to fail. */
 function checkEmptied() {
-  const rules = published(units);
+  const rules = published([...units, PROBED]);
   for (const unit of units) {
     const empty = new Map(rules).set(unit, {
       ...(rules.get(unit) as object),

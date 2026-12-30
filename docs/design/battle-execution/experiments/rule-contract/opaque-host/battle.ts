@@ -11,6 +11,7 @@ import type { Path } from "../prototype/identity";
 import type {
   Ability,
   Amount,
+  Condition,
   DamageType,
   Rule,
   Span,
@@ -62,6 +63,7 @@ import {
 } from "./rules";
 import type { Checks, TellsOf } from "./rules";
 import { Watch, isLie } from "./watch";
+import { isInside } from "./drawn-words";
 import { dcs, placeName, places } from "./words";
 import type { From, State, Tools } from "./words";
 
@@ -80,7 +82,8 @@ type Battle = {
   watch?: Watch;
 };
 /** With the numbers that its unread parts have settled, by their place. */
-type Kept = KeptBefore & { settled?: Record<string, number> };
+type Place = readonly [number, number];
+type Kept = KeptBefore & { settled?: Record<string, unknown> };
 export type HostOptions = Readonly<{
   /** Control: the kernel reads the rules as they were before this action. */
   readsOnlyWhatIsSaved?: boolean;
@@ -90,6 +93,8 @@ export type HostOptions = Readonly<{
   tellsOf?: TellsOf;
   /** Control: whom they can still concern, as they say. */
   possibleOf?: (words: Words | undefined, honest: boolean) => boolean;
+  /** The repair that Tiny Hut needs: a casting must reach whom it acts on. */
+  asksWhomItReaches?: boolean;
   /** Control: how much of what they said is compared with what they do. */
   checks?: Checks;
 }>;
@@ -169,6 +174,9 @@ export function battleWith(kernelOf: KernelOf, settings: HostOptions = {}) {
     return {
       armorClass: armorClass(battle, id),
       speed: speed(battle, id),
+      climbSpeed: states(battle, id, "climbs").length
+        ? speed(battle, id)
+        : null,
       resistsAllDamage: gifts(battle, id, "resistance").some(
         ({ effect }) => effect.to === "all",
       ),
@@ -203,9 +211,14 @@ function hostOf(
             : {}),
         }),
       ),
-    holds: (condition, who) => holds(battle().world, condition, who),
-    canPay: (payer, price, { rule }) =>
-      canPay(battle(), payer, price, battle().rules.get(rule)!),
+    holds: (condition, who) => isTrue(battle(), condition, who),
+    canPay: (payer, price, { rule }, whom = []) =>
+      canPay(battle(), payer, price, battle().rules.get(rule)!) &&
+      !(
+        battle().settings.asksWhomItReaches &&
+        price.pay.includes("casting") &&
+        whom.some((id) => isOutOfReach(battle(), payer, rule, id))
+      ),
     attackable: (attacker, weapon) =>
       Object.keys(battle().world.creatures).filter(
         (id) => id !== attacker && !whyNoAttack(battle(), attacker, weapon, id),
@@ -331,7 +344,10 @@ function* act(battle: Battle, action: Action): Play {
     const left = speed(battle, who) * (1 + world.dashes) - world.moved;
     unless(
       onTurn(who) ??
-        (feet > left ? `${who} has ${left} feet to move` : undefined),
+        (feet > left ? `${who} has ${left} feet to move` : undefined) ??
+        (isBarred(battle, "travel", world.creatures[who].at, to, who)
+          ? `${who} can't pass`
+          : undefined),
     );
     world.creatures[who].at = to;
     world.moved += feet;
@@ -349,7 +365,7 @@ const optionsOf = (battle: Battle, who: Id) =>
 
 // ---- What is true ----
 
-const meanwhile = (words: Words, settled = 0) =>
+const meanwhile = (words: Words, settled: unknown = 0) =>
   entryOf(words).meanwhile!(words, settled);
 type StateOf<K extends State["kind"]> = Extract<State, { kind: K }>;
 /** Everything true of a creature meanwhile, read or unread, in one language. */
@@ -409,6 +425,51 @@ const speed = (battle: Battle, id: Id) =>
   gifts(battle, id, "no_speed").length > 0
     ? 0
     : battle.world.creatures[id].speed;
+/** What native.ts knows, and also Darkness and who sees in it. */
+function isTrue(battle: Battle, condition: Condition, who: People): boolean {
+  const { world } = battle;
+  if (!holds(world, condition, who)) return false;
+  if (condition.kind !== "sees") return true;
+  return seesInTheDark(battle, who[condition.who]![0], who[condition.whom]![0]);
+}
+function seesInTheDark(battle: Battle, who: Id, whom: Id): boolean {
+  const { world } = battle;
+  const { inDarkness } = world.creatures[whom] as { inDarkness?: boolean };
+  return (
+    !inDarkness ||
+    states(battle, who, "darkvision").some(
+      ({ effect }) => distance(world, who, whom) <= effect.feet,
+    )
+  );
+}
+/** Whether something that stops these stands between two points. */
+const isBarred = (
+  battle: Battle,
+  stops: "travel" | "spells",
+  from: Place,
+  to: Place,
+  /** Whoever was inside from the beginning can walk through. */
+  who?: Id,
+) =>
+  Object.keys(battle.world.creatures)
+    .flatMap((id) => states(battle, id, "barrier"))
+    .some(
+      ({ effect, instance }) =>
+        effect.stops === stops &&
+        isInside(from, effect.around) !== isInside(to, effect.around) &&
+        !battle.world.rules.some(
+          (one) => one.on === who && one.casting === instance.casting,
+        ),
+    );
+/** Spells of level 3 or lower don't pass a hut. A slot can make them higher. */
+function isOutOfReach(battle: Battle, caster: Id, spell: string, id: Id) {
+  const { creatures } = battle.world;
+  const ways = waysToCast(battle, caster, battle.rules.get(spell)!);
+  return (
+    !ways.some((way) => Number(way) > 3) &&
+    isBarred(battle, "spells", creatures[caster].at, creatures[id].at)
+  );
+}
 function rollMode(
   battle: Battle,
   attacker: Id,
@@ -427,12 +488,14 @@ function rollMode(
     its.has("restrained") ||
     (prone && near) ||
     creatures[target].cannotSee.includes(attacker) ||
+    !seesInTheDark(battle, target, attacker) ||
     gifts(battle, attacker, "advantage", happening).length > 0;
   const hinders =
     (prone && !near) ||
     mine.has("prone") ||
     mine.has("restrained") ||
-    creatures[attacker].cannotSee.includes(target);
+    creatures[attacker].cannotSee.includes(target) ||
+    !seesInTheDark(battle, attacker, target);
   if (helps === hinders) return "normal";
   return helps ? "advantage" : "disadvantage";
 }
@@ -651,6 +714,13 @@ function targetsOf(
 ): readonly Id[] | string {
   const { creatures } = battle.world;
   const { targets: chosen, area } = rule.spell!;
+  // Its level is that of the slot, which is chosen only later. So a spell that
+  // could come out at level 4 is let through here.
+  const isLow = !waysToCast(battle, caster, rule).some(
+    (way) => Number(way) > 3,
+  );
+  const isReached = (id: Id, from: Place) =>
+    !(isLow && isBarred(battle, "spells", from, creatures[id].at));
   const unread = area && unreadIn(area as never);
   if (unread) {
     const { words } = unread;
@@ -658,7 +728,10 @@ function targetsOf(
     const those = who(words, { world: battle.world, caster, at, targets });
     return typeof those === "string"
       ? those
-      : those.filter((id) => creatures[id].kind !== "object").toSorted();
+      : those
+          .filter((id) => creatures[id].kind !== "object")
+          .filter((id) => isReached(id, creatures[caster].at))
+          .toSorted();
   }
   const isCreature = (id: Id) =>
     creatures[id].kind !== "object" && !creatures[id].dead;
@@ -670,6 +743,7 @@ function targetsOf(
       .filter(
         (id) => isCreature(id) && apart(creatures[id].at, at) <= area.radius,
       )
+      .filter((id) => isReached(id, at))
       .toSorted();
   }
   if (at) return `${rule.id} is not cast at a point`;
@@ -682,9 +756,10 @@ function targetsOf(
   const wrong = targets.find(
     (id) =>
       creatures[id].dead ||
+      !isReached(id, creatures[caster].at) ||
       (chosen.who === "another" && id === caster) ||
       !(chosen.if ?? []).every((one) =>
-        holds(battle.world, one, { me: [caster], target: [id] }),
+        isTrue(battle, one, { me: [caster], target: [id] }),
       ),
   );
   if (wrong !== undefined) return `${wrong} can't be chosen for ${rule.id}`;
@@ -695,6 +770,7 @@ function whyNoCasting(battle: Battle, { id, spell }: Rule, caster: Id) {
   if (isHelpless(battle, caster)) return `${caster} can't take an action`;
   // "Cast in response to a trigger" (spells.md:171).
   if (spell!.time === "reaction") return `${id} needs its trigger`;
+  if ((spell!.time as string) === "minutes") return `${id} takes minutes`;
   if (
     spell!.time === "bonus_action" &&
     !battle.world.creatures[caster].bonusAction
@@ -1054,6 +1130,9 @@ function from(battle: Battle, { instance, event, level }: Cause, by: Id): From {
   return {
     level: level ?? battle.rules.get(instance.rule)!.spell?.level ?? 0,
     sheet: creatures[by],
+    area: unreadIn(
+      (battle.rules.get(instance.rule)!.spell?.area ?? {}) as never,
+    )?.words,
     ...(attacker
       ? { weapon: creatures[attacker].weapons[event.weapon!.name] }
       : {}),

@@ -14,6 +14,7 @@ const FIELDS: Readonly<
 > = {
   // The host reads these again at every question, so nothing can go stale.
   ...{ at: "read anew", prone: "read anew", knockedOut: "read anew" },
+  ...{ inDarkness: "read anew" },
   ...{ cannotSee: "read anew", speed: "read anew", ac: "read anew" },
   ...{ saves: "read anew", weapons: "read anew", spellSaveDc: "read anew" },
   // Less of these is damage, or a loss that somebody may answer.

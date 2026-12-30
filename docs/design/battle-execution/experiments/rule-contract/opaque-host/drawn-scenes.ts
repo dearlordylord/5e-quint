@@ -13,13 +13,14 @@ import type { UnreadScene } from "./scenes";
 
 const goblin = { ...swordsman, hp: 30, maxHp: 30 };
 const EIGHT_DICE = [4, 3, 5, 2, 6, 1, 4, 3];
+const HUT = { at: [100, 0], feet: 10 };
 /** A hut that stands since before the fight. Casting it takes a minute. */
 const inTheHut = (on: string): Instance =>
   ({
     ...{ id: `the hut of ${on}`, rule: "tiny_hut", on, source: "wizard" },
     ...{ at: "/statements/0/do/0", casting: "the hut", since: 0 },
     until: { turnOf: "wizard", fromRound: 4801 },
-    settled: { 0: [100, 0], 1: [100, 0] },
+    settled: { 0: HUT, 1: HUT },
   }) as Instance;
 
 export const drawnScenes: readonly UnreadScene[] = [
@@ -112,6 +113,7 @@ export const drawnScenes: readonly UnreadScene[] = [
     because:
       "Spells of level 3 or lower can't be cast through it (spells.md:5605). Counterspell with a level 3 slot can't reach the Mage outside, so nobody is asked, although the Wizard sees the Mage: the hut is transparent from the inside (spells.md:5607).",
     fails: "The kernel never asks whom a casting can reach",
+    repair: { asksWhomItReaches: true },
     creatures: {
       mage: { ...caster, slots: { 3: 1 }, at: [140, 0] },
       wizard: { ...caster, slots: { 3: 1 }, at: [100, 0] },
@@ -200,5 +202,27 @@ export const drawnScenes: readonly UnreadScene[] = [
       asks("attack roll", "fighter", [12, 3]),
     ],
     end: { "wizard.hp": 40, begun: ["entangle", "spider_climb"] },
+  },
+];
+
+/** Not drawn. It asks why the count of the 91 may be too high. */
+export const probes: readonly UnreadScene[] = [
+  {
+    id: "silence-where-nobody-stands",
+    because:
+      "For the duration no sound can be created within the Sphere, and creatures have the Deafened condition while inside it (spells.md:4978). Nobody has to be there when it is cast.",
+    fails: "An effect begins only on somebody",
+    creatures: {
+      druid: { ...caster, slots: { 2: 1 } },
+      goblin: { ...goblin, at: [90, 0] },
+    },
+    rules: [held("druid", "silence")],
+    steps: [
+      { kind: "cast", caster: "druid", spell: "silence", at: [60, 0] },
+      { sees: { "druid.concentratesOn": "silence" } },
+      inTurn("goblin"),
+      { kind: "move", who: "goblin", to: [60, 0] },
+    ],
+    end: { "goblin.conditions": ["Deafened"] },
   },
 ];
