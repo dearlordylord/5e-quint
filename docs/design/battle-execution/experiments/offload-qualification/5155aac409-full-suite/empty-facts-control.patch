@@ -1,0 +1,15 @@
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index d2f342a998..a50ed40031 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -4399,7 +4399,9 @@ function unaskedFactIssue(
+     sameId[0];
+   if (hole === undefined)
+     return tableFactsSaidBy(fill).length === 0
+-      ? "No open question asks for this answer."
++      ? fill.kind === "targetSpatialFacts"
++        ? null
++        : "No open question asks for this answer."
+       : unaskedAnswerIssue(fill);
+   // A roll asked again keeps what its answer said before.
+   const standing =
