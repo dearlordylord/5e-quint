@@ -45,13 +45,13 @@ const aimsThreeRays = () =>
 
 describe.each(SURFACES)("on the %s surface", (surface) => {
   it.each([
-    { what: "hurts", hitPoints: 20, left: 16, warlockLoses: 4 },
-    // The drop gives the Warlock Dark One's Blessing's Temporary Hit Points
-    // before the second ray, which takes its 2 from them.
-    { what: "drops", hitPoints: 1, left: 0, warlockLoses: 2 },
+    { what: "hurts", hitPoints: 20, left: 16, warlocksLose: [4, 2] },
+    // The drop gives both Warlocks, who are near, the Temporary Hit Points of
+    // Dark One's Blessing, and the later rays take their damage from those.
+    { what: "drops", hitPoints: 1, left: 0, warlocksLose: [2, 0] },
   ])(
     "a Rebuke that $what the Sorcerer comes after its first ray, and the others still strike",
-    async ({ hitPoints, left, warlockLoses }) => {
+    async ({ hitPoints, left, warlocksLose }) => {
       const battle = withHitPoints(sorcererAndTwoWarlocks(), CASTER, hitPoints);
       // Saves the game after each call, and opens it again between the rays.
       await Table.playSaved(surface, battle, async (table) => {
@@ -79,8 +79,9 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
           ifAsked(confirmsEachRelationship),
         ]);
         expect(hitPointsOf(last, CASTER)).toBe(left);
-        expect(lost(last, SECOND_CASTER)).toBe(warlockLoses);
-        expect(lost(last, THIRD_CASTER)).toBe(2);
+        expect(
+          [SECOND_CASTER, THIRD_CASTER].map((id) => lost(last, id)),
+        ).toEqual(warlocksLose);
         expect(responders(last)).toEqual([THIRD_CASTER]);
         const passed = await table.passesOnce(last, []);
         expect(offeredCommands(passed)).toEqual([]);
