@@ -1,0 +1,46 @@
+{
+  "id": "feat_magic_initiate_cleric",
+  "name": "Magic Initiate (Cleric)",
+  "srd": [
+    {
+      "at": "feats.md:37",
+      "quote": "Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat)."
+    },
+    {
+      "at": "feats.md:39",
+      "quote": "You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have."
+    }
+  ],
+  "omits": [
+    "You learn two cantrips of your choice. (The same word says it, without a price.)",
+    "_Spell Change._"
+  ],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "can_cast",
+        "spell": {
+          "chosen": "level 1 spell"
+        },
+        "ability": {
+          "chosen": "ability"
+        },
+        "pay": ["use"]
+      }
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "can_cast",
+        "spell": {
+          "chosen": "level 1 spell"
+        },
+        "ability": {
+          "chosen": "ability"
+        },
+        "pay": ["slot"]
+      }
+    }
+  ]
+}

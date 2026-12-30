@@ -1,0 +1,180 @@
+{
+  "note": "Every word I lacked, written before core.ts or the coded skeletons were opened. A word is counted as vocabulary/README.md defines it: one meaning in one place. An argument is another value from a list that the SRD prints, such as a condition or a skill.",
+  "rules": {
+    "monk_unarmored_defense": {
+      "words": [
+        "give:base_ac",
+        "amount:ability_modifier",
+        "condition:wears_no_armor",
+        "condition:wields_no_shield"
+      ],
+      "arguments": []
+    },
+    "barbarian_extra_attack": {
+      "words": ["give:attacks_per_attack_action"],
+      "arguments": []
+    },
+    "shield_of_faith": { "words": [], "arguments": [] },
+    "entangle": {
+      "words": [
+        "target:square_area",
+        "operation:begin_on_the_area",
+        "give:difficult_terrain",
+        "price:action",
+        "operation:ability_check"
+      ],
+      "arguments": ["condition restrained", "skill athletics"]
+    },
+    "rogue_second_story_work": {
+      "words": ["give:special_speed", "amount:own_speed", "give:use_ability"],
+      "arguments": ["speed climb", "on jump_distance"]
+    },
+    "feat_magic_initiate_cleric": {
+      "words": ["give:can_cast", "chosen_when_the_rule_is_taken"],
+      "arguments": []
+    },
+    "aid": {
+      "words": [
+        "give:more_hit_points",
+        "amount:number",
+        "amount:more_per_slot_level_in_a_begun_effect"
+      ],
+      "arguments": []
+    },
+    "barbarian_primal_knowledge": {
+      "words": [
+        "give:use_ability",
+        "condition:is_active",
+        "give:proficiency",
+        "chosen_when_the_rule_is_taken"
+      ],
+      "arguments": ["on ability_check", "five skills", "rule rage"]
+    },
+    "monk_martial_arts": {
+      "words": [
+        "weapon:unarmed_strike",
+        "weapon:monk_weapons",
+        "condition:wears_no_armor",
+        "condition:wields_no_shield",
+        "condition:wields_only",
+        "give:use_ability",
+        "give:damage_die",
+        "amount:by_level"
+      ],
+      "arguments": ["on attack_roll", "on damage_roll"]
+    },
+    "mastery_topple": {
+      "words": ["dc:attack_save_dc", "lifetime:until_it_is_ended"],
+      "arguments": ["condition prone"]
+    },
+    "fighter_second_wind": {
+      "words": ["operation:heal", "amount:level"],
+      "arguments": []
+    },
+    "alter_self": {
+      "words": [
+        "give:special_speed",
+        "amount:own_speed",
+        "weapon:unarmed_strike",
+        "give:use_ability",
+        "give:damage_die",
+        "give:damage_type",
+        "price:action",
+        "statement:choice_that_can_be_replaced"
+      ],
+      "arguments": [
+        "speed swim",
+        "ability spellcasting",
+        "on attack_roll",
+        "on damage_roll"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "rule": "monk_unarmored_defense",
+      "asked": "Where does a creature's base Armor Class come from, and can a rule set it?"
+    },
+    {
+      "rule": "monk_unarmored_defense",
+      "asked": "Can a rule read the bearer's own ability modifier, level or Proficiency Bonus?"
+    },
+    {
+      "rule": "monk_unarmored_defense",
+      "asked": "Does the Core know what a creature wears and holds?"
+    },
+    {
+      "rule": "barbarian_extra_attack",
+      "asked": "The table says which attacks belong to the action. Does anything refuse a third one?"
+    },
+    {
+      "rule": "entangle",
+      "asked": "Does target another leave the caster out of an area, or is the caster still asked something?"
+    },
+    {
+      "rule": "entangle",
+      "asked": "Can an area stay on the board after the casting?"
+    },
+    {
+      "rule": "entangle",
+      "asked": "Is there any way to say Disadvantage, or that others have Advantage against the bearer?"
+    },
+    {
+      "rule": "entangle",
+      "asked": "Is an action something that can be spent at all, or only the table's word?"
+    },
+    {
+      "rule": "rogue_second_story_work",
+      "asked": "Who counts movement, and does climbing cost anything?"
+    },
+    {
+      "rule": "feat_magic_initiate_cleric",
+      "asked": "How does the sheet record a casting without a slot, and is that how this feat is meant to be written?"
+    },
+    {
+      "rule": "feat_magic_initiate_cleric",
+      "asked": "How does a rule refer to what the player chose when taking it?"
+    },
+    { "rule": "aid", "asked": "How do I write a fixed amount? Is 5d1 meant?" },
+    {
+      "rule": "barbarian_primal_knowledge",
+      "asked": "Does the word hide make anybody roll a check, or is that the table's?"
+    },
+    {
+      "rule": "monk_martial_arts",
+      "asked": "Is an Unarmed Strike a weapon for weapon any, and can it be this_item?"
+    },
+    {
+      "rule": "monk_martial_arts",
+      "asked": "How is a rule installed on an item, and what is this_item in a rule that a creature has?"
+    },
+    {
+      "rule": "mastery_topple",
+      "asked": "Damage against a may after the hit: is the attacker asked for the order first, or offered the may first?"
+    },
+    {
+      "rule": "mastery_topple",
+      "asked": "How long does a condition last that nothing but the creature itself ends?"
+    },
+    {
+      "rule": "fighter_second_wind",
+      "asked": "Which key on the sheet holds the uses of a rule?"
+    },
+    {
+      "rule": "alter_self",
+      "asked": "How does an effect begin that has nothing to say in a fight? statements may not be empty"
+    },
+    {
+      "rule": "alter_self",
+      "asked": "Can an option replace its own instance and keep the Concentration?"
+    },
+    {
+      "rule": "alter_self",
+      "asked": "Is the older Concentration lost before or after the choices of the new spell?"
+    },
+    {
+      "rule": "monk_martial_arts",
+      "asked": "Which word was wrong in a refused rule? The message lists many places"
+    }
+  ]
+}

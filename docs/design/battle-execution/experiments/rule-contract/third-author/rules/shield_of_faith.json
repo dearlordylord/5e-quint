@@ -1,0 +1,64 @@
+{
+  "id": "shield_of_faith",
+  "name": "Shield of Faith",
+  "srd": [
+    {
+      "at": "spells.md:4924",
+      "quote": "Concentration, up to 10 minutes"
+    },
+    {
+      "at": "spells.md:4926",
+      "quote": "A shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
+    }
+  ],
+  "omits": ["Components: V, S, M (a prayer scroll)"],
+  "spell": {
+    "level": 1,
+    "time": "bonus_action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 60
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "target",
+          "lasts": {
+            "kind": "concentration",
+            "upTo": {
+              "amount": 10,
+              "unit": "minute"
+            }
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

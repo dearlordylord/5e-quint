@@ -1,0 +1,43 @@
+{
+  "id": "monk_unarmored_defense",
+  "name": "Unarmored Defense",
+  "srd": [
+    {
+      "at": "classes.md:5147",
+      "quote": "While you aren't wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "base_ac",
+        "is": {
+          "kind": "sum",
+          "of": [
+            10,
+            {
+              "kind": "ability_modifier",
+              "ability": "dex"
+            },
+            {
+              "kind": "ability_modifier",
+              "ability": "wis"
+            }
+          ]
+        }
+      },
+      "while": [
+        {
+          "kind": "wears_no_armor",
+          "who": "me"
+        },
+        {
+          "kind": "wields_no_shield",
+          "who": "me"
+        }
+      ]
+    }
+  ]
+}
