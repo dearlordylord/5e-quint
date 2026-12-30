@@ -211,19 +211,26 @@ async function fighterHoldsTheGreatswordTwoHanded(
           weapon: "weapon_greatsword:one_handed",
         }),
       ).toMatchObject([{ code: "invalidChoice" }]);
-      // The Shield and the Greatsword held two-handed, in either order.
-      for (const answers of [
-        { shield: "equipment_shield", weapon: "weapon_greatsword:two_handed" },
-        { weapon: "weapon_greatsword:two_handed", shield: "equipment_shield" },
-      ])
+      // The Shield and the Greatsword held two-handed, in either order: the
+      // answer that comes second is refused, and told how to go on.
+      for (const [answers, message] of [
+        [
+          {
+            shield: "equipment_shield",
+            weapon: "weapon_greatsword:two_handed",
+          },
+          'A two-handed grip leaves no hand for the Shield. Answer the weapon question with a one-handed option or "none".',
+        ],
+        [
+          {
+            weapon: "weapon_greatsword:two_handed",
+            shield: "equipment_shield",
+          },
+          'A weapon held two-handed leaves no hand for a Shield. Answer the Shield question with "none".',
+        ],
+      ] as const)
         expect(await refusedAnswers(table, draftId, revision, answers)).toEqual(
-          [
-            {
-              code: "invalidChoice",
-              message:
-                "Weapon main:weapon_greatsword is held two-handed, which leaves no hand for a shield or an off-hand weapon.",
-            },
-          ],
+          [{ code: "invalidChoice", message }],
         );
     },
   });
