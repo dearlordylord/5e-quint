@@ -2,25 +2,19 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Stable public qualification
+## Current wave · Mounted lethal interruptions
 
-[Wave 9](oracle/reports/2026-12-30-wave9-stable-public.md) closes the staged finite scheduler qualification. The specifically authorized non-20 `Dying.dying_turn` result uses actual finite advancement with all original premises, Natural 20 recovery and exact ended-state handling preserved. The restricted literal corollary has a checked adjacent-active domain, permitting Stable creatures elsewhere. The [existing oracle](oracle/StableDyingTurnObstruction.lean) retains the negative and proves both positive branches. Prior public resource, pending-frame, life and same-turn guarantees keep their statements; [Wave 8](oracle/reports/2026-12-30-wave8-stable-dying.md) records the earlier boundary.
+[Wave 10](oracle/reports/2026-12-30-wave10-mounted-interruption.md) checks fresh Find Steed and Phantom Steed against the same lethal, mount-targeted Opportunity Attack, with a declined control. All three actual runtime histories and the exact-byte typecheck pass. They contain 80 submitted requests, 78 accepted requests and two expected atomic refusals, with no completed battle. Find Steed disappears and its rider can move on foot; dead Phantom Steed retains its rider and zero movement payment until genuine ten-round expiry. The control pays the mount's 10-foot movement and the rider's remaining 15 feet to dismount. Independent Phantom execution reproduces the full raw history exactly. No production defect is observed.
 
-Fresh ordinary gate, native and OracleRun pass. On current production after #1771, the historical native fails the original input18 temporary-HP grant; final native passes it and five controls. Six histories contain 115 accepted inputs, one expected refusal and 159 callbacks; none is a completed battle. Independent final18 execution and nonauthor proof/code/raw reviews pass. All 114 scenarios retain their outputs. The fixed 384 files return 312 agreements, 71 existing known divergences and one explicit skip, with no new signatures or infrastructure failures and all deltas explained.
+A reached private movement-owner fault makes the dead Phantom pay 10 feet and fails the intended counter assertion; the declined control passes with zero hits. Corrected source-bound Quint MBT passes three owners and 24 traces. The first fault attempt correctly rejected foreign dependency links before any test; those same links make the first MBT pass diagnostic only. Local links are repaired and the same three owners pass with unchanged source/link pins, without a broad sweep. Named-action reach is 16/20 mounted, 7/8 fading and 4/5 selected identity. Their specifications do not include OA-interrupted mounted departure. Production API traces, Quint MBT and MCP play answer separate questions; no MCP readiness or new Lean support is claimed.
 
-The first full replay exposed unread Hex curse metadata. Its target effect now retains that data, restoring existing partial support without adding ignores, cuts or normalization exceptions. Remove Curse and the structured Major Image profile remain unsupported. F79 stale metadata and the owed-Attack skip stay explicit. These Lean/native/SDK checks do not replace Quint MBT or MCP play.
+[Wave 9](oracle/reports/2026-12-30-wave9-stable-public.md) remains accepted and closed: finite Stable traversal, authorized Dying non-20 result and restricted literal corollary retain the other public laws. Its ordinary gate, native, public-path histories, 114 scenarios and fixed 384-file qualification are not repeated here. The [#1333 diagnostic](oracle/issue1333.md) remains historical at `0b267d62…`; [the existing issue](https://github.com/dearlordylord/5e-quint/issues/1333#issuecomment-8209805687) stays open. More Ready, #1716 or Stable variants have poor returns.
 
-The [#1333 diagnostic](oracle/issue1333.md) remains historical at production `0b267d62…`: eight Sphere/Cloudkill/Readied Ray histories, three RAW passes and five failures, all independently replayed. [The existing issue](https://github.com/dearlordylord/5e-quint/issues/1333#issuecomment-8209805687) remains open; no new repetition, production fix or closure is claimed. More Ready/#1716/Stable variants have poor returns.
+Authored scope remains formal only. While `MASTER-HOLD` exists, only the integrator pushes master. A complete reviewed candidate can land by normal fast-forward when the hold is absent and the fresh master is covered by its evidence.
 
-Authored scope remains formal only; production, Quint, workflows, BEDR and suppressions are unchanged. While `MASTER-HOLD` exists, only the integrator pushes master. A complete reviewed candidate can land by normal fast-forward only when the hold is absent.
+## Next decision
 
-## Next waves
-
-| Candidate | Concrete boundary | Evidence needed |
-| --- | --- | --- |
-| Mounted movement interrupted by a lethal Opportunity Attack | Find Steed disappears; Phantom Steed retains its dead fading body and rider | One actual cast/mount/move pair, accepted lethal Reaction, canceled movement payment, preserved resource/source identity and next lawful decision. Keep its Quint MBT owner; no broad corpus expansion. |
-
-When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
+Stop expanding the mounted pair after its bounded qualification. More permutations or unchanged saved-corpus sweeps have poor returns. A further campaign needs a concrete new interaction absent from existing checks; the broad later candidates below are not evidence of such a gap.
 
 ## Later candidates
 
