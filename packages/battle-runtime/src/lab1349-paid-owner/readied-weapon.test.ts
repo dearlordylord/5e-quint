@@ -1,80 +1,14 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as Result from "effect/Result";
 import * as transactions from "../battle-runtime-transaction.ts";
-import * as nativeAttacks from "../battle-reducer/opportunity-attacks.ts";
-import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import {
   damageRollFillWithGroups,
   interruptDecisionFill,
 } from "../battle-runtime.test-support.ts";
-import {
-  A,
-  B,
-  battleOf,
-  huntTable,
-  longsword,
-  person,
-  slotsSpent,
-  spells,
-} from "../hunt-reactions-table.test-support.ts";
-import { resolveCoreReadiedWeaponAttack } from "./candidate-readied-weapon.ts";
+import { A, B, slotsSpent } from "../hunt-reactions-table.test-support.ts";
+import { selected, weaponTable } from "./readied-weapon.test-support.ts";
 
-const implementationId = "lab1349/readied-weapon-core";
-
-function weaponTable(saved: boolean) {
-  const initial = battleOf(
-    false,
-    person(A, 40, 30, longsword),
-    person(B, 30, 30, spells(["shield"], 1)),
-  );
-  // Each accepted choice consumes its token. Another accepted branch needs
-  // its own restored continuation, not reuse of the first branch's live pair.
-  return huntTable(initial.session(), saved, false);
-}
 afterEach(() => vi.restoreAllMocks());
-
-function selected() {
-  const settle = transactions.settleBattleRuntimeTransaction;
-  const restore = transactions.restoreBattleRuntimeContinuation;
-  let latest: transactions.BattleRuntimeTransactionResult | undefined;
-  const resolve: BattleProcedureRoute["resolve"] = ({ input }) => {
-    const subject = input.subject;
-    if (
-      subject.tag !== "runtimeCommand" ||
-      subject.command !== "releaseReadiedAttack"
-    )
-      throw new Error("Expected the admitted readied weapon.");
-    return resolveCoreReadiedWeaponAttack({ ...input, subject });
-  };
-  const dependencies = new Map([[implementationId, resolve]]);
-  vi.spyOn(transactions, "settleBattleRuntimeTransaction").mockImplementation(
-    (input) => {
-      latest = settle({
-        ...input,
-        interruptProcedureDeployment: {
-          selectOfferedInterruptProcedure: (subject) =>
-            subject.tag === "runtimeCommand" &&
-            subject.command === "releaseReadiedAttack"
-              ? implementationId
-              : undefined,
-          dependencies,
-        },
-      });
-      return latest;
-    },
-  );
-  vi.spyOn(transactions, "restoreBattleRuntimeContinuation").mockImplementation(
-    (continuation, catalog) => restore(continuation, catalog, dependencies),
-  );
-  vi.spyOn(nativeAttacks, "resolveOpportunityAttackCommand").mockImplementation(
-    () => {
-      throw new Error(
-        "The selected Core attack returned to the whole native resolver.",
-      );
-    },
-  );
-  return () => latest;
-}
 
 test.each([false, true])(
   "shared weapon hit, saved at each question=%s",
