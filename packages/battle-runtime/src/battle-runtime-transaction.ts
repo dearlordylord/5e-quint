@@ -4510,33 +4510,40 @@ function questionsAfterAnswers(
   input: OperationToResolve,
   index: number,
 ): QuestionsForAnswer | "notAskedYet" | null {
-  const { operation } = input;
   const evaluated = resolveOperationAnswers({
     ...input,
-    operation: operationUpToAnswer(operation, index),
+    operation: operationUpToAnswer(input.operation, index),
   });
   const before =
     evaluated.kind === "deferredCoreReturn" ? undefined : evaluated.resolution;
-  const answered = answersOf(operation)[index]?.holeId;
-  // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
-  if (
-    before?.tag !== "needsHoles" ||
-    before.envelope.frontier.kind !== "holes"
-  ) {
-    const offered = questionsOffered(input);
-    if (index === 0 || offered.some(({ holeId }) => holeId === answered))
-      return { holes: offered };
-    return before === undefined || before.tag === "invalid"
-      ? null
-      : "notAskedYet";
-  }
-  const { session, envelope } = before;
-  const { holes } = before.envelope.frontier;
+  const answered = answersOf(input.operation)[index]?.holeId;
+  const asks = ({ holes }: QuestionsForAnswer) =>
+    holes.some(({ holeId }) => holeId === answered);
+  const open = questionsOpenAfter(before);
   // The act begun doesn't ask what only its offer lists, so it isn't begun then.
-  return holes.some(({ holeId }) => holeId === answered)
-    ? { holes, retry: { session, envelope } }
-    : { holes: questionsOffered(input) };
+  if (open !== undefined && asks(open)) return open;
+  const offered = { holes: questionsOffered(input) };
+  // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
+  if (open !== undefined || index === 0 || asks(offered)) return offered;
+  return stopsAnswers(before) ? null : "notAskedYet";
 }
+
+function questionsOpenAfter(
+  before: BattleRuntimeResolutionResult | undefined,
+): QuestionsForAnswer | undefined {
+  if (before?.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
+    return undefined;
+  const { session, envelope } = before;
+  return {
+    holes: before.envelope.frontier.holes,
+    retry: { session, envelope },
+  };
+}
+
+/** Whether the answers so far have a refusal, or a Core's return, of their own. */
+const stopsAnswers = (
+  before: BattleRuntimeResolutionResult | undefined,
+): boolean => before === undefined || before.tag === "invalid";
 
 /**
  * The questions listed with an act, or with the Reaction that the decision

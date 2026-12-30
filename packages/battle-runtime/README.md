@@ -21,6 +21,11 @@ Runtime cannot see the mistake
 token themselves, so they show each question under an id that names its asking
 ([question instance](../mcp/src/battle-question-instance.ts)).
 
+A host may send several answers together as long as each question was shown or
+follows at once. If a Reaction window or the act's end comes first, the whole
+submission is refused, because the answer could stand for a question that the
+table never saw ([test](src/answer-behind-reaction-window.test.ts)).
+
 One [spell declaration](src/battle-reducer/spell-procedure-profiles/registry.ts)
 supplies admission and execution views. Deriving them from one declaration
 replaces wiring that agreed only on repeated procedure strings.

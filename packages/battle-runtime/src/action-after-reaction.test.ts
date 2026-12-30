@@ -9,6 +9,7 @@
 // (b) and (c) save and load the battle at every question. The play they are
 // compared with doesn't, so that what a save loses shows too.
 // A Reaction that drops the creature in the middle of its action is played last.
+import { ANSWER_AHEAD_OF_QUESTION_MESSAGE } from "./battle-runtime-transaction.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { classLevel, Hp, movementFeet, resourceCount } from "@dnd/shared/types";
 import { Result } from "effect";
@@ -1321,7 +1322,9 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
     expectTheTurnToEnd(end);
   });
 
-  test("loses a Cleave whose answers all came with the attack", () => {
+  // The Cleave's answers lie behind the target's Hellish Rebuke, which drops the
+  // attacker. Sent with the attack they are refused; asked in turn, no Cleave comes.
+  test("loses a Cleave, and can't send its answers with the attack", () => {
     const { acts } = actionCalled("a Cleave past the target");
     const play: Omit<Play, "reactions"> = {
       session: battle(actionCalled("a Cleave past the target"), {
@@ -1334,11 +1337,10 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
     };
     const declined = played({ ...play, reactions: "declined" });
     expect(hitPointsOf(declined.end, secondTargetId)).toBeLessThan(200);
-    const { end } = played({
-      ...play,
-      reactions: "taken",
-      ahead: declined.given,
-    });
+    expect(() =>
+      played({ ...play, reactions: "taken", ahead: declined.given }),
+    ).toThrow(ANSWER_AHEAD_OF_QUESTION_MESSAGE);
+    const { end } = played({ ...play, reactions: "taken" });
     expect(hitPointsOf(end, attackerId)).toBe(0);
     expect(hitPointsOf(end, targetId)).toBe(
       hitPointsOf(declined.end, targetId),

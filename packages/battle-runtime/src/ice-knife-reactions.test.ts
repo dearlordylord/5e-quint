@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import * as Result from "effect/Result";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  ANSWER_AHEAD_OF_QUESTION_MESSAGE,
   settleBattleRuntimeTransaction,
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
@@ -184,6 +185,8 @@ function castIceKnife(
   options: {
     readonly roundTrip?: boolean;
     readonly initialFills?: readonly BattleFill[];
+    /** Sent together at the first question after a Reaction window. */
+    readonly answersAfterWindow?: readonly BattleFill[];
     readonly observeAnswer?: (fill: BattleFill) => void;
     readonly concentration?: (
       hole: Extract<BattleHole, { kind: "concentrationSavingThrow" }>,
@@ -196,6 +199,15 @@ function castIceKnife(
 ) {
   const { subject } = spellAct({ session, spellId: ICE_KNIFE });
   const windows: Window["trigger"][] = [];
+  const answersOnceClosed = (open: BattleHole) => {
+    const { answersAfterWindow = [] } = options;
+    const next = answersAfterWindow.findIndex(
+      ({ holeId }) => holeId === open.holeId,
+    );
+    return windows.length === 0 || next === -1
+      ? undefined
+      : answersAfterWindow.slice(next);
+  };
   let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
     session,
     transaction: null,
@@ -231,7 +243,7 @@ function castIceKnife(
           : {
               kind: "ordinarySubject",
               subject: frontier.replaySubject,
-              fills: [
+              fills: answersOnceClosed(frontier.holes[0]) ?? [
                 recordAnswer(
                   frontier.holes[0].kind === "concentrationSavingThrow" &&
                     options.concentration !== undefined
@@ -352,7 +364,8 @@ function releaseRay(state: BattleState): BattleInterruptDecision {
 const SPELL_DAMAGE = ATTACK_DAMAGE + BURST_DAMAGE[0] + BURST_DAMAGE[1];
 
 describe("Reactions to Ice Knife", () => {
-  test("batched future burst answers keep separate hit and burst concentration receipts", () => {
+  // Once the window on the casting has closed, nothing comes between the answers.
+  test("batched burst answers keep separate hit and burst concentration receipts, but not from before a window", () => {
     const answers: BattleFill[] = [];
     const sequential = castIceKnife(
       iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
@@ -363,11 +376,19 @@ describe("Reactions to Ice Knife", () => {
     expect(
       answers.filter((fill) => fill.kind === "concentrationSavingThrow"),
     ).toHaveLength(2);
+    expect(() =>
+      castIceKnife(
+        iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
+        decline,
+        defenderId,
+        { initialFills: answers },
+      ),
+    ).toThrow(ANSWER_AHEAD_OF_QUESTION_MESSAGE);
     const batched = castIceKnife(
       iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
       decline,
       defenderId,
-      { initialFills: answers, roundTrip: true },
+      { answersAfterWindow: answers, roundTrip: true },
     );
     expect(batched).toEqual(sequential);
     expect(batched.damage).toBe(SPELL_DAMAGE);

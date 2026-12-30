@@ -661,11 +661,14 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
 
   test("the hit still ends when the battle is saved and loaded at each question", () => {
     const { session, subject, answers } = quarterstaffHitBeforeKnockOut();
+    // The damage is asked only once the window on the failed save has closed.
+    const beforeWindow = answers.slice(0, -1);
+    const damage = answers.slice(-1);
     const window = reopened(
       settleBattleRuntimeTransaction({
         session,
         transaction: null,
-        operation: { kind: "ordinarySubject", subject, fills: answers },
+        operation: { kind: "ordinarySubject", subject, fills: beforeWindow },
       }),
     );
     const declined = settleBattleRuntimeTransaction({
@@ -679,13 +682,17 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
         ),
       },
     });
+    const struck = settleBattleRuntimeTransaction({
+      ...reopened(declined),
+      operation: { kind: "ordinarySubject", subject, fills: damage },
+    });
     const knockOut = attackDamageDispositionFill(
-      transactionHoleForTest(declined, "attackDamageDisposition"),
+      transactionHoleForTest(struck, "attackDamageDisposition"),
       { kind: "knockOut" },
     );
     expect(
       settleBattleRuntimeTransaction({
-        ...reopened(declined),
+        ...reopened(struck),
         operation: { kind: "ordinarySubject", subject, fills: [knockOut] },
       }).tag,
     ).toBe("settled");
