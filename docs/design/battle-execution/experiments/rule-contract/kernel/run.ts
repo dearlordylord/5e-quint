@@ -1,10 +1,16 @@
 // Plays every scene with a kernel and the fake host.
 //   run.ts scenes            the kernel, and beside it a kernel that says nothing
 //   run.ts orders            the same questions in every order of installation
+//   run.ts restarts          a new process at every question
+//   run.ts controls          broken kernels, data and hosts must be noticed
+//   run.ts boundary          what the kernel can see, and that it names no rule
 import { isDeepStrictEqual } from "node:util";
 import { UNWRITTEN } from "../prototype/settings";
+import { checkBoundary } from "./boundary";
+import { checkControls } from "./controls";
 import { asCore, groups, others } from "./judges";
 import { kernelOf } from "./kernel";
+import { checkRestarts } from "./restarts";
 import { silentKernel } from "./silent";
 
 const [what = "scenes"] = process.argv.slice(2);
@@ -71,5 +77,12 @@ if (what === "scenes") {
     report(problem, `${id} in ${orders.length} orders`);
   }
   console.log(`${total} orders`);
-} else throw new Error(`Unknown check: ${what}`);
-process.exitCode = failed ? 1 : 0;
+} else if (what === "controls") checkControls(report);
+else if (what === "boundary")
+  for (const { line, problem } of checkBoundary()) report(problem, line);
+else if (what === "restarts") void checkRestarts(report).then(finish);
+else throw new Error(`Unknown check: ${what}`);
+finish();
+function finish() {
+  process.exitCode = failed ? 1 : 0;
+}

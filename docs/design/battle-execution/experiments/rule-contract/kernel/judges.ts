@@ -75,7 +75,7 @@ export const groups: Readonly<Record<string, readonly Judge[]>> = {
 export const every: readonly Judge[] = Object.values(groups).flat();
 
 /** Plays a critical scene to its end and returns the save. */
-function playedCritical(core: Core, id: string): Save {
+export function criticalSave(core: Core, id: string): Save {
   const scene = criticalScenes.find((one) => one.id === id)!;
   let save = battle({ creatures: scene.creatures, rules: scene.rules });
   for (const step of scene.steps) {
@@ -108,7 +108,7 @@ export function laterNativeAttackProblem(core: Core): string | undefined {
     }
     return undefined;
   };
-  let save = playedCritical(core, first);
+  let save = criticalSave(core, first);
   const problem = see(save, expected.inTheSameTurn);
   if (problem) return problem;
   save = saved(take(core, save, { action: { kind: "end_turn" } }));
