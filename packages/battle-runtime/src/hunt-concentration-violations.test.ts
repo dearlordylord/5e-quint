@@ -25,7 +25,6 @@ import {
   askedOf,
   attack,
   dice,
-  effectKinds,
   endTurn,
   hp,
   loses,

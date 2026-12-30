@@ -2,7 +2,6 @@ import * as Arr from "effect/Array";
 import type {
   BattleHole,
   BattleResolutionResult,
-  BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
