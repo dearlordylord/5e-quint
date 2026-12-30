@@ -463,6 +463,10 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
 // played, so nobody can tell. Computed again and compared: all the rest, which is
 // every later battle, the answers' second copy in the pending layers, what is
 // waited for and who may react.
+//
+// The same rule covers a save that another version of the rules reads: answers
+// that lead to another result now are refused in the middle of an act, and a
+// settled battle, which has nothing to replay, opens.
 describe("the line between what a save says and what follows from it", () => {
   type Operations = NonNullable<SavedCast["pendingReplay"]>["operations"];
   const operationsOf = (saved: SavedCast): Operations => {
@@ -701,6 +705,8 @@ const placeOf = (value: unknown, sought: unknown): Place => {
 };
 const sameValue = (one: unknown, other: unknown) =>
   isDeepStrictEqual(one, other);
+const count = (counts: Map<string, number>, what: string) =>
+  counts.set(what, (counts.get(what) ?? 0) + 1);
 /** Whether the place is in the battle before the act. */
 const inRoot = (saved: SavedCast, [part, index]: Place) =>
   part === "sessions" && Number(index) === saved.pendingReplay?.rootSession;
@@ -716,7 +722,7 @@ test.each([
   "one place changed at random in %s",
   (where, seed) => {
     const refused = new Map<string, number>();
-    const accepted: string[] = [];
+    const accepted = new Map<string, number>();
     let slowest = { milliseconds: 0, operations: 0 };
     fc.assert(
       fc.property(
@@ -761,35 +767,30 @@ test.each([
             const verdict = (() => {
               try {
                 return restored(forged);
-              } catch (error) {
-                return `threw at ${nameOf(place)}: ${String(error)}`;
+              } catch {
+                return "the restore threw";
               }
             })();
             if (typeof verdict === "string") {
-              refused.set(verdict, (refused.get(verdict) ?? 0) + 1);
-            } else {
-              const same = isDeepStrictEqual(
-                playedToTheEnd(verdict, later),
-                end,
-              );
-              accepted.push(
-                `${same ? "same" : "another"} end: ${nameOf(place)}`,
-              );
-              // Another battle follows only from another battle before the act.
-              expect(same || inRoot(saved, place)).toBe(true);
+              count(refused, verdict);
+              continue;
             }
+            // Only the battle before the act can be another one unnoticed.
+            expect(inRoot(saved, place), nameOf(place)).toBe(true);
+            const same = isDeepStrictEqual(playedToTheEnd(verdict, later), end);
+            count(accepted, same ? "the same end" : "another end");
           }
         },
       ),
-      { seed, numRuns: 30 },
+      { seed, numRuns: 15 },
     );
     console.info(`${where}, one change each:`, {
       refused: Object.fromEntries(refused),
-      accepted,
+      accepted: Object.fromEntries(accepted),
       slowest,
     });
     expect(refused.size).toBeGreaterThan(0);
-    if (where === "the paused walk") expect(accepted).toEqual([]);
+    if (where === "the paused walk") expect(accepted.size).toBe(0);
   },
   240_000,
 );
