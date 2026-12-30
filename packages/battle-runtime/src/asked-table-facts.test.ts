@@ -37,7 +37,6 @@ import {
   cureWoundsUnitId,
   fireBoltUnitId,
   massCureWoundsUnitId,
-  sacredFlameUnitId,
   spellCasterId,
   spellTargetId,
   spikeGrowthAreaId,
@@ -404,18 +403,24 @@ describe("a question that asks for a part of the facts", () => {
   });
 });
 
-// SRD 5.2.1 spells.md, "Sacred Flame": "The target gains no benefit from Half
-// Cover or Three-Quarters Cover for this save." Total Cover still counts.
+// SRD 5.2.1 spells.md, "Resilient Sphere": "encloses a Large or smaller creature
+// or object within range", with a Dexterity save that cover helps, and no word
+// of sight, which would ask for the distance too.
 test("a spell without an attack roll asks for its target's cover, and not for the distance", () => {
-  const session = spellBattle({ cantrips: [spellRecord(sacredFlameUnitId)] });
+  const spellId = "resilient_sphere";
+  const session = spellBattle({
+    preparedSpells: [spellRecord(spellId)],
+    spellSlots: [{ spellLevel: 4, count: 1 }],
+  });
   const { subject, initialHoles } = spellAct({
     session,
-    spellId: sacredFlameUnitId,
+    spellId,
+    slotLevel: 4,
   });
   const casts = (ruling: Partial<Extract<Fact, { kind: "spellTarget" }>>) => {
     const fill = spellTargetFill(
       findHole(initialHoles, "targetChoice"),
-      sacredFlameUnitId,
+      spellId,
       spellCasterId,
       spellTargetId,
     );

@@ -17,9 +17,10 @@ has reviewed this. Nothing is repaired. Scenes:
 where each red scene is a `test.fails`, and
 [what is right](../../../../../../packages/battle-runtime/src/hunt-surface-ambiguity-lawful.test.ts).
 
-**Repaired since: row 2 below.** The nine spells whose question already said
-that sight is needed now enforce it. The rest of this page describes the base
-named above. The choice was to ask as an attack does. The question says that the
+**Repaired since: rows 1 to 3 below, except Vicious Mockery.** The nine spells
+whose question already said that sight is needed now enforce it, and fourteen of
+the fifteen records that lacked the word have it. The rest of this page describes
+the base named above. The choice was to ask as an attack does. The question says that the
 caster must see its targets, and takes `targetSightFacts` with the distance.
 Trusting the table to leave a target out was dropped, because the battle alone
 knows that a creature is Invisible, and a table that volunteered fog was refused.
@@ -42,8 +43,19 @@ said that sight is needed, and `spells.md:4615` asks only for "a Large or smalle
 creature or object within range". Its caster now encloses a creature that it
 can't see.
 
-**Next question.** Rows 1 and 3: how do the 15 records say that their target must
-be seen, without the spells vanishing from battle?
+The fourteen records say `visibility: "caster_can_see"`, and the word is a rule
+fact of every spell (`casterMustSeeTargets`), so no reader has to know it. Six
+readers refused a record that has it, and learned to admit it first. A count
+before and after guards this: 598 Units, 260 of them admitted, each by the same
+reader. It caught Bane and Enthrall on the way, which one of two checks in their
+reader still refused. The published format gained one optional field, on "any
+number of" targets, for Enthrall.
+
+**Next question.** May Surface get a second word, `caster_can_see_or_hear`? Only
+Vicious Mockery needs it: "one creature you can see or hear within range"
+(`spells.md:5768`). The question would then ask the table whether the caster
+hears an unseen target. Without the word its record stays silent, and the battle
+offers a target that the caster can neither see nor hear.
 
 ## What goes wrong, the lowest level first
 

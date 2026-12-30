@@ -272,6 +272,17 @@ describe("Support profile admission issue paths", () => {
     },
   );
 
+  // Every spell carries the word as a rule fact, so this reader drops nothing.
+  test("keeps the sight that a roll modifier's record needs of its target", () => {
+    const admitted = rollModifierProfile.admitMechanics(
+      sourceWith("bane", (mechanics) => mechanics),
+    );
+    expect(admitted).toMatchObject({
+      tag: "supported",
+      admitted: { facts: { casterMustSeeTargets: true } },
+    });
+  });
+
   test.each([
     [
       "typeFilter",
@@ -285,14 +296,6 @@ describe("Support profile admission issue paths", () => {
       (selection: TargetSelection): TargetSelection => ({
         ...selection,
         stateFilter: ["dead"] as const,
-      }),
-    ],
-    [
-      "visibility",
-      (selection: TargetSelection): TargetSelection => ({
-        ...selection,
-        disposition: "willing",
-        visibility: "caster_can_see",
       }),
     ],
   ] as const)(
