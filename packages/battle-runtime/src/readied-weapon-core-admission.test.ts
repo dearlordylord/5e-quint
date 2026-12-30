@@ -44,6 +44,9 @@ test("native K9 reaches Shield, keeps the original roll and resumes the turn", (
   expect(table.window().decisionHole.trigger).toBe("attackHit");
   table.take(B, "castTriggeredReactionSpell");
   table.walk(B, 20);
+  expect(
+    table.log.filter((question) => question === "attackRoll"),
+  ).toHaveLength(1);
   expect([table.asks(), table.hp(B), slotsSpent(table, B)]).toEqual([
     "nothing",
     30,
