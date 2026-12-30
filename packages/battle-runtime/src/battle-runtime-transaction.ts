@@ -3252,7 +3252,7 @@ function settleTransactionOperation(
     );
   const { moveDamageRoute, interruptRoute } = selected.success;
   if (
-    !selectedCoreChildCanBegin(coreWait, input.procedureRoute ?? interruptRoute)
+    !selectedCoreChildCanBegin(input.session.state, coreWait, input.procedureRoute ?? interruptRoute)
   ) {
     return selectedCoreWaitDefect(
       input.session,
@@ -3667,15 +3667,38 @@ function procedureRouteWithCoreWait(
 }
 
 function selectedCoreChildCanBegin(
+  state: BattleRuntimeSession["state"],
   waiting: CoreWaitOwner | undefined,
   selected: BattleProcedureRoute | undefined,
 ): boolean {
   if (waiting === undefined || selected === undefined) return true;
+  const checkpoint = currentInterruptCheckpoint(state);
   return (
-    waiting.top.parent === null &&
+    checkpoint !== null &&
+    selected.checkpoint === interruptCheckpointIdentity(checkpoint) &&
     selected.implementationId === waiting.top.route.implementationId &&
-    selected.checkpoint === waiting.top.control.binding.nativeCheckpoint
+    coreActivationsMatch(state, waiting.top) &&
+    selectedCheckpointHasParent(state, selected.checkpoint, waiting.top.control.binding)
   );
+}
+
+function selectedCheckpointHasParent(
+  state: BattleRuntimeSession["state"],
+  child: import("./battle-reducer/interrupt-checkpoint-identity.ts").InterruptCheckpointIdentity,
+  parent: import("./battle-core-wait.ts").CoreWaitBinding,
+): boolean {
+  let belowChild = false;
+  for (let index = state.interruptStack.length - 1; index >= 0; index--) {
+    const entry = state.interruptStack[index];
+    if (entry?.kind !== "interruptCheckpoint") continue;
+    if (!belowChild) {
+      belowChild = interruptCheckpointIdentity(entry.frame) === child;
+      continue;
+    }
+    if (entry.frame.activeInterrupt?.procedureRouteId !== undefined)
+      return matchesCoreWaitOuter(entry.frame, parent);
+  }
+  return false;
 }
 
 function settleInvocationReturn(
@@ -3887,12 +3910,15 @@ function coreActivationsMatch(
     activation = activation.parent
   ) {
     if (!coreWaitRemainsOpen(state, activation.control.binding)) return false;
-    if (
-      activation.parent !== null &&
-      activation.control.binding.outerCheckpoint !==
-        activation.parent.control.binding.nativeCheckpoint
-    )
-      return false;
+    const parent = activation.parent;
+    if (parent !== null) {
+      const binding = activation.control.binding;
+      const parentBinding = parent.control.binding;
+      const related = activation.route.id === parent.route.id
+        ? binding.outerCheckpoint === parentBinding.outerCheckpoint
+        : selectedCheckpointHasParent(state, binding.outerCheckpoint, parentBinding);
+      if (!related) return false;
+    }
   }
   return true;
 }
