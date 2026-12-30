@@ -24028,8 +24028,8 @@
         "group": "class-starting-equipment-unit-refs",
         "label": "SRD class concrete equipment refs",
         "metrics": {
-          "denominator": 31,
-          "numerator": 31,
+          "denominator": 38,
+          "numerator": 38,
           "percent": "100%"
         },
         "rows": [
@@ -24053,6 +24053,16 @@
             "sourceRecordPath": "packages/surface/content/weapon_handaxe.json",
             "status": "installed",
             "unitId": "weapon_handaxe"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_bard",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24094,6 +24104,26 @@
             "sourceRecordPath": "packages/surface/content/weapon_mace.json",
             "status": "installed",
             "unitId": "weapon_mace"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "shield",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/equipment_shield.json",
+            "status": "installed",
+            "unitId": "equipment_shield"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24209,6 +24239,26 @@
           },
           {
             "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_chain_mail.json",
+            "status": "installed",
+            "unitId": "armor_chain_mail"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "shield",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/equipment_shield.json",
+            "status": "installed",
+            "unitId": "equipment_shield"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
             "kind": "weapon",
             "ownerUnitId": "class_paladin",
             "ready": true,
@@ -24227,6 +24277,16 @@
             "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
             "status": "installed",
             "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_ranger",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_studded_leather_armor.json",
+            "status": "installed",
+            "unitId": "armor_studded_leather_armor"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24322,6 +24382,16 @@
           },
           {
             "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_warlock",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
             "kind": "weapon",
             "ownerUnitId": "class_warlock",
             "ready": true,
@@ -24354,7 +24424,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 31
+          "installed": 38
         }
       },
       {
@@ -24392,7 +24462,7 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "armor",
-            "ownerUnitId": "class_rogue",
+            "ownerUnitId": "class_bard",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
             "sourceRecordPath": "packages/surface/content/armor_leather.json",
@@ -24579,8 +24649,8 @@
       }
     ],
     "metrics": {
-      "denominator": 226,
-      "numerator": 226,
+      "denominator": 233,
+      "numerator": 233,
       "percent": "100%"
     },
     "openBlockerCount": 0

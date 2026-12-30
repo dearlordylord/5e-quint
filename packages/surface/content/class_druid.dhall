@@ -248,8 +248,8 @@
   [ { coinsGp = 9
     , id = "option_a"
     , items = Some
-      [ { itemName = Some "Leather Armor", kind = "draft_owned_item", unitId = None Text, authoredItemId = None Text, spellcastingFocusKind = None Text }
-      , { itemName = Some "Shield", kind = "draft_owned_item", unitId = None Text, authoredItemId = None Text, spellcastingFocusKind = None Text }
+      [ { itemName = None Text, kind = "unit_ref", unitId = Some "armor_leather", authoredItemId = None Text, spellcastingFocusKind = None Text }
+      , { itemName = None Text, kind = "unit_ref", unitId = Some "equipment_shield", authoredItemId = None Text, spellcastingFocusKind = None Text }
       , { itemName = None Text, kind = "unit_ref", unitId = Some "weapon_sickle", authoredItemId = None Text, spellcastingFocusKind = None Text }
       , { itemName = None Text, kind = "unit_ref_with_spellcasting_focus", unitId = Some "weapon_quarterstaff", authoredItemId = Some "Druidic Focus (Quarterstaff)", spellcastingFocusKind = Some "druidic" }
       , { itemName = Some "Explorer's Pack", kind = "draft_owned_item", unitId = None Text, authoredItemId = None Text, spellcastingFocusKind = None Text }
