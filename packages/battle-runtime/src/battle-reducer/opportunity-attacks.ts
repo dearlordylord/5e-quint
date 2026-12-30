@@ -10,6 +10,7 @@ import {
   type BoundSupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
+import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
@@ -1353,7 +1354,12 @@ function resolveReactionAttackRolled(
         recordAttackRollOngoingFeatures(
           revealHidden(
             battleStateAfterAttackRollAfterRollUses(
-              input.state,
+              // spells.md, Sanctuary: "The spell ends if the warded creature
+              // makes an attack roll", a miss included.
+              battleStateAfterTargetActionEarlyEndForActor(
+                input.state,
+                subject.reactorId,
+              ),
               afterRollInput.rollPreparation.afterRollUses,
             ),
             subject.reactorId,
