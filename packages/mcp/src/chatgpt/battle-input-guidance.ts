@@ -145,7 +145,7 @@ function contextualInputInstructions(
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
-      "Supply exactly one spatialFacts entry matching sphereFactRequest and all table-confirmed targetIds in that Sphere, including the healing target. Keep accepted Saving Throw outcomes and dice; this independent input supplies membership without replacing them.",
+      "Supply exactly one spatialFacts entry matching sphereFactRequest, with every targetId that the table confirms is in that Sphere. The battle asks this first; it then asks for the Saving Throws and the creature that regains Hit Points, among those creatures only.",
     ];
   if ("sizeChangeSpaceRequest" in hole)
     return [

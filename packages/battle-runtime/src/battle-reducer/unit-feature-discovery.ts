@@ -486,13 +486,15 @@ function magicActionAreaSaveDamageHealingActs(
                 actorId: actor.combatantId,
                 procedureRef,
               },
-              initialHoles: magicActionAreaSaveDamageHealingHoles(
-                state,
-                actor.combatantId,
-                procedureRef,
-                unitFeature,
-                spellSaveDc,
-              ),
+              // The saves and the healing are asked of the creatures in the
+              // Sphere, so the Sphere is asked first.
+              initialHoles: [
+                magicActionAreaSaveDamageHealingSphereFactsHole(
+                  actor.combatantId,
+                  procedureRef,
+                  unitFeature,
+                ),
+              ],
             },
           ]
         : [];
@@ -1340,48 +1342,14 @@ function magicActionSaveGatedConditionTargetSpatialFactRequest(
   };
 }
 
-function magicActionAreaSaveDamageHealingHoles(
-  state: BattleState,
-  actorId: CombatantId,
-  procedureRef: BattleProcedureExecutionRef,
-  unitFeature: MagicActionAreaSaveDamageHealingProfile,
-  spellSaveDc: DifficultyClass,
-): readonly [
-  BattleUnitFeatureSavingThrowOutcomeHole,
-  BattleUnitFeatureSphereFactsHole,
-  BattleUnitFeatureRollHole,
-  BattleTargetChoiceHole,
-  BattleUnitFeatureRollHole,
-] {
-  return [
-    magicActionAreaSaveDamageHealingSavingThrowHole(
-      state,
-      actorId,
-      procedureRef,
-      unitFeature,
-      spellSaveDc,
-    ),
-    magicActionAreaSaveDamageHealingSphereFactsHole(
-      actorId,
-      procedureRef,
-      unitFeature,
-    ),
-    magicActionAreaSaveDamageHealingDamageRollHole(procedureRef, unitFeature),
-    magicActionAreaSaveDamageHealingHealingTargetHole(
-      state,
-      actorId,
-      procedureRef,
-    ),
-    magicActionAreaSaveDamageHealingHealingRollHole(procedureRef, unitFeature),
-  ];
-}
-
+/** The saves of the creatures that the table said are in the Sphere. */
 export function magicActionAreaSaveDamageHealingSavingThrowHole(
   state: BattleState,
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
   unitFeature: MagicActionAreaSaveDamageHealingProfile,
   spellSaveDc: DifficultyClass,
+  sphereTargetIds: readonly CombatantId[],
 ): BattleUnitFeatureSavingThrowOutcomeHole {
   return {
     kind: "savingThrowOutcome",
@@ -1403,14 +1371,11 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
       : {}),
     ability: unitFeature.damageHealing.save.ability,
     dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: combatantIdsReachableBy(state, actorId).filter(
-      (targetId) =>
-        magicalEffectTargetsInterdictionMessage({
-          state,
-          source: OTHER_MAGICAL_EFFECT_SOURCE,
-          targetIds: [targetId],
-        }) === null,
-    ),
+    targetIds: magicActionAreaSaveDamageHealingHealingTargetHole(
+      state,
+      actorId,
+      procedureRef,
+    ).choices.filter((targetId) => sphereTargetIds.includes(targetId)),
     ...savingThrowTargetModifiers(
       state,
       {

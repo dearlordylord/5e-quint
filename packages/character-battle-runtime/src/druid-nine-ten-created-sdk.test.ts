@@ -228,10 +228,26 @@ function useLandsAid(session: BattleRuntimeSession, diceCount: number) {
       battleActUnitPresentation(candidate)?.unitId === "druid_lands_aid",
   );
   if (act === undefined) throw new Error("Expected Land's Aid.");
-  const sphere = act.initialHoles.find((hole) => "sphereFactRequest" in hole);
+  // The battle asks who is in the Sphere first (GH-1567).
+  const [sphere] = act.initialHoles;
   if (sphere === undefined || !("sphereFactRequest" in sphere))
     throw new Error("Expected the Sphere membership question.");
-  const save = requireHoleFromList(act.initialHoles, "savingThrowOutcome");
+  const inSphere: BattleFill = {
+    kind: "targetSpatialFacts",
+    holeId: sphere.holeId,
+    spatialFacts: [
+      { ...sphere.sphereFactRequest, targetIds: [ogreId, druidId] },
+    ],
+  };
+  const asked = resolveBattleRuntimeSubject({
+    session,
+    subject: act.subject,
+    fills: [inSphere],
+  });
+  if (asked.tag !== "needsHoles" || asked.envelope.frontier.kind !== "holes")
+    throw new Error(`Land's Aid after the Sphere: ${asked.tag}`);
+  const { holes } = asked.envelope.frontier;
+  const save = requireHoleFromList(holes, "savingThrowOutcome");
   const enemyQuestion =
     "relationshipFactRequest" in save
       ? save.relationshipFactRequest
@@ -239,13 +255,7 @@ function useLandsAid(session: BattleRuntimeSession, diceCount: number) {
   const ones = (hole: Extract<BattleHole, { kind: "rolledDice" }>) =>
     damageRollFillWithGroups(hole, [Array<number>(diceCount).fill(1)]);
   const fills: BattleFill[] = [
-    {
-      kind: "targetSpatialFacts",
-      holeId: sphere.holeId,
-      spatialFacts: [
-        { ...sphere.sphereFactRequest, targetIds: [ogreId, druidId] },
-      ],
-    },
+    inSphere,
     {
       kind: "savingThrowOutcome",
       holeId: save.holeId,
@@ -267,10 +277,10 @@ function useLandsAid(session: BattleRuntimeSession, diceCount: number) {
     },
     {
       kind: "targetChoice",
-      holeId: requireHoleFromList(act.initialHoles, "targetChoice").holeId,
+      holeId: requireHoleFromList(holes, "targetChoice").holeId,
       value: druidId,
     },
-    ...act.initialHoles.flatMap((hole) =>
+    ...holes.flatMap((hole) =>
       hole.kind === "rolledDice" ? [ones(hole)] : [],
     ),
   ];

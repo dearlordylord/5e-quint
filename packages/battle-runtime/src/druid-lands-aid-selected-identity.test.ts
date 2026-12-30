@@ -19,6 +19,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
   wizardSpellcasting,
@@ -509,9 +510,21 @@ function resolveLandsAid(
   },
 ): BattleResolutionResult {
   const act = landsAidAct(state);
-  const save = requireHole(act.initialHoles, "savingThrowOutcome");
-  const target = requireHole(act.initialHoles, "targetChoice");
-  const rolls = act.initialHoles.filter(
+  const sphere = landsAidSphereFill(act.initialHoles, input.areaTargetIds);
+  // The other questions come once the table has said who is in the Sphere.
+  const asked = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [sphere],
+  });
+  // A Sphere that the battle refuses asks nothing more.
+  if (asked.tag === "invalid") return asked;
+  if (asked.tag !== "needsHoles")
+    throw new Error(`Expected the questions after the Sphere: ${asked.tag}.`);
+  const holes = battleResolutionHolesForTest(asked);
+  const save = requireHole(holes, "savingThrowOutcome");
+  const target = requireHole(holes, "targetChoice");
+  const rolls = holes.filter(
     (hole): hole is Extract<BattleHole, { readonly kind: "rolledDice" }> =>
       hole.kind === "rolledDice",
   );
@@ -524,7 +537,7 @@ function resolveLandsAid(
     state,
     subject: act.subject,
     fills: [
-      landsAidSphereFill(act.initialHoles, input.areaTargetIds),
+      sphere,
       landsAidSavingThrowFill(save, input.outcomes),
       rolledDiceFill(damage, input.damageRolls),
       targetChoiceFill(target, input.healingTargetId),
