@@ -1,4 +1,5 @@
-// KERNEL-COVERAGE: parity-witness SHEET.ITEM.ATTUNEMENT
+// KERNEL-COVERAGE: parity-witness SHEET.ITEM.ATTUNEMENT BATTLE.ITEM.HELD_ITEM_RESISTANCE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-damage-resistance
 import { unitId } from "@dnd/shared/game-facts";
 import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
 import { resolveMagicTemplateVariant } from "@dnd/surface/surface/unit-catalog-core";
@@ -25,7 +26,10 @@ import {
   type CharacterItemAttunement,
 } from "./character-build-attunement.ts";
 import { progressionClassUnitIds } from "./character-progression-types.ts";
-import { ownedItemChargePoolInHand } from "./character-build-equipment.ts";
+import {
+  characterBuildHeldItemResistances,
+  ownedItemChargePoolInHand,
+} from "./character-build-equipment.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   decodeStoredCharacterBuild,
@@ -466,6 +470,41 @@ describe("the charge pool an owned item brings into its holder's hand", () => {
       }),
     ).toBeUndefined();
   });
+});
+
+test("only an attuned magic item in hand gives its holder Resistance", () => {
+  const staffId = instance("copy:staff");
+  const staff = {
+    ...staffId,
+    definitionId: unitId("magic_item_staff_of_fire"),
+    remaining: resourceCount(0),
+  };
+  const inHand = {
+    heldItem: { instanceId: staffId.instanceId, hand: "left" },
+  } as const;
+  const resisted = (equipment: Partial<RetainedCharacterEquipment>) =>
+    characterBuildHeldItemResistances({
+      equipment: {
+        owned: [
+          ownedWeapon(equipmentItemIdForTest("main", "weapon_dagger")),
+          staff,
+        ],
+        loadout: inHand,
+        attunements: [staffId],
+        ...equipment,
+      },
+      unitLibrary: catalog,
+    });
+  expect(resisted({})).toEqual(["fire"]);
+  expect(resisted({ loadout: {} })).toEqual([]);
+  expect(resisted({ attunements: [instance("copy:other")] })).toEqual([]);
+  expect(resisted({ owned: [] })).toEqual([]);
+  const other = (definitionId: string) => ({
+    owned: [{ ...staff, definitionId: unitId(definitionId) }],
+  });
+  expect(resisted(other("magic_item_staff_of_healing"))).toEqual([]);
+  expect(resisted(other("magic_item_ring_of_protection"))).toEqual([]);
+  expect(resisted(other("synthetic_unknown"))).toEqual([]);
 });
 
 test("a template's magic does nothing only while it lacks an Attunement it requires", () => {

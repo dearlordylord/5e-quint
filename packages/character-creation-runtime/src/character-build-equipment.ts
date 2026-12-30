@@ -1,4 +1,5 @@
-// KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
+// KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION BATTLE.ITEM.HELD_ITEM_RESISTANCE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.held-damage-resistance
 import { Match, Option, Result, Schema } from "effect";
 import {
   resourceCount,
@@ -19,6 +20,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import {
   HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  chargedItemHolderResistances,
   isConsumableMagicItemMechanics,
   itemChargePhaseHasOneEffect,
 } from "@dnd/surface/surface/schema";
@@ -447,6 +449,37 @@ export function ownedItemChargePoolInHand(input: {
   return itemInstanceLacksAttunement({ unit, instanceId, equipment })
     ? { ...definition, unattuned: true as const }
     : definition;
+}
+
+/**
+ * The damage types the magic item in the character's hand gives Resistance to.
+ * An item that asks for Attunement gives none without it.
+ */
+export function characterBuildHeldItemResistances({
+  equipment,
+  unitLibrary,
+}: {
+  readonly equipment: RetainedCharacterEquipment;
+  readonly unitLibrary: UnitCatalog;
+}): readonly DamageType[] {
+  const { heldItem } = equipment.loadout;
+  return equipment.owned.flatMap((item) => {
+    if (
+      item.kind !== "itemInstance" ||
+      item.instanceId !== heldItem?.instanceId
+    )
+      return [];
+    const { definitionId, instanceId } = item;
+    const pool = unitLibrary.getUnit(definitionId).pipe(
+      Option.map((unit) =>
+        ownedItemChargePoolInHand({ unit, instanceId, equipment }),
+      ),
+      Option.getOrUndefined,
+    );
+    return pool === undefined || "unattuned" in pool
+      ? []
+      : chargedItemHolderResistances(pool.mechanics);
+  });
 }
 
 const isCheckedDawnOccurrence = Schema.is(CheckedDawnOccurrenceSchema);

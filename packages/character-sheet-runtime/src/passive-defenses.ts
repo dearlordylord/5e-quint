@@ -1,11 +1,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.passive-defense-projection
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
-// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.held-damage-resistance
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS BATTLE.ITEM.HELD_ITEM_RESISTANCE
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   characterBuildAbilityScoresInEffect,
   characterBuildFeatureUnitIds,
+  characterBuildHeldItemResistances,
   characterBuildWornItemIssueMessage,
   characterBuildWornItems,
   type CharacterBuild,
@@ -200,6 +202,10 @@ export function characterSheetPassiveDefenseProjection(input: {
       naturesWard.success,
     ),
     ...wornItems.success.flatMap(wornItemDamageResistances),
+    ...characterBuildHeldItemResistances({
+      equipment: input.sheet.build.equipment,
+      unitLibrary: input.unitLibrary,
+    }),
   ]);
   const damageImmunities = distinctValues(
     wornItems.success.flatMap(wornItemDamageImmunities),

@@ -168,8 +168,8 @@ export const roll =
 
 type Answer = Parameters<typeof settle>[2][number];
 
-export const outcome = (succeeded: boolean) => ({
-  targetId: enemyId,
+export const outcome = (succeeded: boolean, targetId = enemyId) => ({
+  targetId,
   succeeded,
   withoutRoll: true as const,
 });
@@ -180,13 +180,48 @@ export const fails: Answer = (holes) =>
   ]);
 
 export const failsInConeOf =
-  (casterId: CombatantId): Answer =>
+  (casterId: CombatantId, targetId = enemyId): Answer =>
   (holes) =>
     areaSavingThrowOutcomeFill(
       requireHoleFromList(holes, "savingThrowOutcome"),
       casterId,
-      [outcome(false)],
+      [outcome(false, targetId)],
     );
+
+/** These creatures fail their saves against an area centred on the first. */
+export const failedSaveOf =
+  (first: CombatantId, ...others: readonly CombatantId[]) =>
+  (holes: readonly BattleHole[]) => {
+    const { holeId } = requireHoleFromList(holes, "savingThrowOutcome");
+    const [firstOutcome, ...otherOutcomes] = [first, ...others].map(
+      (targetId) => ({
+        targetId,
+        succeeded: false,
+        withoutRoll: true as const,
+      }),
+    );
+    if (firstOutcome === undefined) throw new Error("Expected an outcome.");
+    return {
+      kind: "savingThrowOutcome" as const,
+      holeId,
+      value: {
+        area: {
+          kind: "pointOriginSphereSaveDamageArea" as const,
+          originAnchor: { kind: "combatant" as const, combatantId: first },
+          affectedTargetIds: [first, ...others],
+          objectIgnitionFacts: [],
+        },
+        outcomes: [firstOutcome, ...otherOutcomes],
+      },
+    };
+  };
+
+/** An Orc doesn't use Relentless Endurance, and falls. */
+export const takesOrdinaryDamage: Answer = (holes) => ({
+  kind: "attackDamageDisposition",
+  holeId: requireHoleFromList(holes, "attackDamageDisposition").holeId,
+  value: { kind: "ordinaryDamage" },
+});
 
 /** Where one of the frightened Fighter's weapon and Shield lands. */
 export const drops: Answer = (holes) => ({
@@ -235,4 +270,39 @@ export function runtimeCommandAct(
     ({ subject }) =>
       subject.tag === "runtimeCommand" && subject.command === command,
   );
+}
+
+/** The holder takes a form without hands: the item in hand falls or merges. */
+export function wildShapeWithItem(
+  session: BattleRuntimeSession,
+  disposition: "falls" | "merges",
+) {
+  const shape = discoverBattleActs(session).find(({ initialHoles }) =>
+    initialHoles.some(({ kind }) => kind === "wildShapeEquipmentDisposition"),
+  );
+  if (shape === undefined) throw new Error("Expected Wild Shape.");
+  return settle(session, shape.subject, [
+    (holes) => {
+      const hole = requireHoleFromList(holes, "wildShapeEquipmentDisposition");
+      return {
+        kind: "wildShapeEquipmentDisposition",
+        holeId: hole.holeId,
+        value: {
+          formLimbs: { kind: "cannotHandleObjects" },
+          choices: hole.candidates.map((item) =>
+            disposition === "merges"
+              ? { item, disposition }
+              : {
+                  item,
+                  disposition,
+                  fallInActorSpace: {
+                    kind: "actorSpace",
+                    positionId: battleTablePositionId("wand:holder-space"),
+                  },
+                },
+          ),
+        },
+      };
+    },
+  ]);
 }

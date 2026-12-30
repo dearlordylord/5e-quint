@@ -22,6 +22,7 @@ import {
   BardClassFeatureRecordSchema,
   ClassContainerOnlyRecordSchema,
   ClassRecordSchema,
+  chargedItemHolderResistances,
   FeatureAugmentMechanicsSchema,
   FighterClassFeatureRecordSchema,
   ListPreparedSpellcastingClassRecordSchema,
@@ -207,6 +208,47 @@ describe("Surface non-spell schema readers", () => {
         ({ atomKind }) => atomKind === "duration_window",
       ),
     ).toEqual([]);
+
+    const passive = {
+      condition: { kind: "holding_item" },
+      grants: [{ kind: "grant_resistance", damageType: "acid" }],
+    };
+    const withPassive = (changes: object) => ({
+      ...record,
+      mechanics: {
+        ...withCastings(single).mechanics,
+        passive: { ...passive, ...changes },
+      },
+    });
+    const resisting = decodeMagicItemRecordSync(withPassive({}));
+    expect(resisting).toEqual(withPassive({}));
+    expect(
+      [resisting, decoded, decodeMagicItemRecordSync(record)].map((item) =>
+        "mechanics" in item &&
+        (item.mechanics.family === "spellcasting_charge_pool" ||
+          item.mechanics.family === "shared_charge_pool")
+          ? chargedItemHolderResistances(item.mechanics)
+          : undefined,
+      ),
+    ).toEqual([["acid"], [], []]);
+    const { nodes, edges } = traceMagicItemUnit(resisting);
+    const idOf = (atom: string) =>
+      nodes.find(({ atomKind }) => atomKind === atom)?.id;
+    expect(
+      nodes.find(({ atomKind }) => atomKind === "grant_resistance")?.label,
+    ).toBe("grant_resistance\nacid");
+    expect(edges).toContainEqual({
+      from: idOf("grant"),
+      to: idOf("grant_resistance"),
+      relation: "grants",
+    });
+    for (const [changes, issue] of [
+      [{ grants: [] }, /grants/],
+      [{ condition: { kind: "wearing_item" } }, /condition/],
+    ] as const)
+      expect(() => decodeMagicItemRecordSync(withPassive(changes))).toThrow(
+        issue,
+      );
 
     for (const [invalid, issue] of [
       [{ ...single, spellId: ranged.spellId }, /Duplicate item spell/],

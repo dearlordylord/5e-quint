@@ -1,7 +1,9 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.held-charge-spellcasting
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.held-charge-spellcasting
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.held-damage-resistance
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.held-damage-resistance
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.HELD_CHARGE_SPELLCASTING
+// KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.HELD_CHARGE_SPELLCASTING BATTLE.ITEM.HELD_ITEM_RESISTANCE
 
 module heldItemSpellcastingCoreExamples {
   import heldItemSpellcastingCore.* from "./held-item-spellcasting-core"
@@ -119,6 +121,47 @@ module heldItemSpellcastingCoreExamples {
       Set(1, 2, 3, 4).forall(level => castingCharges(cureWounds, level) == level),
       castableLevels(wandWith(5), massCureWounds) == Set(5),
       castableLevels(wandWith(4), massCureWounds) == Set(),
+    })
+  }
+
+  run staffOfFireChargesTest = {
+    val burningHands = {
+      minimumLevel: 1, maximumLevel: 1, chargesAtMinimum: 1, chargesPerHigherLevel: 0,
+    }
+    val fireball = {
+      minimumLevel: 3, maximumLevel: 3, chargesAtMinimum: 3, chargesPerHigherLevel: 0,
+    }
+    val wallOfFire = {
+      minimumLevel: 4, maximumLevel: 4, chargesAtMinimum: 4, chargesPerHigherLevel: 0,
+    }
+    assert(all {
+      castableLevels(wandWith(4), wallOfFire) == Set(4),
+      castableLevels(wandWith(3), wallOfFire) == Set(),
+      castableLevels(wandWith(3), fireball) == Set(3),
+      castableLevels(wandWith(2), fireball) == Set(),
+      castableLevels(wandWith(1), burningHands) == Set(1),
+      chargesRemaining(afterItemCasting(wandWith(10), wallOfFire, 4)) == 6,
+    })
+  }
+
+  run heldItemProtectsItsHolderTest = {
+    val staff = wandWith(10)
+    val awake = { unconscious: false, insideAntimagic: false }
+    def taken(magicItem) = damageToHolder(magicItem, awake, true, false, 9)
+    val rollOwed = { ...staff, charges: LastChargeRollOwed }
+    assert(all {
+      taken(staff) == 4,
+      taken(wandWith(0)) == 4,
+      taken(rollOwed) == 4,
+      taken(afterLastChargeRoll(rollOwed, 2)) == 4,
+      taken(afterLastChargeRoll(rollOwed, 1)) == 9,
+      taken({ ...staff, held: false }) == 9,
+      taken({ ...staff, attunementMet: false }) == 9,
+      damageToHolder(staff, { ...awake, unconscious: true }, true, false, 9) == 9,
+      damageToHolder(staff, { ...awake, insideAntimagic: true }, true, false, 9) == 9,
+      damageToHolder(staff, awake, false, false, 9) == 9,
+      damageToHolder(staff, awake, true, true, 9) == 4,
+      damageToHolder({ ...staff, held: false }, awake, true, true, 9) == 4,
     })
   }
 

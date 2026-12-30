@@ -1949,6 +1949,12 @@
   It asks for the creatures in the Line, their saves and who could take a
   Reaction to the damage in one `savingThrowOutcome`, then for the one damage
   roll, and the javelin is back in hand (ASSUMPTIONS A170).
+- The Staff of Fire is published. Its 10 charges cast Burning Hands, Fireball and
+  Wall of Fire with the holder's own spell save DC, for a Druid, Sorcerer, Warlock
+  or Wizard attuned to it. While it is in hand it also gives that holder
+  Resistance to Fire damage, with or without charges left, in battle and in the
+  Character Sheet's `damageResistances`. In battle it ends when the holder falls
+  Unconscious, and it doesn't work inside an Antimagic Field.
 - Owned equipment can carry `weaponDawnUses`: how many copies of a magic weapon
   have spent a use that returns at dawn. Settling a battle records the bolts it
   spent, and `applyCharacterSheetWeaponDawnReset` gives them back for an
@@ -2016,6 +2022,9 @@
 - Surface: a magic item can have `thrown_spell_detonation` mechanics: a worn item
   with a pool of charges that never return, thrown to detonate together as the
   spell it names. The record of the Necklace of Fireballs changes to it.
+- Surface: `spellcasting_charge_pool` mechanics can have a `passive`, the
+  Resistance an item gives while it is held. The record of the Staff of Fire
+  changes to this family from `composite`.
 - Surface: a magic weapon template can be for one named weapon
   (`template: "named_weapon_magic"` with `weaponApplicability.kind:
 "named_weapon"`), and a variant can have `thrown_weapon_bolt` mechanics. The

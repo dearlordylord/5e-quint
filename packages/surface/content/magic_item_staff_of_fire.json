@@ -16,89 +16,78 @@
   "id": "magic_item_staff_of_fire",
   "kind": "magic_item",
   "mechanics": {
-    "family": "composite",
-    "parts": [
+    "castings": [
       {
+        "castLevels": {
+          "maximum": 1,
+          "minimum": 1
+        },
+        "chargeCost": {
+          "atMinimumLevel": 1
+        },
         "condition": {
           "kind": "holding_item"
         },
-        "family": "passive",
-        "grants": [
-          {
-            "damageType": "fire",
-            "kind": "grant_resistance"
-          }
-        ]
+        "spellId": "burning_hands"
       },
       {
-        "activationCost": {
-          "action": "magic",
-          "kind": "standard_action"
+        "castLevels": {
+          "maximum": 3,
+          "minimum": 3
         },
-        "family": "activation",
-        "phases": [
-          {
-            "attachment": {
-              "kind": "self"
-            },
-            "effects": [
-              {
-                "kind": "grant_spell_access",
-                "mode": {
-                  "baseCharges": 1,
-                  "kind": "charge_cast",
-                  "maxLevel": 1,
-                  "minLevel": 1,
-                  "perLevelCharges": 0
-                },
-                "spellId": "burning_hands"
-              },
-              {
-                "kind": "grant_spell_access",
-                "mode": {
-                  "baseCharges": 3,
-                  "kind": "charge_cast",
-                  "maxLevel": 3,
-                  "minLevel": 3,
-                  "perLevelCharges": 0
-                },
-                "spellId": "fireball"
-              },
-              {
-                "kind": "grant_spell_access",
-                "mode": {
-                  "baseCharges": 4,
-                  "kind": "charge_cast",
-                  "maxLevel": 4,
-                  "minLevel": 4,
-                  "perLevelCharges": 0
-                },
-                "spellId": "wall_of_fire"
-              }
-            ],
-            "kind": "direct"
-          }
-        ],
-        "resetCadence": {
-          "kind": "dawn",
-          "regain": {
-            "expr": {
-              "dice": 1,
-              "dieSize": 6,
-              "flat": 4
-            },
-            "kind": "fixed"
-          }
+        "chargeCost": {
+          "atMinimumLevel": 3
         },
-        "resource": {
-          "cap": {
-            "kind": "fixed",
-            "uses": 10
+        "condition": {
+          "kind": "holding_item"
+        },
+        "spellId": "fireball"
+      },
+      {
+        "castLevels": {
+          "maximum": 4,
+          "minimum": 4
+        },
+        "chargeCost": {
+          "atMinimumLevel": 4
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "spellId": "wall_of_fire"
+      }
+    ],
+    "family": "spellcasting_charge_pool",
+    "passive": {
+      "condition": {
+        "kind": "holding_item"
+      },
+      "grants": [
+        {
+          "damageType": "fire",
+          "kind": "grant_resistance"
+        }
+      ]
+    },
+    "pool": {
+      "cap": {
+        "kind": "fixed",
+        "uses": 10
+      },
+      "kind": "charge_pool",
+      "poolId": "charges",
+      "recharge": {
+        "kind": "dawn",
+        "regain": {
+          "expr": {
+            "dice": 1,
+            "dieSize": 6,
+            "flat": 4
           },
-          "kind": "charge_pool"
+          "kind": "fixed"
         }
       }
-    ]
+    }
   },
   "name": "Staff of Fire",
   "provenance": {

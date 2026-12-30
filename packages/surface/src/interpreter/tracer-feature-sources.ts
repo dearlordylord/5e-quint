@@ -182,9 +182,19 @@ export function traceMagicItemMechanics(
     Match.when({ family: "shared_charge_pool" }, (mechanics) =>
       traceSharedChargePoolMagicItem(mechanics, nodes, edges, ids),
     ),
-    Match.when({ family: "spellcasting_charge_pool" }, (mechanics) =>
-      traceSpellcastingChargePoolMagicItem(mechanics, nodes, edges, ids),
-    ),
+    Match.when({ family: "spellcasting_charge_pool" }, (mechanics) => [
+      ...traceSpellcastingChargePoolMagicItem(mechanics, nodes, edges, ids),
+      ...(mechanics.passive === undefined
+        ? []
+        : [
+            tracePassiveMechanics(
+              { family: "passive", ...mechanics.passive },
+              nodes,
+              edges,
+              ids,
+            ),
+          ]),
+    ]),
     Match.when({ family: "thrown_spell_detonation" }, (mechanics) => [
       traceThrownSpellDetonationMagicItem(mechanics, nodes, edges, ids),
     ]),

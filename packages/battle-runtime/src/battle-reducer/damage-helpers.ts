@@ -30,6 +30,7 @@ import {
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { heldItemResistsDamageType } from "./held-item-damage-defense.ts";
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
   DieRollResult,
@@ -1498,6 +1499,7 @@ export function combatantHasDamageResistance(
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
     emanationAuraResistsDamageType(state, target.combatantId, damageType) ||
     wornItemsResistDamageType(state, target, damageType) ||
+    heldItemResistsDamageType(state, target, damageType) ||
     [...activeOngoingFeatureOccurrencesForCombatant(state, target)].some(
       ([key]) =>
         ongoingFeatureProfileForSourceKey(target, key)?.resistances.includes(
