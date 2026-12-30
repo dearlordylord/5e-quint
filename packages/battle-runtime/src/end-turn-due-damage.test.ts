@@ -403,9 +403,12 @@ describe("answers at the end of a turn", () => {
       saves(save, [{ targetId: burning, succeeded: true }]),
       dice(roll, [1, 1]),
     ];
-    const inOrder = end(session, answers);
-    expect(inOrder.tag).toBe("resolved");
-    expect(end(session, answers.toReversed())).toEqual(inOrder);
+    const settled = (fills: readonly BattleFill[]) => {
+      const result = end(session, fills);
+      if (result.tag !== "resolved") throw new Error(`Got ${result.tag}.`);
+      return result.state;
+    };
+    expect(settled([...answers].reverse())).toEqual(settled(answers));
   });
 
   test("a save for Concentration that is already lost is refused", () => {
