@@ -258,6 +258,56 @@ export const ownScenes: readonly OwnScene[] = [
     end: { begun: [] },
   },
   {
+    id: "warded-save",
+    because:
+      "It gains a +1 bonus to saving throws (spells.md:5880). 9 + 0 + 1 meets the DC of 10.",
+    creatures: {
+      fighter: swordsman,
+      rogue: caster,
+      cleric: caster,
+      guard: {},
+    },
+    rules: [
+      begun("warding_bond", "rogue", "cleric", 600),
+      begun("hold_person", "guard", "rogue", 10),
+    ],
+    steps: [
+      attack("fighter", "rogue"),
+      asks("attack roll", "fighter", [15]),
+      asks("damage roll", "fighter", [5]),
+      asks("what happens next", "fighter", "Warding Bond (rogue)", [
+        "Concentration (rogue)",
+        "Warding Bond (rogue)",
+      ]),
+      asks("con save", "rogue", [9]),
+    ],
+    end: {
+      "rogue.hp": 36,
+      "cleric.hp": 36,
+      begun: ["hold_person", "warding_bond"],
+    },
+  },
+  {
+    id: "out-of-reach",
+    because:
+      "A Humanoid that you can see within 60 feet (spells.md:3212, 3216). You touch another creature (5880). An invalid target still costs the slot (236).",
+    creatures: {
+      cleric: { ...caster, slots: { 2: 4 }, cannotSee: ["ghost"] },
+      far: { at: [65, 0] },
+      ghost: { at: [30, 0] },
+    },
+    rules: [held("cleric", "hold_person"), held("cleric", "warding_bond")],
+    steps: ["far", "ghost"]
+      .map((target) => cast("cleric", "hold_person", target))
+      .concat(
+        ["ghost", "cleric"].map((target) =>
+          cast("cleric", "warding_bond", target),
+        ),
+      )
+      .flatMap((casting) => [casting, endTurn, endTurn, endTurn]),
+    end: { begun: [], "cleric.slots": { 2: 0 } },
+  },
+  {
     id: "turn-owner-orders",
     because:
       "The third reading. The person whose turn it is decides the order (rules-glossary.md:1297), here between the Concentration save and the Reaction.",
@@ -287,7 +337,12 @@ export const ownScenes: readonly OwnScene[] = [
 ];
 
 /** The first difference from what the scene expects. */
-export function playOwn(core: Core, scene: OwnScene, reversed = false) {
+export function playOwn(
+  core: Core,
+  scene: OwnScene,
+  installed: readonly Instance[] = scene.rules,
+  published = documents,
+) {
   const order = Object.keys(scene.creatures).filter((id) => id !== "sphere");
   const world: World = {
     settled: 0,
@@ -301,11 +356,11 @@ export function playOwn(core: Core, scene: OwnScene, reversed = false) {
         creature(given),
       ]),
     ),
-    rules: reversed ? scene.rules.toReversed() : [...scene.rules],
+    rules: [...installed],
   };
   let save: Save = saved({
     world,
-    rules: [...documents.values(), ...(scene.documents ?? [])],
+    rules: [...published.values(), ...(scene.documents ?? [])],
     concentration: scene.reading ?? "save_first",
     action: { kind: "move", who: order[0], to: world.creatures[order[0]].at },
     answers: {},

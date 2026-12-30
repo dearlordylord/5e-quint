@@ -312,12 +312,16 @@ export type Asked = Readonly<{
   save: Save;
   question: Question;
   answer: Answer;
+  /** How many inputs came before this question. */
+  given: number;
 }>;
 export type Setup = Readonly<{
   /** The order in which rules and what they began are installed. */
   installed?: readonly string[];
   reversed?: boolean;
   without?: string;
+  /** Other texts for the same rules. */
+  published?: ReadonlyMap<string, unknown>;
 }>;
 export type Played = Readonly<{
   problem: string | undefined;
@@ -349,7 +353,7 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
   const still = { kind: "move", who: world.turn, to: [0, 0] } as const;
   let save: Save = saved({
     world,
-    rules: names.map((name) => documents.get(name)),
+    rules: names.map((name) => (setup.published ?? documents).get(name)),
     concentration: scene.variantOf?.label.startsWith("Reaction, then")
       ? "reaction_first"
       : "save_first",
@@ -396,7 +400,7 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
   };
   const question = (): Question => next() ?? fail("nothing is asked");
   const reply = (question: Question, answer: Answer) => {
-    asked.push({ step: at, save, question, answer });
+    asked.push({ step: at, save, question, answer, given: inputs.length });
     give({ answer, to: question.id });
   };
 
