@@ -281,52 +281,53 @@ function possibleAnswers(
 ): readonly BattleFill[] | null {
   const { holeId } = hole;
   const either = [true, false] as const;
-  switch (hole.kind) {
-    case "concentrationSavingThrow":
-      return either.map((succeeded) => ({
-        kind: hole.kind,
-        holeId,
-        value: { succeeded, withoutRoll: true },
-      }));
-    case "savingThrowOutcome": {
-      if (!("saveGatedConditionRepeatSave" in hole)) return null;
-      const { targetId } = hole.saveGatedConditionRepeatSave;
-      return either.map((succeeded) => ({
-        kind: hole.kind,
-        holeId,
-        value: { outcomes: [{ targetId, succeeded, withoutRoll: true }] },
-      }));
-    }
-    case "rolledDice":
-      return "spellDamageReduction" in hole
-        ? [1, hole.spellDamageReduction.amount.dieSize].map((face) => ({
-            kind: hole.kind,
-            holeId,
-            value: [{ results: [DieRollResult(face)] }],
-          }))
-        : null;
-    case "attackDamageDisposition":
-      return hole.choices.map((value) => ({ kind: hole.kind, holeId, value }));
-    case "temporaryHitPointChoice":
-      return BATTLE_TEMPORARY_HIT_POINT_CHOICES.map((value) => ({
-        kind: hole.kind,
-        holeId,
-        value,
-      }));
-    case "damageRelationshipDecisions":
-      return either.map((answer) => {
-        const [first, ...rest] = hole.questions;
-        const answered = ({ questionId }: typeof first) => ({
-          questionId,
-          answer,
-        });
-        return {
-          kind: hole.kind,
-          holeId,
-          answers: [answered(first), ...rest.map(answered)],
-        };
-      });
-    default:
-      return null;
+  if (hole.kind === "concentrationSavingThrow")
+    return either.map((succeeded) => ({
+      kind: hole.kind,
+      holeId,
+      value: { succeeded, withoutRoll: true },
+    }));
+  if (
+    hole.kind === "savingThrowOutcome" &&
+    "saveGatedConditionRepeatSave" in hole
+  ) {
+    const { targetId } = hole.saveGatedConditionRepeatSave;
+    return either.map((succeeded) => ({
+      kind: hole.kind,
+      holeId,
+      value: { outcomes: [{ targetId, succeeded, withoutRoll: true }] },
+    }));
   }
+  if (hole.kind === "rolledDice") return dieAtItsExtremes(hole);
+  if (hole.kind === "attackDamageDisposition")
+    return hole.choices.map((value) => ({ kind: hole.kind, holeId, value }));
+  if (hole.kind === "temporaryHitPointChoice")
+    return BATTLE_TEMPORARY_HIT_POINT_CHOICES.map((value) => ({
+      kind: hole.kind,
+      holeId,
+      value,
+    }));
+  if (hole.kind === "damageRelationshipDecisions") {
+    const [first, ...rest] = hole.questions;
+    return either.map((answer) => ({
+      kind: hole.kind,
+      holeId,
+      answers: [
+        { questionId: first.questionId, answer },
+        ...rest.map(({ questionId }) => ({ questionId, answer })),
+      ],
+    }));
+  }
+  return null;
 }
+
+const dieAtItsExtremes = (
+  hole: Extract<BattleOrdinaryHole, { readonly kind: "rolledDice" }>,
+): readonly BattleFill[] | null =>
+  "spellDamageReduction" in hole
+    ? [1, hole.spellDamageReduction.amount.dieSize].map((face) => ({
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: [{ results: [DieRollResult(face)] }],
+      }))
+    : null;

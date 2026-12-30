@@ -529,15 +529,23 @@ const isTeleportationFill = (fill: BattleFill): fill is TeleportationFill =>
   fill.kind === "teleportDestination" ||
   fill.kind === "accompaniedTeleportation";
 
-/** The spells that can damage several creatures with one roll, who check the order. */
-const ordersSimultaneousDamage = ({
-  procedure,
-}: RuntimeSpellProcedure): boolean =>
-  procedure === "accompaniedTeleportation" ||
-  procedure === "attackBurstSaveDamage" ||
-  procedure === "objectContactDamage" ||
-  procedure === "repeatedDamageAllocation" ||
-  procedure === "saveGatedDamage";
+const SIMULTANEOUS_DAMAGE_PROCEDURES: ReadonlySet<
+  RuntimeSpellProcedure["procedure"]
+> = new Set([
+  "accompaniedTeleportation",
+  "attackBurstSaveDamage",
+  "objectContactDamage",
+  "repeatedDamageAllocation",
+  "saveGatedDamage",
+]);
+
+/** Whether one roll of the spell can damage several creatures. The damage checks the order. */
+const ordersSimultaneousDamage = (
+  { procedure }: RuntimeSpellProcedure,
+  fill: BattleFill,
+): fill is BattleSimultaneousDamageOrderFill =>
+  fill.kind === "simultaneousDamageOrder" &&
+  SIMULTANEOUS_DAMAGE_PROCEDURES.has(procedure);
 
 /** Why the fill can't be the teleport the spell act asks for. */
 function teleportationFillIssue(
@@ -2222,10 +2230,7 @@ export function spellFillSet(
       continue;
     }
 
-    if (
-      fill.kind === "simultaneousDamageOrder" &&
-      ordersSimultaneousDamage(invocation)
-    ) {
+    if (ordersSimultaneousDamage(invocation, fill)) {
       simultaneousDamageOrders.push(fill);
       continue;
     }
