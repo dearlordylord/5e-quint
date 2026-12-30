@@ -5,7 +5,7 @@
 // (ASSUMPTIONS.md A119 and A173).
 import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
@@ -19,7 +19,7 @@ export function stateWithoutTiesOffBattlefield(
   state: BattleState,
 ): BattleState {
   const isAway = (id: CombatantId) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id));
+    combatantIsOffBattlefield(state, state.combatants.get(id));
   return normalizeBattleGrapples({
     ...stateWithSoundlessAreasVacatedBy(state, isAway),
     emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>

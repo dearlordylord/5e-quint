@@ -1,3 +1,4 @@
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
@@ -304,6 +305,9 @@ function chainedSpellStepTargetRefusal(
     ? "Total Cover prevents directly targeting this spell leap target."
     : "chosen-damage bouncing attack leap target must be different and within 30 feet of the previous target.";
 }
+
+const CHAIN_TARGET_IS_GONE =
+  "chosen-damage bouncing attack chain cannot continue after its target is gone.";
 
 type ChainedSpellActInput =
   | ActionSpellBattleResolutionInput
@@ -631,6 +635,15 @@ export function resolveChainedSpellAttackDamageAct(
     }
     /* v8 ignore stop -- @preserve */
     targeted = [...targeted, target.combatantId];
+    // A Reaction to the casting took the target away: there is nobody to attack.
+    if (
+      step.attackRoll === undefined &&
+      combatantIsOffBattlefield(replayState, target)
+    )
+      return endsAfter({
+        lastStepIndex: stepIndex,
+        issue: CHAIN_TARGET_IS_GONE,
+      });
 
     const targetHole = chainedSpellTargetHole({
       state: replayState,
@@ -957,6 +970,12 @@ export function resolveChainedSpellAttackDamageAct(
       },
     );
     replayState = attackRolledState;
+    // A Reaction to the hit took its target away: the orb has nobody to leap from.
+    if (combatantIsOffBattlefield(replayState, target))
+      return endsAfter({
+        lastStepIndex: stepIndex,
+        issue: CHAIN_TARGET_IS_GONE,
+      });
     const hit = attackRollHitAfterMissToHitReplacement(
       ordinaryHit,
       missToHitReplacement,

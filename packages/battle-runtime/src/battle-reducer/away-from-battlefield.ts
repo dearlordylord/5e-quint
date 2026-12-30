@@ -3,10 +3,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.TURN_END_ETHEREAL_PHASE
 //
-// A creature a spell took off the battlefield: held in a harmless demiplane
-// until the spell ends, on the Ethereal Plane until its next turn or the end of
-// the spell, or on another plane for good. Nothing on the battlefield reaches
-// it, and it reaches nothing there (ASSUMPTIONS.md A119 and A173).
+// Where a creature is that isn't on the battlefield: held in a harmless demiplane
+// until a spell ends, on the Ethereal Plane until its next turn or the end of
+// the spell, on another plane for good, or gone because the spell that brought it
+// ended its stay. Nothing on the battlefield reaches it, and it reaches nothing
+// there (ASSUMPTIONS.md A119 and A173).
 // RAW: .references/srd-5.2.1/spells.md, "Banishment" ("One creature that you
 // can see within range must succeed on a Charisma saving throw or be
 // transported to a harmless demiplane for the duration. While there, the
@@ -22,7 +23,6 @@ import type {
   BattleCreatureState,
   BattleFill,
   BattleInvalidReasonCode,
-  BattleState,
 } from "../battle-state-execution.ts";
 import type {
   BattleRuntimeCommand,
@@ -36,12 +36,15 @@ import {
   type SummonedCreaturesBattle,
 } from "./summoned-creatures.ts";
 
-type CombatantsBattle = Pick<BattleState, "combatants">;
-
-/** Where the creature is while it isn't on the battlefield, or null on it. */
+/**
+ * Where the creature is while it isn't on the battlefield, or null on it. One
+ * that has disappeared leaves the battle once the open step is over.
+ */
 export function awayFromBattlefieldPlace(
+  state: SummonedCreaturesBattle,
   combatant: BattleCreatureState,
 ): BattleCreatureAwayPlace | null {
+  if (summonedCreatureIsLeaving(state, combatant)) return "disappeared";
   if (combatant.onAnotherPlane === true) return "anotherPlane";
   if (combatantIsOnEtherealPlane(combatant)) return "etherealPlane";
   const transport = combatant.activeEffects
@@ -64,26 +67,14 @@ function effectTransport(effect: BattleActiveEffect) {
   return effect.kind === "condition" ? effect.transport : undefined;
 }
 
-export function combatantIsAwayFromBattlefield(
+/** Whether the creature is in the battle but not on the battlefield. */
+export function combatantIsOffBattlefield(
+  state: SummonedCreaturesBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return (
-    combatant !== undefined && awayFromBattlefieldPlace(combatant) !== null
-  );
-}
-
-/**
- * Whether the creature is away, or a spell brought it and its stay has ended. It
- * is gone from that moment, and leaves the battle once every open procedure is
- * over.
- */
-export function combatantIsOffBattlefield(
-  state: SummonedCreaturesBattle,
-  combatant: BattleCreatureState,
-): boolean {
-  return (
-    combatantIsAwayFromBattlefield(combatant) ||
-    summonedCreatureIsLeaving(state, combatant)
+    combatant !== undefined &&
+    awayFromBattlefieldPlace(state, combatant) !== null
   );
 }
 
@@ -123,18 +114,18 @@ export type ReportedCreaturesIssue = {
 
 /** Why the table can't report these creatures, or undefined. */
 export function creaturesOnBattlefieldIssue(
-  { combatants }: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   creatureIds: readonly CombatantId[],
   reported: string,
 ): ReportedCreaturesIssue | undefined {
-  if (!creatureIds.every((id) => combatants.has(id))) {
+  if (!creatureIds.every((id) => state.combatants.has(id))) {
     return {
       reason: "missingCombatant",
       message: `${reported} must be in the battle.`,
     };
   }
   return creatureIds.some((id) =>
-    combatantIsAwayFromBattlefield(combatants.get(id)),
+    combatantIsOffBattlefield(state, state.combatants.get(id)),
   )
     ? {
         reason: "unsupportedActOption",
@@ -145,7 +136,7 @@ export function creaturesOnBattlefieldIssue(
 
 /** Why these can't be the creatures inside the area, or undefined. */
 export function creaturesInsideAreaIssue(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   insideIds: readonly CombatantId[],
   area: string,
 ): ReportedCreaturesIssue | undefined {
@@ -266,14 +257,14 @@ function subjectAvailableAwayFromBattlefield(subject: BattleSubject): boolean {
   );
 }
 
-/** Why the subject's creature can't do this while off the battlefield, or null. */
+/** Why the act's doer can't do this while off the battlefield, or null. */
 export function awayFromBattlefieldSubjectIssue(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   subject: BattleSubject,
+  doerId: CombatantId,
 ): string | null {
-  return combatantIsAwayFromBattlefield(
-    state.combatants.get(subject.actorId),
-  ) && !subjectAvailableAwayFromBattlefield(subject)
+  return combatantIsOffBattlefield(state, state.combatants.get(doerId)) &&
+    !subjectAvailableAwayFromBattlefield(subject)
     ? "A creature that isn't on the battlefield can't act on it."
     : null;
 }
@@ -380,7 +371,7 @@ function combatantWithEtherealPhase(
  * creature whose turn starts comes back.
  */
 export function awayFromBattlefieldFillIssue(input: {
-  readonly state: CombatantsBattle;
+  readonly state: SummonedCreaturesBattle;
   readonly fills: readonly BattleFill[];
   /** The creatures whose turn the subject ends or starts. */
   readonly turnActorIds: readonly CombatantId[];
@@ -388,7 +379,8 @@ export function awayFromBattlefieldFillIssue(input: {
   const { state, fills, turnActorIds } = input;
   const isAway = (id: CombatantId) => {
     const combatant = state.combatants.get(id);
-    return combatantIsAwayFromBattlefield(
+    return combatantIsOffBattlefield(
+      state,
       combatant !== undefined && turnActorIds.includes(id)
         ? combatantBackFromEtherealPlane(combatant)
         : combatant,

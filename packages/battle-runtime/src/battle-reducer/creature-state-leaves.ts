@@ -15,11 +15,9 @@ import {
 } from "./combatant-conditions.ts";
 import {
   awayFromBattlefieldPlace,
-  combatantIsAwayFromBattlefield,
   combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
-import type { SummonedCreaturesBattle } from "./summoned-creatures.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -83,8 +81,9 @@ export function combatantCanSee(
 ): boolean {
   const viewer = state.combatants.get(viewerId);
   const seen = state.combatants.get(seenId);
-  if (combatantIsAwayFromBattlefield(viewer)) return false;
-  const seenPlace = seen === undefined ? null : awayFromBattlefieldPlace(seen);
+  if (combatantIsOffBattlefield(state, viewer)) return false;
+  const seenPlace =
+    seen === undefined ? null : awayFromBattlefieldPlace(state, seen);
   // See Invisibility and Truesight reach the Ethereal Plane, and nowhere else.
   if (seenPlace !== null && seenPlace !== "etherealPlane") return false;
   const facts = gatherObserverSightFacts({
@@ -455,8 +454,8 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
-      !combatantIsAwayFromBattlefield(grappler) &&
-      !combatantIsAwayFromBattlefield(target) &&
+      !combatantIsOffBattlefield(state, grappler) &&
+      !combatantIsOffBattlefield(state, target) &&
       !barrierSeparates(state, grapple.grapplerId, grapple.targetId) &&
       grappleEndingCause(state, grappler, target) === null &&
       grapplerHasGrapplingAttack(state, grappler, grapple)
@@ -506,12 +505,8 @@ export function grappleEndingCause(
   return null;
 }
 
-/** What decides whether a creature can act. */
-export type ActingCreaturesBattle = CombatantConditionsBattle &
-  SummonedCreaturesBattle;
-
 export function combatantCanTakeActions(
-  state: ActingCreaturesBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): combatant is BattleCreatureState {
   return (
@@ -523,7 +518,7 @@ export function combatantCanTakeActions(
 }
 
 export function combatantCanTakeReactions(
-  state: ActingCreaturesBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return combatantMayReact(state, combatant) && combatant.reactionAvailable;
@@ -535,7 +530,7 @@ export function combatantCanTakeReactions(
  * of a misty cloud can't attack, so it has none.
  */
 export function combatantCanTakeOpportunityAttackReaction(
-  state: ActingCreaturesBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return (
@@ -548,7 +543,7 @@ export function combatantCanTakeOpportunityAttackReaction(
 
 /** Nothing keeps the creature from reacting, if it has a Reaction left. */
 function combatantMayReact(
-  state: ActingCreaturesBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): combatant is BattleCreatureState {
   return (

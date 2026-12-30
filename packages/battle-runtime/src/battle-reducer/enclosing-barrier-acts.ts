@@ -186,7 +186,8 @@ function subjectCreatureIds(
   });
 }
 
-function subjectDoerId(subject: BattleSubject): CombatantId {
+/** The creature that does the act: for a Reaction the one that takes it. */
+export function subjectDoerId(subject: BattleSubject): CombatantId {
   return subjectCreatureIds(subject, "doer")[0] ?? subject.actorId;
 }
 

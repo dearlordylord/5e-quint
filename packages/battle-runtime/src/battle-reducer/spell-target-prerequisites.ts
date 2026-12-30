@@ -4,7 +4,6 @@
 // saving throw modifier collector can read it.
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleCreatureState,
   BattleState,
@@ -134,14 +133,16 @@ export function spellSpeaksToItsTarget(
  * The target, unless a barrier around it is in the way. A barrier around the
  * caster doesn't count here, because a glyph releases its stored spell from
  * where it is: the target choices and enclosing-barrier-acts.ts stop the spells
- * that the caster casts itself.
+ * that the caster casts itself. In the same way the target choices and
+ * away-from-battlefield.ts keep an answer from naming a creature off the
+ * battlefield, and one named before it left stays the target.
  */
 function targetNoBarrierKeeps(
   state: BattleState,
   actorId: CombatantId,
   targetId: CombatantId,
 ): BattleCreatureState | undefined {
-  const target = combatantOnBattlefield(state, targetId);
+  const target = state.combatants.get(targetId);
   return target === undefined ||
     (targetId !== actorId && combatantIsEnclosed(state, targetId))
     ? undefined

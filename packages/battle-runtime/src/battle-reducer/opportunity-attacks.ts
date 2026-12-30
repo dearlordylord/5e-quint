@@ -1,3 +1,4 @@
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
@@ -1294,6 +1295,14 @@ function resolveReactionAttackRolled(
       brutalStrikePending,
     ),
   );
+  // A Reaction to the hit took its target away: the attack is over.
+  if (combatantOnBattlefield(attackRolledState, subject.targetId) === undefined)
+    return resolvedResult(
+      battleStateAfterBrutalStrikeAttackCompletion(
+        attackRolledState,
+        brutalStrikePending,
+      ),
+    );
   const critical = attackRollHitIsCritical({
     battle: attackRolledState,
     roll: effectiveAttackRoll,

@@ -5,7 +5,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
 import type { DamageTaken } from "./damage-helpers.ts";
 import { creatureIsEnclosed } from "./enclosing-barrier.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
@@ -2813,7 +2813,7 @@ function persistentAreaSaveDamageEffectForRef(
   // An Emanation stays with its caster, including behind a barrier or off the battlefield.
   if (
     expectedLifecycle === "originAttached" &&
-    (creatureIsEnclosed(source) || combatantIsAwayFromBattlefield(source))
+    (creatureIsEnclosed(source) || combatantIsOffBattlefield(state, source))
   )
     return undefined;
   const effect = areaHazardEffectWithFacts(

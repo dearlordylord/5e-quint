@@ -16,7 +16,11 @@ export function consumeOrCloseLegendaryActionWindow(
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
-  if (subject.tag === "runtimeCommand" && subject.command === "endTurn") {
+  // The turn that ended opened the window, and a turn's start is no act.
+  if (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "endTurn" || subject.command === "startTurn")
+  ) {
     const normalized = normalizeEarlyEndedOngoingFeatures(result.state);
     return normalized === result.state
       ? result

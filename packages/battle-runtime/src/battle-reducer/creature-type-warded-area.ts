@@ -19,7 +19,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  combatantIsAwayFromBattlefield,
+  combatantIsOffBattlefield,
   combatantOnBattlefield,
 } from "./away-from-battlefield.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -122,7 +122,7 @@ export function creaturesSeenInsideWard(
   { insideIds }: CreatureTypeWardedAreaEffect,
 ): readonly CombatantId[] {
   return insideIds.filter(
-    (id) => !combatantIsAwayFromBattlefield(state.combatants.get(id)),
+    (id) => !combatantIsOffBattlefield(state, state.combatants.get(id)),
   );
 }
 
@@ -133,7 +133,7 @@ export function stateWithReportedCreaturesInsideWard(
   seenIds: readonly CombatantId[],
 ): BattleState {
   const awayIds = ward.insideIds.filter((id) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id)),
+    combatantIsOffBattlefield(state, state.combatants.get(id)),
   );
   return stateWithCreaturesInsideWard(state, ward, [...seenIds, ...awayIds]);
 }

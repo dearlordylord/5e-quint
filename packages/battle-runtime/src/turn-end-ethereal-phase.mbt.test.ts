@@ -187,7 +187,7 @@ function projection({ session: { state } }: BattlePlay, refused: boolean) {
     turnOf: CREATURES.findIndex((id) => id === currentActorId(state)),
     acted: !canSpendAction(state.currentTurnResources, "magic"),
     refused,
-    away: awayFromBattlefieldPlace(caster) === "etherealPlane",
+    away: awayFromBattlefieldPlace(state, caster) === "etherealPlane",
     perceived: combatantCanSee(state, spellTargetId, spellCasterId),
   };
 }

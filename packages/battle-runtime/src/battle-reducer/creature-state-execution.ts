@@ -441,7 +441,7 @@ export function combatantSnapshot(
   combatant: BattleCreatureState,
 ): BattleCreatureSnapshot {
   const sourceGrapple = grappledBy(state, combatant.combatantId) ?? null;
-  const awayPlace = awayFromBattlefieldPlace(combatant);
+  const awayPlace = awayFromBattlefieldPlace(state, combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
     ...optionalProperty("summonerId", combatant.summoning?.summonerId),

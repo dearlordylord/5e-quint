@@ -13,7 +13,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import {
   boundControlledVerticalSuspensionEffect,
@@ -211,7 +211,7 @@ function crossableOccupantIds(
  * Whether the mover may cross the occupant's space: that of an Incapacitated
  * creature, and with a feature such as Halfling Nimbleness that of a larger one.
  * The misty cloud of Gaseous Form can enter any creature's space.
- * A creature in Banishment's demiplane is Incapacitated and takes up no space.
+ * A creature off the battlefield takes up no space.
  * Nothing crosses the barrier around an enclosed creature.
  */
 export function mayCrossCreatureSpace(
@@ -220,7 +220,7 @@ export function mayCrossCreatureSpace(
   occupant: BattleCreatureState,
 ): boolean {
   return (
-    !combatantIsAwayFromBattlefield(occupant) &&
+    !combatantIsOffBattlefield(state, occupant) &&
     !creatureIsEnclosed(occupant) &&
     (creatureIsMistCloud(mover) ||
       isIncapacitated(combatantConditions(state, occupant)) ||

@@ -23,7 +23,7 @@ import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-r
 import type { CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isAttachedMonsterEffect } from "./attachments.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
 import { reducedExhaustionLevel } from "./exhaustion.ts";
@@ -217,7 +217,7 @@ export function normalizeBattleMonsterHolds(state: BattleState): BattleState {
         [hostId, effect.sourceCombatantId].some(
           (id) =>
             !isAliveInBattle(state, id) ||
-            combatantIsAwayFromBattlefield(state.combatants.get(id)),
+            combatantIsOffBattlefield(state, state.combatants.get(id)),
         ),
   );
 }

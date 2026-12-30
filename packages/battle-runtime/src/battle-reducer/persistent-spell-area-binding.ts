@@ -13,7 +13,7 @@ import type {
   PersistentAreaTraitSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIsEnclosed } from "./enclosing-barrier.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 
 type EffectOf<Kind extends BattleActiveEffect["kind"]> = Extract<
@@ -128,7 +128,8 @@ export function boundDirectionalPersistentAreaEffect(
   // The Line cannot cross its caster's barrier or reach out from another plane.
   if (
     combatantIsEnclosed(state, effect.sourceCombatantId) ||
-    combatantIsAwayFromBattlefield(
+    combatantIsOffBattlefield(
+      state,
       state.combatants.get(effect.sourceCombatantId),
     )
   )

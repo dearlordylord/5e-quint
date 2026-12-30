@@ -26,7 +26,7 @@
 // When you cast this spell, you can designate creatures to be unaffected by
 // it. Any other creature's Speed is halved in the Emanation").
 import { Match, Schema } from "effect";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Ability, Condition, DamageType } from "@dnd/shared/types";
@@ -68,7 +68,7 @@ import {
  */
 export type EmanationAuraBattle = Pick<
   BattleState,
-  "combatants" | "emanationAuraMembers"
+  "combatants" | "companions" | "emanationAuraMembers"
 >;
 
 /**
@@ -397,7 +397,7 @@ export function emanationAuraIsActive(
   const origin = state.combatants.get(aura.originId);
   return (
     origin !== undefined &&
-    !combatantIsAwayFromBattlefield(origin) &&
+    !combatantIsOffBattlefield(state, origin) &&
     Match.value(aura.source).pipe(
       Match.discriminatorsExhaustive("kind")({
         feature: () =>

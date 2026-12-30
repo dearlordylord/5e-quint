@@ -22,7 +22,10 @@ export type BattleObjectCustodyQuery = {
 };
 
 export type BattleEquipmentQuery = BattleObjectCustodyQuery &
-  Pick<BattleState, "grapples" | "combatants" | "emanationAuraMembers">;
+  Pick<
+    BattleState,
+    "grapples" | "combatants" | "companions" | "emanationAuraMembers"
+  >;
 
 export function battleObjectIsOnGround(
   state: BattleObjectCustodyQuery,

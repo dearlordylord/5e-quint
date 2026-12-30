@@ -236,11 +236,6 @@ export function removeCombatantsFromBattle(input: {
         input.state.pendingMeleeHitRetaliatoryDamage.filter(
           retaliatesBetweenRemaining,
         ),
-      legendaryActionWindow:
-        input.state.legendaryActionWindow === null ||
-        removeIds.has(input.state.legendaryActionWindow.afterTurnActorId)
-          ? null
-          : input.state.legendaryActionWindow,
     }),
   );
 }

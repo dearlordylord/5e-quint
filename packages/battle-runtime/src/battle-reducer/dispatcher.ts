@@ -10,13 +10,14 @@ import {
 import {
   awayFromBattlefieldFillIssue,
   awayFromBattlefieldSubjectIssue,
-  combatantIsAwayFromBattlefield,
+  combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { resolveEndMistCloudForm } from "./mist-cloud-form-action.ts";
 import {
   enclosingBarrierFillIssue,
   enclosingBarrierSubjectIssue,
+  subjectDoerId,
 } from "./enclosing-barrier-acts.ts";
 import { resolveRollEnclosingBarrier } from "./enclosing-barrier-roll.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
@@ -1454,19 +1455,35 @@ function turnActorIdsOf({
     : [subject.actorId];
 }
 
+/**
+ * Whether creatures that the subject names can be reached. What a Reaction
+ * window interrupted has begun: it goes on although its actor, or a creature
+ * that an earlier answer names, has left the battlefield (ASSUMPTIONS.md A190).
+ */
 function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
+  {
+    interruptRouteOptions: { recordedFills },
+  }: ResolveBattleSubjectInternalOptions,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
   const subjectIssue =
-    awayFromBattlefieldSubjectIssue(input.state, input.subject) ??
-    enclosingBarrierSubjectIssue(input.state, input.subject);
+    (recordedFills === undefined
+      ? awayFromBattlefieldSubjectIssue(
+          input.state,
+          input.subject,
+          subjectDoerId(input.subject),
+        )
+      : null) ?? enclosingBarrierSubjectIssue(input.state, input.subject);
   if (subjectIssue !== null) {
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
   const fillIssue =
     awayFromBattlefieldFillIssue({
       state: input.state,
-      fills: input.fills,
+      fills: input.fills.filter(
+        ({ holeId }) =>
+          !recordedFills?.some((recorded) => recorded.holeId === holeId),
+      ),
       turnActorIds: turnActorIdsOf(input),
     }) ?? enclosingBarrierFillIssue(input);
   return fillIssue === null
@@ -1515,13 +1532,14 @@ function battleSubjectObligationAdmissionResult(
   if (turnIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnIssue);
   }
-  const reachIssue = reachAdmissionResult(input);
+  const reachIssue = reachAdmissionResult(input, options);
   if (reachIssue !== null) return reachIssue;
   // What a creature can still do off the battlefield waits for no obligation
   // it had there.
   if (
-    combatantIsAwayFromBattlefield(
-      input.state.combatants.get(battleSubjectActorId(input.subject)),
+    combatantIsOffBattlefield(
+      input.state,
+      input.state.combatants.get(subjectDoerId(input.subject)),
     )
   ) {
     return null;

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import {
   attackSpellDamageRollAbilityModifiersIssue,
   stateWithAttackSpellDamageRollAbilityModifierUses,
@@ -2414,6 +2415,13 @@ function resolveSelectedAttackBeforeDamage<
         });
   if (rollStage.tag !== "rolled") return rollStage;
   const { attacker, attackRolledState, hit, settled } = rollStage;
+  // A Reaction to the hit took its target away: the attack is over.
+  if (
+    combatantOnBattlefield(attackRolledState, target.combatantId) === undefined
+  )
+    return spendAttackProcedure(attackRolledState, attackerId, attack, {
+      kind: "acceptedAttack",
+    });
   const {
     attackRoll: effectiveAttackRoll,
     criticalHit: critical,
@@ -6703,6 +6711,18 @@ function resolveFollowUpAttackMiss(
       ),
     };
   }
+  // A Reaction to the hit took its target away: the attack is over.
+  if (
+    combatantOnBattlefield(rolled.state, prepared.secondTargetId) === undefined
+  )
+    return resolveMissedAdditionalWeaponAttack({
+      state: rolled.state,
+      invalidFillState: input.state,
+      attackerId: input.subject.actorId,
+      attack: prepared.attack,
+      hit: false,
+      family: prepared.family,
+    });
   const attackRollHoleId = prepared.attackRoll.fill.holeId;
   const grazeMissDamage = weaponMasteryGrazeMissDamage({
     invalidFillState: input.state,

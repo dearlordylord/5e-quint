@@ -14,7 +14,7 @@ import {
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import {
   characterFeatureConditionImmunities,
   combatantConditions,
@@ -669,7 +669,7 @@ export function spellRestraintEffects(
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
-    combatantIsAwayFromBattlefield(combatant) ||
+    combatantIsOffBattlefield(state, combatant) ||
     !hasCondition(combatantConditions(state, combatant), "restrained")
   ) {
     return [];

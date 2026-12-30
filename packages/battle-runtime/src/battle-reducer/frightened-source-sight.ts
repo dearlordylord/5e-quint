@@ -74,7 +74,7 @@ export function canBeWithinLineOfSight(
   const observer = state.combatants.get(observerId);
   const seen = state.combatants.get(seenId);
   if (observer === undefined || seen === undefined) return false;
-  const place = awayFromBattlefieldPlace(seen);
+  const place = awayFromBattlefieldPlace(state, seen);
   return (
     place === null ||
     (place === "etherealPlane" &&

@@ -31,7 +31,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
@@ -95,7 +95,7 @@ export function phantasmsThatCanDamage(
   if (casterId !== currentActorId(state)) return [];
   return [...state.combatants.values()].flatMap((target) =>
     participantIsDead(state, target.combatantId) ||
-    combatantIsAwayFromBattlefield(target)
+    combatantIsOffBattlefield(state, target)
       ? []
       : perceivedPhantasms(state, target).flatMap((phantasm) =>
           phantasm.sourceCombatantId === casterId &&

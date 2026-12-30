@@ -10,7 +10,7 @@ import {
 } from "../active-effect/source.ts";
 import { barrierSeparates, combatantIsEnclosed } from "./enclosing-barrier.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
 export { battleSightObscurement } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
@@ -660,7 +660,10 @@ function emitterIsAwayFromBattlefield(
   const { attachment } = emitter;
   return (
     attachment.kind === "combatant" &&
-    combatantIsAwayFromBattlefield(state.combatants.get(attachment.combatantId))
+    combatantIsOffBattlefield(
+      state,
+      state.combatants.get(attachment.combatantId),
+    )
   );
 }
 
@@ -2048,7 +2051,7 @@ export function applyFailedSaveSpellConditionEffects(
  */
 export function stateWithoutTiesCut(state: BattleState): BattleState {
   const isAway = (id: CombatantId) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id));
+    combatantIsOffBattlefield(state, state.combatants.get(id));
   return normalizeBattleGrapples({
     ...stateWithSoundlessAreasVacatedBy(
       state,

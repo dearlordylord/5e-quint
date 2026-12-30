@@ -1,6 +1,9 @@
 import type { MoveDamageCallee } from "./move-damage-deployment.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
-import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
+import {
+  isStandaloneInterruptFrame,
+  stateWithDueMeleeHitRetaliatoryDamage,
+} from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
@@ -60,6 +63,8 @@ import {
 } from "./battle-reducer/battle-snapshot.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
+import { summonedCreatureIsLeaving } from "./battle-reducer/summoned-creatures.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
 import type { CombatantId } from "./identity.ts";
@@ -556,14 +561,35 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
-      battleWithoutLeavingSummonedCreatures(
-        ended.interruptStack.length > 0 ||
-          ended.subjectResolutionPhase.kind === "subjectContinuation"
-          ? ended
-          : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
-      ),
+      everyProcedureIsOver(ended)
+        ? battleWithoutLeavingSummonedCreatures(battleAfterEndedTurn(ended))
+        : ended,
     ),
   );
+}
+
+/** Whether only a fall or the damage due for a hit is left to resolve. */
+function everyProcedureIsOver({
+  interruptStack,
+  subjectResolutionPhase,
+}: BattleState): boolean {
+  return (
+    subjectResolutionPhase.kind !== "subjectContinuation" &&
+    interruptStack.every(isStandaloneInterruptFrame)
+  );
+}
+
+/**
+ * The turn of a dead creature passes on once nothing is left to resolve in it.
+ * One that has disappeared leaves the battle now, so its turn can't wait for the
+ * falls and the damage of others.
+ */
+function battleAfterEndedTurn(state: BattleState): BattleState {
+  const actor = state.combatants.get(currentActorId(state));
+  return state.interruptStack.length === 0 ||
+    (actor !== undefined && summonedCreatureIsLeaving(state, actor))
+    ? battleStateWithRecordedDeaths(advancePastActorWithoutTurns(state))
+    : state;
 }
 
 function pendingSubjectForResolution(

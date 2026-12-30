@@ -8,7 +8,7 @@ import {
 import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
-  combatantIsAwayFromBattlefield,
+  combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
 import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
@@ -296,7 +296,10 @@ import {
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
-import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
+import {
+  enclosingBarrierSubjectIssue,
+  subjectDoerId,
+} from "./enclosing-barrier-acts.ts";
 
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -363,7 +366,11 @@ function discoverBattleActCandidatesInternal(
     battleObserverSenses,
   ).filter(
     ({ subject }) =>
-      awayFromBattlefieldSubjectIssue(state, subject) === null &&
+      awayFromBattlefieldSubjectIssue(
+        state,
+        subject,
+        subjectDoerId(subject),
+      ) === null &&
       mistCloudFormSubjectIssue(state, subject) === null &&
       enclosingBarrierSubjectIssue(state, subject) === null,
   );
@@ -867,7 +874,8 @@ function compelledTurnActs(
   input: Parameters<typeof compelledBehaviorPendingActs>[0] &
     Parameters<typeof compelledHaltActs>[0],
 ): readonly BattleActDiscoveryCandidate[] | null {
-  return combatantIsAwayFromBattlefield(
+  return combatantIsOffBattlefield(
+    input.state,
     input.state.combatants.get(input.actorId),
   )
     ? null

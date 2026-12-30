@@ -1,3 +1,5 @@
+import { fromNullishOr } from "effect/Array";
+import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import {
   paidAttackBurstCast,
@@ -2602,6 +2604,31 @@ function resolveSpectralForceWithoutAttack({
   );
 }
 
+/**
+ * Whether a Reaction took away every creature that the spell names, so that
+ * nobody is left for it to affect. A spell attack ends by itself, after its roll.
+ */
+function everyNamedTargetHasLeft(
+  state: BattleState,
+  invocation: BattleExecutableSpellInvocation,
+  fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
+): boolean {
+  if ("attackKind" in invocation) return false;
+  const targetIds = [
+    ...fromNullishOr(fillSet.targetId),
+    ...(fillSet.targetList?.targetIds ?? []),
+    ...(fillSet.targetAllocation?.allocations ?? []).map(
+      ({ targetId }) => targetId,
+    ),
+  ];
+  return (
+    targetIds.length > 0 &&
+    targetIds.every((id) =>
+      combatantIsOffBattlefield(state, state.combatants.get(id)),
+    )
+  );
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -2884,6 +2911,15 @@ function resolveSpellActInternal(
     invocation,
     options,
   );
+  if (everyNamedTargetHasLeft(castingState, invocation, fillSet))
+    return spendSpellActResolutionResources({
+      state: castingState,
+      actorId: subject.actorId,
+      invocation,
+      errorState: input.state,
+      ...optionalProperty("actionCostOverride", options.actionCostOverride),
+      metamagicApplications: invocationAdmission.applications,
+    });
   if (sharedInvocation === undefined) {
     /* v8 ignore start -- @preserve -- Registered non-shared spell profiles are admitted only from an Action subject; the Bonus Action proxy is narrowed to shared attack damage above. */
 
@@ -3124,6 +3160,26 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
 
+  // A Reaction to the casting took the target away: there is nobody to attack.
+  if (
+    fillSet.attackRoll == null &&
+    combatantIsOffBattlefield(castingState, target)
+  )
+    return spendSpellActResolutionResources({
+      state: castingState,
+      actorId: subject.actorId,
+      invocation: invocationForResolution,
+      errorState: input.state,
+      ...optionalProperty("actionCostOverride", options.actionCostOverride),
+      ...optionalProperty(
+        "metamagicApplications",
+        metamagicApplicationsForResolution,
+      ),
+      ...optionalProperty(
+        "spatialMeleeSpellAttackProxyPosition",
+        spatialMeleeSpellAttackProxyPosition,
+      ),
+    });
   if (isSupportedDamageSpellInvocation(invocationForResolution)) {
     const originalTargetHole = spellTargetHole(
       castingState,
@@ -3457,6 +3513,35 @@ function resolveSpellActInternal(
     );
     if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
     const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
+    const attackOverWithoutDamage = (state: BattleState) =>
+      siphoningInitialCast ||
+      invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
+        ? {
+            tag: "resolved" as const,
+            state,
+            snapshot: snapshotBattle(state),
+          }
+        : spendSpellActResolutionResources({
+            state,
+            actorId: subject.actorId,
+            invocation: invocationForResolution,
+            errorState: input.state,
+            ...optionalProperty(
+              "actionCostOverride",
+              options.actionCostOverride,
+            ),
+            ...optionalProperty(
+              "metamagicApplications",
+              metamagicApplicationsForDamageAndSpend,
+            ),
+            ...optionalProperty(
+              "spatialMeleeSpellAttackProxyPosition",
+              spatialMeleeSpellAttackProxyPosition,
+            ),
+          });
+    // A Reaction to the hit took its target away: the attack is over.
+    if (hit && combatantIsOffBattlefield(input.state, target))
+      return attackOverWithoutDamage(attackRolledStateBeforeHitContinuations);
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
       duplicateHitInterceptionRollIsUnasked({
@@ -3564,37 +3649,9 @@ function resolveSpellActInternal(
           ),
         ).pipe(
           Match.when({ tag: "result" }, ({ result }) => result),
-          Match.when({ tag: "ok" }, ({ state }) => {
-            if (
-              siphoningInitialCast ||
-              invocationForResolution.procedure ===
-                "spatialMeleeSpellAttackProxy"
-            ) {
-              return {
-                tag: "resolved" as const,
-                state,
-                snapshot: snapshotBattle(state),
-              };
-            }
-            return spendSpellActResolutionResources({
-              state,
-              actorId: subject.actorId,
-              invocation: invocationForResolution,
-              errorState: input.state,
-              ...optionalProperty(
-                "actionCostOverride",
-                options.actionCostOverride,
-              ),
-              ...optionalProperty(
-                "metamagicApplications",
-                metamagicApplicationsForDamageAndSpend,
-              ),
-              ...optionalProperty(
-                "spatialMeleeSpellAttackProxyPosition",
-                spatialMeleeSpellAttackProxyPosition,
-              ),
-            });
-          }),
+          Match.when({ tag: "ok" }, ({ state }) =>
+            attackOverWithoutDamage(state),
+          ),
           Match.exhaustive,
         );
       }
@@ -5001,6 +5058,15 @@ export function resolveBonusActionSpellAct(
       "This spell procedure does not use the Bonus Action spell resolution lane.",
     );
   }
+  if (everyNamedTargetHasLeft(castingState, invocation, fillSet))
+    return spendSpellActResolutionResources({
+      state: castingState,
+      actorId: subject.actorId,
+      invocation,
+      errorState: input.state,
+      ...optionalProperty("actionCostOverride", actionCostOverride),
+      metamagicApplications: invocationAdmission.applications,
+    });
   return resolveRegisteredSpellProcedureExecution(
     executionRegistry,
     bonusActionSpellProcedureResolveDispatchInput(
