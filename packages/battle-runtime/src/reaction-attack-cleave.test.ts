@@ -12,6 +12,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterSeed,
+  chosenTargetFactsForTest,
   concentrationSavingThrowFill,
   damageRollFill,
   fighterAttackSubject,
@@ -94,9 +95,10 @@ function reactionAttackHit(kind: Kind, battle = cleaveBattle(kind)) {
   return { ...reaction, roll, fills, resolve };
 }
 
+/** The second creature, with what makes it Cleave's target as asked. */
 function cleaveTargetFill(
   state: BattleState,
-  target: Parameters<typeof targetFill>[0],
+  target: Parameters<typeof chosenTargetFactsForTest>[0],
 ): BattleFill {
   return targetFill(target, skeletonId, [
     attackTargetSpatialFact(
@@ -106,12 +108,7 @@ function cleaveTargetFill(
         fighterAttackSubject(state, "Greataxe"),
       ),
     ),
-    {
-      kind: "cleaveSecondTargetWithin5FeetOfFirstTarget" as const,
-      attackerId: fighterId,
-      firstTargetId: goblinId,
-      secondTargetId: skeletonId,
-    },
+    ...chosenTargetFactsForTest(target, skeletonId),
   ]);
 }
 
@@ -171,7 +168,7 @@ describe("Cleave after a Reaction attack", () => {
         hp(hit.initial, goblinId),
       );
       // The use is the Fighter's, on another creature's turn.
-      expect(resolved.state.currentTurnCombatantId).not.toBe(fighterId);
+      expect(resolved.snapshot.currentActorId).not.toBe(fighterId);
       expect(
         resolved.state.currentTurnResources
           .weaponMasteryCleaveAttackersUsedThisTurn,
@@ -256,6 +253,7 @@ describe("Cleave after a Reaction attack", () => {
         }),
       );
       const offered = hit.resolve();
+      if (offered.tag !== "needsHoles") throw new Error("Expected Cleave.");
       const decision = requireHole(offered, "unitFeatureDecision");
       expect(decision).toMatchObject({ label: "Use Cleave" });
       // No order to choose between Cleave and Horde Breaker.

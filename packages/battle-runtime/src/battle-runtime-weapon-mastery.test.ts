@@ -128,6 +128,7 @@ import {
   weaponMasteryUseDecisionHoleIdForTest,
   withSimultaneousEffectOrder,
   withHitOrder,
+  chosenTargetFactsForTest,
 } from "./battle-runtime.test-support.ts";
 import { WEAPON_MASTERY_PUSH_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 import { battleAmmunitionStock } from "./index.ts";
@@ -4201,12 +4202,7 @@ describe("battle runtime: Weapon Mastery", () => {
           table.answer(
             targetFill(cleaveTarget, skeletonId, [
               attackTargetSpatialFact(fighterId, skeletonId, selection),
-              {
-                kind: "cleaveSecondTargetWithin5FeetOfFirstTarget" as const,
-                attackerId: fighterId,
-                firstTargetId: goblinId,
-                secondTargetId: skeletonId,
-              },
+              ...chosenTargetFactsForTest(cleaveTarget, skeletonId),
             ]),
           ),
           "attackRoll",
