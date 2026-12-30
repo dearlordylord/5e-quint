@@ -805,6 +805,7 @@ export type CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution =
       readonly collisionDisposition: "stopAndAffectAdjacent";
     };
     readonly ramMaxMoveFeet: MovementFeet;
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
@@ -833,6 +834,7 @@ export type PersistentAreaSaveConditionSpellProcedureExecution =
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveCondition";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
@@ -852,6 +854,7 @@ export type DirectionalPersistentAreaSpellProcedureExecution =
       readonly appliesTo: "towardSource";
     };
     readonly procedure: "directionalPersistentArea";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly pushDistanceFeet: MovementFeet;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
@@ -1395,6 +1398,7 @@ export type DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution =
     };
     readonly rangeFeet: MovementFeet;
     readonly repositionMaxMoveFeet: MovementFeet;
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
       readonly kind: "pointOriginCylinder";

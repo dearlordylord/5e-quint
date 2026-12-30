@@ -34,6 +34,7 @@ import {
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 import { type CombatantId } from "../../identity.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { optionalProperty } from "../../optional-property.ts";
 import {
   DcSourceSchema,
@@ -1582,6 +1583,7 @@ const InvocationSchema = spellProcedureExecutionSchema(
     }),
     durationTicks: ElapsedTimeTicksSchema,
     rangeFeet: MovementFeet,
+    spellCombiningKey: SpellCombiningKeySchema,
     pushDistanceFeet: MovementFeet,
     movementCost: Schema.Struct({
       multiplier: Schema.Literal(2),

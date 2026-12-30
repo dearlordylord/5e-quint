@@ -1,6 +1,7 @@
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 import { optionalProperty } from "../../optional-property.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { discoverSavingThrowSpellCastActs } from "../saving-throw-metamagic-holes.ts";
 import {
   ongoingAreaSpellDurationTicks,
@@ -721,6 +722,7 @@ const PersistentAreaSaveConditionInvocationSchema =
       }),
       durationTicks: ElapsedTimeTicksSchema,
       rangeFeet: MovementFeet,
+      spellCombiningKey: SpellCombiningKeySchema,
     }),
   );
 export const persistentAreaSaveConditionProfile = {

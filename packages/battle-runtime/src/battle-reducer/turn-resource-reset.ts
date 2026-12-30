@@ -6,6 +6,7 @@ export function resetBattleTurnResources(
   resources: BattleTurnResources,
 ): BattleTurnResources {
   const {
+    endingTurn: _endingTurn,
     lightWeaponAttackMade: _lightWeaponAttackMade,
     markedDamageSecondaryTargetUses: _markedDamageSecondaryTargetUses,
     selfAltitudeMovementSpentFeet: _selfAltitudeMovementSpentFeet,

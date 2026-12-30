@@ -1,4 +1,5 @@
 import { d20TestResolutionId } from "./d20-test-circumstance.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   endBattleRuntimeTurn,
   resolveBattleRuntimeSubject,
@@ -595,6 +596,7 @@ function withGreaseGroundHazard(state: BattleState): {
                     procedure: "persistentAreaSaveCondition",
                     rangeFeet: cloudkillBinding.procedure.execution.rangeFeet,
                     resource: cloudkillBinding.procedure.execution.resource,
+                    spellCombiningKey: SpellCombiningKeySchema.make("grease"),
                     targeting: {
                       kind: "pointOriginGroundSquare",
                       sideFeet: movementFeet(10),

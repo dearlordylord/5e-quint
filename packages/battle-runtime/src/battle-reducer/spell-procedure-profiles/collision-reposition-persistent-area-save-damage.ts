@@ -1,4 +1,5 @@
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import type {
   BattleSpellAdmissionSource,
   BattleSpellExecutionSource,
@@ -843,6 +844,7 @@ const RamMovablePersistentAreaInvocationSchema = spellProcedureExecutionSchema(
     }),
     durationTicks: ElapsedTimeTicksSchema,
     rangeFeet: MovementFeet,
+    spellCombiningKey: SpellCombiningKeySchema,
     ramMaxMoveFeet: MovementFeet,
     damage: Schema.Struct({
       expr: DiceExprSchema,

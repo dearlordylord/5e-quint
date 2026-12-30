@@ -12,12 +12,14 @@ import type {
   BattleSubject,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-follow-up.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import {
   effectiveMovementSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
+import { settledAreaSaveIssue } from "./turn-end-areas.ts";
 
 export function applyCompelledHaltAtTurnStart(state: BattleState): BattleState {
   const actorId = currentActorId(state);
@@ -40,16 +42,23 @@ export function applyCompelledHaltAtTurnStart(state: BattleState): BattleState {
   };
 }
 
+/**
+ * Why the current actor can't do this: Command's Halt leaves it no movement and no
+ * action, and neither does a turn that is ending.
+ */
 export function compelledHaltSuppressionIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  const actorId = battleSubjectActorId(subject);
-  return state.currentTurnResources.compelledHalt !== null &&
-    actorId === currentActorId(state) &&
-    subjectSuppressedByCompelledHalt(subject)
-    ? "The compelled halt behavior suppresses Movement, Actions, and Bonus Actions for this turn."
-    : null;
+  if (battleSubjectActorId(subject) !== currentActorId(state)) return null;
+  const { compelledHalt, endingTurn } = state.currentTurnResources;
+  if (compelledHalt !== null && subjectSuppressedByCompelledHalt(subject))
+    return "The compelled halt behavior suppresses Movement, Actions, and Bonus Actions for this turn.";
+  if (endingTurn === undefined) return null;
+  return subjectSuppressedByCompelledHalt(subject) ||
+    isCompelledBehaviorFollowUpSubject(subject)
+    ? "The turn is ending: only what is due at its end is left."
+    : settledAreaSaveIssue(state, subject);
 }
 
 function compelledHaltTurnSuppressionForActor(

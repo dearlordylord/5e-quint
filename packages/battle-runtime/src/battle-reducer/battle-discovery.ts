@@ -294,6 +294,13 @@ import {
   phantasmsThatCanDamage,
 } from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
+import {
+  activeDirectionalPersistentAreaEffects,
+  activeMovablePersistentAreaEffects,
+  activeRamMovablePersistentAreaEffects,
+  persistentAreaSaveConditionSaveAct,
+  turnEndAreaSaveActs,
+} from "./turn-end-areas.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
@@ -560,19 +567,9 @@ function compelledHaltActs(input: {
   readonly actorId: CombatantId;
   readonly acts: BattleActDiscoveryCandidate[];
 }): readonly BattleActDiscoveryCandidate[] | null {
-  if (input.state.currentTurnResources.compelledHalt === null) return null;
-  input.acts.push(
-    ...persistentAreaSaveConditionEndTurnActs(input.state, input.actorId),
-  );
-  input.acts.push(
-    ...directionalPersistentAreaEndTurnSaveActs(input.state, input.actorId),
-  );
-  input.acts.push(
-    ...ramMovablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
-  );
-  input.acts.push(
-    ...movablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
-  );
+  const { compelledHalt, endingTurn } = input.state.currentTurnResources;
+  if (compelledHalt === null && endingTurn === undefined) return null;
+  input.acts.push(...turnEndAreaSaveActs(input.state, input.actorId));
   input.acts.push(
     ...environmentEndedPersistentAreaActs(input.state, input.actorId),
   );
@@ -871,7 +868,9 @@ function compelledTurnActs(
     input.state.combatants.get(input.actorId),
   )
     ? null
-    : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
+    : ((input.state.currentTurnResources.endingTurn === undefined
+        ? compelledBehaviorPendingActs(input)
+        : null) ?? compelledHaltActs(input));
 }
 
 function discoverBattleActsWithoutRouteEvents(
@@ -933,10 +932,7 @@ function discoverBattleActsWithoutRouteEvents(
     acts.push(...detachFromCreatureActs(state, actorId));
     acts.push(...objectInteractionActs(state, actor));
     acts.push(...changeWeaponAfterAttackActs(state, actor));
-    acts.push(...persistentAreaSaveConditionEndTurnActs(state, actorId));
-    acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
-    acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
-    acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
+    acts.push(...turnEndAreaSaveActs(state, actorId));
     acts.push({
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
@@ -1109,10 +1105,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...changeWeaponAfterAttackActs(state, actor));
   acts.push(...weaponGripChangeActs(state, actor));
   acts.push(...spellSlotFeatureUseExchangeActs(state, actor));
-  acts.push(...persistentAreaSaveConditionEndTurnActs(state, actorId));
-  acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
+  acts.push(...turnEndAreaSaveActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
@@ -1803,62 +1796,6 @@ function persistentAreaSaveConditionEntrySaveActs(
   );
 }
 
-function persistentAreaSaveConditionEndTurnActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return [...state.combatants].flatMap(([, combatant]) =>
-    combatant.activeEffects.flatMap(
-      (effect): readonly BattleActDiscoveryCandidate[] => {
-        if (effect.kind !== "persistentAreaSaveCondition") {
-          return [];
-        }
-        const boundEffect = boundPersistentAreaSaveConditionEffect(
-          state,
-          effect,
-        );
-        if (boundEffect === undefined) {
-          return [];
-        }
-        return [
-          persistentAreaSaveConditionSaveAct(
-            state,
-            actorId,
-            boundEffect,
-            "endsTurnInArea",
-          ),
-        ];
-      },
-    ),
-  );
-}
-
-function persistentAreaSaveConditionSaveAct(
-  state: BattleState,
-  actorId: CombatantId,
-  effect: PersistentAreaSaveConditionEffect,
-  trigger: "entersArea" | "endsTurnInArea",
-): BattleActDiscoveryCandidate {
-  return {
-    subject: {
-      tag: "runtimeCommand",
-      actorId,
-      command: "persistentAreaSaveConditionSave",
-      areaId: effect.areaId,
-      effectRef: effect.effectRef,
-      trigger,
-    },
-    initialHoles: [
-      persistentAreaSaveConditionSavingThrowOutcomeHole(
-        state,
-        actorId,
-        effect,
-        trigger,
-      ),
-    ],
-  };
-}
-
 function activePersistentAreaSaveConditionEscapeEffects(
   state: BattleState,
 ): readonly PersistentAreaSaveConditionEscapeEffect[] {
@@ -1933,45 +1870,6 @@ function persistentAreaSaveConditionEscapeAreaRemovalActs(
   );
 }
 
-function activeDirectionalPersistentAreaEffects(
-  state: BattleState,
-): readonly DirectionalPersistentAreaEffect[] {
-  return [...state.combatants.values()].flatMap((combatant) =>
-    combatant.activeEffects.flatMap((effect) => {
-      if (effect.kind !== "directionalPersistentArea") {
-        return [];
-      }
-      const boundEffect = boundDirectionalPersistentAreaEffect(state, effect);
-      return boundEffect === undefined ? [] : [boundEffect];
-    }),
-  );
-}
-
-function directionalPersistentAreaEndTurnSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return activeDirectionalPersistentAreaEffects(state).map((effect) => ({
-    subject: {
-      tag: "runtimeCommand" as const,
-      actorId,
-      command: "directionalPersistentAreaSave" as const,
-      areaId: effect.areaId,
-      effectRef: effect.effectRef,
-      directionId: effect.directionId,
-      trigger: "endsTurnInLine" as const,
-    },
-    initialHoles: [
-      directionalPersistentAreaSavingThrowOutcomeHole(
-        state,
-        actorId,
-        effect,
-        "endsTurnInLine",
-      ),
-    ],
-  }));
-}
-
 function directionalPersistentAreaDirectionChangeActs(
   state: BattleState,
   actorId: CombatantId,
@@ -2014,15 +1912,6 @@ function directionalPersistentAreaDirectionChangeIsLaterTurn(
   );
 }
 
-function ramMovablePersistentAreaEndTurnSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return activeRamMovablePersistentAreaEffects(state).map((effect) =>
-    ramMovablePersistentAreaSaveAct(state, actorId, effect),
-  );
-}
-
 function ramMovablePersistentAreaRamActs(
   state: BattleState,
   actorId: CombatantId,
@@ -2057,53 +1946,6 @@ function ramMovablePersistentAreaRepositionActs(
       ? [ramMovablePersistentAreaRepositionAct(actorId, effect)]
       : [],
   );
-}
-
-function activeRamMovablePersistentAreaEffects(
-  state: BattleState,
-): readonly RamMovablePersistentAreaEffect[] {
-  return [...state.combatants.values()].flatMap((combatant) =>
-    combatant.activeEffects.flatMap((effect) => {
-      if (effect.kind !== "persistentAreaSaveDamage") return [];
-      const bound = boundPersistentAreaSaveDamageEffect(combatant, effect);
-      return bound?.kind === "collisionReposition"
-        ? [
-            {
-              ...bound.effect,
-              lifecycle: bound.facts.lifecycle,
-              save: { ability: bound.facts.ability, dc: bound.facts.dc },
-              ramMaxMoveFeet: bound.facts.ramMaxMoveFeet,
-              damage: bound.facts.damage,
-            },
-          ]
-        : [];
-    }),
-  );
-}
-
-function ramMovablePersistentAreaSaveAct(
-  state: BattleState,
-  actorId: CombatantId,
-  effect: RamMovablePersistentAreaEffect,
-): BattleActDiscoveryCandidate {
-  return {
-    subject: {
-      tag: "runtimeCommand",
-      actorId,
-      command: "movableZoneSave",
-      areaId: effect.areaId,
-      effectRef: effect.effectRef,
-      trigger: "endsTurnWithinFiveFeetOfSphere",
-    },
-    initialHoles: [
-      ramMovablePersistentAreaSavingThrowOutcomeHole(
-        state,
-        actorId,
-        effect,
-        "endsTurnWithinFiveFeetOfSphere",
-      ),
-    ],
-  };
 }
 
 function ramMovablePersistentAreaRepositionAct(
@@ -2148,52 +1990,6 @@ function ramMovablePersistentAreaRamAct(
       ),
     ],
   };
-}
-
-function activeMovablePersistentAreaEffects(
-  state: BattleState,
-): readonly MovablePersistentAreaEffect[] {
-  return [...state.combatants.values()].flatMap((combatant) =>
-    combatant.activeEffects.flatMap((effect) => {
-      if (effect.kind !== "persistentAreaSaveDamage") return [];
-      const bound = boundPersistentAreaSaveDamageEffect(combatant, effect);
-      return bound?.kind === "directedReposition"
-        ? [
-            {
-              ...bound.effect,
-              lifecycle: bound.facts.lifecycle,
-              save: { ability: bound.facts.ability, dc: bound.facts.dc },
-              repositionMaxMoveFeet: bound.facts.repositionMaxMoveFeet,
-              damage: bound.facts.damage,
-            },
-          ]
-        : [];
-    }),
-  );
-}
-
-function movablePersistentAreaEndTurnSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return activeMovablePersistentAreaEffects(state).map((effect) => ({
-    subject: {
-      tag: "runtimeCommand" as const,
-      actorId,
-      command: "movableZoneSave" as const,
-      areaId: effect.areaId,
-      effectRef: effect.effectRef,
-      trigger: "endsTurnInArea" as const,
-    },
-    initialHoles: [
-      movablePersistentAreaSavingThrowOutcomeHole(
-        state,
-        actorId,
-        effect,
-        "endsTurnInArea",
-      ),
-    ],
-  }));
 }
 
 function movablePersistentAreaExitActs(

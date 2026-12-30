@@ -66,11 +66,21 @@ export function participantTakesNoTurns(
   );
 }
 
-/** Where End Turn moves the Initiative order, passing over the dead and gone. */
-export function endTurnAdvance(state: BattleState): EndTurnAdvance {
+/**
+ * Where End Turn moves the Initiative order, passing over the dead and gone. A
+ * creature that left the battle as its own turn ended has already moved the order
+ * to the one after it.
+ */
+export function endTurnAdvance(
+  state: BattleState,
+  endingActorId: ParticipantTurn["actorId"] = currentActing(state.initiative),
+): EndTurnAdvance {
   const participantCount = initiativeOrder(state.initiative).length;
   const passedTurns: ParticipantTurn[] = [];
-  let initiative = nextInitiative(state.initiative);
+  let initiative =
+    currentActing(state.initiative) === endingActorId
+      ? nextInitiative(state.initiative)
+      : state.initiative;
   for (let step = 0; step < participantCount; step += 1) {
     const actorId = currentActing(initiative);
     if (!participantTakesNoTurns(state, actorId)) {

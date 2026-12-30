@@ -355,6 +355,11 @@ import {
 } from "./repeat-save-condition-route-events.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { moveActionOrBonusActionTurnResources } from "./turn-action-bar.ts";
+import {
+  areaIsDueAtTurnEnd,
+  stateWithEndingTurn,
+  turnEndAreaEffectRefOf,
+} from "./turn-end-areas.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 import {
   collectTurnBoundaryHoleFills,
@@ -1397,9 +1402,10 @@ type OutgoingTurnSaves = {
  * End Turn's outgoing work up to its damage, for the actor ending its turn: a
  * long casting that must fail, and the end-of-turn repeat saves.
  */
-function battleAfterOutgoingTurnSaves(saves: OutgoingTurnSaves): BattleState {
-  const actorId = currentActorId(saves.state);
-  const round = saves.state.initiative.round;
+function battleAfterOutgoingTurnSaves(
+  saves: OutgoingTurnSaves,
+  { actorId, round }: ParticipantTurn,
+): BattleState {
   const state = outgoingLongCastMustFail(saves.state, { actorId, round })
     ? breakBattleConcentration(saves.state, actorId)
     : saves.state;
@@ -1663,8 +1669,8 @@ function expireParticipantEndOfTurn(
 function advanceInitiative(
   outgoing: BattleState,
   nextTurn: LivingTurnAdvance,
+  endingActorId: CombatantId,
 ): BattleState {
-  const endingActorId = currentActorId(outgoing);
   const afterPassedTurns = nextTurn.passedTurns.reduce(
     passParticipantTurn,
     battleStateWithRecordedDeaths(outgoing),
@@ -1703,14 +1709,14 @@ export function advancePastActorWithoutTurns(state: BattleState): BattleState {
       )
     : afterPassedTurn;
   return {
-    ...advanceInitiative(afterPreviousRoundTick, nextTurn),
+    ...advanceInitiative(afterPreviousRoundTick, nextTurn, actorId),
     currentTurnResources: resetBattleTurnResources(
       afterPreviousRoundTick.currentTurnResources,
     ),
     currentTurnStart: {
       kind: "pendingAfterDeath",
       roundDurationCohort: wraps
-        ? roundDurationCohort(afterPreviousRoundTick, nextTurn)
+        ? roundDurationCohort(afterPreviousRoundTick, turn, nextTurn)
         : pendingCohort,
     },
   };
@@ -1718,10 +1724,11 @@ export function advancePastActorWithoutTurns(state: BattleState): BattleState {
 
 function roundDurationCohort(
   state: BattleState,
+  endingTurn: ParticipantTurn,
   nextTurn: LivingTurnAdvance,
 ): BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"] {
   const wrapsRound =
-    Number(nextTurn.initiative.round) > Number(state.initiative.round);
+    Number(nextTurn.initiative.round) > Number(endingTurn.round);
   if (!wrapsRound) return { activeEffectRefs: [], lightEmitterRefs: [] };
   return {
     activeEffectRefs: [...state.combatants].flatMap(([, combatant]) =>
@@ -5919,6 +5926,11 @@ type EndTurnResolutionInput = BattleResolutionInput & {
   readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
 };
 
+/** End Turn, for the turn that ends: its creature may have left the battle. */
+type EndingTurnResolutionInput = EndTurnResolutionInput & {
+  readonly endingTurn: ParticipantTurn;
+};
+
 type DelegatedEndTurnParentInput = BattleResolutionInput & {
   readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
   readonly replayObjectOutcomes?: BattleObjectOutcomeAccumulation;
@@ -5928,10 +5940,17 @@ export function resolveEndTurnCommand(
   input: EndTurnResolutionInput,
 ): BattleResolutionResult {
   const parent = replayParentContinuationFor(input);
-  const result = resolveEndTurnForParent(input, parent);
+  const result = resolveEndTurnForParent(
+    { ...input, endingTurn: currentTurnOf(input.state) },
+    parent,
+  );
   return input.replayParentPosition === undefined
     ? projectReplayChildResult(parent, result)
     : result;
+}
+
+function currentTurnOf(state: BattleState): ParticipantTurn {
+  return { actorId: currentActorId(state), round: state.initiative.round };
 }
 
 export function resolveDelegatedEndTurnCommand(
@@ -5969,18 +5988,51 @@ function resolveDelegatedEndTurnCommandWithReplayState(
       ? {}
       : { objectOutcomes: parentInput.replayObjectOutcomes }),
   });
-  const result = resolveEndTurnForParent(
-    {
-      ...endTurnInput,
-      ...(parentInput.replayParentPosition === undefined
-        ? {}
-        : { replayParentPosition: parentInput.replayParentPosition }),
-    },
-    parent,
-  );
+  const result =
+    resolveTurnStillEnding(parentInput, endTurnInput) ??
+    resolveEndTurnForParent(
+      {
+        ...endTurnInput,
+        endingTurn: currentTurnOf(parentInput.state),
+        ...(parentInput.replayParentPosition === undefined
+          ? {}
+          : { replayParentPosition: parentInput.replayParentPosition }),
+      },
+      parent,
+    );
   return parentInput.replayParentPosition === undefined
     ? projectReplayChildResult(parent, result)
     : result;
+}
+
+/**
+ * What a subject that ends the turn leaves while another area could still act on
+ * the creature: the turn goes on ending, and the person whose turn it is picks the
+ * next area, or End Turn if no other holds the creature. Null once nothing is left.
+ */
+function resolveTurnStillEnding(
+  parentInput: DelegatedEndTurnParentInput,
+  endTurnInput: BattleResolutionInput,
+): BattleResolutionResult | null {
+  const { subject, replayParentPosition, battleObserverSenses } = parentInput;
+  if (
+    replayParentPosition !== undefined ||
+    (subject.tag === "runtimeCommand" && subject.command === "endTurn")
+  )
+    return null;
+  const state = stateWithEndingTurn(
+    endTurnInput.state,
+    turnEndAreaEffectRefOf(subject),
+  );
+  if (!areaIsDueAtTurnEnd(state, subject.actorId, battleObserverSenses))
+    return null;
+  return endTurnInput.fills.length > 0
+    ? invalidResult(
+        endTurnInput.state,
+        "invalidFill",
+        "The turn hasn't ended: another area could still act on the creature.",
+      )
+    : { tag: "resolved", state, snapshot: snapshotBattle(state) };
 }
 
 type StartTurnOccurrenceCohort =
@@ -6143,7 +6195,7 @@ function orderedStartTurnOccurrenceCohort(
  * participant alive. With nobody left alive, the table decides how the battle ends.
  */
 function resolveEndTurnForParent(
-  input: EndTurnResolutionInput,
+  input: EndingTurnResolutionInput,
   parent: ReplayParentContinuation,
 ): BattleResolutionResult {
   const unsupportedFill = input.fills.find(
@@ -6167,7 +6219,9 @@ function resolveEndTurnForParent(
     });
   }
 
-  return Match.value(endTurnAdvance(input.state)).pipe(
+  return Match.value(
+    endTurnAdvance(input.state, input.endingTurn.actorId),
+  ).pipe(
     Match.when({ tag: "living" }, (nextTurn) =>
       resolveEndTurnCommandForParent(input, parent, nextTurn),
     ),
@@ -6189,7 +6243,7 @@ function resolveEndTurnWithNobodyAlive(
 }
 
 type SeededEndTurnResolution = {
-  readonly resolution: EndTurnResolutionInput;
+  readonly resolution: EndingTurnResolutionInput;
   readonly parent: ReplayParentContinuation;
   readonly actor: BattleCreatureState | undefined;
   readonly sourceTurn: BattleSelfRestorationChoiceHole["sourceTurn"];
@@ -7803,13 +7857,14 @@ function failedEndTurnSaveDamageRequests(
 }
 
 function resolveEndTurnCommandForParent(
-  input: EndTurnResolutionInput,
+  input: EndingTurnResolutionInput,
   parent: ReplayParentContinuation,
   nextTurn: LivingTurnAdvance,
 ): BattleResolutionResult {
   const initiative = nextTurn.initiative;
   const nextActorId = currentActing(initiative);
-  const actorId = currentActorId(input.state);
+  const { endingTurn } = input;
+  const { actorId } = endingTurn;
   const actor = input.state.combatants.get(actorId);
   const {
     hitPointBudgetConditionRepeatSaveRequests,
@@ -7839,7 +7894,7 @@ function resolveEndTurnCommandForParent(
     resolution: input,
     parent,
     actor,
-    sourceTurn: { actorId, round: input.state.initiative.round },
+    sourceTurn: endingTurn,
     frontierSource: outgoingFrontierSource,
     damageEffects: endTurnDamageRequests.map(({ effect }) => effect),
     repeatSaves: conditionEndTurnSaveRequests.map(({ effect }) => effect),
@@ -8074,16 +8129,18 @@ function resolveEndTurnCommandForParent(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const endingTurn = { actorId, round: input.state.initiative.round };
   const damage = settleDueEndTurnDamages(
-    battleAfterOutgoingTurnSaves({
-      state: input.state,
-      hitPointBudgetConditionRepeatSaves,
-      conditionEndTurnSaves,
-      conditionCountedEndTurnSaves,
-      turnConstraintEndTurnSaves,
-      abilityD20TestRollModeEndTurnSaves: abilityD20TestEndTurnSaves,
-    }),
+    battleAfterOutgoingTurnSaves(
+      {
+        state: input.state,
+        hitPointBudgetConditionRepeatSaves,
+        conditionEndTurnSaves,
+        conditionCountedEndTurnSaves,
+        turnConstraintEndTurnSaves,
+        abilityD20TestRollModeEndTurnSaves: abilityD20TestEndTurnSaves,
+      },
+      endingTurn,
+    ),
     endingTurn,
     dueEndTurnDamageRequests,
     input.fills,
@@ -8253,23 +8310,20 @@ type EndedTurn =
  * next turn or the end of the spell. Where nobody has a next turn, nothing is rolled.
  */
 function resolveEndingTurnEtherealPhase(
-  input: EndTurnResolutionInput,
+  input: EndingTurnResolutionInput,
   outgoing: BattleState,
   outgoingFills: readonly EndTurnFillIdentity[],
 ): EndedTurn {
-  const endingActorId = currentActorId(input.state);
-  const nextTurn = endTurnAdvance(outgoing);
+  const { endingTurn } = input;
+  const endingActorId = endingTurn.actorId;
+  const nextTurn = endTurnAdvance(outgoing, endingActorId);
   const withoutRoll: EndedTurn = {
     tag: "ended",
     state: outgoing,
     acceptedFills: outgoingFills,
   };
   if (nextTurn.tag === "noLivingParticipant") return withoutRoll;
-  const phase = resolveTurnEndEtherealPhase(
-    outgoing,
-    { actorId: endingActorId, round: input.state.initiative.round },
-    input.fills,
-  );
+  const phase = resolveTurnEndEtherealPhase(outgoing, endingTurn, input.fills);
   return Match.value(phase).pipe(
     Match.withReturnType<EndedTurn>(),
     Match.when({ tag: "notDue" }, () => withoutRoll),
@@ -8304,7 +8358,7 @@ function resolveEndingTurnEtherealPhase(
 }
 
 function resolveStartTurnAfterEndTurn(
-  input: EndTurnResolutionInput,
+  input: EndingTurnResolutionInput,
   parent: ReplayParentContinuation,
   settledOutgoing: BattleState,
   settledOutgoingFills: readonly EndTurnFillIdentity[],
@@ -8316,7 +8370,12 @@ function resolveStartTurnAfterEndTurn(
   );
   if (endedTurn.tag === "result") return endedTurn.result;
   const { state: outgoing, acceptedFills: outgoingFills } = endedTurn;
-  const settledNextTurn = endTurnAdvance(outgoing);
+  const { endingTurn } = input;
+  const entry = {
+    kind: "endTurn",
+    endingActorId: endingTurn.actorId,
+  } as const;
+  const settledNextTurn = endTurnAdvance(outgoing, endingTurn.actorId);
   if (settledNextTurn.tag === "noLivingParticipant") {
     return input.fills.some(
       (fill) => !outgoingFills.some(acceptsEndTurnFill(fill)),
@@ -8332,7 +8391,11 @@ function resolveStartTurnAfterEndTurn(
           snapshot: snapshotBattle(outgoing),
         };
   }
-  const advanced = advanceInitiative(outgoing, settledNextTurn);
+  const advanced = advanceInitiative(
+    outgoing,
+    settledNextTurn,
+    endingTurn.actorId,
+  );
   const nextSourceTurn = {
     actorId: currentActorId(advanced),
     round: advanced.initiative.round,
@@ -8348,6 +8411,7 @@ function resolveStartTurnAfterEndTurn(
   if (rechargeError !== undefined) return rechargeError;
   const boundaryRoundDurationCohort = roundDurationCohort(
     input.state,
+    endingTurn,
     settledNextTurn,
   );
   const advancedTurnState = prepareStartingTurn(advanced);
@@ -8355,7 +8419,7 @@ function resolveStartTurnAfterEndTurn(
     state: advancedTurnState,
     rootState: input.state,
     subject: input.subject,
-    entry: { kind: "endTurn", endingActorId: currentActorId(input.state) },
+    entry,
     sourceTurn: nextSourceTurn,
     fills: input.fills,
   });
@@ -8364,7 +8428,7 @@ function resolveStartTurnAfterEndTurn(
     startingTurnState: advancedTurnState,
     rootState: input.state,
     subject: input.subject,
-    entry: { kind: "endTurn", endingActorId: currentActorId(input.state) },
+    entry,
     sourceTurn: nextSourceTurn,
     roundDurationCohort: boundaryRoundDurationCohort,
     cohort: startTurnCohort,

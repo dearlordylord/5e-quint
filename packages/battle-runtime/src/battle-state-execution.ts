@@ -5782,6 +5782,13 @@ export type BattleTurnResources = ActionEconomyState & {
   readonly actionResources: readonly RuntimeActionResource[];
   readonly currentHasBonusAction: boolean;
   readonly compelledHalt: BattleCompelledHaltTurnSuppression | null;
+  /**
+   * Set while the turn is ending and an area could still act on its creature: the
+   * areas that already have.
+   */
+  readonly endingTurn?: {
+    readonly settledAreaEffectRefs: readonly BattleEffectExecutionRef[];
+  };
   /** What the current actor rolled to do this turn. */
   readonly rolledTurnBehavior: RolledTurnBehavior | null;
   readonly jumpDistanceMultiplier: BattleJumpDistanceMultiplier | null;

@@ -490,7 +490,7 @@ export function spellProcedureExecution(
               procedure: collision.procedure,
               ramMaxMoveFeet: collision.ramMaxMoveFeet,
               rangeFeet: collision.rangeFeet,
-
+              spellCombiningKey: collision.spell.spellCombiningKey,
               targeting: collision.targeting,
               ...projectCastingFacts(collision),
             }),
@@ -512,7 +512,7 @@ export function spellProcedureExecution(
               procedure: directed.procedure,
               rangeFeet: directed.rangeFeet,
               repositionMaxMoveFeet: directed.repositionMaxMoveFeet,
-
+              spellCombiningKey: directed.spell.spellCombiningKey,
               targeting: directed.targeting,
               ...projectCastingFacts(directed),
             }),
@@ -532,6 +532,7 @@ export function spellProcedureExecution(
         durationTicks: value.durationTicks,
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
@@ -543,6 +544,7 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         pushDistanceFeet: value.pushDistanceFeet,
         rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),

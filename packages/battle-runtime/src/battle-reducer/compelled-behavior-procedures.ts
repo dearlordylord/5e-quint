@@ -479,7 +479,7 @@ const COMPELLED_TURN_SIDE_COMMANDS = [
 
 /**
  * A compelled behavior binds only once its creature's turn has started (until
- * then Start Turn is the only subject), and it leaves the active interrupt and
+ * then Start Turn is the only subject) and not while it ends, and it leaves the active interrupt and
  * the side subjects offered with the compelled follow-up free.
  */
 function compelledBehaviorObligationDoesNotBind(
@@ -488,6 +488,7 @@ function compelledBehaviorObligationDoesNotBind(
 ): boolean {
   return (
     state.currentTurnStart !== "started" ||
+    state.currentTurnResources.endingTurn !== undefined ||
     isActiveInterruptSubject(state, subject) ||
     (subject.tag === "runtimeCommand" &&
       COMPELLED_TURN_SIDE_COMMANDS.some((side) => side === subject.command))
