@@ -1,0 +1,21 @@
+[broad-workspace-check] waiting: bash at 2026-12-30T01:07:45Z holder: unknown
+[broad-workspace-check] position 3 in the queue of this machine
+[broad-workspace-check] position 2 in the queue of this machine
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 13 of 22 GiB and 2 of 1 commands are taken
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 7 of 22 GiB and 1 of 1 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-30T01:08:16Z after 30512ms
+
+> @ circular /tmp/1349-5155-runtime-qualification
+> node scripts/workspace-quality-harness.mjs circular
+
+app: 0 circular dependencies (ceiling 0, target 0)
+battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-battle-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-creation-runtime: 0 circular dependencies (ceiling 0, target 0)
+character-sheet-runtime: 0 circular dependencies (ceiling 0, target 0)
+mcp: 0 circular dependencies (ceiling 0, target 0)
+opaque-oracle: 0 circular dependencies (ceiling 0, target 0)
+shared: 0 circular dependencies (ceiling 0, target 0)
+shared-algebras: 0 circular dependencies (ceiling 0, target 0)
+surface: 0 circular dependencies (ceiling 0, target 0)
+tactical-space: 0 circular dependencies (ceiling 0, target 0)

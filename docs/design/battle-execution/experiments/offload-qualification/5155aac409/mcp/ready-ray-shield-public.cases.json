@@ -1,0 +1,7 @@
+{
+  "file": "packages/mcp/src/ready-ray-shield-public.test.ts",
+  "passed": [
+    "regular restores free Shield against a Core Ready Ray and finishes Tactical Shift",
+    "chatgpt restores free Shield against a Core Ready Ray and finishes Tactical Shift"
+  ]
+}

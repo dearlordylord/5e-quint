@@ -1,0 +1,7 @@
+{
+  "file": "packages/mcp/src/two-core-rays-cold-public.test.ts",
+  "passed": [
+    "two selected Core Rays on regular reopen the second Rebuke in a new process",
+    "two selected Core Rays on chatgpt reopen the second Rebuke in a new process"
+  ]
+}

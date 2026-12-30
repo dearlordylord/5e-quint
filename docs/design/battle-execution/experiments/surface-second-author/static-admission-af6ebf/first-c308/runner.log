@@ -1,0 +1,14 @@
+[broad-workspace-check] waiting: bash at 2026-12-30T01:12:32Z holder: 2026-12-30T01:12:30Z pid=1817801 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: bash at 2026-12-30T01:12:32Z after 241ms
+v24.22.3
+10.29.3
+tsc-scripts 2
+static-installation 1
+types-surface 0
+types-creation 0
+types-battle 0
+tests-surface 0
+tests-creation 0
+tests-battle 0
+complexity 0
+circular 0

@@ -1,0 +1,6 @@
+[broad-workspace-check] waiting: bash at 2026-12-30T01:20:38Z holder: 2026-12-30T01:20:33Z pid=1881816 event=broad-workspace-check command=bash
+[broad-workspace-check] position 1 in the queue of this machine, needs 6 GiB: 4 of 22 GiB and 1 of 1 commands are taken
+[broad-workspace-check] acquired: bash at 2026-12-30T01:21:55Z after 77327ms
+PASS aura holds: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack (disadvantage); HP 18; AC 15; Reaction and slot available: true
+PASS aura ends and Shield blocks: Spike Growth damage for one supplied 5-foot segment → spikes Concentration DC 10 at Advantage fails? → Ray attack → Ray Shield?; HP 18; AC 20; Reaction and slot available: false
+Shared ordered hit fixture: 1 distinct set, 2 passing variants, 0 sets with failures

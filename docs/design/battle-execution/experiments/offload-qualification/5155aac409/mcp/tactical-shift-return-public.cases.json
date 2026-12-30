@@ -1,0 +1,9 @@
+{
+  "file": "packages/mcp/src/tactical-shift-return-public.test.ts",
+  "passed": [
+    "regular restores a readied Core Ray and returns to Tactical Shift's pending healing",
+    "chatgpt restores a readied Core Ray and returns to Tactical Shift's pending healing",
+    "native Rebuke on regular survives reopening a selected Core Ray",
+    "native Rebuke on chatgpt survives reopening a selected Core Ray"
+  ]
+}

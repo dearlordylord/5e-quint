@@ -4,6 +4,24 @@ Frozen source is `5155aac409cfbcef955189422829d5b5f22e28ce`, tree `bde12040ebe22
 
 The [actual Rust bridge](mbt/README.md) passes all 54 trace/replay cases on this source, with initialization and 16 transitions in the scoped non-hit case. Independent receipt review confirms final identity, clean state and the 6,739 selected source-file hashes under the MBT lock. This repairs the automatic finish-guard gap in the earlier 0326 checkpoint.
 
-The original MCP 44-case lane, Runtime 30-file lane with nine repeated fixture commands, and two full regenerations are not yet qualified here. Their server jobs continue after client transport interruption; no retry or automatic output pull is used. Earlier passes on other commits are not credited to this source. The repeated fixture commands must retain the known Spark failure separately from their process exits.
+All lanes below ran on this one source. Every recorded guard shows the same SHA and tree with a clean checkout before and after.
 
-This checkpoint adds zero mechanic sets or shared depth. It does not authorize production switching, family migration, public acquisition or mixed collection mechanics. Production stays native.
+| Work             | Observed result                                                                                                                              | Receipts                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Public MCP       | Typecheck with continuation codec, then 44 cases in ten files: no failure, no pending case.                                                  | [mcp](mcp/)                       |
+| Regeneration     | Two full runs of all fourteen writers exit 0. The inventories of every tracked file are identical before the first run and after the second. | [regeneration](regeneration/)     |
+| Runtime          | Full typecheck and 477 cases in 30 files pass, eleven of them the scoped Move cases.                                                         | [runtime](runtime/)               |
+| Quality          | Complexity stays at the exact baseline (447 violations in 198 files). Circular dependencies, test-table facts and authored-ID dispatch pass. | [runtime/finish](runtime/finish/) |
+| Fixture commands | All nine exit 0. After the leading lock lines are removed, all nine outputs equal the 0eb outputs byte for byte.                             | [series](series/)                 |
+
+The first Runtime job stopped at its `manifest` step (exit 1), which left quality and fixtures unrun. Its list expected `through direct Ray`; Vitest prints the table value in quotes, `through 'direct Ray'`. No game behavior was involved. The finishing job corrected only those four names, reread the unchanged Vitest report after checking the archive's own checksums, and required the same tracked-file inventory as the first job. Types and tests were not repeated.
+
+Exit 0 of the fixture commands includes the known open Spark failure: after a restore and a renamed author label the target has 14 HP instead of 18.
+
+## What this source does not establish
+
+[An Opportunity Attack makes the selected Move silently use the native writer](../../admitted-step-boundary/scoped-non-hit/opportunity-attack-fallback/README.md) on this exact source. Every check in the table passes with that defect present, because every selected-Move scene has an empty list of provoked attacks. The table therefore qualifies the listed scenes. It does not qualify the claim that a selected callee is never bypassed.
+
+This checkpoint adds zero mechanic sets and zero shared depth over 0eb. It does not authorize production switching, family migration, public acquisition or mixed collection mechanics. Production stays native.
+
+The full server archives are too large to commit. [archives.sha256](archives.sha256) lists their digests; verified copies are in the coordinator's local evidence folder, outside this repository.

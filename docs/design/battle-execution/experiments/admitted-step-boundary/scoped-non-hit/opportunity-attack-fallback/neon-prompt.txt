@@ -1,0 +1,13 @@
+TOOLS: terminal commands are not permitted here and will abort your run. Use only file viewing, file listing and text search tools.
+
+You are an independent reviewer. READ ONLY: do not edit, create or delete any file, do not run tests or heavy commands, do not use git write commands. The current directory is a clean checkout of revision 5155aac409. The change to review is the unified diff in /tmp/claude-1000/s/279887967166/scratchpad/neon/5155.diff (0ebf0f4875..5155aac409, packages only).
+
+Intended contract: a native "Move" command keeps ownership of movement, fills and Concentration, and hands ONE prepared non-hit damage application (e.g. Spike Growth on the mover) to an injected shared Core callee. The callee applies it exactly once and decides from the settled damage amount (not HP loss) whether the after-damage reaction window opens. Only the implementation ID is retained in a saved pending Move. Restoring without the dependency must refuse. No path may SILENTLY fall back to the native implementation when a callee was selected. Default behaviour with no deployment must be unchanged.
+
+Read the diff and the surrounding source in this checkout (packages/battle-runtime/src/battle-reducer/movement-procedures.ts, battle-runtime-transaction.ts, move-damage-deployment.ts, non-hit-damage.ts, the Quint model battle-runtime-scoped-nonhit-move.mbt.qnt and its driver scoped-nonhit-move.mbt.test.ts, ordinary-move-spike-core-return.test.ts).
+
+Answer:
+1. Every concrete way the contract can be violated: silent native fallback, double or zero application, lost or duplicated reaction offer, lost movement outcome, wrong cost, restore that accepts a save it must refuse, or changed default behaviour. For each give file:line, a concrete sequence of player actions, the expected and the actual result, and severity.
+2. Does the Quint model compute its expectations independently, or does it copy the TypeScript logic? Name one wrong implementation that the model plus the tests would NOT catch.
+3. Verdict: ALLOW or BLOCK merging this as a bounded, default-off research step, with the single strongest reason.
+Mark each claim as "read in code" or "inferred". Maximum 900 words. No praise.
