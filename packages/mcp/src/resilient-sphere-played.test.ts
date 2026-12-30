@@ -11,6 +11,7 @@ import {
   failsSave,
   noting,
   rolls,
+  sendsDartsAt,
   teleportsFarOff,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -33,6 +34,8 @@ import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const NOT_IN_RANGE = "target must be a creature within range";
+const NONE_IN_RANGE =
+  "Spell targets must be combatants within the selected spell's supported range.";
 const NOTHING_PASSES =
   "Nothing passes the barrier around a creature to target or affect another.";
 const NO_SUCH_ROLL =
@@ -78,6 +81,8 @@ async function startsBattle(table: Table): Promise<void> {
       "misty_step",
       "dispel_magic",
       "dimension_door",
+      "hold_monster",
+      "magic_missile",
     ],
   });
   await table.played("start_battle", {
@@ -117,6 +122,28 @@ const labels = async (table: Table) =>
 
 const encloses = (table: Table, targetId: string) =>
   table.act(SPHERE, [castsAt(targetId), failsSave(targetId)]);
+
+const TargetListHoleSchema = Schema.Struct({
+  kind: Schema.Literal("spellTargetList"),
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+  }),
+});
+
+/** Hold Monster's one target, within its 90 feet. */
+const holds =
+  (targetId: string): Answer =>
+  (hole) => {
+    if (!Schema.is(TargetListHoleSchema)(hole)) return undefined;
+    const { casterId, sourceProcedureRef } = hole.spellTargetSpatialFactRequest;
+    return {
+      value: { targetIds: [targetId] },
+      spatialFacts: [
+        { kind: "spellTarget", casterId, targetId, sourceProcedureRef },
+      ],
+    };
+  };
 
 const MovementHoleSchema = Schema.Struct({
   kind: Schema.Literal("movement"),
@@ -345,6 +372,76 @@ describe.each(SURFACES)(
         expect(await labels(table)).not.toContain("End Concentration");
         await table.endTurn();
         expect(await labels(table)).toContain("Move");
+        await table.goesOn();
+      }),
+    );
+
+    // rules-glossary.md:455: "You lose Concentration on an effect the moment you
+    // start casting a spell that requires Concentration". So the sphere is gone
+    // when the Wizard picks whom the next spell holds.
+    it.each([
+      { whom: "the Ogre", enclosedId: OGRE },
+      { whom: "the Wizard", enclosedId: CASTER },
+    ])(
+      "around $whom, is gone when its caster holds the Ogre",
+      ({ enclosedId }) =>
+        plays(surface, async (table) => {
+          await table.act(SPHERE, [castsAtWilling(enclosedId)]);
+          for (let turn = 0; turn < 3; turn++) await table.endTurn();
+
+          // Magic Missile ends nothing, so the sphere still stops it.
+          const missiles: Json[] = [];
+          await refuses(
+            table,
+            table.act(castsSpell("Magic Missile"), [
+              noting(missiles),
+              sendsDartsAt(OGRE),
+            ]),
+            NOTHING_PASSES,
+            "spellTargetAllocation",
+          );
+          expect(missiles[0]?.choices).not.toContain(OGRE);
+          await callsOff(table);
+
+          const asked: Json[] = [];
+          await table.act(castsSpell("Hold Monster"), [
+            noting(asked),
+            holds(OGRE),
+            failsSave(OGRE),
+          ]);
+          expect(asked).toMatchObject([
+            { kind: "spellTargetList", choices: [CASTER, OGRE, SECOND_OGRE] },
+            { kind: "savingThrowOutcome" },
+          ]);
+          await table.endTurn();
+          // The Ogre is out of the sphere, and paralyzed.
+          const held = await labels(table);
+          expect(held).not.toContain(ROLL);
+          expect(held).not.toContain("Move");
+          await table.act(casts("End Turn"), [failsSave(OGRE)]);
+          await table.goesOn();
+        })(),
+    );
+
+    it(
+      "stands while its caster is asked about the next spell, and after that is called off",
+      plays(surface, async (table) => {
+        await encloses(table, OGRE);
+        for (let turn = 0; turn < 3; turn++) await table.endTurn();
+        const before = await labels(table);
+        expect(before).toContain("End Concentration");
+        await refusesEach(
+          table,
+          castsSpell("Hold Monster"),
+          "spellTargetList",
+          [[holds("nobody"), NONE_IN_RANGE]],
+        );
+        await callsOff(table);
+        expect(await labels(table)).toEqual(before);
+        await table.endTurn();
+        const enclosed = await labels(table);
+        expect(enclosed).toContain(ROLL);
+        expect(enclosed).not.toContain("Move");
         await table.goesOn();
       }),
     );

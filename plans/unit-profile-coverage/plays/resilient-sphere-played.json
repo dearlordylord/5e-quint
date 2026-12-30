@@ -21,6 +21,15 @@
     },
     {
       "by": "act",
+      "unitId": "hold_monster",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
       "unitId": "misty_step",
       "place": "battle",
       "surfaces": [
