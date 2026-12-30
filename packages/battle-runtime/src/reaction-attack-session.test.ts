@@ -55,6 +55,11 @@ import {
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleTablePositionId } from "./identity.ts";
 import {
+  ANSWER_AHEAD_OF_REACTION_MESSAGE,
+  STRAY_REACTION_ANSWER_MESSAGE,
+} from "./battle-runtime-stray-reaction-answer.ts";
+import {
+  BattleHoleIdSchema,
   discoverBattleActCandidates,
   endTurn,
   type BattleFill,
@@ -84,6 +89,9 @@ import {
   spikeGrowthUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+
+/** A question id that nothing asks under. */
+const STRAY_HOLE_ID = BattleHoleIdSchema.make("stray");
 
 type SessionSeed = Parameters<
   typeof startBattleSessionRight
@@ -259,7 +267,10 @@ function table(start: BattleRuntimeSession) {
     return lowestDamage(hole);
   };
   /** The readied attack of the monster at `goblinId`, released at the fighter. */
-  const releaseReadied = (procedureRef: AttackSelection["procedureRef"]) => {
+  const releaseReadied = (
+    procedureRef: AttackSelection["procedureRef"],
+    fills: readonly BattleFill[] = [],
+  ) => {
     const reported = settle({
       kind: "ordinarySubject",
       subject: {
@@ -282,7 +293,7 @@ function table(start: BattleRuntimeSession) {
           kind: "releaseReadiedAttack",
           targetId: fighterId,
           procedureRef,
-          fills: [],
+          fills,
         },
       }),
     });
@@ -1199,5 +1210,63 @@ describe("a wrong fact about a push or a straight move is refused with the targe
       expect(outcome(false)).toEqual(PUSHED);
       expect(outcome(true)).toEqual(PUSHED);
     });
+  });
+});
+
+describe("answers sent ahead with the choice of an Opportunity Attack", () => {
+  /** The fighter walks away from a Goblin, which may attack. */
+  const offeredTo = (session: BattleRuntimeSession) => {
+    const host = table(session);
+    const offered = host.walkAway([
+      [goblinId, monsterAttack(session.state, "Scimitar")],
+    ]);
+    return { host, offered };
+  };
+
+  test("facts that say nothing, for a question that nothing asks, are refused", () => {
+    const session = sessionWith(monsterAfter("goblin_warrior"));
+    const { host, offered } = offeredTo(session);
+    const nothing = (holeId: typeof ATTACK_TARGET_HOLE_ID) =>
+      ({ kind: "targetSpatialFacts", holeId, spatialFacts: [] }) as const;
+    expect(() =>
+      host.takeOpportunity(offered, [nothing(STRAY_HOLE_ID)]),
+    ).toThrow(STRAY_REACTION_ANSWER_MESSAGE);
+
+    host.hit(host.takeOpportunity(offered, [nothing(ATTACK_TARGET_HOLE_ID)]));
+    expect(hpLost(session.state, host.state())).toBeGreaterThan(0);
+  });
+
+  // spells.md, Shield: "which you take when you are hit by an attack roll".
+  test("a damage roll ahead of the target's Shield is refused, and the refusal says why", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("reaction-attack-shield"),
+      combatants: [
+        characterSeed({
+          initiative: 10,
+          currentHp: 200,
+          maxHp: 200,
+          spellcasting: wizardSpellcasting({
+            preparedSpells: [spellRecord("shield")],
+          }),
+        }),
+        monsterAfter("goblin_warrior"),
+      ],
+    });
+    const { host, offered } = offeredTo(session);
+    // What the attack asks, from a battle in which nobody casts Shield.
+    const roll = { ...HIT, total: 30 };
+    const plain = offeredTo(sessionWith(monsterAfter("goblin_warrior")));
+    const asked = plain.host.takeOpportunity(plain.offered);
+    const attack = attackRollFill(
+      transactionHoleForTest(asked, "attackRoll"),
+      roll,
+    );
+    const damage = lowestDamage(
+      transactionHoleForTest(plain.host.answer(asked, attack), "rolledDice"),
+    );
+    expect(() => host.takeOpportunity(offered, [attack, damage])).toThrow(
+      ANSWER_AHEAD_OF_REACTION_MESSAGE,
+    );
+    expect(host.isOffered(host.takeOpportunity(offered, [attack]))).toBe(true);
   });
 });

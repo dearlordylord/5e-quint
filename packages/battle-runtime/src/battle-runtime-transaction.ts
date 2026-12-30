@@ -168,10 +168,7 @@ import {
   unaskedTableFactIssue,
 } from "./asked-table-facts.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
-import {
-  STRAY_REACTION_ANSWER_MESSAGE,
-  sendsStrayReactionAnswer,
-} from "./battle-runtime-stray-reaction-answer.ts";
+import { strayReactionAnswerIssue } from "./battle-runtime-stray-reaction-answer.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -3235,40 +3232,63 @@ function resolveOperation(
         resolution);
 }
 
-/** The refusal of a Reaction's choice with a stray answer. Its window stays open. */
+/** The refusal of a stray answer to a Reaction. Its window or question stays open. */
 function strayReactionAnswerRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
   const { operation } = input;
-  if (
-    operation.kind !== "interruptDecision" ||
-    operation.fill.value.kind === "decline"
-  )
-    return null;
-  const { frontier } = currentBattleCheckpointFrontierEnvelope(input.session);
-  const choice =
-    frontier.kind === "interruptDecision"
-      ? interruptChoiceTaken(frontier.choices, operation.fill.value)
-      : undefined;
-  return choice?.kind === "nestedProcedure" &&
-    sendsStrayReactionAnswer({
-      reaction: choice.subject,
-      offered: choice.initialHoles,
-      fills: answersOf(operation),
-      resolution,
-      resolveWith: (fills) =>
-        resolveOperationAnswers({
-          ...input,
-          operation: operationWithAnswers(operation, fills),
-        }),
-    })
-    ? invalidTransactionRetryResolution(input.session, input.transaction, {
+  const answered =
+    operation.kind === "interruptDecision"
+      ? reactionChosen(input.session, operation.fill)
+      : pendingQuestionsOf(input.pendingData, operation.subject);
+  if (answered === null) return null;
+  const message = strayReactionAnswerIssue({
+    ...answered,
+    fills: answersOf(operation),
+    resolution,
+    resolveWith: (fills) =>
+      resolveOperationAnswers({
+        ...input,
+        operation: operationWithAnswers(operation, fills),
+      }),
+  });
+  return message === null
+    ? null
+    : invalidTransactionRetryResolution(input.session, input.transaction, {
         reason: "invalidFill",
-        message: STRAY_REACTION_ANSWER_MESSAGE,
-      })
+        message,
+      });
+}
+
+type AnsweredProcedure = {
+  readonly reaction: BattleSubject;
+  readonly offered: readonly BattleHole[];
+};
+
+/** The Reaction that the decision takes, with the questions listed with it. */
+function reactionChosen(
+  session: BattleRuntimeSession,
+  { value }: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+): AnsweredProcedure | null {
+  const { frontier } = currentBattleCheckpointFrontierEnvelope(session);
+  if (frontier.kind !== "interruptDecision" || value.kind === "decline")
+    return null;
+  const choice = interruptChoiceTaken(frontier.choices, value);
+  return choice?.kind === "nestedProcedure"
+    ? { reaction: choice.subject, offered: choice.initialHoles }
     : null;
 }
+
+/** The pending procedure that the subject names, with its open questions. */
+const pendingQuestionsOf = (
+  pending: BattlePendingTransactionData | null,
+  subject: BattleSubject,
+): AnsweredProcedure | null =>
+  pending?.frontier.kind === "ordinaryHoles" &&
+  sameBattleSubject(pending.subject, subject)
+    ? { reaction: subject, offered: pending.frontier.holes }
+    : null;
 
 /**
  * Refuses an operation that answers what no open question asks: a fact of the

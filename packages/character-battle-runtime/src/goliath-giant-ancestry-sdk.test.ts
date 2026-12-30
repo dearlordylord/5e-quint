@@ -35,7 +35,9 @@ import { describe, expect, test } from "vitest";
 
 import { openAfterDamageSequenceInterruptWindow } from "../../battle-runtime/src/battle-reducer/interrupt-execution.ts";
 import { withEnclosingBarrier } from "../../battle-runtime/src/resilient-sphere.test-support.ts";
+import { battleTable } from "../../battle-runtime/src/battle-table.test-support.ts";
 import { withMistCloudForm } from "../../battle-runtime/src/gaseous-form.test-support.ts";
+import { withSyntheticConcentration } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 
 import {
   GIANT_ANCESTRY,
@@ -955,6 +957,75 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
       expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
     },
   );
+
+  test("a stray roll that comes after the Reaction was taken is refused, alone or with the right roll", () => {
+    const { session: storm } = stormBattle();
+    const start = battleRuntimeSessionForTest({
+      ...storm,
+      state: withSyntheticConcentration(storm.state, opponentId),
+    });
+    const session = strikerTurn(start, OGRE);
+    const strike = attackOf(session, OGRE);
+    if (strike === undefined) throw new Error("No Greatclub attack.");
+    const table = battleTable(session);
+    const target = attackTargetFill(
+      table.hole(table.answer(strike), "targetChoice"),
+      opponentId,
+      goliathId,
+      OGRE.attack,
+    );
+    const hit = attackRollFill(
+      table.hole(table.answer(strike, target), "attackRoll"),
+      { total: 25, naturalD20: 15 },
+    );
+    const clubbed = damageRollFillWithGroups(
+      table.hole(table.answer(strike, hit), "rolledDice"),
+      [[OGRE.face, OGRE.face]],
+    );
+    const window = table.answer(strike, clubbed);
+    const choice =
+      window.kind === "interruptDecision" ? window.choices[0] : undefined;
+    if (
+      window.kind !== "interruptDecision" ||
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "retaliationDamage"
+    )
+      throw new Error("No Reaction for the Goliath.");
+    const asked = table.decide({
+      kind: "interruptDecision",
+      holeId: window.decisionHole.holeId,
+      value: {
+        kind: "resolve",
+        responderId: goliathId,
+        choice: {
+          kind: "retaliationDamage",
+          procedureRef: choice.subject.procedureRef,
+          fills: [],
+        },
+      },
+    });
+    const right: BattleFill = {
+      kind: "rolledDice",
+      holeId: table.hole(asked, "rolledDice").holeId,
+      value: [{ results: [DieRollResult(5)] }],
+    };
+    const stray = { ...right, holeId };
+    for (const fills of [[stray], [right, stray]])
+      expect(table.tryAnswer(choice.subject, ...fills)).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          message: "Fills sent with this Reaction must answer its questions.",
+        },
+      });
+    const save = table.hole(
+      table.answer(choice.subject, right),
+      "concentrationSavingThrow",
+    );
+    expect(save).toMatchObject({ combatantId: opponentId, damageAmount: 5 });
+    expect(
+      table.tryAnswer(choice.subject, { ...straySave, holeId: save.holeId }),
+    ).toMatchObject({ tag: "settled" });
+  });
 
   // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
   test("an Enclosing barrier between the two leaves nothing to react to", () => {
