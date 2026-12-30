@@ -1,64 +1,52 @@
-import { classLevel } from "@dnd/shared/types";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  characterBattleFeatureInitForTest,
-  supportedBattleUnitRef,
-  uncannyDodgeUnit,
-  unitLibrary,
-} from "../battle-runtime.test-support.ts";
 import {
   A,
   B,
   battleOf,
+  damageFacts,
   huntTable,
   longsword,
   person,
+  spells,
 } from "../hunt-reactions-table.test-support.ts";
 import { selected } from "./readied-weapon.test-support.ts";
 
 afterEach(() => vi.restoreAllMocks());
-function readiedAgainstDodge() {
+function readiedAgainstRebuke() {
   const initial = battleOf(
     false,
     person(A, 40, 30, longsword),
-    person(B, 30, 30, {
-      classLevels: [{ className: "rogue", level: 5 }],
-      unitFeatures: [
-        characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
-          { className: "rogue", level: classLevel(5) },
-        ]),
-      ],
-      characterUnitRefs: [
-        supportedBattleUnitRef(unitLibrary.requireUnit("rogue_uncanny_dodge")),
-      ],
-    }),
+    person(B, 30, 30, spells(["hellish_rebuke"])),
   );
   const table = huntTable(initial.session(), false, false);
   table.ready(A, ({ kind }) => kind === "attack");
   table.endTurn(A);
   table.walk(B, 10);
   table.trigger(B, A);
-  table.take(A, "releaseReadiedAttack", { targetId: B });
+  table.take(A, "releaseReadiedAttack", {
+    targetId: B,
+    targetFacts: (holes) => holes.flatMap(damageFacts),
+  });
+  table.roll(14, 9);
   return table;
 }
 
-test("native readied weapon offers the existing Uncanny Dodge", () => {
-  const table = readiedAgainstDodge();
-  table.roll(14, 9);
-  expect(table.window().decisionHole.trigger).toBe("attackDamage");
-  table.take(B, "attackDamageReduction");
+test("native readied weapon offers the existing Hellish Rebuke after damage", () => {
+  const table = readiedAgainstRebuke();
   table.damage([5]);
-  expect([table.asks(), table.hp(B)]).toEqual(["nothing", 26]);
-  expect(table.creature(B).reactionAvailable).toBe(false);
+  expect(table.window().decisionHole.trigger).toBe("afterDamage");
+  expect(table.hp(B)).toBe(22);
+  table.pass(B);
+  expect([table.asks(), table.hp(B)]).toEqual(["nothing", 22]);
   table.endTurn(B);
 });
 
-// A recorded experiment limit, deliberately not a claim that Dodge works in Core.
-// Remove this observation if the general call boundary later admits the window.
-test("selected weapon currently refuses that independent damage Reaction", () => {
+// Records the experiment's current limit, not support for this composition.
+// Drop this observation when a general call boundary actually admits it.
+test("selected weapon currently refuses the independent damage Reaction", () => {
   selected();
-  const table = readiedAgainstDodge();
-  expect(() => table.roll(14, 9)).toThrow(
+  const table = readiedAgainstRebuke();
+  expect(() => table.damage([5])).toThrow(
     "The selected Core call did not open its native response window.",
   );
   expect(table.hp(B)).toBe(30);

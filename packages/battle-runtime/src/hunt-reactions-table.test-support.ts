@@ -344,7 +344,13 @@ export function huntTable(
         targetId,
         procedureRef: selection.procedureRef,
         fills: [
-          nearFacts(subject.reactorId, targetId, selection, [], targetFeet),
+          nearFacts(
+            subject.reactorId,
+            targetId,
+            selection,
+            options.targetFacts?.(choice.initialHoles) ?? [],
+            targetFeet,
+          ),
           ...fills,
         ],
       };
@@ -654,6 +660,7 @@ export function huntTable(
 }
 
 type ReactionOptions = {
+  readonly targetFacts?: (holes: readonly BattleHole[]) => Facts;
   readonly targetId?: CombatantId;
   readonly targetFeet?: number;
   readonly fills?: (holes: readonly BattleHole[]) => readonly BattleFill[];
