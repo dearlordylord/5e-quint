@@ -69,6 +69,7 @@ import {
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { subjectIsInProgress } from "./battle-reducer/subject-in-progress.ts";
 import { battleWithFadingCreatures } from "./battle-reducer/fading-summoned-creatures.ts";
+import { battleWithoutEndedShapeShifts } from "./battle-reducer/spell-shape-shift.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
@@ -535,7 +536,9 @@ function snapshotBattleProcedureResolution(
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
-  const state = battleStateWithoutTerminalAttunementBenefits(result.state);
+  const state = battleStateWithoutTerminalAttunementBenefits(
+    battleWithoutEndedShapeShifts(result.state),
+  );
   return resultWithCommittedState(
     inputState,
     { ...result, state, snapshot: snapshotBattleFromState(state) },
@@ -584,7 +587,9 @@ function normalizeBattleHolds(state: BattleState): BattleState {
  */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleWithFadingCreatures(
-    battleStateWithoutTerminalAttunementBenefits(state),
+    battleStateWithoutTerminalAttunementBenefits(
+      battleWithoutEndedShapeShifts(state),
+    ),
   );
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(

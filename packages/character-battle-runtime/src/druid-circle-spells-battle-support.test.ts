@@ -71,7 +71,7 @@ describe("Circle Spells on the sheet", () => {
   );
 
   test("the spells the battle can't cast are listed as not run in battle", () => {
-    const tagOf = (land: "arid" | "temperate" | "tropical", spell: string) =>
+    const tagOf = (land: "arid" | "temperate", spell: string) =>
       characterBuildClassSpellBattleSupport({
         build,
         unitLibrary,
@@ -79,7 +79,6 @@ describe("Circle Spells on the sheet", () => {
       }).find(({ spellId }) => spellId === spell)?.admission.tag;
     expect(tagOf("arid", "wall_of_stone")).toBe("notBattleOwned");
     expect(tagOf("temperate", "tree_stride")).toBe("notBattleOwned");
-    expect(tagOf("tropical", "polymorph")).toBe("notBattleOwned");
   });
 
   test("a Druid 8 has the rows up to level 8, and a build without a land has none", () => {

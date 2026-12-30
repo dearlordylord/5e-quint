@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
@@ -676,7 +677,7 @@ function validateRetainedCombatants(
       return Result.fail(
         "Saved spell lethargy occurrence ownership is contradictory.",
       );
-    const { origin } = combatant;
+    const origin = trueFormOrigin(combatant);
     if (origin.kind !== "character") continue;
     if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
@@ -690,7 +691,8 @@ function validateRetainedAttunements(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
   for (const [id, creature] of retained.state.combatants) {
-    if (creature.origin.kind !== "character") continue;
+    const origin = trueFormOrigin(creature);
+    if (origin.kind !== "character") continue;
     if (
       retained.characters.get(id)
         ?.attunementEndSpellcastingPresentationSource !== undefined
@@ -698,7 +700,7 @@ function validateRetainedAttunements(
       return Result.fail(
         "Saved character retains unfinished Attunement spell admission.",
       );
-    const issue = retainedAttunementIssue(creature.origin);
+    const issue = retainedAttunementIssue(origin);
     if (issue !== null) return Result.fail(issue);
   }
   return Result.succeed(undefined);
@@ -958,11 +960,12 @@ function validateRetainedProcedureBindings(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
   for (const combatant of retained.state.combatants.values()) {
-    if (combatant.origin.kind === "character") {
-      const execution = combatant.origin.execution;
+    const origin = trueFormOrigin(combatant);
+    if (origin.kind === "character") {
+      const execution = origin.execution;
       const validatedFeatures = validateRetainedSpellScopedClassFeatures(
         execution,
-        combatant.origin.classLevels,
+        origin.classLevels,
         retained.characters.get(combatant.combatantId),
       );
       if (Result.isFailure(validatedFeatures)) return validatedFeatures;
@@ -1211,7 +1214,8 @@ function retainedMarkedSecondaryHasOutstandingAnswer(
 function validateRetainedMartialArtsHealing(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
-  for (const { origin } of retained.state.combatants.values()) {
+  for (const combatant of retained.state.combatants.values()) {
+    const origin = trueFormOrigin(combatant);
     if (origin.kind !== "character") continue;
     const monk = origin.classLevels.find(
       ({ className }) => className === "monk",

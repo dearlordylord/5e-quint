@@ -312,6 +312,10 @@ export {
   type UnboundResourceFeatureProcedure,
 } from "./procedure-admission/resource-feature-admission.ts";
 
+export {
+  creatureReturnedToTrueForm,
+  trueFormOrigin,
+} from "./active-effect/assumed-form.ts";
 export { type DruidWildShapeClassLevelProjection } from "./procedure-admission/druid-wild-shape.ts";
 
 export {

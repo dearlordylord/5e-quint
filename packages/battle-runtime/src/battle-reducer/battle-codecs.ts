@@ -99,6 +99,7 @@ import {
   BATTLE_CREATURE_TYPE_WARD_DIRECTIONS,
 } from "../active-effect/types.ts";
 import {
+  ChallengeRatingSchema,
   CreatureAttackRollMechanicsSchema,
   CreatureRechargeMinimumRollSchema,
   D20_TEST_DIE_MINIMUM_FACE,
@@ -5031,6 +5032,17 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("spellShapeShiftFormChoice"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    choices: Schema.NonEmptyArray(
+      Schema.Struct({
+        statBlockId: StatBlockId,
+        challengeRating: ChallengeRatingSchema,
+      }),
+    ),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("selfTransformationModeChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     choices: Schema.NonEmptyArray(
@@ -7646,6 +7658,11 @@ const battleFillUnionSchema = () =>
       value: SpellCurseSchema,
     }),
     Schema.Struct({
+      kind: Schema.Literal("spellShapeShiftFormChoice"),
+      holeId: BattleHoleIdSchema,
+      value: StatBlockId,
+    }),
+    Schema.Struct({
       kind: Schema.Literal("selfTransformationModeChoice"),
       holeId: BattleHoleIdSchema,
       value: Schema.Literals(SELF_TRANSFORMATION_MODE_KINDS),
@@ -9209,6 +9226,12 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
+  trueFormOrigin: Schema.optionalKey(
+    Schema.Union([
+      CharacterBattleCreatureOriginSnapshotSchema,
+      StatBlockBattleCreatureOriginSnapshotSchema,
+    ]),
+  ),
   summonerId: Schema.optionalKey(CombatantId),
   orders: Schema.optionalKey(
     Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
@@ -9283,22 +9306,58 @@ function zeroHpLifecycleSnapshotIsDead(
     : lifecycle.deathSaves.tag === "dead";
 }
 
+type EncodedTrueFormSource = {
+  readonly origin: BattleCreatureSnapshotInvariantInput["origin"];
+  readonly trueFormOrigin?:
+    | BattleCreatureSnapshotInvariantInput["origin"]
+    | undefined;
+};
+
+/** What the creature is without a form a spell gave it: its effects and spells are its own. */
+function serializedTrueFormOrigin(
+  combatant: EncodedTrueFormSource,
+): BattleCreatureSnapshotInvariantInput["origin"] {
+  return combatant.trueFormOrigin ?? combatant.origin;
+}
+
+/** The form a spell gave the creature, if one did, and what it is without it. */
+function serializedOrigins(
+  combatant: EncodedTrueFormSource,
+): readonly BattleCreatureSnapshotInvariantInput["origin"][] {
+  return combatant.trueFormOrigin === undefined
+    ? [combatant.origin]
+    : [combatant.origin, combatant.trueFormOrigin];
+}
+
 function battleCreatureSnapshotInvariantsHold(
   snapshot: BattleCreatureSnapshotInvariantInput,
 ): boolean {
-  if (!battleCreatureSnapshotCommonInvariantsHold(snapshot)) return false;
-  if (snapshot.origin.kind === "statBlock") {
+  return (
+    battleCreatureSnapshotCommonInvariantsHold(snapshot) &&
+    (snapshot.trueFormOrigin === undefined ||
+      snapshot.origin.kind === "statBlock") &&
+    serializedOrigins(snapshot).every((origin) =>
+      battleCreatureOriginSnapshotInvariantsHold(snapshot, origin),
+    )
+  );
+}
+
+function battleCreatureOriginSnapshotInvariantsHold(
+  snapshot: BattleCreatureSnapshotInvariantInput,
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): boolean {
+  if (origin.kind === "statBlock") {
     return (
       battleStatBlockExecutionScopeRefBelongsToCombatant(
-        snapshot.origin.execution.scopeRef,
+        origin.execution.scopeRef,
         snapshot.combatantId,
       ) &&
-      (snapshot.origin.execution.multipleHeads?.livingHeads !== 0 ||
+      (origin.execution.multipleHeads?.livingHeads !== 0 ||
         zeroHpLifecycleSnapshotIsDead(snapshot.zeroHpLifecycle))
     );
   }
   return characterBattleCreatureSnapshotInvariantsHold(
-    snapshot.origin,
+    origin,
     snapshot.combatantId,
   );
 }
@@ -9455,7 +9514,7 @@ function battleCreatureSnapshotCommonInvariantsHold(
       serializedActiveEffectOccurrenceLocationMatchesKind(occurrence) &&
       battleEffectExecutionRefOrdinalIsBefore(
         occurrence.effectRef,
-        snapshot.origin.execution.scopeRef,
+        serializedTrueFormOrigin(snapshot).execution.scopeRef,
         snapshot.nextEffectOrdinal,
       ),
   );
@@ -11120,6 +11179,7 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef),
       ],
       spellCurseChoice: (value) => [source(value.sourceProcedureRef)],
+      spellShapeShiftFormChoice: (value) => [source(value.sourceProcedureRef)],
       selfTransformationModeChoice: (value) => [
         source(value.sourceProcedureRef),
       ],
@@ -11592,17 +11652,27 @@ function serializedStatBlockSpellInvocationProcedureRefs(
   );
 }
 
+function serializedTrueFormOriginOf(
+  combatants: readonly EncodedBattleCreatureSnapshot[],
+  combatantId: CombatantId,
+) {
+  const combatant = combatants.find(
+    (candidate) => candidate.combatantId === combatantId,
+  );
+  return combatant === undefined
+    ? undefined
+    : serializedTrueFormOrigin(combatant);
+}
+
 function serializedCombatantOwnsSpellInvocation(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): boolean {
-  const combatant = combatants.find(
-    (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant?.origin.kind === "statBlock") {
+  const origin = serializedTrueFormOriginOf(combatants, combatantId);
+  if (origin?.kind === "statBlock") {
     return serializedStatBlockSpellInvocationProcedureRefs(
-      combatant.origin.execution,
+      origin.execution,
     ).includes(procedureRef);
   }
   return (
@@ -11625,20 +11695,23 @@ function serializedStatBlockAuthoritativeExecutionReferences(
 function serializedCombatantAuthoritativeExecutionReferences(
   combatant: EncodedBattleCreatureSnapshot,
 ): readonly string[] {
-  const effectOccurrenceRefs = combatant.activeEffectOccurrences.map(
-    ({ effectRef }) => effectRef,
-  );
-  if (combatant.origin.kind === "statBlock") {
-    return [
-      ...effectOccurrenceRefs,
-      ...serializedStatBlockAuthoritativeExecutionReferences(
-        combatant.origin.execution,
-      ),
-    ];
-  }
-  const origin = combatant.origin;
   return [
-    ...effectOccurrenceRefs,
+    ...combatant.activeEffectOccurrences.map(({ effectRef }) => effectRef),
+    ...serializedOrigins(combatant).flatMap(
+      serializedOriginAuthoritativeExecutionReferences,
+    ),
+  ];
+}
+
+function serializedOriginAuthoritativeExecutionReferences(
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): readonly string[] {
+  if (origin.kind === "statBlock") {
+    return serializedStatBlockAuthoritativeExecutionReferences(
+      origin.execution,
+    );
+  }
+  return [
     origin.execution.scopeRef,
     ...origin.execution.procedureBindings.map(
       (binding) => binding.procedureRef,
@@ -11651,6 +11724,7 @@ function serializedCombatantAuthoritativeExecutionReferences(
     ),
   ];
 }
+
 function characterProcedureBindingKind(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
@@ -11673,11 +11747,9 @@ function characterProcedureBinding(
   combatantId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ) {
-  const combatant = combatants.find(
-    (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant?.origin.kind !== "character") return undefined;
-  return combatant.origin.execution.procedureBindings.find(
+  const origin = serializedTrueFormOriginOf(combatants, combatantId);
+  if (origin?.kind !== "character") return undefined;
+  return origin.execution.procedureBindings.find(
     (binding) => binding.procedureRef === procedureRef,
   );
 }
@@ -11749,10 +11821,17 @@ function serializedCombatantAttacks(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
 ): readonly SerializedCombatantAttack[] {
-  const origin = combatants.find(
+  const combatant = combatants.find(
     (candidate) => candidate.combatantId === combatantId,
-  )?.origin;
-  if (origin === undefined) return [];
+  );
+  return combatant === undefined
+    ? []
+    : serializedOrigins(combatant).flatMap(serializedOriginAttacks);
+}
+
+function serializedOriginAttacks(
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): readonly SerializedCombatantAttack[] {
   if (origin.kind === "statBlock") {
     return serializedStatBlockAttacks(origin.execution);
   }
@@ -11905,7 +11984,7 @@ function serializedSpellcastingAbilityCheckTargetMatchesOccurrence(
             emitter.effectRef === effectRef &&
             battleEffectExecutionRefBelongsToScope(
               emitter.effectRef,
-              owner.origin.execution.scopeRef,
+              serializedTrueFormOrigin(owner).execution.scopeRef,
             ) &&
             Match.value(target).pipe(
               Match.discriminatorsExhaustive("kind")({
@@ -11996,7 +12075,7 @@ function serializedEffectOccurrenceReferenceIsOwned(
               emitter.effectRef === reference.ref &&
               battleEffectExecutionRefBelongsToScope(
                 emitter.effectRef,
-                combatant.origin.execution.scopeRef,
+                serializedTrueFormOrigin(combatant).execution.scopeRef,
               ),
           ),
         ),
@@ -12992,7 +13071,7 @@ function serializedStoredLightEmitterIsValid(
   const owners = combatants.filter((combatant) =>
     battleEffectExecutionRefBelongsToScope(
       emitter.effectRef,
-      combatant.origin.execution.scopeRef,
+      serializedTrueFormOrigin(combatant).execution.scopeRef,
     ),
   );
   const owner = owners[0];
@@ -13018,7 +13097,7 @@ function serializedStoredLightEmitterIsValid(
     owner !== undefined &&
     battleEffectExecutionRefOrdinalIsBefore(
       emitter.effectRef,
-      owner.origin.execution.scopeRef,
+      serializedTrueFormOrigin(owner).execution.scopeRef,
       owner.nextEffectOrdinal,
     ) &&
     serializedLightEmitterOwnsSource(emitter, combatants)
@@ -13113,22 +13192,24 @@ function serializedEffectOccurrenceSourceBindingsMatch(
       ),
     ),
   );
-  const sourceBindings = combatants.flatMap((combatant) => {
-    const procedureBindings =
-      combatant.origin.kind === "statBlock"
-        ? combatant.origin.execution.procedureBindings
-        : [
-            ...combatant.origin.execution.procedureBindings,
-            ...combatant.origin.druidWildShapeAvailableForms.flatMap(
-              (form) => form.execution.procedureBindings,
-            ),
-          ];
-    return procedureBindings.flatMap((binding) =>
-      binding.procedure.kind === "effectOccurrenceSource"
-        ? [binding.procedure]
-        : [],
-    );
-  });
+  const sourceBindings = combatants
+    .flatMap(serializedOrigins)
+    .flatMap((origin) => {
+      const procedureBindings =
+        origin.kind === "statBlock"
+          ? origin.execution.procedureBindings
+          : [
+              ...origin.execution.procedureBindings,
+              ...origin.druidWildShapeAvailableForms.flatMap(
+                (form) => form.execution.procedureBindings,
+              ),
+            ];
+      return procedureBindings.flatMap((binding) =>
+        binding.procedure.kind === "effectOccurrenceSource"
+          ? [binding.procedure]
+          : [],
+      );
+    });
   return (
     new Set(sourceBindings.map((binding) => binding.effectRef)).size ===
       sourceBindings.length &&
@@ -13143,17 +13224,19 @@ function serializedEffectOccurrenceSourceBindingsMatch(
 }
 
 export function battleSnapshotExecutionScopeRefs(
-  combatant: Pick<BattleCreatureSnapshot, "origin">,
+  combatant: Pick<BattleCreatureSnapshot, "origin" | "trueFormOrigin">,
 ): readonly BattleExecutionScopeRef[] {
-  return combatant.origin.kind === "statBlock"
-    ? [combatant.origin.execution.scopeRef]
-    : [
-        combatant.origin.execution.scopeRef,
-        combatant.origin.attackExecution.scopeRef,
-        ...combatant.origin.druidWildShapeAvailableForms.map(
-          (form) => form.execution.scopeRef,
-        ),
-      ];
+  return serializedOrigins(combatant).flatMap((origin) =>
+    origin.kind === "statBlock"
+      ? [origin.execution.scopeRef]
+      : [
+          origin.execution.scopeRef,
+          origin.attackExecution.scopeRef,
+          ...origin.druidWildShapeAvailableForms.map(
+            (form) => form.execution.scopeRef,
+          ),
+        ],
+  );
 }
 
 function battleSnapshotLiveCombatantIdsAreUnique(
@@ -13167,27 +13250,26 @@ function battleSnapshotExecutionScopesBelongToBattle(
   battleId: BattleId,
   combatant: EncodedBattleCreatureSnapshot,
 ): boolean {
-  if (combatant.origin.kind === "statBlock") {
-    return battleStatBlockExecutionScopeRefBelongsToBattle(
-      combatant.origin.execution.scopeRef,
-      battleId,
-    );
-  }
-  return (
-    battleCharacterExecutionScopeRefBelongsToBattle(
-      combatant.origin.execution.scopeRef,
-      battleId,
-    ) &&
-    battleAttackExecutionScopeRefBelongsToBattle(
-      combatant.origin.attackExecution.scopeRef,
-      battleId,
-    ) &&
-    combatant.origin.druidWildShapeAvailableForms.every((form) =>
-      battleStatBlockExecutionScopeRefBelongsToBattle(
-        form.execution.scopeRef,
-        battleId,
-      ),
-    )
+  return serializedOrigins(combatant).every((origin) =>
+    origin.kind === "statBlock"
+      ? battleStatBlockExecutionScopeRefBelongsToBattle(
+          origin.execution.scopeRef,
+          battleId,
+        )
+      : battleCharacterExecutionScopeRefBelongsToBattle(
+          origin.execution.scopeRef,
+          battleId,
+        ) &&
+        battleAttackExecutionScopeRefBelongsToBattle(
+          origin.attackExecution.scopeRef,
+          battleId,
+        ) &&
+        origin.druidWildShapeAvailableForms.every((form) =>
+          battleStatBlockExecutionScopeRefBelongsToBattle(
+            form.execution.scopeRef,
+            battleId,
+          ),
+        ),
   );
 }
 
@@ -13238,17 +13320,23 @@ type EncodedStatBlockBattleCreatureOriginSnapshot = {
   readonly execution: typeof StatBlockExecutionSnapshotSchema.Encoded;
 };
 
+type EncodedBattleCreatureOriginSnapshot =
+  | EncodedCharacterBattleCreatureOriginSnapshot
+  | EncodedStatBlockBattleCreatureOriginSnapshot;
+
 type EncodedCharacterBattleCreatureSnapshot<T> = Omit<
   SnapshotEncoded<T>,
-  "origin"
+  "origin" | "trueFormOrigin"
 > & {
+  readonly trueFormOrigin?: EncodedBattleCreatureOriginSnapshot;
   readonly origin: EncodedCharacterBattleCreatureOriginSnapshot;
 };
 
 type EncodedStatBlockBattleCreatureSnapshot<T> = Omit<
   SnapshotEncoded<T>,
-  "origin"
+  "origin" | "trueFormOrigin"
 > & {
+  readonly trueFormOrigin?: EncodedBattleCreatureOriginSnapshot;
   readonly origin: EncodedStatBlockBattleCreatureOriginSnapshot;
 };
 

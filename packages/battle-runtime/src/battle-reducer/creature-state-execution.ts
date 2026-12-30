@@ -464,6 +464,9 @@ export function combatantSnapshot(
     ...summoningSnapshot(combatant),
     ...optionalProperty("bodyReanimated", combatant.bodyReanimated),
     ...optionalProperty("mountId", combatant.riding?.mountId),
+    ...(combatant.trueForm === undefined
+      ? {}
+      : { trueFormOrigin: combatantOriginSnapshot(combatant.trueForm) }),
     initiative: combatant.initiative,
     hp: combatant.hp,
     maxHp: effectiveHitPointMaximum(combatant),
@@ -512,10 +515,10 @@ type BattleCreatureOriginProjection =
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "character" }>
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "statBlock" }>;
 
-export function combatantOriginSnapshot(
-  combatant: BattleCreatureState,
-): BattleCreatureOriginProjection {
-  return Match.value(combatant.origin).pipe(
+export function combatantOriginSnapshot(source: {
+  readonly origin: BattleCreatureState["origin"];
+}): BattleCreatureOriginProjection {
+  return Match.value(source.origin).pipe(
     Match.when({ kind: "character" }, (origin) => ({
       kind: "character" as const,
       characterId: origin.characterId,

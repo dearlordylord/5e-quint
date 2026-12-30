@@ -192,6 +192,10 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
+  saveGatedShapeShift: {
+    executionClass: "actionCast",
+    resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
+  },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },

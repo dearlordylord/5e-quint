@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import { abilityPresentationName } from "./skill-abilities.ts";
 import type {
   BoundCharacterWeaponAttackActionOption,
@@ -13,6 +14,7 @@ import type {
   BattleState,
 } from "./battle-state-execution.ts";
 import {
+  combatantStatBlockPresentation,
   characterWeaponPresentationSource,
   type BattleStatBlockPresentationSource,
   type BattleRuntimeContext,
@@ -126,7 +128,7 @@ export function statBlockProjectionIssuesForActor(
   const actor = state.combatants.get(actorId);
   if (actor?.origin.kind === "statBlock") {
     return statBlockProjectionIssues(
-      context.statBlocks.get(actorId),
+      combatantStatBlockPresentation(context, actor),
       actor.origin.execution,
     );
   }
@@ -300,7 +302,8 @@ export function battleCreaturePresentationDisplayName(
 ): string | null {
   const combatant = state.combatants.get(combatantId);
   if (combatant === undefined) return null;
-  return combatant.origin.kind === "statBlock"
+  // A spell that changes its form leaves it who it is.
+  return trueFormOrigin(combatant).kind === "statBlock"
     ? (context.statBlocks.get(combatantId)?.displayName ?? null)
     : (context.characters.get(combatantId)?.displayName ?? null);
 }
@@ -694,7 +697,7 @@ export function statBlockProcedurePresentationsForActor(
 ): StatBlockProcedurePresentationResult | null {
   const actor = state.combatants.get(actorId);
   if (actor?.origin.kind === "statBlock") {
-    const presentation = context.statBlocks.get(actorId);
+    const presentation = combatantStatBlockPresentation(context, actor);
     return presentation === undefined
       ? null
       : statBlockProcedurePresentations({

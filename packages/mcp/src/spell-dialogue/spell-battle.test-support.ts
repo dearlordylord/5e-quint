@@ -24,6 +24,14 @@ const HIT_POINTS = 150;
 /** The one spell here that touches a held weapon. */
 const HELD_WEAPON_SPELL = "magic_weapon";
 
+/** The one spell here that needs the Stat Blocks of the forms it gives. */
+const SHAPE_SHIFT_SPELL = "polymorph";
+const SHAPE_SHIFT_FORMS = [
+  "stat_block_rat",
+  "stat_block_giant_octopus",
+  "stat_block_mammoth",
+].map((id) => srdStatBlock(statBlockId(id)));
+
 /** A Wizard 17 who knows this one spell, two bystanders, an Ogre and a Wolf. */
 export const battleWith = (
   spell: SpellRecord,
@@ -37,6 +45,9 @@ export const battleWith = (
       : { preparedSpells: [spell] }),
     ...(spell.id === HELD_WEAPON_SPELL
       ? { attack: zeroAbilityWeaponAttack("weapon_longsword") }
+      : {}),
+    ...(spell.id === SHAPE_SHIFT_SPELL
+      ? { casterShapeShiftStatBlocks: SHAPE_SHIFT_FORMS }
       : {}),
     spellSlots: SPELL_SLOTS,
     casterHp: HIT_POINTS,

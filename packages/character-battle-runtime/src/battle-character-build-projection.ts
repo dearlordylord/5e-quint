@@ -2145,6 +2145,11 @@ export function characterSpellcasting(input: {
       additionalSpellAccesses.success,
       input.statBlockCatalog,
     ),
+    ...shapeShiftStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
@@ -2221,6 +2226,42 @@ function spellMonsterIds(
     mechanics.creature.kind === "catalog_ref"
     ? [mechanics.creature.monsterId]
     : [];
+}
+
+/** The Stat Blocks that a spell among these takes its forms from, if any does. */
+function shapeShiftStatBlockFields(
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+  additional: Pick<
+    NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+    "featurePreparedSpells"
+  > & {
+    readonly circleSpellcasting: Pick<
+      NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+      "druidCircleLandSpells"
+    >;
+  },
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly shapeShiftStatBlocks?: readonly StatBlockRecord[] } {
+  const spells: readonly SpellRecord[] = [
+    ...classes.flatMap(({ preparedSpells }) => preparedSpells),
+    ...(additional.featurePreparedSpells ?? []).map(({ spell }) => spell),
+    ...(additional.circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+  ];
+  return statBlockCatalog !== undefined && spells.some(givesFormFromCatalog)
+    ? { shapeShiftStatBlocks: statBlockCatalog.listStatBlocks() }
+    : {};
+}
+
+function givesFormFromCatalog({ mechanics }: SpellRecord): boolean {
+  return (
+    mechanics.family === "activation" &&
+    mechanics.phases.some(
+      (phase) =>
+        phase.kind === "save_gate" &&
+        phase.onFail.kind === "transform_target" &&
+        phase.onFail.newForm.kind === "catalog_ref",
+    )
+  );
 }
 
 /** The Spell Slots the build gives after a Long Rest, from each slot pool. */

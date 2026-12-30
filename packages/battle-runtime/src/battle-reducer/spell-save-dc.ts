@@ -1,5 +1,6 @@
 import { Option } from "effect";
 import type { ClassName, DcSource } from "@dnd/surface/surface/types";
+import { creatureInTrueForm } from "../active-effect/assumed-form.ts";
 import {
   creatureRetainedSpellProcedureExecution,
   creatureSpellProcedure,
@@ -38,8 +39,10 @@ export function spellSaveDcForCaster(
   casterId: CombatantId,
   sourceProcedureRef?: BattleProcedureExecutionRef,
 ): DifficultyClass | null {
-  const caster = state.combatants.get(casterId);
-  if (caster === undefined) return null;
+  const current = state.combatants.get(casterId);
+  if (current === undefined) return null;
+  // The spells it cast before a spell changed its form go on as they were.
+  const caster = creatureInTrueForm(current);
   return isCharacterBattleCreatureState(caster)
     ? characterSpellSaveDc(state, caster, sourceProcedureRef)
     : statBlockSpellSaveDc(caster, sourceProcedureRef);

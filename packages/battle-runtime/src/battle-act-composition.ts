@@ -91,6 +91,7 @@ import {
   creatureSpellProcedure,
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
+import { creatureInTrueForm } from "./active-effect/assumed-form.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
 import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
@@ -1077,10 +1078,44 @@ export function battleProcedureSourceName(
     procedureRef,
   )?.spell;
   if (spell !== undefined) return spell.name;
+  return (
+    creatureProcedureName(state, context, sourceId, procedureRef) ??
+    creatureProcedureName(
+      battleWithCreatureInTrueForm(state, sourceId),
+      context,
+      sourceId,
+      procedureRef,
+    )
+  );
+}
+
+function creatureProcedureName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
   const source = state.combatants.get(sourceId);
   return isCharacterBattleCreatureState(source)
     ? characterFeatureName(source, context, procedureRef)
     : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/** What a creature started before a spell changed its form keeps its name. */
+function battleWithCreatureInTrueForm(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleState {
+  const creature = state.combatants.get(creatureId);
+  return creature?.trueForm === undefined
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(
+          creatureId,
+          creatureInTrueForm(creature),
+        ),
+      };
 }
 
 /**
@@ -1117,7 +1152,9 @@ export function battleHeldItemDefinitionId(
   sourceId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): UnitId | undefined {
-  const source = combatants.get(sourceId);
+  const creature = combatants.get(sourceId);
+  if (creature === undefined) return undefined;
+  const source = creatureInTrueForm(creature);
   if (!isCharacterBattleCreatureState(source)) return undefined;
   const { execution, heldConsumable, heldItemChargePool } = source.origin;
   const kind = characterProcedureBinding(execution, procedureRef)?.procedure
@@ -2398,8 +2435,10 @@ function spellPresentationSourceForProcedure(
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ) {
-  const actor = state.combatants.get(actorId);
-  if (actor === undefined) return undefined;
+  const creature = state.combatants.get(actorId);
+  if (creature === undefined) return undefined;
+  // Only its true form casts spells, and those it cast go on.
+  const actor = creatureInTrueForm(creature);
   if (isCharacterBattleCreatureState(actor))
     return spellPresentationSourceForCharacter(actor, context, procedureRef);
   const execution = creatureSpellProcedure(actor, procedureRef);
@@ -2498,7 +2537,9 @@ function spellPresentationInvocationForProcedure(
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): AuthoredSelectedSpellInvocation | undefined {
-  const actor = state.combatants.get(actorId);
+  const creature = state.combatants.get(actorId);
+  const actor =
+    creature === undefined ? undefined : creatureInTrueForm(creature);
   const direct = spellPresentationSourceForProcedure(
     state,
     context,

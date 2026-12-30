@@ -150,6 +150,8 @@ export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly spellCastOptions: readonly CharacterSpellAdmissionCastOption[];
   /** The Stat Blocks the battle was given for the creatures of its spells. */
   readonly summonableStatBlocks?: ReadonlyMap<string, SummonableStatBlockFacts>;
+  /** Whether the battle was given forms that the character's spells can give. */
+  readonly canGiveShapeShiftForms?: boolean;
   readonly actor: CharacterSpellAdmissionActor;
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 };

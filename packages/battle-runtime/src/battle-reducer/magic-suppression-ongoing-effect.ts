@@ -35,6 +35,7 @@ type TrackedOngoingSpellActiveEffect =
           | "phantasm"
           | "enclosingBarrier"
           | "spellBroughtCreature"
+          | "spellShapeShiftedForm"
           | "creatureTypeWardedArea"
           | "soundlessArea"
           | "illusoryImage";

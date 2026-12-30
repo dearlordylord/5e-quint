@@ -2,6 +2,7 @@ import type { CharacterBattleMetamagicOptionFact } from "../../character-battle-
 import { optionalProperty } from "../../optional-property.ts";
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { trueFormOrigin } from "../../active-effect/assumed-form.ts";
 import { DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET } from "../../active-effect/execution-vocabulary.ts";
 import {
   barrierSeparates,
@@ -1755,7 +1756,7 @@ function matchingTrackedOngoingSpellOccurrences(
       ? [...state.combatants.values()].flatMap((combatant) =>
           battleEffectExecutionRefBelongsToScope(
             emitter.effectRef,
-            combatant.origin.execution.scopeRef,
+            trueFormOrigin(combatant).execution.scopeRef,
           )
             ? [
                 {
@@ -1881,14 +1882,15 @@ function concentratedTargetBuffWithAftermathSource(
   effect: SpellEndTargetStateEffect,
 ) {
   const caster = state.combatants.get(effect.sourceCombatantId);
+  if (caster === undefined) return undefined;
+  const origin = trueFormOrigin(caster);
   if (
     !sourceConcentratesOnTargetBuff(caster, effect) ||
-    caster.origin.kind !== "character"
-  ) {
+    origin.kind !== "character"
+  )
     return undefined;
-  }
   const source = characterRetainedSpellProcedureExecution(
-    caster.origin.execution,
+    origin.execution,
     effect.sourceProcedureRef,
   );
   return source?.procedure === "compositeTargetBuffWithAftermath"
@@ -1948,10 +1950,11 @@ function retainedCastingSpellLevel(
   combatant: BattleCreatureState,
   effect: TrackedDispellableOngoingSpellActiveEffect,
 ): BattleSpellEffectLevel | undefined {
-  if (combatant.origin.kind !== "character") return undefined;
+  const origin = trueFormOrigin(combatant);
+  if (origin.kind !== "character") return undefined;
   if (effect.sourceCombatantId !== combatant.combatantId) return undefined;
   const source = characterRetainedSpellProcedureExecution(
-    combatant.origin.execution,
+    origin.execution,
     effect.sourceProcedureRef,
   );
   if (source === undefined) return undefined;

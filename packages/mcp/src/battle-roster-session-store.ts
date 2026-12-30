@@ -7,6 +7,7 @@ import {
   type BattlePendingTransaction,
   type BattleRuntimeSession,
   type CombatantId,
+  trueFormOrigin,
 } from "@dnd/battle-runtime";
 import type { SrdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -331,10 +332,11 @@ function settledCharacterSessionForBattleRemoval(input: {
   ActiveBattleRosterTransitionPlanData["characterSessionTransitions"],
   McpBattleRosterTransitionIssue
 > {
-  if (input.combatant.origin.kind !== "character") {
+  const origin = trueFormOrigin(input.combatant);
+  if (origin.kind !== "character") {
     return Result.succeed([]);
   }
-  const characterId = input.combatant.origin.characterId;
+  const characterId = origin.characterId;
   const session = input.characters.get(characterId);
   if (session === undefined) {
     return Result.fail({
