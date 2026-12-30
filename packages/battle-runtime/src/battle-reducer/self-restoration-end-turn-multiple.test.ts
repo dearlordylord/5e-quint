@@ -12,7 +12,10 @@ import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
 } from "../battle-runtime-context.ts";
-import { concentrationSavingThrowFill } from "../battle-runtime.test-support.ts";
+import {
+  battleEffectExecutionRefForTest,
+  concentrationSavingThrowFill,
+} from "../battle-runtime.test-support.ts";
 import type {
   BattleFill,
   BattleResolutionResult,
@@ -468,30 +471,44 @@ test.each([
   ["a Monk that the acid kills chooses and saves nothing more", 7, "resolved"],
   ["control: a Monk that the acid drops still does", 40, "needsHoles"],
 ] as const)("%s", (_name, maxHp, expected) => {
-  const { state } = opening();
+  const { state, damageEffectRef } = opening();
   const monk = requireCombatant(state, spellTargetId);
   if (monk.positiveHpUnconscious !== null)
     throw new Error("Expected a conscious Monk.");
+  const acid = monk.activeEffects.find(
+    ({ effectRef }) => effectRef === damageEffectRef,
+  );
+  if (acid?.kind !== "spellTurnEndDamage")
+    throw new Error("Expected the acid on the Monk.");
   const frail = {
     ...state,
     combatants: new Map(state.combatants).set(spellTargetId, {
       ...monk,
       hp: Hp(1),
       maxHp: Hp(maxHp),
+      // Another arrow's acid, due at the same turn's end.
+      activeEffects: [
+        ...monk.activeEffects,
+        { ...acid, effectRef: battleEffectExecutionRefForTest("second-acid") },
+      ],
     }),
   };
   const fills: BattleFill[] = [];
   const resolve = () =>
     endTurn({ state: frail, actorId: spellTargetId, fills });
   const order = requireResultHole(resolve(), "endTurnOccurrenceOrder");
-  const damage = order.occurrences.find(
+  const [damage, secondDamage] = order.occurrences.filter(
     ({ kind }) => kind === "spellTurnEndDamage",
   );
   const repeat = order.occurrences.find(
     ({ kind }) => kind === "conditionRepeatSave",
   );
-  if (damage === undefined || repeat === undefined)
-    throw new Error("Expected the acid and the repeated save.");
+  if (
+    damage === undefined ||
+    secondDamage === undefined ||
+    repeat === undefined
+  )
+    throw new Error("Expected both acids and the repeated save.");
   const [restoration] = order.occurrences;
   fills.push({
     kind: "endTurnOccurrenceOrder",
@@ -499,6 +516,7 @@ test.each([
     value: {
       occurrenceIds: [
         damage.occurrenceId,
+        secondDamage.occurrenceId,
         restoration.occurrenceId,
         repeat.occurrenceId,
       ],
