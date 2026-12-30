@@ -307,25 +307,35 @@ describe("creation fill reducer boundaries", () => {
       "weapon",
       "weapon_greatsword:two_handed",
     );
-    const refusal = (fillIndex: number) => ({
+    const refusal = (message: string) => ({
       _tag: "Failure",
       failure: [
         {
           tag: "illegalFill",
-          fillIndex,
+          fillIndex: 1,
           code: "invalidChoice",
-          message:
-            "Weapon main:weapon_greatsword is held two-handed, which leaves no hand for a shield or an off-hand weapon.",
+          message,
         },
       ],
     });
 
     test.each([
-      ["the Shield first", [shield, greatsword]],
-      ["the weapon first", [greatsword, shield]],
-    ] as const)("refuses the second answer with %s", (_order, fills) => {
-      expect(fillInOrder(fills)).toMatchObject(refusal(1));
-    });
+      [
+        "the Shield first",
+        [shield, greatsword],
+        'A two-handed grip leaves no hand for the Shield. Answer the weapon question with a one-handed option or "none".',
+      ],
+      [
+        "the weapon first",
+        [greatsword, shield],
+        'A weapon held two-handed leaves no hand for a Shield. Answer the Shield question with "none".',
+      ],
+    ] as const)(
+      "refuses the second answer with %s",
+      (_order, fills, message) => {
+        expect(fillInOrder(fills)).toMatchObject(refusal(message));
+      },
+    );
 
     test("accepts a one-handed weapon beside a Shield, and no Shield beside a two-handed weapon", () => {
       expect(

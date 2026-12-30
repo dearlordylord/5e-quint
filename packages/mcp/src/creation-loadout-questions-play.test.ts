@@ -1,7 +1,8 @@
 // .references/srd-5.2.1/equipment.md, Weapon Properties: "Two-Handed. A
 // Two-Handed weapon requires two hands when you attack with it." "Versatile. A
-// Versatile weapon can be used with one or two hands." Armor: "You can wield
-// only one Shield at a time". Creation asks one question for each loadout slot.
+// Versatile weapon can be used with one or two hands." One at a Time: "A
+// creature can wear only one suit of armor at a time and wield only one Shield
+// at a time." Creation asks one question for each loadout slot.
 // Each owned item that fits the slot is an option, a weapon once for each grip
 // it allows, and "none" leaves the slot empty. A Shield beside a weapon held
 // two-handed is refused. The character enters a battle as created, with no

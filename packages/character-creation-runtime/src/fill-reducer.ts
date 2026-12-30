@@ -21,7 +21,6 @@ import {
   rolledHitDieResultAboveHitDieMessage,
   type CharacterProgressionEntry,
 } from "./character-progression-types.ts";
-import { equipmentLoadoutStructureIssueMessage } from "./character-build-equipment.ts";
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
 import { invocationsMissingRequiredInvocation } from "./eldritch-invocations.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
@@ -68,8 +67,6 @@ import {
   type CreationHoleId,
   type DraftCreationHoleSource,
   type FillIndex,
-  characterEquipmentItemId,
-  characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId,
   type LoadoutSource,
   type LoadoutSelectedChoiceOption,
   type NonEmptyReadonlyArray,
@@ -1218,16 +1215,10 @@ export function applyLoadoutFill(
       holeId: acceptedFill.fill.holeId,
       fillIndex,
       code: "invalidChoice",
-      message: equipmentLoadoutStructureIssueMessage({
-        tag: "twoHandedGripHandConflict",
-        itemId: characterEquipmentItemId({
-          slot: "main",
-          unitId:
-            characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId(
-              twoHandedWeapon,
-            ),
-        }),
-      }),
+      message:
+        acceptedFill.hole.source.slot === "shield"
+          ? 'A weapon held two-handed leaves no hand for a Shield. Answer the Shield question with "none".'
+          : 'A two-handed grip leaves no hand for the Shield. Answer the weapon question with a one-handed option or "none".',
     });
   }
 
