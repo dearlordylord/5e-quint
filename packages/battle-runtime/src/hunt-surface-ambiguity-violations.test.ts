@@ -131,9 +131,8 @@ describe("a target that the caster can't see", () => {
     test("to a creature in plain sight", () => {
       expect(moved(false).choices).toContain(C);
     });
-    // Nobody else is left to mark, so the move isn't offered at all.
     test("not to an Invisible one", () => {
-      expect(() => moved(true)).toThrow("hunters_mark is not offered.");
+      expect(moved(true).choices).not.toContain(C);
     });
   });
 });

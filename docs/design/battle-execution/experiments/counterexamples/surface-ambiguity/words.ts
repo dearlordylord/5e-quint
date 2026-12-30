@@ -1,6 +1,6 @@
 // What becomes of a record when an existing Surface word is added to it: does
 // Surface still decode it, and does the native reader still admit it? Whether
-// the battle then asks about sight is in hunt-surface-ambiguity-lawful.test.ts.
+// the battle then asks about sight is in hunt-surface-ambiguity-violations.test.ts.
 // Run: pnpm exec tsx words.ts
 import { registeredSpellProcedureDeclarations } from "../../../../../../packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts";
 import { projectSpellDefinitionRuleFacts } from "../../../../../../packages/battle-runtime/src/procedure-admission/spell-definition-rule-facts.ts";
@@ -49,19 +49,10 @@ const proposals: readonly (readonly [
 ])[] = [
   [
     'visibility: "caster_can_see"',
-    "animal_friendship bane charm_person dissonant_whispers healing_word hex hideous_laughter hunters_mark magic_missile sacred_flame blindness_deafness enthrall hold_person levitate mind_spike mass_healing_word".split(
-      " ",
-    ),
+    // The fourteen others have it by now.
+    ["magic_missile", "levitate"],
     choosesTarget,
     { visibility: "caster_can_see" },
-  ],
-  [
-    // Where one target is chosen, only a selection that names creatures has a
-    // place for the word.
-    'visibility: "caster_can_see", with targetKinds: ["creature"]',
-    ["healing_word", "mind_spike"],
-    choosesTarget,
-    { visibility: "caster_can_see", targetKinds: ["creature"] },
   ],
   [
     'affects: "rolls_against_self"',

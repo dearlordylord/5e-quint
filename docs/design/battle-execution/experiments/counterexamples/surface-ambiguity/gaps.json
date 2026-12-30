@@ -1,67 +1,9 @@
 {
   "about": "Every battle Unit of levels 1 to 5 whose published record may be misread or says too little. `quote` stands in the SRD text of the Unit. `probe` must not match the record; `word` must stand in it. list.ts checks both, finds the line, and names the native reader.",
   "sight of a target": {
-    "animal_friendship": [
-      {
-        "quote": "a Beast that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "bane": [
-      {
-        "quote": "Up to three creatures of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "charm_person": [
-      {
-        "quote": "One Humanoid you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "dissonant_whispers": [
-      {
-        "quote": "One creature of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "healing_word": [
-      {
-        "quote": "A creature of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "hex": [
-      {
-        "quote": "a creature that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "hideous_laughter": [
-      {
-        "quote": "One creature of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "hunters_mark": [
-      {
-        "quote": "one creature you can see within range as your quarry",
-        "probe": "isible|sight|seen|can_see"
-      },
-      {
-        "quote": "to a new creature you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
     "magic_missile": [
       {
         "quote": "a creature of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "sacred_flame": [
-      {
-        "quote": "a creature that you can see within range",
         "probe": "isible|sight|seen|can_see"
       }
     ],
@@ -71,39 +13,9 @@
         "probe": "isible|sight|seen|can_see|hear"
       }
     ],
-    "blindness_deafness": [
-      {
-        "quote": "One creature that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "enthrall": [
-      {
-        "quote": "creatures of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "hold_person": [
-      {
-        "quote": "a Humanoid that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
     "levitate": [
       {
         "quote": "One creature or loose object of your choice that you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "mind_spike": [
-      {
-        "quote": "one creature you can see within range",
-        "probe": "isible|sight|seen|can_see"
-      }
-    ],
-    "mass_healing_word": [
-      {
-        "quote": "Up to six creatures of your choice that you can see within range",
         "probe": "isible|sight|seen|can_see"
       }
     ]
@@ -142,7 +54,10 @@
       }
     ],
     "heat_metal": [
-      { "quote": "that you can see within range", "word": "caster_can_see" }
+      {
+        "quote": "that you can see within range",
+        "word": "caster_can_see"
+      }
     ],
     "phantasmal_force": [
       {
@@ -155,11 +70,102 @@
         "quote": "a willing creature that you can see within range",
         "word": "caster_can_see"
       }
+    ],
+    "animal_friendship": [
+      {
+        "quote": "a Beast that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "bane": [
+      {
+        "quote": "Up to three creatures of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "charm_person": [
+      {
+        "quote": "One Humanoid you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "dissonant_whispers": [
+      {
+        "quote": "One creature of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "healing_word": [
+      {
+        "quote": "A creature of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "hex": [
+      {
+        "quote": "a creature that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "hideous_laughter": [
+      {
+        "quote": "One creature of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "hunters_mark": [
+      {
+        "quote": "one creature you can see within range as your quarry",
+        "word": "caster_can_see"
+      },
+      {
+        "quote": "to a new creature you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "sacred_flame": [
+      {
+        "quote": "a creature that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "blindness_deafness": [
+      {
+        "quote": "One creature that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "enthrall": [
+      {
+        "quote": "creatures of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "hold_person": [
+      {
+        "quote": "a Humanoid that you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "mind_spike": [
+      {
+        "quote": "one creature you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "mass_healing_word": [
+      {
+        "quote": "Up to six creatures of your choice that you can see within range",
+        "word": "caster_can_see"
+      }
     ]
   },
   "no target to see": {
     "find_familiar": [
-      { "quote": "you can see through the familiar's eyes", "probe": "through" }
+      {
+        "quote": "you can see through the familiar's eyes",
+        "probe": "through"
+      }
     ],
     "cleric_turn_undead": [
       {
@@ -275,7 +281,10 @@
       }
     ],
     "spiritual_weapon": [
-      { "quote": "lasts for the duration", "probe": "regardless|dependsOn" }
+      {
+        "quote": "lasts for the duration",
+        "probe": "regardless|dependsOn"
+      }
     ],
     "call_lightning": [
       {
