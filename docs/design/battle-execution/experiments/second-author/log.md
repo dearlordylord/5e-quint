@@ -92,3 +92,27 @@ attack.ts ended inside `canTake`, so I saw how a use is judged affordable.
   The table says "takes something off", and Stone's Endurance returns the
   die plus a modifier. So 15 needs 8, and the author must turn "halve, round
   down" inside out. `roundDown(all / 2)` on its own compiles and is wrong for odd damage.
+
+## After the first run (predictions committed at 1a62fb863b)
+
+- **A14 Cleave.** Rebuke dropped the attacker and Cleave was not offered, as the SRD
+  wants. Why? Cleave's text in rules.ts does not check it, and `canTake` lets a use
+  without a cost through at 0 Hit Points. Read: `resolveAttack` in attack.ts. I needed
+  this because the next attack in the same scene, made by the caller, was rolled by
+  a creature at 0.
+- **A15 Topple.** I predicted an order question and was asked "damage first?". The
+  README says Core asks for an order, and not in which form. Learned by running.
+- **A16 Graze.** I predicted 3 damage without a question. Graze says "you can". My
+  misreading of its text, not an obstacle.
+- **A2, answered.** "damage first?" came before "Uncanny Dodge?". Answering
+  yes puts my Dodge after the damage it should halve. The question goes to the
+  creature whose turn it is, the attacker.
+- **A3, answered.** A rule in `attack.rules` is asked at `damaged`.
+- **A9 and A13, answered.** The number is added to the roll. Known from the run only.
+- **C10, answered.** My task goes on after `become`.
+- **C16 Sanctuary.** Hellish Rebuke was never offered. Why? No message. Read:
+  the rule in rules.ts and its slot test. My world had left out `slot`, which is optional
+  in `Creature`, and a missing fact is a silent no.
+- **C17 Spirit Guardians.** At a turn's start the table was asked to order Burning and
+  "Spirit Guardians", which only clears a list. My memory of who has saved is
+  visible to the table as an event. I found no quiet way to do it.

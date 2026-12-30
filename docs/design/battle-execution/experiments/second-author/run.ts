@@ -5,7 +5,8 @@ import * as attack from "../attack-lifecycle/attack";
 import * as change from "../change-lifecycle/core";
 import { attackPredictions, changePredictions } from "./predictions";
 import type { Prediction } from "./predictions";
-import { attackScenes, changeScenes } from "./scenes";
+import { attackScenes, changeScenes, swings } from "./scenes";
+import type { AttackScene, ChangeScene } from "./scenes";
 
 type Seen = Readonly<{
   prompts: readonly string[];
@@ -15,9 +16,15 @@ type Seen = Readonly<{
 const ids = ["striker", "target", "second", "ally"];
 
 function playAttack(
-  { creatures, rules, play }: (typeof attackScenes)[keyof typeof attackScenes],
+  scene: AttackScene,
   answers: readonly unknown[],
+  leaveOut = false,
 ): Seen {
+  const { creatures, mine, others = [], weapon = [] } = scene;
+  const without = leaveOut ? mine : [];
+  const rules = [...mine, ...others].filter(
+    (rule) => !weapon.includes(rule) && !without.includes(rule),
+  );
   const world: attack.World = {
     creatures: Object.fromEntries(
       ids.map((id) => [id, { hp: 22, maxHp: 22, ac: 15, ...creatures[id] }]),
@@ -28,19 +35,27 @@ function playAttack(
   const prompts: string[] = [];
   let last = world;
   try {
-    const { world: end } = attack.run(play(), world, answers, rules, (p, w) => {
-      prompts.push(p);
-      last = w;
-    });
+    const { world: end } = attack.run(
+      swings(scene, without),
+      world,
+      answers,
+      rules,
+      (p, w) => {
+        prompts.push(p);
+        last = w;
+      },
+    );
     return { prompts, creatures: end.creatures };
   } catch (error) {
     return { prompts, creatures: last.creatures, error: String(error) };
   }
 }
 
+function* nothingBegins(): change.Procedure<void> {}
 function playChange(
-  { creatures, play }: (typeof changeScenes)[keyof typeof changeScenes],
+  { creatures, play }: ChangeScene,
   answers: readonly unknown[],
+  leaveOut = false,
 ): Seen {
   const world: change.World = {
     creatures: Object.fromEntries(
@@ -67,12 +82,17 @@ function playChange(
   const prompts: string[] = [];
   let last = world;
   try {
-    const { world: end } = change.run(play(), world, answers, {
-      observe: (p, _index, w) => {
-        prompts.push(p);
-        last = w;
+    const { world: end } = change.run(
+      play(leaveOut ? nothingBegins : change.begin),
+      world,
+      answers,
+      {
+        observe: (p, _index, w) => {
+          prompts.push(p);
+          last = w;
+        },
       },
-    });
+    );
     return { prompts, creatures: shown(end) };
   } catch (error) {
     return { prompts, creatures: shown(last), error: String(error) };
@@ -117,7 +137,7 @@ const answersOf = ({ questions }: Prediction) =>
 console.log("Attack side");
 for (const [name, scene] of Object.entries(attackScenes)) {
   const prediction: Prediction = Reflect.get(attackPredictions, name);
-  report(name, prediction, playAttack(scene, answersOf(prediction)));
+  report(name, prediction, playAttack(scene(), answersOf(prediction)));
 }
 console.log("\nChange side");
 for (const [name, scene] of Object.entries(changeScenes)) {

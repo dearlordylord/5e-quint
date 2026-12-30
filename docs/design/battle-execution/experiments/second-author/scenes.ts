@@ -26,152 +26,180 @@ const swing: attack.Attack = {
 };
 export type AttackScene = Readonly<{
   creatures: Readonly<Record<string, Facts>>;
-  rules: readonly attack.Rules[];
-  play: () => attack.Procedure<unknown>;
+  // The rules under trial, which a control leaves out, and everyone else's.
+  mine: readonly attack.Rules[];
+  others?: readonly attack.Rules[];
+  // Those that come with the first attack instead of lying on the table.
+  weapon?: readonly attack.Rules[];
+  attacks?: readonly string[];
 }>;
-const once =
-  (...rules: readonly attack.Rules[]) =>
-  () =>
-    resolveAttack({ ...swing, rules });
-const twice = (...rules: readonly attack.Rules[]) =>
-  function* () {
-    yield* resolveAttack({ ...swing, rules });
-    yield* resolveAttack({ ...swing, id: "again" });
-  };
+export function* swings(
+  { attacks = ["swing"], weapon = [] }: AttackScene,
+  without: readonly attack.Rules[] = [],
+): attack.Procedure<void> {
+  for (const [index, id] of attacks.entries())
+    yield* resolveAttack({
+      ...swing,
+      id,
+      rules: index === 0 ? weapon.filter((r) => !without.includes(r)) : [],
+    });
+}
 const ranger = { concentration: "Hunter's Mark", mark: "target" };
 const caster = { reaction: true, slot: true };
 const paladin = { bonusAction: true, slot: true };
 
-export const attackScenes: Record<keyof typeof attackPredictions, AttackScene> =
-  {
-    "Uncanny Dodge, Hunter's Mark": {
-      creatures: { striker: ranger, target: { reaction: true } },
-      rules: [mine.uncannyDodgeWrong("target"), attackRules.huntersMark],
-      play: once(),
+const twice = ["swing", "again"];
+const rebuke = attackRules.hellishRebuke("target");
+const dodgeAndMark = {
+  others: [attackRules.huntersMark],
+  creatures: { striker: ranger, target: { reaction: true } },
+};
+const dodgeAndResistance = {
+  others: [attackRules.resistance("target", ["Slashing"])],
+  creatures: { target: { reaction: true } },
+};
+
+export const attackScenes: Record<
+  keyof typeof attackPredictions,
+  () => AttackScene
+> = {
+  "Uncanny Dodge, Hunter's Mark": () => ({
+    ...dodgeAndMark,
+    mine: [mine.uncannyDodgeWrong("target")],
+  }),
+  "Uncanny Dodge, Resistance": () => ({
+    ...dodgeAndResistance,
+    mine: [mine.uncannyDodgeWrong("target")],
+  }),
+  "Slow, Hellish Rebuke": () => ({
+    creatures: { target: caster },
+    mine: [mine.slow],
+    others: [rebuke],
+    weapon: [mine.slow],
+  }),
+  "Slow, Concentration": () => ({
+    creatures: { target: { concentration: "Bless" } },
+    mine: [mine.slow],
+    others: [attackRules.concentration],
+    weapon: [mine.slow],
+  }),
+  "Protection, Shield": () => ({
+    creatures: { target: caster, ally: { reaction: true } },
+    mine: [mine.guardianProtection("ally", "target")],
+    others: [attackRules.shield],
+  }),
+  "Protection, Bardic Inspiration": () => ({
+    creatures: { striker: { bardicDie: true }, ally: { reaction: true } },
+    mine: [mine.guardianProtection("ally", "target"), mine.bardicInspiration],
+  }),
+  "Divine Smite, Shield": () => ({
+    creatures: { striker: paladin, target: caster },
+    mine: [mine.divineSmite("striker")],
+    others: [attackRules.shield],
+  }),
+  "Divine Smite, Concentration": () => ({
+    creatures: {
+      striker: paladin,
+      target: { hp: 44, maxHp: 44, concentration: "Bless" },
     },
-    "Uncanny Dodge, Resistance": {
-      creatures: { target: { reaction: true } },
-      rules: [
-        mine.uncannyDodgeWrong("target"),
-        attackRules.resistance("target", ["Slashing"]),
-      ],
-      play: once(),
+    mine: [mine.divineSmite("striker")],
+    others: [attackRules.concentration],
+  }),
+  "Bardic Inspiration, Parry": () => ({
+    creatures: { striker: { bardicDie: true }, target: { reaction: true } },
+    mine: [mine.bardicInspiration, mine.parry("target")],
+  }),
+  "Bardic Inspiration, Graze": () => ({
+    creatures: { striker: { bardicDie: true } },
+    mine: [mine.bardicInspiration],
+    weapon: [attackRules.graze],
+  }),
+  "Blur, Prone": () => ({
+    creatures: { target: { concentration: "Blur", prone: true } },
+    mine: [mine.blur],
+    others: [attackRules.proneAdvantage],
+  }),
+  "Blur, Concentration, a second attack": () => ({
+    creatures: { target: { concentration: "Blur" } },
+    mine: [mine.blur],
+    others: [attackRules.concentration],
+    attacks: twice,
+  }),
+  "Mirror Image, Shield": () => ({
+    creatures: { target: { ...caster, duplicates: 3 } },
+    mine: [mine.mirrorImageWrong],
+    others: [attackRules.shield],
+  }),
+  "Mirror Image, Graze": () => ({
+    creatures: { target: { duplicates: 3 } },
+    mine: [mine.mirrorImageWrong],
+    weapon: [attackRules.graze],
+  }),
+  "Mirror Image, a natural 20": () => ({
+    creatures: { target: { duplicates: 3 } },
+    mine: [mine.mirrorImageWrong],
+  }),
+  "Parry, Graze": () => ({
+    creatures: { target: { reaction: true } },
+    mine: [mine.parry("target")],
+    weapon: [attackRules.graze],
+  }),
+  "Parry, a natural 20": () => ({
+    creatures: { target: { reaction: true } },
+    mine: [mine.parry("target")],
+  }),
+  "Crossing: Uncanny Dodge, then Concentration": () => ({
+    creatures: {
+      striker: ranger,
+      target: { reaction: true, concentration: "Bless" },
     },
-    "Slow, Hellish Rebuke": {
-      creatures: { target: caster },
-      rules: [attackRules.hellishRebuke("target")],
-      play: once(mine.slow),
-    },
-    "Slow, Concentration": {
-      creatures: { target: { concentration: "Bless" } },
-      rules: [attackRules.concentration],
-      play: once(mine.slow),
-    },
-    "Protection, Shield": {
-      creatures: { target: caster, ally: { reaction: true } },
-      rules: [mine.guardianProtection("ally", "target"), attackRules.shield],
-      play: once(),
-    },
-    "Protection, Bardic Inspiration": {
-      creatures: { striker: { bardicDie: true }, ally: { reaction: true } },
-      rules: [
-        mine.guardianProtection("ally", "target"),
-        mine.bardicInspiration,
-      ],
-      play: once(),
-    },
-    "Divine Smite, Shield": {
-      creatures: { striker: paladin, target: caster },
-      rules: [mine.divineSmite("striker"), attackRules.shield],
-      play: once(),
-    },
-    "Divine Smite, Concentration": {
-      creatures: {
-        striker: paladin,
-        target: { hp: 44, maxHp: 44, concentration: "Bless" },
-      },
-      rules: [mine.divineSmite("striker"), attackRules.concentration],
-      play: once(),
-    },
-    "Bardic Inspiration, Parry": {
-      creatures: { striker: { bardicDie: true }, target: { reaction: true } },
-      rules: [mine.bardicInspiration, mine.parry("target")],
-      play: once(),
-    },
-    "Bardic Inspiration, Graze": {
-      creatures: { striker: { bardicDie: true } },
-      rules: [mine.bardicInspiration],
-      play: once(attackRules.graze),
-    },
-    "Blur, Prone": {
-      creatures: { target: { concentration: "Blur", prone: true } },
-      rules: [mine.blur, attackRules.proneAdvantage],
-      play: once(),
-    },
-    "Blur, Concentration, a second attack": {
-      creatures: { target: { concentration: "Blur" } },
-      rules: [mine.blur, attackRules.concentration],
-      play: twice(),
-    },
-    "Mirror Image, Shield": {
-      creatures: { target: { ...caster, duplicates: 3 } },
-      rules: [mine.mirrorImageWrong, attackRules.shield],
-      play: once(),
-    },
-    "Mirror Image, Graze": {
-      creatures: { target: { duplicates: 3 } },
-      rules: [mine.mirrorImageWrong],
-      play: once(attackRules.graze),
-    },
-    "Mirror Image, a natural 20": {
-      creatures: { target: { duplicates: 3 } },
-      rules: [mine.mirrorImageWrong],
-      play: once(),
-    },
-    "Parry, Graze": {
-      creatures: { target: { reaction: true } },
-      rules: [mine.parry("target")],
-      play: once(attackRules.graze),
-    },
-    "Parry, a natural 20": {
-      creatures: { target: { reaction: true } },
-      rules: [mine.parry("target")],
-      play: once(),
-    },
-    "Crossing: Uncanny Dodge, then Concentration": {
-      creatures: {
-        striker: ranger,
-        target: { reaction: true, concentration: "Bless" },
-      },
-      rules: [
-        mine.uncannyDodgeWrong("target"),
-        attackRules.huntersMark,
-        attackRules.concentration,
-      ],
-      play: once(),
-    },
-    "Crossing: Rebuke drops the attacker before Cleave": {
-      creatures: { striker: { hp: 5 }, target: caster },
-      rules: [attackRules.hellishRebuke("target")],
-      play: once(attackRules.cleave("second")),
-    },
-    "Crossing: Rebuke drops the attacker before Extra Attack": {
-      creatures: { striker: { hp: 5 }, target: caster },
-      rules: [attackRules.hellishRebuke("target")],
-      play: twice(),
-    },
-    "Crossing: Topple, Blur ends, the next attack": {
-      creatures: { target: { concentration: "Blur" } },
-      rules: [mine.blur, attackRules.concentration, attackRules.proneAdvantage],
-      play: twice(attackRules.topple(13)),
-    },
-  };
+    mine: [mine.uncannyDodgeWrong("target")],
+    others: [attackRules.huntersMark, attackRules.concentration],
+  }),
+  "Crossing: Rebuke drops the attacker before Cleave": () => ({
+    creatures: { striker: { hp: 5 }, target: caster },
+    mine: [],
+    others: [rebuke],
+    weapon: [attackRules.cleave("second")],
+  }),
+  "Crossing: Rebuke drops the attacker before Extra Attack": () => ({
+    creatures: { striker: { hp: 5 }, target: caster },
+    mine: [],
+    others: [rebuke],
+    attacks: twice,
+  }),
+  "Crossing: Topple, Blur ends, the next attack": () => ({
+    creatures: { target: { concentration: "Blur" } },
+    mine: [mine.blur],
+    others: [attackRules.concentration, attackRules.proneAdvantage],
+    weapon: [attackRules.topple(13)],
+    attacks: twice,
+  }),
+  "Uncanny Dodge before the damage, Hunter's Mark": () => ({
+    ...dodgeAndMark,
+    mine: [mine.uncannyDodgeWrong("target")],
+  }),
+  "Uncanny Dodge before the damage, Resistance": () => ({
+    ...dodgeAndResistance,
+    mine: [mine.uncannyDodgeWrong("target")],
+  }),
+  "Uncanny Dodge before the damage, a second attack": () => ({
+    creatures: { target: { reaction: true } },
+    mine: [mine.uncannyDodgeWrong("target")],
+    attacks: twice,
+  }),
+  "Mirror Image, Bardic Inspiration": () => ({
+    creatures: { striker: { bardicDie: true }, target: { duplicates: 3 } },
+    mine: [mine.mirrorImageWrong],
+    others: [mine.bardicInspiration],
+  }),
+};
 
 // ---- Change side ----
 
 export type ChangeScene = Readonly<{
   creatures: Readonly<Record<string, Partial<change.Creature>>>;
-  play: () => change.Procedure<unknown>;
+  play: (mine: typeof change.begin) => change.Procedure<unknown>;
 }>;
 const hit = (amount: number, type: change.DamageType = "slashing") =>
   change.damage({
@@ -187,8 +215,8 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
   {
     "Fire Shield, Acid Arrow": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.fireShieldWrong, {
+      *play(mine) {
+        yield* mine(own.fireShieldWrong, {
           ...on("target"),
           facts: { warm: true },
         });
@@ -198,8 +226,8 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Fire Shield, Relentless Endurance": {
       creatures: { striker: { hp: 6 } },
-      *play() {
-        yield* change.begin(own.fireShieldWrong, {
+      *play(mine) {
+        yield* mine(own.fireShieldWrong, {
           ...on("target"),
           facts: { warm: true },
         });
@@ -209,8 +237,8 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Fire Shield, its bearer drops": {
       creatures: { target: { hp: 5 } },
-      *play() {
-        yield* change.begin(own.fireShieldWrong, {
+      *play(mine) {
+        yield* mine(own.fireShieldWrong, {
           ...on("target"),
           facts: { warm: true },
         });
@@ -219,39 +247,39 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Holy Aura, the hit ends it": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.holyAuraWrong, on("target"));
+      *play(mine) {
+        yield* mine(own.holyAuraWrong, on("target"));
         yield* hit(8);
       },
     },
     "Holy Aura, Death Ward": {
       creatures: { target: { hp: 5 } },
-      *play() {
-        yield* change.begin(own.holyAuraWrong, on("target"));
-        yield* change.begin(own.deathWard, on("target"));
+      *play(mine) {
+        yield* mine(own.holyAuraWrong, on("target"));
+        yield* mine(own.deathWard, on("target"));
         yield* hit(8);
       },
     },
     "Sanctuary, Hellish Rebuke": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.sanctuary, on("target"));
+      *play(mine) {
+        yield* mine(own.sanctuary, on("target"));
         yield* change.begin(changeRules.hellishRebuke, on("target"));
         yield* hit(5);
       },
     },
     "Sanctuary, Acid Arrow": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.sanctuary, on("striker"));
+      *play(mine) {
+        yield* mine(own.sanctuary, on("striker"));
         yield* change.begin(changeRules.acidArrow, on("target", "striker"));
         yield* change.endTurn("target");
       },
     },
     "Spirit Guardians, enter and end the turn": {
       creatures: { ...inside, striker: { at: [30, 0] } },
-      *play() {
-        yield* change.begin(own.spiritGuardians([]), on("target"));
+      *play(mine) {
+        yield* mine(own.spiritGuardians([]), on("target"));
         yield* change.startTurn("striker");
         yield* change.place("striker moves", [["striker", [10, 0]]]);
         yield* change.endTurn("striker");
@@ -259,40 +287,40 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Spirit Guardians, Relentless Endurance": {
       creatures: { ...inside, striker: { at: [10, 0], hp: 5 } },
-      *play() {
-        yield* change.begin(own.spiritGuardians(["striker"]), on("target"));
+      *play(mine) {
+        yield* mine(own.spiritGuardians(["striker"]), on("target"));
         yield* change.begin(changeRules.relentlessEndurance, on("striker"));
         yield* change.endTurn("striker");
       },
     },
     "Spirit Guardians, Burning": {
       creatures: inside,
-      *play() {
-        yield* change.begin(own.spiritGuardians(["striker"]), on("target"));
+      *play(mine) {
+        yield* mine(own.spiritGuardians(["striker"]), on("target"));
         yield* change.begin(changeRules.burning, on("striker"));
         yield* change.startTurn("striker");
       },
     },
     "Death Ward, Relentless Endurance": {
       creatures: { target: { hp: 5 } },
-      *play() {
+      *play(mine) {
         yield* change.begin(changeRules.relentlessEndurance, on("target"));
-        yield* change.begin(own.deathWard, on("target"));
+        yield* mine(own.deathWard, on("target"));
         yield* hit(8);
       },
     },
     "Death Ward, Relentless Endurance, massive damage": {
       creatures: { target: { hp: 5 } },
-      *play() {
+      *play(mine) {
         yield* change.begin(changeRules.relentlessEndurance, on("target"));
-        yield* change.begin(own.deathWard, on("target"));
+        yield* mine(own.deathWard, on("target"));
         yield* hit(40);
       },
     },
     "Protection from Energy, its own Concentration": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.protectionFromEnergy, {
+      *play(mine) {
+        yield* mine(own.protectionFromEnergy, {
           ...on("target"),
           facts: { type: "fire" },
         });
@@ -302,12 +330,12 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Protection from Energy, Fire Shield": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.protectionFromEnergy, {
+      *play(mine) {
+        yield* mine(own.protectionFromEnergy, {
           ...on("striker"),
           facts: { type: "fire" },
         });
-        yield* change.begin(own.fireShieldWrong, {
+        yield* mine(own.fireShieldWrong, {
           ...on("target"),
           facts: { warm: true },
         });
@@ -316,9 +344,9 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Bane, a Concentration save": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.bane, on("target", "striker"));
-        yield* change.begin(own.protectionFromEnergy, {
+      *play(mine) {
+        yield* mine(own.bane, on("target", "striker"));
+        yield* mine(own.protectionFromEnergy, {
           ...on("target"),
           facts: { type: "fire" },
         });
@@ -327,17 +355,17 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Bane, Spirit Guardians": {
       creatures: { ...inside, ally: { at: [60, 0] } },
-      *play() {
-        yield* change.begin(own.bane, on("striker", "ally"));
-        yield* change.begin(own.spiritGuardians(["striker"]), on("target"));
+      *play(mine) {
+        yield* mine(own.bane, on("striker", "ally"));
+        yield* mine(own.spiritGuardians(["striker"]), on("target"));
         yield* change.endTurn("striker");
       },
     },
     "Crossing: Uncanny Dodge, then Concentration": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.uncannyDodgeWrong, on("target"));
-        yield* change.begin(own.protectionFromEnergy, {
+      *play(mine) {
+        yield* mine(own.uncannyDodgeWrong, on("target"));
+        yield* mine(own.protectionFromEnergy, {
           ...on("target"),
           facts: { type: "fire" },
         });
@@ -346,8 +374,8 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
     },
     "Crossing: Uncanny Dodge, Acid Arrow": {
       creatures: {},
-      *play() {
-        yield* change.begin(own.uncannyDodgeWrong, on("target"));
+      *play(mine) {
+        yield* mine(own.uncannyDodgeWrong, on("target"));
         yield* change.begin(changeRules.acidArrow, on("target", "striker"));
         yield* change.endTurn("target");
       },

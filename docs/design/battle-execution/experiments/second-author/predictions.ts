@@ -210,6 +210,44 @@ export const attackPredictions = {
     ],
     after: { target: { hp: 8, prone: true, concentration: undefined } },
   },
+  // Added after the first run and before the second.
+  "Uncanny Dodge before the damage, Hunter's Mark": {
+    questions: [
+      ["attack", [14]],
+      ["damage first?", false],
+      ["Uncanny Dodge?", true],
+      ["damage Longsword", [8]],
+      ["damage Hunter's Mark", [4]],
+    ],
+    after: { target: { hp: 15 } },
+  },
+  "Uncanny Dodge before the damage, Resistance": {
+    questions: [
+      ["attack", [14]],
+      ["damage first?", false],
+      ["Uncanny Dodge?", true],
+      ["damage Longsword", [8]],
+    ],
+    after: { target: { hp: 20 } },
+  },
+  "Uncanny Dodge before the damage, a second attack": {
+    questions: [
+      ["swing attack", [14]],
+      ["damage first?", false],
+      ["Uncanny Dodge?", true],
+      ["damage Longsword", [8]],
+      ["again attack", [14]],
+      ["damage Longsword", [8]],
+    ],
+    after: { target: { hp: 6 } },
+  },
+  "Mirror Image, Bardic Inspiration": {
+    questions: [
+      ["attack", [12]],
+      ["Mirror Image", [1, 2, 5]],
+    ],
+    after: { target: { hp: 22, duplicates: 2 }, striker: { bardicDie: true } },
+  },
 } satisfies Record<string, Prediction>;
 
 export const changePredictions = {
