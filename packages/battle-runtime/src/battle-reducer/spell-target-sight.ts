@@ -127,7 +127,7 @@ export function spellTargetSightIssue(
   };
   const choice = creatureChoiceSight(pair);
   if (choice.tag === "cannotSee")
-    return `The caster can't see ${targetId}, which the spell needs: one of them has a condition that stops it, and no fact of the table changes that.`;
+    return `The caster can't see ${targetId}, which the spell needs: a condition, a hiding place or another plane keeps it out of sight, and no fact of the table changes that.`;
   if (choice.tag === "seesSelf") return null;
   const sightFacts = sightFactsOf(facts, casterId, targetId);
   if (typeof sightFacts === "string") return sightFacts;

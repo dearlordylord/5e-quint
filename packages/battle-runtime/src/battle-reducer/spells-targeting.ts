@@ -1327,7 +1327,10 @@ export function spellTargetRefusal(
     return "Total Cover prevents directly targeting this spell target.";
   return (
     spellTargetSightRefusal(state, actorId, targetId, invocation, facts) ??
-    spellTargetDistanceRefusal(actorId, targetId, invocation, facts) ??
+    // A leap's range is counted from the target before it.
+    (options?.attackOrigin === "previousTarget"
+      ? null
+      : spellTargetDistanceRefusal(actorId, targetId, invocation, facts)) ??
     otherwise
   );
 }
