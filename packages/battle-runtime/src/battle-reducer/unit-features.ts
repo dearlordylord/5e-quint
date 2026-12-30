@@ -218,7 +218,8 @@ import {
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
 import { applySelfBonusActionHealing } from "./self-bonus-action-healing.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
+import { resolveMoveAfterMovement } from "./movement-procedures.ts";
 import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
 import { resolveTouchHealingPoolUnitFeature } from "./touch-healing-pool.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -3875,59 +3876,46 @@ function finishSelfBonusActionHealingUnitFeature(
   };
   const healingRemains =
     movement.tag === "ok" || movement.order === "moveFirst";
-  const response = bonusActionHealingMovementDamageResponse(movement);
-  if (response !== undefined) {
-    const { damage, damageSourceId } = response;
-    return openAfterDamageSequenceInterruptWindow({
-      state: activated,
-      subject: input.subject,
-      completedMovement: response.movement,
-      completion: {
-        kind: "bonusActionHealingMovement",
-        ...(healingRemains ? { healingRoll } : {}),
-      },
-      events: [
-        {
-          damageSourceId,
-          damagedId: damage.targetId,
-          damageAmount: damage.amount,
-          damageResult: damage,
-          reactionSpellTargetFacts: [],
+  if (movement.tag === "moved")
+    return healingMovementResult(
+      input,
+      resolveMoveAfterMovement({
+        state: activated,
+        subject: input.subject,
+        movement: {
+          ...movement.movement,
+          completion: {
+            kind: "bonusActionHealingMovement",
+            ...(healingRemains ? { healingRoll } : {}),
+          },
         },
-      ],
-      objectDamages: [],
-      objectIgnitions: [],
-      droppedObjects: [],
-      handledInterruptTrigger: undefined,
-    });
-  }
-  const nextState = healingRemains
-    ? applySelfBonusActionHealing(
-        activated,
-        resourcedActor,
-        unitFeature,
-        healingRoll,
-      )
-    : activated;
+        remainingFills: movement.effectFills,
+        moveDamageRoute: MoveDamageRoute.native,
+      }),
+    );
+  const nextState = applySelfBonusActionHealing(
+    activated,
+    resourcedActor,
+    unitFeature,
+    healingRoll,
+  );
   return {
     tag: "resolved",
     state: nextState,
     snapshot: snapshotBattle(nextState),
-    ...(movement.tag === "moved" ? { movements: [movement.movement] } : {}),
   };
 }
 
-function bonusActionHealingMovementDamageResponse(
-  movement: ResolvedBonusActionHealingMovement,
-) {
-  // Multiple applications need their own timing and retained work before
-  // they can open movement responses here.
-  if (movement.tag !== "moved" || movement.damageResults.length !== 1)
-    return undefined;
-  const [damage] = movement.damageResults;
-  return damage?.sourceId !== undefined && damage.amount > 0
-    ? { movement: movement.movement, damage, damageSourceId: damage.sourceId }
-    : undefined;
+/** Nothing is spent yet while the walk only asks for its next answer. */
+function healingMovementResult(
+  { state }: UnitFeatureBattleResolutionInput,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag === "invalid")
+    return invalidResult(state, result.reason, result.message);
+  return result.tag === "needsHoles" && result.frontier.kind === "holes"
+    ? { ...result, state, snapshot: snapshotBattle(state) }
+    : result;
 }
 
 function spendSelfHealingResources(

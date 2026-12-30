@@ -10,7 +10,6 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import type {
-  BattleDamageResult,
   BattleFill,
   BattleMovementHole,
   BattleResolutionResult,
@@ -24,10 +23,7 @@ import type {
 import { BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES } from "../battle-state-execution.ts";
 import { unprovokingMovementTableFacts } from "./movement-fact-requests.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
-import {
-  parseBattleMovement,
-  resolveMovementEffectsAfterMovement,
-} from "./movement-procedures.ts";
+import { parseBattleMovement } from "./movement-procedures.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -68,9 +64,10 @@ type HealingMovementResult =
   | { readonly tag: "ok"; readonly state: BattleState }
   | {
       readonly tag: "moved";
+      /** The battle before the walk, which is still to be made. */
       readonly state: BattleState;
       readonly movement: BattleResolvedMovement;
-      readonly damageResults: readonly BattleDamageResult[];
+      readonly effectFills: readonly BattleFill[];
       readonly order: BonusActionHealingMovementOrder;
     }
   | {
@@ -368,37 +365,13 @@ function resolveHealingMovementFill(
   if (parsed.tag === "invalid") {
     return invalidHealingMovement(input.state, parsed.message);
   }
-  const effects = resolveMovementEffectsAfterMovement({
+  return {
+    tag: "moved",
     state: movementState,
-    subject: input.subject,
     movement: parsed.movement,
-    extraFills: effectFills,
-  });
-  if (effects.tag !== "resolved") {
-    return {
-      tag: "result",
-      result:
-        effects.tag === "needsHoles"
-          ? {
-              ...effects,
-              state: input.state,
-              snapshot: snapshotBattle(input.state),
-            }
-          : invalidResult(input.state, effects.reason, effects.message),
-    };
-  }
-  return effects.remainingFills.length === 0
-    ? {
-        tag: "moved",
-        state: effects.state,
-        movement: parsed.movement,
-        damageResults: effects.damageResults,
-        order,
-      }
-    : invalidHealingMovement(
-        input.state,
-        "Healing movement received an unrelated effect fill.",
-      );
+    effectFills,
+    order,
+  };
 }
 
 function decisionHole(): BattleUnitFeatureDecisionHole {

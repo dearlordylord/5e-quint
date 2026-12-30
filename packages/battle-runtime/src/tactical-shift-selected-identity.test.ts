@@ -332,7 +332,9 @@ defineSelectedIdentityReplayWitness({
         {
           projectionAfter: {
             hp: 8,
-            riderMovementCostFeet: 15,
+            // The spikes drop the Fighter after 5 of its 10 feet, so it goes no
+            // farther, and then the Second Wind heals it.
+            riderMovementCostFeet: 10,
             riderTravelDistanceFeet: 10,
             movementBudgetFeet: 15,
             movementSpentFeet: 0,

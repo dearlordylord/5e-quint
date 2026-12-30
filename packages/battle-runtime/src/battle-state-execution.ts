@@ -1377,7 +1377,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "movement";
         readonly subject: BattleSubject;
-        readonly movement: BattleResolvedMovement;
+        readonly movement: BattleResolvedMovement | BattleHealingMovement;
       }
     | {
         readonly kind: "movementThenAfterDamageSequence";
@@ -3318,6 +3318,10 @@ export type BattleResolvedMovement = {
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
+};
+/** The walk of a Bonus Action that heals, with what is still to come after it. */
+export type BattleHealingMovement = BattleResolvedMovement & {
+  readonly completion: BattleAfterDamageCompletion;
 };
 /**
  * What Divine Sense tells its user: every creature of its types in the
