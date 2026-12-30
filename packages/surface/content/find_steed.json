@@ -136,6 +136,35 @@
                 }
               ]
             },
+            "bonusActions": {
+              "supports": [
+                {
+                  "effect": {
+                    "amount": {
+                      "axis": "slot",
+                      "base": {
+                        "dice": 2,
+                        "dieSize": 8,
+                        "flat": 2
+                      },
+                      "kind": "linear_per_level",
+                      "perLevel": {
+                        "flat": 1
+                      },
+                      "startingAtLevel": 2
+                    },
+                    "kind": "heal_hp",
+                    "target": "target_creature"
+                  },
+                  "limitedUse": {
+                    "kind": "recharge_after_long_rest"
+                  },
+                  "name": "Healing Touch",
+                  "rangeFeet": 5,
+                  "target": "creature_in_range"
+                }
+              ]
+            },
             "creatureType": "celestial"
           }
         },
@@ -176,6 +205,23 @@
                 }
               ]
             },
+            "bonusActions": {
+              "supports": [
+                {
+                  "effect": {
+                    "destination": "unoccupied_space",
+                    "kind": "teleport",
+                    "maxFeet": 60,
+                    "transports": "rider"
+                  },
+                  "limitedUse": {
+                    "kind": "recharge_after_long_rest"
+                  },
+                  "name": "Fey Step",
+                  "target": "self"
+                }
+              ]
+            },
             "creatureType": "fey"
           }
         },
@@ -213,6 +259,33 @@
                     }
                   ],
                   "reachFeet": 5
+                }
+              ]
+            },
+            "bonusActions": {
+              "saves": [
+                {
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "limitedUse": {
+                    "kind": "recharge_after_long_rest"
+                  },
+                  "name": "Fell Glare",
+                  "onFail": {
+                    "condition": "frightened",
+                    "duration": "end_of_caster_next_turn",
+                    "kind": "apply_condition"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "target": {
+                    "kind": "one_creature_in_range",
+                    "rangeFeet": 60,
+                    "visibility": "creature_can_see"
+                  }
                 }
               ]
             },

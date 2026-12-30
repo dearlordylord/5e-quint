@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 603,
-      "numerator": 512,
-      "percent": "84.9%"
+      "numerator": 513,
+      "percent": "85.1%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 691,
-      "numerator": 599,
-      "percent": "86.7%"
+      "numerator": 600,
+      "percent": "86.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 600
+      "value": 601
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 600,
-      "numerator": 600,
+      "denominator": 601,
+      "numerator": 601,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 263,
-      "numerator": 258,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 263,
-      "numerator": 252,
+      "denominator": 264,
+      "numerator": 253,
       "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 309,
-      "numerator": 295,
+      "denominator": 310,
+      "numerator": 296,
       "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 309,
-      "numerator": 307,
+      "denominator": 310,
+      "numerator": 308,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 263,
-      "numerator": 258,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 263,
-      "numerator": 258,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 513,
+      "denominator": 514,
       "numerator": 319,
-      "percent": "62.2%"
+      "percent": "62.1%"
     }
   },
   "profiles": [
@@ -4767,7 +4767,7 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
       "taskRefs": [
         "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
         "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -11503,24 +11503,32 @@
       "id": "spell.invocation-creature-summoning",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+      "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
       "taskRefs": [
         "SPELLS-L2-FIND-STEED-QNT",
-        "SPELLS-L2-FIND-STEED"
+        "SPELLS-L2-FIND-STEED",
+        "SPELLS-L3-PHANTOM-STEED-QNT",
+        "SPELLS-L3-PHANTOM-STEED"
       ],
-      "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
+      "title": "Spell invocation brings one creature with a Stat Block into the battle, in one of the forms the spell lists",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
         },
         {
           "kind": "runtime-test",
@@ -11533,6 +11541,18 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts"
         }
       ]
     },
@@ -11664,6 +11684,39 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-save-gated-shape-shift",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+        "packages/battle-runtime/src/active-effect/assumed-form.ts",
+        "packages/battle-runtime/src/character-shape-shift-forms.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose one save, on a failure, transforms the target into a creature of one type from the Stat Block catalog. The range, duration, save ability and creature type come from the record. The runtime owns the cast, the choice of form and its limit, the change of statistics, the Temporary Hit Points, what the creature can still do, and the return to its true form. A character's battle entry supplies the Stat Blocks; without them the spell isn't offered (ASSUMPTIONS A221).",
+      "taskRefs": [
+        "SPELLS-L4-POLYMORPH-QNT",
+        "SPELLS-L4-POLYMORPH"
+      ],
+      "title": "Spell invocation turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
         }
       ]
     },
@@ -11876,13 +11929,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 309,
-        "numerator": 295,
+        "denominator": 310,
+        "numerator": 296,
         "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 309,
-        "numerator": 307,
+        "denominator": 310,
+        "numerator": 308,
         "percent": "99.4%"
       }
     },
@@ -17072,13 +17125,26 @@
             "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+            "title": "Battle spell brings a creature with a Stat Block into the battle on its caster's Initiative count or its own, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies, or at once or gradually when the spell ends"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
           }
         ],
         "profileId": "spell.invocation-creature-summoning",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+          "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+          "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
         ]
       },
       {
@@ -17143,6 +17209,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death"
+          }
+        ],
+        "profileId": "spell.invocation-save-gated-shape-shift",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
         ]
       },
       {
@@ -33822,6 +33904,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The fading mount model puts a mount that a spell brings on its own Initiative count, after those it ties with, and directly after its rider once it is mounted, lets its summoner or a chosen creature mount it only while the spell lasts, and has it fade for 10 starts of a round once the spell runs out, is dispelled or is ended by damage above 0.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L3-PHANTOM-STEED-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Phantom Steed from its Surface record; cast it over ten turns; bring in the catalog's Riding Horse with a Speed of 100 feet on its own Initiative; refuse a missing roll and a space past 30 feet; move it to its rider's count, also under another creature that its caster chose; end the spell after an hour, by Dispel Magic, and by damage that only takes Temporary Hit Points but not by damage reduced to 0; keep it when its caster dies or leaves; and have it fade for 10 rounds under its rider, who can direct it, dismount, and is on foot and not Prone once it is gone.",
+      "profileIds": [
+        "spell.invocation-creature-summoning"
+      ],
+      "taskId": "SPELLS-L3-PHANTOM-STEED"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The enclosing barrier model encloses a creature that fits and is willing or fails its save, lets nothing get between it and another creature, gives it half its Speed to roll and none to move, and ends the spell on a recast, for another barrier, with Concentration and by teleportation.",
       "profileIds": [
         "spell.invocation-enclosing-barrier"
@@ -33867,6 +33965,22 @@
         "spell.invocation-phantasm"
       ],
       "taskId": "SPELLS-L2-PHANTASMAL-FORCE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The shape-shift model limits the forms by the target's Challenge Rating or level, gives a Beast's Hit Points as Temporary Hit Points unless the target has more, ends the form with the last of them and lets the leftover damage through, replaces a first form, and says what a Beast can't do.",
+      "profileIds": [
+        "spell.invocation-save-gated-shape-shift"
+      ],
+      "taskId": "SPELLS-L4-POLYMORPH-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Polymorph from its Surface record and refuse records of another shape. They cast it on characters, Stat Block creatures and the caster, refuse forms above the limit, attack as and against a Beast, carry conditions, grapples and held actions over, and end the form by damage, Concentration, Dispel Magic, death and a second casting.",
+      "profileIds": [
+        "spell.invocation-save-gated-shape-shift"
+      ],
+      "taskId": "SPELLS-L4-POLYMORPH"
     },
     {
       "claimKind": "qnt-proof",
@@ -33994,18 +34108,18 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 258,
-        "installedUnitDenominator": 258,
+        "executableUnitDenominator": 259,
+        "installedUnitDenominator": 259,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 259,
-        "profileSubsetSupportedUnits": 97,
+        "profileFactDenominator": 261,
+        "profileSubsetSupportedUnits": 99,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 59
+        "unsupportedOrOtherUnits": 58
       },
       {
         "executableUnitDenominator": 157,
@@ -62438,7 +62552,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/magic-item-tools-play.test.ts"
+          "packages/mcp/src/magic-item-tools-play.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
         ]
       },
       "unitId": "cure_wounds"
@@ -63019,6 +63134,7 @@
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/major-image-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
@@ -64606,6 +64722,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -65202,22 +65319,6 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
-            },
-            "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
-            },
-            "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
               "owner": "future Character Sheet steed owner",
               "reason": "The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster."
             },
@@ -65245,7 +65346,9 @@
           "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A215)",
           "another casting replaces the steed",
           "the steed disappears when it drops to 0 Hit Points or its caster dies",
-          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)"
+          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)",
+          "Life Bond: the steed regains as many Hit Points as its caster does from a level 1+ spell while the table reports it within 5 feet",
+          "the Bonus Action of each creature type, once a battle: Fell Glare, Fey Step and Healing Touch, on the steed's own turn or, ridden, on its caster's (ASSUMPTIONS A214)"
         ],
         "tag": "profile-subset-supported"
       },
@@ -65269,24 +65372,32 @@
           "id": "spell.invocation-creature-summoning",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+            "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
           "taskRefs": [
             "SPELLS-L2-FIND-STEED-QNT",
-            "SPELLS-L2-FIND-STEED"
+            "SPELLS-L2-FIND-STEED",
+            "SPELLS-L3-PHANTOM-STEED-QNT",
+            "SPELLS-L3-PHANTOM-STEED"
           ],
-          "title": "Spell invocation brings one creature with an inline Stat Block into the battle, in one of the forms the spell lists",
+          "title": "Spell invocation brings one creature with a Stat Block into the battle, in one of the forms the spell lists",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
             },
             {
               "kind": "runtime-test",
@@ -65299,6 +65410,18 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts"
             }
           ]
         }
@@ -65310,7 +65433,8 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/find-steed-played.test.ts",
-          "packages/mcp/src/mounted-combat-played.test.ts"
+          "packages/mcp/src/mounted-combat-played.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
         ]
       },
       "unitId": "find_steed"
@@ -73718,7 +73842,7 @@
           "slot-scaled Radiant damage (2d10 base, +1d10 per slot level above 2)",
           "Magic-action beam reposition up to 60 feet via moonbeamReposition command with caller-supplied movement fill",
           "failed-save shape-shift rider through the shared shape-shift runtime state: supported class-feature and spell-effect shape-shifted targets revert to true form across all Moonbeam save triggers, and successful saves do not revert",
-          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder, except for a target that the failed save dropped to 0 Hit Points (issue #1595)",
+          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder",
           "explicit moonbeamCylinderExit cleanup and spell cleanup clear Moonbeam shape-shift suppression",
           "Concentration and duration cleanup removing the moonbeam effect and its area"
         ],
@@ -73760,7 +73884,7 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
           "taskRefs": [
             "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
             "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -74170,13 +74294,16 @@
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
+          "packages/mcp/src/phantom-steed-played.test.ts",
           "packages/mcp/src/plant-growth-played.test.ts",
+          "packages/mcp/src/polymorph-played.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
           "packages/mcp/src/remove-curse-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
@@ -83316,19 +83443,120 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell shape-shift owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the save, the form and everything it changes. Whether the caster sees the target within range, and whether the new form fits where the target is, remain table-reported facts."
         },
-        "reason": "Polymorph is an SRD level-4 Spell Definition whose local SRD text transforms a failed-save creature into a Beast with CR/level eligibility, stat-block replacement, retained alignment/personality/creature type/HP/Hit Dice, Beast-form Temporary Hit Points, action limits, speech/spellcasting denial, and gear melding. No promoted profile is claimed until a generic stat-block transformation owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table narration and table spatial owners",
+              "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall."
+            },
+            "mechanic": "The target can't speak, keeps its personality, and falls when it loses its own way of flying"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owner for Antimagic Field",
+              "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it."
+            },
+            "mechanic": "Antimagic Field suppressing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "held spell, Stat Block spellcasting and held item Spell Access owners",
+              "reason": "Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them."
+            },
+            "mechanic": "Casting it with the Ready action, from a Stat Block or from a Wand of Polymorph"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "form anatomy and earlier-spell attack owners",
+              "reason": "Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both."
+            },
+            "mechanic": "A grapple with a hand by the Beast, and a later attack with a spell the creature cast before, such as Flame Blade"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-save-gated-shape-shift"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Polymorph admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting with Concentration for up to 1 hour from the authored SRD Polymorph Unit on one creature within 60 feet that the caster can see, the caster included",
+          "the target makes a Wisdom Saving Throw against the caster's spell save DC and, on a failure, the caster picks a Beast with a Challenge Rating no higher than the target's own or its level",
+          "the target has the Beast's Armor Class, size, Speeds, ability scores, saving throws, skills, senses, traits and attacks, and keeps its creature type, Hit Points, Hit Point Dice, conditions and the effects on it",
+          "the target gains the Beast's Hit Points as Temporary Hit Points, or keeps its own when it has more, and turns back when it has none left; the leftover damage falls on its own Hit Points",
+          "while it is a Beast the target can't cast spells, use its class features or use or benefit from its equipment, and it keeps its Concentration and can still move an area that it made before, such as a Moonbeam (ASSUMPTIONS A221)",
+          "the form ends with the caster's Concentration, after 1 hour, with Dispel Magic, when the target dies, or when it shape-shifts again, and the target has its own statistics back",
+          "a creature that an effect keeps from shape-shifting, such as Moonbeam, takes no form"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-POLYMORPH"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-save-gated-shape-shift",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+            "packages/battle-runtime/src/active-effect/assumed-form.ts",
+            "packages/battle-runtime/src/character-shape-shift-forms.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored Surface record by shape: a Concentration spell cast with an action on one creature the caster can see, whose one save, on a failure, transforms the target into a creature of one type from the Stat Block catalog. The range, duration, save ability and creature type come from the record. The runtime owns the cast, the choice of form and its limit, the change of statistics, the Temporary Hit Points, what the creature can still do, and the return to its true form. A character's battle entry supplies the Stat Blocks; without them the spell isn't offered (ASSUMPTIONS A221).",
+          "taskRefs": [
+            "SPELLS-L4-POLYMORPH-QNT",
+            "SPELLS-L4-POLYMORPH"
+          ],
+          "title": "Spell invocation turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/polymorph.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/polymorph-played.test.ts"
+        ]
+      },
       "unitId": "polymorph"
     },
     {
@@ -84335,6 +84563,161 @@
         ]
       },
       "unitId": "faithful_hound"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
+          "owner": "battle-runtime creature summoning owner plus table and controller of the steed",
+          "reason": "The runtime owns spell admission, resource spend, the steed's Stat Block, turn and ride, and the end of the spell. The steed's space and id, whom the caster lets ride, and what an unridden steed does are the table's."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table and controller of the steed",
+              "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact."
+            },
+            "mechanic": "the saddle, bit and bridle, which vanish when carried more than 10 feet from the steed"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "table travel owner",
+              "reason": "Travel pace is no battle state."
+            },
+            "mechanic": "travelling 13 miles in an hour"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future battle ritual owner",
+              "reason": "A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only."
+            },
+            "mechanic": "casting the spell as a Ritual"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future stat-block summoning owner",
+              "reason": "Only a character's battle setup carries the Stat Block that the spell names."
+            },
+            "mechanic": "a Stat Block caster of the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future owner of creatures that a spell keeps between battles",
+              "reason": "The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought."
+            },
+            "mechanic": "starting a battle with a steed that was cast before it, and keeping one after the battle"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-creature-summoning"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Phantom Steed admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "casting over ten turns' Magic actions, from the authored SRD Phantom Steed Unit, spending a level-3-or-higher Spell Slot when the casting is complete",
+          "a Riding Horse with a Speed of 100 feet from the Stat Block catalog, in a caller-supplied unoccupied space within 30 feet",
+          "the steed's own Initiative roll and turn, and its place directly after its rider's from when it is mounted (ASSUMPTIONS A223)",
+          "its caster, or a creature that the table says the caster chose, rides the steed as a controlled mount (ASSUMPTIONS A213)",
+          "the spell lasts 1 hour without Concentration, also when its caster is dead or gone, and ends early when Dispel Magic ends it or the steed takes any damage",
+          "the steed fades for 1 minute after the spell, still under its rider but for no new one, and is then gone with its rider on foot"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-PHANTOM-STEED"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-creature-summoning",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+            "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a casting time of an action or of minutes, a range in feet, and a duration that is Instantaneous, with Concentration or timed. The spell prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, or names one of the catalog and at most changes its Speeds. The creature shares the caster's Initiative and obeys without an action, or, when the spell says nothing of how it acts, rolls its own. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A215 and A223), its turn, Hit Points and attacks, its replacement by another casting, the end of the spell and its disappearance at once or as it fades. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
+          "taskRefs": [
+            "SPELLS-L2-FIND-STEED-QNT",
+            "SPELLS-L2-FIND-STEED",
+            "SPELLS-L3-PHANTOM-STEED-QNT",
+            "SPELLS-L3-PHANTOM-STEED"
+          ],
+          "title": "Spell invocation brings one creature with a Stat Block into the battle, in one of the forms the spell lists",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/phantom_steed.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/phantom-steed-played.test.ts"
+        ]
+      },
+      "unitId": "phantom_steed"
     },
     {
       "catalogAdmission": {
@@ -85930,58 +86313,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/paladin_epic_boon.json",
       "unitId": "paladin_epic_boon"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code."
-        },
-        "followUpTasks": [
-          {
-            "id": "L3-FOLLOWUP-PHANTOM-STEED-MOUNT-LIFECYCLE",
-            "mechanic": "Promote spell-created mount occurrence creation from typed spawned-creature facts, caller-supplied unoccupied placement, Riding Horse catalog stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace on spell end.",
-            "owner": "future spell-created mount companion lifecycle/control owner plus stat-block projection owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Phantom Steed claim, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for mount lifecycle/control without copying Riding Horse stat-block data or dispatching on Phantom Steed identity.",
-            "title": "Phantom Steed Mount Lifecycle Runtime"
-          },
-          {
-            "id": "L3-FOLLOWUP-PHANTOM-STEED-CREATED-EQUIPMENT",
-            "mechanic": "Promote the saddle, bit, and bridle created by the spell as object/equipment occurrences that vanish when carried more than 10 feet from the steed, consuming explicit distance and carried-state witnesses.",
-            "owner": "future object/equipment occurrence and distance witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported object/equipment cleanup claim with focused tests after an object/equipment occurrence owner exists; no Phantom Steed-local inventory ledger or duplicated equipment state.",
-            "title": "Phantom Steed Created Equipment Cleanup"
-          },
-          {
-            "id": "L3-FOLLOWUP-PHANTOM-STEED-TRAVEL-PACE",
-            "mechanic": "Promote the 13 miles/hour travel fact through a table travel owner that consumes the typed mount travel fact without deriving route, terrain, pace choice, or map distance in battle runtime.",
-            "owner": "future table travel pace owner",
-            "requiredOutput": "Runtime-detached or supported travel-owner claim with focused tests after table travel facts are represented; no battle-map travel state or authored spell identity dispatch.",
-            "title": "Phantom Steed Table Travel Pace"
-          }
-        ],
-        "futureProfileOwner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-        "reason": "Phantom Steed's Surface record has SRD provenance and structured spawned-creature/mount facts for 1-minute-or-Ritual casting, 30-foot point range, V/S components, 1-hour timed duration, an existing Riding Horse catalog reference with a walk Speed 100 override, caster-or-chosen-creature rider permission, saddle/bit/bridle created equipment with a 10-foot vanish boundary, 13 miles/hour table travel, a typed spawned-creature-damage early spell-end trigger, and a one-minute rider dismount grace while the steed fades at spell end. No promoted battle-runtime profile is claimed because the represented clauses split across mount lifecycle/control, created-equipment object cleanup, and table travel owners rather than generic companion command placeholders. The damage trigger is not modeled as ordinary 0-HP disappearance; it must end the spell and then route through the gradual-fade spell-end cleanup.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/phantom_steed.json",
-      "unitId": "phantom_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

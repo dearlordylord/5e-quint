@@ -563,6 +563,7 @@ describe("Stat Block combatant admission capability", () => {
     expect(combatant.origin).not.toHaveProperty("cursorTransition");
     expect(combatant.origin).not.toHaveProperty("initialization");
     expect(Object.keys(combatant.origin.mechanics)).toEqual([
+      "challengeRating",
       "creatureType",
       "speeds",
       "abilityScores",

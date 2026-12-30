@@ -51,6 +51,7 @@ import {
   statBlockTraitConstantConditions,
   statBlockTraitGivesAutomaticMagicDefense,
   statBlockTraitGivesOpportunityAttackReactionPerExtraHead,
+  statBlockTraitSummonerHealingLinkRangeFeet,
   statBlockTraitMultipleHeads,
   statBlockTraitGivesReactionOnEveryTurn,
   statBlockTraitSaveDamageReplacements,
@@ -376,6 +377,10 @@ export function runtimeStatBlockProjection(
     ),
     opportunityAttackReactionPerExtraHead:
       statBlockTraitGivesOpportunityAttackReactionPerExtraHead(source.traits),
+    ...optionalProperty(
+      "summonerHealingLinkRangeFeet",
+      statBlockTraitSummonerHealingLinkRangeFeet(source.traits),
+    ),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),

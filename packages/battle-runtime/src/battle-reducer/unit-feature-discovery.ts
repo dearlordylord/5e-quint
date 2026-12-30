@@ -112,6 +112,7 @@ import {
 import {
   combatantIdsReachableBy,
   combatantsReachableBy,
+  livingCombatantIdsReachableBy,
 } from "./enclosing-barrier.ts";
 import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
 
@@ -337,7 +338,7 @@ function touchHealingPoolActs(
 ): readonly BattleActDiscoveryCandidate[] {
   if (
     !canSpendBonusAction(state.currentTurnResources) ||
-    healingPoolTouchChoices(state, actor.combatantId).length === 0
+    livingCombatantIdsReachableBy(state, actor.combatantId).length === 0
   ) {
     return [];
   }
@@ -911,16 +912,6 @@ function bardicInspirationGrantTargetProtocolId(
   return `battle:unit-feature:${procedureRef}:target`;
 }
 
-/** Every creature the Paladin can reach that can still regain Hit Points, itself too. */
-export function healingPoolTouchChoices(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly CombatantId[] {
-  return combatantsReachableBy(state, actorId)
-    .filter((combatant) => !zeroHpLifecycleIsTerminal(combatant))
-    .map(({ combatantId }) => combatantId);
-}
-
 export function healingPoolTouchHole(
   state: BattleState,
   actorId: CombatantId,
@@ -947,7 +938,7 @@ export function healingPoolTouchHole(
       pointsRemaining: resource.pointsRemaining,
       conditionRemovals: unitFeature.conditionRemovals,
     },
-    choices: healingPoolTouchChoices(state, actorId),
+    choices: livingCombatantIdsReachableBy(state, actorId),
   };
 }
 

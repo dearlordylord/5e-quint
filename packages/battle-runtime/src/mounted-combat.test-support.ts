@@ -102,6 +102,7 @@ const CASTING_FOE: SteedBattle = {
     ],
   }),
 };
+export const besideSteedAndCaster = (): BattlePlay => besideSteed(CASTING_FOE);
 /** The caster's turn beside its steed, once it has cast Blink. */
 export function blinkingBesideSteedAndCaster(): BattlePlay {
   const play = nextRound(
@@ -388,11 +389,13 @@ function fixedDcOf({
 }
 
 /** The creature that the open movement moves. */
-function moverOf({ pending }: BattlePlay): CombatantId {
-  const subject = pending?.subject;
+function moverOf(play: BattlePlay): CombatantId {
+  const subject = play.pending?.subject;
   if (subject?.tag !== "runtimeCommand")
     throw new Error("Expected a movement.");
-  return subject.command === "moveMount" ? steedId : subject.actorId;
+  const { actorId, command } = subject;
+  const mountId = creature(play, actorId).riding?.mountId;
+  return command === "moveMount" && mountId !== undefined ? mountId : actorId;
 }
 
 export const isProne = (play: BattlePlay, id: CombatantId): boolean =>

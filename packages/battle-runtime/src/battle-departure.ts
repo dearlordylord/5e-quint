@@ -11,6 +11,10 @@ import {
   formatElapsedTimeTicks,
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Match } from "effect";
+import {
+  creatureInTrueForm,
+  trueFormOrigin,
+} from "./active-effect/assumed-form.ts";
 import { activeEffectConditions } from "./active-effect/condition-ledger.ts";
 import { activeEffectWords } from "./active-effect/effect-words.ts";
 import {
@@ -156,8 +160,8 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
           : {}),
       })),
     ammunitionLeft: departures.flatMap(({ before, leaves }) =>
-      leaves && before.origin.kind === "character"
-        ? before.ammunitionStocks.map((stock) => ({
+      leaves && trueFormOrigin(before).kind === "character"
+        ? creatureInTrueForm(before).ammunitionStocks.map((stock) => ({
             on: participant(input.session, before.combatantId),
             ...stock,
           }))
@@ -172,7 +176,7 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
 /** Whether its Prone ends with the battle. 0 Hit Points and a knock-out say it themselves. */
 const leavesProne = ({ before, after, leaves }: CreatureDeparture): boolean =>
   leaves &&
-  before.origin.kind === "character" &&
+  trueFormOrigin(before).kind === "character" &&
   before.standaloneConditions.prone &&
   !before.standaloneConditions.unconscious &&
   !cannotRightItselfAfterBattle(after);
@@ -361,7 +365,7 @@ const keptConditions = (
   { before, leaves }: CreatureDeparture,
   { effects }: EndedCause,
 ): readonly Condition[] =>
-  leaves && before.origin.kind === "character"
+  leaves && trueFormOrigin(before).kind === "character"
     ? [...new Set(effects.flatMap(conditionsAfterBattle))]
     : [];
 

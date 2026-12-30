@@ -45,6 +45,7 @@ import {
   battleStateInitIssueMessage,
   BATTLE_WITHOUT_AURAS,
   combatantOwnConditions,
+  creatureReturnedToTrueForm,
 } from "@dnd/battle-runtime";
 import {
   CHARACTER_SHEET_KNOCKED_OUT_UNCONSCIOUS,
@@ -361,10 +362,12 @@ export function settleCharacterSheetFromBattle<
   readonly statBlockCatalog?: StatBlockCatalog;
 }): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const state = input.battleSession.state;
-  const combatant = state.combatants.get(input.combatantId);
-  if (combatant === undefined) {
+  const creature = state.combatants.get(input.combatantId);
+  if (creature === undefined) {
     return characterSheetBattleHandoffCombatantMissing(input.combatantId);
   }
+  // A form that a spell gave it ends with the battle.
+  const combatant = creatureReturnedToTrueForm(creature);
   if (!isCharacterBattleCreatureState(combatant)) {
     return characterBattleHandoffValidationIssue(
       "combatantNotCharacter",

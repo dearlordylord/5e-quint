@@ -1,8 +1,9 @@
 // What an interrupted act goes on with. A Reaction takes back nothing of what
 // has begun (ASSUMPTIONS.md A190), though it can end what the act comes from:
 // Wild Shape under the form's Bite or strike, the spell under an attack with the Flame
-// Blade it created or under the next touch of Vampiric Touch. It can also end
-// Haste, whose action pays for an attack only once the attack is over.
+// Blade it created or under the next touch of Vampiric Touch, Polymorph under the
+// Beast's Bite. It can also end Haste, whose action pays for an attack only once
+// the attack is over.
 import { Match, Result } from "effect";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
@@ -30,6 +31,11 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import { extraAttackOption } from "./extra-attack-option.ts";
 import { reactionAttackOption } from "./reaction-attack-option.ts";
 import { spellInvocationCasterPrerequisiteIsMet } from "./spells-discovery.ts";
+import {
+  battleWithoutSpellShapeShift,
+  battleWithShapeShiftOfAct,
+  spellShapeShiftFormOfAct,
+} from "./spell-shape-shift.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 
 type BattleActionResource =
@@ -46,11 +52,18 @@ export function interruptedActEvidence(
   subject: BattleSubject,
 ): Pick<
   BattleAcceptedSubjectReplayEvidence,
-  "acceptedAttack" | "acceptedActSource" | "acceptedEffectAction"
+  | "acceptedAttack"
+  | "acceptedActSource"
+  | "acceptedActForm"
+  | "acceptedEffectAction"
 > {
   return {
     ...optionalProperty("acceptedAttack", attackOfSubject(state, subject)),
     ...optionalProperty("acceptedActSource", actSource(state, subject)),
+    ...optionalProperty(
+      "acceptedActForm",
+      spellShapeShiftFormOfAct(state, subject),
+    ),
     ...optionalProperty(
       "acceptedEffectAction",
       effectActionForAttack(state, subject),
@@ -180,17 +193,39 @@ const sourceOn = (
 ): BattleActSource => ({ holderId: combatantId, effect, concentration });
 
 /**
- * Goes on with an act as if neither its source nor the action it began with had
- * ended, though the battle it leaves has neither back.
+ * Goes on with an act as if neither its source, the form it comes from nor the
+ * action it began with had ended, though the battle it leaves has none back.
  */
 export function resolveInterruptedAct(
   state: BattleState,
   subject: BattleSubject,
   resolve: (state: BattleState) => BattleResolutionResult,
 ): BattleResolutionResult {
-  return resolveWithEffectAction(state, subject, (withAction) =>
-    resolveWithActSource(withAction, subject, resolve),
+  return resolveWithActForm(state, subject, (inForm) =>
+    resolveWithEffectAction(inForm, subject, (withAction) =>
+      resolveWithActSource(withAction, subject, resolve),
+    ),
   );
+}
+
+function resolveWithActForm(
+  state: BattleState,
+  subject: BattleSubject,
+  resolve: (state: BattleState) => BattleResolutionResult,
+): BattleResolutionResult {
+  const form = subjectContinuationPhaseFor(state, subject).acceptedActForm;
+  const creature = form && state.combatants.get(form.creatureId);
+  if (
+    form === undefined ||
+    creature === undefined ||
+    creature.trueForm !== undefined
+  )
+    return resolve(state);
+  const result = resolve(battleWithShapeShiftOfAct(state, creature, form));
+  if (result.tag === "invalid")
+    return { ...result, snapshot: snapshotBattle(state) };
+  const left = battleWithoutSpellShapeShift(result.state, form.creatureId);
+  return { ...result, state: left, snapshot: snapshotBattle(left) };
 }
 
 function resolveWithEffectAction(

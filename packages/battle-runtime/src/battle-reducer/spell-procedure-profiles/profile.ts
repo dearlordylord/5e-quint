@@ -39,6 +39,7 @@ import {
   attackBonus,
   DistanceFeet,
   type AttackBonus,
+  type DifficultyClass,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
 } from "@dnd/shared/types";
@@ -51,6 +52,7 @@ import {
 } from "@dnd/surface/surface/types";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel, SpellSlotPool } from "@dnd/shared/types";
+import type { SpellCreatureSummoning } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import type { CantripHitPush } from "../../procedure-execution/spell-procedure-execution.ts";
 import type {
   BattleMagicSuppressionOngoingSpellEffectRef,
@@ -86,7 +88,10 @@ import {
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
 import { cantripInvocationFeatures } from "../cantrip-invocation-features.ts";
-import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
+import {
+  characterCastingSaveDc,
+  spellDefinitionRuleFactsAtSlotLevel,
+} from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
@@ -135,11 +140,18 @@ export type SpellAdmissionBattleProjection = {
 type SpellAdmissionBattleContext = {
   readonly battle: SpellAdmissionBattleProjection | undefined;
 };
+/** What spell admission reads of a Stat Block that a spell names, by its id. */
+export type SummonableStatBlockFacts = Pick<
+  SpellCreatureSummoning["forms"][number],
+  "creatureType" | "size"
+>;
 export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly kind: "character";
   readonly spellCastOptions: readonly CharacterSpellAdmissionCastOption[];
   /** The Stat Blocks the battle was given for the creatures of its spells. */
-  readonly summonableStatBlockIds?: ReadonlySet<string>;
+  readonly summonableStatBlocks?: ReadonlyMap<string, SummonableStatBlockFacts>;
+  /** Whether the battle was given forms that the character's spells can give. */
+  readonly canGiveShapeShiftForms?: boolean;
   readonly actor: CharacterSpellAdmissionActor;
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 };
@@ -646,6 +658,20 @@ export function spellAdmissionAttackBonus(
     ? attackBonus(
         Number(ctx.castingSource.abilityModifier) +
           Number(ctx.actor.origin.spellcasting.proficiencyBonus),
+      )
+    : null;
+}
+
+/** The caster's spell save DC, before what raises it for a while in battle. */
+export function spellAdmissionSaveDc(
+  ctx: SpellAdmissionContext,
+): DifficultyClass | null {
+  if (ctx.kind === "statBlock")
+    return Option.getOrNull(ctx.castingSource.spellSaveDc);
+  return ctx.actor.origin.kind === "character"
+    ? characterCastingSaveDc(
+        ctx.castingSource,
+        ctx.actor.origin.spellcasting?.proficiencyBonus,
       )
     : null;
 }

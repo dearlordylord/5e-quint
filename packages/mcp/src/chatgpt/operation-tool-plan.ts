@@ -14,10 +14,8 @@ import {
   UNIT_FEATURE_EXPOSURE,
   UNIT_SUPPORT_EXPOSURE,
 } from "./unit-procedure-exposure.ts";
-import {
-  SPELL_PROCEDURE_EXPOSURE,
-  SPELL_OPERATION_EXPOSURE,
-} from "./spell-operation-exposure.ts";
+import { SPELL_PROCEDURE_EXPOSURE } from "./spell-operation-exposure.ts";
+import { SPELL_OPERATION_EXPOSURE } from "./spell-operation-tools.ts";
 export { CHATGPT_TOOL_PLAN };
 export type {
   ChatGptToolName,
@@ -137,6 +135,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     companionReappearancePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     compelledBehaviorOptionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     spellCurseChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    spellShapeShiftFormChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     concentrationSavingThrow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     conditionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     controlledVerticalSuspensionAltitudeChange:
@@ -294,6 +293,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   unitSupportProcedures: UNIT_SUPPORT_EXPOSURE,
   statBlockProcedures: {
     attack: tool("attack"),
+    bonusActionEffect: tool("take_stat_block_bonus_action"),
     bonusActionOption: refine("statBlockBonusActions"),
     effectOccurrenceSource: internal(),
     emanationAura: tool("report_aura_members"),

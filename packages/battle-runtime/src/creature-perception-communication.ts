@@ -34,6 +34,7 @@ import {
   type ObserverLocationDecision,
   type ObserverLocationSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
+import { combatantStatBlockPresentation } from "./battle-runtime-context.ts";
 import type {
   BattleRuntimeContext,
   BattleRuntimeSession,
@@ -299,7 +300,7 @@ function combatantCommunicationProjection(
       },
     };
   }
-  const presentation = context.statBlocks.get(combatant.combatantId);
+  const presentation = combatantStatBlockPresentation(context, combatant);
   if (presentation === undefined) {
     return {
       kind: "statBlockCommunicationText",

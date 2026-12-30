@@ -146,6 +146,7 @@ import {
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import { mountTurnHasLeft } from "./mount-turn-limits.ts";
 import { battleAfterDroppingProne, directedRide } from "./mounted-combat.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
 import { resolveDetachFromCreature } from "./detach-monster.ts";
@@ -245,15 +246,16 @@ function resolveOwnMove(input: MoveInput<"move">): BattleResolutionResult {
 function resolveMoveMount(
   input: MoveInput<"moveMount">,
 ): BattleResolutionResult {
-  const mountId = directedRide(input.state, input.subject.actorId)?.mount
-    .combatantId;
-  return mountId === undefined || !combatantCanMoveInState(input.state, mountId)
+  const ride = directedRide(input.state, input.subject.actorId);
+  return ride === undefined ||
+    !mountTurnHasLeft(input.state, ride, "move") ||
+    !combatantCanMoveInState(input.state, ride.mount.combatantId)
     ? invalidResult(
         input.state,
         "staleSubject",
         "The mount can't be directed to move now.",
       )
-    : resolveMoveCommand(input, mountId);
+    : resolveMoveCommand(input, ride.mount.combatantId);
 }
 
 /** The movement of the current actor, or of the mount it directs. */

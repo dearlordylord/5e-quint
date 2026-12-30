@@ -51,7 +51,7 @@ import {
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { abilityCheckReductionCandidates } from "./reaction-modifiers.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
-import { healingPoolTouchChoices } from "./unit-feature-discovery.ts";
+import { livingCombatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 const { state: open } = sphereBattle({
   targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
@@ -282,18 +282,17 @@ test("a barrier around either caster keeps Counterspell from the other", () => {
 
 describe("what reaches a creature only on the same side", () => {
   test("the touch of Lay On Hands", () => {
-    expect(healingPoolTouchChoices(open, spellCasterId)).toEqual([
+    expect(livingCombatantIdsReachableBy(open, spellCasterId)).toEqual([
       spellCasterId,
       spellTargetId,
       allyId,
     ]);
-    expect(healingPoolTouchChoices(targetEnclosed, spellCasterId)).toEqual([
-      spellCasterId,
-      allyId,
-    ]);
-    expect(healingPoolTouchChoices(casterEnclosed, spellCasterId)).toEqual([
-      spellCasterId,
-    ]);
+    expect(
+      livingCombatantIdsReachableBy(targetEnclosed, spellCasterId),
+    ).toEqual([spellCasterId, allyId]);
+    expect(
+      livingCombatantIdsReachableBy(casterEnclosed, spellCasterId),
+    ).toEqual([spellCasterId]);
   });
 
   test("Feather Fall, for a creature that falls in its sphere", () => {

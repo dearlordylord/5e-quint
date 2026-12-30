@@ -96,6 +96,7 @@ function teleportLabel(
 ): string {
   const label = `teleport\nup to ${e.maxFeet} ft\ndest: ${e.destination}`;
   if (e.destination === "unoccupied_visible_space") return label;
+  if (e.destination === "unoccupied_space") return `${label}\nwith its rider`;
   const { companion, blockedArrivalDamage: damage } = e;
   return `${label}\nbrings one ${companion.disposition} creature within ${companion.withinFeet} ft, to within ${companion.arrivesWithinFeet} ft of dest\nblocked arrival: ${damage.expr.dice}d${damage.expr.dieSize} ${damage.damageType} each, no teleport`;
 }
