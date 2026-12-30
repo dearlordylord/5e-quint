@@ -59,6 +59,7 @@ test.each([false, true])(
   (saved) => {
     selected();
     const resumeCounts: Array<() => number> = [];
+    const callerResumeCounts: Array<() => number> = [];
     const seen = new WeakSet<object>();
     const readControl = core.coreControl;
     vi.spyOn(core, "coreControl").mockImplementation((result) => {
@@ -69,7 +70,10 @@ test.each([false, true])(
       ) {
         seen.add(control.pause);
         const resumed = vi.spyOn(control.pause, "resume");
-        resumeCounts.push(() => resumed.mock.calls.length);
+        const count = () => resumed.mock.calls.length;
+        resumeCounts.push(count);
+        if (control.pause.question !== undefined)
+          callerResumeCounts.push(count);
       }
       return control;
     });
@@ -82,6 +86,9 @@ test.each([false, true])(
       slotsSpent(table, B),
     ]).toEqual(["triggeredUseDecision", 19, 25, 1]);
     const slow = table.hole("triggeredUseDecision");
+    expect(callerResumeCounts.length).toBeGreaterThan(0);
+    expect(callerResumeCounts.every((count) => count() === 0)).toBe(true);
+    expect(table.state().readiedResponses.has(A)).toBe(true);
     const before = table.state();
     expect(
       table.refusal({
@@ -96,6 +103,7 @@ test.each([false, true])(
       }),
     ).not.toBeNull();
     expect(table.state()).toEqual(before);
+    expect(callerResumeCounts.every((count) => count() === 0)).toBe(true);
     const settleSelected = vi
       .mocked(transactions.settleBattleRuntimeTransaction)
       .getMockImplementation();
@@ -128,6 +136,7 @@ test.each([false, true])(
     expect(table.state().readiedResponses.has(A)).toBe(false);
     expect(table.creature(A).reactionAvailable).toBe(false);
     expect(table.creature(B).reactionAvailable).toBe(false);
+    expect(callerResumeCounts.reduce((sum, count) => sum + count(), 0)).toBe(1);
     expect(resumeCounts.some((count) => count() === 1)).toBe(true);
     expect(resumeCounts.every((count) => count() <= 1)).toBe(true);
     const calls = resumeCounts.map((count) => count());
