@@ -29,7 +29,6 @@ import {
   attackTargetFill,
   battleId,
   battleObjectId,
-  battleResolutionHolesForTest,
   characterSeed,
   concentrationSavingThrowFill,
   damageRollFill,
@@ -57,7 +56,6 @@ import {
   discoverBattleActs,
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
-  resolveBattleSubject,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
@@ -148,26 +146,34 @@ function required<T>(value: T | undefined, what: string): T {
   return value;
 }
 
+const weaponAttackActs = ({ session }: BattlePlay) =>
+  discoverBattleActs(session).flatMap((act) =>
+    act.subject.tag === "action" &&
+    act.subject.action === "attack" &&
+    !act.summary.includes("Unarmed")
+      ? [
+          {
+            act,
+            change:
+              "weaponChange" in act.subject
+                ? act.subject.weaponChange
+                : undefined,
+          },
+        ]
+      : [],
+  );
 /** The attacks with a weapon that is in hand already. */
-const weaponAttacks = ({ session }: BattlePlay) =>
-  discoverBattleActs(session).filter(
-    ({ subject, summary }) =>
-      subject.tag === "action" &&
-      subject.action === "attack" &&
-      subject.weaponChange === undefined &&
-      !summary.includes("Unarmed"),
+const weaponAttacks = (play: BattlePlay) =>
+  weaponAttackActs(play).flatMap(({ act, change }) =>
+    change === undefined ? [act] : [],
   );
 /**
  * What the attacks equip first. "Equipping a weapon includes drawing it from a
  * sheath or picking it up" (rules-glossary.md, Attack [Action]).
  */
-const equippedByAttacks = ({ session }: BattlePlay) =>
-  discoverBattleActs(session).flatMap(({ subject }) =>
-    subject.tag === "action" &&
-    subject.action === "attack" &&
-    subject.weaponChange?.kind === "equip"
-      ? [subject.weaponChange.objectId]
-      : [],
+const equippedByAttacks = (play: BattlePlay) =>
+  weaponAttackActs(play).flatMap(({ change }) =>
+    change?.kind === "equip" ? [change.objectId] : [],
   );
 const pickUps = ({ session }: BattlePlay) =>
   discoverBattleActs(session).flatMap((act) =>
@@ -249,6 +255,9 @@ describe("a character that falls to 0 Hit Points", () => {
   test("drops its weapon, and picks it up for the free interaction before it attacks", () => {
     const down = struck(battle({}));
     expect(creature(stateOf(down)).hp).toBe(0);
+    expect(
+      stateOf(down).objectCustody.get(victimId)?.get(swordId),
+    ).toMatchObject({ kind: "onGround", source: { kind: "unconscious" } });
     expect(fallen(stateOf(down))).toEqual([swordId]);
     expect(reopened(down)).toEqual(stateOf(down));
 
@@ -369,42 +378,6 @@ describe("a character that falls to 0 Hit Points", () => {
         heldItemBattleObjectId(origin.execution.scopeRef, instanceId),
       ]),
     );
-  });
-
-  test("reports what it dropped once, with the blow that felled it", () => {
-    const play = battle({});
-    const { subject } = required(weaponAttacks(play)[0], "a weapon attack");
-    const fills: BattleFill[] = [];
-    const strike = () =>
-      resolveBattleSubject({ state: stateOf(play), subject, fills });
-    let result = strike();
-    while (result.tag === "needsHoles") {
-      const [hole] = battleResolutionHolesForTest(result);
-      fills.push(strikes("ordinaryDamage")(required(hole, "a question")));
-      result = strike();
-    }
-    const down = requireResolved(result);
-    const source = { kind: "unconscious" };
-    expect(down.droppedObjects).toEqual([
-      { kind: "objectDropped", actorId: victimId, objectId: swordId, source },
-    ]);
-    expect(down.state.objectCustody.get(victimId)?.get(swordId)).toMatchObject({
-      kind: "onGround",
-      source,
-    });
-    const gripped = requireResolved(
-      resolveBattleSubject({
-        state: down.state,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: strikerId,
-          command: "changeWeaponGrip",
-          grip: "two_handed",
-        },
-        fills: [],
-      }),
-    );
-    expect(gripped.droppedObjects).toBeUndefined();
   });
 });
 

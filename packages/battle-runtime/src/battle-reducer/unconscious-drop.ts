@@ -6,19 +6,14 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 import type {
   BattleCreatureState,
-  BattleDroppedObjectOutcome,
   BattleState,
 } from "../battle-state-execution.ts";
 import { battleTablePositionId, type BattleObjectId } from "../identity.ts";
-import {
-  battleGroundObjectPlacements,
-  battleStateWithObjectCustody,
-} from "./battle-object-lifecycle.ts";
+import { battleStateWithObjectCustody } from "./battle-object-lifecycle.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { canonicalHeldObjectIdsForActor } from "./compelled-behavior-discovery.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
-import { battleObjectIsOnGround } from "./object-custody-queries.ts";
 
 /** The battle once every Unconscious creature has dropped what it held. */
 export function battleStateWithUnconsciousDrops(
@@ -64,18 +59,4 @@ function objectsUnconsciousCreatureDrops(
   return (
     canonicalHeldObjectIdsForActor(state, creature.combatantId) ?? []
   ).filter((objectId) => objectId !== shieldId);
-}
-
-/** What fell from the hands of Unconscious creatures between two states. */
-export function unconsciousDropsBetween(
-  before: BattleState,
-  after: BattleState,
-): readonly BattleDroppedObjectOutcome[] {
-  return battleGroundObjectPlacements(after).flatMap(
-    ({ actorId, objectId, source }): readonly BattleDroppedObjectOutcome[] =>
-      source.kind === "unconscious" &&
-      !battleObjectIsOnGround(before, actorId, objectId)
-        ? [{ kind: "objectDropped", actorId, objectId, source }]
-        : [],
-  );
 }

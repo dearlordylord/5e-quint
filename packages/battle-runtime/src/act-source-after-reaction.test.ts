@@ -59,6 +59,9 @@ import {
   testUnarmedStrikeDieAttack,
   unitLibrary,
   wizardSpellcasting,
+  testGreataxeAttack,
+  greataxeWeaponMasterySelections,
+  masteryCleaveUnitRefs,
 } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
@@ -961,6 +964,156 @@ test("Haste's action goes with Haste when its creature drops on its own turn", (
   expect(
     Result.isSuccess(restoreBattleRuntimeContinuation(structuredClone(saved))),
   ).toBe(true);
+});
+
+// ASSUMPTIONS.md A190: the attack goes on. rules-glossary.md:1507 (Unconscious):
+// "you drop whatever you're holding".
+describe("A weapon attack whose attacker a Reaction to its hit fells", () => {
+  const shortsword = testShortswordAttack();
+  const dagger = testDaggerAttack();
+  const weaponAttack = actWhere(
+    (subject) =>
+      subject.tag === "action" &&
+      subject.action === "attack" &&
+      subject.attackDamageType !== "bludgeoning",
+  );
+  const thrown = actThat(
+    ({ subject, summary }) =>
+      subject.tag === "action" &&
+      subject.action === "attack" &&
+      /throw/i.test(summary),
+  );
+  const offHand = actWhere(
+    (subject) =>
+      subject.tag === "bonusAction" && subject.action === "offHandAttack",
+  );
+  const attacks: readonly {
+    readonly attack: string;
+    readonly gear: Seed;
+    readonly acts: readonly Act[];
+    readonly firstTotal?: number;
+    readonly fallen: Readonly<Record<string, string>>;
+  }[] = [
+    {
+      attack: "Longsword",
+      gear: { attack: testLongswordAttack() },
+      acts: [weaponAttack],
+      fallen: { "main:weapon_longsword": "unconscious" },
+    },
+    {
+      // Its Cleave would be a new attack, which it can't begin.
+      attack: "Greataxe that cleaves",
+      gear: {
+        attack: testGreataxeAttack(),
+        weaponMasteries: greataxeWeaponMasterySelections(),
+        characterUnitRefs: masteryCleaveUnitRefs(),
+      },
+      acts: [weaponAttack],
+      fallen: { "main:weapon_greataxe": "unconscious" },
+    },
+    {
+      attack: "thrown Dagger",
+      gear: { attack: dagger },
+      acts: [thrown],
+      fallen: { "main:weapon_dagger": "thrownWeaponAttack" },
+    },
+    {
+      attack: "extra attack with a Light weapon",
+      gear: {
+        attack: shortsword,
+        offHandAttack: dagger,
+        selectedLoadout: {
+          weapon: {
+            itemId: shortsword.weaponObjectId,
+            unitId: unitId("weapon_shortsword"),
+            grip: "one_handed",
+          },
+          offHandWeapon: {
+            itemId: dagger.weaponObjectId,
+            unitId: unitId("weapon_dagger"),
+          },
+        },
+      },
+      acts: [weaponAttack, offHand],
+      // The Shortsword misses, so the Reaction comes to the Dagger.
+      firstTotal: 2,
+      fallen: {
+        [shortsword.weaponObjectId]: "unconscious",
+        [dagger.weaponObjectId]: "unconscious",
+      },
+    },
+  ];
+  test.each(attacks)(
+    "deals the damage of its $attack",
+    ({ gear, acts, firstTotal, fallen }) => {
+      const session = battleOf(gear);
+      const start = withHitPoints(
+        rayReadied(session, "attackHit", session.state),
+        1,
+      );
+      const plays = (reactions: "taken" | "declined") =>
+        played({
+          session: battleRuntimeSessionWithState(session, start),
+          acts,
+          answers: { total: 30, firstTotal },
+          reactions,
+          savedAtQuestions: true,
+        }).end;
+      const unreacted = plays("declined");
+      const end = plays("taken");
+      expect(hitPointsOf(end, attackerId)).toBe(0);
+      expect(hitPointsOf(end, targetId)).toBeLessThan(HIT_POINTS);
+      expect(hitPointsOf(end, targetId)).toBe(hitPointsOf(unreacted, targetId));
+      expect(
+        Object.fromEntries(
+          [...(end.objectCustody.get(attackerId) ?? [])].map(
+            ([id, custody]) => [
+              id,
+              custody.kind === "onGround" ? custody.source.kind : custody.kind,
+            ],
+          ),
+        ),
+      ).toEqual(fallen);
+      expect(nextTurn(end).interruptStack).toEqual([]);
+    },
+  );
+});
+
+// rules-glossary.md:1507 (Unconscious): "you drop whatever you're holding". The
+// spell goes on (ASSUMPTIONS.md A190) and wakes its caster within the same act.
+test("a caster that falls in the middle of its own Healing Word wakes without its weapon", () => {
+  const attack = testLongswordAttack();
+  const session = battleOf({ ...caster("healing_word"), attack });
+  const start = withHitPoints(
+    rayReadied(session, "spellCast", session.state),
+    1,
+  );
+  const plays = (reactions: "taken" | "declined") =>
+    played({
+      session: battleRuntimeSessionWithState(session, start),
+      acts: [preparedCast("healing_word", "bonusActionSpell")],
+      answers: {
+        total: 30,
+        firstTarget: attackerId,
+        own: (question) =>
+          question.kind === "rolledDice" && question.label.includes("healing")
+            ? damageRollFillWithGroups(question, [[2, 2, 2, 2, 2, 2]])
+            : undefined,
+      },
+      reactions,
+      savedAtQuestions: true,
+    }).end;
+  const armed = plays("declined");
+  expect(armed.objectCustody.size).toBe(0);
+  const end = plays("taken");
+  expect(hitPointsOf(end, attackerId)).toBeGreaterThan(0);
+  expect(hitPointsOf(end, attackerId)).toBeLessThan(
+    hitPointsOf(armed, attackerId),
+  );
+  expect(conditionsOf(end, attackerId)).toEqual(["prone"]);
+  expect([
+    ...(end.objectCustody.get(attackerId)?.values() ?? []),
+  ]).toMatchObject([{ kind: "onGround", source: { kind: "unconscious" } }]);
 });
 
 /** The battle once the ally has cast Haste on the attacker. */

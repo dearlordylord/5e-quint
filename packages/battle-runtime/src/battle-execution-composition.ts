@@ -73,10 +73,7 @@ import {
   battleStateWithoutTerminalAttunementBenefits,
 } from "./battle-reducer/creature-death.ts";
 import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
-import {
-  battleStateWithUnconsciousDrops,
-  unconsciousDropsBetween,
-} from "./battle-reducer/unconscious-drop.ts";
+import { battleStateWithUnconsciousDrops } from "./battle-reducer/unconscious-drop.ts";
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
@@ -543,28 +540,24 @@ function completeBattleResolution(
   const state = stateAfterCompletedProcedure(
     stateWithDueMeleeHitRetaliatoryDamage(result.state),
   );
-  const drops = unconsciousDropsBetween(result.state, state);
-  return {
-    ...result,
-    state,
-    snapshot: snapshotBattleFromState(state),
-    ...(drops.length === 0
-      ? {}
-      : { droppedObjects: [...(result.droppedObjects ?? []), ...drops] }),
-  };
+  return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
-/** The battle without the grapples and other holds that have ended. */
+/**
+ * The battle without the grapples and other holds that have ended, and with
+ * what an Unconscious creature held on the ground. It falls at once, also while
+ * an act of the creature's own goes on (ASSUMPTIONS A190) and may wake it.
+ */
 function normalizeBattleHolds(state: BattleState): BattleState {
-  return normalizeBattleMonsterHolds(normalizeBattleGrapples(state));
+  return battleStateWithUnconsciousDrops(
+    normalizeBattleMonsterHolds(normalizeBattleGrapples(state)),
+  );
 }
 
 /**
  * Any procedure can end a grapple: by leaving its grappler Incapacitated, or
  * by taking the body part that holds it, as when a Wild Shape form ends. One
- * that kills a creature ends its attachments. One that leaves a creature
- * Unconscious empties its hands, once no act is under way that began with what
- * it holds (ASSUMPTIONS A190).
+ * that kills a creature ends its attachments.
  */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
@@ -573,12 +566,8 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
       ended.interruptStack.length > 0 ||
         ended.subjectResolutionPhase.kind === "subjectContinuation"
         ? ended
-        : battleStateWithUnconsciousDrops(
-            battleWithoutLeavingSummonedCreatures(
-              battleStateWithRecordedDeaths(
-                advancePastActorWithoutTurns(ended),
-              ),
-            ),
+        : battleWithoutLeavingSummonedCreatures(
+            battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
           ),
     ),
   );
