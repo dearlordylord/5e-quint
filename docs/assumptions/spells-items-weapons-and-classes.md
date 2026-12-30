@@ -286,7 +286,7 @@ The table answers what the battle can't know: the destination, whether the compa
 
 **Assumption:** The wearer throws one or more beads with one Magic action, all to the same point, and they detonate as one Fireball. The detonation is an effect of the item. Counterspell doesn't answer it, it needs no components or free hand, and it isn't a spell its wearer has cast. It is magical, so Magic Resistance applies to the save and it doesn't reach into an Antimagic Field.
 
-The necklace must be worn. In a Wild Shape form that means that the form wears it, and the form's limbs must be able to handle objects. The table says both as the form is taken. A bead that was thrown never returns, and a necklace without beads stays with its owner and does nothing. A bead whose point is inside an Antimagic Field is spent and does nothing: the table reports nobody in the area.
+The necklace must be worn. In a Wild Shape form that means that the form wears it, and the form's limbs must be able to handle objects. The table says both as the form is taken. A bead that was thrown never returns, and a necklace without beads stays with its owner and does nothing. A bead whose point is inside an Antimagic Field is spent and does nothing: the table reports nobody in the area. The detonation doesn't pass the barrier of Resilient Sphere, in or out, and a creature in Gaseous Form can't throw a bead (A174 and A175).
 
 Every creature in the area takes its damage at once. What each one takes is worked out before any of them takes it, so a protection that one creature's Concentration gives another still counts for this detonation. The creatures then answer for their own damage in the order the table names them.
 

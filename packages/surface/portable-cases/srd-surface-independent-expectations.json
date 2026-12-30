@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "75ad144dc744df063b439de4699cc39dc4a41bdf5153837b302b141b41be4bd0",
-  "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
+  "schemaSha256": "0fb0b428bc1f6877e2701d2b51e54b75dc0f77d12b4d2753f591c3473adb294f",
+  "dependencyContractSha256": "884aacf6a94c1ccdf2770985ce6ed91a8e4e9e40215d78f5ab4832371e584ebd",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "75618dff80e76fae86395939e5fc9361ed3a488abed5a7efad89665ca78679ca",
+      "inputSha256": "584cdbb3db758721d047bb444bd6b77dd9e81ac563ac275920467b6f6345bffe",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "f8419490164d9ea4d10a8e1546a2523f4aa82c50094f5f49a18eb0b721d287f0",
+      "inputSha256": "175255e1288312ee0025e0f56f24f5142d1076f138ff7b1a9766bfeddb39eb1e",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2519,6 +2519,13 @@
             "targetKind": "unit",
             "targetId": "weapon_dagger",
             "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.detonation.spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
           }
         ]
       }
@@ -3615,7 +3622,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.detonation.spellId",
-      "inputSha256": "9d95a6908b8d84e8349c1a345a326212c0953d278b6d1c1fca21223db82c57ee",
+      "inputSha256": "a33e13f8b6a066b68f41008212c91cb992ae13927bb000842993bd2f752b3265",
       "expected": {
         "tag": "rejected",
         "issues": [

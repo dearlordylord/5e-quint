@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/worn-item-detonation-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "magic_item_necklace_of_fireballs",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

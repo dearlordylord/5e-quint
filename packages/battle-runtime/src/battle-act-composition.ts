@@ -723,11 +723,10 @@ function intrinsicSubjectPresentation(
   context: BattleRuntimeContext,
   subject: IntrinsicBattleSubject,
 ): BattleActPresentation | undefined {
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "consumeHeldPotion"
-  ) {
-    return heldPotionPresentation(state, subject);
+  if (isUsedItemSubject(subject)) {
+    return subject.command === "consumeHeldPotion"
+      ? heldPotionPresentation(state, subject)
+      : wornItemThrowPresentation(state, subject);
   }
   if (
     subject.tag === "runtimeCommand" &&
@@ -794,12 +793,14 @@ function reactionAttackPresentation(
       };
 }
 
+type HeldPotionSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "consumeHeldPotion" }
+>;
+
 function heldPotionPresentation(
   state: BattleState,
-  subject: Extract<
-    IntrinsicBattleSubject,
-    { readonly tag: "runtimeCommand" }
-  > & { readonly command: "consumeHeldPotion" },
+  subject: HeldPotionSubject,
 ): BattleActPresentation | undefined {
   const actor = state.combatants.get(subject.actorId);
   if (actor === undefined || !isCharacterBattleCreatureState(actor))
@@ -815,6 +816,41 @@ function heldPotionPresentation(
   return procedureRef === undefined
     ? undefined
     : { kind: "unit", procedureRef, unitId: consumable.definitionId };
+}
+
+type WornItemThrowSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "throwWornItemCharges" }
+>;
+
+function isUsedItemSubject(
+  subject: IntrinsicBattleSubject,
+): subject is HeldPotionSubject | WornItemThrowSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "consumeHeldPotion" ||
+      subject.command === "throwWornItemCharges")
+  );
+}
+
+/** Names the record of the worn item whose charges are thrown. */
+function wornItemThrowPresentation(
+  state: BattleState,
+  { actorId, instanceId }: WornItemThrowSubject,
+): BattleActPresentation | undefined {
+  const actor = state.combatants.get(actorId);
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
+  const { execution, selectedLoadout } = actor.origin;
+  const worn = selectedLoadout.wornItems?.find(
+    (item) => item.instanceId === instanceId,
+  );
+  const procedureRef = characterHeldItemProcedureRef(execution, {
+    kind: "wornChargedItem",
+    instanceId,
+  });
+  return worn === undefined || procedureRef === undefined
+    ? undefined
+    : { kind: "unit", procedureRef, unitId: worn.unitId };
 }
 
 /** The attacks the act can be among: those after its weapon change, if any. */
@@ -1173,9 +1209,6 @@ function runtimeCommandPresentationText(
   ) {
     return areaReportPresentationText(state, context, subject);
   }
-  if (subject.command === "throwWornItemCharges") {
-    return wornItemThrowPresentationText(subject);
-  }
   if (
     subject.command === "reportCreatureTypeWardedAreaOccupants" ||
     subject.command === "creatureTypeWardedAreaCrossingSave"
@@ -1184,6 +1217,17 @@ function runtimeCommandPresentationText(
   }
   if (subject.command === "completeSuggestedActivity") {
     return suggestedActivityPresentationText(state, context, subject);
+  }
+  return singleCommandPresentationText(state, context, subject);
+}
+
+function singleCommandPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: RuntimeCommandSubject,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (subject.command === "throwWornItemCharges") {
+    return wornItemThrowPresentationText(subject);
   }
   return subject.command === "fixedCostMovementReplacement"
     ? fixedCostMovementReplacementPresentationText(state, subject)
@@ -1195,10 +1239,7 @@ function wornItemThrowPresentationText({
   charges,
   command,
   instanceId,
-}: Extract<
-  RuntimeCommandSubject,
-  { readonly command: "throwWornItemCharges" }
->): { readonly label: string; readonly summary: string } {
+}: WornItemThrowSubject): { readonly label: string; readonly summary: string } {
   return {
     label: INTRINSIC_RUNTIME_COMMAND_LABELS[command],
     summary: `Throw ${charges} ${Number(charges) === 1 ? "charge" : "charges"} from ${instanceId}.`,

@@ -39,7 +39,6 @@ import {
   evasionFeature,
   findHole,
   goblinId,
-  requireCharacterUnitProcedureRefForTest,
   resolveBattleSubject,
   savingThrowOutcomeFill,
   spellRecord,
@@ -70,8 +69,11 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "../index.ts";
+import { damageSourceFactsAsAsked } from "../damage-source-facts.test-support.ts";
 import { battleStateWithMagicResistanceForTest } from "../magic-resistance.test-support.ts";
 import { syntheticMarkedDamageFeature } from "../marked-secondary-damage.test-support.ts";
+import { withEnclosingBarrier } from "../resilient-sphere.test-support.ts";
+import { withMistCloudForm } from "../gaseous-form.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
@@ -330,6 +332,24 @@ describe("a Necklace of Fireballs", () => {
     expect(new Set(offered.map(({ hole }) => hole.holeId)).size).toBe(3);
   });
 
+  test("names its record and the number of beads in each act", () => {
+    const acts = discoverBattleActs(necklaceSession()).filter(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "throwWornItemCharges",
+    );
+    expect(acts.map(({ summary }) => summary)).toEqual([
+      "Throw 1 charge from necklace:worn.",
+      "Throw 2 charges from necklace:worn.",
+      "Throw 3 charges from necklace:worn.",
+    ]);
+    for (const { presentation } of acts)
+      expect(presentation).toMatchObject({
+        kind: "unit",
+        unitId: "magic_item_necklace_of_fireballs",
+      });
+  });
+
   test("deals 8d6 Fire damage, half to a creature that saves, for a bead and the Magic action", () => {
     const session = necklaceSession();
     const { damage, result } = thrown(
@@ -468,6 +488,39 @@ describe("a Necklace of Fireballs", () => {
     expect(hole).toMatchObject({ targetIds: [throwerId, farId] });
     expect(refusal(session, [areaFill(hole, [[nearId, false]])])).toBe(
       "Name each creature in the area once, from the creatures the hole lists.",
+    );
+  });
+
+  // spells.md, "Resilient Sphere": "Nothing ... can pass through the barrier, in
+  // or out".
+  test.each([
+    { enclosed: "a creature", id: nearId, reached: [throwerId, farId] },
+    { enclosed: "the thrower", id: throwerId, reached: [throwerId] },
+  ])("doesn't pass the barrier around $enclosed", ({ id, reached }) => {
+    const free = necklaceSession({ thrower: { currentHp: 60, maxHp: 60 } });
+    const session = battleRuntimeSessionWithState(
+      free,
+      withEnclosingBarrier(free.state, id),
+    );
+    const { hole } = throwOf(session);
+    expect(hole).toMatchObject({ targetIds: reached });
+    expect(refusal(session, [areaFill(hole, [[nearId, false]])])).toBe(
+      "Nothing passes the barrier around a creature to target or affect another.",
+    );
+    const after = settledState(
+      thrown(session, [[throwerId, true]], { groups: sixes(8) }).result,
+    );
+    expect(damageTo(session, after, throwerId)).toBe(24);
+  });
+
+  // spells.md, "Gaseous Form": the target "can't talk or manipulate objects".
+  test("can't be thrown by a creature in Gaseous Form", () => {
+    const free = necklaceSession();
+    const { subject } = throwOf(free);
+    const state = withMistCloudForm(free.state, throwerId);
+    expect(throws(battleRuntimeSessionWithState(free, state))).toEqual([]);
+    expect(resolveBattleSubject({ state, subject, fills: [] }).tag).toBe(
+      "invalid",
     );
   });
 });
@@ -809,21 +862,18 @@ describe("what the detonation's damage asks", () => {
       table.answer(subject, unitFeatureDecisionFill(decision, "use")),
       "targetChoice",
     );
+    const request = choice.visibleSecondaryDamageTargetRequest;
+    if (request === undefined)
+      throw new Error("Expected a question about the second creature.");
+    const { rangeFromOriginalTargetFeet, ...asked } = request;
     const extra = table.hole(
       table.answer(
         subject,
         targetFill(choice, familiarId, [
           {
-            kind: "visibleSecondaryDamageTarget",
-            observerId: throwerId,
-            originalTargetId: nearId,
+            ...asked,
             targetId: familiarId,
-            sourceProcedureRef: requireCharacterUnitProcedureRefForTest(
-              session,
-              throwerId,
-              "synthetic_mark_echo",
-            ),
-            distanceFromOriginalTargetFeet: movementFeet(5),
+            distanceFromOriginalTargetFeet: rangeFromOriginalTargetFeet,
           },
         ]),
       ),
@@ -849,42 +899,43 @@ describe("what the detonation's damage asks", () => {
       },
     });
     const { hole } = throwOf(session);
-    const [request] =
-      "damageTakenReactionRequests" in hole
-        ? (hole.damageTakenReactionRequests ?? [])
-        : [];
-    if (request === undefined)
-      throw new Error("Expected the Reaction's facts.");
-    return { session, hole, request };
+    const thrower = (seen: boolean) =>
+      damageSourceFactsAsAsked(hole, {
+        nearSourceId: throwerId,
+        reactorIds: [nearId],
+        reactorSeesSource: seen,
+      });
+    return { session, hole, thrower };
   }
 
   test("Hellish Rebuke answers only a thrower that the table reports as near and seen", () => {
-    const { session, hole, request } = rebukeBattle();
-    const { requiresVisibleSource: _asked, ...fact } = request;
-    const unseen = { ...fact, reactorCanSeeSource: false };
-    for (const spatialFacts of [[], [unseen]])
+    const { session, hole, thrower } = rebukeBattle();
+    for (const spatialFacts of [[], thrower(false)])
       settledState(thrown(session, [[nearId, false]], { spatialFacts }).result);
     expect(
       refusal(session, [
         {
           ...areaFill(hole, [[nearId, false]]),
-          spatialFacts: [unseen, { ...fact, reactorCanSeeSource: true }],
+          spatialFacts: [...thrower(false), ...thrower(true)],
         },
       ]),
     ).toContain("at most one witness");
   });
 
   test("a creature it damages can answer with Hellish Rebuke", () => {
-    const { session, request } = rebukeBattle();
-    const { requiresVisibleSource, ...fact } = request;
-    expect(request).toMatchObject({
-      reactorId: nearId,
-      damageSourceId: throwerId,
-      rangeFeet: movementFeet(60),
-      requiresVisibleSource: true,
+    const { session, hole, thrower } = rebukeBattle();
+    expect(hole).toMatchObject({
+      damageTakenReactionRequests: [
+        {
+          reactorId: nearId,
+          damageSourceId: throwerId,
+          rangeFeet: movementFeet(60),
+          requiresVisibleSource: true,
+        },
+      ],
     });
     const { table, result } = thrown(session, [[nearId, false]], {
-      spatialFacts: [{ ...fact, reactorCanSeeSource: requiresVisibleSource }],
+      spatialFacts: thrower(true),
     });
     if (
       result.tag !== "needsHoles" ||

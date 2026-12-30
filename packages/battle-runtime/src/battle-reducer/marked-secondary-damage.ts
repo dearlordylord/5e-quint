@@ -50,8 +50,6 @@ import {
   readUntilSettled,
 } from "./ordered-damage-answers.ts";
 import {
-  damageRollAdjustmentRefusal,
-  type DamageRollAdjustmentInvalid,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,

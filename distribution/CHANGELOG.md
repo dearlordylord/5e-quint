@@ -1835,8 +1835,8 @@
   A failed save gives the Paralyzed condition for 1 minute, with a new save at
   the end of each of the creature's turns. The last charge asks for the wand's
   d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
-- The Necklace of Fireballs is published. Record the beads its owner found as the
-  owned copy's `remaining`, up to 9, and list the copy in `wornItems`. While it is
+- The Necklace of Fireballs is published. `giveMagicItem` asks how many beads it
+  has (`charges`, up to 9). List the copy in `wornItems`. While it is
   worn, the new `throwWornItemCharges` command offers a throw of each number of
   beads. It asks for the creatures and objects in the Sphere and the creatures'
   saves in one `savingThrowOutcome`, then for the one damage roll, and settles
