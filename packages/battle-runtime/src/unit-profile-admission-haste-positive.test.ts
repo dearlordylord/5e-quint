@@ -1810,10 +1810,11 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(Number(target.nextEffectOrdinal)).toBe(ordinalBeforeRecast + 7);
   });
 
-  // spells.md:3081: "it gains an additional action on each of its turns". The
-  // first Haste ends as the second is cast (rules-glossary.md:455), and its
-  // action goes with it, so the turn has the second one's alone.
-  test("recasting Haste on oneself leaves one additional action, the new spell's", () => {
+  // The first Haste ends as the second is cast (rules-glossary.md:455), and its
+  // additional action goes with it. Whether the second one lasts is another
+  // question: its caster is Incapacitated now (rules-glossary.md:459). The turn
+  // has the action of a Haste that runs, or none.
+  test("recasting Haste on oneself takes the first one's additional action out of the turn", () => {
     const session = spellBattle({
       preparedSpells: [spellRecord(hasteUnitId)],
       spellSlots: [{ spellLevel: 3, count: 2 }],
@@ -1848,8 +1849,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(additionalActions(nextTurn)).toEqual(grants(first));
 
     const second = hastesItself(nextTurn);
-    expect(grants(second)).toHaveLength(1);
-    expect(grants(second)).not.toEqual(grants(first));
+    const [firstAction] = grants(first);
+    expect(firstAction).toBeDefined();
+    expect(additionalActions(second)).not.toContain(firstAction);
     expect(additionalActions(second)).toEqual(grants(second));
   });
 
