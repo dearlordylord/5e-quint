@@ -1,0 +1,39 @@
+{
+  "id": "rogue_uncanny_dodge",
+  "name": "Uncanny Dodge",
+  "srd": [
+    {
+      "at": "classes.md:7087",
+      "quote": "When an attacker that you can see hits you with an attack roll, you can take a Reaction to halve the attack's damage against you (round down)."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "anyone",
+        "target": "me",
+        "weapon": "any"
+      },
+      "if": [{ "kind": "sees", "who": "me", "whom": "attacker" }],
+      "may": { "by": "me", "pay": ["reaction"] },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": { "kind": "this_attack" },
+          "statements": [
+            {
+              "kind": "change",
+              "amount": "damage_taken",
+              "from": "this_attack",
+              "by": "half_damage"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
