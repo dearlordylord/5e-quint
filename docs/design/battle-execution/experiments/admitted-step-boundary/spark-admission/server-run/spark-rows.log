@@ -1,0 +1,6 @@
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
