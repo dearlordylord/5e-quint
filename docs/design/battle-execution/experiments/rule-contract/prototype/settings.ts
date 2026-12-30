@@ -75,6 +75,11 @@ export const UNWRITTEN: Readonly<Record<string, string>> = {
     "a1.dice.second: the fixed modifier is 0, not 2",
 };
 
+/** Every frozen scene that can be played to its end. */
+export const playable = [...scenes, ...furtherScenes].filter(
+  ({ id }) => !UNWRITTEN[id],
+);
+
 // ---- From frozen names to ours ----
 
 export const EFFECT: Readonly<Record<string, string>> = {

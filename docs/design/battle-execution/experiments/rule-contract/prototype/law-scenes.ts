@@ -858,6 +858,66 @@ export const lawScenes: readonly OwnScene[] = [
     ],
     end: { "goblin.hp": 34 },
   },
+  {
+    id: "two-counterspells-on-one-fireball",
+    because:
+      "Both see the casting, so both may answer, and whoever's turn it is orders two Reactions (rules-glossary.md:1297). Once the Fireball has dissipated (spells.md:1497) there is no casting left to answer, so Bob keeps his Reaction and his slot.",
+    creatures: {
+      wizard: { ...mage, slots: { 3: 1 } },
+      ann: { ...mage, slots: { 3: 1 }, at: [40, 0] },
+      bob: { ...mage, slots: { 3: 1 }, at: [40, 0] },
+    },
+    rules: [
+      held("wizard", "fireball"),
+      held("ann", "counterspell"),
+      held("bob", "counterspell"),
+    ],
+    steps: [
+      { kind: "cast", caster: "wizard", spell: "fireball", at: [40, 0] },
+      asks("what happens next", "wizard", "Counterspell (ann)", [
+        "Counterspell (ann)",
+        "Counterspell (bob)",
+      ]),
+      asks("Counterspell", "ann", true),
+      asks("con save", "wizard", [1]),
+    ],
+    end: {
+      "wizard.slots": { 3: 1 },
+      "ann.slots": { 3: 0 },
+      "ann.hp": 40,
+      "bob.slots": { 3: 1 },
+      "bob.reaction": true,
+    },
+  },
+  {
+    id: "from-one-sanctuary-to-another",
+    because:
+      "The new target is warded too, so choosing it means targeting it with an attack roll, and another save (spells.md:4709). Two castings on two creatures are two effects.",
+    creatures: {
+      fighter: { ...swordsman, saves: { wis: 1 } },
+      wizard: { ...mage, at: [5, 0] },
+      guard: { ...swordsman, at: [5, 5] },
+      cleric: { ...mage, at: [30, 0] },
+      priest: { ...mage, spellSaveDc: 13, at: [30, 0] },
+    },
+    rules: [
+      begun("sanctuary", "wizard", "cleric", 100),
+      begun("sanctuary", "guard", "priest", 100),
+    ],
+    steps: [
+      attack("fighter", "wizard"),
+      asks("wis save", "fighter", [13]),
+      asks("choose a target", "fighter", "guard", ["guard", "nobody"]),
+      asks("wis save", "fighter", [12]),
+      asks("attack roll", "fighter", [10]),
+      asks("damage roll", "fighter", [1]),
+    ],
+    end: {
+      "guard.hp": 46,
+      "wizard.hp": 40,
+      begun: ["sanctuary", "sanctuary"],
+    },
+  },
   // ---- Parts of the rules that the scenes above don't miss ----
   {
     id: "who-can-be-chosen",

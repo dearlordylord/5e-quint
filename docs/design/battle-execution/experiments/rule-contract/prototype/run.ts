@@ -9,19 +9,19 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import {
-  jobs,
-  own,
-  ownScenes,
-  playable,
-  wrongAnswerProblems,
-} from "./controls";
+import { jobs, own, ownScenes, wrongAnswerProblems } from "./controls";
 import * as realCore from "./core";
 import type { Answer, Question } from "./core";
 import { instancesIn, play, rulesIn } from "./frozen";
 import { checkIdentity } from "./identity-checks";
 import { mutations } from "./mutations";
-import { UNWRITTEN, furtherScenes, scenes, wrongAnswers } from "./settings";
+import {
+  UNWRITTEN,
+  furtherScenes,
+  playable,
+  scenes,
+  wrongAnswers,
+} from "./settings";
 import { inputs } from "./table";
 
 const [what = "scenes", only] = process.argv.slice(2);

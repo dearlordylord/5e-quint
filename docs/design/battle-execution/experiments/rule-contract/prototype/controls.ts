@@ -9,15 +9,11 @@ import { play } from "./frozen";
 import { checkIdentity } from "./identity-checks";
 import { lawScenes } from "./law-scenes";
 import { ownScenes as firstOwn, playOwn } from "./own-scenes";
-import { UNWRITTEN, furtherScenes, scenes, wrongAnswers } from "./settings";
+import { playable, wrongAnswers } from "./settings";
 import { decodeRule } from "./schema";
 import { documents, saved } from "./table";
 import type { Core } from "./table";
 
-/** Every frozen scene that can be played to its end. */
-export const playable = [...scenes, ...furtherScenes].filter(
-  ({ id }) => !UNWRITTEN[id],
-);
 export const ownScenes = [...firstOwn, ...lawScenes];
 export const own = (
   core: Core,

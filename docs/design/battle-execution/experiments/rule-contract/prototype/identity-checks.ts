@@ -3,7 +3,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Action, Answer, Instance, Opened, Question, Save } from "./core";
 import { play } from "./frozen";
-import { scenes } from "./settings";
+import { playable } from "./settings";
 import { battle, documents, held, inputs, read, saved, take } from "./table";
 import type { Core } from "./table";
 
@@ -274,7 +274,7 @@ export function checkIdentity(core: Core): readonly Checked[] {
       ],
     ];
     for (const [what, change] of orders) {
-      const different = scenes.flatMap((scene) => {
+      const different = playable.flatMap((scene) => {
         const { first, inputs: given } = play(core, scene);
         try {
           const [one, other] = [first, saved(change(first))].map((save) =>
@@ -296,7 +296,7 @@ export function checkIdentity(core: Core): readonly Checked[] {
         ),
       ]),
     );
-    const different = scenes.flatMap(
+    const different = playable.flatMap(
       (scene) => play(core, scene, { published }).problem ?? [],
     );
     report(
