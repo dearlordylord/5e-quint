@@ -100,6 +100,7 @@ import { validateControlledVerticalSuspensionMovementFact } from "./controlled-v
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   laterSpellDamage,
+  answeredLoweringDice,
   laterSpellDamageReductionStep,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
@@ -1355,12 +1356,12 @@ function checkAreaMovementDistanceDamage(input: {
       tag: "result",
       result: invalidResult(input.state, "invalidFill", step.issue),
     };
-  const answered = new Set(step.holes.map((hole) => hole.holeId));
   return {
     tag: "ok",
-    reductionRolls: spellDamageReductionRolls(input.unconsumedFills)
-      .filter((fill) => answered.has(fill.holeId))
-      .slice(0, 1),
+    reductionRolls: answeredLoweringDice(
+      step,
+      spellDamageReductionRolls(input.unconsumedFills),
+    ),
   };
 }
 

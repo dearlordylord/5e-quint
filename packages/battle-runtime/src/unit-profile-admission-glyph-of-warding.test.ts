@@ -5330,6 +5330,98 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     },
   );
 
+  // spells.md:4499, Ray of Enfeeblement: the target "subtracts 1d8 from all
+  // its damage rolls", its glyph's too.
+  test("explosive-rune release asks for the 1d8 of an enfeebled glyph caster", () => {
+    const profile = requireGlyphExplosiveRuneProfile();
+    const baseState = battleStateWithAllocatedEffectForTest({
+      state: stateWithGlyphEffect(
+        requireCompletedGlyphEffect({
+          anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+          release: { kind: "explosiveRune", damageType: "thunder" },
+        }),
+        glyphBattle({ targetHp: 50, targetMaxHp: 50 }),
+      ),
+      ownerId: spellCasterId,
+      effect: {
+        kind: "sourceDamageRollPenalty",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "ray-of-enfeeblement",
+        ),
+        sourceCombatantId: spellTargetId,
+        amount: { dice: 1, dieSize: 8 },
+        expiresAt: { kind: "concentration", combatantId: spellTargetId },
+      },
+    });
+    const effect = glyphEffects(baseState)[0];
+    if (effect === undefined) throw new Error("Expected the glyph.");
+    const areaMembership = {
+      kind: "creaturesInArea" as const,
+      affectedTargetIds: [spellTargetId] as const,
+      savingThrowOutcomes: [
+        glyphSavingThrowOutcomeFillForTargets({
+          state: baseState,
+          effect,
+          targetIds: [spellTargetId],
+          outcomes: [
+            { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+          ],
+        }),
+      ],
+      damageRoll: glyphDamageRollFill(
+        glyphExplosiveRuneDamageRollHole({ profile, effect }),
+        [[2, 2, 2, 2, 2]],
+      ),
+      concentrationSavingThrows: [],
+      damageDispositions: [],
+      saveGatedConditionWithRepeatDamageRepeatSaves: [],
+    };
+    const release = (
+      spellDamageReductionRolls: readonly Extract<
+        BattleFill,
+        { readonly kind: "rolledDice" }
+      >[],
+    ) =>
+      releaseGlyphExplosiveRune({
+        state: baseState,
+        profile,
+        witness: {
+          kind: "tableWitnessedGlyphExplosiveRuneRelease",
+          triggerOccurrence: glyphTriggerOccurrenceWitness(
+            glyphEffectRef(baseState),
+          ),
+          coveredAreaId: glyphCoveredAreaId,
+          areaMembership: { ...areaMembership, spellDamageReductionRolls },
+        },
+      });
+
+    const needsPenalty = release([]);
+    if (needsPenalty.tag !== "needsHoles") {
+      throw new Error(`Expected the 1d8 question: ${needsPenalty.tag}`);
+    }
+    const penaltyHole = requireReleaseHole(needsPenalty.holes, "rolledDice");
+    expect(penaltyHole).toMatchObject({
+      sourceDamageRollPenalty: { affectedCombatantId: spellCasterId },
+    });
+    const penalty = glyphDamageRollFill(penaltyHole, [[4]]);
+    for (const wrong of [[9], [1, 1]] as const) {
+      expect(
+        release([glyphDamageRollFill(penaltyHole, [wrong])]),
+      ).toMatchObject({
+        tag: "invalidWitness",
+        reason: "spellDamageReductionMismatch",
+      });
+    }
+    const released = release([penalty]);
+    if (released.tag !== "released") {
+      throw new Error(`Expected the glyph to release: ${released.tag}`);
+    }
+    // 10 thunder, less the 1d8's 4.
+    expect(Number(requireCombatant(released.state, spellTargetId).hp)).toBe(
+      Number(requireCombatant(baseState, spellTargetId).hp) - 6,
+    );
+  });
+
   test("explosive-rune release has no save DC when the caster has two spellcasting classes", () => {
     const state = stateWithGlyphEffect(
       requireCompletedGlyphEffect({

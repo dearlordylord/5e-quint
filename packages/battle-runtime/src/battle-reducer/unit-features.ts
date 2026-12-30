@@ -102,8 +102,7 @@ import {
   applyAvailableSpellDamageReduction,
   applySpellDamageReductionConsumption,
   damageTakenByTarget,
-  isSourceDamageRollPenaltyRollFill,
-  isSpellDamageReductionRollFill,
+  isLoweringDieRollFill,
   LOWERING_DIE_MISMATCH,
   type DamageTaken,
   type SpellDamageReductionConsumption,
@@ -1001,17 +1000,8 @@ type UnitFeatureAreaDamageIssue =
 function isDamageConsequenceFill(fill: BattleFill): boolean {
   return (
     belongsToMarkedSecondaryDamage(fill) ||
-    isLoweringDie(fill) ||
+    isLoweringDieRollFill(fill) ||
     isDamageRelationshipAnswer(fill)
-  );
-}
-
-/** A die of Ray of Enfeeblement or Resistance that lowers some damage. */
-function isLoweringDie(fill: BattleFill): fill is BattleRolledDiceFill {
-  return (
-    fill.kind === "rolledDice" &&
-    (isSpellDamageReductionRollFill(fill) ||
-      isSourceDamageRollPenaltyRollFill(fill))
   );
 }
 
@@ -1274,7 +1264,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
   const damage = resolveUnitFeatureAreaDamageEntries({
     state: input.input.state,
     source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
+    loweringDice: input.input.fills.filter(isLoweringDieRollFill),
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
     halvingSaveAbility: input.savingThrowAbility,
@@ -1590,7 +1580,7 @@ function featureFailedSaveDamageEntries(
   const entries = resolveUnitFeatureAreaDamageEntries({
     state: input.input.state,
     source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
+    loweringDice: input.input.fills.filter(isLoweringDieRollFill),
     damageTargetIds: failedTargetIds,
     outcomesByTargetId: new Map(
       input.outcomes.map((outcome) => [outcome.targetId, outcome]),
@@ -1614,7 +1604,7 @@ function withoutFailedSaveDamage(
 ):
   | { readonly tag: "ok"; readonly entries: readonly [] }
   | { readonly tag: "invalid"; readonly message: string } {
-  if (input.input.fills.some(isLoweringDie))
+  if (input.input.fills.some(isLoweringDieRollFill))
     return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
   return input.fills.damageRepeatSaves.length === 0
     ? { tag: "ok", entries: [] }
@@ -2543,7 +2533,7 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
   const damage = resolveUnitFeatureAreaDamageEntries({
     state: input.input.state,
     source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
+    loweringDice: input.input.fills.filter(isLoweringDieRollFill),
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
     halvingSaveAbility: input.savingThrowAbility,

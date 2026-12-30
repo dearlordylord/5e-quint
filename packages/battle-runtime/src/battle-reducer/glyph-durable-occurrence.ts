@@ -106,6 +106,7 @@ import type {
   BattleHoleId,
   BattleInterruptedProcedure,
   BattleSaveGatedConditionRepeatSavingThrowOutcomeHole,
+  BattleSourceDamageRollPenaltyRollHole,
   BattleSpellDamageReductionRollHole,
   BattleSpellTargetListSpatialFact,
   BattleState,
@@ -170,7 +171,9 @@ import { damageDispositionFillsValidation } from "./attack-damage-apply.ts";
 import {
   addDamageAmountForType,
   applyAvailableSpellDamageReduction,
+  applySourceDamageRollPenaltyFromRolls,
   availableSpellDamageReduction,
+  sourceDamageRollPenaltyRollHoleForDamageRoll,
   damageAmountByTypeAfterTargetAdjustments,
   spellDamageReductionRollForTarget,
   spellDamageReductionRollHole,
@@ -307,6 +310,7 @@ type GlyphExplosiveRuneSavingThrowOutcomes = Extract<
 >["outcomes"];
 type GlyphExplosiveRuneDamageResolutionHole =
   | BattleGlyphExplosiveRuneDamageRollHole
+  | BattleSourceDamageRollPenaltyRollHole
   | BattleSpellDamageReductionRollHole
   | BattleConcentrationSavingThrowHole
   | BattleAttackDamageDispositionHole
@@ -3011,15 +3015,20 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
       },
     };
   }
-  const rolled = glyphExplosiveRuneDamageRollCheck({
+  const penalized = glyphExplosiveRuneRollAfterPenalty({
     state: input.state,
-    source: glyphExplosiveRuneDamageRollSource(input.profile, input.effect),
-    hole: damageRollHole,
-    targetIds: areaMembership.affectedTargetIds,
-    damageRoll: areaMembership.damageRoll,
+    effect: input.effect,
+    rolled: glyphExplosiveRuneDamageRollCheck({
+      state: input.state,
+      source: glyphExplosiveRuneDamageRollSource(input.profile, input.effect),
+      hole: damageRollHole,
+      targetIds: areaMembership.affectedTargetIds,
+      damageRoll: areaMembership.damageRoll,
+    }),
+    rolls: areaMembership.spellDamageReductionRolls,
   });
-  if (rolled.tag !== "rolled") return rolled;
-  const { damageRoll, damageRollTotal, curseDamage } = rolled;
+  if (penalized.tag !== "ok") return penalized;
+  const { damageRoll, curseDamage, damageRollTotal, penaltyHoles } = penalized;
   const damageTargets = glyphExplosiveRuneDamageTargets({
     state: input.state,
     effect: input.effect,
@@ -3034,10 +3043,10 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
     },
   );
   if (
-    hasUnexpectedOrDuplicateFills(
-      areaMembership.spellDamageReductionRolls,
-      spellDamageReductionHoles,
-    )
+    hasUnexpectedOrDuplicateFills(areaMembership.spellDamageReductionRolls, [
+      ...penaltyHoles,
+      ...spellDamageReductionHoles,
+    ])
   ) {
     return { tag: "invalid", reason: "spellDamageReductionMismatch" };
   }
@@ -3265,6 +3274,58 @@ function glyphExplosiveRuneDamageTargets(input: {
     );
     return [{ target, damage: damageByType }];
   });
+}
+
+/**
+ * The rune's roll less the 1d8 that a glyph caster under Ray of Enfeeblement
+ * subtracts from its damage rolls (spells.md:4499).
+ */
+function glyphExplosiveRuneRollAfterPenalty(input: {
+  readonly state: BattleState;
+  readonly effect: GlyphExplosiveRuneOccurrenceActiveEffect;
+  readonly rolled: ReturnType<typeof glyphExplosiveRuneDamageRollCheck>;
+  readonly rolls: readonly GlyphExplosiveRuneSpellDamageReductionRollFill[];
+}):
+  | (Omit<
+      Extract<
+        ReturnType<typeof glyphExplosiveRuneDamageRollCheck>,
+        { readonly tag: "rolled" }
+      >,
+      "tag"
+    > & {
+      readonly tag: "ok";
+      readonly penaltyHoles: readonly { readonly holeId: BattleHoleId }[];
+    })
+  | Exclude<GlyphExplosiveRuneDamageLifecycleCheck, { readonly tag: "ok" }> {
+  const { rolled } = input;
+  if (rolled.tag !== "rolled") return rolled;
+  const { damageType } = input.effect.release;
+  const source = input.state.combatants.get(input.effect.sourceCombatantId);
+  const damage = addDamageAmountForType(
+    new Map(),
+    damageType,
+    rolled.damageRollTotal,
+  );
+  const hole = sourceDamageRollPenaltyRollHoleForDamageRoll(
+    source,
+    damage,
+    rolled.damageRoll.holeId,
+  );
+  const { roll, result } = applySourceDamageRollPenaltyFromRolls(
+    source,
+    damage,
+    rolled.damageRoll.holeId,
+    input.rolls,
+  );
+  if (result.tag === "needsHoles" && hole !== null)
+    return { tag: "needsHoles", holes: [hole] };
+  if (result.tag !== "ok") return glyphDamageReductionRefusal(result);
+  return {
+    ...rolled,
+    tag: "ok",
+    damageRollTotal: result.damageByType.get(damageType) ?? 0,
+    penaltyHoles: roll === undefined ? [] : [roll],
+  };
 }
 
 function glyphExplosiveRuneSpellDamageReductionHoles(input: {
