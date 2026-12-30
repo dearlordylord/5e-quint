@@ -349,6 +349,31 @@ describe.each(MODES)(
       expect(ended.state.currentTurnStart).toBe("started");
     });
 
+    test("scene 25: a creature that an area kills makes no repeated save", () => {
+      const opened = laid(
+        started(
+          wizard(),
+          who(C, 15, "druid", ["hold_person"]),
+          fighter(1, 7),
+          next(),
+        ),
+        SPHERE,
+      );
+      const turn = turnOf(opened, C);
+      const held = play(turn, cast(turn, "hold_person"), {
+        spellTargetList: (hole) =>
+          spellTargetListFill(hole, C, "hold_person", [A]),
+        savingThrowOutcome: failsAlone(A),
+      }).session;
+
+      const ended = failsIn(turnOf(held, A), A, SPHERE, restore);
+
+      expect(
+        askedOf(ended, "savingThrowOutcome").map(({ ability }) => ability),
+      ).toEqual(["dex"]);
+      expect(outcome(ended.session)).toMatchObject({ life: "dead", next: B });
+    });
+
     test("scene 22: Spirit Guardians still act after a Sphere", () => {
       const opened = laid(
         started(

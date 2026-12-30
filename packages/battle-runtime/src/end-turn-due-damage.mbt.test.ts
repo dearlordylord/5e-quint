@@ -217,7 +217,9 @@ const AREA_TAGS: readonly AreaTag[] = [
 
 /** The turn of a creature that these areas hold, before it ends. */
 function playInAreas(scene: AreaScene): BattlePlay {
-  const { familiar, hitPoints, arrows, lastInRound } = scene;
+  const { familiar, hitPoints, lastInRound } = scene;
+  // The arrow itself would drop the Cat before its turn: the model shoots none.
+  const arrows = familiar ? 0 : scene.arrows;
   const areas = quintAreas(scene.areas);
   const archer = archers[0]!;
   const owner = combatantId("owner");
@@ -283,8 +285,11 @@ const casterOf = (
 
 const turnOf = (initial: BattleRuntimeSession, id: CombatantId) => {
   let session = initial;
-  while (currentActorId(session.state) !== id)
+  while (currentActorId(session.state) !== id) {
+    if (!session.state.combatants.has(id))
+      throw new Error(`${id} has left the battle and takes no turn.`);
     session = endTurn(session).session;
+  }
   return session;
 };
 

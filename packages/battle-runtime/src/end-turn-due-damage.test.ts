@@ -181,7 +181,10 @@ const deathSaves = (session: BattleRuntimeSession) =>
   requireCombatant(session.state, burning).zeroHpLifecycle;
 
 // The Cleric has warded the creature and holds Phantasmal Killer on it.
-const hauntedAndBurned = () => {
+const hauntedAndBurned = (
+  others: readonly ReturnType<typeof caster>[] = [],
+  creature: Partial<Seed> = {},
+) => {
   const opened = started(
     caster(cleric, 30, "cleric", [], {
       classLevels: [{ className: "cleric", level: 7 }],
@@ -196,7 +199,8 @@ const hauntedAndBurned = () => {
       }),
     }),
     caster(wizard, 20, "wizard", ["acid_arrow"]),
-    caster(burning, 10, "fighter", []),
+    ...others,
+    caster(burning, 10, "fighter", [], creature),
   );
   const bonded = play(opened, cast(opened, "warding_bond"), {
     targetChoice: (hole) =>
@@ -207,7 +211,7 @@ const hauntedAndBurned = () => {
         burning,
       ),
   }).session;
-  const round = laterTurn(bonded, 3);
+  const round = laterTurn(bonded, 3 + others.length);
   const haunted = play(round, cast(round, "phantasmal_killer"), {
     targetChoice: (hole) =>
       spellTargetFill(hole, "phantasmal_killer", cleric, burning),
@@ -215,8 +219,14 @@ const hauntedAndBurned = () => {
     rolledDice: (hole) => dice(hole, [1, 1, 1, 1]),
     concentrationSavingThrow: keeps,
   }).session;
-  const session = endTurn(acidArrow(endTurn(haunted).session)).session;
-  expect(hp(session, burning)).toBe(36);
+  const session = [wizard, ...others].reduce(
+    (current) => endTurn(acidArrow(current)).session,
+    endTurn(haunted).session,
+  );
+  // The spell's 4 and each arrow's 4 are halved.
+  expect(hp(session, burning)).toBe(
+    Number(creature.currentHp ?? 40) - 4 - 2 * others.length,
+  );
   expect(concentrates(session, cleric)).toBe(true);
   return session;
 };
@@ -389,6 +399,105 @@ describe.each([
     expect(hp(ended.session, burning)).toBe(33);
   });
 
+  // rules-glossary.md:672: "A dead creature has no Hit Points". A73: it "makes no
+  // rolls, saves, or choices". So nothing damages it any more, and Warding Bond
+  // (spells.md:5880) shares only what the creature takes.
+  const strongWizards = () => [
+    caster(wizard, 20, "wizard", [], {
+      classLevels: [{ className: "wizard", level: 5 }],
+      spellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("acid_arrow")],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      }),
+    }),
+    caster(otherWizard, 15, "wizard", ["acid_arrow"]),
+  ];
+  // A level 3 arrow leaves 3d4, and the other one 2d4.
+  const stronglyBurned = (session: BattleRuntimeSession) =>
+    endTurn(acidArrow(endTurn(acidArrow(session, 5)).session)).session;
+  const TWELVE_THEN_EIGHT = later([4, 4, 4], [4, 4]);
+
+  const sharedWithABlessedCleric = (maxHp: number) => {
+    const opened = started(
+      caster(cleric, 30, "cleric", ["warding_bond", "bless"]),
+      ...strongWizards(),
+      caster(burning, 10, "fighter", [], { currentHp: 5, maxHp }),
+    );
+    const bonded = play(opened, cast(opened, "warding_bond"), {
+      targetChoice: (hole) =>
+        linkedDefenseResistanceDamageShareSpellTargetFill(
+          hole,
+          "warding_bond",
+          cleric,
+          burning,
+        ),
+    }).session;
+    const round = laterTurn(bonded, 4);
+    const blessed = play(round, cast(round, "bless"), {
+      spellTargetList: (hole) =>
+        spellTargetListFill(hole, cleric, "bless", [cleric]),
+    }).session;
+    const session = stronglyBurned(endTurn(blessed).session);
+    // The arrows' 5 and 4 are halved to 2 each, and the Cleric takes as much.
+    expect([hp(session, burning), hp(session, cleric)]).toEqual([1, 36]);
+    return ends(session, {
+      rolledDice: TWELVE_THEN_EIGHT,
+      concentrationSavingThrow: keeps,
+    });
+  };
+
+  test("acid due after a deadly one leaves the bond's caster alone", () => {
+    // 12 is halved to 6: 5 more than the 1 Hit Point left, its maximum.
+    const ended = sharedWithABlessedCleric(5);
+    expect(deathSaves(ended.session)).toMatchObject({
+      deathSaves: { tag: "dead" },
+    });
+    expect(askedOf(ended, "concentrationSavingThrow")).toHaveLength(1);
+    expect(hp(ended.session, cleric)).toBe(30);
+  });
+
+  test("control: a dying creature still shares the acid that follows", () => {
+    const ended = sharedWithABlessedCleric(40);
+    expect(deathSaves(ended.session)).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { failures: 1 } },
+    });
+    expect(askedOf(ended, "concentrationSavingThrow")).toHaveLength(2);
+    expect(hp(ended.session, cleric)).toBe(26);
+  });
+
+  test.each([
+    [
+      "a creature that the first acid kills makes no save for the second",
+      10,
+      2,
+    ],
+    ["control: a creature that the first acid drops still makes it", 40, 3],
+  ] as const)("%s", (_name, maxHp, savesAsked) => {
+    const opened = started(
+      caster(cleric, 25, "wizard", ["hideous_laughter"]),
+      ...strongWizards(),
+      caster(burning, 10, "fighter", [], { currentHp: 10, maxHp }),
+    );
+    const laughing = endTurn(
+      play(opened, cast(opened, "hideous_laughter"), {
+        spellTargetList: (hole) =>
+          spellTargetListFill(hole, cleric, "hideous_laughter", [burning]),
+        savingThrowOutcome: wisdom(false),
+      }).session,
+    ).session;
+    const session = stronglyBurned(laughing);
+    expect(hp(session, burning)).toBe(1);
+
+    // The turn's own save, and one for each acid that the creature takes.
+    const ended = ends(session, {
+      savingThrowOutcome: wisdom(false, false, false),
+      rolledDice: TWELVE_THEN_EIGHT,
+    });
+
+    expect(askedOf(ended, "savingThrowOutcome")).toHaveLength(savesAsked);
+  });
+
   test("control: a turn with nothing due asks nothing", () => {
     const session = started(caster(burning, 20, "fighter", []), ...wizards());
     expect(ends(session).asked).toEqual([]);
@@ -435,6 +544,24 @@ describe("answers at the end of a turn", () => {
     );
     expect(kinds(broken)).toEqual([]);
     expect(hp(broken.session, burning)).toBe(35);
+  });
+
+  test("nor beside the question of a later acid", () => {
+    // 8 - 6 = 2 Hit Points. The first acid's 1 ends Phantasmal Killer, and the
+    // second one's 1 drops the Orc.
+    const table = ending(
+      hauntedAndBurned([caster(otherWizard, 15, "wizard", ["acid_arrow"])], {
+        currentHp: 8,
+        ...relentless(),
+      }),
+    );
+    const failed = rolls(rolls(saveFails(table)));
+    expect(kinds(failed)).toEqual(["rolledDice", "concentrationSavingThrow"]);
+    const broken = answered(
+      failed,
+      loses(askedHole(failed, "concentrationSavingThrow")),
+    );
+    expect(kinds(broken)).toEqual(["attackDamageDisposition"]);
   });
 
   test("a save for Concentration that is already lost is refused", () => {

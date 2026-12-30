@@ -462,3 +462,53 @@ test("orders Sleep's failed repeat save before Self-Restoration removes Poisoned
     Round(Number(state.initiative.round) + 1),
   );
 });
+
+// ASSUMPTIONS.md A73: a dead creature "makes no rolls, saves, or choices".
+test.each([
+  ["a Monk that the acid kills chooses and saves nothing more", 7, "resolved"],
+  ["control: a Monk that the acid drops still does", 40, "needsHoles"],
+] as const)("%s", (_name, maxHp, expected) => {
+  const { state } = opening();
+  const frail = {
+    ...state,
+    combatants: new Map(state.combatants).set(spellTargetId, {
+      ...requireCombatant(state, spellTargetId),
+      hp: Hp(1),
+      maxHp: Hp(maxHp),
+    }),
+  };
+  const fills: BattleFill[] = [];
+  const resolve = () =>
+    endTurn({ state: frail, actorId: spellTargetId, fills });
+  const order = requireResultHole(resolve(), "endTurnOccurrenceOrder");
+  const damage = order.occurrences.find(
+    ({ kind }) => kind === "spellTurnEndDamage",
+  );
+  if (damage === undefined) throw new Error("Expected the acid.");
+  fills.push({
+    kind: "endTurnOccurrenceOrder",
+    holeId: order.holeId,
+    value: {
+      occurrenceIds: [
+        damage.occurrenceId,
+        ...order.occurrences
+          .map(({ occurrenceId }) => occurrenceId)
+          .filter((id) => id !== damage.occurrenceId),
+      ],
+    },
+  });
+  // 8 damage is 7 more than the 1 Hit Point left.
+  fills.push(
+    damageRollFillWithGroups(requireResultHole(resolve(), "rolledDice"), [
+      [4, 4],
+    ]),
+  );
+  fills.push(
+    concentrationSavingThrowFill(
+      requireResultHole(resolve(), "concentrationSavingThrow"),
+      true,
+    ),
+  );
+
+  expect(resolve().tag).toBe(expected);
+});
