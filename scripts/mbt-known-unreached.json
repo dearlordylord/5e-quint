@@ -3,9 +3,6 @@
     "doFirstLeapFindsNobody",
     "doResolveStep0DamageNoDuplicate"
   ],
-  "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts": [
-    "doFillRepeatSaveSuccess"
-  ],
   "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts": [
     "doFillConditionSavingThrow",
     "doFillDamageHigh",
