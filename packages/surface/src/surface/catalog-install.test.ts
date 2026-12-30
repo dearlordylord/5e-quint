@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 
-import { Option } from "effect";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import armorChainMailInput from "../../content/armor_chain_mail.json";
 import goblinWarriorInput from "../../content/stat_block_goblin_warrior.json";
+import mushroomPublication from "../../fixtures/hit-dice-relation.surface.json";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { installSrdSurface, installSrdSurfaceText } from "./catalog-install.ts";
 import type { SurfaceMechanicsAdmission } from "./mechanics-admission.ts";
+import { decodeMushroomCollections } from "./mushroom-collections.ts";
 import {
   statBlockMechanicsPath,
   unitMechanicsPath,
@@ -265,6 +267,192 @@ describe("atomic Surface catalog installation", () => {
               code: "duplicateSpellcastingClassName",
               className: "bard",
               unitIds: ["class_bard", "synthetic_duplicate_bard_class"],
+            },
+          },
+        },
+      ],
+    });
+  });
+});
+
+const reefEdgeId = "synthetic_reef_edge";
+const reefFollowupId = "synthetic_reef_followup";
+const plainEdgeId = "synthetic_plain_edge";
+type PublishedMember =
+  (typeof mushroomPublication.unitCollection.units)[number];
+
+function decodedMushroom(
+  author: (member: PublishedMember) => unknown = (member) => member,
+) {
+  return Result.getOrThrow(
+    decodeMushroomCollections({
+      ...mushroomPublication,
+      unitCollection: {
+        ...mushroomPublication.unitCollection,
+        units: mushroomPublication.unitCollection.units.map(author),
+      },
+    }),
+  );
+}
+
+function followupWithSource(sourceUnitId: string) {
+  return (member: PublishedMember) =>
+    member.mechanics.family === "cunning_strike"
+      ? {
+          ...member,
+          mechanics: {
+            ...member.mechanics,
+            trigger: { ...member.mechanics.trigger, sourceUnitId },
+          },
+        }
+      : member;
+}
+
+describe("Surface installation with a collection", () => {
+  test("installs collection records beside SRD records without inventing provenance", () => {
+    const checked: string[] = [];
+    const result = installSrdSurface({
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: decodedMushroom(),
+      admitCollectionUnit: ({ unitId, installed }) => {
+        checked.push(unitId);
+        for (const id of [unitId, armorChainMailInput.id]) {
+          expect(Option.getOrThrow(installed.getUnit(id))).not.toHaveProperty(
+            "provenance",
+          );
+        }
+        expect(Option.isSome(installed.getStatBlock(goblinWarriorId))).toBe(
+          true,
+        );
+        return { tag: "admitted" };
+      },
+    });
+    if (result.tag !== "accepted")
+      throw new Error(JSON.stringify(result.issues));
+
+    const collectionIds = [plainEdgeId, reefEdgeId, reefFollowupId];
+    expect(checked).toEqual(collectionIds);
+    const entries = result.catalog.unitCatalog.listUnits();
+    expect(entries.map(({ owner, record }) => [owner, record.id])).toEqual([
+      ["srd-5.2.1", armorChainMailInput.id],
+      ...collectionIds.map((id) => ["mushroom-playbook", id]),
+    ]);
+    for (const { owner, record } of entries) {
+      expect("provenance" in record).toBe(owner === "srd-5.2.1");
+    }
+  });
+
+  test("treats an undefined collection as the default installation", () => {
+    const input = {
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: undefined,
+    };
+    const result = installSrdSurface(input);
+
+    if (result.tag !== "accepted")
+      throw new Error(JSON.stringify(result.issues));
+    expect(result.catalog.unitCatalog.listUnits()).toEqual([
+      armorChainMailInput,
+    ]);
+  });
+
+  test("reports the collection owner's refusals together with a failed catalog build", () => {
+    const checkedKinds: string[] = [];
+    const result = installSrdSurface({
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: decodedMushroom((member) =>
+        member.id === plainEdgeId
+          ? { ...member, id: armorChainMailInput.id }
+          : member,
+      ),
+      admitCollectionUnit: ({ unitId, installed }) => {
+        const root = Option.getOrThrow(installed.getUnit(unitId));
+        checkedKinds.push(`${unitId}:${root.kind}`);
+        return unitId === reefFollowupId
+          ? { tag: "admitted" }
+          : {
+              tag: "rejected",
+              issues: [
+                {
+                  reason: "unsupported_mechanics",
+                  mechanicsPath: unitAcFormulaPath,
+                  message: "The collection root is not admitted.",
+                },
+              ],
+            };
+      },
+    });
+
+    // The colliding root is checked as the collection wrote it, not as the
+    // SRD armor that holds the same id.
+    expect(checkedKinds).toEqual([
+      `${armorChainMailInput.id}:class_feature`,
+      `${reefEdgeId}:class_feature`,
+      `${reefFollowupId}:class_feature`,
+    ]);
+    const refusal = (id: string) => ({
+      phase: "admission",
+      root: { kind: "unit", id },
+      reason: "unsupported_mechanics",
+      mechanicsPath: unitAcFormulaPath,
+      message: "The collection root is not admitted.",
+    });
+    expect(result).toEqual({
+      tag: "rejected",
+      issues: [
+        {
+          phase: "decode",
+          issue: {
+            kind: "unit-catalog",
+            issue: {
+              code: "duplicateInstalledRecordId",
+              id: armorChainMailInput.id,
+              locations: [
+                { owner: "srd-5.2.1", family: "unit" },
+                { owner: "mushroom-playbook", family: "unit" },
+              ],
+            },
+          },
+        },
+        {
+          phase: "decode",
+          issue: {
+            kind: "unit-catalog",
+            issue: { code: "duplicateUnitId", unitId: armorChainMailInput.id },
+          },
+        },
+        refusal(armorChainMailInput.id),
+        refusal(reefEdgeId),
+      ],
+    });
+  });
+
+  test("refuses a dangling collection dependency even when its owner admits the root", () => {
+    const install = (sourceUnitId: string) =>
+      installSrdSurface({
+        raw: portableSurface,
+        mechanicsAdmission: noMechanicsIssues,
+        mushroom: decodedMushroom(followupWithSource(sourceUnitId)),
+        admitCollectionUnit: () => ({ tag: "admitted" }),
+      });
+
+    expect(install(plainEdgeId).tag).toBe("accepted");
+    expect(install("synthetic_missing_edge")).toEqual({
+      tag: "rejected",
+      issues: [
+        {
+          phase: "decode",
+          issue: {
+            kind: "unit-catalog",
+            issue: {
+              code: "danglingCollectionDependency",
+              unitId: reefFollowupId,
+              fieldPath: "mechanics.trigger.sourceUnitId",
+              targetKind: "unit",
+              targetId: "synthetic_missing_edge",
             },
           },
         },

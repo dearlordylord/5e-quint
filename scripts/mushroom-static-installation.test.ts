@@ -16,6 +16,7 @@ import {
 } from "../packages/battle-runtime/src/unit-feature-support.ts";
 import { admitCharacterDefinitionMechanicsGraph } from "../packages/character-creation-runtime/src/character-definition-projection.ts";
 import rogueInput from "../packages/surface/content/class_rogue.json";
+import uncannyDodgeInput from "../packages/surface/content/rogue_uncanny_dodge.json";
 import reefPublication from "../packages/surface/fixtures/hit-dice-relation.surface.json";
 import srdPublication from "../packages/surface/publication/srd-surface.json";
 
@@ -27,6 +28,7 @@ const rogue = unitId("class_rogue");
 
 function collection(
   variant: "original" | "unsupported" | "unearned" | "wrong-grant",
+  extraUnits: readonly unknown[] = [],
 ) {
   const { provenance: _provenance, ...classFacts } = rogueInput;
   const shape = reefPublication.unitCollection;
@@ -82,6 +84,7 @@ function collection(
         ...shape,
         units: [
           ...units,
+          ...extraUnits,
           {
             ...classFacts,
             id: reef,
@@ -201,6 +204,9 @@ test.each(["original", "unearned"] as const)(
         .sourceUnitId,
     ).toBe(source);
     expect(units.requireUnit(source).owner).toBe("mushroom-playbook");
+    for (const { owner, record: installed } of units.listUnits()) {
+      expect("provenance" in installed).toBe(owner === "srd-5.2.1");
+    }
     expect(
       battleAttackDamageRiderSupportForUnit(units.requireUnit(source).record),
     ).toBe("attackDamageRider");
@@ -274,4 +280,79 @@ test("installed ids cannot satisfy a collection class grant of the wrong Unit ki
     ]),
   });
   expect(result).not.toHaveProperty("catalog");
+});
+
+const secondFollowup = unitId("synthetic_second_followup");
+const unrecognised = unitId("synthetic_reef_dodge");
+
+function secondFollowupWithSource(sourceUnitId: string) {
+  return reefPublication.unitCollection.units.flatMap((record) =>
+    record.mechanics.family === "cunning_strike"
+      ? [
+          {
+            ...record,
+            id: secondFollowup,
+            name: "Synthetic Second Follow-up",
+            mechanics: {
+              ...record.mechanics,
+              trigger: { ...record.mechanics.trigger, sourceUnitId },
+            },
+          },
+        ]
+      : [],
+  );
+}
+
+function refusedUnitIds(extraUnits: readonly unknown[]) {
+  const result = installSrdSurface({
+    raw: srdPublication,
+    mechanicsAdmission: canonicalAdmission,
+    mushroom: collection("original", extraUnits),
+    admitCollectionUnit,
+  });
+  expect(result).not.toHaveProperty("catalog");
+  return result.tag === "rejected"
+    ? result.issues.flatMap((issue) =>
+        issue.phase === "admission" ? [issue.root.id] : [],
+      )
+    : [];
+}
+
+test("refuses a collection root whose family no owner recognises", () => {
+  const { provenance: _provenance, ...dodgeFacts } = uncannyDodgeInput;
+  expect(
+    refusedUnitIds([
+      { ...dodgeFacts, id: unrecognised, name: "Synthetic Reef Dodge" },
+    ]),
+  ).toEqual([unrecognised]);
+});
+
+test("refuses a second Follow-up whose source is dangling", () => {
+  expect(refusedUnitIds(secondFollowupWithSource("synthetic_missing"))).toEqual(
+    [secondFollowup],
+  );
+});
+
+test("an installation without a collection keeps the plain SRD catalog", () => {
+  const result = installSrdSurface({
+    raw: srdPublication,
+    mechanicsAdmission: canonicalAdmission,
+  });
+  if (result.tag === "rejected") throw new Error(JSON.stringify(result.issues));
+  const { unitCatalog, statBlockCatalog } = result.catalog;
+  const withoutExcerpt = ({
+    rulesExcerpt: _rulesExcerpt,
+    ...record
+  }: {
+    readonly rulesExcerpt: string;
+  }) => record;
+
+  expect(unitCatalog.listUnits()).toEqual(
+    srdPublication.units.map(withoutExcerpt),
+  );
+  expect(statBlockCatalog.listStatBlocks()).toEqual(
+    srdPublication.statBlocks.map(withoutExcerpt),
+  );
+  expect(unitCatalog.requireUnit(rogue).provenance.kind).toBe("srd-5.2.1");
+  expect(Option.isNone(unitCatalog.getUnit(edge))).toBe(true);
 });
