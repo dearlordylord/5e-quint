@@ -59,7 +59,6 @@ import {
   rolledDiceGroup,
   startBattleSessionRight,
   statBlockCreatureInit,
-  testCharacterD20Statistics,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
@@ -85,7 +84,6 @@ type CheckValue = Parameters<typeof abilityCheckFill>[1];
 
 const helperId = fighterId;
 const allyId = combatantId("fallen-ally");
-const bardId = combatantId("lore-bard");
 const DC = 10;
 
 const dyingWith = (successes: 0 | 1 | 2, failures: 0 | 1 | 2) =>
@@ -120,9 +118,10 @@ const KNOCKED_OUT = {
 const battle = (
   ally: Seed,
   helper: Seed = {},
-  others: Parameters<
-    typeof startBattleSessionRight
-  >[0]["combatants"][number][] = [statBlockCreatureInit({ initiative: 5 })],
+  options: Pick<
+    Parameters<typeof startBattleSessionRight>[0],
+    "initialHandGrapples"
+  > = {},
 ): BattlePlay =>
   openedPlay(
     startBattleSessionRight({
@@ -130,8 +129,9 @@ const battle = (
       combatants: [
         characterSeed({ ...helper, combatantId: helperId, initiative: 20 }),
         characterSeed({ ...ally, combatantId: allyId, initiative: 10 }),
-        ...others,
+        statBlockCreatureInit({ initiative: 5 }),
       ],
+      ...options,
     }),
   );
 
@@ -249,20 +249,15 @@ describe("Help to stabilize a dying creature", () => {
       "a weapon attack",
     );
     const hurt = playedThrough(stable, strike, (hole) => {
-      switch (hole.kind) {
-        case "targetChoice":
-          return attackTargetFill(hole, helperId, allyId);
-        case "attackRoll":
-          return attackRollFill(hole, {
-            total: 25,
-            naturalD20: 15,
-            rollMode: "advantage",
-          });
-        case "rolledDice":
-          return damageRollFillWithGroups(hole, [[2, 2]]);
-        default:
-          throw new Error(`Unexpected question ${hole.kind}.`);
-      }
+      if (hole.kind === "targetChoice")
+        return attackTargetFill(hole, helperId, allyId);
+      if (hole.kind === "attackRoll")
+        return attackRollFill(hole, {
+          total: 25,
+          naturalD20: 15,
+          rollMode: "advantage",
+        });
+      return damageRollFillWithGroups(hole, [[2, 2]]);
     });
     const saves = deathSaves(stateOf(hurt));
     expect(saves.tag).toBe("dying");
@@ -365,14 +360,10 @@ describe("the Wisdom (Medicine) check", () => {
   });
 
   test("of a helper that a creature grapples", () => {
-    const grappled = openedPlay(
-      startBattleSessionRight({
-        battleId: battleId("help-stabilize-grappled"),
-        combatants: [
-          characterSeed({ combatantId: helperId, initiative: 20 }),
-          characterSeed({ ...DYING, combatantId: allyId, initiative: 10 }),
-          statBlockCreatureInit({ initiative: 5 }),
-        ],
+    const grappled = battle(
+      DYING,
+      {},
+      {
         initialHandGrapples: [
           {
             grapplerId: goblinId,
@@ -380,7 +371,7 @@ describe("the Wisdom (Medicine) check", () => {
             escapeDc: difficultyClass(13),
           },
         ],
-      }),
+      },
     );
     expect(theFirstAid(grappled).hole).not.toHaveProperty("rollMode");
     expect(deathSaves(stateOf(helped(grappled, DC)))).toEqual({
@@ -462,55 +453,24 @@ describe("the Wisdom (Medicine) check", () => {
   });
 
   // classes.md, Bard, Cutting Words: "When a creature that you can see within 60
-  // feet of yourself ... succeeds on an ability check ..., you can take a Reaction".
+  // feet of yourself ... succeeds on an ability check ..., you can take a
+  // Reaction". The helper lowers its own check, so nobody has to place it.
   test.each([
     { roll: 1, tag: "stable" },
     { roll: 3, tag: "dying" },
   ])("12 less $roll by Cutting Words leaves it $tag", ({ roll, tag }) => {
     const words = cuttingWordsUnit();
-    const play = battle(DYING, {}, [
-      characterSeed({
-        combatantId: bardId,
-        displayName: "Lore Bard",
-        initiative: 5,
-        classLevels: [{ className: "bard", level: 3 }],
-        attack: null,
-        resources: [cuttingWordsResource({ unit: words, usesRemaining: 1 })],
-        characterUnitRefs: [reactionModifierUnitRef(words.id)],
-      }),
-    ]);
-    const { act, hole } = theFirstAid(play);
-    const placing = resolveBattleSubject({
-      state: stateOf(play),
-      subject: act.subject,
-      fills: [checkFill(hole, 12)],
+    const play = battle(DYING, {
+      classLevels: [{ className: "bard", level: 3 }],
+      resources: [cuttingWordsResource({ unit: words, usesRemaining: 1 })],
+      characterUnitRefs: [reactionModifierUnitRef(words.id)],
     });
-    const request = required(
-      requireResultHole(placing, "abilityCheck")
-        .reactionReductionRangeFactRequests?.[0],
-      "the Bard's range request",
-    );
+    const { act, hole } = theFirstAid(play);
     const window = asking(
       resolveBattleSubject({
         state: stateOf(play),
         subject: act.subject,
-        fills: [
-          {
-            ...abilityCheckFill(hole, 12),
-            spatialFacts: [
-              required(hole.helperReachRequest, "a reach request"),
-            ],
-            reactionReductionRangeFacts: [
-              {
-                kind: "reactionRollOrDamageReductionTargetWithinRange",
-                targetId: helperId,
-                reactorId: request.reactorId,
-                sourceProcedureRef: request.sourceProcedureRef,
-                rangeFeet: request.rangeFeet,
-              },
-            ],
-          },
-        ],
+        fills: [checkFill(hole, 12)],
       }),
     );
     const decision = required(
@@ -527,7 +487,7 @@ describe("the Wisdom (Medicine) check", () => {
         state: window,
         fill: interruptDecisionFill(decision.decisionHole, {
           kind: "resolve",
-          responderId: bardId,
+          responderId: helperId,
           choice: {
             kind: "reactionRollOrDamageReduction",
             procedureRef: choice.modifier.procedureRef,
