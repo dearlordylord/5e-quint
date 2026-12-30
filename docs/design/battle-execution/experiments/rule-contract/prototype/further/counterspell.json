@@ -1,0 +1,66 @@
+{
+  "id": "counterspell",
+  "name": "Counterspell",
+  "srd": [
+    {
+      "at": "spells.md:1492",
+      "quote": "Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components"
+    },
+    {
+      "at": "spells.md:1497",
+      "quote": "The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn't expended."
+    }
+  ],
+  "omits": [
+    "with Verbal, Somatic, or Material components. (No spell here has none.)"
+  ],
+  "spell": {
+    "level": 3,
+    "time": "reaction"
+  },
+  "statements": [
+    {
+      "kind": "before",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "any",
+        "caster": "another",
+        "target": "anyone"
+      },
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "caster"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "caster",
+          "feet": 60
+        }
+      ],
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "caster",
+          "ability": "con",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onFail": [
+            {
+              "kind": "cancel"
+            }
+          ],
+          "onSuccess": []
+        }
+      ]
+    }
+  ]
+}

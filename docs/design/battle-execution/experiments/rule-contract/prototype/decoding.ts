@@ -15,7 +15,7 @@ const report = (ok: boolean, line: string) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${line}`);
 };
 
-const files = ["rules/", "neighbours/"].flatMap((folder) =>
+const files = ["rules/", "neighbours/", "further/"].flatMap((folder) =>
   readdirSync(new URL(folder, here)).map(
     (file) => new URL(folder + file, here),
   ),
@@ -29,7 +29,7 @@ for (const file of files) {
   }
 }
 
-for (const file of ["core.ts", "schema.ts"]) {
+for (const file of ["core.ts", "truth.ts", "world.ts", "schema.ts"]) {
   const code = read(new URL(file, here));
   const known = files
     .map((rule) => decodeRule(JSON.parse(read(rule))))

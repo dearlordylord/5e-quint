@@ -1,177 +1,221 @@
-# Can one Core play rules that are only JSON?
+# Does the contract hold when the rules get hard?
 
-Yes for the five rules it was asked about. Shield, Uncanny Dodge, Hold Person, Warding Bond and Graze are [JSON files](rules/) made of the five statements from the [decision](../README.md). [core.ts](core.ts) orders, asks, charges and restores, and names none of them. All 23 scenes of the independently frozen fight play as frozen, in every order of installation and after a restart at every question.
+Yes for nine of ten hard rules, but the vocabulary keeps growing. The first version of this prototype played its first five rules and failed on most of [ten harder ones](../second-author/README.md). This second version adds general laws to Core and rewrites those ten rules in [further/](further/). Counterspell, both Fireball orders, Fire Shield, Feather Fall, Nick, Bless with Bane, Sanctuary, Relentless Endurance and Hellish Rebuke now play exactly as [frozen](../expectations/further-rules.ts), with the same five kinds of statement. Great Weapon Fighting stays unwritten on purpose.
 
-**Status.** Fixture evidence on a disposable Core. No Battle Runtime, Quint model-based testing (MBT) or public MCP play ran, and nobody has reviewed it. I wrote the forms, the Core and the judge. The fight came from another author, and I opened it after committing the forms, the five rules and a complete Core at `044df9253d`. [Three things changed after that](#what-changed-after-i-saw-the-frozen-fight).
+The price is a Core twice as large. One question is left for the lead: [is an option with a price still a `give`?](#did-anything-overturn-the-contract)
 
-## What does an author write?
+**Status.** Fixture evidence on a disposable Core. No Battle Runtime, Quint model-based testing (MBT) or public MCP play ran, and nobody has reviewed it. I did not write the first version, the frozen scenes or the outside author's rules. I had read all of them, and the review of the first version, before I wrote any of this.
 
-This is Uncanny Dodge without its header. "When an attacker that you can see hits you with an attack roll, you can take a Reaction to halve the attack's damage against you" (`classes.md:7087`).
+## What does an author write now?
+
+This is Sanctuary without its header, its duration and its endings. "Any creature who targets the warded creature with an attack roll [...] must succeed on a Wisdom saving throw or either choose a new target or lose the attack" (`spells.md:4709`).
 
 ```json
 {
-  "kind": "after",
+  "kind": "before",
   "event": {
-    "kind": "attack_hit",
-    "attacker": "anyone",
+    "kind": "attack_aimed",
+    "attacker": "another",
     "target": "me",
     "weapon": "any"
   },
-  "if": [{ "kind": "sees", "who": "me", "whom": "attacker" }],
-  "may": { "by": "me", "pay": ["reaction"] },
   "do": [
     {
-      "kind": "begin",
-      "on": "me",
-      "lasts": { "kind": "this_attack" },
-      "statements": [
+      "kind": "save",
+      "who": "attacker",
+      "ability": "wis",
+      "dc": { "kind": "spell_save_dc", "of": "source" },
+      "onFail": [
+        { "kind": "cancel" },
         {
-          "kind": "change",
-          "amount": "damage_taken",
-          "from": "this_attack",
-          "by": "half_damage"
+          "kind": "attack",
+          "by": "attacker",
+          "weapon": "of_this_attack",
+          "at": "another",
+          "orNobody": true
         }
-      ]
+      ],
+      "onSuccess": []
     }
   ]
 }
 ```
 
-The author says nothing about the damage dice, Shield, the Reaction being spent, saving, or the next attack. A rule begins another rule for a time, and that one has the same five statements. `me` has the rule and `source` began it. The event binds everyone else.
+No word says "choose a new target". The attack is cancelled and another may be made. The outside author had found no second rule for that word, and it turned out that none is needed.
 
-[schema.ts](schema.ts) accepts a word only where it means something. [decoding.ts](decoding.ts) makes 20 mistakes, and each is refused at the place of the mistake. Among them are the traps that caught the [outside author](../../second-author/README.md).
+A spell's header now says how it is cast: its time, and its targets or its area. A target that the text doesn't let you choose is refused before anything is paid. A target that you may choose but that can't be affected still costs the slot (`spells.md:236`). So "that you can see within range" belongs in the header, and "Humanoid" stays an `if`.
 
-| Trap                                         | Now                                                                                                      |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A cost on a modifier was ignored             | `change` and `give` have no place for a cost or a decider                                                |
-| A cost without anybody to decide             | The price is inside `may`, beside the decider. "Free" must be written as `nothing`                       |
-| The attacker put the damage before the Dodge | Core puts a change to this attack before its damage                                                      |
-| The second attack was halved too             | A halving that lasts `this_attack` can name no other, and one that lasts longer can't name `this_attack` |
+The author still says nothing about order, saving, simultaneous damage, who may answer a casting, or when a slot is spent.
 
-Some mistakes still decode and only a play finds them. I tried Shield as `after` the hit, Uncanny Dodge as `before` it, and Graze with `any` weapon. A forgotten `if` also decodes.
+## Which laws does Core have now?
 
-## What does Core do with it?
+None of them knows a rule. Each has a scene that fails when the law is broken.
 
-The Rogue has Shield and the Bond, and the Cleric holds a third creature with Hold Person. This is the frozen scene `shield-then-graze`.
+| Law                                    | What it does                                                                                                                                                                                                             | What it needed from authors |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| Check, propose, commit                 | An unlawful action is refused and costs nothing. A casting is proposed, others answer it, and only then is its slot expended. A countered one has wasted its Reaction or action and keeps its slot (`spells.md:1497`)    | `cancel`                    |
+| A Reaction spell is a casting          | Whoever pays `casting` casts. Shield, Feather Fall and Counterspell can be countered                                                                                                                                     | Nothing                     |
+| One fact can concern several creatures | Everybody saves, the dice are rolled once, every amount and every drop to 0 is settled, all is taken, all consequences are collected, and only then is anything done                                                     | Nothing                     |
+| The same spell counts once             | Of several castings on one creature the most recent applies (`spells.md:254`). Nothing that a casting begins here depends on its slot, so all are equally potent                                                         | Nothing                     |
+| What changes an amount comes before it | Core reads which amounts of this attack a clause can change, also behind a save or a choice, and puts it before the damage. A harmless gift for this attack is an ordinary tie                                           | Nothing                     |
+| Damage knows its attack                | Work can be owed at the hit and wait until the attack is over, as [ruling A112](../../../../../assumptions/rolls-hits-and-reactions.md#a112-fire-shields-damage-comes-once-the-attack-is-over-whatever-the-hit-did) says | `wait`                      |
+| What is true is read in one place      | Conditions, this attack, the damage's dealer and a Speed of 0 mean the same for every reader ([truth.ts](truth.ts))                                                                                                      | Nothing                     |
 
-```text
-attack roll 12 + 6 = 18 against 17
-  attack_hit is proposed    → everyone with a `before` is collected → Shield? yes
-                              Armor Class 22, so the proposal is gone
-  attack_missed is a fact   → everyone with an `after` is collected → Graze? yes
-    3 Slashing, halved by Resistance → the Rogue takes 1
-      damage_taken is a fact → the Bond owes the Cleric 1
-        the Cleric takes 1   → Concentration save
-```
+Two of the ordering laws still look at what a clause contains and not at an amount. Work that can only end its own rule is dropped once the rule is over, and work that only gives an option for later is never put to a vote. Both are true of any rule with that content.
 
-When something is a fact, Core first collects all work that it causes, then ends what is over, then does the work. That is why Warding Bond still owes its share after it has ended. Work is dropped only if ending its own rule is all it could do and the rule is already over.
+### The hardest case, by hand
 
-**The order comes from four rules in one function**, `comesFirst`.
-
-1. A change to this attack's damage comes before the damage.
-2. A Concentration save and a Reaction to the same damage follow the chosen reading: save first, Reaction first, or the choice of whoever's turn it is.
-3. Another Reaction comes before the other consequences of its trigger. "A Reaction takes place immediately after its trigger" (`playing-the-game.md:697`).
-4. All else is a tie, and whoever's turn it is chooses (`rules-glossary.md:1297`).
-
-With "save first", a pending Reaction also puts the save before the Bond's share. That follows from points 2 and 3 together. Without the Reaction the two are a tie. No scene has all three.
-
-## How does a question survive a save?
-
-The save is JSON with the world after the last finished action, the rule files, the action, the reading and the accepted answers. Core replays the action up to the first question without an answer. A question's name says what caused it, whose rule and which clause asks, what for and who decides.
+The enemy Wizard casts Fireball at the Wizard, and the rescuer stands 50 feet behind it. This is the frozen scene `counterspell-on-counterspell`.
 
 ```text
-#1 attacker attacks rogue with greatsword > attack_hit > rogue's shield[0] > use it? @rogue
+Fireball is proposed                    enemy Wizard's slot: still there
+  Wizard: Counterspell? yes             Reaction spent, slot still there
+    Counterspell is proposed
+      rescuer: Counterspell? yes        Reaction spent
+        nobody can answer               rescuer's slot expended
+        Wizard's Constitution save      fails, so its casting is cancelled
+    Counterspell is gone                Wizard keeps its slot
+  nobody else can answer                enemy Wizard's slot expended
+Fireball is cast
 ```
 
-`#1` counts finished actions, so an answer to the first attack never fits the second. `[0]` is the clause's place in the rule text, and the save holds that text. Editing a rule between saving and loading would move it.
+A casting without a slot is different. The text spares only a slot, so I let a countered free casting be used up. That is a reading, and no scene tests it.
 
-An answer is accepted if it names the open question and is possible for it. Otherwise nothing changes.
+## What makes a question the same question?
+
+Its name now holds a digest of everything accepted before it, then the cause, the instance, the clause, the place in the clause, the purpose and the decider, as nested JSON. The digest starts from the whole world, the rules, the reading and the action.
+
+| Attempt                                                      | First version          | Now                                         |
+| ------------------------------------------------------------ | ---------------------- | ------------------------------------------- |
+| An 18 in one branch and a natural 20 in another offer Shield | One question           | Two. A yes from one is refused by the other |
+| Two dice from one instance                                   | Crashed: "Asked twice" | Two questions                               |
+| Two instances with one id, or somebody twice in the order    | Accepted               | Refused                                     |
+| A creature or a key twice in the text of a save              | The last one won       | Refused                                     |
+| An attack on nobody                                          | Crashed                | Refused                                     |
+
+Reversing every object's keys, moving any instance, and reversing the statements inside every rule change no scene.
 
 ## What ran?
 
-The frozen fight is `../expectations/fight.ts` at `32cf106a8e` on `claude/1349-rule-contract-expectations`, loaded unedited. I opened it shortly before that commit, and the file is byte for byte the same. [frozen.ts](frozen.ts) compares each question's decider and options, and every frozen state value at each question and at the end. It reads the amounts between proposed and taken damage only through the Hit Points they leave.
+| Check                                                                       | Result                                                                                                                     |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Frozen fight                                                                | 23 of 23                                                                                                                   |
+| Frozen further rules                                                        | 10 of 11 scenes. The eleventh stops where Great Weapon Fighting would count a 1 as a 3                                     |
+| The judge itself                                                            | 2,249 frozen values changed one at a time, and every change is noticed                                                     |
+| Frozen wrong answers                                                        | 11 of 11 refused                                                                                                           |
+| [Scenes of the first author](own-scenes.ts)                                 | 15 of 15, one of them corrected, see below                                                                                 |
+| [My scenes for the laws](law-scenes.ts)                                     | 37 of 37                                                                                                                   |
+| Orders of installation                                                      | 24,411 arrangements of 85 scenes, with the same questions and results                                                      |
+| Restart in a new process at every question of the 33 playable frozen scenes | 182 of 182 go on exactly as before. Each first refused every other question's answer and misshapen ones, 29,090 in all     |
+| Broken Cores                                                                | 40 of 40 noticed by the scene or check named for it                                                                        |
+| One part removed from each of the 22 rules                                  | 87 parts missed by some scene. Five are redundant: the Bond's three "within 60 feet" and Fire Shield's two "within 5 feet" |
 
-| Check                                                    | Result                                                                                                                |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Frozen scenes                                            | 23 of 23, with 128 questions                                                                                          |
-| Frozen wrong answers                                     | 10 of 10 refused. The eleventh belongs to a Fireball scene for a later author                                         |
-| [My own scenes](own-scenes.ts), predicted before running | 15 of 15                                                                                                              |
-| Every order of installation                              | 22,854 arrangements of 38 scenes, with the same questions and results                                                 |
-| Restart in a new process at every question               | 128 of 128 go on exactly as before. Each first refused every other question's answer and misshapen ones, 6,612 in all |
-| Broken Cores                                             | 10 of 10 noticed by the scene named in advance                                                                        |
-| The five rules with one part removed                     | Every part is missed by some scene except the Bond's three "within 60 feet", because beyond that the Bond is over     |
+**The judge was the first thing to repair.** The first version told nobody its amounts, so its judge could not compare them. When I changed 1,611 declared values of the frozen fight one at a time, 803 changes went unnoticed. Core now tells every roll, comparison and damage with its steps, and the judge holds each against the frozen file, in order, together with the state at that moment. No frozen scene turned red, so the first version's arithmetic was right.
 
-The orders and restarts repeat known combinations. They aren't new interactions. The fight brings together the five rules, Push, Flaming Sphere, Hellish Rebuke and Bane. The last four are in [neighbours](neighbours/), because 9 of the 23 scenes need one of them. My own scenes add Magic Missile against Shield and a Rebuke that ends the Bond before the share is paid.
+**The laws were stated before the new Core existed.** I committed 26 scenes at `302f343596` and played them on the first Core. 25 failed. (That commit's message says 21 of 22, which is a miscount.) The new Core played all 26 at its first complete run, so I broke it in one place for each law to see the scenes fail.
 
-| Broken Core                                  | Scene that notices             |
-| -------------------------------------------- | ------------------------------ |
-| Answers matched by position                  | `declined-then-sibling-attack` |
-| Question without the action that caused it   | `declined-then-sibling-attack` |
-| Price taken on refusal                       | `declined-then-sibling-attack` |
-| Owed work dropped with its source            | `owed-share` (own)             |
-| A save kept for a spell already over         | `repeated-save-dropped` (own)  |
-| Installation settles a tie                   | `turn-end-hold-first`          |
-| The halving applied to every attack          | `reaction-already-spent`       |
-| The halving put after the damage             | `free-dodge` (own, synthetic)  |
-| A Reaction that waits for other consequences | `push-before-damage`           |
-| One fixed Concentration reading              | `reaction-first-bane`          |
+**Three things came out only afterwards.**
 
-A statement that is alone in its list can't be taken out, because an empty list doesn't decode. There I removed the whole rule.
+- Two damages of one effect on one creature did not know of each other. An Orc with 8 Hit Points that takes 5 Fire and 5 Cold was never offered Relentless Endurance. I expected this hole, wrote the synthetic scene, saw it fail and repaired it.
+- Two allies want to counter one Fireball. While the first casts Counterspell, the second is asked whether to counter that one too. I had not expected this question. The text allows it: "a creature [...] casting a spell" (`spells.md:1492`).
+- Taking the rules apart showed 22 parts that no scene missed, such as every spell's range. Eight more scenes now miss 20 of them. The other two are listed as redundant.
 
-No frozen scene notices owed work that is dropped with its source. The share is always paid at once there.
+Interactions that ran here for the first time, beyond the frozen ones: Counterspell with Shield, with Hold Person and with Feather Fall. Fireball on a bonded pair, where the Cleric falls and still owes the Rogue's share. Two Rebukes of one Fireball. Relentless Endurance against knocking out. Warm against chill Fire Shield. Sanctuary with Shield, with Fire Shield and with another Sanctuary. Fire Shield after a Push. The orders, restarts and removed parts repeat known combinations and are no new interactions.
 
-## What changed after I saw the frozen fight?
+**One expectation of the first author changed.** `out-of-reach` expected that a Hold Person on somebody unseen or too far costs its slot. "Choose a Humanoid that you can see within range" (`spells.md:3216`) leaves no such choice, so the action is now refused and nothing is paid. No frozen scene says anything about it.
 
-- **Shield's price.** I had written `reaction` and `slot`. The frozen Rogue casts Shield through Magic Initiate, "once without a spell slot" (`feats.md:39`). The rule now says `casting`, and Core knows how a creature can pay. I saw this before running.
-- **The first failure.** 18 of 23 scenes passed at first. In the three Warhammer scenes, Core asked the attacker to order Push and Uncanny Dodge. The shortest reproduction is a hit with Push on a Rogue who may dodge. I had treated them as a tie. Point 3 above replaced that. It is general, and [ruling A90](../../../../../assumptions/rolls-hits-and-reactions.md#a90-a-reaction-to-a-step-of-a-hits-order-comes-right-after-that-step) says the same. The other two failures were my judge, which read "1d20" with Advantage as one die.
-- **Words for the neighbours.** Dice, half amounts and `damage_dealt` were there. I added the operation `push`, the gift `roll_with_die` for Bane, the condition `is_large_or_smaller`, and Core's own question about knocking a creature out.
+## How fast do the words grow?
 
-One of my own scenes was too weak. It passed without the clause "cast again on either of the connected creatures". Taking each part out of the rules showed that, and two scenes replaced it.
+[words.ts](words.ts) counts every key and every fixed value in the JSON. Counted so, the first version had 91 words after five rules and 109 after ten. The authors' count is by hand: events, operations, gifts, changes, conditions, amounts and lifetimes, and from the eleventh rule also places.
 
-## How many words are there, and does each earn its place?
+| Rules | Every word: this version | New per rule | The authors' count: first version | This version |
+| ----- | ------------------------ | ------------ | --------------------------------- | ------------ |
+| 5     | 95                       |              | 26                                | 29           |
+| 10    | 112                      | 3.4          | 32                                | 35           |
+| 15    | 134                      | 4.4          | 54, projected                     | 50           |
+| 19    | 145                      | 2.8          | 65 for 20, projected              | 59           |
+| 22    | 153                      | 2.7          |                                   |              |
 
-| Kind       | The five rules need                                                                                                                                    | Neighbours add                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Events     | 5: `attack_hit` (Shield, Uncanny Dodge), `attack_missed` (Graze), `damage_taken` (the share), `turn_ends` (the repeated save), `spell_cast` (castings) | `damage_dealt`: Rebuke needs a creature that dealt it |
-| Operations | 4: `damage`, `save`, `begin`, `end_this`                                                                                                               | `push`                                                |
-| Gifts      | 4: Armor Class, saving throws, Resistance, a condition                                                                                                 | `roll_with_die`: Bane                                 |
-| Changes    | 2: half and none, of damage taken                                                                                                                      |                                                       |
-| Conditions | 5: sees, within, beyond, at 0 Hit Points, Humanoid                                                                                                     | Large or smaller                                      |
-| Amounts    | 2: the attack's ability modifier, the damage taken                                                                                                     | dice, half of an amount                               |
-| Lifetimes  | 4: this attack, until the start of a turn, a time, Concentration                                                                                       |                                                       |
+**The curve does not flatten.** It is a little lower than the projection because laws replaced four words: nobody writes that dice are rolled once, that a slot is kept, that a fall ends, or that a target is chosen anew. Great Weapon Fighting would be the twentieth and is not counted. The last three are Light, Cunning Action and Steady Aim, which the frozen Nick scene needs. The rules were chosen to be hard, so this is no forecast for the SRD.
 
-Only `attack_hit` and `spell_cast` can be met by `before`. Five neighbours added six words and no kind of statement. That is a warning about growth. If each new rule keeps adding a word, the vocabulary is the cost of this contract.
+### Does each new word have two users?
 
-The Core has 990 lines without comments and the schema 390. Neon guessed 250 for the interpreter. The rules take 34 to 128 formatted lines. `begin` nests deeply, and Shield repeats 15 lines because it has two triggers. Dhall can share them, JSON can't.
+The brief allowed only words that two unrelated SRD rules at levels 1 to 5 would use.
+
+| Word                                   | Here                              | Elsewhere in the SRD                                         |
+| -------------------------------------- | --------------------------------- | ------------------------------------------------------------ |
+| `cancel`, any spell                    | Counterspell, Sanctuary           |                                                              |
+| `area`                                 | Fireball                          | Thunderwave, Breath Weapon                                   |
+| `morePerSlotLevel`                     | Five spells                       |                                                              |
+| `choose`                               | Fire Shield                       | Blindness/Deafness, Protection from Energy                   |
+| `melee`                                | Fire Shield                       | Divine Smite, Cleave                                         |
+| `wait` until the attack is over        | Fire Shield, by ruling A112       | Withdraw: "Immediately after the attack" (`classes.md:7083`) |
+| `falls`, `this_fall`                   | Feather Fall                      | Slow Fall (`classes.md:5192`)                                |
+| `some` of the creatures concerned      | Feather Fall                      | Careful Spell (`classes.md:7730`)                            |
+| `attack_over`                          | Nick, Light                       | Horde Breaker (`classes.md:6823`)                            |
+| `attack`, `of_this_attack`, `orNobody` | Nick, Light, Sanctuary            | Cleave, Horde Breaker                                        |
+| `withoutModifier`                      | Nick, Light                       | Cleave                                                       |
+| `oncePerTurn`                          | Nick, Light, Savage Attacker      | Sneak Attack, Cleave                                         |
+| `attack_aimed`                         | Sanctuary                         | Reckless Attack (`classes.md:274`)                           |
+| `bonus_action`, `use`                  | Sanctuary, Relentless Endurance   | Second Wind                                                  |
+| `drops_to_0`                           | Relentless Endurance              | Dark One's Blessing (`classes.md:9747`), Hex                 |
+| `option`, `until_end_of_turn`, `take`  | Light, Cunning Action, Steady Aim | Step of the Wind                                             |
+| `advantage`, `no_speed`                | Steady Aim                        | Reckless Attack, the Grappled condition                      |
+
+**Five words don't meet that bar, and I kept them.** `light` and `but` this item are used by Light and Nick alone, which are one family. `stay_at_1` has one author, although Core's own knocking out does the same. In `roll_again` the value `either` serves only Savage Attacker, while Empowered Spell and the Halfling's Luck reroll and must use the new roll. Without these words three frozen scenes could not be played.
+
+**Left unwritten.** A die that counts as at least 3, and a weapon held in two hands (Great Weapon Fighting). A damaging spell (Sanctuary). Another price for the same offer (Nick's "instead of"). Not having moved (Steady Aim). Spell components, although Slow and Silence would use that word too. Rests, light, burning objects and the speed of a slow fall. Each file says what it leaves out under `omits`.
+
+## How large is Core?
+
+2,000 lines without comments, against 990. The schema has 578 against 390. [core.ts](core.ts) holds the play, [truth.ts](truth.ts) what is true, [world.ts](world.ts) the save and [identity.ts](identity.ts) the names. Movement, falling, options and the facts for the judge are new subjects. The rest of the growth is the seven laws. A rule still takes 32 to 165 formatted lines, and Fire Shield writes everything twice because its two shields differ in two words.
 
 ## Did anything overturn the contract?
 
-| Condition in the decision                   | Answer                                                                                                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A rule needs a function                     | No                                                                                                                                                            |
-| Core names a rule                           | No. `decoding.ts` searches the text. Core does know the attack's own damage, the Concentration save, knocking out and the conditions, which are general rules |
-| A sixth kind of statement                   | No for these ten rules                                                                                                                                        |
-| Reversing the rules changes something       | No                                                                                                                                                            |
-| A restart changes the question              | No                                                                                                                                                            |
-| A restart accepts another question's answer | No                                                                                                                                                            |
-| A frozen expectation must change            | No                                                                                                                                                            |
+| Condition in the decision                   | Answer                                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A rule needs a function                     | No                                                                                                                                        |
+| Core names a rule                           | No. [decoding.ts](decoding.ts) searches the text. Core knows general rules: attacks, castings, Concentration, falling, knocking out, Dash |
+| A sixth kind of statement                   | No, if an option with a price is a `give`                                                                                                 |
+| Reversing the rules changes something       | No                                                                                                                                        |
+| A restart changes the question              | No                                                                                                                                        |
+| A restart accepts another question's answer | No, also not from another branch of the same fight                                                                                        |
+| A frozen expectation must change            | No. Fire Shield plays as frozen. The outside author had proposed to change it                                                             |
 
-**What this doesn't settle.** From reading the forms, not from a run, these would need more.
+**The option is the weakest point.** "You have a Bonus Action to take only if a rule explicitly says so" (`rules-glossary.md:273`), so having one is a fact that is true meanwhile, and I wrote it as a gift. But this gift holds a price and operations, which no other gift does. If you count that as a sixth statement, the condition is met, and this is the smallest case, the whole of Cunning Action's Dash:
 
-- **Counterspell.** `before spell_cast` exists, but no operation cancels a proposal. A spell cast as a Reaction, such as Shield, isn't announced as `spell_cast` here, so nothing can answer it.
-- **Several targets.** One casting reaches one creature. Hold Person at a higher level, Bane on three creatures and Fireball are out.
-- **Before damage or a drop to 0.** Stone's Endurance and Relentless Endurance need a proposed `damage_taken`. Core already pauses there to ask about knocking out, so the moment exists but authors can't reach it.
-- **A thing on the board.** Flaming Sphere's casting can't create the sphere. The table must place it first.
-- **A rule's own memory**, "once per turn", rerolls, an attack as an operation, and the same spell from two casters on one creature.
+```json
+{
+  "kind": "give",
+  "effect": {
+    "kind": "option",
+    "name": "Dash",
+    "pay": ["bonus_action"],
+    "do": [{ "kind": "take", "action": "dash", "who": "me" }]
+  }
+}
+```
 
-Each file lists the sentences it leaves out under `omits`. Graze leaves out "can be increased only by increasing the ability modifier". Nothing in this vocabulary increases damage, so that sentence is untested. A character who starts a turn at 0 Hit Points stops the play with an error.
+I count it as a `give`, because it adds no moment and no order: the player names the option as an action, and Core checks, charges and performs it like any other. None of the nineteen written rules needs it. Only the three neighbours of Nick do.
 
-**Next.** The ten further rules frozen beside the fight were left unread. An author who hasn't seen this Core should write them, and each new word or change to `comesFirst` should be counted.
+## What does this not settle?
+
+- **Whether the words end.** 22 rules are a small part of the SRD, and each group of five still adds about ten to twenty words.
+- **Potency.** The most potent casting wins first. Here all castings are equal, so only "most recent" was tested. A begun effect that grows with the slot can't be written yet.
+- **Two damages of different types on somebody who concentrates.** Core asks for two saves. The SRD doesn't say.
+- **Hidden dependencies.** Core sees a clause that changes this attack's damage. It does not see that a Push may move somebody out of a gift's range, and calls that a tie.
+- **Before the damage is taken.** Stone's Endurance needs a place that authors still don't have.
+- **What the table must still say.** Which attacks belong to the Attack action, how many actions a turn has, and what Disengage and Hide then do.
+- **Nick beside Light.** With both published, declining Nick leaves Light's Bonus Action, while [ruling A105](../../../../../assumptions/spells-items-weapons-and-classes.md) offers only the Nick route.
+
+**What would show that I am wrong.** Give an author who has not seen this Core ten rules picked at random from levels 1 to 5, not picked to be hard. If they still need three new words each, the vocabulary is not a contract but a list of rules.
 
 ## Reproduce
 
 ```sh
-docs/design/battle-execution/experiments/rule-contract/prototype/check.sh 32cf106a8e
+docs/design/battle-execution/experiments/rule-contract/prototype/check.sh rules
 ```
 
-It takes about 20 minutes on 8 cores, so run it on the server. It passed at `bbc46622ce`. Drop the commit once `../expectations` is in the same tree. `run.ts scenes` alone is light and accepts the folder in `EXPECTATIONS`.
+The other parts are `orders`, `restarts`, `controls` and `parts`. They are independent, so run the five side by side on the server. The longest took 6 minutes. They passed at `bc06d493ef`. `pnpm exec tsx .../run.ts scenes` alone is light.
+
+The outside author's [check.sh](../second-author/check.sh) belongs to the first version. Its results stand at `57f65e3074` and it does not run on this Core.

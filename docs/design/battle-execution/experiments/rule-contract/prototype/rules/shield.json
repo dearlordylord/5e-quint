@@ -16,7 +16,10 @@
     }
   ],
   "omits": ["Components: V, S"],
-  "spell": { "level": 1 },
+  "spell": {
+    "level": 1,
+    "time": "reaction"
+  },
   "statements": [
     {
       "kind": "before",
@@ -26,18 +29,34 @@
         "target": "me",
         "weapon": "any"
       },
-      "may": { "by": "me", "pay": ["reaction", "casting"] },
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
       "do": [
         {
           "kind": "begin",
           "on": "me",
-          "lasts": { "kind": "until_start_of_next_turn", "of": "me" },
+          "lasts": {
+            "kind": "until_start_of_next_turn",
+            "of": "me"
+          },
           "statements": [
-            { "kind": "give", "effect": { "kind": "modify_ac", "bonus": 5 } },
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 5
+              }
+            },
             {
               "kind": "change",
               "amount": "damage_taken",
-              "from": { "spell": { "id": "magic_missile" } },
+              "from": {
+                "spell": {
+                  "id": "magic_missile"
+                }
+              },
               "by": "no_damage"
             }
           ]
@@ -48,22 +67,40 @@
       "kind": "before",
       "event": {
         "kind": "spell_cast",
-        "spell": { "id": "magic_missile" },
+        "spell": {
+          "id": "magic_missile"
+        },
         "caster": "anyone",
         "target": "me"
       },
-      "may": { "by": "me", "pay": ["reaction", "casting"] },
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
       "do": [
         {
           "kind": "begin",
           "on": "me",
-          "lasts": { "kind": "until_start_of_next_turn", "of": "me" },
+          "lasts": {
+            "kind": "until_start_of_next_turn",
+            "of": "me"
+          },
           "statements": [
-            { "kind": "give", "effect": { "kind": "modify_ac", "bonus": 5 } },
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 5
+              }
+            },
             {
               "kind": "change",
               "amount": "damage_taken",
-              "from": { "spell": { "id": "magic_missile" } },
+              "from": {
+                "spell": {
+                  "id": "magic_missile"
+                }
+              },
               "by": "no_damage"
             }
           ]

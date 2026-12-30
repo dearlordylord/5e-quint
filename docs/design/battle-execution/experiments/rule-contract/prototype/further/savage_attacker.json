@@ -1,0 +1,47 @@
+{
+  "id": "savage_attacker",
+  "name": "Savage Attacker",
+  "srd": [
+    {
+      "at": "feats.md:49",
+      "quote": "Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_hit",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": "any"
+      },
+      "may": {
+        "by": "me",
+        "pay": "nothing",
+        "oncePerTurn": "savage attacker"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "me",
+          "lasts": {
+            "kind": "this_attack"
+          },
+          "statements": [
+            {
+              "kind": "change",
+              "amount": "damage_dice",
+              "from": "this_attack",
+              "by": {
+                "kind": "roll_again",
+                "use": "either"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

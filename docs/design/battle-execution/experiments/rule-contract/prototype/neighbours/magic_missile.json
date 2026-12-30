@@ -11,7 +11,27 @@
     "You create three glowing darts of magical force. (All three strike the one target and are one instance of damage here.)",
     "The spell creates one more dart for each spell slot level above 1."
   ],
-  "spell": { "level": 1 },
+  "spell": {
+    "level": 1,
+    "time": "action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "target"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 120
+        }
+      ]
+    }
+  },
   "statements": [
     {
       "kind": "after",
@@ -21,16 +41,17 @@
         "caster": "me",
         "target": "anyone"
       },
-      "if": [
-        { "kind": "sees", "who": "me", "whom": "target" },
-        { "kind": "within_feet", "from": "me", "to": "target", "feet": 120 }
-      ],
       "do": [
         {
           "kind": "damage",
           "dealer": "me",
           "to": "target",
-          "amount": { "kind": "dice", "count": 3, "sides": 4, "plus": 3 },
+          "amount": {
+            "kind": "dice",
+            "count": 3,
+            "sides": 4,
+            "plus": 3
+          },
           "type": "force"
         }
       ]
