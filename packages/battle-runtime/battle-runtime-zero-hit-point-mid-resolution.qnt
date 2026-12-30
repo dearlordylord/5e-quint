@@ -14,8 +14,8 @@
 // - rules-glossary.md:457: damage calls for a Concentration save.
 // - rules-glossary.md:459: Concentration ends with the Incapacitated condition.
 // - rules-glossary.md:1507-1511: an Unconscious creature is Incapacitated and
-//   Prone, and stays Prone when it wakes. Attack rolls against it have
-//   Advantage.
+//   Prone, and stays Prone when it wakes. It drops whatever it is holding.
+//   Attack rolls against it have Advantage.
 // - rules-glossary.md:1189: an attack roll against a Prone creature has
 //   Disadvantage unless the attacker is within 5 feet.
 // - playing-the-game.md:1229: a creature at 0 Hit Points that doesn't die is
@@ -40,6 +40,7 @@ module battleRuntimeZeroHitPointMidResolution {
     vitals: CreatureVitals,
     deathSavingThrows: DeathSavingThrowLifecycle,
     prone: bool,
+    weaponInHand: bool,
   }
 
   // shieldUp: the source concentrates on Shield of Faith on the ally.
@@ -63,6 +64,7 @@ module battleRuntimeZeroHitPointMidResolution {
     },
     deathSavingThrows: resetDeathSavingThrowLifecycle,
     prone: false,
+    weaponInHand: true,
   }
 
   pure def beamCreature(state: BeamSequenceState, target: BeamTarget): BeamCreature =
@@ -135,6 +137,7 @@ module battleRuntimeZeroHitPointMidResolution {
           result,
         ),
         prone: creature.prone or result.vitals.unconscious,
+        weaponInHand: creature.weaponInHand and not(result.vitals.unconscious),
       }
     } else {
       val result = applyDamageToZeroHitPointCreature(

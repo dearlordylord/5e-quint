@@ -78,6 +78,22 @@ module battleRuntimeZeroHitPointMidResolutionTests {
     }
   }
 
+  run test_the_drop_leaves_the_weapon_on_the_ground_when_the_source_wakes = {
+    val dropped = resolveBeamDamage(shielded, ShieldSource, 6, false, true)
+    val standing = resolveBeamDamage(shielded, ShieldSource, 3, false, true)
+    val awake = {
+      ...dropped.source,
+      vitals: { ...dropped.source.vitals, hitPoints: 1, unconscious: false },
+    }
+    all {
+      assert(shielded.source.weaponInHand),
+      assert(standing.source.weaponInHand),
+      assert(not(dropped.source.weaponInHand)),
+      assert(dropped.ally.weaponInHand),
+      assert(not(beamCreatureAfterDamage(awake, 0, false).weaponInHand)),
+    }
+  }
+
   // The battle model owns these two rules too: battleRuntimeHitPoints ends
   // Concentration, and battleRuntimeArmorClass adds the shield's bonus.
   run test_the_battle_model_agrees_on_concentration_and_the_shield = {
