@@ -25,30 +25,22 @@ import {
   NO_HEROIC_INSPIRATION,
 } from "@dnd/shared/game-facts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { d20Roll, movementFeet } from "@dnd/shared/types";
+import { d20Roll } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   attackDamageDispositionFill,
-  battleId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
-  heightenedStepOfTheWindCarryFillsForTest,
-  monksFocusResource,
-  movementFill,
   resource,
-  startBattleSessionRight,
   supportedBattleUnitRef,
-  testMovementPath,
   unitFeatureDecisionFill,
   unitLibrary,
-  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   A,
   B,
   C,
   D,
-  huntTable,
   longsword,
   person,
   PLAYS,
@@ -56,13 +48,7 @@ import {
   type HuntTable,
   type Traits,
 } from "./hunt-reactions-table.test-support.ts";
-import {
-  battleAreaId,
-  battleLineDirectionId,
-  battleTablePositionId,
-  combatantId,
-  type CombatantId,
-} from "./identity.ts";
+import { battleLineDirectionId } from "./identity.ts";
 import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleFill,
@@ -73,200 +59,33 @@ import {
   executeCompelledFleeMovementFill,
   executeDirectedMoveMovementFill,
   spellTargetListFill,
-  spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-const E = combatantId("E");
-const rayOfFrost = spells([], 1, ["ray_of_frost"]);
-const moveOf = (actorId: CombatantId) =>
-  ({ tag: "runtimeCommand", actorId, command: "move" }) as const;
-
-/** The feet of the path in the spikes of each of these casters, in order. */
-type InSpikesOf = readonly (readonly [CombatantId, number])[];
-type Segment = Parameters<typeof testMovementPath>[0];
-const outside = (distanceFeet: number): Segment => ({ distanceFeet });
-const inside = (distanceFeet: number): Segment => ({
-  distanceFeet,
-  difficultTerrain: "areaDifficultTerrain",
-});
-
-/** The spikes of each caster, up before anybody's walk. */
-const spikesOf = (t: HuntTable, ...casters: readonly CombatantId[]) => {
-  for (const caster of casters) {
-    t.cast("spike_growth");
-    t.answer(
-      spikeGrowthAreaFill(
-        t.hole("spellAreaChoice"),
-        battleAreaId(`spikes of ${caster}`),
-      ),
-    );
-  }
-};
-const druid = (id: CombatantId, initiative: number, more: Traits = {}) =>
-  person(id, initiative, 40, { ...spells(["spike_growth"], 2), ...more });
-
-/** The question's own request, with the feet in each area that is crossed. */
-const crossing = (t: HuntTable, inSpikes: InSpikesOf) => {
-  const request = t
-    .hole("movement")
-    .factRequests.find(({ kind }) => kind === "areaDifficultTerrain");
-  if (request?.kind !== "areaDifficultTerrain")
-    throw new Error("Expected the question about the spikes.");
-  const sources = inSpikes.map(([caster, feet]) => {
-    const source = request.sources.find(
-      ({ sourceCombatantId }) => sourceCombatantId === caster,
-    );
-    if (source?.kind !== "areaMovementDistanceDamage")
-      throw new Error(`Expected the spikes of ${caster}.`);
-    return {
-      ...source,
-      kind: source.kind,
-      damageDistanceFeet: movementFeet(feet),
-    };
-  });
-  return { ...request, sources };
-};
-
-const pathThrough = (
-  t: HuntTable,
-  inSpikes: InSpikesOf,
-  path: readonly [Segment, ...Segment[]],
-  leaves: readonly CombatantId[] = [],
-) =>
-  movementFill(t.hole("movement"), {
-    path: testMovementPath(...path),
-    provokedOpportunityAttacks: leaves.map((reactorId) => ({
-      reactorId,
-      distanceFeet: movementFeet(5),
-    })),
-    areaDifficultTerrain: crossing(t, inSpikes),
-  });
-
-/** Walks this path, `feet` of it all in D's spikes if nothing else is said. */
-const walks = (
-  t: HuntTable,
-  actorId: CombatantId,
-  feet: number,
-  options: {
-    readonly inSpikes?: InSpikesOf;
-    readonly path?: readonly [Segment, ...Segment[]];
-    readonly leaves?: readonly CombatantId[];
-  } = {},
-) => {
-  t.begin(moveOf(actorId));
-  t.answer(
-    pathThrough(
-      t,
-      options.inSpikes ?? [[D, feet]],
-      options.path ?? [inside(feet)],
-      options.leaves,
-    ),
-  );
-};
-
-/** The roll that is asked: whom it hurts, whose spikes, and what is rolled. */
-const roll = (t: HuntTable) => {
-  const hole = t.hole("rolledDice");
-  if (!("areaMovementDistanceDamage" in hole))
-    throw new Error("Expected the spikes' dice.");
-  const { targetId, sourceCombatantId, distanceFeet, damage } =
-    hole.areaMovementDistanceDamage;
-  return {
-    hurts: targetId,
-    from: sourceCombatantId,
-    feet: Number(distanceFeet),
-    dice: `${damage.expr.dice}d${damage.expr.dieSize}`,
-  };
-};
-const fiveFeet = (hurts: CombatantId = A, from: CombatantId = D) => ({
+import {
+  E,
+  RAY_OFFER,
+  among,
+  carriesB,
+  casterOf,
+  commandOffered,
+  druid,
+  fiveFeet,
+  frosted,
   hurts,
-  from,
-  feet: 5,
-  dice: "2d4",
-});
-
-/** Asked for the 2d4 of the next 5 feet, and nothing else. */
-const hurts = (
-  t: HuntTable,
-  dice: readonly [number, number],
-  expected = fiveFeet(),
-) => {
-  expect(t.asks()).toBe("rolledDice");
-  expect(roll(t)).toEqual(expected);
-  t.damage(dice);
-};
-
-/** Nobody is asked any more: Hit Points, feet paid, movements told. */
-const over = (t: HuntTable, id: CombatantId = A) => {
-  expect(t.asks()).toBe("nothing");
-  return {
-    hp: t.hp(id),
-    spent: t.feetSpent(id),
-    moved: t.moves().map(({ feet }) => feet),
-  };
-};
-const isDying = (t: HuntTable, id: CombatantId = A) =>
-  expect(t.creature(id).zeroHpLifecycle).toMatchObject({
-    deathSaves: { tag: "dying" },
-  });
-
-const among = (
-  saved: boolean,
-  ...combatants: Parameters<typeof startBattleSessionRight>[0]["combatants"]
-) =>
-  huntTable(
-    startBattleSessionRight({ battleId: battleId("walk-hazard"), combatants }),
-    saved,
-  );
-
-/** D's spikes stand and it is A's turn. */
-const spiked = (
-  saved: boolean,
-  hitPoints = 40,
-  more: Traits = {},
-  ...others: Parameters<typeof startBattleSessionRight>[0]["combatants"]
-) => {
-  const t = among(
-    saved,
-    druid(D, 50),
-    person(A, 30, hitPoints, more),
-    ...others,
-  );
-  spikesOf(t, D);
-  t.endTurn(D);
-  return t;
-};
-
-/** C holds a Ray of Frost for the next damage, then it is A's turn. */
-const rayHeld = (
-  saved: boolean,
-  hitPoints = 40,
-  more: Traits = {},
-  ...others: Parameters<typeof startBattleSessionRight>[0]["combatants"]
-) => {
-  const t = among(
-    saved,
-    druid(D, 50),
-    person(C, 40, 20, rayOfFrost),
-    person(A, 30, hitPoints, more),
-    ...others,
-  );
-  spikesOf(t, D);
-  t.endTurn(D);
-  t.cast("ray_of_frost", "ready", "afterDamage");
-  t.endTurn(C);
-  return t;
-};
-const RAY_OFFER = `afterDamage? ${C}:releaseReadiedSpell`;
-/** C's Ray hits A for 5 and takes 10 feet of its Speed. */
-const frosted = (t: HuntTable) => {
-  expect(t.asks()).toBe(RAY_OFFER);
-  t.take(C, "releaseReadiedSpell");
-  t.spellTarget(C, A);
-  t.roll(18);
-  t.damage([5]);
-};
+  inside,
+  isDying,
+  monk,
+  moveOf,
+  outside,
+  over,
+  pathThrough,
+  rayHeld,
+  rayOfFrost,
+  roll,
+  spiked,
+  spikesOf,
+  walks,
+} from "./walk-hazard.test-support.ts";
 
 describe.each(PLAYS)("%s", (_play, saved) => {
   test.each([
@@ -524,62 +343,6 @@ describe.each(PLAYS)("%s", (_play, saved) => {
 
   // classes.md:5228: a Monk of level 10 moves a willing creature with it. Each of
   // the two takes its own damage for the same 5 feet, the Monk first.
-  const monk = (hitPoints: number): Traits => {
-    const focus = monksFocusResource({ usesRemaining: 10 });
-    return {
-      currentHp: hitPoints,
-      classLevels: [{ className: "monk", level: 10 }],
-      resources: [focus],
-      characterUnitRefs: [supportedBattleUnitRef(focus.unit)],
-    };
-  };
-  /** The Monk A takes B along through these areas. */
-  const carriesB = (
-    t: HuntTable,
-    feet: number,
-    areas: { readonly monk: InSpikesOf; readonly carried: InSpikesOf },
-  ) => {
-    const wind = t
-      .acts()
-      .find(
-        ({ subject }) =>
-          subject.tag === "monkFocusOption" &&
-          subject.option === "stepOfTheWind" &&
-          subject.mode === "focusDisengageDash" &&
-          subject.speedKind === "walk",
-      )?.subject;
-    if (wind?.tag !== "monkFocusOption")
-      throw new Error("Expected the Step of the Wind.");
-    t.begin(
-      wind,
-      ...heightenedStepOfTheWindCarryFillsForTest(
-        { state: t.state(), subject: wind },
-        B,
-      ),
-    );
-    t.begin(moveOf(A));
-    const [source, ...more] = crossing(t, areas.carried).sources;
-    if (source === undefined) throw new Error("Expected the spikes.");
-    const fill = pathThrough(t, areas.monk, [inside(feet)]);
-    if (fill.value.brutalStrikeForcefulBlow !== undefined)
-      throw new Error("Expected an ordinary Move.");
-    t.answer({
-      ...fill,
-      value: {
-        ...fill.value,
-        carriedCreaturePlacement: {
-          combatantId: B,
-          sourceProcedureRef: wind.procedureRef,
-          destinationId: battleTablePositionId("beside the Monk"),
-          areaCrossing: {
-            kind: "movementDistanceDamage",
-            sources: [source, ...more],
-          },
-        },
-      },
-    });
-  };
-
   test.each([
     [
       40,
@@ -863,24 +626,6 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       isDying(t);
       expect(t.moves()).toEqual([{ moverId: A, feet: 10 }]);
     };
-    const commandOffered = (t: HuntTable, command: string) => {
-      const act = t
-        .acts()
-        .find(
-          ({ subject }) =>
-            subject.tag === "runtimeCommand" && subject.command === command,
-        );
-      if (act === undefined) throw new Error(`Expected ${command}.`);
-      return act.subject;
-    };
-    const casterOf = (spellId: string, spellLevel: 3 | 4): Traits => ({
-      spellcasting: wizardSpellcasting({
-        cantrips: [],
-        preparedSpells: [spellRecord(spellId)],
-        spellSlots: [{ spellLevel, count: 1 }],
-      }),
-    });
-
     test("a readied step", () => {
       const t = among(
         saved,
