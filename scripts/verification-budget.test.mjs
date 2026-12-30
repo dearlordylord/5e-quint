@@ -55,6 +55,7 @@ test("known heavy commands state their need, and focused ones do not", () => {
     ["test", 15],
     ["coverage", 15],
     ["coverage:diagnose", 15],
+    ["coverage:merge", 15],
     ["quality:milestone", 15],
     ["quality:repair", 15],
     ["mbt:warm-cache", 4],
