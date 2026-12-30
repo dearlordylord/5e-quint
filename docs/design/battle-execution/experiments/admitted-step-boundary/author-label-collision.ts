@@ -250,32 +250,32 @@ function twoApplicationsInOneParent() {
   ]);
 }
 
-function sameAnswerTwice() {
+/** Accepts an answer once and submits it again, before and after a save. */
+function answerTwice(
+  turn: Turn<DamageResult>,
+  value: unknown,
+): Turn<DamageResult> {
   const procedure = () => applyDamage(spark);
+  assert.equal(turn.kind, "waiting");
+  const { question } = turn;
+  const accepted = answer(turn.battle, question, value, procedure(), rebuke);
+  for (const battle of [accepted.battle, throughSave(accepted.battle)]) {
+    const second = answer(battle, question, value, procedure(), rebuke);
+    assert.equal(second.kind, "refused", `second ${question.prompt}`);
+    const { target } = second.battle.world.creatures;
+    assert.equal(target.hp, 18, "HP shown with the refusal");
+    assert.deepEqual(second.battle, accepted.battle);
+  }
+  return accepted;
+}
+
+function sameAnswerTwice() {
   let turn: Turn<DamageResult> = admit(
     openBattle(initial),
-    procedure(),
+    applyDamage(spark),
     rebuke,
   );
-  for (const value of [true, true, [7, 5]]) {
-    assert.equal(turn.kind, "waiting");
-    const { question } = turn;
-    const accepted: Turn<DamageResult> = answer(
-      turn.battle,
-      question,
-      value,
-      procedure(),
-      rebuke,
-    );
-    for (const battle of [accepted.battle, throughSave(accepted.battle)]) {
-      const second = answer(battle, question, value, procedure(), rebuke);
-      assert.equal(second.kind, "refused", `second ${question.prompt}`);
-      const { target } = second.battle.world.creatures;
-      assert.equal(target.hp, 18, "HP shown with the refusal");
-      assert.deepEqual(second.battle, accepted.battle);
-    }
-    turn = accepted;
-  }
+  for (const value of [true, true, [7, 5]]) turn = answerTwice(turn, value);
   assert.equal(turn.kind, "finished");
   assert.equal(turn.battle.world.creatures.target.hp, 18);
   assert.equal(turn.battle.world.creatures.striker.hp, 16);
