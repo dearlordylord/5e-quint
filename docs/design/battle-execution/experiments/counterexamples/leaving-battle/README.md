@@ -200,6 +200,33 @@ Three more changes were needed:
 - **Start Turn doesn't close the window for Legendary Actions.** Only the turn that
   ended before it opens one.
 
+On the production files of `73f2f48a8b` 37 of the 41 scene runs fail. G3 and G6
+pass there too, so they only show that the repair leaves them alone. With the repair
+all 41 pass, and so do L1 to L13. The Quint model now has bolts and swords aimed at
+the cats, and counts the damage rolls that each step asks for. Its bridge passes with
+six seeds. Against the old production files four of the six fail, each on a damage
+roll for a cat that is gone; the walks of the other two never meet the case. In the
+public game the old Runtime asks for the Greatclub's damage on a steed that is gone.
+
+Each of these parts, undone alone, fails the scene named for it:
+
+| Part undone                                       | Fails                                           |
+| ------------------------------------------------- | ----------------------------------------------- |
+| The place _disappeared_                           | G1, G2, G4, G5, G7, G9, G10, G11, G13, G14, G16 |
+| An accepted answer stands after a Reaction        | G1, G2, G3, G4, G6                              |
+| A begun act goes on when its actor is gone        | G8                                              |
+| A spell attack that has hit is over               | G1 (Fire Bolt, Acid Arrow, Guiding Bolt)        |
+| A spell that is only cast is over                 | G1 (Fire Bolt, Guiding Bolt, Healing Word)      |
+| Chromatic Orb, only cast, and after its hit       | G1 (Chromatic Orb, one scene each)              |
+| Ice Knife's hit, but not its burst                | G2                                              |
+| A weapon's hit, and Cleave's                      | G4, G16                                         |
+| The hit of a Reaction attack                      | G5, G11                                         |
+| The creature leaves when its step is over         | G5, G8, G10, G11                                |
+| Start Turn keeps the window for Legendary Actions | G12, for the Cat and for the goblin             |
+
+Fire Shield needs no part of its own: the removal already drops damage due to a
+creature that leaves, so G8 depends on the steed leaving at once.
+
 The reviewer's points:
 
 | Point                                                            | Verdict                                                                                                                                                                            |

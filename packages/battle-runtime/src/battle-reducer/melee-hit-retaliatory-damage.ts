@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-melee-hit-retaliatory-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE
-import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -118,8 +117,7 @@ export function isStandaloneInterruptFrame(
 /**
  * The state after a subject resolved, with the damage its hits noted next to
  * be dealt, the first hit's first. While a procedure is still open the damage
- * waits for it. A creature that died in the meantime, or that isn't on the
- * battlefield any more, takes no damage.
+ * waits for it. A creature that died in the meantime takes no damage.
  */
 export function stateWithDueMeleeHitRetaliatoryDamage(
   state: BattleState,
@@ -137,8 +135,7 @@ export function stateWithDueMeleeHitRetaliatoryDamage(
   const interruptStack = due.filter(
     (frame) =>
       frame.kind !== "meleeHitRetaliatoryDamage" ||
-      (!participantIsDead(state, frame.attackerId) &&
-        combatantOnBattlefield(state, frame.attackerId) !== undefined),
+      !participantIsDead(state, frame.attackerId),
   );
   return interruptStack.length === state.interruptStack.length &&
     state.pendingMeleeHitRetaliatoryDamage.length === 0
