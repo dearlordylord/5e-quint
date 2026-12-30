@@ -185,12 +185,16 @@ describe.each(SURFACES)("Magic Missile on the %s surface", (surface) => {
     });
   });
 
-  it("isn't offered to a Blinded Wizard", async () => {
+  it("is only offered to a Blinded Wizard to ready", async () => {
     await Table.play(
       surface,
       wizardAndUnseenSkeleton({ blinded: true }),
       async (table) => {
-        expect((await table.acts()).filter(casts("Magic Missile"))).toEqual([]);
+        // Readying it names no target yet.
+        const offered = (await table.acts()).filter(casts("Magic Missile"));
+        expect(offered).not.toEqual([]);
+        for (const { label } of offered)
+          expect(label).toBe("Ready Magic Missile");
         await table.goesOn();
       },
     );
