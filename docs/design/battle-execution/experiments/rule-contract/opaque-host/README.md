@@ -118,11 +118,13 @@ Of the 13 pieces 9 hold, 3 don't and 1 is open. The attack action needs a price 
 | ----------------------------------------- | ------------------------- | ------------------------- |
 | For the 61 Units that have an unread part | 51 kinds, 32 for one Unit | 27 readers for 46 of them |
 
-The two are not the same grain. A native reader takes a whole record, so Aid, Longstrider, Fly, Barkskin and Spider Climb share one, and an unread word is smaller. So the table shows only that no saving is visible. For the ten played Units the host learned ten kinds of words, about 190 lines. The battle around them grew by about 550, most of it machinery that a further word doesn't need.
+The two are not the same grain. A native reader takes a whole record, so Aid, Longstrider, Fly, Barkskin and Spider Climb share one, and an unread word is smaller. So the table shows only that no saving is visible. For the ten played Units the host learned ten kinds of words, about 200 lines. The battle around them grew by about 550, most of it machinery that a further word doesn't need.
 
 **What Core takes over is the other half:** the trigger, "you can", the price, the save, the duration and its early end, one name for each question, and the order. In the played scenes none of that was written twice. Whether a native reader gets shorter by it was not measured.
 
 ## What ran?
+
+All of it ran in the container, none on the server. At `7276266e66` every check below passed. The trial with every total of the dice came after that, at `719be9620f`. There the types and the scenes pass, and the other checks are still running.
 
 | Check                                                                    | Result                                                                                                                       |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -137,12 +139,12 @@ The two are not the same grain. A native reader takes a whole record, so Aid, Lo
 
 New interactions are those of the two tables above. The hidden fights, orders and restarts repeat known ones.
 
-**First divergences.** [first-run.txt](first-run.txt) is the first run, unchanged. The watch stopped my own procedure for Aid's end twice, because it forgot what had just been told. In one scene I had given the Druid two slots, and Core rightly asked which one.
+**First divergences.** [first-run.txt](first-run.txt) is the first run, with each error cut to one line. The watch stopped my own procedure for Aid's end twice, because it forgot what had just been told. In one scene I had given the Druid two slots, and Core rightly asked which one.
 
 ## Limits
 
 - The host is a copy of the kernel's pretended battle and knows every distance.
-- [kernel.ts](kernel.ts) is a copy with about 105 new lines, [battle.ts](battle.ts) one with about 550. `prototype/`, `kernel/` and `from-surface/` are unchanged.
+- [kernel.ts](kernel.ts) is a copy with about 100 new lines, [battle.ts](battle.ts) one with about 550. `prototype/`, `kernel/` and `from-surface/` are unchanged.
 - I drew from the 91, so nothing here tests the 140 other Units.
 - The verdicts are one reader's. Sixteen Units left the 91 because I looked for reasons. Another reader may find more.
 - Seven of the 24 Units that Core reads whole drop a part, as from-surface says. I took only Sanctuary out for that.
