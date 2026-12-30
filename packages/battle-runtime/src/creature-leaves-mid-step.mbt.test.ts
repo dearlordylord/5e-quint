@@ -336,7 +336,7 @@ it(
       step: "step",
       driver: createLeavingDriver(),
       maxSteps: 24,
-      stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
+      stateCheck: stateCheck(normalizeQuintState, (quint, runtime) => {
         expect(runtime).toEqual(quint);
         return true;
       }),
