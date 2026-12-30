@@ -10,6 +10,7 @@ import { expect, describe, it } from "vitest";
 import { SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION } from "./battle-table-fact-instructions.ts";
 import type { CharacterWishes } from "./character-over-tools.test-support.ts";
 import {
+  castsAt,
   keepsConcentration,
   losesConcentration,
 } from "./damage-reaction-answers.test-support.ts";
@@ -148,7 +149,7 @@ describe.each(SURFACES)("%s", (surface) => {
           castsAtOnly(HOLDER),
         );
         await table.endTurn();
-        await takes(table, "Use Shield of Faith.", castsAtOnly(HOLDER));
+        await takes(table, "Use Shield of Faith.", castsAt(HOLDER));
         await table.endTurn();
         await stands(table, {
           turn: WIZARD,
