@@ -11,17 +11,15 @@ phase brutal-strike-roll-sources pnpm exec tsx $E/ordered-hit/brutal-strike-roll
 phase aura-shield-after-spikes pnpm exec tsx $E/composition-series/aura-shield-after-spikes.ts
 phase aura-replacement-ray-shield pnpm exec tsx $E/composition-series/aura-replacement-ray-shield.ts
 phase topple-prone-brutal-strike pnpm exec tsx $E/composition-series/topple-prone-brutal-strike.ts
+phase ordered-hit-trial pnpm exec tsx $E/ordered-hit/trial.ts
 phase spark-rows pnpm exec tsx $E/admitted-step-boundary/author-label-collision.ts
+phase aura-sighted pnpm exec tsx $E/composition-series/aura-blinded-rebuke.ts sighted
+phase aura-blinded pnpm exec tsx $E/composition-series/aura-blinded-rebuke.ts blinded
+phase rebuke-self-source pnpm exec tsx $E/composition-series/rebuke-self-source-control.ts
+phase rebuke-sight-per-source pnpm exec tsx $E/composition-series/rebuke-sight-per-source.ts
 phase spark-controls bash $E/admitted-step-boundary/spark-admission/controls.sh
-# The proposed call-site change, in a disposable copy.
-W=$PWD/node_modules/.spark-callsites
-mkdir -p $W/$E/admitted-step-boundary $W/packages/battle-runtime
-cp -r $E/ordered-hit $E/composition-series $W/$E/; cp -r $E/admitted-step-boundary/spark-admission $W/$E/admitted-step-boundary/
-cp -r packages/battle-runtime/src packages/battle-runtime/package.json $W/packages/battle-runtime/
-ln -s $PWD/packages/battle-runtime/node_modules $W/packages/battle-runtime/node_modules
-phase call-sites-apply bash -c "cd $W && patch -p1 < $PWD/$E/admitted-step-boundary/spark-admission/call-sites.patch"
-phase call-sites-series pnpm exec tsx $W/$E/composition-series/run.ts --seed 1349 --runs 512 --list-interactions
-phase call-sites-trial pnpm exec tsx $W/$E/ordered-hit/trial.ts
-tail -2 "$out/call-sites-trial.log"
-rm -rf $W
+phase rebuke-sight-per-source-control bash $E/composition-series/rebuke-sight-per-source-control.sh
+# Without the live Blinded source the second attack must stop at its question.
+pnpm exec tsx $E/composition-series/aura-blinded-rebuke.ts drop-live-source > "$out/aura-drop-live-source.log" 2>&1; s=$?
+echo "aura-drop-live-source $s, expected 1" | tee -a "$out/exits.txt"; [ $s = 1 ] || bad=1
 exit $bad
