@@ -1769,7 +1769,13 @@ test.each([
       }),
     ],
   }));
-  const readied = readyAttackAndReportTrigger(driver, [fighterId], targetId);
+  const response = readyAttack(driver, [fighterId]);
+  const move = pendingFrontier(driver.subject({ tag: "runtimeCommand", actorId: targetId, command: "move" }));
+  if (move.kind !== "holes") throw new Error("Expected B movement.");
+  driver.subject(move.replaySubject, [movementFill(findHole(move.holes, "movement"), {
+    distanceFeet: 10, provokedOpportunityAttacks: [],
+  })]);
+  const readied = reportReadyAttackTrigger(driver, targetId, response);
   const target = releaseTargetQuestion(driver, readied, targetId);
   const distance = targetSpatialFactsFill(targetId, readied.response.selection, 5);
   const roll = releaseReadiedAttack(driver, readied, targetId, {
@@ -1787,7 +1793,7 @@ test.each([
   ]));
   if (afterDamage.kind !== "interruptDecision" || afterDamage.trigger !== "afterDamage")
     throw new Error("Expected the actual afterDamage offer.");
-  let slowResult: BattleRuntimeTransactionResult;
+  const slowResult = (() => {
   if (rebuke) {
     const choice = afterDamage.choices.find((choice) => choice.kind !== "reactionModifier" &&
       choice.subject.command === "castTriggeredReactionSpell");
@@ -1807,14 +1813,15 @@ test.each([
       ]),
     ]));
     if (rebukeDamage.kind !== "holes") throw new Error("Expected Rebuke damage.");
-    slowResult = driver.subject(rebukeDamage.replaySubject, [
+    return driver.subject(rebukeDamage.replaySubject, [
       damageRollFillWithGroups(findHole(rebukeDamage.holes, "rolledDice"), [[5, 6]]),
     ]);
   } else {
-    slowResult = driver.settle({ kind: "interruptDecision",
+    return driver.settle({ kind: "interruptDecision",
       fill: interruptDecisionFill(afterDamage.decisionHole, { kind: "decline", responderId: targetId }),
     });
   }
+  })();
   const slow = pendingFrontier(slowResult);
   if (slow.kind !== "holes") throw new Error("Expected Slow after the Reaction.");
   const question = findHole(slow.holes, "triggeredUseDecision");
@@ -1834,6 +1841,7 @@ test.each([
     .toBe(rebuke ? 1 : 0);
   expect(b.activeEffects.filter((effect) => effect.kind === "speedModifier" &&
     effect.sourceCombatantId === fighterId)).toHaveLength(useSlow ? 1 : 0);
+  expect(state.readiedResponses.has(fighterId)).toBe(false);
   console.info("master native Ready cleanup", { rebuke, useSlow,
     readyRemains: state.readiedResponses.has(fighterId),
     pendingPhase: state.subjectResolutionPhase.kind,
