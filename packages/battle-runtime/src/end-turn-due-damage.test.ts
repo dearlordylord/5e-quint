@@ -166,6 +166,47 @@ const laughingAndBurning = (arrows: 1 | 2) => {
 const deathSaves = (session: BattleRuntimeSession) =>
   requireCombatant(session.state, burning).zeroHpLifecycle;
 
+// The Cleric has warded the creature and holds Phantasmal Killer on it.
+const hauntedAndBurned = () => {
+  const opened = started(
+    caster(cleric, 30, "cleric", [], {
+      classLevels: [{ className: "cleric", level: 7 }],
+      spellcasting: wizardSpellcasting({
+        className: "cleric",
+        cantrips: [],
+        preparedSpells: ["warding_bond", "phantasmal_killer"].map(spellRecord),
+        spellSlots: [
+          { spellLevel: 2, count: 1 },
+          { spellLevel: 4, count: 1 },
+        ],
+      }),
+    }),
+    caster(wizard, 20, "wizard", ["acid_arrow"]),
+    caster(burning, 10, "fighter", []),
+  );
+  let round = play(opened, cast(opened, "warding_bond"), {
+    targetChoice: (hole) =>
+      linkedDefenseResistanceDamageShareSpellTargetFill(
+        hole,
+        "warding_bond",
+        cleric,
+        burning,
+      ),
+  }).session;
+  for (const _turn of [cleric, wizard, burning]) round = endTurn(round).session;
+  const haunted = play(round, cast(round, "phantasmal_killer"), {
+    targetChoice: (hole) =>
+      spellTargetFill(hole, "phantasmal_killer", cleric, burning),
+    savingThrowOutcome: wisdom(false),
+    rolledDice: (hole) => dice(hole, [1, 1, 1, 1]),
+    concentrationSavingThrow: keeps,
+  }).session;
+  const session = endTurn(acidArrow(endTurn(haunted).session)).session;
+  expect(hp(session, burning)).toBe(36);
+  expect(concentrates(session, cleric)).toBe(true);
+  return session;
+};
+
 describe.each([
   ["live", false],
   ["restored", true],
@@ -315,50 +356,6 @@ describe.each([
     ]);
   });
 
-  // The Cleric has warded the creature and holds Phantasmal Killer on it.
-  const hauntedAndBurned = () => {
-    const opened = started(
-      caster(cleric, 30, "cleric", [], {
-        classLevels: [{ className: "cleric", level: 7 }],
-        spellcasting: wizardSpellcasting({
-          className: "cleric",
-          cantrips: [],
-          preparedSpells: ["warding_bond", "phantasmal_killer"].map(
-            spellRecord,
-          ),
-          spellSlots: [
-            { spellLevel: 2, count: 1 },
-            { spellLevel: 4, count: 1 },
-          ],
-        }),
-      }),
-      caster(wizard, 20, "wizard", ["acid_arrow"]),
-      caster(burning, 10, "fighter", []),
-    );
-    let round = play(opened, cast(opened, "warding_bond"), {
-      targetChoice: (hole) =>
-        linkedDefenseResistanceDamageShareSpellTargetFill(
-          hole,
-          "warding_bond",
-          cleric,
-          burning,
-        ),
-    }).session;
-    for (const _turn of [cleric, wizard, burning])
-      round = endTurn(round).session;
-    const haunted = play(round, cast(round, "phantasmal_killer"), {
-      targetChoice: (hole) =>
-        spellTargetFill(hole, "phantasmal_killer", cleric, burning),
-      savingThrowOutcome: wisdom(false),
-      rolledDice: (hole) => dice(hole, [1, 1, 1, 1]),
-      concentrationSavingThrow: keeps,
-    }).session;
-    const session = endTurn(acidArrow(endTurn(haunted).session)).session;
-    expect(hp(session, burning)).toBe(36);
-    expect(concentrates(session, cleric)).toBe(true);
-    return session;
-  };
-
   test("a spell that the acid ended deals nothing, though its dice were given", () => {
     const ended = ends(hauntedAndBurned(), {
       savingThrowOutcome: wisdom(false),
@@ -409,6 +406,34 @@ describe("answers at the end of a turn", () => {
       return result.state;
     };
     expect(settled([...answers].reverse())).toEqual(settled(answers));
+  });
+
+  test("the dice of a spell that the acid ended are no longer asked", () => {
+    const session = hauntedAndBurned();
+    const { asked } = endTurn(session, {
+      savingThrowOutcome: wisdom(false),
+      rolledDice: later([1, 1], [1, 1, 1, 1]),
+      concentrationSavingThrow: loses,
+    });
+    const [save, acid, nightmare, concentration] = asked;
+    if (
+      save?.kind !== "savingThrowOutcome" ||
+      acid === undefined ||
+      nightmare === undefined ||
+      concentration?.kind !== "concentrationSavingThrow"
+    )
+      throw new Error("Expected the save, both rolls and Concentration.");
+    const answers = [
+      saves(save, [{ targetId: burning, succeeded: false }]),
+      dice(acid, [1, 1]),
+    ];
+    const both = end(session, answers);
+    if (both.tag !== "needsHoles" || both.frontier.kind !== "holes")
+      throw new Error(`Got ${both.tag}.`);
+    expect(both.frontier.holes).toEqual([nightmare, concentration]);
+    expect(end(session, [...answers, loses(concentration)]).tag).toBe(
+      "resolved",
+    );
   });
 
   test("a save for Concentration that is already lost is refused", () => {

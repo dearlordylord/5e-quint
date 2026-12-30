@@ -27,6 +27,9 @@ pause is saved and restored.
 | 8   | 3           | Two Acid Arrows deal 3 each to an Orc at 5 Hit Points as its turn ends                                                    | Relentless Endurance is offered: 1 Hit Point            | No offer: 0 Hit Points                                                           | both    |
 | 9   | 3           | Two Acid Arrows burn a Cleric that concentrates on Bless. The first save fails                                            | One Concentration save                                  | A second save is asked for a Concentration that is gone. The result is right     | both    |
 
+Violations 5, 8 and 9 are fixed on `claude/1349-fix-turn-end-damage`
+([expectations and result](turn-end-damage.md)). The table keeps what the base did.
+
 The same cause gives violation 2 a second form: a Cleric that holds the Fighter
 with Hold Person casts Spiritual Weapon, and the attack still has Advantage from
 the Paralyzed condition that has ended (both).
@@ -65,9 +68,10 @@ the Paralyzed condition that has ended (both).
   one roll for its full distance.
 - 4: `spells-resolve-attack-sequence.ts` opens the after-damage window in
   `settleSpellAttackSequenceCast`, when every beam is done.
-- 5, 8 and 9: `endTurnDamageOccurrences` in `turn-boundary-lifecycle.ts` projects
+- 5, 8 and 9: `endTurnDamageOccurrences` in `turn-boundary-lifecycle.ts` projected
   every damage on the battle as it was before the turn's saves and damages. The
-  damage is then applied in order, so only questions are wrong or missing.
+  damage was then applied in order, so only questions were wrong or missing. The
+  fix removed the function.
 - 6: `spells-resolve-save-gates.ts` asks about a drop to 0 on the state before any
   damage. `shared-damage-disposition.ts` states the intended rule: "a creature's
   own damage and what it shares can drop it to 0 only together". Dragon's Breath,
@@ -124,8 +128,8 @@ Instantaneous, so "Combining Spell Effects" does not merge the two.
 ## Reproduce
 
 `pnpm exec vitest run src/hunt-concentration-violations.test.ts` in
-`packages/battle-runtime`. The tests are red on purpose: 21 fail and the 6
-control runs pass. The scenes that follow the rules were played once with the
+`packages/battle-runtime`. The tests are red on purpose: at the base 21
+fail and the 6 control runs pass. With violations 5, 8 and 9 fixed 15 fail. The scenes that follow the rules were played once with the
 same table and their questions read by hand. They are not kept as tests.
 
 ## Not covered

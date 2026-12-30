@@ -5,7 +5,8 @@ does each damage ask, once a save has ended the spell or an earlier damage has
 broken Concentration or dropped the creature?
 
 This page answers violations 5, 8 and 9 of the [record](README.md). The layer is
-the Battle Runtime. The table of expected results was written before the fix.
+the Battle Runtime, then Quint. MCP wasn't played by hand. The table of expected
+results was committed before the fix (`b211f2596c`), which is `a07305e5ef`.
 
 ## Rules
 
@@ -83,6 +84,26 @@ An answer to a question that was never asked is refused, as before. For example,
 a second Concentration save sent along with a failed first one is an
 `invalidFill`, not silently dropped.
 
+## What changed, and what now catches it
+
+End Turn asked every question from one projection of all the damages, on the
+battle before the saves. Now it applies the saves, then takes the damages one at
+a time: Resistance die, the spell's save, Concentration, dropping to 0, damage.
+The Monk's path already worked this way, and both now use the same steps.
+
+- [end-turn-due-damage.test.ts](../../../../../../packages/battle-runtime/src/end-turn-due-damage.test.ts)
+  plays the table. The three red tests of the record turned green, live and restored.
+- [The Quint model](../../../../../../packages/battle-runtime/battle-runtime-end-turn-due-damage.mbt.qnt)
+  states the questions and results from the rules, for one or two arrows, 1 to 12
+  Hit Points, Hideous Laughter, Concentration and the Orc's trait. Its three walks
+  replay against the Runtime. On the unfixed Runtime each walk fails, one for each
+  violation. The earlier end-of-turn models couldn't see the error: the model of
+  the turn boundary and Acid Arrow's own model have one damage and no save before
+  it.
+
+Not in the model: another order, Massive Damage, Warding Bond and Phantasmal
+Killer. The tests play the last three.
+
 ## What asking for the order needs
 
 The question `endTurnOccurrenceOrder` exists, and the Monk's path already settles
@@ -90,3 +111,8 @@ each occurrence on the battle the one before left. Its type can't be asked
 without a Monk: `BattleEndTurnOccurrenceOrderHole.occurrences` must start with
 `selfRestoration`, in `battle-state-execution.ts`, in `battle-codecs.ts`, in the
 published oracle schemas and in MCP's generated continuation descriptor.
+
+The same boundary offers no Reaction to the damage (#1223). So a readied shot at
+Hold Person's caster, due after the acid and before the save, is lost. Settling one
+damage at a time leaves a place for that window, but opening it belongs to the
+code that suspends a turn for a Reaction.
