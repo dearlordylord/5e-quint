@@ -78,6 +78,8 @@ import {
   allocateBattleEffectOccurrenceForCreature,
   allocateBattleEffectOccurrencesForCreature,
 } from "../../effect-execution-ref.ts";
+import { creatureWithOtherTemporaryHitPoints } from "../../active-effect/assumed-form.ts";
+import { battleWithCreature } from "../battle-with-creature.ts";
 import { applyHitPointMaximumIncrease } from "../damage-apply.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
@@ -2211,13 +2213,10 @@ function applyScalarBuffEffect(
       const tempHp = temporaryHitPointAmounts.get(targetId);
       return tempHp === undefined
         ? nextState
-        : {
-            ...nextState,
-            combatants: new Map(nextState.combatants).set(targetId, {
-              ...target,
-              tempHp,
-            }),
-          };
+        : battleWithCreature(
+            nextState,
+            creatureWithOtherTemporaryHitPoints(target, tempHp),
+          );
     }
     if (scalarEffect.kind === "hitPointMaximumIncrease") {
       const allocation = allocateBattleEffectOccurrenceForCreature({

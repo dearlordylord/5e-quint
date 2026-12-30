@@ -16,6 +16,7 @@ import {
   answered,
   askedHole,
   begun,
+  commandAct,
   openedPlay,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
@@ -103,11 +104,7 @@ describe("commands of earlier spells that need no speech", () => {
       [1, 1, 1, 1],
     );
     expect(creatureOf(bitten.session).hp).toBe(TARGET_HP - 4);
-    const move = discoverBattleActs(bitten.session).find(
-      ({ subject }) =>
-        subject.tag === "runtimeCommand" &&
-        subject.command === "movableZoneReposition",
-    );
+    const move = commandAct(bitten, "movableZoneReposition");
     if (move === undefined) throw new Error("Expected the hound's move.");
     const moving = begun(bitten, move);
     const { kind, holeId } = askedHole(moving, "movableZoneRepositionMovement");
@@ -116,7 +113,10 @@ describe("commands of earlier spells that need no speech", () => {
       holeId,
       value: { moveFeet: movementFeet(30) },
     });
-    expect(settledSession(moved)).toBeDefined();
+    // It has used the turn's one move.
+    expect(
+      commandAct(openedPlay(settledSession(moved)), "movableZoneReposition"),
+    ).toBeUndefined();
   });
 
   test("a caster that is a Beast still orders its Animate Dead creatures", () => {

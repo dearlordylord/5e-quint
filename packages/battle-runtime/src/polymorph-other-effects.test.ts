@@ -27,6 +27,8 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { offered } from "./mounted-combat.test-support.ts";
+import { creatureReturnedToTrueForm } from "./active-effect/assumed-form.ts";
+import { applyTemporaryHitPoints } from "./battle-reducer/damage-apply.ts";
 import { heldCreaturesSharingDamage } from "./battle-reducer/monster-holds.ts";
 import { characterUnitProcedureBindings } from "./character-execution-queries.ts";
 import {
@@ -85,6 +87,7 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
+const DEER = "stat_block_deer";
 const DIRE_WOLF = "stat_block_dire_wolf";
 const GIANT_CRAB = "stat_block_giant_crab";
 const RAT = "stat_block_rat";
@@ -506,7 +509,7 @@ test("a Beast isn't offered a grapple, as in Wild Shape", () => {
 test.each([
   ["more than the form's", RAT, 1],
   ["as many as the form's", "stat_block_jackal", 3],
-  ["fewer than the form's", "stat_block_deer", 4],
+  ["fewer than the form's", DEER, 4],
 ])(
   "Temporary Hit Points that replace the form's stay when the spell ends: %s",
   (_name, form, formHas) => {
@@ -546,6 +549,19 @@ test.each([
     );
     expect(formOf(back)).toBeNull();
     expect(creatureOf(back)).toMatchObject({ hp: 40, tempHp: 3 });
+  },
+);
+
+test.each([
+  ["more", 10, 10],
+  ["fewer", 1, 0],
+])(
+  "a gift of %s Temporary Hit Points than the form's, which nobody is asked about",
+  (_name, amount, left) => {
+    const deer = polymorphed(polymorphBattle(), DEER);
+    const gifted = applyTemporaryHitPoints(creatureOf(deer), amount);
+    expect(gifted.tempHp).toBe(Math.max(4, amount));
+    expect(creatureReturnedToTrueForm(gifted).tempHp).toBe(left);
   },
 );
 
