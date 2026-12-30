@@ -145,10 +145,13 @@ function coreWaitWindowKind(
   subject: BattleSubject,
   returns: "attackDefense" | undefined,
 ): CoreWaitBinding["window"] | undefined {
-  const continuation = checkpoint.continuation;
-  if (!sameBattleSubject(continuation.subject, subject)) return undefined;
   if (returns === undefined) return "resolved";
-  if (checkpoint.trigger === "attackHit" && continuation.kind === "replay")
+  const continuation = checkpoint.continuation;
+  if (
+    checkpoint.trigger === "attackHit" &&
+    continuation.kind === "replay" &&
+    sameBattleSubject(continuation.subject, subject)
+  )
     return "attackHit";
   return undefined;
 }
