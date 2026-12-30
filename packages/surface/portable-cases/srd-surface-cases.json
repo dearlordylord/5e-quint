@@ -19777,7 +19777,8 @@
                         },
                         "typeFilter": [
                           "beast"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -20619,7 +20620,8 @@
                           "base": 1,
                           "perSlotAboveBase": 1,
                           "baseLevel": 2
-                        }
+                        },
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -20698,7 +20700,8 @@
                           "base": 3,
                           "perSlotAboveBase": 1,
                           "baseLevel": 1
-                        }
+                        },
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -23406,7 +23409,8 @@
                         "mode": "one",
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -24394,7 +24398,8 @@
                         "mode": "any_number",
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "targets"
@@ -26993,7 +26998,8 @@
                     "mode": "one",
                     "targetKinds": [
                       "creature"
-                    ]
+                    ],
+                    "visibility": "caster_can_see"
                   },
                   "transfer": {
                     "onEvent": {
@@ -27111,7 +27117,8 @@
                     "mode": "one",
                     "targetKinds": [
                       "creature"
-                    ]
+                    ],
+                    "visibility": "caster_can_see"
                   },
                   "transfer": {
                     "onEvent": {
@@ -31193,7 +31200,8 @@
                         "mode": "one",
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -33526,7 +33534,11 @@
                     "value": {
                       "kind": "target",
                       "selection": {
-                        "mode": "one"
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -34060,7 +34072,8 @@
                       "kind": "target",
                       "selection": {
                         "mode": "choose_up_to",
-                        "count": 6
+                        "count": 6,
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -34125,7 +34138,11 @@
                     "value": {
                       "kind": "target",
                       "selection": {
-                        "mode": "one"
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -36765,7 +36782,8 @@
                         },
                         "typeFilter": [
                           "humanoid"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -37079,7 +37097,8 @@
                         },
                         "targetKinds": [
                           "creature"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -37659,7 +37678,8 @@
                         },
                         "typeFilter": [
                           "humanoid"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
