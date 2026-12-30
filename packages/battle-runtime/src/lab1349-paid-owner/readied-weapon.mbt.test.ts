@@ -26,9 +26,9 @@ type Projection = {
 };
 afterEach(() => vi.restoreAllMocks());
 
-function driver(saved: boolean) {
+function driver(saved: boolean, counts: Record<string, number>) {
   return defineDriver(
-    { init: {}, doRollHit: {}, doShield: {}, doDecline: {} },
+    { init: {}, doRollHit: {}, doShield: {}, doDecline: {}, doDamage: {} },
     () => {
       let table: ReturnType<typeof weaponTable>;
       return {
@@ -41,8 +41,18 @@ function driver(saved: boolean) {
           table.take(A, "releaseReadiedAttack", { targetId: B });
         },
         doRollHit: () => table.roll(14, 9),
-        doShield: () => table.take(B, "castTriggeredReactionSpell"),
-        doDecline: () => table.pass(B),
+        doShield: () => {
+          counts["shield"] = (counts["shield"] ?? 0) + 1;
+          table.take(B, "castTriggeredReactionSpell");
+        },
+        doDecline: () => {
+          counts["decline"] = (counts["decline"] ?? 0) + 1;
+          table.pass(B);
+        },
+        doDamage: () => {
+          counts["damage"] = (counts["damage"] ?? 0) + 1;
+          table.damage([4]);
+        },
         getState: (): Projection => {
           const asks = table.asks();
           const question =
@@ -99,6 +109,7 @@ test.each([false, true])(
   "Quint holds the selected weapon to Shield rules, saved=%s",
   async (saved) => {
     selected();
+    const counts: Record<string, number> = {};
     await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
@@ -106,10 +117,14 @@ test.each([false, true])(
       ),
       init: "init",
       step: "step",
-      driver: driver(saved),
-      maxSteps: 2,
+      driver: driver(saved, counts),
+      maxSteps: 3,
       stateCheck: check,
     });
+    expect(counts["shield"]).toBeGreaterThan(0);
+    expect(counts["decline"]).toBeGreaterThan(0);
+    expect(counts["damage"]).toBeGreaterThan(0);
+    console.info({ saved, counts });
   },
   MBT_TEST_TIMEOUT_MS,
 );

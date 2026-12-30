@@ -9,7 +9,6 @@ module battleRuntimeReadiedWeaponCoreMbt {
     slotsSpent: int,
     defenderReaction: bool,
     readyHeld: bool,
-    total: int,
   }
   var battle: Battle
 
@@ -19,10 +18,9 @@ module battleRuntimeReadiedWeaponCoreMbt {
     slotsSpent: 0,
     defenderReaction: true,
     readyHeld: true,
-    total: 0,
   }
   pure def canRoll(b: Battle): bool = b.question == "attackRoll"
-  pure def rollHit(b: Battle): Battle = { ...b, question: "attackHit", total: 14 }
+  pure def rollHit(b: Battle): Battle = { ...b, question: "attackHit" }
 
   pure def canShield(b: Battle): bool =
     b.question == "attackHit" and b.defenderReaction
@@ -36,19 +34,28 @@ module battleRuntimeReadiedWeaponCoreMbt {
 
   pure def declineShield(b: Battle): Battle = { ...b, question: "rolledDice" }
 
+  pure def canDamage(b: Battle): bool = b.question == "rolledDice"
+  // Longsword d8 result4 + Strength modifier3; the fixture has no mitigation.
+  pure def damage(b: Battle): Battle = {
+    ...b, question: "done", hp: b.hp - (4 + 3), readyHeld: false,
+  }
+
   action init = battle' = initial
   action doRollHit = all { canRoll(battle), battle' = rollHit(battle) }
   action doShield = all { canShield(battle), battle' = shield(battle) }
   action doDecline = all { canShield(battle), battle' = declineShield(battle) }
-  action step = any { doRollHit, doShield, doDecline }
+  action doDamage = all { canDamage(battle), battle' = damage(battle) }
+  action step = any { doRollHit, doShield, doDecline, doDamage }
 
   val hitWasOffered = battle.question == "attackHit"
+  val damageWasApplied = battle.question == "done" and battle.hp == 23
   val damageWasAsked = battle.question == "rolledDice"
   val shieldPreventedDamage = battle.question == "done"
   val lawfulOutcome = all {
-    battle.hp == 30,
-    battle.slotsSpent == (if (battle.question == "done") 1 else 0),
-    battle.defenderReaction == (battle.question != "done"),
+    battle.hp == (if (battle.question == "done" and battle.slotsSpent == 0) 23 else 30),
+    battle.slotsSpent.in(Set(0, 1)),
+    battle.slotsSpent == 1 implies battle.question == "done",
+    battle.defenderReaction == (battle.slotsSpent == 0),
     battle.readyHeld == (battle.question != "done"),
   }
 }
