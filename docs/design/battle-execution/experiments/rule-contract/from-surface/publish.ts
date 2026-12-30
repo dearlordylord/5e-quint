@@ -7,8 +7,8 @@ import { THIS_RULE, compileRecord } from "./compile";
 import { handwritten, neighbours, thirtyOne, unitOf } from "./records";
 import type { Unit } from "./records";
 
-export function ruleOf(unit: Unit): Rule | undefined {
-  const { rule, dropped } = compileRecord(unit);
+export function ruleOf(unit: Unit, second = true): Rule | undefined {
+  const { rule, dropped } = compileRecord(unit, second);
   if (!rule) return undefined;
   const { id, name, provenance, rulesExcerpt } = unit;
   const named = JSON.parse(

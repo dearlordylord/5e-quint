@@ -10,6 +10,8 @@ export type Report = Readonly<{
   needs: Set<string>;
   used: Set<string>;
   dropped: Dropped[];
+  /** Whether the words of the second pass may be used. */
+  second: boolean;
 }>;
 /** Where a word stands, seen from the rule. */
 export type Context = Readonly<{
@@ -27,6 +29,8 @@ export type Context = Readonly<{
   ends: readonly Statement[];
   range?: any;
   bondFeet?: number;
+  /** The effect answers a hit of the creature that has the rule. */
+  ofMyHit?: boolean;
   /** So many times the amount, where one target takes several. */
   times?: number;
 }>;
@@ -66,6 +70,36 @@ export const drop = (c: Context, what: string, lost: boolean): Made => {
   return nothing;
 };
 
+/**
+ * Words that no written Unit needed, and that the contract can say. They came in a
+ * second pass, after the first one had been counted.
+ */
+const later: ReadonlySet<string> = new Set([
+  "family:passive",
+  "family:alternate_action_cost",
+  "family:steady_aim",
+  "family:activation of a feature",
+  "initialPhase:direct",
+  "phase:direct.mode",
+  "castingTime:action.ritual",
+  "earlyEnd:caster_recasts_spell",
+  "earlyEnd:target_takes_damage",
+  "attachment:target of creatures and objects",
+  "damageType:choice",
+  "damageType:same_choice_as",
+  "effect:composite",
+  "effect:modify_roll_advantage",
+  "effect:set_speed",
+  "effect:take_standard_action",
+  "effect:grant_alternate_action_cost",
+]);
+/** Whether this word may be used, and that it is. */
+export function knows(c: Context, key: string): boolean {
+  if (later.has(key) && !c.report.second) return false;
+  c.report.used.add(key);
+  return true;
+}
+
 export type Compiler<R> = (word: any, c: Context) => R | undefined;
 export type Table<R> = Readonly<Record<string, Compiler<R>>>;
 
@@ -87,7 +121,37 @@ const places: Readonly<Record<string, string>> = {
   predicate: "condition",
   predicates: "condition",
   activationCost: "cost",
+  healing: "effect",
+  damage: "effect",
+  fallback: "effect",
+  onFailAgain: "effect",
+  followUpAttack: "effect",
+  next: "phase",
+  damageDie: "amount",
+  die: "amount",
+  dieSize: "amount",
+  points: "amount",
+  bonus: "amount",
 };
+/** Words that the families read themselves, so they are no news elsewhere. */
+const readByFamilies: ReadonlySet<string> = new Set([
+  "trigger:passive",
+  "range:self",
+  "range:touch",
+  "range:point",
+  "origin:point_within_range",
+  "shape:sphere",
+  "area:sphere",
+  "usageLimit:once_per_turn",
+  "resource:use_count",
+  "resetCadence:long_rest",
+  "resetCadence:short_or_long_rest",
+  "resetCadence:partial_short_full_long",
+  "damageType:choice",
+  "damageType:weapon_damage_type",
+  "damageType:all_damage_types",
+  "effect:half_damage",
+]);
 export const placeOf = (key: string) => places[key] ?? key;
 /** The compilers of every place, for looking into a word that has none. */
 export const compilers = new Map<string, Table<unknown>>();
@@ -132,12 +196,11 @@ export function compile<R>(
   const word = unwrapped(given);
   const key = `${at}:${typeof word === "string" ? word : word.kind}`;
   const compiler = table[key.slice(at.length + 1)];
-  if (!compiler) {
+  if (!compiler || !knows(c, key)) {
     need(c, key);
     lookInto(word, c);
     return undefined;
   }
-  c.report.used.add(key);
   return typeof word === "string"
     ? compiler(word, c)
     : strictly(key, word, c, (read) => compiler(read, c));
@@ -150,7 +213,8 @@ export function lookInto(word: any, c: Context): void {
       const one: any = unwrapped(given);
       if (typeof one !== "object" || one === null) continue;
       const at = placeOf(key);
-      if (typeof one.kind !== "string") lookInto(one, c);
+      const isRead = readByFamilies.has(`${at}:${one.kind}`);
+      if (typeof one.kind !== "string" || isRead) lookInto(one, c);
       else compile(at, compilers.get(at) ?? {}, one, c);
     }
 }

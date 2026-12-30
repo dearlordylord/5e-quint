@@ -14,6 +14,7 @@ import type {
 import {
   compile,
   drop,
+  knows,
   lasting,
   lookInto,
   need,
@@ -167,6 +168,24 @@ function save(word: any, c: Context): Made {
       : begun(together([onSuccess].flat(), c), c),
   });
 }
+const take = (action: any, c: Context): Made => {
+  if (!["dash", "disengage", "hide"].includes(action))
+    need(c, `effect:take_standard_action[${action}]`);
+  return now({ kind: "take", action, who: "me" });
+};
+/** Each of these actions as a Bonus Action. */
+const cheaper = ({ from, to }: any, c: Context): Statement[] => {
+  if (from.kind !== "standard_action" || to.kind !== "bonus_action")
+    need(c, `cost:${from.kind} to ${to.kind}`);
+  return from.actions.map((action: string) => ({
+    kind: "give",
+    effect: {
+      ...{ kind: "option", pay: ["bonus_action"] },
+      name: action[0]!.toUpperCase() + action.slice(1),
+      do: take(action, c).do,
+    },
+  }));
+};
 const give = (effect: any): Made => lasting({ kind: "give", effect });
 const scenery =
   (what: string) =>
@@ -178,6 +197,12 @@ const scenery =
 export const effects = place<Made>("effect", {
   none: () => nothing,
   damage: ({ damageType, amount }, c) => {
+    // Said of a hit, this word means more damage of the same attack. The record
+    // does not tell the two apart, and the contract can't say the second.
+    if (c.ofMyHit) {
+      need(c, "effect:damage[more of this attack's]");
+      return nothing;
+    }
     if (typeof damageType !== "string") {
       need(c, `damageType:${unwrapped(damageType).kind}`);
       return nothing;
@@ -219,6 +244,11 @@ export const effects = place<Made>("effect", {
     return give({ kind: "resistance", to: "all" });
   },
   apply_condition: ({ condition }, c) => {
+    if (typeof condition === "object") {
+      for (const one of condition.from)
+        need(c, `effect:apply_condition[${one}]`);
+      return nothing;
+    }
     if (condition !== "paralyzed") {
       need(c, `effect:apply_condition[${condition}]`);
       return nothing;
@@ -319,6 +349,31 @@ export const effects = place<Made>("effect", {
       need(c, `effect:prevent_drop_to_0_hp[${replacementHp}]`);
     return now({ kind: "stay_at_1", who: "me" });
   },
+  composite: ({ effects: words }, c) => together(words, c),
+  modify_roll_advantage: ({ mode, on, affects }, c) => {
+    for (const roll of on)
+      if (roll !== "attack_roll")
+        need(c, `effect:modify_roll_advantage[on a ${roll}]`);
+    if (mode !== "advantage") need(c, `effect:modify_roll_advantage[${mode}]`);
+    // Blur means the attacks against the bearer and Vex the bearer's own. Both
+    // records are silent, so silence is refused.
+    if (on.includes("attack_roll") && affects !== "self_roll")
+      need(
+        c,
+        `effect:modify_roll_advantage[${affects ?? "whose attack, not said"}]`,
+      );
+    return give({ kind: "advantage", on: ["attack_roll"] });
+  },
+  set_speed: ({ feet }, c) => {
+    if (feet !== 0) need(c, "effect:set_speed[not 0]");
+    return give({ kind: "no_speed" });
+  },
+  take_standard_action: ({ action, cost }, c) => {
+    if (cost !== "included_in_effect")
+      need(c, `effect:take_standard_action[${cost}]`);
+    return take(action, c);
+  },
+  grant_alternate_action_cost: (word, c) => lasting(...cheaper(word, c)),
   emit_bright_and_dim_illumination: scenery("light"),
   ignite_objects: scenery("burning objects"),
 });
@@ -437,7 +492,10 @@ export const moments = place<readonly Moment[]>("trigger", {
       if ((word.target ?? "creature") !== "creature")
         need(c, `trigger:attack_outcome[on ${word.target}]`);
       if (word.attackSource !== "weapon")
-        need(c, `trigger:attack_outcome[with ${word.attackSource}]`);
+        need(
+          c,
+          `trigger:attack_outcome[with ${word.attackSource ?? "anything"}]`,
+        );
     });
     return [
       {
@@ -505,6 +563,18 @@ const endings = place<readonly Statement[]>("earlyEnd", {
   spell_cast_again_on_connected_creature: () => [
     recast("me"),
     recast("source"),
+  ],
+  caster_recasts_spell: () => [
+    {
+      kind: "end",
+      when: {
+        ...{ kind: "spell_cast", spell: "this_spell" },
+        ...{ caster: "source", target: "anyone" },
+      },
+    },
+  ],
+  target_takes_damage: () => [
+    { kind: "end", when: { kind: "damage_taken", target: "me" } },
   ],
   target_makes_attack_roll: () => [by("attack_hit"), by("attack_missed")],
   target_casts_spell: () => [
@@ -586,8 +656,11 @@ const targets = place<Targets>("attachment", {
     return strictly("attachment:target", one, c, (word) => {
       if (!["one", "choose_up_to"].includes(word.mode))
         need(c, `attachment:target[${word.mode}]`);
-      if ((word.targetKinds ?? ["creature"]).join() !== "creature")
-        need(c, "attachment:target[objects]");
+      const whom = (word.targetKinds ?? ["creature"]).join();
+      if (whom === "creature,object") {
+        const key = "attachment:target of creatures and objects";
+        if (!knows(c, key)) need(c, key);
+      } else if (whom !== "creature") need(c, `attachment:target[${whom}]`);
       if (word.disposition) drop(c, `${word.disposition} targets`, true);
       const types: readonly string[] = word.typeFilter ?? [];
       if (types.length > 0 && types.join() !== "humanoid")
@@ -642,9 +715,39 @@ const targets = place<Targets>("attachment", {
 // ---- Phases of what is done at once ----
 
 const phases = place<Made>("phase", {
-  direct: ({ attachment, effects }, c) => {
-    void attachment;
-    return together(effects ?? [], c);
+  direct: (word, c) => {
+    void word.attachment;
+    const made = together(word.effects ?? [], c);
+    const { mode } = word;
+    if (!mode) return made;
+    if (!knows(c, "phase:direct.mode")) {
+      need(c, "phase:direct.mode");
+      lookInto(mode, c);
+      return made;
+    }
+    return strictly("phase:direct.mode", mode, c, ({ label, options }) => {
+      void label;
+      return {
+        ...made,
+        do: [
+          ...made.do,
+          {
+            ...{ kind: "choose", by: c.caster },
+            options: options.map((option: any) =>
+              strictly("phase:direct.mode", option, c, (one) => {
+                void one.id;
+                if (!one.effects)
+                  need(c, "phase:direct.mode[without an effect]");
+                return {
+                  name: one.displayName,
+                  do: begun(together(one.effects ?? [], c), c),
+                };
+              }),
+            ),
+          },
+        ],
+      };
+    });
   },
   save_gate: (word, c) => {
     void word.attachment;
@@ -684,6 +787,11 @@ function cast(
     ...{ ...c, lasts, ends, subject: chosen.subject, times: chosen.times },
     bondFeet: attachment.range?.feet,
   });
+  const isSaid = c.report.needs.size === 0;
+  if (isSaid && lasts && !JSON.stringify(operations).includes('"begin"'))
+    need(c, `duration:${duration.kind} of nothing that lasts`);
+  if (isSaid && operations.length === 0)
+    need(c, "effect:none and nothing else");
   return {
     spell: { level, time: time as never, ...chosen.header },
     statements: [
@@ -700,7 +808,14 @@ function cast(
   };
 }
 const times = place<string>("castingTime", {
-  action: () => "action",
+  action: (word, c) => {
+    const key = "castingTime:action.ritual";
+    if (word.ritual !== undefined) {
+      if (knows(c, key)) drop(c, "casting it as a Ritual", false);
+      else need(c, key);
+    }
+    return "action";
+  },
   bonus_action: () => "bonus_action",
 });
 /** One answer to a moment. */
@@ -728,13 +843,27 @@ function choices(mechanics: any, c: Context) {
   const tables: any[] = [];
   const find = (at: any): void => {
     if (typeof at !== "object" || at === null) return;
-    if (at.kind === "choice_table") tables.push(at);
+    if (at.kind === "choice_table") {
+      c.report.used.add("damageType:choice_table");
+      tables.push(at);
+    }
+    if (
+      at.damageType?.kind === "hole" &&
+      at.damageType.value?.kind === "choice"
+    ) {
+      const { holeId, value } = at.damageType;
+      const same = tables.some((one) => one.holeId === holeId);
+      if (knows(c, "damageType:choice") && !same)
+        tables.push({
+          holeId,
+          options: value.options.map((id: string) => ({ id, displayName: id })),
+        });
+    }
     Object.values(at).forEach(find);
   };
   find(mechanics);
   if (tables.length === 0) return undefined;
   if (tables.length > 1) need(c, "damageType:choice_table[several]");
-  c.report.used.add("damageType:choice_table");
   const [{ holeId, options }] = tables;
   const settle = (at: any, id: string): any => {
     if (typeof at !== "object" || at === null) return at;
@@ -742,6 +871,10 @@ function choices(mechanics: any, c: Context) {
     if (at.options && at.holeId === holeId) {
       c.report.used.add(`damageType:${at.kind}`);
       return at.options.find((one: any) => one.id === id).damageType;
+    }
+    if (at.holeId === holeId && ["hole", "same_choice_as"].includes(at.kind)) {
+      const word = at.kind === "hole" ? "choice" : at.kind;
+      return knows(c, `damageType:${word}`) ? id : at;
     }
     return Object.fromEntries(
       Object.entries(at).map(([key, value]) => [key, settle(value, id)]),
@@ -787,7 +920,12 @@ const operationsOf = (mechanics: any, c: Context): Operation[] => {
       const answered = compile("trigger", moments, trigger, within);
       if (!answered) effect(done, within);
       return (answered ?? []).map((moment) => {
-        const at = { ...within, subject: moment.subject };
+        const at = {
+          ...{ ...within, subject: moment.subject },
+          ofMyHit:
+            moment.event.kind === "attack_hit" &&
+            moment.event.attacker === "me",
+        };
         const made = effect(done, at);
         return answer(
           only ? { ...moment, if: [...moment.if, only] } : moment,
@@ -804,12 +942,30 @@ export const families: Readonly<Record<string, Family>> = {
   activation: (m, c) => {
     if (m.castingTime === undefined) {
       const { activationCost, resource, resetCadence } = m;
-      compile("cost", costs, activationCost ?? "free", c);
+      const cost = compile("cost", costs, activationCost ?? "free", c);
       for (const one of [resource, resetCadence]) if (one) uses(one, c);
-      for (const phase of m.phases)
-        compile("phase", phases, phase, { ...c, subject: "me" });
-      need(c, "family:activation[a feature]");
-      return undefined;
+      const at = { ...c, subject: "me" as const };
+      const done = m.phases.flatMap((phase: any) => {
+        const whom = unwrapped(phase.attachment);
+        if (whom.kind !== "self") compile("attachment", targets, whom, c);
+        return begun(compile("phase", phases, phase, at) ?? nothing, at);
+      });
+      const key = "family:activation of a feature";
+      if (!knows(c, key)) need(c, key);
+      return {
+        statements: [
+          {
+            kind: "give",
+            effect: {
+              ...{ kind: "option", name: THIS_RULE, do: done },
+              pay: [
+                cost!,
+                ...(resource || resetCadence ? ["use" as const] : []),
+              ],
+            },
+          },
+        ],
+      };
     }
     const [first, ...others] = m.phases;
     const place = JSON.stringify(first.attachment);
@@ -824,7 +980,66 @@ export const families: Readonly<Record<string, Family>> = {
     );
   },
   ongoing_effect: (m, c) =>
-    cast(m, c, m.attachment, (at) => chosenOf(m, at, operationsOf)),
+    cast(m, c, m.attachment, (at) => {
+      const { initialPhase } = m;
+      const key = `initialPhase:${initialPhase?.kind}`;
+      // Whether what lasts depends on a first save or attack is not said.
+      const isKnown =
+        initialPhase && initialPhase.kind === "direct" && knows(c, key);
+      if (initialPhase && !isKnown) need(c, key);
+      const first = initialPhase
+        ? begun(compile("phase", phases, initialPhase, at) ?? nothing, at)
+        : [];
+      return [...first, ...chosenOf(m, at, operationsOf)];
+    }),
+  passive: ({ condition, grants }, c) => {
+    const only = condition && compile("condition", conditions, condition, c);
+    const made = together(grants, c);
+    if (made.do.length > 0) need(c, "family:passive for something done");
+    return {
+      statements: made.last.map((one) => ({
+        ...one,
+        ...(only ? { while: [only] } : {}),
+      })) as Statement[],
+    };
+  },
+  alternate_action_cost: ({ from, to }, c) => ({
+    statements: cheaper({ from, to }, c),
+  }),
+  steady_aim: ({ activationCost, precondition, attackRoll, speed }, c) => {
+    const pay = compile("cost", costs, activationCost, c)!;
+    if (precondition) drop(c, `precondition: ${precondition.kind}`, true);
+    if (
+      attackRoll.mode !== "advantage" ||
+      attackRoll.appliesTo !== "next_attack_roll_current_turn"
+    )
+      need(c, `attackRoll:${attackRoll.appliesTo}`);
+    if (speed.kind !== "set_to_zero" || speed.until !== "end_of_current_turn")
+      need(c, `speed:${speed.kind}`);
+    const untilTheEnd = (...statements: Statement[]): Operation => ({
+      ...{ kind: "begin", on: "me", lasts: { kind: "until_end_of_turn" } },
+      statements,
+    });
+    const aim = { kind: "advantage", on: ["attack_roll"] } as const;
+    return {
+      statements: [
+        {
+          kind: "give",
+          effect: {
+            ...{ kind: "option", name: THIS_RULE, pay: [pay] },
+            do: [
+              untilTheEnd(
+                { kind: "give", effect: aim },
+                by("attack_hit"),
+                by("attack_missed"),
+              ),
+              untilTheEnd({ kind: "give", effect: { kind: "no_speed" } }),
+            ],
+          },
+        },
+      ],
+    };
+  },
   triggered_reaction: (m, c) => {
     const { level, castingTime, range, duration, interruptsTrigger } = m;
     void m.school;
@@ -938,7 +1153,10 @@ function triggered(m: any, c: Context): Compiled {
   if (!answered && done) lookInto({ effect: done }, c);
   return {
     statements: (answered ?? []).map((moment) => {
-      const at = { ...c, subject: moment.subject };
+      const at = {
+        ...{ ...c, subject: moment.subject },
+        ofMyHit: moment.event.kind === "attack_hit",
+      };
       // How large the creature may be is a condition and no part of a push.
       const { maximumTargetSize, ...rest } = done;
       const made = effect(rest, at);
@@ -964,16 +1182,21 @@ function triggered(m: any, c: Context): Compiled {
   };
 }
 
-export function compileRecord({ kind, mechanics }: Published): Result {
-  const report: Report = { needs: new Set(), used: new Set(), dropped: [] };
+/** `second` adds the words that no written Unit needed. */
+export function compileRecord(
+  { kind, mechanics }: Published,
+  second = true,
+): Result {
+  const report: Report = {
+    ...{ needs: new Set(), used: new Set(), dropped: [], second },
+  };
   const c: Context = {
     ...{ report, holder: kind, caster: "me", subject: "me", ends: [] },
   };
   const { family } = mechanics;
   const compiler = families[family];
   let rule: Compiled | undefined;
-  if (compiler) {
-    report.used.add(`family:${family}`);
+  if (compiler && knows(c, `family:${family}`)) {
     rule = strictly(`family:${family}`, mechanics, c, (word) => {
       void word.family;
       return compiler(word, c);
