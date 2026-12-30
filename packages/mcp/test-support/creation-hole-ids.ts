@@ -2,7 +2,6 @@ import { Result } from "effect";
 import {
   creationHoleId,
   INITIAL_PROGRESSION_DRAFT_PATH,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   unitChoiceSourceHoleIdText,
   unitChoiceSourceUnitId,
@@ -43,18 +42,6 @@ export function unitHoleId(
   });
 }
 
-export function loadoutHoleId(
-  equipmentUnitId: string,
-  slot: LoadoutSlot,
-): CreationHoleIdText {
-  const sourceEquipmentUnitId = loadoutEquipmentUnitId(equipmentUnitId);
-  if (Result.isFailure(sourceEquipmentUnitId)) {
-    throw new Error("Loadout sources require a non-empty equipment Unit id.");
-  }
-
-  return loadoutSourceHoleIdText({
-    tag: "loadout",
-    equipmentUnitId: sourceEquipmentUnitId.success,
-    slot,
-  });
+export function loadoutHoleId(slot: LoadoutSlot): CreationHoleIdText {
+  return loadoutSourceHoleIdText({ tag: "loadout", slot });
 }

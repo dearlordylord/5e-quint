@@ -61,7 +61,6 @@ const SYNTHETIC_MAXIMAL_STORED_DRAFT = {
         kind: "loadout",
         source: {
           tag: "loadout",
-          equipmentUnitId: "synthetic_item",
           slot: "weapon",
         },
         options: [{ optionId: "synthetic_loadout_option" }],
@@ -314,18 +313,6 @@ describe("stored CharacterDraft parser", () => {
       ["selections", "choices", 1, "source", "tag"],
       "unitChoice",
       "$.selections.choices[1].source.tag",
-    ],
-    [
-      "loadout equipment id type",
-      ["selections", "choices", 1, "source", "equipmentUnitId"],
-      1,
-      "$.selections.choices[1].source.equipmentUnitId",
-    ],
-    [
-      "loadout equipment id value",
-      ["selections", "choices", 1, "source", "equipmentUnitId"],
-      "",
-      "$.selections.choices[1].source.equipmentUnitId",
     ],
     [
       "loadout slot",

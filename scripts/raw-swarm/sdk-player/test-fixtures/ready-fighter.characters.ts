@@ -86,11 +86,11 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
                                     "equipment_shield",
                                   ]
                                 : key === "armor"
-                                  ? ["worn"]
+                                  ? ["armor_chain_mail"]
                                   : key === "shield"
-                                    ? ["wielded"]
+                                    ? ["equipment_shield"]
                                     : key === "weapon"
-                                      ? ["wielded_one_handed"]
+                                      ? ["weapon_longsword:one_handed"]
                                       : [];
       const optionIds = requested.map((requestedId) => {
         const option = hole.options.find(

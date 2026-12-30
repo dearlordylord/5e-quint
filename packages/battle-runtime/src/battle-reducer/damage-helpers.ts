@@ -553,6 +553,17 @@ export function isSourceDamageRollPenaltyRollFill(
   return fill.holeId.startsWith(SOURCE_DAMAGE_ROLL_PENALTY_ROLL_HOLE_PREFIX);
 }
 
+/** A die of Ray of Enfeeblement or Resistance that lowers some damage. */
+export function isLoweringDieRollFill(
+  fill: BattleFill,
+): fill is BattleRolledDiceFill {
+  return (
+    fill.kind === "rolledDice" &&
+    (isSpellDamageReductionRollFill(fill) ||
+      isSourceDamageRollPenaltyRollFill(fill))
+  );
+}
+
 export function sourceDamageRollPenaltyRollFillMatchesDamageRoll(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"],

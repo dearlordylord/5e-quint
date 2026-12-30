@@ -1152,7 +1152,7 @@ function expectedEquipmentKindForLoadoutSlot(
   );
 }
 
-type EquipmentLoadoutStructureIssue =
+export type EquipmentLoadoutStructureIssue =
   | {
       readonly tag: "twoHandedWeaponInOffHand";
       readonly itemId: CharacterEquipmentItemId;
@@ -1227,7 +1227,7 @@ function weaponRequiresTwoHands(
   );
 }
 
-function equipmentLoadoutStructureIssueMessage(
+export function equipmentLoadoutStructureIssueMessage(
   issue: EquipmentLoadoutStructureIssue,
 ): string {
   return Match.value(issue).pipe(

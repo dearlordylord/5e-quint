@@ -41,8 +41,10 @@ import {
   ogre,
 } from "./damage-reaction-battle.test-support.ts";
 import {
+  RAY_DIE,
   RESISTANCE_DIE,
   WRONG_D4,
+  WRONG_D8,
   actsUpTo,
   answersRest,
   cannotCancel,
@@ -157,9 +159,6 @@ const zombie = (id: string, initiative: number) =>
     initiative,
     srdStatBlock(statBlockId("stat_block_zombie")),
   );
-
-const RAY_DIE = "Source damage roll penalty (1d8)";
-const WRONG_D8 = [[9], [1, 2]] as const;
 
 describe.each(SURFACES)(
   "dice that lower damage on the %s surface",

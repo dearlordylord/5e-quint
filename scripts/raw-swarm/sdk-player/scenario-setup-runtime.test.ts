@@ -3844,6 +3844,16 @@ describe("scenario setup public-SDK boundary", () => {
     );
     expect(characters.tag).toBe("ready");
     if (characters.tag !== "ready") return;
+    expect(
+      characters.characterSheets.map(
+        ({ build }) => build.equipment.loadout.weapon,
+      ),
+    ).toEqual(
+      characters.characterSheets.map(() => ({
+        itemId: "main:weapon_quarterstaff",
+        grip: "one_handed",
+      })),
+    );
     const result = await evaluateScenarioSetup(
       resolve(scenarioDirectory, `${beaconDefenseScenarioId}.setup.ts`),
       characters.characterSheets,
@@ -5597,6 +5607,16 @@ describe("scenario setup public-SDK boundary", () => {
         ({ build }) => build.equipment.startingEquipmentCurrencyRemainderCp,
       ),
     ).toEqual([1100, 1100]);
+    expect(
+      characters.characterSheets.map(
+        ({ build }) => build.equipment.loadout.weapon,
+      ),
+    ).toEqual(
+      characters.characterSheets.map(() => ({
+        itemId: "main:weapon_quarterstaff",
+        grip: "one_handed",
+      })),
+    );
 
     const result = await evaluateScenarioSetup(
       resolve(scenarioDirectory, "sand-band-four-skeleton-skirmish.setup.ts"),
