@@ -124,7 +124,7 @@ The two are not the same grain. A native reader takes a whole record, so Aid, Lo
 
 ## What ran?
 
-All of it ran in the container, none on the server. At `7276266e66` every check below passed. The trial with every total of the dice came after that, at `719be9620f`. There the types and the scenes pass, and the other checks are still running.
+All of it ran in the container at `719be9620f`, and none on the server.
 
 | Check                                                                    | Result                                                                                                                       |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
