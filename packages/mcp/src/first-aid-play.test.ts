@@ -77,35 +77,14 @@ async function firstAid(table: Table, creature: string): Promise<string> {
   return String(summaries[0]);
 }
 
-/** The same, and the table places each Bard within 60 feet of the helper. */
-const medicineNearBard =
-  (total: number): Answer =>
-  (hole) => {
-    const answer = medicine(total)(hole);
-    const { reactionReductionRangeFactRequests: requests } = hole;
-    return answer === undefined || !Array.isArray(requests)
-      ? answer
-      : {
-          ...answer,
-          reactionReductionRangeFacts: requests.map(
-            ({ reactorId, sourceProcedureRef, rangeFeet }) => ({
-              kind: "reactionRollOrDamageReductionTargetWithinRange",
-              reactorId,
-              targetId: "wizard",
-              sourceProcedureRef,
-              rangeFeet,
-            }),
-          ),
-        };
-  };
-
 // classes.md, Cutting Words: a Bard who sees a creature succeed on an ability check
 // can take a Reaction, roll their Bardic Inspiration die and subtract the number.
+// Here the Bard gives the first aid, so the table has nobody to place.
 describe.each(SURFACES)(
   "first aid against Cutting Words on the %s surface",
   (surface) => {
     // The Ogre's Greatclub brings the Cleric from 5 Hit Points to 0 in round 1. In
-    // round 2 the Wizard's check is 12 against DC 10: less 3 it fails, and declined it
+    // round 2 the Bard's check is 12 against DC 10: less 3 it fails, and declined it
     // stands. The action is spent either way.
     it.each([
       { words: "taken", dying: true },
@@ -113,11 +92,11 @@ describe.each(SURFACES)(
     ])(
       "with the Reaction $words",
       async ({ words, dying }) => {
-        const battle = createdBattle(["wizard", "bard", "cleric"], {
+        const battle = createdBattle(["bard", "wizard", "cleric"], {
           currentHp: { cleric: 5 },
         });
         await Table.play(surface, battle, async (table) => {
-          for (const _hero of ["wizard", "bard", "cleric"])
+          for (const _hero of ["bard", "wizard", "cleric"])
             await table.endTurn();
           const hit = await takes(
             table,
@@ -135,7 +114,7 @@ describe.each(SURFACES)(
             {
               wrong: medicine(12, false),
               why: "within 5 feet",
-              after: [medicineNearBard(12), medicineNearBard(12)],
+              after: [medicine(12)],
             },
           );
           expect(offered.operation.result.envelope.frontier.kind).toBe(

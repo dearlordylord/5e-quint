@@ -510,18 +510,40 @@ function abilityCheckRollChecks(
     Extract<BattleFill, { readonly kind: "abilityCheck" }>
   >,
 ): readonly D20TestRollCheck[] {
-  const { state, subject } = input.resolutionInput;
-  const scope = { kind: "subject", subject } as const;
-  const fill = input.fill;
   const { hole, askedWithHoleIds } = abilityCheckHoleForFill(input);
   const abilityCheckHole = hole?.kind === "abilityCheck" ? hole : undefined;
   // Before the roller decides on the roll and before anybody reacts to it: once
   // either is asked, no later answer can bring the fact.
   const reachIssue = tendingReachIssue(
     abilityCheckHole?.helperReachRequest,
-    fill.spatialFacts,
+    input.fill.spatialFacts,
   );
-  if (reachIssue !== null) return [{ tag: "invalid", message: reachIssue }];
+  return reachIssue === null
+    ? placedAbilityCheckRollChecks(input, {
+        hole,
+        abilityCheckHole,
+        askedWithHoleIds,
+      })
+    : [{ tag: "invalid", message: reachIssue }];
+}
+
+function placedAbilityCheckRollChecks(
+  input: D20TestRerollFillCheck<
+    Extract<BattleFill, { readonly kind: "abilityCheck" }>
+  >,
+  {
+    hole,
+    abilityCheckHole,
+    askedWithHoleIds,
+  }: ReturnType<typeof abilityCheckHoleForFill> & {
+    readonly abilityCheckHole:
+      | Extract<BattleHole, { readonly kind: "abilityCheck" }>
+      | undefined;
+  },
+): readonly D20TestRollCheck[] {
+  const { state, subject } = input.resolutionInput;
+  const scope = { kind: "subject", subject } as const;
+  const fill = input.fill;
   const dieMinimum = abilityCheckD20TestDieMinimum(
     abilityCheckHole,
     fill.value,

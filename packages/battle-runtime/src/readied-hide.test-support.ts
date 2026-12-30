@@ -20,23 +20,41 @@ export function releasedReadiedHide(input: {
   readonly hiderId: CombatantId;
   readonly nextId: CombatantId;
 }) {
-  const { hiderId, nextId } = input;
+  const released = releasedReadiedAction({ ...input, action: "hide" });
+  return {
+    state: released.state,
+    subject: released.frontier.replaySubject,
+    check: requireResultHole(released, "abilityCheck"),
+  };
+}
+
+/** An action readied on this creature's turn and released on the next one's, up to its first question. */
+export function releasedReadiedAction(input: {
+  readonly state: BattleState;
+  readonly hiderId: CombatantId;
+  readonly nextId: CombatantId;
+  readonly action: "hide" | "tendFallenCreature";
+}) {
+  const { hiderId, nextId, action } = input;
   const ready = { tag: "action", actorId: hiderId, action: "ready" } as const;
   const declaration = findAct(input.state, ready).initialHoles[0];
   if (declaration?.kind !== "readyDeclaration")
     throw new Error("Expected the Ready declaration.");
-  const hide = declaration.responseChoices.find(
+  const readiedAction = declaration.responseChoices.find(
     (response) =>
       response.kind === "action" &&
       response.subject.tag === "action" &&
-      response.subject.action === "hide",
+      response.subject.action === action,
   );
-  if (hide === undefined) throw new Error("Expected Hide to be offered.");
+  if (readiedAction === undefined)
+    throw new Error(`Expected ${action} to be offered.`);
   const readied = requireResolved(
     resolveBattleSubject({
       state: input.state,
       subject: ready,
-      fills: [readyDeclarationFillForTest(declaration, "a noise", hide)],
+      fills: [
+        readyDeclarationFillForTest(declaration, "a noise", readiedAction),
+      ],
     }),
   ).state;
   const reported = resolveBattleSubject({
@@ -63,10 +81,6 @@ export function releasedReadiedHide(input: {
     ),
   });
   if (released.tag !== "needsHoles" || released.frontier.kind !== "holes")
-    throw new Error("Expected the released Hide's check.");
-  return {
-    state: released.state,
-    subject: released.frontier.replaySubject,
-    check: requireResultHole(released, "abilityCheck"),
-  };
+    throw new Error("Expected the released action's question.");
+  return { ...released, frontier: released.frontier };
 }

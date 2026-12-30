@@ -13,7 +13,9 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
+  deathSaveCount,
   DieRollResult,
+  Hp,
   difficultyClass,
   movementFeet,
 } from "@dnd/shared/types";
@@ -42,6 +44,7 @@ import {
   rolledDiceGroup,
   startBattleSessionRight,
   statBlockCreatureInit,
+  targetFill,
   withBardicInspirationDie,
   type BattleState,
   type BattleSubject,
@@ -52,7 +55,10 @@ import {
   type BattleHole,
   type BattleReactionReductionRangeFactRequest,
 } from "./battle-state-execution.ts";
-import { releasedReadiedHide } from "./readied-hide.test-support.ts";
+import {
+  releasedReadiedAction,
+  releasedReadiedHide,
+} from "./readied-hide.test-support.ts";
 import { requireResultHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
@@ -67,6 +73,10 @@ type AbilityCheckHole = Extract<BattleHole, { readonly kind: "abilityCheck" }>;
 const bardId = combatantId("lore-bard");
 const otherBardId = combatantId("second-lore-bard");
 const HIDE_DC = 15;
+type DeathSaves = Extract<
+  NonNullable<ReturnType<BattleState["combatants"]["get"]>>["zeroHpLifecycle"],
+  { readonly policy: "usesDeathSavingThrows" }
+>["deathSaves"];
 
 describe("Cutting Words on a successful Hide check", () => {
   test("the check asks the table to place the Bard before the window opens", () => {
@@ -280,6 +290,72 @@ describe("Cutting Words on a successful Hide check", () => {
       expect(resolved.state.readiedResponses.has(fighterId)).toBe(false);
     },
   );
+
+  // ASSUMPTIONS.md A190 and A221: first aid that has begun ends, with nothing done
+  // for a creature that has died meanwhile.
+  test("first aid released from Ready ends though its creature dies in the window", () => {
+    const withFallen = (state: BattleState, deathSaves: DeathSaves) => {
+      const fallen = state.combatants.get(otherBardId);
+      if (fallen === undefined) throw new Error("Expected the second Bard.");
+      return {
+        ...state,
+        combatants: new Map(state.combatants).set(otherBardId, {
+          ...fallen,
+          hp: Hp(0),
+          zeroHpLifecycle: { policy: "usesDeathSavingThrows", deathSaves },
+        }),
+      } as const satisfies BattleState;
+    };
+    const released = releasedReadiedAction({
+      state: withFallen(hideCheck({ secondBard: true }).state, {
+        tag: "dying",
+        deathSaves: {
+          successes: deathSaveCount(0),
+          failures: deathSaveCount(2),
+        },
+      }),
+      hiderId: fighterId,
+      nextId: goblinId,
+      action: "tendFallenCreature",
+    });
+    const { state } = released;
+    const subject = released.frontier.replaySubject;
+    const whom = targetFill(
+      requireResultHole(released, "targetChoice"),
+      otherBardId,
+    );
+    const check = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [whom] }),
+      "abilityCheck",
+    );
+    if (check.helperReachRequest === undefined)
+      throw new Error("Expected the question of the distance.");
+    const window = cuttingWordsWindow({
+      state,
+      subject,
+      check,
+      total: 12,
+      fill: abilityCheckFill(check, 12, [check.helperReachRequest]),
+      answered: [whom],
+    });
+
+    const ended = requireResolved(
+      resolveBattleInterrupt({
+        state: withFallen(window.state, { tag: "dead" }),
+        fill: interruptDecisionFill(
+          findHole(battleResolutionHolesForTest(window), "interruptDecision"),
+          { kind: "decline", responderId: bardId },
+        ),
+      }),
+    ).state;
+
+    expect(ended.combatants.get(otherBardId)?.zeroHpLifecycle).toMatchObject({
+      deathSaves: { tag: "dead" },
+    });
+    expect(ended.interruptStack).toEqual([]);
+    expect(ended.readiedResponses.has(fighterId)).toBe(false);
+    expect(ended.combatants.get(fighterId)?.reactionAvailable).toBe(false);
+  });
 
   test("a Bard the table places out of range is not offered the Reaction", () => {
     const { state, subject, check } = hideCheck({});
@@ -575,12 +651,20 @@ function cuttingWordsWindow(input: {
   readonly subject: BattleSubject;
   readonly check: AbilityCheckHole;
   readonly total: number;
+  /** The check's answer, when it has more than its total. */
+  readonly fill?: AbilityCheckFill;
+  /** The answers before the check. */
+  readonly answered?: readonly BattleFill[];
 }) {
+  const { answered = [] } = input;
   const asked = requireResultHole(
     resolveBattleSubject({
       state: input.state,
       subject: input.subject,
-      fills: [abilityCheckFill(input.check, input.total)],
+      fills: [
+        ...answered,
+        input.fill ?? abilityCheckFill(input.check, input.total),
+      ],
     }),
     "abilityCheck",
   );
@@ -591,7 +675,10 @@ function cuttingWordsWindow(input: {
   const window = resolveBattleSubject({
     state: input.state,
     subject: input.subject,
-    fills: [placedCheck(input.check, input.total, request)],
+    fills: [
+      ...answered,
+      { ...input.fill, ...placedCheck(input.check, input.total, request) },
+    ],
   });
   if (
     window.tag !== "needsHoles" ||

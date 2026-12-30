@@ -40,6 +40,7 @@ import * as Result from "effect/Result";
 import { type BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   sameBattleSubject,
+  type BattleInterruptSubject,
   type BattleSubject,
   type ReadiedAttackWeaponChange,
 } from "../battle-subjects.ts";
@@ -1260,14 +1261,8 @@ export function readiedActionReactionChoices(
     reactorId,
   } as const;
   const held = readied.response.subject;
-  if (
-    held.tag === "action" &&
-    held.action === "tendFallenCreature" &&
-    tendingTargetChoices(state, reactorId).length === 0
-  )
-    return [];
   if (!isReadiedWeaponChangeActionSubject(held)) {
-    return [{ kind: "nestedProcedure", initialHoles: [], subject: release }];
+    return releasesWhileNeeded(state, held, release);
   }
   return [
     ...(readiedUnarmedStrikeIsAvailable(state, held)
@@ -1288,6 +1283,21 @@ export function readiedActionReactionChoices(
     ),
   ];
 }
+
+/** The release of the held action, unless it is first aid while nobody needs it. */
+const releasesWhileNeeded = (
+  state: BattleState,
+  held: BattleSubject,
+  subject: Extract<
+    BattleInterruptSubject,
+    { readonly command: "releaseReadiedAction" }
+  >,
+): readonly BattleInterruptProcedureChoice[] =>
+  held.tag === "action" &&
+  held.action === "tendFallenCreature" &&
+  tendingTargetChoices(state, subject.reactorId).length === 0
+    ? []
+    : [{ kind: "nestedProcedure", initialHoles: [], subject }];
 
 export function readiedAttackReactionChoices(
   state: BattleState,

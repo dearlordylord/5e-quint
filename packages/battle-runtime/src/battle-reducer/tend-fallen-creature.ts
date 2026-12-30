@@ -18,6 +18,8 @@ import {
   TENDING_DC,
   tendingSkillCheck,
   tendingTargetHole,
+  type Tending,
+  type TendingResult,
 } from "./tend-fallen-creature-policy.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -83,6 +85,30 @@ function resolveTending(
   if (check.value === undefined) {
     return needsHolesResult(state, subject, [hole]);
   }
+  return tended(
+    state,
+    stateAfterCheck,
+    check.value.value.total >= TENDING_DC
+      ? tendingForPurpose(tending, purpose)
+      : null,
+  );
+}
+
+/**
+ * A Reaction can have changed the creature since the check began. A check made to
+ * wake it doesn't stabilize it (A221).
+ */
+const tendingForPurpose = (
+  tending: Tending | null,
+  purpose: TendingResult,
+): Tending | null => (tending?.result === purpose ? tending : null);
+
+/** The action is spent, and what the check did for the creature is done. */
+function tended(
+  state: BattleState,
+  stateAfterCheck: BattleState,
+  done: Tending | null,
+): BattleResolutionResult {
   const spent = spendAction(state.currentTurnResources, "help");
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher standard-action resource admission rejects an exhausted Action before routing Help here. */
   if (Result.isFailure(spent)) {
@@ -93,12 +119,8 @@ function resolveTending(
     ...stateAfterCheck,
     currentTurnResources: spent.success,
   };
-  // A Reaction can have changed the creature since the check began. A check made
-  // to wake it doesn't stabilize it (A221).
   return resolvedResult(
-    check.value.value.total >= TENDING_DC && tending?.result === purpose
-      ? battleWithCreature(afterCheck, tending.creature)
-      : afterCheck,
+    done === null ? afterCheck : battleWithCreature(afterCheck, done.creature),
   );
 }
 

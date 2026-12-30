@@ -322,13 +322,13 @@ const triggerReport = (table: Table, readiedActorId: CombatantId) =>
   }) as const;
 
 /** The readied attack hits the ally from 5 feet away, for 1 on its die. */
-function hitsAlly(table: Table, attackerId: CombatantId = otherId): Table {
-  const readied = stateOf(table).readiedResponses.get(attackerId)?.response;
+function hitsAlly(table: Table): Table {
+  const readied = stateOf(table).readiedResponses.get(otherId)?.response;
   if (readied?.kind !== "attack") throw new Error("Expected a readied attack.");
   const { selection } = readied;
-  let current = decides(triggers(table, attackerId), {
+  let current = decides(triggers(table, otherId), {
     kind: "resolve",
-    responderId: attackerId,
+    responderId: otherId,
     choice: {
       kind: "releaseReadiedAttack",
       targetId: allyId,
@@ -339,7 +339,7 @@ function hitsAlly(table: Table, attackerId: CombatantId = otherId): Table {
           holeId: ATTACK_TARGET_HOLE_ID,
           spatialFacts: [
             attackTargetDistanceSpatialFact(
-              attackerId,
+              otherId,
               allyId,
               selection,
               movementFeet(5),
@@ -430,6 +430,28 @@ describe("first aid ends though a Reaction changes the ally", () => {
     const after = declinesCuttingWords(hit);
     expect(deathSaves(after)).toEqual({ tag: "stable" });
     hasEnded(after);
+  });
+
+  test("the next first aid for the same ally begins anew, with its own window", () => {
+    // Cutting Words is declined, so its use is still there in round 2.
+    const hurtAgain = (table: Table): Table =>
+      changed(table, (state) => ({
+        ...state,
+        combatants: new Map(state.combatants).set(allyId, {
+          ...ally(table),
+          zeroHpLifecycle: dying(2).zeroHpLifecycle,
+        }),
+      }));
+    const stable = declinesCuttingWords(succeeds(battle(dying(2))));
+    expect(deathSaves(stable)).toEqual({ tag: "stable" });
+    const again = hurtAgain(endsTurn(stable));
+    let round2 = endsTurn(again);
+    while (actor(round2) !== helperId) round2 = endsTurn(round2);
+    expect(firstAidActs(round2)).toHaveLength(1);
+    const window = succeeds(round2);
+    expect(deathSaves(declinesCuttingWords(window))).toEqual({
+      tag: "stable",
+    });
   });
 
   test("a dying ally that another helper has stabilized stays Stable", () => {
@@ -653,36 +675,6 @@ describe("readied first aid", () => {
     expect(stateOf(stable).combatants.get(otherId)?.reactionAvailable).toBe(
       true,
     );
-  });
-
-  test("ends though the ally dies in the middle of its check", () => {
-    const ready = readiesAttack(readiesFirstAid(battle(dying(2))));
-    const checking = releasesFirstAid(triggers(untilHelper(ready)));
-    const check = medicine(checking, 12);
-    const placing = answers(checking, check);
-    const { reactionReductionRangeFactRequests: [request] = [] } =
-      medicineHole(placing);
-    const { reactorId, sourceProcedureRef, rangeFeet } = required(
-      request,
-      "a question where the Bard is",
-    );
-    const window = answers(placing, {
-      ...check,
-      reactionReductionRangeFacts: [
-        {
-          kind: "reactionRollOrDamageReductionTargetWithinRange",
-          reactorId,
-          targetId: otherId,
-          sourceProcedureRef,
-          rangeFeet,
-        },
-      ],
-    });
-    const after = declinesCuttingWords(hitsAlly(window, thirdId));
-    expect(deathSaves(after)).toEqual({ tag: "dead" });
-    expect(after.waiting).toBeNull();
-    expect(stateOf(after).interruptStack).toEqual([]);
-    expect(stateOf(after).readiedResponses.has(otherId)).toBe(false);
   });
 });
 
