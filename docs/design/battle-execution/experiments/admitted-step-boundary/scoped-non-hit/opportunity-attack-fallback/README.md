@@ -46,3 +46,7 @@ The poisoned second Move and the missing-dependency refusal do detect a fallback
 Decide when selection becomes binding and what the save retains, then state expectations for the whole matrix before implementation: an attack declined, accepted, or listed with no Reaction left; a carried creature; two hazards. Each row runs directly and after a restore, with a refusing callee.
 
 Source of the finding: [independent review by Gemini Neon](neon-review-5155.md) ([prompt](neon-prompt.txt)), verdict BLOCK. Earlier reviews of this code came from one model family. The coordinator checked both call sites and ran the probe. The review's carried-creature, two-hazard and restore sequences remain inferred.
+
+## Decision on the binding rule
+
+[Two independent answers and the decision](consilium/README.md): the choice is pinned with the root Move, covers each damage application, and refuses instead of writing natively. The section above states the matrix that must hold.
