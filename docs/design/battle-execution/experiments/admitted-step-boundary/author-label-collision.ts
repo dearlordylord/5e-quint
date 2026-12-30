@@ -10,6 +10,7 @@ import {
   type Rules,
   type World,
 } from "../ordered-hit/core";
+import { suppliedAdjacentSight } from "../ordered-hit/fixture-observer-sight";
 import { hellishRebuke } from "../ordered-hit/rules";
 import {
   admit,
@@ -144,7 +145,9 @@ function newAdmissionSameLabel() {
   assert.deepEqual(seen, [rayReceipt]);
 }
 
-const rebuke = { rules: [hellishRebuke("target")] };
+const rebuke = {
+  rules: [hellishRebuke("target", { striker: suppliedAdjacentSight })],
+};
 
 function pauseInsideResponse() {
   const { seen, options } = watch();
