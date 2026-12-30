@@ -1,0 +1,402 @@
+import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import { expect, test, vi, afterEach } from "vitest";
+import * as brutal from "./battle-reducer/brutal-strike-attack-roll.ts";
+import * as transactions from "./battle-runtime-transaction.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import {
+  castReactionSpell,
+  reopenedCast,
+} from "./spell-cast-reactions.test-support.ts";
+import {
+  defineDriver,
+  quintStateRecord,
+  quintField,
+  numberFromQuintInt,
+  booleanField,
+  stringLiteralField,
+  stateCheck,
+} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  attackRollFill,
+  attackTargetFill,
+  battleId,
+  characterSeed,
+  characterAttackSubjectForTest,
+  fighterId,
+  wizardId,
+  startBattleSessionRight,
+  recklessAttackFeature,
+  supportedBattleUnitRef,
+  unitLibrary,
+  wizardSpellcasting,
+  findHole,
+  unitFeatureDecisionFill,
+  interruptDecisionFill,
+  simultaneousEffectOrderFill,
+  triggeredUseDecisionFill,
+  damageRollFillWithGroups,
+} from "./battle-runtime.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleRuntimeTransactionResult,
+} from "./index.ts";
+
+afterEach(() => vi.restoreAllMocks());
+const phases = ["roll", "shield", "damage", "done"] as const;
+const brutals = ["available", "pending", "spent"] as const;
+type Projection = {
+  phase: (typeof phases)[number];
+  hp: number;
+  slot: number;
+  reaction: boolean;
+  brutal: (typeof brutals)[number];
+  rolled: boolean;
+  actionSpent: boolean;
+  rejected: number;
+  total: number;
+};
+
+function session() {
+  const initial = startBattleSessionRight({
+    battleId: battleId("c1-brutal-shield"),
+    combatants: [
+      characterSeed({
+        combatantId: fighterId,
+        initiative: 20,
+        currentHp: 200,
+        maxHp: 200,
+        classLevels: [{ className: "barbarian", level: 9 }],
+        unitFeatures: [recklessAttackFeature()],
+        characterUnitRefs: [
+          supportedBattleUnitRef(
+            unitLibrary.requireUnit("barbarian_brutal_strike"),
+          ),
+        ],
+      }),
+      characterSeed({
+        combatantId: wizardId,
+        initiative: 10,
+        currentHp: 200,
+        maxHp: 200,
+        spellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord("shield")],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+      }),
+    ],
+  });
+  const target = initial.state.combatants.get(wizardId);
+  if (target?.origin.kind !== "character")
+    throw new Error("Expected the Shield caster.");
+  const base = {
+    kind: "ability_sum",
+    base: armorClass(10),
+    abilityModifiers: ["dex"],
+    source: "default_unarmored",
+  } as const;
+  return battleRuntimeSessionWithState(initial, {
+    ...initial.state,
+    combatants: new Map(initial.state.combatants).set(wizardId, {
+      ...target,
+      armorClass: { ...target.armorClass, base },
+      origin: {
+        ...target.origin,
+        unarmoredArmorClassBases: { shielded: base, unshielded: base },
+      },
+    }),
+  });
+}
+
+function table(saved: boolean) {
+  let current = session();
+  let transaction: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["transaction"] = null;
+  let latest: BattleRuntimeTransactionResult;
+  let rejected = 0;
+  let total = 0;
+  const subject = characterAttackSubjectForTest(
+    current.state,
+    fighterId,
+    "Longsword",
+  );
+  const commit = (
+    operation: Parameters<
+      typeof settleBattleRuntimeTransaction
+    >[0]["operation"],
+  ) => {
+    const result = settleBattleRuntimeTransaction({
+      session: current,
+      transaction,
+      operation,
+    });
+    if (result.tag !== "needsHoles" && result.tag !== "settled")
+      throw new Error(`Unexpected refusal: ${JSON.stringify(result)}`);
+    latest = result;
+    if (result.tag === "settled") {
+      current = result.session;
+      transaction = null;
+    } else {
+      current = result.resolution.session;
+      transaction = result.transaction;
+      if (saved)
+        ({ session: current, transaction } = reopenedCast({
+          session: current,
+          transaction,
+        }));
+    }
+  };
+  const hole = <K extends BattleHole["kind"]>(kind: K) => {
+    if (
+      latest.tag !== "needsHoles" ||
+      latest.resolution.envelope.frontier.kind !== "holes"
+    )
+      throw new Error(`Expected an ordinary ${kind} question.`);
+    return findHole(latest.resolution.envelope.frontier.holes, kind);
+  };
+  const answer = (...fills: readonly BattleFill[]) =>
+    commit({ kind: "ordinarySubject", subject, fills });
+  answer();
+  answer(attackTargetFill(hole("targetChoice"), fighterId, wizardId));
+  answer(unitFeatureDecisionFill(hole("unitFeatureDecision"), "use"));
+  const roll = (value: number, mode: "normal" | "advantage") => {
+    const asked = hole("attackRoll");
+    const activation = asked.ongoingFeatureActivations?.[0];
+    if (activation === undefined)
+      throw new Error("Reckless must be available to this first roll.");
+    return attackRollFill(asked, {
+      total: value,
+      naturalD20: 9,
+      rollMode: mode,
+      activatedOngoingFeatureProcedureRef: activation.procedureRef,
+    });
+  };
+  return {
+    invalid() {
+      const before = current.state;
+      const result = settleBattleRuntimeTransaction({
+        session: current,
+        transaction,
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [roll(15, "advantage")],
+        },
+      });
+      expect(result).toMatchObject({
+        tag: "invalid",
+        resolution: { reason: "invalidFill" },
+      });
+      expect(result.resolution.session.state).toEqual(before);
+      if (result.tag !== "invalid")
+        throw new Error("Expected the first Advantage answer to be refused.");
+      expect(result.resolution.message).toMatch(
+        /Brutal Strike requires Advantage to forgo/,
+      );
+      rejected++;
+    },
+    roll(value: number) {
+      answer(roll(value, "normal"));
+      total = value;
+    },
+    shield() {
+      if (
+        latest.tag !== "needsHoles" ||
+        latest.resolution.envelope.frontier.kind !== "interruptDecision"
+      )
+        throw new Error("Expected Shield's attackHit window.");
+      commit({
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(
+          latest.resolution.envelope.frontier.decisionHole,
+          castReactionSpell(wizardId, current.state),
+        ),
+      });
+    },
+    damage() {
+      answer(simultaneousEffectOrderFill(hole("simultaneousEffectOrder")));
+      answer(
+        triggeredUseDecisionFill(
+          hole("triggeredUseDecision"),
+          "hamstring_blow",
+        ),
+      );
+      const dice = hole("rolledDice");
+      expect(dice.label).toMatch(/1d8\+1d10\+3/);
+      answer(damageRollFillWithGroups(dice, [[3], [3]]));
+    },
+    project(): Projection {
+      const target = current.state.combatants.get(wizardId);
+      if (
+        target?.origin.kind !== "character" ||
+        target.origin.spellcasting === undefined
+      )
+        throw new Error("Expected the Shield caster's slots.");
+      const phase =
+        latest.tag === "settled"
+          ? "done"
+          : latest.tag === "needsHoles" &&
+              latest.resolution.envelope.frontier.kind === "interruptDecision"
+            ? "shield"
+            : latest.tag === "needsHoles" &&
+                latest.resolution.envelope.frontier.kind === "holes" &&
+                latest.resolution.envelope.frontier.holes.some(
+                  (h) => h.kind === "attackRoll",
+                )
+              ? "roll"
+              : "damage";
+      return {
+        phase,
+        hp: Number(target.hp),
+        slot: Number(target.origin.spellcasting.spellSlots[0].expended),
+        reaction: target.reactionAvailable,
+        brutal: current.state.currentTurnResources.brutalStrike.kind,
+        rolled: current.state.currentTurnResources.attackRollMadeThisTurn,
+        actionSpent: current.state.currentTurnResources.actionTakenThisTurn,
+        rejected,
+        total,
+      };
+    },
+  };
+}
+
+const check = stateCheck(
+  (raw: unknown): Projection => {
+    const b = quintStateRecord(quintField(quintStateRecord(raw), "battle"));
+    const n = (key: string) => numberFromQuintInt(quintField(b, key), key);
+    return {
+      phase: stringLiteralField(b, "phase", phases),
+      hp: n("hp"),
+      slot: n("slot"),
+      reaction: booleanField(b, "reaction"),
+      brutal: stringLiteralField(b, "brutal", brutals),
+      rolled: booleanField(b, "rolled"),
+      actionSpent: booleanField(b, "actionSpent"),
+      rejected: n("rejected"),
+      total: n("total"),
+    };
+  },
+  (expected, actual) => {
+    expect(actual).toEqual(expected);
+    return true;
+  },
+);
+
+test.each(
+  [false, true].flatMap((saved) =>
+    [false, true].map((hit) => ({ saved, hit })),
+  ),
+)(
+  "C2 ordinary admission through Shield %j",
+  async ({ saved, hit }) => {
+    const validator = vi.spyOn(brutal, "brutalStrikeAttackRollIssue");
+    const native = transactions.settleBattleRuntimeTransaction;
+    const offered: string[] = [];
+    const selected = vi.fn(() => {
+      throw new Error(
+        "The ordinary attack entered the existing selected route.",
+      );
+    });
+    vi.spyOn(transactions, "settleBattleRuntimeTransaction").mockImplementation(
+      (input) =>
+        native({
+          ...input,
+          interruptProcedureDeployment: {
+            selectOfferedInterruptProcedure(subject) {
+              offered.push(
+                subject.tag === "action" ? subject.action : subject.tag,
+              );
+              return subject.tag === "action" && subject.action === "attack"
+                ? "ordinary-ordered-hit"
+                : undefined;
+            },
+            dependencies: new Map([["ordinary-ordered-hit", selected]]),
+          },
+        }),
+    );
+
+    const driver = defineDriver(
+      {
+        init: {},
+        doInvalid: {},
+        doHitRoll: {},
+        doMissRoll: {},
+        doShield: {},
+        doDamage: {},
+      },
+      () => {
+        let battle: ReturnType<typeof table>;
+        return {
+          init: () => {
+            battle = table(saved);
+          },
+          doInvalid: () => battle.invalid(),
+          doHitRoll: () => battle.roll(15),
+          doMissRoll: () => battle.roll(14),
+          doShield: () => battle.shield(),
+          doDamage: () => battle.damage(),
+          getState: () => battle.project(),
+        };
+      },
+    );
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-brutal-shield.mbt.qnt",
+      ),
+      init: "init",
+      step: hit ? "hitStep" : "missStep",
+      maxSteps: hit ? 4 : 3,
+      needsAllSteps: true,
+      driver,
+      stateCheck: check,
+    });
+    expect(validator).toHaveBeenCalled();
+    expect(selected).not.toHaveBeenCalled();
+    expect(offered).not.toContain("attack");
+    console.info("C2 admission", {
+      offered,
+      selectedCalls: selected.mock.calls.length,
+    });
+
+    const inputs = validator.mock.calls.map(([input]) => ({
+      pending: input.state.currentTurnResources.brutalStrike.kind,
+      rolled: input.state.currentTurnResources.attackRollMadeThisTurn,
+      activation: input.activation !== null,
+      requiredMode: input.requiredRollMode,
+      d20: input.attackRoll.d20TestRoll.tag,
+    }));
+    expect(
+      inputs.some(
+        (input) =>
+          input.pending === "available" &&
+          input.activation &&
+          input.d20 === "multiple",
+      ),
+    ).toBe(true);
+    expect(
+      inputs.some(
+        (input) =>
+          input.pending === "available" &&
+          input.activation &&
+          input.d20 === "single",
+      ),
+    ).toBe(true);
+    console.info("C1 validator entries", {
+      initial: inputs.filter((input) => !input.rolled).length,
+      returned: inputs.filter((input) => input.rolled).length,
+      returnedWithoutActivation: inputs.filter(
+        (input) => input.rolled && !input.activation,
+      ).length,
+    });
+  },
+  MBT_TEST_TIMEOUT_MS,
+);
