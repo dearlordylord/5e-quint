@@ -235,9 +235,9 @@ const RefusalSchema = Schema.Struct({
       error: Schema.String,
       details: Schema.Struct({
         code: Schema.String,
-        envelope: Schema.optionalKey(
-          Schema.Struct({ frontier: Schema.Struct({ kind: Schema.String }) }),
-        ),
+        battleEnvelope: Schema.Struct({
+          frontier: Schema.Struct({ kind: Schema.String }),
+        }),
       }),
     }),
   }),
@@ -309,7 +309,7 @@ describe.each(SURFACES)("the id of a question on the %s surface", (surface) => {
                 ? elsewhere.call("provide_battle_input", { fill: roll })
                 : elsewhere.call("fill_battle_hole", { subject, fill: roll }));
               expect(refusalOf(again).details.code).toBe(
-                "BATTLE_QUESTION_ALREADY_ANSWERED",
+                "BATTLE_QUESTION_OVER",
               );
               expect(await shownFrontier(elsewhere)).toEqual(open);
               await elsewhere.connection.client.close();
@@ -339,9 +339,9 @@ describe.each(SURFACES)("the id of a question on the %s surface", (surface) => {
       const again = refusalOf(await tries(roll));
       expect(again).toMatchObject({
         error:
-          "This question was already answered, and this answer changed nothing. Go on with the open question in envelope.frontier.",
+          "This question was already answered, or its action was cancelled. This answer changed nothing. Go on with the open question in battleEnvelope.frontier.",
         details: {
-          code: "BATTLE_QUESTION_ALREADY_ANSWERED",
+          code: "BATTLE_QUESTION_OVER",
           envelope: { frontier: { kind: "interruptDecision" } },
         },
       });
@@ -365,9 +365,9 @@ describe.each(SURFACES)("the id of a question on the %s surface", (surface) => {
       if (walk === undefined) throw new Error("Expected the walk.");
       expect(refusalOf(await tries(walk))).toMatchObject({
         error:
-          "This question was already answered, and this answer changed nothing. No question is open: go on with an act from envelope.frontier.",
+          "This question was already answered, or its action was cancelled. This answer changed nothing. No question is open: go on with an act from battleEnvelope.frontier.",
         details: {
-          code: "BATTLE_QUESTION_ALREADY_ANSWERED",
+          code: "BATTLE_QUESTION_OVER",
           envelope: { frontier: { kind: "acts" } },
         },
       });

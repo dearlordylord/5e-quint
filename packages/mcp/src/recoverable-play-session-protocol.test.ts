@@ -1,3 +1,4 @@
+import { copiedFill } from "./shown-question.test-support.ts";
 import { characterClassLevel } from "@dnd/shared/game-facts";
 import {
   wizardFamiliarStart,
@@ -1173,7 +1174,7 @@ describe("recoverable Play Session protocol", () => {
         expect(refused.isError).toBe(true);
         expect(refused.structuredContent).toMatchObject({
           operation: {
-            result: { details: { code: "BATTLE_FILL_HOLE_MISMATCH" } },
+            result: { details: { code: "BATTLE_QUESTION_OVER" } },
           },
         });
         expect(
@@ -2243,14 +2244,15 @@ describe("recoverable Play Session protocol", () => {
       const firstResolutionClient = await connectHttpClient(resolutionEndpoint);
       const secondResolutionClient =
         await connectHttpClient(resolutionEndpoint);
+      const attackRoll = await withCopiedHoleId(firstResolutionClient, {
+        playSessionId,
+        subject,
+        fill: attackRollFill(16, 14),
+      });
       const fillAttackRoll = (client: Client) =>
         callToolWithAccess(client, {
           name: "fill_battle_hole",
-          arguments: {
-            playSessionId,
-            subject,
-            fill: attackRollFill(16, 14),
-          },
+          arguments: attackRoll,
         });
       const competingAttackRolls = await Promise.all([
         fillAttackRoll(firstResolutionClient),
@@ -2272,11 +2274,13 @@ describe("recoverable Play Session protocol", () => {
         attackRollResults.find(
           (result) =>
             isJsonObject(result.details) &&
-            result.details.code === "BATTLE_FILL_HOLE_MISMATCH",
+            result.details.code === "BATTLE_QUESTION_OVER",
         ),
       ).toMatchObject({
-        error: "Battle fill does not match the current Hole frontier.",
-        details: { code: "BATTLE_FILL_HOLE_MISMATCH" },
+        details: {
+          code: "BATTLE_QUESTION_OVER",
+          battleEnvelope: { frontier: { kind: "holes" } },
+        },
       });
       // The Soldier's Savage Attacker is offered as a use at the hit; the
       // Fighter declines it before the damage roll.
@@ -2561,6 +2565,25 @@ function openRepository(databasePath: string) {
   return repository.success;
 }
 
+/** The answer with the id that the tools show, where it has the battle's own. */
+async function withCopiedHoleId(
+  client: Client,
+  args: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  if (!isJsonObject(args.fill)) return args;
+  const read = await client.callTool({
+    name: "read_battle_state",
+    arguments: { playSessionId: args.playSessionId },
+  });
+  if (!isJsonObject(read.structuredContent))
+    throw new Error("Expected the battle.");
+  const { frontier } = objectField(
+    operationResult(read.structuredContent),
+    "envelope",
+  );
+  return { ...args, fill: copiedFill(frontier, args.fill) };
+}
+
 async function callStructuredTool(
   client: Client,
   input: {
@@ -2568,10 +2591,9 @@ async function callStructuredTool(
     readonly arguments: Record<string, unknown>;
   },
 ): Promise<Readonly<Record<string, unknown>>> {
-  const publicArguments = await currentPublicActArguments(
+  const publicArguments = await withCopiedHoleId(
     client,
-    input.name,
-    input.arguments,
+    await currentPublicActArguments(client, input.name, input.arguments),
   );
   const result = await client.callTool({
     ...input,

@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
@@ -190,7 +191,7 @@ function fillReopenedBattleHole(
 ) {
   const result = handleToolCall(root, "fill_battle_hole", {
     subject: frontier.replaySubject,
-    fill,
+    fill: asSent(root, fill),
   });
   const payload = jsonContentPayload(result);
   expect(result, JSON.stringify(payload)).not.toHaveProperty("isError", true);
@@ -581,7 +582,7 @@ describe("canonical Play Session continuation codec", () => {
       for (const fill of [...prefix, damage]) {
         const submitted = handleToolCall(root, "fill_battle_hole", {
           subject,
-          fill,
+          fill: asSent(root, fill),
         });
         expect(
           submitted,
@@ -609,10 +610,13 @@ describe("canonical Play Session continuation codec", () => {
         jsonContentPayload(
           handleToolCall(reopened, "fill_battle_hole", {
             subject,
-            fill: interruptDecisionFill(frontier.decisionHole, {
-              kind: "decline",
-              responderId: bardId,
-            }),
+            fill: asSent(
+              reopened,
+              interruptDecisionFill(frontier.decisionHole, {
+                kind: "decline",
+                responderId: bardId,
+              }),
+            ),
           }),
         ),
       );
@@ -650,7 +654,7 @@ describe("canonical Play Session continuation codec", () => {
       ).toBe(8);
       const settled = handleToolCall(withPendingSlow, "fill_battle_hole", {
         subject,
-        fill: triggeredUseDecisionFill(slow, "use"),
+        fill: asSent(withPendingSlow, triggeredUseDecisionFill(slow, "use")),
       });
       expect(jsonContentPayload(settled)).toMatchObject({
         result: { tag: "resolved" },
@@ -727,7 +731,7 @@ describe("canonical Play Session continuation codec", () => {
       const submit = (sessionRoot: McpPlaySessionRoot, fill: BattleFill) => {
         const result = handleToolCall(sessionRoot, "fill_battle_hole", {
           subject,
-          fill,
+          fill: asSent(sessionRoot, fill),
         });
         expect(
           result,
@@ -1515,7 +1519,7 @@ describe("canonical Play Session continuation codec", () => {
         current.kind === "holes" ? current.replaySubject : attack.subject;
       const response = handleToolCall(root, "fill_battle_hole", {
         subject,
-        fill: entry,
+        fill: asSent(root, entry),
       });
       const payload = jsonContentPayload(response);
       expect(response, JSON.stringify(payload)).not.toHaveProperty(
@@ -1702,7 +1706,7 @@ describe("canonical Play Session continuation codec", () => {
         ) => {
           const result = handleToolCall(root, "fill_battle_hole", {
             subject: attack.subject,
-            fill: entry,
+            fill: asSent(root, entry),
           });
           const payload = jsonContentPayload(result);
           expect(result, JSON.stringify(payload)).not.toHaveProperty(

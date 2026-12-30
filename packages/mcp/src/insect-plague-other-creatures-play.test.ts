@@ -16,6 +16,7 @@
 // and starts a battle with an Ogre. The caster casts the spell with the Ogre
 // in its area, and the table reports the Ogre in it by following only what
 // the tools say. Moonbeam offers no report as its Cylinder appears (#1186).
+import { withoutInstances } from "./shown-question.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { CASTERS, createsCaster } from "./created-casters.test-support.ts";
@@ -322,8 +323,8 @@ async function swarmReport(table: Table) {
   const [hole] = report?.initialHoles ?? [];
   if (report === undefined || hole === undefined)
     throw new Error("Expected the Druid's report.");
-  const { kind, holeId } = Schema.decodeUnknownSync(HoleSchema)(hole);
-  const failedSave = (creature: string) => ({
+  const { kind, holeId: shown } = Schema.decodeUnknownSync(HoleSchema)(hole);
+  const failedSave = (creature: string, holeId = shown) => ({
     kind,
     holeId,
     value: {
@@ -361,16 +362,23 @@ it.each([
       );
       // A report opened for the Druid must be withdrawn; one opened for the
       // Ogre can take the right answer as it is.
+      let rightAnswer = failedSave(OGRE);
       if (changed === "the outcome") {
         const cancelled = await table.call(
           actionCancellation.tool,
           actionCancellation.arguments,
         );
         expect(cancelled.refused).toBe(false);
+        // The withdrawn report's question is over, so the next has its own id.
+        const [report] = await appearances(table, "Insect Plague");
+        const { holeId } = Schema.decodeUnknownSync(HoleSchema)(
+          report?.initialHoles?.[0],
+        );
+        rightAnswer = failedSave(OGRE, holeId);
       }
 
       const stung = await table.settle(
-        await table.answer({ ...subject, actorId: OGRE }, failedSave(OGRE)),
+        await table.answer({ ...subject, actorId: OGRE }, rightAnswer),
         [rollsAreaTwos],
       );
       expect(hitPointsOf(stung, OGRE)).toBe(68 - 8);
@@ -379,7 +387,7 @@ it.each([
       // The Ogre's report is taken, so it can't be sent again.
       const again = await table.call("fill_battle_hole", {
         subject: { ...subject, actorId: OGRE },
-        fill: failedSave(OGRE),
+        fill: rightAnswer,
       });
       expect(again.refused).toBe(true);
       await table.goesOn();
@@ -535,7 +543,9 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
                 .chatGptBattleOperations.cancellation;
         expect((await table.call(tool, selection)).refused).toBe(false);
 
-        expect(await state()).toEqual(before);
+        expect(withoutInstances(await state())).toEqual(
+          withoutInstances(before),
+        );
         await table.goesOn();
       });
     },

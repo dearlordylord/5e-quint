@@ -1535,7 +1535,7 @@ test.each(["regular", "chatgpt"] as const)(
             subject: fresh.subject,
             fill: first.fill,
           }),
-          "BATTLE_FILL_HOLE_MISMATCH",
+          "BATTLE_QUESTION_OVER",
         );
         await expectNeutral(before);
         expectResolved(await call("fill_battle_hole", fresh));
@@ -1577,7 +1577,7 @@ test.each(["regular", "chatgpt"] as const)(
         });
         expectRejected(
           await call("provide_battle_input", firstInput),
-          "BATTLE_FILL_HOLE_MISMATCH",
+          "BATTLE_QUESTION_OVER",
         );
         await expectNeutral(pending);
         expectResolved(await call("provide_battle_input", freshInput));

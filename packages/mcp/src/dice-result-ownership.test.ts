@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Effect, Result, Schema } from "effect";
@@ -133,7 +134,7 @@ describe("operation-owned dice results", () => {
             ).toBe(true);
             const selected = handleToolCall(root, "fill_battle_hole", {
               subject,
-              fill: targetFill(target, goblinId),
+              fill: asSent(root, targetFill(target, goblinId)),
             });
             expect("isError" in selected && selected.isError).toBe(false);
             return root.sessionStore.getPendingBattleTransaction();

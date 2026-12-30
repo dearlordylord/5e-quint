@@ -24,6 +24,7 @@ import { battlePresentationEnvelopeForSession } from "../src/battle-tool-payload
 import {
   acceptancePlaySessionId,
   acceptancePlaySessionRoutedArgs,
+  withCopiedHoleId,
   attackRollFill,
   attackSubjectFromActs,
   attackTargetFill,
@@ -437,7 +438,7 @@ async function call(
   const routed = await acceptancePlaySessionRoutedArgs(client, name, args);
   return client.callTool({
     name,
-    arguments: battleToolWireArgs(name, routed),
+    arguments: battleToolWireArgs(name, await withCopiedHoleId(client, routed)),
   });
 }
 

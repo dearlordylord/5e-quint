@@ -1,3 +1,4 @@
+import { asSent } from "../shown-question.test-support.ts";
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { settleBattleRuntimeTransaction } from "@dnd/battle-runtime";
@@ -230,13 +231,13 @@ describe("ChatGPT atomic Reaction modifier input", () => {
       root,
       {
         ...input,
-        fill: {
+        fill: asSent(root, {
           ...input.fill,
           value: {
             ...input.fill.value,
             choice: { ...input.fill.value.choice, fills: [] },
           },
-        },
+        }),
       },
     );
     expect(jsonContentPayload(missingRoll)).toMatchObject({
@@ -291,7 +292,7 @@ describe("ChatGPT atomic Reaction modifier input", () => {
     );
     expect(choice.initialHoles).toEqual([]);
     const result = CHATGPT_EXECUTION_TOOLS.reduce_attack_damage.handle(root, {
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: frontier.decisionHole.holeId,
         value: {
@@ -304,7 +305,7 @@ describe("ChatGPT atomic Reaction modifier input", () => {
             fills: [],
           },
         },
-      },
+      }),
     });
     expect(
       "isError" in result && result.isError,

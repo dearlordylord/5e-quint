@@ -1,3 +1,4 @@
+import { withoutInstances } from "./shown-question.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
@@ -115,7 +116,9 @@ async function cancels(table: Table, before: unknown) {
   const { tool, arguments: args } = await offeredCancellation(table);
   const { refused, text } = await table.call(tool, args);
   expect(refused, text).toBe(false);
-  expect(await stateOf(table)).toEqual(before);
+  expect(withoutInstances(await stateOf(table))).toEqual(
+    withoutInstances(before),
+  );
 }
 
 type Cancellation = Pick<typeof AvailableSchema.Type, "tool" | "arguments">;

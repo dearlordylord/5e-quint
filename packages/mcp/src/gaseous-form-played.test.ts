@@ -1,5 +1,6 @@
 // .references/srd-5.2.1/spells.md, "Gaseous Form", played from the casting to
 // the end of the battle, with a character that the tools make.
+import { withoutInstances } from "./shown-question.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -453,7 +454,9 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
           expect(await stateOf(table)).toEqual(asked);
         }
         await callsOff(table);
-        expect(await stateOf(table)).toEqual(before);
+        expect(withoutInstances(await stateOf(table))).toEqual(
+          withoutInstances(before),
+        );
         await table.goesOn();
       })(),
   );

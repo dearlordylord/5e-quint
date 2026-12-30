@@ -710,9 +710,5 @@ async function refuseRepeatedRayDamage(
           fill,
         });
   expect(refusal.refused, refusal.text).toBe(true);
-  expect(refusal.text).toContain(
-    surface === "chatgpt"
-      ? "Select the current Reaction through its named operation tool."
-      : "The pending interrupt decision requires an interrupt-decision fill.",
-  );
+  expect(refusal.text).toContain("BATTLE_QUESTION_OVER");
 }

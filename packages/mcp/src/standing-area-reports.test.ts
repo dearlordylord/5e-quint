@@ -636,7 +636,7 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         expect(again.text).toContain(
           surface === "chatgpt"
             ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
-            : "BATTLE_FILL_HOLE_MISMATCH",
+            : "BATTLE_QUESTION_OVER",
         );
         expect(await table.reports("Wall of Fire", "ogre")).toEqual([
           "ogre Ends Its Turn in Wall of Fire",
@@ -931,7 +931,7 @@ it("refuses a ChatGPT host one creature's damage again while another's is asked"
     const elevensDamage = await fails("goblin-11");
     const again = await table.call("provide_battle_input", tensDamage);
     expect(again.refused).toBe(true);
-    expect(again.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+    expect(again.text).toContain("BATTLE_QUESTION_OVER");
     await table.played("provide_battle_input", elevensDamage);
     expect(await table.hp("goblin-10")).toBe(HERO_HP - 36);
     expect(await table.hp("goblin-11")).toBe(HERO_HP - 36);
@@ -954,7 +954,7 @@ it("refuses a ChatGPT host the damage of one creature's entry again while anothe
       const elevensDamage = await enters("goblin-11");
       const again = await table.call("provide_battle_input", tensDamage);
       expect(again.refused).toBe(true);
-      expect(again.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+      expect(again.text).toContain("BATTLE_QUESTION_OVER");
       await table.played("provide_battle_input", elevensDamage);
       expect(await table.hp("goblin-11")).toBe(hpLeft);
       expect(await table.hp("goblin-10")).toBe(HERO_HP - 10);
@@ -963,19 +963,26 @@ it("refuses a ChatGPT host the damage of one creature's entry again while anothe
   });
 });
 
-it("takes several reports from one list when they ask for a save first, and one when they ask for the damage", async () => {
+// Each report's reply lists the reports that are left. A list from before another
+// report was answered names questions that are over, whatever they ask first.
+it("takes each report from the latest list, and refuses one from an older list", async () => {
   await Table.withBattle("regular", insectPlague(4), async (table) => {
     await table.act("Insect Plague", LOCUSTS);
-    const listed = await table.offers();
+    const appearsOn = async (creature: string) =>
+      table.offer(`Insect Plague Appears on ${creature}`);
+    const listed = await appearsOn("goblin-11");
     for (const creature of ["goblin-10", "goblin-11", TARGET]) {
-      const appears = listed.find(
-        ({ label }) => label === `Insect Plague Appears on ${creature}`,
-      );
-      if (appears === undefined) throw new Error("Expected the report.");
       const stung = {
         savingThrowOutcome: failsSave(creature),
         rolledDice: rolls(2, 2, 2, 2),
       };
+      if (creature === "goblin-11") {
+        const fromTheOldList = await table.start(listed, stung);
+        expect(fromTheOldList.refused).toBe(true);
+        expect(fromTheOldList.text).toContain("BATTLE_QUESTION_OVER");
+        expect(await table.hp(creature)).toBe(HERO_HP);
+      }
+      const appears = await appearsOn(creature);
       await table.finish(appears, await table.start(appears, stung), stung);
       expect(await table.hp(creature)).toBe(HERO_HP - 8);
     }
@@ -989,7 +996,7 @@ it("takes several reports from one list when they ask for a save first, and one 
     await table.finish(ten, await table.start(ten, burned), burned);
     const fromTheOldList = await table.start(eleven, burned);
     expect(fromTheOldList.refused).toBe(true);
-    expect(fromTheOldList.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+    expect(fromTheOldList.text).toContain("BATTLE_QUESTION_OVER");
     expect(await table.hp("goblin-11")).toBe(HERO_HP);
     await table.act("goblin-11 Enters Wall of Fire", burned);
     expect(await table.hp("goblin-11")).toBe(HERO_HP - 10);

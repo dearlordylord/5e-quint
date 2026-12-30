@@ -25,7 +25,6 @@ import {
   battleMechanicsEnvelopeForSession,
   battlePresentationIssueContent,
   battleResolutionPayload,
-  battleSessionPayload,
   noStoredBattleContent,
   pendingBattleFillsContent,
 } from "./battle-tool-payloads.ts";
@@ -54,7 +53,7 @@ export function handleFillBattleHoleToolCall(
   root: McpPlaySessionRoot,
   input: FillBattleHoleToolInput,
 ): BattleToolResult {
-  const answered = alreadyAnsweredContent(root, input.fill);
+  const answered = questionOverContent(root, input.fill);
   if (answered !== undefined) return answered;
   const admitted = admitBattleFillToolInput(root, input);
   if (Result.isFailure(admitted)) return admitted.failure;
@@ -96,28 +95,25 @@ export function handleFillBattleHoleToolCall(
 }
 
 /**
- * A host sends an answer again when the reply to it was lost. The refusal has the
- * battle as every reply has it, so the host goes on from there.
+ * A host sends an answer again when the reply to it was lost. Every refusal
+ * carries the battle as it stands (battleEnvelope), so the host goes on from it.
  */
-export function alreadyAnsweredContent(
-  root: McpPlaySessionRoot,
+export function questionOverContent(
+  { sessionStore }: McpPlaySessionRoot,
   fill: BattleFill,
 ): ToolError | undefined {
-  const { sessionStore } = root;
-  const { battleState } = sessionStore;
   if (
-    battleState.tag !== "activeBattle" ||
+    sessionStore.battleState.tag !== "activeBattle" ||
     !questionIsOver(sessionStore, fill.holeId)
   )
     return undefined;
-  const payload = battleSessionPayload(root, battleState.session);
-  if (Result.isFailure(payload))
-    return battlePresentationIssueContent(payload.failure);
-  return errorContent(
+  const goOn =
     sessionStore.getPendingBattleTransaction() === null
-      ? "This question was already answered, and this answer changed nothing. No question is open: go on with an act from envelope.frontier."
-      : "This question was already answered, and this answer changed nothing. Go on with the open question in envelope.frontier.",
-    { code: "BATTLE_QUESTION_ALREADY_ANSWERED", ...payload.success },
+      ? "No question is open: go on with an act from battleEnvelope.frontier."
+      : "Go on with the open question in battleEnvelope.frontier.";
+  return errorContent(
+    `This question was already answered, or its action was cancelled. This answer changed nothing. ${goOn}`,
+    { code: "BATTLE_QUESTION_OVER" },
   );
 }
 

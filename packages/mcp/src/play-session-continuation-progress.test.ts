@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
 import { characterId, combatantId } from "@dnd/battle-runtime";
@@ -249,7 +250,7 @@ describe("MCP continuation progress", () => {
       throw new Error("Expected the Chill Touch target.");
     const selected = tool(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "targetChoice",
         holeId: targetHole.holeId,
         value: targetId,
@@ -261,7 +262,7 @@ describe("MCP continuation progress", () => {
             sourceProcedureRef: request.sourceProcedureRef,
           },
         ],
-      },
+      }),
     }).envelope?.frontier;
     if (selected?.kind !== "holes")
       throw new Error("Expected a Spell Attack Roll.");
@@ -273,14 +274,14 @@ describe("MCP continuation progress", () => {
     const fill = attackRollFill(14, 10);
     const beforeSave = tool(root, "fill_battle_hole", {
       subject: selected.replaySubject,
-      fill: {
+      fill: asSent(root, {
         ...fill,
         holeId: roll.holeId,
         value: {
           ...fill.value,
           activatedOngoingFeatureProcedureRef: activation.procedureRef,
         },
-      },
+      }),
     }).envelope?.frontier;
     if (beforeSave?.kind !== "interruptDecision")
       throw new Error("Expected Shield after the spell hits.");
@@ -292,7 +293,7 @@ describe("MCP continuation progress", () => {
     const shield = reaction(afterSave, targetId);
     const afterShield = tool(reopened, "fill_battle_hole", {
       subject: selected.replaySubject,
-      fill: {
+      fill: asSent(reopened, {
         kind: "interruptDecision",
         holeId: afterSave.decisionHole.holeId,
         value: {
@@ -304,7 +305,7 @@ describe("MCP continuation progress", () => {
             fills: [],
           },
         },
-      },
+      }),
     });
     expect(afterShield.envelope?.frontier.kind).toBe("acts");
     const attacker = reopened.sessionStore.battleSession?.state.combatants.get(
@@ -476,7 +477,7 @@ describe("MCP continuation progress", () => {
       if (target === undefined) throw new Error("Expected a ray target.");
       tool(root, "fill_battle_hole", {
         subject: current?.replaySubject ?? subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: target.holeId,
           value: "ray-bard",
@@ -495,7 +496,7 @@ describe("MCP continuation progress", () => {
               enemies: [],
             },
           ],
-        },
+        }),
       });
     }
     const attack = (session: McpPlaySessionRoot) => {
@@ -504,7 +505,10 @@ describe("MCP continuation progress", () => {
       if (roll === undefined) throw new Error("Expected a ray attack roll.");
       tool(session, "fill_battle_hole", {
         subject: frontier.replaySubject,
-        fill: { ...attackRollFill(24, 19), holeId: roll.holeId },
+        fill: asSent(session, {
+          ...attackRollFill(24, 19),
+          holeId: roll.holeId,
+        }),
       });
       return roll.holeId;
     };
@@ -538,7 +542,7 @@ describe("MCP continuation progress", () => {
       if (hole === undefined) throw new Error("Expected a ray damage roll.");
       tool(session, "fill_battle_hole", {
         subject: frontier.replaySubject,
-        fill: rolledDiceFill(hole.holeId, [[1, 1]]),
+        fill: asSent(session, rolledDiceFill(hole.holeId, [[1, 1]])),
       });
       return hole.holeId;
     };
@@ -563,11 +567,11 @@ describe("MCP continuation progress", () => {
     expect(beforeDecline).toBeGreaterThanOrEqual(2);
     tool(root, "fill_battle_hole", {
       subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: first.decisionHole.holeId,
         value: { kind: "decline", responderId: "ray-bard" },
-      },
+      }),
     });
     const afterDecline = usesRemaining(root);
     expect(afterDecline).toBe(beforeDecline);
@@ -584,7 +588,7 @@ describe("MCP continuation progress", () => {
       throw new Error("Expected the Cutting Words die.");
     tool(root, "fill_battle_hole", {
       subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: second.decisionHole.holeId,
         value: {
@@ -597,7 +601,7 @@ describe("MCP continuation progress", () => {
             fills: [rolledDiceFill(reduction.holeId, [[1]])],
           },
         },
-      },
+      }),
     });
     const pendingDamage = ordinary(root);
     const pendingHole = pendingDamage.holes.find(
@@ -761,7 +765,7 @@ describe("MCP continuation progress", () => {
     expect(unarmedTarget.attack?.acceptsObjectTarget).toBeUndefined();
     const rejected = handleToolCall(root, "fill_battle_hole", {
       subject: unarmed.subject,
-      fill: objectFill,
+      fill: asSent(root, objectFill),
     });
     expect(rejected).toMatchObject({ isError: true });
     expect(jsonContentPayload(rejected)).toMatchObject({
@@ -770,7 +774,7 @@ describe("MCP continuation progress", () => {
 
     const afterTarget = tool(root, "fill_battle_hole", {
       subject: attack.subject,
-      fill: objectFill,
+      fill: asSent(root, objectFill),
     });
     const attackFrontier = afterTarget.envelope?.frontier;
     if (attackFrontier?.kind !== "holes")
@@ -788,14 +792,14 @@ describe("MCP continuation progress", () => {
     const rollFill = attackRollFill(18, 13, "advantage");
     const afterRoll = tool(root, "fill_battle_hole", {
       subject: attackFrontier.replaySubject,
-      fill: {
+      fill: asSent(root, {
         ...rollFill,
         holeId: roll.holeId,
         value: {
           ...rollFill.value,
           activatedOngoingFeatureProcedureRef: reckless.procedureRef,
         },
-      },
+      }),
     });
     const damageFrontier = afterRoll.envelope?.frontier;
     if (damageFrontier?.kind !== "holes")
@@ -997,9 +1001,12 @@ describe("MCP continuation progress", () => {
     const subject = attackSubjectFromActs(readmitted, "attacker", "Scimitar");
     tool(root, "fill_battle_hole", {
       subject,
-      fill: attackTargetFill(subject, "shield-caster"),
+      fill: asSent(root, attackTargetFill(subject, "shield-caster")),
     });
-    tool(root, "fill_battle_hole", { subject, fill: attackRollFill(14, 10) });
+    tool(root, "fill_battle_hole", {
+      subject,
+      fill: asSent(root, attackRollFill(14, 10)),
+    });
     const firstFrontier = envelope(root).frontier;
     if (firstFrontier.kind !== "interruptDecision")
       throw new Error("Expected a Shield reaction frontier.");
@@ -1018,7 +1025,7 @@ describe("MCP continuation progress", () => {
       throw new Error("Expected the selected Counterspell procedure.");
     tool(root, "fill_battle_hole", {
       subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: firstFrontier.decisionHole.holeId,
         value: {
@@ -1045,7 +1052,7 @@ describe("MCP continuation progress", () => {
             ],
           },
         },
-      },
+      }),
     });
     const nested = envelope(root).frontier;
     if (nested.kind !== "interruptDecision")
@@ -1167,12 +1174,12 @@ describe("MCP continuation progress", () => {
     expect(
       tool(copy, "fill_battle_hole", {
         subject: shield.subject,
-        fill: counterFill,
+        fill: asSent(copy, counterFill),
       }),
     ).toEqual(
       tool(root, "fill_battle_hole", {
         subject: shield.subject,
-        fill: counterFill,
+        fill: asSent(root, counterFill),
       }),
     );
     const damage = envelope(copy).frontier;

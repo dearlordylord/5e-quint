@@ -1,5 +1,6 @@
 // A table whose characters are created with the creation tools, on either tool
 // surface.
+import { copiedFill } from "./shown-question.test-support.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { characterDraftId } from "@dnd/character-creation-runtime";
@@ -77,10 +78,18 @@ export async function tableOn(surface: Surface) {
         throw new Error(`No ready call: ${summary}`);
       await accepted(ready.tool, ready.arguments);
     }
-    const sendFill = (fill: JsonObject) =>
-      surface === "chatgpt"
+    const sendFill = async (bare: JsonObject) => {
+      const fill = copiedFill(
+        get(
+          (await send("read_battle_state", {})).payload,
+          "operation.result.envelope.frontier",
+        ),
+        bare,
+      );
+      return surface === "chatgpt"
         ? send("provide_battle_input", { fill })
         : send("fill_battle_hole", { subject, fill });
+    };
     return {
       subject,
       send: sendFill,

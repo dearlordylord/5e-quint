@@ -247,11 +247,7 @@ async function playColdTwoRays(surface: Surface, path: string) {
                   fill: b.fill,
                 });
           expect(refused.refused, refused.text).toBe(true);
-          expect(refused.text).toContain(
-            surface === "chatgpt"
-              ? "Select the current Reaction through its named operation tool."
-              : "The pending interrupt decision requires an interrupt-decision fill.",
-          );
+          expect(refused.text).toContain("BATTLE_QUESTION_OVER");
           const afterRefusal = inspectSaved(path, playSessionId);
           expect(afterRefusal.continuation).toEqual(retained.continuation);
           expect(afterRefusal.operations).toEqual(retained.operations);

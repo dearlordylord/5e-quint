@@ -2,6 +2,7 @@
 // movement equal to half your Speed (round down) to right yourself and thereby
 // end the condition." Out of combat the character has the time to do it, so it
 // leaves the battle standing (ASSUMPTIONS A187).
+import { copiedFill } from "./shown-question.test-support.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { characterDraftId } from "@dnd/character-creation-runtime";
@@ -125,11 +126,19 @@ async function tableOn(surface: Surface) {
     }
     return {
       subject,
-      answer: (fill: JsonObject) =>
-        accepted(
+      answer: async (bare: JsonObject) => {
+        const fill = copiedFill(
+          get(
+            (await send("read_battle_state", {})).payload,
+            "operation.result.envelope.frontier",
+          ),
+          bare,
+        );
+        return accepted(
           surface === "chatgpt" ? "provide_battle_input" : "fill_battle_hole",
           surface === "chatgpt" ? { fill } : { subject, fill },
-        ),
+        );
+      },
     };
   };
 

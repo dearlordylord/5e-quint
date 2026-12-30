@@ -2760,11 +2760,11 @@ describe("MCP server route", () => {
             actorId: "missing",
             command: "endTurn",
           },
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:missing"),
             value: "missing",
-          },
+          }),
         }),
       ),
     ).toMatchObject({ details: { code: "NO_BATTLE_SESSION" } });
@@ -3141,7 +3141,7 @@ describe("MCP server route", () => {
       const afterTarget = readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:attack:target"),
             value: "fighter",
@@ -3170,7 +3170,7 @@ describe("MCP server route", () => {
                   ]
                 : []),
             ],
-          },
+          }),
         }),
       );
       const roll = afterTarget.envelope.frontier.holes.find(
@@ -3182,14 +3182,14 @@ describe("MCP server route", () => {
       const resolved = readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject,
-          fill: {
+          fill: asSent(root, {
             kind: "attackRoll",
             holeId: roll.holeId,
             value: {
               total: 5,
               d20TestRoll: mcpD20TestRoll(1, roll.rollMode),
             },
-          },
+          }),
         }),
       );
       expect(resolved.result.tag).toBe("resolved");
@@ -3301,7 +3301,7 @@ describe("MCP server route", () => {
     const moved = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: { tag: "runtimeCommand", actorId: "fighter", command: "move" },
-        fill: {
+        fill: asSent(root, {
           kind: "movement",
           holeId: shownId(root, "battle:movement"),
           value: {
@@ -3317,7 +3317,7 @@ describe("MCP server route", () => {
             ],
             provokedOpportunityAttacks: [],
           },
-        },
+        }),
       }),
     );
     expect(moved.result.tag).toBe("resolved");
@@ -3724,7 +3724,7 @@ describe("MCP server route", () => {
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: fighterAttackSubject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, "battle:attack:target"),
           value: "goblin",
@@ -3737,7 +3737,7 @@ describe("MCP server route", () => {
               ...fighterAttackSelection,
             },
           ],
-        },
+        }),
       }),
     );
     expect(afterTarget).toMatchObject({
@@ -3767,11 +3767,11 @@ describe("MCP server route", () => {
     const afterAttackRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: fighterAttackSubject,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: shownId(root, "battle:attack:roll"),
           value: { total: 16, d20TestRoll: mcpD20TestRoll(14) },
-        },
+        }),
       }),
     );
     // The Soldier's Savage Attacker is offered as a use at the hit, before
@@ -3817,11 +3817,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: fighterAttackSubject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: shownId(root, "battle:attack:damage-result:1d8+3-slashing"),
           value: [{ results: [5] }],
-        },
+        }),
       }),
     );
     expect(afterDamage.result.tag).toBe("resolved");
@@ -4999,11 +4999,11 @@ describe("MCP server route", () => {
     const dismissed = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: dismissalAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "heldObjectFacts",
           holeId: heldObjectHole.holeId,
           value: { objectIds: [] },
-        },
+        }),
       }),
     );
     expect(dismissed.result.tag).toBe("resolved");
@@ -5040,11 +5040,11 @@ describe("MCP server route", () => {
     const afterPlacement = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: reappearanceAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "companionReappearancePlacement",
           holeId: placementHole.holeId,
           value: { kind: "unoccupiedSpaceWithin30Feet" },
-        },
+        }),
       }),
     );
     expect(afterPlacement.result.tag).toBe("needsHoles");
@@ -5064,11 +5064,11 @@ describe("MCP server route", () => {
     const afterInitiative = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: reappearanceAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "companionReappearanceInitiative",
           holeId: initiativeHole.holeId,
           value: 14,
-        },
+        }),
       }),
     );
     expect(afterInitiative.result.tag).toBe("resolved");
@@ -6203,11 +6203,11 @@ describe("MCP server route", () => {
     const afterConnection = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: deliveryAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "spawnedCompanionConnection",
           holeId: connectionHole.holeId,
           value: { withinRange: true },
-        },
+        }),
       }),
     );
     expect(afterConnection.result.tag).toBe("needsHoles");
@@ -6238,14 +6238,14 @@ describe("MCP server route", () => {
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: deliveryAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: targetHole.holeId,
           value: "goblin",
           spatialFacts: [
             { ...targetHole.targetSpatialFactRequest, targetId: "goblin" },
           ],
-        },
+        }),
       }),
     );
     expect(afterTarget.result.tag).toBe("needsHoles");
@@ -6263,11 +6263,11 @@ describe("MCP server route", () => {
     const afterHealingRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: deliveryAct.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: healingRollHole.holeId,
           value: [{ results: [4, 4] }],
-        },
+        }),
       }),
     );
     expect(afterHealingRoll.result.tag).toBe("resolved");
@@ -8359,11 +8359,11 @@ describe("MCP server route", () => {
             attackName: "Longsword",
             spellId: "magic_missile",
           },
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:attack:target"),
             value: "goblin",
-          },
+          }),
         }),
       ),
     ).toMatchObject({
@@ -8404,11 +8404,11 @@ describe("MCP server route", () => {
       readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject: unavailableSubject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:synthetic-unavailable-target"),
             value: "fighter",
-          },
+          }),
         }),
       ),
     ).toMatchObject({ details: { code: "BATTLE_FILL_HOLE_MISMATCH" } });
@@ -8436,11 +8436,11 @@ describe("MCP server route", () => {
       readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject: validAttackSubject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:synthetic-stale-hole"),
             value: "goblin",
-          },
+          }),
         }),
       ),
     ).toMatchObject({
@@ -8459,11 +8459,11 @@ describe("MCP server route", () => {
       readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject: validAttackSubject,
-          fill: {
+          fill: asSent(root, {
             kind: "rolledDice",
             holeId: currentHole.holeId,
             value: [{ results: [1] }],
-          },
+          }),
         }),
       ),
     ).toMatchObject({
@@ -8478,11 +8478,11 @@ describe("MCP server route", () => {
       readPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject: unavailableSubject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, "battle:synthetic-mismatched-target"),
             value: "fighter",
-          },
+          }),
         }),
       ),
     ).toMatchObject({ details: { code: "BATTLE_FILL_SUBJECT_MISMATCH" } });
@@ -8529,11 +8529,11 @@ describe("MCP server route", () => {
     const repeated = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: validAttackSubject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damageHole.holeId,
           value: [{ results: [5] }],
-        },
+        }),
       }),
     );
     expect(repeated).toMatchObject({
@@ -9189,7 +9189,7 @@ describe("MCP server route", () => {
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: shove.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, "battle:shove:target"),
           value: "goblin",
@@ -9200,7 +9200,7 @@ describe("MCP server route", () => {
               targetId: "goblin",
             },
           ],
-        },
+        }),
       }),
     );
     const shoveOutcome = afterTarget.envelope.frontier.holes.find(
@@ -9210,7 +9210,7 @@ describe("MCP server route", () => {
     const afterShove = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: afterTarget.envelope.frontier.replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "shoveOutcome",
           holeId: shoveOutcome.holeId,
           value: {
@@ -9226,7 +9226,7 @@ describe("MCP server route", () => {
               },
             },
           },
-        },
+        }),
       }),
     );
 
@@ -9426,7 +9426,7 @@ describe("MCP server route", () => {
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, "battle:attack:target"),
           value: vicId,
@@ -9439,7 +9439,7 @@ describe("MCP server route", () => {
               ...battleAttackSelection(goblinScimitar, "Scimitar"),
             },
           ],
-        },
+        }),
       }),
     );
     const attackRoll = afterTarget.envelope.frontier.holes.find(
@@ -9453,14 +9453,14 @@ describe("MCP server route", () => {
     const afterHit = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: attackRoll.holeId,
           value: {
             total: 20,
             d20TestRoll: mcpD20TestRoll(10, attackRoll.rollMode),
           },
-        },
+        }),
       }),
     );
     const damage = afterHit.envelope.frontier.holes.find(
@@ -9474,11 +9474,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damage.holeId,
           value: [{ results: [1, 1] }, { results: [1, 1] }],
-        },
+        }),
       }),
     );
     expect(afterDamage).toMatchObject({
@@ -9564,7 +9564,7 @@ describe("MCP server route", () => {
     readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, "battle:attack:target"),
           value: "fighter",
@@ -9577,27 +9577,27 @@ describe("MCP server route", () => {
               ...battleAttackSelection(goblinScimitar, "Scimitar"),
             },
           ],
-        },
+        }),
       }),
     );
     readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: shownId(root, "battle:attack:roll"),
           value: { total: 20, d20TestRoll: mcpD20TestRoll(18) },
-        },
+        }),
       }),
     );
     const damagePendingDisposition = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: shownId(root, "battle:attack:damage-result:1d6+2-slashing"),
           value: [{ results: [5] }],
-        },
+        }),
       }),
     );
     expect(damagePendingDisposition).toMatchObject({
@@ -9616,11 +9616,11 @@ describe("MCP server route", () => {
     const duplicateDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: shownId(root, "battle:attack:damage-result:1d6+2-slashing"),
           value: [{ results: [5] }],
-        },
+        }),
       }),
     );
     expect(duplicateDamage).toMatchObject({
@@ -9642,11 +9642,11 @@ describe("MCP server route", () => {
     readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinScimitar,
-        fill: {
+        fill: asSent(root, {
           kind: "attackDamageDisposition",
           holeId: shownId(root, "battle:attack:damage-disposition"),
           value: { kind: "knockOut" },
-        },
+        }),
       }),
     );
 
@@ -10751,7 +10751,7 @@ describe("MCP server route", () => {
     const afterSavingThrow = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject,
-        fill: {
+        fill: asSent(root, {
           kind: "savingThrowOutcome",
           holeId: savingThrowHole.holeId,
           value: {
@@ -10763,7 +10763,7 @@ describe("MCP server route", () => {
               { targetId: "goblin", succeeded: false, withoutRoll: true },
             ],
           },
-        },
+        }),
       }),
     );
     expect(afterSavingThrow).toMatchObject({
@@ -10790,11 +10790,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: acidDamageHole.holeId,
           value: [{ results: [4] }],
-        },
+        }),
       }),
     );
     expect(afterDamage).toMatchObject({
@@ -10894,7 +10894,7 @@ describe("MCP server route", () => {
     const afterObjectTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "objectTargetChoice",
           holeId: objectTarget.holeId,
           value: "dry-training-dummy",
@@ -10936,7 +10936,7 @@ describe("MCP server route", () => {
               disposition: { kind: "flammableUnattended" },
             },
           ],
-        },
+        }),
       }),
     );
     const attackRoll = afterObjectTarget.envelope.frontier.holes.find(
@@ -10949,11 +10949,11 @@ describe("MCP server route", () => {
     const afterAttackRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: attackRoll.holeId,
           value: { total: 18, d20TestRoll: mcpD20TestRoll(12) },
-        },
+        }),
       }),
     );
     const damage = afterAttackRoll.envelope.frontier.holes.find(
@@ -10966,11 +10966,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damage.holeId,
           value: [{ results: [4] }],
-        },
+        }),
       }),
     );
 
@@ -11137,17 +11137,17 @@ describe("MCP server route", () => {
     readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "damageTypeChoice",
           holeId: damageType.holeId,
           value: "thunder",
-        },
+        }),
       }),
     );
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: target.holeId,
           value: "goblin",
@@ -11172,7 +11172,7 @@ describe("MCP server route", () => {
               distanceFeet: 30,
             },
           ],
-        },
+        }),
       }),
     );
     const attackRoll = afterTarget.envelope.frontier.holes.find(
@@ -11185,11 +11185,11 @@ describe("MCP server route", () => {
     const afterAttackRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: attackRoll.holeId,
           value: { total: 18, d20TestRoll: mcpD20TestRoll(12) },
-        },
+        }),
       }),
     );
     const damage = afterAttackRoll.envelope.frontier.holes.find(
@@ -11205,11 +11205,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damage.holeId,
           value: [{ results: [8, 3, 5] }],
-        },
+        }),
       }),
     );
 
@@ -11355,7 +11355,7 @@ describe("MCP server route", () => {
     const afterTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: target.holeId,
           value: "dying-ally",
@@ -11367,7 +11367,7 @@ describe("MCP server route", () => {
               sourceProcedureRef: act.subject.procedureRef,
             },
           ],
-        },
+        }),
       }),
     );
 
@@ -11475,7 +11475,7 @@ describe("MCP server route", () => {
     const afterObjectTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "objectTargetChoice",
           holeId: objectTarget.holeId,
           value: "training-crystal",
@@ -11510,7 +11510,7 @@ describe("MCP server route", () => {
               attackerCanSeeObject: true,
             },
           ],
-        },
+        }),
       }),
     );
     const attackRoll = afterObjectTarget.envelope.frontier.holes.find(
@@ -11523,11 +11523,11 @@ describe("MCP server route", () => {
     const afterAttackRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: attackRoll.holeId,
           value: { total: 18, d20TestRoll: mcpD20TestRoll(12) },
-        },
+        }),
       }),
     );
     const damage = afterAttackRoll.envelope.frontier.holes.find(
@@ -11540,11 +11540,11 @@ describe("MCP server route", () => {
     const afterDamage = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: act.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damage.holeId,
           value: [{ results: [6] }],
-        },
+        }),
       }),
     );
 
@@ -11654,7 +11654,7 @@ describe("MCP server route", () => {
     readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinAttack,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, "battle:attack:target"),
           value: "fighter",
@@ -11668,17 +11668,17 @@ describe("MCP server route", () => {
             },
             noRangedAttackEnemyProximity(goblinAttack, "goblin"),
           ],
-        },
+        }),
       }),
     );
     const afterAttackRoll = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinAttack,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: shownId(root, "battle:attack:roll"),
           value: { total: 20, d20TestRoll: mcpD20TestRoll(18) },
-        },
+        }),
       }),
     );
     expect(afterAttackRoll).toMatchObject({
@@ -11734,7 +11734,7 @@ describe("MCP server route", () => {
     const afterReactionDecision = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: goblinAttack,
-        fill: {
+        fill: asSent(root, {
           kind: "interruptDecision",
           holeId: shownId(root, "battle:interrupt:decision"),
           value: {
@@ -11746,7 +11746,7 @@ describe("MCP server route", () => {
               fills: [],
             },
           },
-        },
+        }),
       }),
     );
     expect(afterReactionDecision).toMatchObject({
@@ -11783,7 +11783,7 @@ describe("MCP server route", () => {
     const afterReadiedTarget = readPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: releaseSubject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: spellTarget.holeId,
           value: "goblin",
@@ -11808,7 +11808,7 @@ describe("MCP server route", () => {
               distanceFeet: 5,
             },
           ],
-        },
+        }),
       }),
     );
     expect(afterReadiedTarget).toMatchObject({
@@ -12731,7 +12731,10 @@ function declineAttackDamageUsesThroughTool(
     (current) => current.envelope?.frontier?.holes,
     (fill) => {
       const next = readPayload(
-        handleToolCall(root, "fill_battle_hole", { subject, fill }),
+        handleToolCall(root, "fill_battle_hole", {
+          subject,
+          fill: asSent(root, fill),
+        }),
       );
       if ("error" in next) throw new Error(JSON.stringify(next));
       return next;

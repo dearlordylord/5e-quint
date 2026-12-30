@@ -1,3 +1,4 @@
+import { copiedFill } from "../src/shown-question.test-support.ts";
 import {
   wizardFamiliarStart,
   wizardFamiliarInterval,
@@ -4478,14 +4479,11 @@ async function fillBaseCharacter(
  * A scenario may name a question by the battle's own hole id. The answer then
  * carries the id under which the tools show that question, as a host copies it.
  */
-async function withCopiedHoleId(
+export async function withCopiedHoleId(
   client: Client,
   args: JsonObject,
 ): Promise<JsonObject> {
-  const { fill } = args;
-  if (!isJsonObject(fill) || typeof fill.holeId !== "string") return args;
-  const { holeId } = fill;
-  if (holeId.includes("@")) return args;
+  if (!isJsonObject(args.fill)) return args;
   const read = await client.callTool({
     name: "read_battle_state",
     arguments: { playSessionId: args.playSessionId },
@@ -4497,28 +4495,7 @@ async function withCopiedHoleId(
     ),
     "envelope.frontier",
   );
-  assert.ok(isJsonObject(frontier));
-  const { acts = [], holes = [], decisionHole = null } = frontier;
-  assert.ok(Array.isArray(acts) && Array.isArray(holes));
-  const open: readonly unknown[] = [
-    ...holes,
-    decisionHole,
-    ...acts.flatMap((act: unknown) =>
-      isJsonObject(act) && Array.isArray(act.initialHoles)
-        ? act.initialHoles
-        : [],
-    ),
-  ];
-  const shown = open.flatMap((hole) =>
-    isJsonObject(hole) &&
-    typeof hole.holeId === "string" &&
-    hole.holeId.startsWith(`${holeId}@`)
-      ? [hole.holeId]
-      : [],
-  )[0];
-  return shown === undefined
-    ? args
-    : { ...args, fill: { ...fill, holeId: shown } };
+  return { ...args, fill: copiedFill(frontier, args.fill) };
 }
 
 export async function callTool(client: Client, name: string, args: JsonObject) {

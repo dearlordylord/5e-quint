@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+import { asSent } from "./shown-question.test-support.ts";
 import { equippedFighterBuild } from "../test-support/character-builds.ts";
 import {
   battleId,
@@ -200,16 +201,19 @@ function pendingInterruptTransaction() {
   const pending = readToolPayload(
     handleToolCall(root, "fill_battle_hole", {
       subject: movement.subject,
-      fill: movementFill(movementHole, {
-        distanceFeet: 5,
-        provokedOpportunityAttacks: [
-          {
-            reactorId: goblinId,
-            distanceFeet: movementFeet(5),
-            ...attackExecutionSelectionForOption(goblinAttack),
-          },
-        ],
-      }),
+      fill: asSent(
+        root,
+        movementFill(movementHole, {
+          distanceFeet: 5,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: goblinId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForOption(goblinAttack),
+            },
+          ],
+        }),
+      ),
     }),
   );
   if (pending.result?.tag !== "needsHoles") {
@@ -252,10 +256,13 @@ function pendingReadyTriggerTransaction() {
   const readied = readToolPayload(
     handleToolCall(root, "fill_battle_hole", {
       subject: readySubject,
-      fill: readyDeclarationFillForTest(
-        declarationHole,
-        "the goblin moves",
-        response,
+      fill: asSent(
+        root,
+        readyDeclarationFillForTest(
+          declarationHole,
+          "the goblin moves",
+          response,
+        ),
       ),
     }),
   );
@@ -418,11 +425,11 @@ describe("MCP Battle roster lifecycle boundaries", () => {
     const resolved = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: secondWind.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: healing.holeId,
           value: [{ results: [8] }],
-        },
+        }),
       }),
     );
     expect(resolved.result).toEqual({ tag: "resolved" });
@@ -902,11 +909,11 @@ describe("MCP Battle roster lifecycle boundaries", () => {
       readToolPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: "synthetic-admission-retry",
             value: "goblin",
-          },
+          }),
         }),
       ),
     ).toMatchObject({
@@ -924,11 +931,11 @@ describe("MCP Battle roster lifecycle boundaries", () => {
       readToolPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: "synthetic-ready-retry",
             value: "goblin",
-          },
+          }),
         }),
       ),
     ).toMatchObject({

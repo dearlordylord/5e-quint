@@ -457,11 +457,10 @@ it("an ally that came with the decision to attack counts on the regular surface,
     const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(
       attacks(CASTER, { allies: [OGRE] })(target),
     );
-    const { holeId } = target;
     await bites([
       {
         kind: "targetSpatialFacts",
-        holeId,
+        holeId: "battle:attack:target",
         spatialFacts: spatialFacts.filter(({ allyId }) => allyId === OGRE),
       },
     ]);

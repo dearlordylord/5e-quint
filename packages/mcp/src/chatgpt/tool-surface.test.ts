@@ -85,11 +85,11 @@ describe("ChatGPT tool surface", () => {
       subject: fighterAttackSubject(otherBattle.state),
     });
     const answer = CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-      fill: {
+      fill: asSent(root, {
         kind: "rolledDice",
         holeId: "synthetic-hole",
         value: [{ results: [1] }],
-      },
+      }),
     });
     expect(JSON.stringify(attack)).toContain("NO_ACTIVE_BATTLE");
     expect(JSON.stringify(answer)).toContain("NO_ACTIVE_BATTLE");
@@ -250,11 +250,11 @@ describe("ChatGPT tool surface", () => {
       expect(
         jsonContentPayload(
           CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-            fill: {
+            fill: asSent(root, {
               kind: hole.kind,
               holeId: shownId(root, hole.holeId),
               value: witness,
-            },
+            }),
           }),
         ),
       ).toMatchObject({ result: { tag: "resolved" } });
@@ -328,11 +328,11 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: flightHole.kind,
             holeId: shownId(root, flightHole.holeId),
             value: { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
-          },
+          }),
         }),
       ),
     ).toMatchObject({ result: { tag: "needsHoles" } });
@@ -351,7 +351,7 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.reduce_fall_damage.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: "interruptDecision",
             holeId: shownId(root, frontier.decisionHole.holeId),
             value: {
@@ -364,7 +364,7 @@ describe("ChatGPT tool surface", () => {
                 fills: [],
               },
             },
-          },
+          }),
         }),
       ),
     ).toMatchObject({ result: { tag: "resolved" } });
@@ -403,11 +403,11 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: landingHole.kind,
             holeId: shownId(root, landingHole.holeId),
             value: { kind: "rawFallDamage", amount: 28 },
-          },
+          }),
         }),
       ),
     ).toMatchObject({
@@ -681,31 +681,33 @@ describe("ChatGPT tool surface", () => {
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: reactionFill,
+          fill: asSent(root, reactionFill),
         }),
       ),
     ).toContain("INVALID_ARGUMENTS");
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: "rolledDice",
             holeId: "synthetic-not-current",
             value: [{ results: [1] }],
-          },
+          }),
         }),
       ),
     ).toContain("BATTLE_ORDINARY_HOLE_REQUIRED");
     expect(
       JSON.stringify(
-        CHATGPT_EXECUTION_TOOLS.attack.handle(root, { fill: reactionFill }),
+        CHATGPT_EXECUTION_TOOLS.attack.handle(root, {
+          fill: asSent(root, reactionFill),
+        }),
       ),
     ).toContain("CHATGPT_TOOL_OPERATION_MISMATCH");
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.move.handle(root, {
           subject: reportSubject,
-          fill: reactionFill,
+          fill: asSent(root, reactionFill),
         }),
       ),
     ).toContain("INVALID_ARGUMENTS");
@@ -713,7 +715,7 @@ describe("ChatGPT tool surface", () => {
     const selected = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.move.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: "interruptDecision",
             holeId: shownId(
               root,
@@ -724,7 +726,7 @@ describe("ChatGPT tool surface", () => {
               responderId: fighterId,
               choice: { kind: "releaseReadiedMovement", fills: [] },
             },
-          },
+          }),
         }),
       ),
     );
@@ -797,7 +799,7 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: movement.example,
+          fill: asSent(root, movement.example),
         }),
       ),
     ).toMatchObject({
@@ -1116,7 +1118,9 @@ describe("ChatGPT tool surface", () => {
     expect(root.sessionStore.snapshot()).toEqual(before);
     expect(
       JSON.stringify(
-        CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, { fill }),
+        CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
+          fill: asSent(root, fill),
+        }),
       ),
     ).toContain("BATTLE_CONTINUATION_REQUIRED");
     expect(root.sessionStore.snapshot()).toEqual(before);
@@ -1128,35 +1132,38 @@ describe("ChatGPT tool surface", () => {
     const selected = root.sessionStore.snapshot();
     expect(
       JSON.stringify(
-        CHATGPT_EXECUTION_TOOLS.attack.handle(root, { subject, fill }),
+        CHATGPT_EXECUTION_TOOLS.attack.handle(root, {
+          subject,
+          fill: asSent(root, fill),
+        }),
       ),
     ).toContain("INVALID_ARGUMENTS");
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
           subject,
-          fill,
+          fill: asSent(root, fill),
         }),
       ),
     ).toContain("INVALID_ARGUMENTS");
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: { ...fill, holeId: "synthetic-stale-target" },
+          fill: asSent(root, { ...fill, holeId: "synthetic-stale-target" }),
         }),
       ),
     ).toContain("BATTLE_FILL_HOLE_MISMATCH");
     expect(
       JSON.stringify(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: {
+          fill: asSent(root, {
             kind: "attackRoll",
             holeId: shownId(root, fill.holeId),
             value: {
               total: 12,
               d20TestRoll: { tag: "single", naturalD20: 10 },
             },
-          },
+          }),
         }),
       ),
     ).toContain("BATTLE_FILL_KIND_MISMATCH");

@@ -520,7 +520,7 @@ test.each(PUBLIC_CASES)(
         },
       });
       expect(stale.isError, JSON.stringify(stale)).toBe(true);
-      expect(JSON.stringify(stale)).toContain("BATTLE_FILL_HOLE_MISMATCH");
+      expect(JSON.stringify(stale)).toContain("BATTLE_QUESTION_OVER");
       expect(recordFrom(repository, playSessionId)).toEqual(beforeStale);
       if (!cold) expect(selected).toEqual([child]);
       let poisoned = false;

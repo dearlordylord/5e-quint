@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import {
   characterId as makeCharacterId,
   statBlockProcedurePresentations,
@@ -222,11 +223,11 @@ describe("Admin Mirror publisher", () => {
     const invalidTarget = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: targetHole.holeId,
           value: "skeleton",
-        },
+        }),
       }),
     );
     expect(invalidTarget).toMatchObject({
@@ -267,7 +268,7 @@ describe("Admin Mirror publisher", () => {
     const target = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: targetHole.holeId,
           value: "skeleton",
@@ -280,7 +281,7 @@ describe("Admin Mirror publisher", () => {
               ...targetHole.attack.selection,
             },
           ],
-        },
+        }),
       }),
     );
     const attackRoll = target.envelope.frontier.holes.find(
@@ -292,7 +293,7 @@ describe("Admin Mirror publisher", () => {
     const afterRoll = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: target.envelope.frontier.replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "attackRoll",
           holeId: attackRoll.holeId,
           value: {
@@ -308,7 +309,7 @@ describe("Admin Mirror publisher", () => {
                   }
                 : { tag: "single", naturalD20: 10 },
           },
-        },
+        }),
       }),
     );
     expect(afterRoll).toMatchObject({
@@ -324,11 +325,11 @@ describe("Admin Mirror publisher", () => {
     const resolved = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: afterRoll.envelope.frontier.replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "rolledDice",
           holeId: damage.holeId,
           value: [{ results: [1] }],
-        },
+        }),
       }),
     );
     expect(resolved.result).toEqual({ tag: "resolved" });
@@ -405,16 +406,19 @@ describe("Admin Mirror publisher", () => {
     const pending = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: movement.subject,
-        fill: movementFill(movementHole, {
-          distanceFeet: 5,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: goblinId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForOption(goblinAttack),
-            },
-          ],
-        }),
+        fill: asSent(
+          root,
+          movementFill(movementHole, {
+            distanceFeet: 5,
+            provokedOpportunityAttacks: [
+              {
+                reactorId: goblinId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForOption(goblinAttack),
+              },
+            ],
+          }),
+        ),
       }),
     );
     expect(pending).toMatchObject({

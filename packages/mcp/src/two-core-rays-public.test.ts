@@ -55,7 +55,7 @@ async function refuseUnaskedDamage(
           fill,
         });
   expect(refusal.refused, refusal.text).toBe(true);
-  expect(refusal.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+  expect(refusal.text).toContain("BATTLE_QUESTION_OVER");
 }
 
 test.each(SURFACES)(

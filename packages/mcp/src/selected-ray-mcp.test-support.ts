@@ -1,3 +1,4 @@
+import { fillAsAsked } from "./battle-question-instance.ts";
 import assert from "node:assert/strict";
 import { BattleFillSchema, combatantId } from "@dnd/battle-runtime";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -184,7 +185,7 @@ export function answerTool(
   assert(frontier.replaySubject);
   const fill = { kind, holeId: hole.holeId, value: outcome };
   return {
-    decoded: Schema.decodeUnknownSync(BattleFillSchema)(fill),
+    decoded: fillAsAsked(Schema.decodeUnknownSync(BattleFillSchema)(fill)),
     call:
       surface === "chatgpt"
         ? {

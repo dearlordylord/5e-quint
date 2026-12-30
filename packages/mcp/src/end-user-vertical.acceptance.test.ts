@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
@@ -1414,7 +1415,7 @@ describe("end-user MCP vertical", () => {
 
     const resolved = callTool(root, "fill_battle_hole", {
       subject: lightAct.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "objectTargetChoice",
         holeId: objectTarget.holeId,
         value: lightObjectId,
@@ -1428,7 +1429,7 @@ describe("end-user MCP vertical", () => {
             wornOrCarried: { kind: "caster" },
           },
         ],
-      },
+      }),
     });
 
     expect(resolved.result.tag).toBe("resolved");
@@ -1522,7 +1523,8 @@ function declineAttackDamageUses(
   return declineAttackDamageUsesThroughHoles(
     payload,
     (current) => current.envelope?.frontier?.holes,
-    (fill) => callTool(root, "fill_battle_hole", { subject, fill }),
+    (fill) =>
+      callTool(root, "fill_battle_hole", { subject, fill: asSent(root, fill) }),
   );
 }
 
@@ -2442,7 +2444,7 @@ function resolveAttackWithShieldReaction(
   );
   return callTool(root, "fill_battle_hole", {
     subject: act.subject,
-    fill: {
+    fill: asSent(root, {
       kind: "interruptDecision",
       holeId: reactionHole.holeId,
       value: {
@@ -2454,7 +2456,7 @@ function resolveAttackWithShieldReaction(
           fills: [],
         },
       },
-    },
+    }),
   });
 }
 
@@ -2507,7 +2509,7 @@ function grantBardicInspiration(
   const target = requireHole(act.initialHoles, "targetChoice");
   return callTool(root, "fill_battle_hole", {
     subject: act.subject,
-    fill: {
+    fill: asSent(root, {
       kind: "targetChoice",
       holeId: target.holeId,
       value: "fighter",
@@ -2520,7 +2522,7 @@ function grantBardicInspiration(
           rangeFeet: 60,
         },
       ],
-    },
+    }),
   });
 }
 
@@ -2595,11 +2597,11 @@ function resolveWeaponAttack(
   if (disposition === undefined) return afterDamage;
   return callTool(root, "fill_battle_hole", {
     subject: afterDamage.envelope.frontier.replaySubject,
-    fill: {
+    fill: asSent(root, {
       kind: "attackDamageDisposition",
       holeId: disposition.holeId,
       value: { kind: "ordinaryDamage" },
-    },
+    }),
   });
 }
 
@@ -2744,11 +2746,11 @@ function endTurn(
   });
   return callTool(root, "fill_battle_hole", {
     subject: result.envelope.frontier.replaySubject,
-    fill: {
+    fill: asSent(root, {
       kind: "deathSavingThrow",
       holeId: deathSave.holeId,
       value: deathSaveRoll,
-    },
+    }),
   });
 }
 
@@ -2853,5 +2855,8 @@ function fillBattleSubject(
             })),
           }
         : fill;
-  return callTool(root, "fill_battle_hole", { subject, fill: battleFill });
+  return callTool(root, "fill_battle_hole", {
+    subject,
+    fill: asSent(root, battleFill),
+  });
 }

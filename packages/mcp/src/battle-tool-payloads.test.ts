@@ -1,4 +1,4 @@
-import { shownId } from "./shown-question.test-support.ts";
+import { shownId, asSent } from "./shown-question.test-support.ts";
 import {
   battleCharacterExecutionScopeRef,
   battleExecutionScopeOrdinal,
@@ -467,11 +467,11 @@ describe("battle tool payload boundaries", () => {
     const rejectedTarget = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, targetHole.holeId),
           value: "skeleton",
-        },
+        }),
       }),
     );
     expect(rejectedTarget).toMatchObject({
@@ -590,7 +590,7 @@ describe("battle tool payload boundaries", () => {
           attackAbility: "str",
           attackDamageType: "slashing",
         },
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: targetHole.holeId,
           value: "skeleton",
@@ -603,7 +603,7 @@ describe("battle tool payload boundaries", () => {
               distanceFeet: 5,
             },
           ],
-        },
+        }),
       }),
     );
     expect(forgedSubject).toMatchObject({
@@ -618,7 +618,7 @@ describe("battle tool payload boundaries", () => {
     const malformed = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
-        fill: {
+        fill: asSent(root, {
           kind: "targetChoice",
           holeId: shownId(root, targetHole.holeId),
           value: "skeleton",
@@ -633,7 +633,7 @@ describe("battle tool payload boundaries", () => {
               distanceFeet: 5,
             },
           ],
-        },
+        }),
       }),
     );
     expect(malformed).toMatchObject({
@@ -651,12 +651,12 @@ describe("battle tool payload boundaries", () => {
       const incomplete = readToolPayload(
         handleToolCall(root, "fill_battle_hole", {
           subject: attack.subject,
-          fill: {
+          fill: asSent(root, {
             kind: "targetChoice",
             holeId: shownId(root, targetHole.holeId),
             value: "skeleton",
             ...(spatialFacts === undefined ? {} : { spatialFacts }),
-          },
+          }),
         }),
       );
       expect(incomplete).toMatchObject({
@@ -688,7 +688,7 @@ describe("battle tool payload boundaries", () => {
     const accepted = readToolPayload(
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
-        fill: {
+        fill: asSent(root, {
           ...statBlockExample,
           holeId: targetHole.holeId,
           value: "skeleton",
@@ -701,7 +701,7 @@ describe("battle tool payload boundaries", () => {
               ...targetHole.attack.selection,
             },
           ],
-        },
+        }),
       }),
     );
     expect(accepted).toMatchObject({
@@ -726,11 +726,11 @@ describe("battle tool payload boundaries", () => {
 
     const noPendingInterrupt = handleToolCall(root, "fill_battle_hole", {
       subject: pendingAct.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: "battle:synthetic-interrupt",
         value: { kind: "decline", responderId: "goblin" },
-      },
+      }),
     });
     expect(readToolPayload(noPendingInterrupt)).toMatchObject({
       details: { code: "BATTLE_FILL_HOLE_MISMATCH" },
@@ -755,11 +755,11 @@ describe("battle tool payload boundaries", () => {
 
     const interruptAgainstOrdinary = handleToolCall(root, "fill_battle_hole", {
       subject: pendingAct.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: "battle:synthetic-interrupt",
         value: { kind: "decline", responderId: "goblin" },
-      },
+      }),
     });
     expect(readToolPayload(interruptAgainstOrdinary)).toMatchObject({
       details: {
@@ -776,11 +776,11 @@ describe("battle tool payload boundaries", () => {
     }
     const mismatchedFill = handleToolCall(root, "fill_battle_hole", {
       subject: distinctAct.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "targetChoice",
         holeId: "battle:synthetic-mismatch",
         value: "goblin",
-      },
+      }),
     });
     expect(readToolPayload(mismatchedFill)).toMatchObject({
       details: {

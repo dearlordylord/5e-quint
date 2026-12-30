@@ -12,6 +12,7 @@
 // Warlock, and the Warlock answers it with Hellish Rebuke.
 // spells.md, "Resistance": "When the creature takes damage of the chosen type
 // before the spell ends, the creature reduces the total damage taken by 1d4."
+import { withoutInstances } from "./shown-question.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
@@ -533,7 +534,9 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
         "The sightFacts put the target behind Total Cover.",
       ]);
       await cancels(table);
-      expect(await stateOf(table)).toEqual(before);
+      expect(withoutInstances(await stateOf(table))).toEqual(
+        withoutInstances(before),
+      );
 
       // Radiant damage at the Warlock: 5 + 3 = 8, halved on its save, less 3.
       const questions: Json[] = [];

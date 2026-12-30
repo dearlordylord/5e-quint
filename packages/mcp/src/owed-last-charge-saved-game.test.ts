@@ -1,6 +1,7 @@
 // A spell that takes an item's last charge leaves a d20 to roll before the
 // turn ends (held-item-spell-destruction.ts). A game saved before that roll
 // opens again, and storage that holds one still opens for everybody.
+import { copiedFill } from "./shown-question.test-support.ts";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -150,9 +151,15 @@ async function savedBattle(sheets: readonly Sheet[]) {
     ) {
       let holes: readonly BattleHole[] = initialHoles;
       for (const answer of answers) {
+        const read = Schema.decodeUnknownSync(Operation)(
+          (await accepted("read_battle_state")).structuredContent,
+        );
         const response = await accepted("fill_battle_hole", {
           subject,
-          fill: answer(holes),
+          fill: copiedFill(
+            read.operation.result.envelope.frontier,
+            answer(holes),
+          ),
         });
         const { frontier } = Schema.decodeUnknownSync(Operation)(
           response.structuredContent,

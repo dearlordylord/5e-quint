@@ -11,7 +11,7 @@ import {
   handleBattleToolCall,
   handleResolveBattleActToolCall,
 } from "../battle-tools.ts";
-import { alreadyAnsweredContent } from "../battle-tool-transaction.ts";
+import { questionOverContent } from "../battle-tool-transaction.ts";
 import { decodeToolArgs } from "../schema-codec.ts";
 import { errorContent } from "../tool-content.ts";
 import { DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS } from "../tool-definition-contract.ts";
@@ -96,7 +96,7 @@ function executeChatGptReactionSelection(
   args: Extract<ChatGptBattleExecutionArgs, { readonly fill: object }>,
   session: BattleRuntimeSession,
 ) {
-  const answered = alreadyAnsweredContent(root, args.fill);
+  const answered = questionOverContent(root, args.fill);
   if (answered !== undefined) return answered;
   const transaction = root.sessionStore.getPendingBattleTransaction();
   if (transaction === null)

@@ -4,6 +4,7 @@
 // skills, you can make it as a Strength check even if it normally uses a
 // different ability: Acrobatics, Intimidation, Perception, Stealth, or
 // Survival." "Rage": "You have Advantage on Strength checks".
+import { copiedFill } from "./shown-question.test-support.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { characterDraftId } from "@dnd/character-creation-runtime";
@@ -108,7 +109,14 @@ async function tableOn(surface: Surface) {
       const holes = get(opened, "operation.result.envelope.frontier.holes");
       questions = Array.isArray(holes) ? holes.filter(isJsonObject) : [];
     }
-    const sendFill = async (fill: JsonObject) => {
+    const sendFill = async (bare: JsonObject) => {
+      const fill = copiedFill(
+        get(
+          (await send("read_battle_state", {})).payload,
+          "operation.result.envelope.frontier",
+        ),
+        bare,
+      );
       const reply = await (surface === "chatgpt"
         ? send("provide_battle_input", { fill })
         : send("fill_battle_hole", { subject, fill }));

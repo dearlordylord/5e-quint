@@ -1,3 +1,4 @@
+import { asSent } from "./shown-question.test-support.ts";
 import { classLevel } from "@dnd/shared/types";
 import {
   completeSupportedProgressionDraft,
@@ -139,7 +140,7 @@ describe("manual MCP battle surface coverage", () => {
     const target = requireHole(act.initialHoles, "targetChoice");
     const afterGrant = call(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "targetChoice",
         holeId: target.holeId,
         value: "goblin",
@@ -152,7 +153,7 @@ describe("manual MCP battle surface coverage", () => {
             rangeFeet: 60,
           },
         ],
-      },
+      }),
     });
 
     expect(afterGrant).toMatchObject({
@@ -235,20 +236,23 @@ describe("manual MCP battle surface coverage", () => {
     const target = requireHole(burst.initialHoles, "targetChoice");
     call(root, "fill_battle_hole", {
       subject: burst.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "damageTypeChoice",
         holeId: damageType.holeId,
         value: "fire",
-      },
+      }),
     });
     const afterTarget = call(root, "fill_battle_hole", {
       subject: burst.subject,
-      fill: spellTargetFill(
-        target.holeId,
-        "fighter",
-        "goblin",
-        burst.subject.procedureRef,
-        30,
+      fill: asSent(
+        root,
+        spellTargetFill(
+          target.holeId,
+          "fighter",
+          "goblin",
+          burst.subject.procedureRef,
+          30,
+        ),
       ),
     });
 
@@ -309,11 +313,14 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterTarget = call(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: attackTargetFill(
-        "battle:attack:target",
-        "fighter",
-        "goblin",
-        act.subject,
+      fill: asSent(
+        root,
+        attackTargetFill(
+          "battle:attack:target",
+          "fighter",
+          "goblin",
+          act.subject,
+        ),
       ),
     });
     const attackRoll = requireHole(
@@ -322,7 +329,10 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterRoll = call(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: attackRollFill(attackRoll.holeId, 18, 12, attackRoll.rollMode),
+      fill: asSent(
+        root,
+        attackRollFill(attackRoll.holeId, 18, 12, attackRoll.rollMode),
+      ),
     });
     const damage = requireHole(
       requireBattleHoles(afterRoll).holes,
@@ -330,7 +340,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterDamage = call(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: rolledDiceFill(damage.holeId, [[4]]),
+      fill: asSent(root, rolledDiceFill(damage.holeId, [[4]])),
     });
 
     expect(afterDamage).toMatchObject({
@@ -372,11 +382,14 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterGoblinTarget = call(sapRoot, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: attackTargetFill(
-        "battle:attack:target",
-        "goblin",
-        "fighter",
-        goblinAttack.subject,
+      fill: asSent(
+        sapRoot,
+        attackTargetFill(
+          "battle:attack:target",
+          "goblin",
+          "fighter",
+          goblinAttack.subject,
+        ),
       ),
     });
     expect(afterGoblinTarget).toMatchObject({
@@ -437,7 +450,7 @@ describe("manual MCP battle surface coverage", () => {
     ]);
     const afterToppleOrder = call(toppleRoot, "fill_battle_hole", {
       subject: requireBattleHoles(afterToppleRoll).replaySubject,
-      fill: {
+      fill: asSent(toppleRoot, {
         kind: "simultaneousEffectOrder",
         holeId: toppleOrder.holeId,
         value: {
@@ -447,7 +460,7 @@ describe("manual MCP battle surface coverage", () => {
               : { kind: "attackDamage" as const },
           ),
         },
-      },
+      }),
     });
     const toppleDecision = requireHole(
       requireBattleHoles(afterToppleOrder).holes,
@@ -459,11 +472,11 @@ describe("manual MCP battle surface coverage", () => {
     });
     const afterToppleDecision = call(toppleRoot, "fill_battle_hole", {
       subject: requireBattleHoles(afterToppleOrder).replaySubject,
-      fill: {
+      fill: asSent(toppleRoot, {
         kind: "triggeredUseDecision",
         holeId: toppleDecision.holeId,
         value: "use",
-      },
+      }),
     });
     expect(afterToppleDecision).toMatchObject({
       result: { tag: "needsHoles" },
@@ -514,11 +527,11 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterCleaveDecision = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterDamage).replaySubject,
-      fill: {
+      fill: asSent(root, {
         kind: "unitFeatureDecision",
         holeId: cleaveDecision.holeId,
         value: "use",
-      },
+      }),
     });
     if (afterCleaveDecision.result.tag === "invalid") {
       throw new Error(JSON.stringify(afterCleaveDecision.result));
@@ -530,12 +543,17 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterSecondTarget = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterDamage).replaySubject,
-      fill: attackTargetFill(
-        secondTarget.holeId,
-        "fighter",
-        "ally",
-        requireProcedureSubject(requireBattleHoles(afterDamage).replaySubject),
-        { firstTargetId: "goblin" },
+      fill: asSent(
+        root,
+        attackTargetFill(
+          secondTarget.holeId,
+          "fighter",
+          "ally",
+          requireProcedureSubject(
+            requireBattleHoles(afterDamage).replaySubject,
+          ),
+          { firstTargetId: "goblin" },
+        ),
       ),
     });
     expect(afterSecondTarget).toMatchObject({
@@ -581,11 +599,11 @@ describe("manual MCP battle surface coverage", () => {
     });
     const afterGrazeDecision = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterMiss).replaySubject,
-      fill: {
+      fill: asSent(root, {
         kind: "triggeredUseDecision",
         holeId: grazeDecision.holeId,
         value: "use",
-      },
+      }),
     });
     if (afterGrazeDecision.result.tag === "invalid") {
       throw new Error(JSON.stringify(afterGrazeDecision.result));
@@ -647,7 +665,7 @@ describe("manual MCP battle surface coverage", () => {
     }
     const interrupted = call(root, "fill_battle_hole", {
       subject: move.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "movement",
         holeId: movement.holeId,
         value: {
@@ -665,7 +683,7 @@ describe("manual MCP battle surface coverage", () => {
             { reactorId: "fighter", distanceFeet: 5, ...selection },
           ],
         },
-      },
+      }),
     });
     const frontier = requireBattleInterruptFrontier(interrupted);
     const opportunity = frontier.choices.find(
@@ -681,7 +699,7 @@ describe("manual MCP battle surface coverage", () => {
     }
     const startedAttack = call(root, "fill_battle_hole", {
       subject: move.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: frontier.decisionHole.holeId,
         value: {
@@ -693,7 +711,7 @@ describe("manual MCP battle surface coverage", () => {
             fills: [],
           },
         },
-      },
+      }),
     });
     const roll = requireHole(
       requireBattleHoles(startedAttack).holes,
@@ -701,7 +719,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const missed = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(startedAttack).replaySubject,
-      fill: attackRollFill(roll.holeId, 10, 8, roll.rollMode),
+      fill: asSent(root, attackRollFill(roll.holeId, 10, 8, roll.rollMode)),
     });
     const graze = requireHole(
       requireBattleHoles(missed).holes,
@@ -713,11 +731,11 @@ describe("manual MCP battle surface coverage", () => {
     });
     const resolved = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(missed).replaySubject,
-      fill: {
+      fill: asSent(root, {
         kind: "triggeredUseDecision",
         holeId: graze.holeId,
         value: "use",
-      },
+      }),
     });
     expect(resolved.result.tag).toBe("resolved");
     expect(resolved.envelope.checkpoint.combatants).toEqual(
@@ -757,21 +775,24 @@ describe("manual MCP battle surface coverage", () => {
     if (move === undefined) throw new Error("Expected the fighter's Move act.");
     const interrupted = call(root, "fill_battle_hole", {
       subject: move.subject,
-      fill: movementFill(requireHole(move.initialHoles, "movement"), {
-        distanceFeet: 30,
-        provokedOpportunityAttacks: [
-          {
-            reactorId: goblinId,
-            distanceFeet: movementFeet(5),
-            ...selection,
-          },
-        ],
-      }),
+      fill: asSent(
+        root,
+        movementFill(requireHole(move.initialHoles, "movement"), {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: goblinId,
+              distanceFeet: movementFeet(5),
+              ...selection,
+            },
+          ],
+        }),
+      ),
     });
     const { decisionHole } = requireBattleInterruptFrontier(interrupted);
     const attacked = call(root, "fill_battle_hole", {
       subject: move.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: decisionHole.holeId,
         value: {
@@ -796,12 +817,15 @@ describe("manual MCP battle surface coverage", () => {
             ],
           },
         },
-      },
+      }),
     });
     const { holes, replaySubject } = requireBattleHoles(attacked);
     const resolved = call(root, "fill_battle_hole", {
       subject: replaySubject,
-      fill: attackRollFill(requireHole(holes, "attackRoll").holeId, 25, 15),
+      fill: asSent(
+        root,
+        attackRollFill(requireHole(holes, "attackRoll").holeId, 25, 15),
+      ),
     });
 
     expect(resolved.result.tag).toBe("resolved");
@@ -885,7 +909,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const targetedPrimary = call(root, "fill_battle_hole", {
       subject: attack.subject,
-      fill: {
+      fill: asSent(root, {
         ...selectedPrimary,
         spatialFacts: [
           ...selectedPrimary.spatialFacts,
@@ -898,7 +922,7 @@ describe("manual MCP battle surface coverage", () => {
             },
           ),
         ],
-      },
+      }),
     });
     const primaryRoll = requireHole(
       requireBattleHoles(targetedPrimary).holes,
@@ -906,7 +930,10 @@ describe("manual MCP battle surface coverage", () => {
     );
     const rolledPrimary = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(targetedPrimary).replaySubject,
-      fill: attackRollFill(primaryRoll.holeId, 18, 12, primaryRoll.rollMode),
+      fill: asSent(
+        root,
+        attackRollFill(primaryRoll.holeId, 18, 12, primaryRoll.rollMode),
+      ),
     });
     const primaryDamage = requireHole(
       requireBattleHoles(rolledPrimary).holes,
@@ -914,7 +941,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterDamage = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(rolledPrimary).replaySubject,
-      fill: rolledDiceFill(primaryDamage.holeId, [[1]]),
+      fill: asSent(root, rolledDiceFill(primaryDamage.holeId, [[1]])),
     });
     requireTriggeredSpellChoice(afterDamage, "goblin", "hellish_rebuke", 1);
     const reaction = requireBattleInterruptFrontier(afterDamage);
@@ -927,11 +954,11 @@ describe("manual MCP battle surface coverage", () => {
     });
     const afterReaction = call(root, "fill_battle_hole", {
       subject: attack.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: reaction.decisionHole.holeId,
         value: { kind: "decline", responderId: "goblin" },
-      },
+      }),
     });
     const horde = requireHole(
       requireBattleHoles(afterReaction).holes,
@@ -940,7 +967,11 @@ describe("manual MCP battle surface coverage", () => {
     expect(horde.label).toBe("Use Horde Breaker");
     const afterHorde = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterReaction).replaySubject,
-      fill: { kind: "unitFeatureDecision", holeId: horde.holeId, value: "use" },
+      fill: asSent(root, {
+        kind: "unitFeatureDecision",
+        holeId: horde.holeId,
+        value: "use",
+      }),
     });
     const target = requireHole(
       requireBattleHoles(afterHorde).holes,
@@ -959,7 +990,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const targeted = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterHorde).replaySubject,
-      fill: {
+      fill: asSent(root, {
         ...selected,
         spatialFacts: [
           ...selected.spatialFacts,
@@ -971,13 +1002,13 @@ describe("manual MCP battle surface coverage", () => {
             secondTargetId: "ally",
           },
         ],
-      },
+      }),
     });
     const roll = requireHole(requireBattleHoles(targeted).holes, "attackRoll");
     expect(roll.rollMode).toBeUndefined();
     const pending = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(targeted).replaySubject,
-      fill: attackRollFill(roll.holeId, 18, 12, roll.rollMode),
+      fill: asSent(root, attackRollFill(roll.holeId, 18, 12, roll.rollMode)),
     });
     const damage = requireHole(requireBattleHoles(pending).holes, "rolledDice");
     const before = retainedVexHordeAttack(root);
@@ -1002,7 +1033,7 @@ describe("manual MCP battle surface coverage", () => {
     }
     const resolved = call(reopened, "fill_battle_hole", {
       subject: requireBattleHoles(pending).replaySubject,
-      fill: rolledDiceFill(damage.holeId, [[1]]),
+      fill: asSent(reopened, rolledDiceFill(damage.holeId, [[1]])),
     });
     expect(resolved.result.tag).toBe("resolved");
     expect(resolved.envelope.checkpoint.combatants).toEqual(
@@ -1022,11 +1053,14 @@ describe("manual MCP battle surface coverage", () => {
     const next = requireAct(reopened, "Attack", "Shortsword");
     const nextTargeted = call(reopened, "fill_battle_hole", {
       subject: next.subject,
-      fill: attackTargetFill(
-        "battle:attack:target",
-        "fighter",
-        "goblin",
-        next.subject,
+      fill: asSent(
+        reopened,
+        attackTargetFill(
+          "battle:attack:target",
+          "fighter",
+          "goblin",
+          next.subject,
+        ),
       ),
     });
     const nextRoll = requireHole(
@@ -1036,7 +1070,10 @@ describe("manual MCP battle surface coverage", () => {
     expect(nextRoll.rollMode).toBe("advantage");
     const missed = call(reopened, "fill_battle_hole", {
       subject: next.subject,
-      fill: attackRollFill(nextRoll.holeId, 6, 1, nextRoll.rollMode),
+      fill: asSent(
+        reopened,
+        attackRollFill(nextRoll.holeId, 6, 1, nextRoll.rollMode),
+      ),
     });
     const nextHorde = requireHole(
       requireBattleHoles(missed).holes,
@@ -1045,11 +1082,11 @@ describe("manual MCP battle surface coverage", () => {
     expect(
       call(reopened, "fill_battle_hole", {
         subject: requireBattleHoles(missed).replaySubject,
-        fill: {
+        fill: asSent(reopened, {
           kind: "unitFeatureDecision",
           holeId: nextHorde.holeId,
           value: "decline",
-        },
+        }),
       }).result.tag,
     ).toBe("resolved");
     expect(vexAgainst(reopened, goblinId)).toBeUndefined();
@@ -1104,11 +1141,11 @@ describe("manual MCP battle surface coverage", () => {
       );
       const afterPrimary = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(missed).replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "triggeredUseDecision",
           holeId: primary.holeId,
           value: primaryChoice,
-        },
+        }),
       });
       const horde = requireHole(
         requireBattleHoles(afterPrimary).holes,
@@ -1117,11 +1154,11 @@ describe("manual MCP battle surface coverage", () => {
       expect(horde.label).toBe("Use Horde Breaker");
       const afterHorde = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(afterPrimary).replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "unitFeatureDecision",
           holeId: horde.holeId,
           value: "use",
-        },
+        }),
       });
       const target = requireHole(
         requireBattleHoles(afterHorde).holes,
@@ -1140,7 +1177,7 @@ describe("manual MCP battle surface coverage", () => {
       );
       const targeted = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(afterHorde).replaySubject,
-        fill: {
+        fill: asSent(root, {
           ...selected,
           spatialFacts: [
             ...selected.spatialFacts,
@@ -1152,7 +1189,7 @@ describe("manual MCP battle surface coverage", () => {
               secondTargetId: "ally",
             },
           ],
-        },
+        }),
       });
       const roll = requireHole(
         requireBattleHoles(targeted).holes,
@@ -1160,7 +1197,7 @@ describe("manual MCP battle surface coverage", () => {
       );
       const secondMiss = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(targeted).replaySubject,
-        fill: attackRollFill(roll.holeId, 10, 8, roll.rollMode),
+        fill: asSent(root, attackRollFill(roll.holeId, 10, 8, roll.rollMode)),
       });
       const followup = requireHole(
         requireBattleHoles(secondMiss).holes,
@@ -1173,11 +1210,11 @@ describe("manual MCP battle surface coverage", () => {
       expect(followup.holeId).not.toBe(primary.holeId);
       const resolved = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(secondMiss).replaySubject,
-        fill: {
+        fill: asSent(root, {
           kind: "triggeredUseDecision",
           holeId: followup.holeId,
           value: followupChoice,
-        },
+        }),
       });
       expect(resolved.result.tag).toBe("resolved");
       expect(resolved.envelope.checkpoint.combatants).toEqual(
@@ -1230,11 +1267,14 @@ describe("manual MCP battle surface coverage", () => {
     const target = requireHole(act.initialHoles, "targetChoice");
     const afterTarget = call(root, "fill_battle_hole", {
       subject: act.subject,
-      fill: spellTargetFill(
-        target.holeId,
-        "fighter",
-        "fighter",
-        act.subject.procedureRef,
+      fill: asSent(
+        root,
+        spellTargetFill(
+          target.holeId,
+          "fighter",
+          "fighter",
+          act.subject.procedureRef,
+        ),
       ),
     });
 
@@ -1286,11 +1326,14 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterTarget = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: attackTargetFill(
-        "battle:attack:target",
-        "goblin",
-        "fighter",
-        goblinAttack.subject,
+      fill: asSent(
+        root,
+        attackTargetFill(
+          "battle:attack:target",
+          "goblin",
+          "fighter",
+          goblinAttack.subject,
+        ),
       ),
     });
     const attackRoll = requireHole(
@@ -1299,7 +1342,10 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterAttackRoll = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: attackRollFill(attackRoll.holeId, 14, 10, attackRoll.rollMode),
+      fill: asSent(
+        root,
+        attackRollFill(attackRoll.holeId, 14, 10, attackRoll.rollMode),
+      ),
     });
 
     expect(afterAttackRoll).toMatchObject({
@@ -1321,7 +1367,7 @@ describe("manual MCP battle surface coverage", () => {
 
     const afterShield = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: reactionHole.holeId,
         value: {
@@ -1333,7 +1379,7 @@ describe("manual MCP battle surface coverage", () => {
             fills: [],
           },
         },
-      },
+      }),
     });
 
     expect(afterShield).toMatchObject({
@@ -1404,7 +1450,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterTarget = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: {
+      fill: asSent(root, {
         ...attackTarget,
         spatialFacts: [
           ...attackTarget.spatialFacts,
@@ -1417,7 +1463,7 @@ describe("manual MCP battle surface coverage", () => {
             },
           ),
         ],
-      },
+      }),
     });
     const attackRoll = requireHole(
       requireBattleHoles(afterTarget).holes,
@@ -1425,7 +1471,10 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterAttackRoll = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: attackRollFill(attackRoll.holeId, 18, 12, attackRoll.rollMode),
+      fill: asSent(
+        root,
+        attackRollFill(attackRoll.holeId, 18, 12, attackRoll.rollMode),
+      ),
     });
     const attackDamage = requireHole(
       requireBattleHoles(afterAttackRoll).holes,
@@ -1433,7 +1482,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const afterDamage = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: rolledDiceFill(attackDamage.holeId, [[1]]),
+      fill: asSent(root, rolledDiceFill(attackDamage.holeId, [[1]])),
     });
 
     expect(afterDamage).toMatchObject({
@@ -1457,7 +1506,7 @@ describe("manual MCP battle surface coverage", () => {
       requireBattleInterruptFrontier(afterDamage).decisionHole;
     const afterHellishRebuke = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: reactionHole.holeId,
         value: {
@@ -1484,7 +1533,7 @@ describe("manual MCP battle surface coverage", () => {
             ],
           },
         },
-      },
+      }),
     });
     if (afterHellishRebuke.result.tag === "invalid") {
       throw new Error(JSON.stringify(afterHellishRebuke.result));
@@ -1579,7 +1628,7 @@ describe("manual MCP battle surface coverage", () => {
     const reactionHole = requireBattleInterruptFrontier(falling).decisionHole;
     const resolved = call(root, "fill_battle_hole", {
       subject: fallingSubject,
-      fill: {
+      fill: asSent(root, {
         kind: "interruptDecision",
         holeId: reactionHole.holeId,
         value: {
@@ -1606,7 +1655,7 @@ describe("manual MCP battle surface coverage", () => {
             ],
           },
         },
-      },
+      }),
     });
     expect(resolved).toMatchObject({
       result: { tag: "resolved" },
@@ -1721,12 +1770,15 @@ describe("manual MCP battle surface coverage", () => {
     const target = requireHole(fireBolt.initialHoles, "targetChoice");
     const afterTarget = call(tomeRoot, "fill_battle_hole", {
       subject: fireBolt.subject,
-      fill: spellTargetFill(
-        target.holeId,
-        "fighter",
-        "goblin",
-        fireBolt.subject.procedureRef,
-        30,
+      fill: asSent(
+        tomeRoot,
+        spellTargetFill(
+          target.holeId,
+          "fighter",
+          "goblin",
+          fireBolt.subject.procedureRef,
+          30,
+        ),
       ),
     });
     expect(afterTarget).toMatchObject({
@@ -1770,22 +1822,29 @@ describe("manual MCP battle surface coverage", () => {
     });
     const adjacentAfterTarget = call(adjacentRoot, "fill_battle_hole", {
       subject: adjacentAct.subject,
-      fill: spellTargetFill(
-        adjacentTarget.holeId,
-        "fighter",
-        "goblin",
-        adjacentAct.subject.procedureRef,
-        5,
-        [
-          {
-            kind: "rangedAttackEnemyProximity",
-            attackerId: "fighter",
-            procedureRef: adjacentAct.subject.procedureRef,
-            enemies: [
-              { enemyId: "goblin", distanceFeet: 5, enemyCanSeeAttacker: true },
-            ],
-          },
-        ],
+      fill: asSent(
+        adjacentRoot,
+        spellTargetFill(
+          adjacentTarget.holeId,
+          "fighter",
+          "goblin",
+          adjacentAct.subject.procedureRef,
+          5,
+          [
+            {
+              kind: "rangedAttackEnemyProximity",
+              attackerId: "fighter",
+              procedureRef: adjacentAct.subject.procedureRef,
+              enemies: [
+                {
+                  enemyId: "goblin",
+                  distanceFeet: 5,
+                  enemyCanSeeAttacker: true,
+                },
+              ],
+            },
+          ],
+        ),
       ),
     });
     expect(adjacentAfterTarget).toMatchObject({
@@ -1830,12 +1889,15 @@ describe("manual MCP battle surface coverage", () => {
     );
     const nonAdjacentAfterTarget = call(nonAdjacentRoot, "fill_battle_hole", {
       subject: nonAdjacentAct.subject,
-      fill: spellTargetFill(
-        nonAdjacentTarget.holeId,
-        "fighter",
-        "goblin",
-        nonAdjacentAct.subject.procedureRef,
-        30,
+      fill: asSent(
+        nonAdjacentRoot,
+        spellTargetFill(
+          nonAdjacentTarget.holeId,
+          "fighter",
+          "goblin",
+          nonAdjacentAct.subject.procedureRef,
+          30,
+        ),
       ),
     });
     expect(nonAdjacentAfterTarget.envelope.frontier.kind).toBe("holes");
@@ -1970,21 +2032,24 @@ describe("manual MCP battle surface coverage", () => {
         expect(
           call(selectedAllyRoot, "fill_battle_hole", {
             subject: allyAct.subject,
-            fill: {
+            fill: asSent(selectedAllyRoot, {
               ...omittedQualification,
               spatialFacts: [...targetFacts, ...invalidQualifications],
-            },
+            }),
           }),
         ).toMatchObject({ result: { tag: "invalid" } });
       }
       const allyAfterTarget = call(selectedAllyRoot, "fill_battle_hole", {
         subject: allyAct.subject,
-        fill: spellTargetFill(
-          allyTarget.holeId,
-          "fighter",
-          "ally",
-          allyAct.subject.procedureRef,
-          5,
+        fill: asSent(
+          selectedAllyRoot,
+          spellTargetFill(
+            allyTarget.holeId,
+            "fighter",
+            "ally",
+            allyAct.subject.procedureRef,
+            5,
+          ),
         ),
       });
       expect(allyAfterTarget).toMatchObject({
@@ -2057,29 +2122,34 @@ describe("manual MCP battle surface coverage", () => {
       );
       const distantAfterTarget = call(distantTargetRoot, "fill_battle_hole", {
         subject: distantAct.subject,
-        fill: spellTargetFill(
-          distantTarget.holeId,
-          "fighter",
-          "goblin",
-          distantAct.subject.procedureRef,
-          30,
-          [
-            {
-              kind: "rangedAttackEnemyProximity",
-              attackerId: "fighter",
-              procedureRef: distantAct.subject.procedureRef,
-              enemies: [{ enemyId: "ally", distanceFeet, enemyCanSeeAttacker }],
-            },
-            ...(targetCannotSeeCaster
-              ? [
-                  {
-                    kind: "attackTargetCannotSeeAttacker",
-                    attackerId: "fighter",
-                    targetId: "goblin",
-                  },
-                ]
-              : []),
-          ],
+        fill: asSent(
+          distantTargetRoot,
+          spellTargetFill(
+            distantTarget.holeId,
+            "fighter",
+            "goblin",
+            distantAct.subject.procedureRef,
+            30,
+            [
+              {
+                kind: "rangedAttackEnemyProximity",
+                attackerId: "fighter",
+                procedureRef: distantAct.subject.procedureRef,
+                enemies: [
+                  { enemyId: "ally", distanceFeet, enemyCanSeeAttacker },
+                ],
+              },
+              ...(targetCannotSeeCaster
+                ? [
+                    {
+                      kind: "attackTargetCannotSeeAttacker",
+                      attackerId: "fighter",
+                      targetId: "goblin",
+                    },
+                  ]
+                : []),
+            ],
+          ),
         ),
       });
       expect(distantAfterTarget).toMatchObject({
@@ -2129,12 +2199,15 @@ describe("manual MCP battle surface coverage", () => {
     expect(
       call(inRangeRoot, "fill_battle_hole", {
         subject: inRangeAct.subject,
-        fill: spellTargetFill(
-          inRangeTarget.holeId,
-          "fighter",
-          "goblin",
-          inRangeAct.subject.procedureRef,
-          120,
+        fill: asSent(
+          inRangeRoot,
+          spellTargetFill(
+            inRangeTarget.holeId,
+            "fighter",
+            "goblin",
+            inRangeAct.subject.procedureRef,
+            120,
+          ),
         ),
       }),
     ).toMatchObject({
@@ -2175,12 +2248,15 @@ describe("manual MCP battle surface coverage", () => {
     expect(
       call(outOfRangeRoot, "fill_battle_hole", {
         subject: outOfRangeAct.subject,
-        fill: spellTargetFill(
-          outOfRangeTarget.holeId,
-          "fighter",
-          "goblin",
-          outOfRangeAct.subject.procedureRef,
-          121,
+        fill: asSent(
+          outOfRangeRoot,
+          spellTargetFill(
+            outOfRangeTarget.holeId,
+            "fighter",
+            "goblin",
+            outOfRangeAct.subject.procedureRef,
+            121,
+          ),
         ),
       }),
     ).toMatchObject({ result: { tag: "invalid" } });
@@ -2224,11 +2300,14 @@ describe("manual MCP battle surface coverage", () => {
     const target = requireHole(huntersMark.initialHoles, "targetChoice");
     const afterTarget = call(root, "fill_battle_hole", {
       subject: huntersMark.subject,
-      fill: spellTargetFill(
-        target.holeId,
-        "fighter",
-        "goblin",
-        huntersMark.subject.procedureRef,
+      fill: asSent(
+        root,
+        spellTargetFill(
+          target.holeId,
+          "fighter",
+          "goblin",
+          huntersMark.subject.procedureRef,
+        ),
       ),
     });
 
@@ -3373,11 +3452,14 @@ function resolveAttackThroughRoll(
   const act = requireAct(root, "Attack", attackName);
   const afterTarget = call(root, "fill_battle_hole", {
     subject: act.subject,
-    fill: attackTargetFill(
-      "battle:attack:target",
-      "fighter",
-      targetId,
-      act.subject,
+    fill: asSent(
+      root,
+      attackTargetFill(
+        "battle:attack:target",
+        "fighter",
+        targetId,
+        act.subject,
+      ),
     ),
   });
   const attackRoll = requireHole(
@@ -3386,11 +3468,9 @@ function resolveAttackThroughRoll(
   );
   return call(root, "fill_battle_hole", {
     subject: act.subject,
-    fill: attackRollFill(
-      attackRoll.holeId,
-      total,
-      naturalD20,
-      attackRoll.rollMode,
+    fill: asSent(
+      root,
+      attackRollFill(attackRoll.holeId, total, naturalD20, attackRoll.rollMode),
     ),
   });
 }
@@ -3413,6 +3493,6 @@ function resolveAttack(
   const damage = requireHole(requireBattleHoles(afterRoll).holes, "rolledDice");
   return call(root, "fill_battle_hole", {
     subject: requireBattleHoles(afterRoll).replaySubject,
-    fill: rolledDiceFill(damage.holeId, damageGroups),
+    fill: asSent(root, rolledDiceFill(damage.holeId, damageGroups)),
   });
 }

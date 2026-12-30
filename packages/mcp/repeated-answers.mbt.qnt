@@ -70,6 +70,11 @@ module repeatedAnswersMbt {
     | HitsThroughShield => true
   }
 
+  // The spell is Haste: "When the spell ends, the target is Incapacitated"
+  // (spells.md:3083), and then it takes no Reaction (rules-glossary.md:927).
+  pure def canReact(state: Table): bool =
+    state.reactionAvailable and state.concentrating
+
   action init = table' = {
     open: { question: AttackTarget, attack: 1 },
     given: List(),
@@ -94,7 +99,7 @@ module repeatedAnswersMbt {
       table.open.question == AttackRoll,
       table' =
         if (not(hits(rolled))) attackEnds(rolled)
-        else if (rolled.reactionAvailable) asks(rolled, ShieldDecision)
+        else if (canReact(rolled)) asks(rolled, ShieldDecision)
         else asks(rolled, DamageDice),
     }
   }

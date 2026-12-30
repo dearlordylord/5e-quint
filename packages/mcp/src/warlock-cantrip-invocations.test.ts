@@ -327,7 +327,7 @@ const asked = (questions: readonly Json[], kind: string) =>
 const aims =
   (beam: number, targetId: string, distanceFeet: number): Answer =>
   (hole) =>
-    typeof hole.holeId === "string" && hole.holeId.endsWith(`:${beam}`)
+    typeof hole.holeId === "string" && hole.holeId.includes(`:${beam}@`)
       ? castsAt(targetId, undefined, { distanceFeet })(hole)
       : undefined;
 
