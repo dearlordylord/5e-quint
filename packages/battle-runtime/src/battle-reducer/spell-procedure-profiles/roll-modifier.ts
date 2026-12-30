@@ -333,6 +333,7 @@ const ROLL_MODIFIER_TARGET_SELECTION_FIELDS = [
   "repeatsAllowed",
   "targetKinds",
   "disposition",
+  "visibility",
 ] as const;
 const ROLL_MODIFIER_AREA_SELECTION_FIELDS = [] as const;
 const ROLL_MODIFIER_AREA_OPTIONAL_FIELDS = [] as const;

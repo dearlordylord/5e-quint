@@ -25,7 +25,8 @@
             "kind": "target",
             "selection": {
               "count": 6,
-              "mode": "choose_up_to"
+              "mode": "choose_up_to",
+              "visibility": "caster_can_see"
             }
           }
         },

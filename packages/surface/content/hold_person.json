@@ -38,7 +38,8 @@
               "mode": "choose_up_to",
               "typeFilter": [
                 "humanoid"
-              ]
+              ],
+              "visibility": "caster_can_see"
             }
           }
         },

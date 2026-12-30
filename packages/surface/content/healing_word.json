@@ -24,7 +24,11 @@
           "value": {
             "kind": "target",
             "selection": {
-              "mode": "one"
+              "mode": "one",
+              "targetKinds": [
+                "creature"
+              ],
+              "visibility": "caster_can_see"
             }
           }
         },

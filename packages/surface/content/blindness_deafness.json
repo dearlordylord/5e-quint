@@ -35,7 +35,8 @@
                 "kind": "linear",
                 "perSlotAboveBase": 1
               },
-              "mode": "choose_up_to"
+              "mode": "choose_up_to",
+              "visibility": "caster_can_see"
             }
           }
         },

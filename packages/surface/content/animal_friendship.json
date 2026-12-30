@@ -43,7 +43,8 @@
               "mode": "choose_up_to",
               "typeFilter": [
                 "beast"
-              ]
+              ],
+              "visibility": "caster_can_see"
             }
           }
         },
