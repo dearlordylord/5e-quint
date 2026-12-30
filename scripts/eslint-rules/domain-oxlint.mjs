@@ -1,3 +1,4 @@
+import askForTheDeadToo from "./ask-for-the-dead-too.mjs";
 import typeOnlyUnused from "./type-only-unused.mjs";
 import assertedMembership from "./asserted-membership.mjs";
 import conditionalAssignment from "./conditional-assignment.mjs";
@@ -8,6 +9,7 @@ import workspaceImportDirection from "./workspace-import-direction.mjs";
 export default {
   meta: { name: "dnd" },
   rules: {
+    "ask-for-the-dead-too": askForTheDeadToo,
     "type-only-unused": typeOnlyUnused,
     "asserted-membership": assertedMembership,
     "conditional-assignment": conditionalAssignment,

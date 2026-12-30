@@ -171,6 +171,15 @@ export default defineConfig({
       rules: { "dnd/workspace-import-direction": "error" },
     },
     {
+      files: ["packages/battle-runtime/src/**/*.ts"],
+      excludeFiles: [
+        "**/*.test.ts",
+        "**/*test-support.ts",
+        "packages/battle-runtime/src/zero-hp-lifecycle.ts",
+      ],
+      rules: { "dnd/ask-for-the-dead-too": "error" },
+    },
+    {
       files: ["packages/{mcp,surface}/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
       rules: { "standard-policy/no-suppression": "error" },
     },
