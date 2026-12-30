@@ -369,9 +369,10 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
     expect(
       opportunityAttackExecutionCandidates(state, fighterId, goblinId, senses),
     ).toEqual(fighterCandidates(state));
+    // The battle records the Fighter's senses, so it needs no session for them.
     expect(
       opportunityAttackExecutionCandidates(state, fighterId, goblinId),
-    ).toEqual([]);
+    ).toEqual(fighterCandidates(state));
     expect(
       movementQuestion(battleRuntimeSessionForTest({ ...session, state }))
         .opportunityAttackReactors,

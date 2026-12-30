@@ -137,8 +137,9 @@ export function targetCanSenseCaster(
 }
 
 /**
- * The special senses that a creature could have. The battle state doesn't know
- * those that a character's traits grant, so a character could have them.
+ * The special senses that a question allows for. It counts Blindsight and
+ * Truesight for every character, though the battle records which it has, so it
+ * can ask more than it needs.
  */
 const possibleSenses: BattleObserverSenses = (state, id) => {
   const combatant = state.combatants.get(id);
