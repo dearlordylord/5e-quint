@@ -147,7 +147,7 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts": {
       "module/binding:attackDamageContinuationCunningStrikeFillSet": 9,
       "module/binding:resolveAttackDamageContinuationCunningStrike": 9,
-      "module/binding:resumeInterruptedProcedure": 12
+      "module/binding:resumeInterruptedProcedure": 11
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
       "module/binding:stateForOpeningInterruptCheckpoint": 9
@@ -183,8 +183,7 @@
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
       "module/binding:parseBattleMovement": 20,
       "module/binding:resolveFixedCostMovementReplacementCommand": 11,
-      "module/binding:resolveMoveCommand": 9,
-      "module/binding:resolveMovementEffectsAfterMovement": 12
+      "module/binding:resolveMoveCommand": 9
     },
     "packages/battle-runtime/src/battle-reducer/movement-routes.ts": {
       "module/binding:creatureSpaceMovementPermissionRouteForResolution": 12,

@@ -1191,6 +1191,83 @@ test.for([
   },
 );
 
+test.for([
+  { label: "no Opportunity Attack", leavesOgreReach: false },
+  { label: "a declined Opportunity Attack", leavesOgreReach: true },
+])(
+  "never answers for the selected Move callee after $label",
+  ({ leavesOgreReach }) => {
+    const { session, areaId } = setUpMove(true);
+    const implementationId = "lab1349/refusing-move-damage";
+    const callee = vi.fn<MoveDamageCallee>(() => ({ tag: "rejected" }));
+    const moveDamageDeployment = {
+      implementationId,
+      dependencies: new Map([[implementationId, callee]]),
+    };
+    const move = findAct(session, {
+      tag: "runtimeCommand",
+      command: "move",
+      actorId: moverId,
+    });
+    const fill = moveThroughSpikeFill(
+      findHole(move.initialHoles, "movement"),
+      areaId,
+    );
+    const moved = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: ordinary(move.subject, {
+        ...fill,
+        value: {
+          ...fill.value,
+          provokedOpportunityAttacks: leavesOgreReach
+            ? [ogreThreat(session.state)]
+            : [],
+        },
+      }),
+      moveDamageDeployment,
+    });
+    const opportunity = leavesOgreReach
+      ? decision(moved, "opportunityAttack")
+      : undefined;
+    const asked =
+      opportunity === undefined
+        ? moved
+        : settleBattleRuntimeTransaction({
+            ...transactionNextAnswerForTest(moved),
+            operation: {
+              kind: "interruptDecision",
+              fill: interruptDecisionFill(opportunity.decisionHole, {
+                kind: "decline",
+                responderId: ogreId,
+              }),
+            },
+            moveDamageDeployment,
+          });
+    const dice = spikeDamageFill(asked, areaId);
+    const pause = transactionNextAnswerForTest(asked);
+    const saved = Result.getOrThrow(
+      retainBattleRuntimeContinuation(pause.session, pause.transaction),
+    );
+    expect(saved.pendingReplay?.operations[0]).toMatchObject({
+      moveDamageImplementationId: implementationId,
+    });
+    const frontier = asked.resolution.envelope.frontier;
+    if (frontier.kind !== "holes")
+      throw new Error("Expected the Spike damage question.");
+    const settled = settleBattleRuntimeTransaction({
+      ...pause,
+      operation: ordinary(frontier.replaySubject, dice),
+      moveDamageDeployment,
+    });
+    expect({
+      calleeAsked: callee.mock.calls.length > 0,
+      result: settled.tag,
+      moverHp: requireCombatant(settled.resolution.session.state, moverId).hp,
+    }).toEqual({ calleeAsked: true, result: "invalid", moverHp: 22 });
+  },
+);
+
 test("restores pending Spike before the same new crossing", () => {
   const { session, areaId } = setUpMove(false);
   const first = throughSpike(session, areaId);

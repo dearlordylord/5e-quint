@@ -1,4 +1,7 @@
-import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+import {
+  NATIVE_MOVE_DAMAGE,
+  type MoveDamageRoute,
+} from "./move-damage-deployment.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -27,7 +30,7 @@ import {
 import {
   endTurn as endTurnWithRegistry,
   resolveAdmittedBattleSubject as resolveAdmittedBattleSubjectWithRegistry,
-  resolveBattleInterrupt as resolveBattleInterruptWithRegistry,
+  resolveRoutedBattleInterrupt as resolveBattleInterruptWithRegistry,
   resolveAdmittedReplayContinuationSubject,
   resolveContinuedSubjectCompletion,
 } from "./battle-reducer/dispatcher.ts";
@@ -87,11 +90,18 @@ const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   resolvePactOfTheChainFamiliarReactionAttack,
 } satisfies BattleAttackRouteResolvers;
 
+/** Resolves a subject outside a transaction, where no Move names a route. */
 export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
+): BattleResolutionResult {
+  return resolveRoutedBattleSubject(input, NATIVE_MOVE_DAMAGE);
+}
+
+export function resolveRoutedBattleSubject(
+  input: AdmittedBattleResolutionInput,
+  moveDamageRoute: MoveDamageRoute,
   options: BattleInterruptRouteOptions = {},
   procedureRoute?: BattleProcedureRoute,
-  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
@@ -100,9 +110,9 @@ export function resolveAdmittedBattleSubject(
       input,
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
+      moveDamageRoute,
       options,
       procedureRoute,
-      moveDamageCallee,
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger
@@ -110,14 +120,28 @@ export function resolveAdmittedBattleSubject(
   );
 }
 
-/** Completes a subject that went on by itself, and the Reaction that it was. */
-export function completeContinuedBattleSubject(input: {
+type ContinuedBattleSubject = {
   readonly procedureRoute?: BattleProcedureRoute;
   readonly inputState: BattleState;
   readonly result: BattleResolutionResult;
   readonly subject: BattleSubject;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
-}): BattleResolutionResult {
+};
+
+/** Completes a subject outside a transaction, where no Move names a route. */
+export function completeContinuedBattleSubject(
+  input: ContinuedBattleSubject,
+): BattleResolutionResult {
+  return completeRoutedBattleSubject({
+    ...input,
+    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+  });
+}
+
+/** Completes a subject that went on by itself, and the Reaction that it was. */
+export function completeRoutedBattleSubject(
+  input: ContinuedBattleSubject & { readonly moveDamageRoute: MoveDamageRoute },
+): BattleResolutionResult {
   const completed = resolveContinuedSubjectCompletion({
     ...input,
     executionRegistry: spellProcedureExecutionRegistry(),
@@ -140,12 +164,13 @@ export function resolveBattleInterrupt({
   readonly state: BattleState;
   readonly fill: BattleInterruptDecisionFill;
 }): BattleResolutionResult {
-  return resolveComposedBattleInterrupt({ state, fill });
+  return resolveComposedBattleInterrupt({ state, fill }, NATIVE_MOVE_DAMAGE);
 }
 
 export function resolveBattleInterruptForRuntimeSession(
   session: import("./battle-runtime-context.ts").BattleRuntimeSession,
   fill: BattleInterruptDecisionFill,
+  moveDamageRoute: MoveDamageRoute,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   return resolveComposedBattleInterrupt(
@@ -154,12 +179,14 @@ export function resolveBattleInterruptForRuntimeSession(
       fill,
       battleObserverSenses: battleObserverSensesForContext(session.context),
     },
+    moveDamageRoute,
     procedureRoute,
   );
 }
 
 function resolveComposedBattleInterrupt(
   input: Parameters<typeof resolveBattleInterruptWithRegistry>[0],
+  moveDamageRoute: MoveDamageRoute,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();
@@ -169,6 +196,7 @@ function resolveComposedBattleInterrupt(
       input,
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
+      moveDamageRoute,
       procedureRoute,
     ),
   );
@@ -336,6 +364,7 @@ function deliverTouchSpellThroughSpawnedCompanionWithFills(input: {
           admitted,
           executionRegistry,
           BATTLE_ATTACK_ROUTE_RESOLVERS,
+          NATIVE_MOVE_DAMAGE,
         ),
       ),
       "uncommitted",
@@ -413,6 +442,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         BATTLE_ATTACK_ROUTE_RESOLVERS,
+        NATIVE_MOVE_DAMAGE,
       ),
   );
 }
