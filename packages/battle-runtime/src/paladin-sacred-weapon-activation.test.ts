@@ -35,6 +35,7 @@ import {
   sacredWeaponSession,
   withFreshAttackAction,
   withMainWeaponItemId,
+  withPaladinIncapacitated,
 } from "./paladin-sacred-weapon-activation.test-support.ts";
 
 describe("Sacred Weapon activation", () => {
@@ -376,5 +377,53 @@ describe("Sacred Weapon activation", () => {
       },
     );
     expect(sacredWeaponDismissAct(detached)).toBeUndefined();
+  });
+
+  // SRD 5.2.1 rules-glossary.md, "Incapacitated": "You can't take any action,
+  // Bonus Action, or Reaction." classes.md:6049: "You can end this effect early
+  // (no action required)." classes.md:6045: it's used "When you take the Attack
+  // action".
+  test("an Incapacitated Paladin can end Sacred Weapon but not use it", () => {
+    const session = sacredWeaponSession({});
+    const { state } = session;
+    const used = requireSacredWeaponAct(state);
+    const imbued = withPaladinIncapacitated(
+      withFreshAttackAction(resolveSacredWeapon(state, used), state),
+      true,
+    );
+    expect(sacredWeaponAct(imbued)).toBeUndefined();
+    expect(
+      resolveBattleSubject({ state: imbued, subject: used.subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+
+    const acts = discoverBattleActs(
+      battleRuntimeSessionForTest({ ...session, state: imbued }),
+    ).filter(({ label }) => label === "Sacred Weapon");
+    expect(acts.map(({ summary }) => summary)).toEqual(["End Sacred Weapon."]);
+    const [end] = acts;
+    if (end === undefined) return;
+    const ended = resolveBattleSubject({
+      state: imbued,
+      subject: end.subject,
+      fills: [],
+    });
+    expect(ended.tag).toBe("resolved");
+    if (ended.tag !== "resolved") return;
+    expect(sacredWeaponProjection(ended.state, "dismissed")).toMatchObject({
+      activeEffectCount: 0,
+      channelDivinityUsesRemaining: 1,
+    });
+    expect(ended.state.currentTurnResources).toEqual(
+      imbued.currentTurnResources,
+    );
+    expect(sacredWeaponDismissAct(ended.state)).toBeUndefined();
+    // Once ended it is an ordinary feature again, which takes an action.
+    expect(
+      resolveBattleSubject({
+        state: ended.state,
+        subject: end.subject,
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
 });

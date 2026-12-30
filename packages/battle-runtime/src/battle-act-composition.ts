@@ -1947,10 +1947,12 @@ function unitActSummary(
     actor.origin.execution,
     subject.procedureRef,
   )?.procedure;
+  const execution =
+    procedure?.kind === "unitFeature" ? procedure.execution : undefined;
+  if (execution?.kind === "paladinSacredWeapon") return `End ${name}.`;
   const grant =
-    procedure?.kind === "unitFeature" &&
-    procedure.execution.kind === "ongoingFeature"
-      ? senseGrantSummary(procedure.execution)
+    execution?.kind === "ongoingFeature"
+      ? senseGrantSummary(execution)
       : undefined;
   return grant ?? `Use ${name}.`;
 }

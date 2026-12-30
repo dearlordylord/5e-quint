@@ -220,6 +220,10 @@ import { resolveBonusActionHealingMovement } from "./bonus-action-healing-moveme
 import { applySelfBonusActionHealing } from "./self-bonus-action-healing.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
+import {
+  endableSacredWeapons,
+  isOwnSacredWeapon,
+} from "./sacred-weapon-end.ts";
 import { resolveTouchHealingPoolUnitFeature } from "./touch-healing-pool.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { creatureChoiceSightIssue } from "./visible-creature-choice.ts";
@@ -511,9 +515,8 @@ export function resolveUnitFeatureHeldWeaponActivation(
       ...allocation.owner.activeEffects.filter(
         (effect) =>
           !(
-            effect.kind === "paladinSacredWeapon" &&
-            effect.sourceProcedureRef === input.subject.procedureRef &&
-            effect.sourceCombatantId === actor.combatantId
+            isOwnSacredWeapon(actor, effect) &&
+            effect.sourceProcedureRef === input.subject.procedureRef
           ),
       ),
       allocation.effect,
@@ -569,21 +572,20 @@ function resolvePaladinSacredWeaponDismissUnitFeature(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const activeEffects = actor.activeEffects.filter(
-    (effect) =>
-      !(
-        effect.kind === "paladinSacredWeapon" &&
-        effect.sourceProcedureRef === input.subject.procedureRef &&
-        effect.sourceCombatantId === actor.combatantId
-      ),
-  );
-  if (activeEffects.length === actor.activeEffects.length) {
+  if (!endableSacredWeapons(actor).has(input.subject.procedureRef)) {
     return invalidResult(
       input.state,
       "staleSubject",
       "Sacred Weapon is not active for this actor.",
     );
   }
+  const activeEffects = actor.activeEffects.filter(
+    (effect) =>
+      !(
+        isOwnSacredWeapon(actor, effect) &&
+        effect.sourceProcedureRef === input.subject.procedureRef
+      ),
+  );
   const nextState = {
     ...input.state,
     combatants: new Map(input.state.combatants).set(actor.combatantId, {

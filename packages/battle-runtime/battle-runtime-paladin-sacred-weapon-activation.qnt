@@ -86,6 +86,11 @@ module battleRuntimePaladinSacredWeaponActivation {
   pure def sacredWeaponLightProjection(active: bool): Set[SacredWeaponLightProjection] =
     if (active) Set({ brightRadiusFeet: 20, dimAdditionalFeet: 20 }) else Set()
 
+  // "You can end this effect early (no action required)": while it lasts, a
+  // Paladin that can take no actions can still end it.
+  pure def sacredWeaponDismissalOffered(state: SacredWeaponEffectState): bool =
+    state.active
+
   pure def sacredWeaponActiveAfterDismissal(state: SacredWeaponEffectState): bool =
     false
 

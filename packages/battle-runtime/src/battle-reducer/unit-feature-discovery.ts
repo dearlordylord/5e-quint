@@ -114,6 +114,7 @@ import {
   combatantsReachableBy,
 } from "./enclosing-barrier.ts";
 import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
+import { endableSacredWeapons } from "./sacred-weapon-end.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -619,15 +620,7 @@ function paladinSacredWeaponActs(
 function paladinSacredWeaponDismissActs(
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  const activeProcedureRefs = new Set(
-    actor.activeEffects.flatMap((effect) =>
-      effect.kind === "paladinSacredWeapon" &&
-      effect.sourceCombatantId === actor.combatantId
-        ? [effect.sourceProcedureRef]
-        : [],
-    ),
-  );
-  return [...activeProcedureRefs].flatMap((procedureRef) => {
+  return [...endableSacredWeapons(actor)].flatMap((procedureRef) => {
     const procedure = characterUnitProcedure(
       actor.origin.execution,
       procedureRef,

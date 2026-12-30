@@ -68,6 +68,8 @@ module battleRuntimePaladinSacredWeaponActivationTests {
     val active = { active: true, carryingBoundWeapon: true, charismaModifier: 2 }
     val notCarrying = { active: true, carryingBoundWeapon: false, charismaModifier: 2 }
     all {
+      assert(sacredWeaponDismissalOffered(active)),
+      assert(not(sacredWeaponDismissalOffered(active.with("active", sacredWeaponActiveAfterDismissal(active))))),
       assert(not(sacredWeaponActiveAfterDismissal(active))),
       assert(not(sacredWeaponActiveAfterCarryCheck(notCarrying))),
       assert(sacredWeaponActiveAfterCarryCheck(active)),

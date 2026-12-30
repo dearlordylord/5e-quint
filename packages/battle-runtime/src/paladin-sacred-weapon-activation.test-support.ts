@@ -22,6 +22,10 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 import { Result } from "effect";
 import {
+  applyCondition,
+  removeCondition,
+} from "@dnd/shared-algebras/conditions-algebra";
+import {
   paladinChannelDivinityUnitId,
   paladinSacredWeaponUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -401,5 +405,26 @@ export function withFreshAttackAction(
       ...state.currentTurnResources,
       actionResources: source.currentTurnResources.actionResources,
     },
+  };
+}
+
+/** The battle as it is once the Paladin is, or is no longer, Incapacitated. */
+export function withPaladinIncapacitated(
+  state: BattleState,
+  incapacitated: boolean,
+): BattleState {
+  const actor = state.combatants.get(paladinId);
+  if (actor === undefined || actor.positiveHpUnconscious !== null) {
+    throw new Error("Expected a conscious Sacred Weapon Paladin.");
+  }
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(paladinId, {
+      ...actor,
+      standaloneConditions: (incapacitated ? applyCondition : removeCondition)(
+        actor.standaloneConditions,
+        "incapacitated",
+      ),
+    }),
   };
 }

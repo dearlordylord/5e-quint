@@ -110,7 +110,7 @@ type Act = Awaited<ReturnType<Table["acts"]>>[number];
 const isSacredWeapon = ({ summary }: Act) =>
   summary === "Start the Attack action with Sacred Weapon.";
 const isDismissal = ({ label, summary }: Act) =>
-  label === "Sacred Weapon" && summary === "Use Sacred Weapon.";
+  label === "Sacred Weapon" && summary === "End Sacred Weapon.";
 const isLongsword = ({ summary }: Act) =>
   summary === "Take the Attack action with Longsword.";
 const isDodge = ({ label }: Act) => label === "Dodge";

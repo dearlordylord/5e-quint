@@ -25,6 +25,7 @@ import {
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
 import { canOpenAttackAction } from "./attack-action-start.ts";
+import { endableSacredWeapons } from "./sacred-weapon-end.ts";
 import { hitGrantedAttackTargets } from "./stat-block-hit-granted-attack.ts";
 import {
   combatantCanTakeActions,
@@ -196,7 +197,11 @@ function actionEligibilityFacts(
       () => ({ tag: "bonusAction" }) as const,
     ),
     byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),
-    byTag("unitFeature", () => ({ tag: "unitFeatureActor" }) as const),
+    byTag("unitFeature", ({ actorId, procedureRef }) =>
+      endableSacredWeapons(state.combatants.get(actorId)).has(procedureRef)
+        ? ({ tag: "notApplicable" } as const)
+        : ({ tag: "unitFeatureActor" } as const),
+    ),
     Match.exhaustive,
   );
 }
