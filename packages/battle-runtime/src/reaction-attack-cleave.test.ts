@@ -10,11 +10,13 @@ import {
   attackRollFill,
   attackTargetFill,
   attackTargetSpatialFact,
+  battleAbilityModifier,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterSeed,
   chosenTargetFactsForTest,
   concentrationSavingThrowFill,
+  criticalRange19UnitRefs,
   damageRollFill,
   fighterAttackSubject,
   fighterId,
@@ -40,6 +42,7 @@ import {
   savingThrowOutcomeFill,
   startBattleSessionRight,
   statBlockCreatureInit,
+  unitLibrary,
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -48,12 +51,18 @@ import {
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { raging } from "./rage-strength-advantage.test-support.ts";
 import {
   beginReaction,
   HIT,
   MISS,
   retaliationBattle,
 } from "./reaction-attack.test-support.ts";
+import {
+  sanctuaryCleric,
+  wardSaveFill,
+  withSanctuaryOn,
+} from "./sanctuary-reaction-attacks.test-support.ts";
 
 const KINDS = [
   "opportunityAttack",
@@ -574,4 +583,136 @@ describe("Cleave after a Reaction attack", () => {
       expect(hp(resolved.state, skeletonId)).toBe(6);
     },
   );
+
+  // An Opportunity Attack's subject names the Goblin, whose turn it is, as its
+  // actor. Each of these belongs to the Fighter, who makes Cleave's attack.
+  describe("is the Fighter's attack on the Goblin's turn", () => {
+    /** Cleave used after the Opportunity Attack, up to the extra attack's roll. */
+    function cleaveAimed(battle: BattleState) {
+      const hit = reactionAttackHit("opportunityAttack", battle);
+      const use = unitFeatureDecisionFill(
+        requireHole(hit.resolve(), "unitFeatureDecision"),
+        "use",
+      );
+      const target = requireHole(hit.resolve([use]), "targetChoice");
+      const aimed = [use, cleaveTargetFill(battle, target)];
+      return { ...hit, use, target, aimed };
+    }
+
+    /** The damage that Cleave's attack deals with a 4 on its die. */
+    function cleaveDamage(battle: BattleState): number {
+      const { aimed, resolve } = cleaveAimed(battle);
+      const rolled = [
+        ...aimed,
+        attackRollFill(requireHole(resolve(aimed), "attackRoll"), HIT),
+      ];
+      const { state } = requireResolved(
+        resolve([
+          ...rolled,
+          damageRollFill(requireHole(resolve(rolled), "rolledDice"), 4),
+        ]),
+      );
+      return hp(battle, skeletonId) - hp(state, skeletonId);
+    }
+
+    test("its reach: the second creature is one beside the first that the Fighter reaches", () => {
+      const battle = cleaveBattle("opportunityAttack");
+      const { use, target, resolve } = cleaveAimed(battle);
+      expect(target.choices).toEqual([skeletonId]);
+      const selection = attackExecutionSelectionForSubjectForTest(
+        fighterAttackSubject(battle, "Greataxe"),
+      );
+      // The Goblin's reach to the second creature is no answer.
+      expect(
+        resolve([
+          use,
+          targetFill(target, skeletonId, [
+            attackTargetSpatialFact(goblinId, skeletonId, selection),
+            ...chosenTargetFactsForTest(target, skeletonId),
+          ]),
+        ]),
+      ).toMatchObject({ tag: "invalid" });
+    });
+
+    test("its modifier: a negative one lowers the damage, and its Rage raises it", () => {
+      expect(cleaveDamage(cleaveBattle("opportunityAttack"))).toBe(4);
+      expect(
+        cleaveDamage(
+          cleaveBattle("opportunityAttack", {
+            ...cleaveSeed,
+            attack: testGreataxeAttack(battleAbilityModifier(-1)),
+          }),
+        ),
+      ).toBe(3);
+      const calm = startBattleSessionRight({
+        battleId: battleId("reaction-cleave-rage"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "barbarian", level: 1 }],
+            resources: [{ unit: unitLibrary.requireUnit("barbarian_rage") }],
+            ...cleaveSeed,
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+          secondCreature,
+        ],
+      });
+      // classes.md, Rage: +2 to the damage of an attack that uses Strength.
+      expect(cleaveDamage(raging(calm).state)).toBe(6);
+    });
+
+    test("its Critical Hit range: a 19 on the die hits whatever the total", () => {
+      const criticalOn19 = cleaveBattle("opportunityAttack", {
+        ...cleaveSeed,
+        characterUnitRefs: [
+          ...criticalRange19UnitRefs(),
+          ...masteryCleaveUnitRefs(),
+        ],
+      });
+      const rollOf19 = (battle: BattleState) => {
+        const { aimed, resolve } = cleaveAimed(battle);
+        return resolve([
+          ...aimed,
+          attackRollFill(requireHole(resolve(aimed), "attackRoll"), {
+            total: 5,
+            naturalD20: 19,
+          }),
+        ]);
+      };
+      // The Critical Hit rolls the d12 twice.
+      expect(requireHole(rollOf19(criticalOn19), "rolledDice").label).toContain(
+        "2d12",
+      );
+      expect(
+        hp(
+          requireResolved(rollOf19(cleaveBattle("opportunityAttack"))).state,
+          skeletonId,
+        ),
+      ).toBe(10);
+    });
+
+    test("its save against Sanctuary: an attack lost to the ward spends the Fighter's use", () => {
+      const battle = withSanctuaryOn(
+        fighterVsGoblinBattle({
+          ...cleaveSeed,
+          others: [secondCreature, sanctuaryCleric()],
+        }),
+        skeletonId,
+      );
+      const { aimed, resolve } = cleaveAimed(battle);
+      const ward = requireHole(
+        resolve(aimed),
+        "targetingSaveInterdictionOutcome",
+      );
+      const lost = requireResolved(
+        resolve([...aimed, wardSaveFill(ward, "losesTheAttack")]),
+      );
+      expect(hp(lost.state, skeletonId)).toBe(10);
+      expect(lost.snapshot.currentActorId).toBe(goblinId);
+      expect(
+        lost.state.currentTurnResources
+          .weaponMasteryCleaveAttackersUsedThisTurn,
+      ).toEqual([fighterId]);
+    });
+  });
 });

@@ -6096,7 +6096,9 @@ function makeFollowUpAttack(
     input.fills,
     battleAttackHostParticipantId(input.subject),
     input.state,
-    false,
+    // A Reaction attack's own roll says whether its target is an enemy, for
+    // example while its attacker rages. That attack has checked it.
+    input.subject.tag === "runtimeCommand",
     procedure === "huntersPreyHordeBreaker"
       ? { hordeBreakerTacticalMasterAllowed: true }
       : undefined,
