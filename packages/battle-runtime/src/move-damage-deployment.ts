@@ -86,7 +86,7 @@ export function moveDamageDeploymentOf(
       };
 }
 
-export function isMoveCommand(subject: BattleSubject): boolean {
+export function isOrdinaryMove(subject: BattleSubject): boolean {
   return subject.tag === "runtimeCommand" && subject.command === "move";
 }
 
@@ -98,5 +98,5 @@ export function moveDamageRouteOf(
   subject: BattleSubject,
   pinned: MoveDamageRoute,
 ): MoveDamageRoute {
-  return isMoveCommand(subject) ? pinned : NATIVE_MOVE_DAMAGE;
+  return isOrdinaryMove(subject) ? pinned : NATIVE_MOVE_DAMAGE;
 }

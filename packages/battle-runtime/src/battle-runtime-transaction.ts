@@ -1,6 +1,6 @@
 import {
   bindMoveDamageRoute,
-  isMoveCommand,
+  isOrdinaryMove,
   moveDamageDeploymentOf,
   NATIVE_MOVE_DAMAGE,
   type MoveDamageDependencies,
@@ -3443,7 +3443,7 @@ function moveDamageImplementationFor(
   if (input.transaction !== null)
     return pinnedMoveDamageImplementation(input.transaction);
   return operation.kind === "ordinarySubject" &&
-    isMoveCommand(operation.subject)
+    isOrdinaryMove(operation.subject)
     ? input.moveDamageDeployment?.implementationId
     : undefined;
 }
@@ -3469,7 +3469,7 @@ function uncoveredMovePath(
   const path = fills.find((fill) => fill.kind === "movement");
   return (
     path !== undefined &&
-    isMoveCommand(subject) &&
+    isOrdinaryMove(subject) &&
     !selectedMoveDamageCoversPath(state, subject.actorId, path)
   );
 }

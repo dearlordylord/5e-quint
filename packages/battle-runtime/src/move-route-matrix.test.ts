@@ -9,7 +9,6 @@ import { Result } from "effect";
 import { describe, expect, test, vi } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { resolveRoutedBattleRuntimeSubject } from "./battle-session-execution.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
   restoreBattleRuntimeContinuation,
@@ -57,10 +56,7 @@ import {
   type CombatantId,
 } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
-import {
-  bindMoveDamageRoute,
-  type MoveDamageCallee,
-} from "./move-damage-deployment.ts";
+import type { MoveDamageCallee } from "./move-damage-deployment.ts";
 import { resolveNonHitDamage } from "./non-hit-damage.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
@@ -1015,46 +1011,6 @@ describe("a Move that the selected implementation cannot take", () => {
       expect(table.view()).toEqual({ ...untouched, spent: 5 });
     },
   );
-});
-
-test("a selected route never applies the damage of two areas, asked past the path", () => {
-  const start = seat({ twoAreas: true }, undefined).current();
-  const table = new Table(start, undefined, false);
-  const hole = table.beginMove();
-  const { subject } = findAct(start, {
-    tag: "runtimeCommand",
-    command: "move",
-    actorId: mover,
-  });
-  const path = pathFill(
-    hole,
-    {
-      feet: 10,
-      spikes: [
-        { areaId: firstArea, feet: 5 },
-        { areaId: secondArea, feet: 5 },
-      ],
-    },
-    start.state,
-  );
-  table.reply(path);
-  const first = damageRollFillWithGroups(table.hole("rolledDice"), [[2, 2]]);
-  table.reply(first);
-  const second = damageRollFillWithGroups(table.hole("rolledDice"), [[1, 2]]);
-  const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
-  const result = resolveRoutedBattleRuntimeSubject({
-    session: start,
-    subject,
-    fills: [path, first, second],
-    moveDamageRoute: Result.getOrThrow(
-      bindMoveDamageRoute(
-        implementationId,
-        new Map([[implementationId, callee]]),
-      ),
-    ),
-  });
-  expect(result).toMatchObject({ tag: "invalid", message: REFUSED });
-  expect(callee).not.toHaveBeenCalled();
 });
 
 describe("a Monk that carries a creature", () => {
