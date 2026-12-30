@@ -98,7 +98,7 @@ import {
   evaluateBattleRuntimeSubjectForReplay,
   evaluateCompletedSelectedCoreCall,
   openCreatureFallsRuntimeInterruptWindow,
-  resolveBattleSubject,
+  firstQuestionOfBattleSubject,
   resolveRoutedBattleRuntimeSubject,
   resolveRoutedBattleRuntimeSubjectForReplay,
   currentBattleCheckpointFrontierEnvelope,
@@ -1221,13 +1221,12 @@ function retainedMarkedSecondaryHasOutstandingAnswer(
   index: number,
 ): boolean {
   if (continuation.events.length !== 0) return false;
-  const pending = resolveBattleSubject({
+  const pending = firstQuestionOfBattleSubject({
     state: {
       ...state,
       interruptStack: state.interruptStack.slice(0, index + 1),
     },
     subject: continuation.subject,
-    fills: [],
   });
   return (
     pending.tag === "needsHoles" &&
@@ -1909,10 +1908,9 @@ function validateRetainedDamageConsequenceCheckpoints(
       ...state,
       interruptStack: state.interruptStack.slice(0, index + 1),
     };
-    const pending = resolveBattleSubject({
+    const pending = firstQuestionOfBattleSubject({
       state: checkpoint,
       subject: frame.continuation.participant,
-      fills: [],
     });
     if (!retainedDamageConsequenceFrontierMatches(pending, event))
       return Result.fail(
@@ -2015,7 +2013,7 @@ function retainedOriginalMoveMatchesDebit(
 }
 
 function retainedDamageConsequenceFrontierMatches(
-  pending: ReturnType<typeof resolveBattleSubject>,
+  pending: ReturnType<typeof firstQuestionOfBattleSubject>,
   event: Parameters<typeof damageRelationshipFillBelongsToEvent>[1],
 ): boolean {
   return (
@@ -2101,7 +2099,7 @@ export function restoreBattleRuntimeContinuation(
   return Result.gen(function* () {
     // The Move names its implementation, so its absence refuses every replay.
     const moveDamageRoute = yield* MoveDamageRoute.bind(
-      savedMoveDamageImplementation(continuation),
+      yield* savedMoveDamageImplementation(continuation),
       moveDamageDependencies,
     );
     for (const retained of continuation.sessions) {
@@ -2362,11 +2360,29 @@ export function restoreBattleRuntimeContinuation(
   });
 }
 
-function savedMoveDamageImplementation(
-  continuation: BattleRuntimeContinuation,
-): string | undefined {
-  return continuation.pendingReplay?.operations[0]?.moveDamageImplementationId;
+/** The implementation that the saved Move began with. Nothing else can name one. */
+function savedMoveDamageImplementation({
+  pendingReplay,
+}: BattleRuntimeContinuation): Result.Result<string | undefined, string> {
+  const [root, ...later] = pendingReplay?.operations ?? [];
+  const misplaced =
+    later.some(namesMoveDamageImplementation) ||
+    (root !== undefined &&
+      namesMoveDamageImplementation(root) &&
+      !beginsOrdinaryMove(root));
+  return misplaced
+    ? Result.fail(
+        "Only the operation that begins a Move can name its damage implementation.",
+      )
+    : Result.succeed(root?.moveDamageImplementationId);
 }
+
+const namesMoveDamageImplementation = (
+  operation: PendingTransactionOperation,
+): boolean => operation.moveDamageImplementationId !== undefined;
+
+const beginsOrdinaryMove = (operation: PendingTransactionOperation): boolean =>
+  operation.kind === "ordinarySubject" && isOrdinaryMove(operation.subject);
 
 function restoredProcedureRoute(
   session: BattleRuntimeSession,
@@ -3426,8 +3442,7 @@ function moveDamageImplementationFor(
 ): string | undefined {
   if (input.transaction !== null)
     return pinnedMoveDamageImplementation(input.transaction);
-  return operation.kind === "ordinarySubject" &&
-    isOrdinaryMove(operation.subject)
+  return beginsOrdinaryMove(operation)
     ? input.moveDamageDeployment?.implementationId
     : undefined;
 }

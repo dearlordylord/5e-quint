@@ -1,5 +1,8 @@
 import { Result } from "effect";
-import type { BattleDamageResult } from "./battle-state-execution.ts";
+import type {
+  BattleDamageResult,
+  BattleState,
+} from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { CombatantId } from "./identity.ts";
 import type {
@@ -10,18 +13,14 @@ import type {
 type Amount = BattleDamageResult["amount"];
 export type MoveDamageRequest = NonHitDamageRequest<CombatantId, Amount>;
 
-/** Stands for something of the host's that a callee may pass on, not read. */
-export class HeldByHost<Kind extends "state" | "result"> {
-  readonly #kind: Kind;
-  constructor(kind: Kind) {
-    this.#kind = kind;
-  }
+/** Stands for a result that the host keeps: a callee passes it on, unread. */
+export class MoveDamageAnswer {
+  readonly #keptByHost = true;
 }
-export type MoveDamageAnswer = HeldByHost<"result">;
 export type MoveDamageHost = NonHitDamageHost<
   CombatantId,
   Amount,
-  HeldByHost<"state">,
+  BattleState,
   MoveDamageAnswer
 >;
 export type MoveDamageCallee = (

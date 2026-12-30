@@ -9,8 +9,7 @@ import {
   type FrightenedRouteLimit,
 } from "./frightened-approach.ts";
 import {
-  HeldByHost,
-  type MoveDamageAnswer,
+  MoveDamageAnswer,
   type MoveDamageCallee,
   type MoveDamageHost,
   type MoveDamageRequest,
@@ -1913,9 +1912,9 @@ type AppliedMoveDamage = AppliedNonHitDamage<
 >;
 
 /**
- * Gives the damage to the callee, which gets stand-ins for the state and the
- * result. The host keeps the real ones, so nothing that the callee writes into
- * its own can reach the battle, and only an answer made here from the damage
+ * Gives the damage to the callee, which gets a copy of the state and a stand-in
+ * for the result. The host keeps its own, so nothing that the callee writes into
+ * them can reach the battle, and only an answer made here from the damage
  * applied here counts.
  */
 function settlePreparedMoveDamage(
@@ -1923,19 +1922,19 @@ function settlePreparedMoveDamage(
   prepared: PreparedMovementDamage,
   callee: MoveDamageCallee,
 ): BattleResolutionResult {
-  const heldState = new HeldByHost("state");
   const results = new Map<MoveDamageAnswer, BattleResolutionResult>();
   let asked = false;
   let applied: AppliedMoveDamage | undefined;
+  let shown: BattleState | undefined;
   const finish =
     (
       complete: (own: AppliedMoveDamage) => BattleResolutionResult,
     ): MoveDamageHost["respondToDamage"] =>
     ({ state, receipt }) => {
-      const answer = new HeldByHost("result");
+      const answer = new MoveDamageAnswer();
       if (
         applied !== undefined &&
-        state === heldState &&
+        state === shown &&
         sameMoveDamageReceipt(receipt, applied.receipt)
       )
         results.set(answer, complete(applied));
@@ -1948,7 +1947,9 @@ function settlePreparedMoveDamage(
         if (asked) return undefined;
         asked = true;
         applied = appliedMoveDamage(prepared, request);
-        return applied && { state: heldState, receipt: { ...applied.receipt } };
+        if (applied === undefined) return undefined;
+        shown = structuredClone(applied.state);
+        return { state: shown, receipt: { ...applied.receipt } };
       },
       withoutResponse: finish(({ state }) =>
         settledMoveResult({

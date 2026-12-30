@@ -1173,6 +1173,13 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
   );
 }
 
+/** What a subject asks first. Without an answer it can apply no damage. */
+export function firstQuestionOfBattleSubject(
+  input: Pick<BattleResolutionInput, "state" | "subject">,
+): BattleResolutionResult {
+  return resolveBattleSubject({ ...input, fills: [] });
+}
+
 export function resolveBattleSubject({
   state,
   subject,

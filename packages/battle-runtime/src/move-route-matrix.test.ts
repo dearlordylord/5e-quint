@@ -347,14 +347,20 @@ class Table {
   private frontier() {
     if (this.open === null)
       throw new Error(`Expected a question, got ${this.describe()}.`);
-    const { session, transaction } = this.open;
-    const pending = battlePendingTransactionEnvelopeForSession(
-      transaction,
-      session,
-    );
-    if (pending.tag !== "valid" || pending.envelope.frontier.kind === "acts")
-      throw new Error("Expected the pending transaction's own question.");
-    return pending.envelope.frontier;
+    const { frontier } = this.asked(this.open);
+    if (frontier.kind === "acts")
+      throw new Error("Expected the open question, got the acts.");
+    return frontier;
+  }
+
+  /** What the last operation itself handed back, which its transaction confirms. */
+  private asked({ session, transaction }: NonNullable<typeof this.open>) {
+    const { envelope } = this.result.resolution;
+    if (this.result.tag === "needsHoles" || this.result.tag === "invalid")
+      expect(
+        battlePendingTransactionEnvelopeForSession(transaction, session),
+      ).toEqual({ tag: "valid", envelope });
+    return envelope;
   }
 
   private describe(): string {
@@ -553,6 +559,25 @@ class Table {
     };
   }
 
+  /** What each movement of the settled act cost. */
+  costs(): number[] {
+    const { resolution } = this.result;
+    return resolution.tag === "resolved"
+      ? (resolution.movements ?? []).map(({ movementCostFeet }) =>
+          Number(movementCostFeet),
+        )
+      : [];
+  }
+
+  /** The open Move as a save, for a test that alters it. */
+  save() {
+    if (this.open === null) throw new Error("Expected an open Move.");
+    const { session, transaction } = this.open;
+    return structuredClone(
+      Result.getOrThrow(retainBattleRuntimeContinuation(session, transaction)),
+    );
+  }
+
   passengerHp(): number {
     return Number(requireCombatant(this.state, passenger).hp);
   }
@@ -698,6 +723,22 @@ const writer = vi.spyOn(spellDamage, "applyPreparedSlotSpellDamageWithResult");
 beforeEach(() => {
   writer.mockClear();
 });
+/** The callee, with the writes of Spike damage in each of its applications. */
+function countingWrites(callee: MoveDamageCallee) {
+  const perApplication: number[] = [];
+  const counted = vi.fn<MoveDamageCallee>((request, host) =>
+    callee(request, {
+      ...host,
+      applyOnce: (accepted) => {
+        const before = spikeWrites();
+        const applied = host.applyOnce(accepted);
+        perApplication.push(spikeWrites() - before);
+        return applied;
+      },
+    }),
+  );
+  return { callee: counted, perApplication };
+}
 const spikeWrites = () =>
   writer.mock.calls.filter(([, , , { damageSourceId }]) =>
     [druid, secondDruid].some((caster) => caster === damageSourceId),
@@ -724,7 +765,7 @@ type Row = {
   /** Up to the 2d4 of the spikes. */
   readonly toSpikes: (table: Table) => void;
   readonly before: Partial<typeof untouched>;
-  readonly after: Partial<typeof untouched>;
+  readonly after: Partial<typeof untouched> & { readonly spent: number };
   readonly offersAfterSpikes: 0 | 1;
 };
 
@@ -893,11 +934,13 @@ function rollSpikes(table: Table, row: Row): void {
 
 describe("a Move given to a selected implementation", () => {
   test.for(each)("$row, $pauses: the callee applies the damage", (row) => {
-    const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
+    const { callee, perApplication } = countingWrites(resolveNonHitDamage);
     const table = seat(row.scene ?? {}, callee, row.reopens);
     rollSpikes(table, row);
     expect(callee).toHaveBeenCalled();
-    expect(spikeWrites()).toBe(callee.mock.calls.length);
+    // One application for each evaluation, one write in each, none outside.
+    expect(perApplication).toEqual(callee.mock.calls.map(() => 1));
+    expect(spikeWrites()).toBe(perApplication.length);
     expect(table.view()).toEqual({ ...untouched, ...row.after });
     expect(table.question()).toBe(row.offersAfterSpikes ? RAY : "settled");
     if (row.offersAfterSpikes) table.decline(wizard);
@@ -921,6 +964,29 @@ describe("a Move given to a selected implementation", () => {
     // Every write of Spike damage would be this runtime's own: none may exist,
     // in the game or in any restore of it, whatever entry the writer is behind.
     expect(spikeWrites()).toBe(0);
+  });
+
+  test.for(each)("$row, $pauses: the refused roll is taken later", (row) => {
+    let accepts = false;
+    const { callee, perApplication } = countingWrites((request, host) =>
+      accepts ? resolveNonHitDamage(request, host) : { tag: "rejected" },
+    );
+    const table = seat(row.scene ?? {}, callee, row.reopens);
+    rollSpikes(table, row);
+    expect(table.question()).toBe(`refused: ${REFUSED}`);
+    expect(perApplication).toEqual([]);
+    accepts = true;
+    table.roll(2, 2);
+    expect(new Set(perApplication)).toEqual(new Set([1]));
+    expect(spikeWrites()).toBe(perApplication.length);
+    expect(table.view()).toEqual({ ...untouched, ...row.after });
+    if (row.offersAfterSpikes) {
+      expect(table.question()).toBe(RAY);
+      table.decline(wizard);
+    }
+    expect(table.question()).toBe("settled");
+    expect(table.view()).toEqual({ ...untouched, ...row.after });
+    expect(table.costs()).toEqual([row.after.spent - (row.before.spent ?? 0)]);
   });
 
   test.for(each)("$row, $pauses: native play is the same", (row) => {
@@ -966,10 +1032,6 @@ function forgedResult(state: BattleState): MoveDamageAnswer {
     state,
     snapshot: snapshotBattle(state),
   } as unknown as MoveDamageAnswer;
-}
-function forgedState(state: BattleState): HostedDamage["state"] {
-  // Cast justification: as above, for the state of an application.
-  return state as unknown as HostedDamage["state"];
 }
 
 type Fault = (
@@ -1020,7 +1082,7 @@ const DEFECTIVE: readonly { readonly fault: string; readonly callee: Fault }[] =
       callee: (request, host, state) => ({
         tag: "resolved",
         result: host.respondToDamage({
-          state: forgedState(state),
+          state,
           receipt: { ...request, hpLoss: request.amount },
         }),
       }),
@@ -1028,15 +1090,13 @@ const DEFECTIVE: readonly { readonly fault: string; readonly callee: Fault }[] =
     {
       fault: "finishes a copy with another state",
       callee: afterApplying((applied, host, state) =>
-        host.withoutResponse({ ...applied, state: forgedState(state) }),
+        host.withoutResponse({ ...applied, state }),
       ),
     },
     {
       fault: "puts another state into the applied damage",
       callee: afterApplying((applied, host, state) =>
-        host.respondToDamage(
-          Object.assign(applied, { state: forgedState(state) }),
-        ),
+        host.respondToDamage(Object.assign(applied, { state })),
       ),
     },
     {
@@ -1067,6 +1127,87 @@ const DEFECTIVE: readonly { readonly fault: string; readonly callee: Fault }[] =
     },
   ];
 
+// SRD 5.2.1 spells.md "Combining Spell Effects": of two castings on one ground
+// the most recent counts. The Runtime keeps no positions, so it cannot see that
+// two areas share ground. It holds a foot to one area and takes the table's word
+// for which. Naming the earlier casting here would be the table's mistake.
+test.for([firstArea, secondArea])(
+  "7B. the table, not the Runtime, says that shared ground counts as %s",
+  (areaId) => {
+    const table = seat({ twoAreas: true }, resolveNonHitDamage);
+    table.walk({ spikes: [{ areaId, feet: 5 }] });
+    expect(table.question()).toBe(spikesOn(mover, areaId));
+    table.roll(2, 2);
+    expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+  },
+);
+
+describe("a saved Move whose implementation is named in the wrong place", () => {
+  const WRONG_PLACE =
+    "Only the operation that begins a Move can name its damage implementation.";
+  type Saved = ReturnType<Table["save"]>;
+  const naming = (saved: Saved, named: (index: number) => boolean): Saved => {
+    if (saved.pendingReplay === null) throw new Error("Expected a replay.");
+    const [root, ...later] = saved.pendingReplay.operations;
+    const place = <Operation extends typeof root>(
+      { moveDamageImplementationId: _named, ...operation }: Operation,
+      index: number,
+    ) =>
+      named(index)
+        ? { ...operation, moveDamageImplementationId: implementationId }
+        : operation;
+    // Cast justification: only the place of the name changes. The spread loses
+    // which kind of operation carries it.
+    const operations = [
+      place(root, 0),
+      ...later.map((operation, index) => place(operation, index + 1)),
+    ] as unknown as typeof saved.pendingReplay.operations;
+    return { ...saved, pendingReplay: { ...saved.pendingReplay, operations } };
+  };
+  const restore = (saved: Saved) => {
+    const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
+    writer.mockClear();
+    const restored = restoreBattleRuntimeContinuation(
+      saved,
+      undefined,
+      undefined,
+      new Map([[implementationId, callee]]),
+    );
+    return { restored, callee };
+  };
+
+  test.for([
+    { where: "a later operation only", named: (index: number) => index === 1 },
+    { where: "the root and a later one", named: (index: number) => index <= 1 },
+  ])("$where: refused before anything is replayed", ({ named }) => {
+    const table = seat({}, resolveNonHitDamage);
+    declined(table);
+    table.roll(2, 2);
+    const saved = table.save();
+    expect(
+      Result.isSuccess(restore(naming(saved, (i) => i === 0)).restored),
+    ).toBe(true);
+    const { restored, callee } = restore(naming(saved, named));
+    expect(restored).toEqual(Result.fail(WRONG_PLACE));
+    expect(callee).not.toHaveBeenCalled();
+    expect(writer).not.toHaveBeenCalled();
+  });
+
+  test("a root that is no Move: refused before anything is replayed", () => {
+    const table = seat({}, undefined);
+    table.start(
+      findAct(table.current(), {
+        tag: "action",
+        action: "ready",
+        actorId: mover,
+      }).subject,
+    );
+    expect(table.awaits()).toBe("readyDeclaration");
+    const { restored } = restore(naming(table.save(), (index) => index === 0));
+    expect(restored).toEqual(Result.fail(WRONG_PLACE));
+  });
+});
+
 describe("an implementation that breaks its contract", () => {
   test.for(DEFECTIVE)("$fault: refused, nothing changed", ({ callee }) => {
     const table = seat({}, (request, host) =>
@@ -1092,22 +1233,18 @@ describe("an implementation that breaks its contract", () => {
     expect(table.question()).toBe(RAY);
   });
 
-  test("the callee is shown no state of the battle", () => {
-    const shown: PropertyKey[][] = [];
+  test("a state rewritten in place does not reach the battle", () => {
     const table = seat({}, (request, host) =>
-      resolveNonHitDamage(request, {
-        ...host,
-        respondToDamage: (applied) => {
-          const result = host.respondToDamage(applied);
-          shown.push(Reflect.ownKeys(applied.state), Reflect.ownKeys(result));
-          return result;
-        },
-      }),
+      afterApplying((applied, given) => {
+        // Cast justification: a Map is a Map, whatever its type lets one do.
+        (applied.state.combatants as Map<unknown, unknown>).clear();
+        return given.respondToDamage(applied);
+      })(request, host, table.state),
     );
     table.walk({});
     table.roll(2, 2);
-    expect(shown.length).toBeGreaterThan(0);
-    expect(shown.flat()).toEqual([]);
+    expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+    expect(table.question()).toBe(RAY);
   });
 
   test("a route cannot be built from another", () => {
