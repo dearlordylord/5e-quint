@@ -198,8 +198,10 @@ function battle(): BattleRuntimeSession {
   });
 }
 
-/** One host at the table, and whether it saves and opens every question again. */
+/** One host at the table. */
 class Table {
+  /** Whether it saves the open question and opens it again before it answers. */
+  reopens = false;
   private last: BattleRuntimeTransactionResult | null = null;
   private open: {
     readonly session: BattleRuntimeSession;
@@ -209,7 +211,6 @@ class Table {
   constructor(
     private session: BattleRuntimeSession,
     private readonly selected: Selected | undefined,
-    private readonly reopens: boolean,
   ) {}
 
   current(): BattleRuntimeSession {
@@ -485,15 +486,12 @@ class Table {
   }
 }
 
-type Pause = "live" | "reopened";
-
 /** The mover's turn: the spikes are grown, and both Rays are held. */
 function seat(
   selected: Selected | undefined,
-  pause: Pause,
   secondWaitsFor: "afterDamage" | "attackHit" = "afterDamage",
 ) {
-  const table = new Table(battle(), selected, pause === "reopened");
+  const table = new Table(battle(), selected);
   const spikes = spellAct({
     session: table.current(),
     spellId: spikeGrowthUnitId,
@@ -687,7 +685,23 @@ const IMPLEMENTATIONS = {
   "that the runtime replays": replayed,
 } as const;
 const styles = Object.keys(IMPLEMENTATIONS) as (keyof typeof IMPLEMENTATIONS)[];
-const PAUSES: readonly Pause[] = ["live", "reopened"];
+
+/** Where the game is saved and opened again: before each answer of these steps. */
+const PLAYS = [
+  { play: "live", restored: undefined },
+  { play: "restored throughout the first Ray", restored: "first Ray" },
+  { play: "restored throughout the second Ray", restored: "second Ray" },
+] as const;
+const playsOf = <S extends Scene>(scene: S) =>
+  PLAYS.filter(
+    ({ restored }) =>
+      restored === undefined ||
+      scene.steps.some(({ step }) => step.startsWith(restored)),
+  ).map((play) => ({ ...scene, ...play }));
+const PAUSES = [
+  { pause: "live", reopens: false },
+  { pause: "restored", reopens: true },
+];
 
 /** The style of an implementation that can play the scene to its end. */
 const playable = SCENES.flatMap((scene) =>
@@ -699,22 +713,19 @@ const playable = SCENES.flatMap((scene) =>
     )
     .map((style) => ({ ...scene, style })),
 );
-const games = playable.flatMap((game) =>
-  PAUSES.map((pause) => ({ ...game, pause })),
-);
 
 /** Every step that asks the implementation, with the implementation refusing it. */
-const refusals = games.flatMap((game) =>
+const refusals = playable.flatMap((game) =>
   game.steps.flatMap((refused, index) =>
     // One that waits goes on by itself once its own window has closed.
     game.style === "that waits for its windows" && refused.closesWindow === true
       ? []
-      : [{ ...game, index, refused }],
+      : PAUSES.map((pause) => ({ ...game, ...pause, index, refused })),
   ),
 );
 
-function openScene(scene: Scene, selected: Selected | undefined, pause: Pause) {
-  const table = seat(selected, pause, scene.secondWaitsFor);
+function openScene(scene: Scene, selected: Selected | undefined) {
+  const table = seat(selected, scene.secondWaitsFor);
   scene.root(table);
   expect({ asks: table.outcome(), hp: table.view().hp }).toEqual({
     asks: scene.asks,
@@ -732,6 +743,17 @@ function take(table: Table, { step, take, asks, hp }: Step): void {
   });
 }
 
+function playThrough(
+  table: Table,
+  { steps, restored }: ReturnType<typeof playsOf>[number],
+): void {
+  for (const step of steps) {
+    table.reopens = restored !== undefined && step.step.startsWith(restored);
+    take(table, step);
+  }
+  table.reopens = false;
+}
+
 function finish(table: Table, { ends, finalHp }: Scene): void {
   ends?.(table);
   expect({
@@ -742,12 +764,12 @@ function finish(table: Table, { ends, finalHp }: Scene): void {
 }
 
 describe("a readied Ray given to a selected implementation", () => {
-  test.for(games)(
-    "$scene, $pause, by one $style: it makes every step",
+  test.for(playable.flatMap(playsOf))(
+    "$scene, $play, by one $style: it makes every step",
     (game) => {
       const selected = switchable(IMPLEMENTATIONS[game.style]);
-      const table = openScene(game, selected, game.pause);
-      for (const step of game.steps) take(table, step);
+      const table = openScene(game, selected);
+      playThrough(table, game);
       finish(table, game);
       expect(selected.told.calls).toBeGreaterThan(0);
       expect(replacements()).toBe(0);
@@ -756,12 +778,13 @@ describe("a readied Ray given to a selected implementation", () => {
 
   test.for(refusals)(
     "$scene, $pause, by one $style: refused at step $index, $refused.step",
-    ({ index, refused, ...game }) => {
+    ({ index, refused, reopens, ...game }) => {
       const selected = switchable(IMPLEMENTATIONS[game.style]);
-      const table = openScene(game, selected, game.pause);
+      const table = openScene(game, selected);
       for (const step of game.steps.slice(0, index)) take(table, step);
       const before = { ...table.view(), asks: table.asks() };
       const calls = selected.told.calls;
+      table.reopens = reopens;
       selected.told.refuses = true;
       refused.take(table);
       expect(selected.told.calls).toBeGreaterThan(calls);
@@ -771,7 +794,9 @@ describe("a readied Ray given to a selected implementation", () => {
         asks: table.asks(),
       }).toEqual({ outcome: `refused: ${REFUSED}`, ...before });
       selected.told.refuses = false;
-      for (const step of game.steps.slice(index)) take(table, step);
+      take(table, refused);
+      table.reopens = false;
+      for (const step of game.steps.slice(index + 1)) take(table, step);
       finish(table, game);
       expect(replacements()).toBe(0);
     },
@@ -781,7 +806,7 @@ describe("a readied Ray given to a selected implementation", () => {
     "$scene, by one $style: no save opens without it",
     (game) => {
       const selected = switchable(IMPLEMENTATIONS[game.style]);
-      const table = openScene(game, selected, "live");
+      const table = openScene(game, selected);
       for (const step of game.steps) {
         take(table, step);
         if (table.view().windows === 0) continue;
@@ -793,11 +818,11 @@ describe("a readied Ray given to a selected implementation", () => {
     },
   );
 
-  test.for(SCENES.flatMap((s) => PAUSES.map((pause) => ({ ...s, pause }))))(
-    "$scene, $pause: native play is the same",
+  test.for(SCENES.flatMap(playsOf))(
+    "$scene, $play: native play is the same",
     (game) => {
-      const table = openScene(game, undefined, game.pause);
-      for (const step of game.steps) take(table, step);
+      const table = openScene(game, undefined);
+      playThrough(table, game);
       finish(table, game);
     },
   );
@@ -808,12 +833,12 @@ describe("a readied Ray given to a selected implementation", () => {
   test.for(
     PAUSES.flatMap((pause) => [
       {
-        pause,
+        ...pause,
         answer: "no Shield",
         take: (table: Table) => table.decline(mover),
       },
       {
-        pause,
+        ...pause,
         answer: "Shield",
         take: (table: Table) =>
           table.react(mover, "castTriggeredReactionSpell"),
@@ -821,13 +846,14 @@ describe("a readied Ray given to a selected implementation", () => {
     ]),
   )(
     "$pause: a replayed Ray displaced by a Ray at its hit is refused at $answer, not made natively",
-    ({ pause, take: answer }) => {
+    ({ reopens, take: answer }) => {
       const scene = SCENES.find((s) => s.secondWaitsFor === "attackHit");
       if (scene === undefined) throw new Error("Expected the nested scene.");
       const selected = switchable(replayed);
-      const table = openScene(scene, selected, pause);
+      const table = openScene(scene, selected);
       for (const step of scene.steps.slice(0, 8)) take(table, step);
       const before = table.view();
+      table.reopens = reopens;
       answer(table);
       expect({
         outcome: table.outcome(),
