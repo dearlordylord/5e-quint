@@ -26,7 +26,7 @@
         "target": "me",
         "weapon": "any"
       },
-      "may": { "by": "me", "pay": ["reaction", "slot"] },
+      "may": { "by": "me", "pay": ["reaction", "casting"] },
       "do": [
         {
           "kind": "begin",
@@ -52,7 +52,7 @@
         "caster": "anyone",
         "target": "me"
       },
-      "may": { "by": "me", "pay": ["reaction", "slot"] },
+      "may": { "by": "me", "pay": ["reaction", "casting"] },
       "do": [
         {
           "kind": "begin",

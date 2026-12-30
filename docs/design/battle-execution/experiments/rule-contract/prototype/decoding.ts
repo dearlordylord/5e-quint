@@ -15,8 +15,13 @@ const report = (ok: boolean, line: string) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${line}`);
 };
 
-for (const file of readdirSync(new URL("rules/", here))) {
-  const rule = decodeRule(json(file.replace(".json", "")));
+const files = ["rules/", "neighbours/"].flatMap((folder) =>
+  readdirSync(new URL(folder, here)).map(
+    (file) => new URL(folder + file, here),
+  ),
+);
+for (const file of files) {
+  const rule = decodeRule(JSON.parse(read(file)));
   for (const { quote, at } of rule.srd) {
     const [name, line] = at.split(":");
     const text = read(new URL(name, srd)).split("\n")[Number(line) - 1];
@@ -84,10 +89,10 @@ mistake(
   ["reaction", "reaction"],
 );
 mistake(
-  "a slot in a rule that is no spell",
+  "a casting in a rule that is no spell",
   "uncanny_dodge",
   [...dodge, "may", "pay", 1],
-  "slot",
+  "casting",
 );
 mistake(
   "a halving begun for this attack that names another",

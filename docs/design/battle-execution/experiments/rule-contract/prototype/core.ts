@@ -30,20 +30,26 @@ export type Weapon = Readonly<{
   abilityModifier: number;
   dice: Readonly<{ count: number; sides: number }>;
   type: DamageType;
+  melee: boolean;
 }>;
 export type Creature = {
   /** A monster dies at 0 Hit Points. A character falls Unconscious. */
   kind: "character" | "monster";
   humanoid: boolean;
+  size: "large_or_smaller" | "larger";
   hp: number;
   maxHp: number;
   temporaryHp: number;
   dead: boolean;
+  /** Unconscious at 1 Hit Point (rules-glossary.md:1004). */
+  knockedOut: boolean;
   deathSaveFailures: number;
   ac: number;
   saves: Partial<Record<Ability, number>>;
   spellSaveDc?: number;
   slots: Record<string, number>;
+  /** Castings that a feature gives without a slot, by spell. */
+  freeCastings: Record<string, number>;
   reaction: boolean;
   weapons: Record<string, Weapon>;
   /** Feet on a grid. */
@@ -83,7 +89,6 @@ export type Action =
       caster: Id;
       spell: string;
       target: Id;
-      slot: number;
     }>
   | Readonly<{ kind: "move"; who: Id; to: readonly [number, number] }>
   | Readonly<{ kind: "end_turn" }>;
@@ -107,9 +112,12 @@ export type Question = Readonly<{
 export type Answer = boolean | readonly number[] | string;
 /**
  * The SRD does not say whether the Concentration save comes before a Reaction to
- * the same damage. `save_first` reads the save as part of taking damage.
+ * the same damage, or whether whoever's turn it is decides.
  */
-export type ConcentrationReading = "save_first" | "turn_owner_orders";
+export type ConcentrationReading =
+  | "save_first"
+  | "reaction_first"
+  | "turn_owner_orders";
 export type Save = Readonly<{
   world: World;
   rules: readonly unknown[];
@@ -182,6 +190,31 @@ function decodeAll(documents: readonly unknown[]) {
   return rules;
 }
 
+/** What is true of a creature now, once every rule has had its say. */
+export function look({ world, rules }: Pick<Save, "world" | "rules">, id: Id) {
+  const table: Table = {
+    world,
+    rules: decodeAll(rules),
+    reading: "turn_owner_orders",
+  };
+  const paralyzed = given(table, id).some(({ kind }) => kind === "condition");
+  const unconscious = isUnconscious(table, id);
+  return {
+    armorClass: armorClass(table, id),
+    resistsAllDamage: given(table, id).some(
+      (effect) => effect.kind === "resistance" && effect.to === "all",
+    ),
+    conditions: [
+      ...(paralyzed || unconscious ? ["Incapacitated"] : []),
+      ...(paralyzed ? ["Paralyzed"] : []),
+      ...(unconscious ? ["Prone", "Unconscious"] : []),
+    ],
+    concentratesOn: world.rules.find(
+      ({ concentration, source }) => concentration && source === id,
+    )?.rule,
+  };
+}
+
 // ---- One play ----
 
 type Play = Generator<Question, void, Answer>;
@@ -249,10 +282,12 @@ function* attack(
   });
   const natural =
     mode === "disadvantage" ? Math.min(...dice) : Math.max(...dice);
+  const total =
+    natural +
+    weapon.attackBonus +
+    (yield* diceFromRules(table, id, attacker, "attack_roll"));
   const hits = () =>
-    natural === 20 ||
-    (natural !== 1 &&
-      natural + weapon.attackBonus >= armorClass(table, target, id));
+    natural === 20 || (natural !== 1 && total >= armorClass(table, target, id));
   const outcome = (kind: "attack_hit" | "attack_missed"): Event => ({
     id: `${id} > ${kind}`,
     kind,
@@ -290,6 +325,7 @@ function* attack(
             amount: sum(rolled) + weapon.abilityModifier,
             type: weapon.type,
             critical,
+            canKnockOut: weapon.melee,
           });
         },
       },
@@ -306,23 +342,23 @@ function* cast(
   action: Extract<Action, { kind: "cast" }>,
 ): Play {
   const { world } = table;
-  const { caster, target, slot } = action;
+  const { caster, target } = action;
   const rule = table.rules.get(action.spell);
-  const level = rule?.spell?.level;
   const knows = world.rules.some(
     (known) =>
       known.rule === action.spell && known.at === "" && known.on === caster,
   );
-  if (!rule || !level || !knows)
+  if (!rule?.spell || !knows)
     throw new Refused(`${caster} doesn't have ${action.spell}`);
   if (isIncapacitated(table, caster))
     throw new Refused(`${caster} can't take an action`);
-  if (slot < level || !slotsFrom(table, caster, level).includes(String(slot)))
-    throw new Refused(`${caster} can't spend a level ${slot} slot`);
-  spendSlot(table, caster, String(slot));
+  if (waysToCast(table, caster, rule).length === 0)
+    throw new Refused(`${caster} can't pay for ${action.spell}`);
+  const id = `${name} ${caster} casts ${rule.id} at ${target}`;
+  yield* payForCasting(table, id, caster, rule);
   if (needsConcentration(rule)) endConcentration(table, caster);
   const event: Event = {
-    id: `${name} ${caster} casts ${rule.id} at ${target}`,
+    id,
     kind: "spell_cast",
     who: { caster, target },
     spell: rule.id,
@@ -424,11 +460,12 @@ function comesFirst(one: Work, other: Work, reading: ConcentrationReading) {
   // A change to this attack's damage can only be made before the damage.
   if (one.changesThisAttack && other.kind === "attack_damage") return true;
   // The one place that decides between a Concentration save and a Reaction.
-  return (
-    reading === "save_first" &&
-    one.kind === "concentration_save" &&
-    other.isReaction
-  );
+  if (one.kind === "concentration_save" && other.isReaction)
+    return reading === "save_first";
+  if (one.isReaction && other.kind === "concentration_save")
+    return reading === "reaction_first";
+  // "Immediately after its trigger" (playing-the-game.md:697).
+  return one.isReaction && !other.isReaction;
 }
 
 function* firstOf(
@@ -516,58 +553,66 @@ function* accepts(
   pay: readonly Cost[],
 ): Asking<boolean> {
   const decider = named(cause, by);
-  const { name, spell } = ruleOf(table, cause.instance);
+  const rule = ruleOf(table, cause.instance);
   const yes = yield {
     kind: "yes_no",
     id: `${cause.id} > use it? @${decider}`,
     decider,
-    about: name,
+    about: rule.name,
   };
   if (!yes) return false;
   if (pay.includes("reaction")) table.world.creatures[decider].reaction = false;
-  if (pay.includes("slot") && spell) {
-    const levels = slotsFrom(table, decider, spell.level);
-    const level =
-      levels.length === 1
-        ? levels[0]
-        : yield {
-            kind: "choose",
-            id: `${cause.id} > slot @${decider}`,
-            decider,
-            about: `${name} slot level`,
-            among: levels.map((id) => ({ id, label: `level ${id}` })),
-          };
-    spendSlot(table, decider, level as string);
-  }
+  if (pay.includes("casting"))
+    yield* payForCasting(table, cause.id, decider, rule);
   return true;
 }
 
 function canPay(table: Table, cause: Cause, by: Ref, pay: readonly Cost[]) {
   const id = named(cause, by);
   const { dead, reaction } = table.world.creatures[id];
-  const { spell } = ruleOf(table, cause.instance);
+  const rule = ruleOf(table, cause.instance);
   return (
     !dead &&
     (!pay.includes("reaction") || (reaction && !isIncapacitated(table, id))) &&
-    (!pay.includes("slot") ||
-      (spell !== undefined && slotsFrom(table, id, spell.level).length > 0))
+    (!pay.includes("casting") || waysToCast(table, id, rule).length > 0)
   );
 }
 
-/** "You can expend only one spell slot" on a turn (spells.md:167). */
-function slotsFrom({ world }: Table, id: Id, level: number) {
-  if (world.castWithSlot.includes(id)) return [];
-  const { slots } = world.creatures[id];
-  return Object.keys(slots)
-    .filter((slot) => Number(slot) >= level && slots[slot] > 0)
-    .toSorted();
-}
-function spendSlot({ world }: Table, id: Id, level: string) {
-  world.creatures[id].slots[level] -= 1;
-  world.castWithSlot = [...world.castWithSlot, id];
+const FREE = "without a slot";
+function waysToCast({ world }: Table, id: Id, { id: spell, spell: is }: Rule) {
+  const { slots, freeCastings } = world.creatures[id];
+  // "You can expend only one spell slot" on a turn (spells.md:167).
+  const levels = world.castWithSlot.includes(id) ? [] : Object.keys(slots);
+  return [
+    ...(freeCastings[spell] > 0 ? [FREE] : []),
+    ...levels
+      .filter((level) => Number(level) >= is!.level && slots[level] > 0)
+      .toSorted(),
+  ];
 }
 
-// ---- The four operations ----
+function* payForCasting(table: Table, cause: string, by: Id, rule: Rule): Play {
+  const { world } = table;
+  const { slots, freeCastings } = world.creatures[by];
+  const ways = waysToCast(table, by, rule);
+  const way =
+    ways.length === 1
+      ? ways[0]
+      : ((yield {
+          kind: "choose",
+          id: `${cause} > pay for the casting @${by}`,
+          decider: by,
+          about: `${rule.name} slot`,
+          among: ways.map((id) => ({ id, label: id })),
+        }) as string);
+  if (way === FREE) freeCastings[rule.id] -= 1;
+  else {
+    slots[way] -= 1;
+    world.castWithSlot = [...world.castWithSlot, by];
+  }
+}
+
+// ---- The five operations ----
 
 type Cause = Readonly<{
   id: string;
@@ -606,7 +651,10 @@ function* perform(
         type:
           type === "weapon_damage_type" ? weaponOf(table, event).type : type,
         critical: false,
+        canKnockOut: false,
       });
+    } else if (operation.kind === "push") {
+      yield* push(table, cause, id, operation);
     } else if (operation.kind === "save") {
       const dc = world.creatures[named(cause, operation.dc.of)].spellSaveDc;
       if (dc === undefined) throw new Error(`${id} has no spell save DC`);
@@ -632,6 +680,32 @@ function* perform(
       endWhatIsOver(table);
     }
   }
+}
+
+function* push(
+  table: Table,
+  cause: Cause,
+  id: string,
+  operation: Extract<Operation, { kind: "push" }>,
+): Play {
+  const by = named(cause, operation.by);
+  const squares = Array.from({ length: operation.upTo / 5 + 1 }, (_, i) => i);
+  const feet = yield {
+    kind: "choose",
+    id: `${id} > how far @${by}`,
+    decider: by,
+    about: "push how many feet",
+    among: squares.map((n) => ({ id: String(n * 5), label: `${n * 5} feet` })),
+  };
+  const pushed = table.world.creatures[named(cause, operation.who)];
+  const [fromX, fromY] =
+    table.world.creatures[named(cause, operation.awayFrom)].at;
+  const [x, y] = pushed.at;
+  pushed.at = [
+    x + Math.sign(x - fromX) * Number(feet),
+    y + Math.sign(y - fromY) * Number(feet),
+  ];
+  endWhatIsOver(table);
 }
 
 const rounds = ({ amount, unit }: Span) =>
@@ -673,11 +747,13 @@ function* amountOf(
       return cause.event.amount!;
     case "half_of":
       return roundDown((yield* amountOf(table, cause, id, amount.amount)) / 2);
-    case "dice":
+    case "dice": {
+      // Whoever cast the spell rolls, also for what the spell put elsewhere.
+      const { source, on } = cause.instance;
       return (
-        sum(yield* roll(id, cause.instance.on, "damage roll", amount)) +
-        amount.plus
+        sum(yield* roll(id, source ?? on, "damage roll", amount)) + amount.plus
       );
+    }
   }
 }
 const weaponOf = ({ world }: Table, { who, attack }: Event) =>
@@ -712,8 +788,33 @@ function* saves(
   const [die] = yield* roll(cause, who, purpose, { count: 1, sides: 20 });
   const bonus =
     (table.world.creatures[who].saves[ability] ?? 0) +
-    bonusFrom(table, who, "modify_saving_throws");
+    bonusFrom(table, who, "modify_saving_throws") +
+    (yield* diceFromRules(table, cause, who, "saving_throw"));
   return die + bonus >= dc;
+}
+
+/** Dice that rules add to or subtract from this roll, each with its own name. */
+function* diceFromRules(
+  table: Table,
+  cause: string,
+  who: Id,
+  on: "attack_roll" | "saving_throw",
+): Asking<number> {
+  let total = 0;
+  const given = statementsOn(table, who).flatMap(({ instance, statement }) =>
+    statement.kind === "give" &&
+    statement.effect.kind === "roll_with_die" &&
+    statement.effect.on.includes(on)
+      ? [{ id: instance.id, instance, effect: statement.effect }]
+      : [],
+  );
+  for (const { id, instance, effect } of given.toSorted(byId)) {
+    const { name } = ruleOf(table, instance);
+    const dice = { count: 1, sides: effect.sides };
+    const [die] = yield* roll(`${cause} > ${on} > ${id}`, who, name, dice);
+    total += effect.sign === "+" ? die : -die;
+  }
+  return total;
 }
 
 // ---- Damage ----
@@ -728,6 +829,7 @@ function* dealDamage(
     amount: number;
     type: DamageType | "untyped";
     critical: boolean;
+    canKnockOut: boolean;
   }>,
 ): Play {
   const { world } = table;
@@ -760,18 +862,26 @@ function* dealDamage(
     ({ source, concentration }) => source === target && concentration,
   );
   const absorbed = Math.min(creature.temporaryHp, amount);
-  creature.temporaryHp -= absorbed;
   const rest = amount - absorbed;
   if (creature.hp === 0) {
     creature.deathSaveFailures += damage.critical ? 2 : 1;
     creature.dead = amount >= creature.maxHp || creature.deathSaveFailures >= 3;
   } else {
     const beyond = rest - creature.hp;
-    creature.hp = Math.max(0, creature.hp - rest);
+    if (beyond >= 0 && damage.canKnockOut)
+      creature.knockedOut = (yield {
+        kind: "yes_no",
+        id: `${id} > knock out @${damage.dealer}`,
+        decider: damage.dealer!,
+        about: "knock out",
+      }) as boolean;
+    creature.hp = creature.knockedOut ? 1 : Math.max(0, creature.hp - rest);
     creature.dead =
       creature.hp === 0 &&
       (creature.kind === "monster" || beyond >= creature.maxHp);
   }
+
+  creature.temporaryHp -= absorbed;
 
   const taken: Event = {
     id: `${id} > ${target} takes damage`,
@@ -847,12 +957,12 @@ const bonusFrom = (
       effect.kind === kind ? effect.bonus : 0,
     ),
   );
-const armorClass = (table: Table, creature: Id, attack: Id) =>
+const armorClass = (table: Table, creature: Id, attack?: Id) =>
   table.world.creatures[creature].ac +
   bonusFrom(table, creature, "modify_ac", attack);
 
 const isUnconscious = ({ world }: Table, id: Id) =>
-  world.creatures[id].hp === 0;
+  world.creatures[id].hp === 0 || world.creatures[id].knockedOut;
 /** Paralyzed or Unconscious. Both are also Incapacitated. */
 const isHelpless = (table: Table, id: Id) =>
   isUnconscious(table, id) ||
@@ -908,6 +1018,8 @@ function holds(
       return creatures[creature(condition.who)].hp === 0;
     case "is_humanoid":
       return creatures[creature(condition.who)].humanoid;
+    case "is_large_or_smaller":
+      return creatures[creature(condition.who)].size === "large_or_smaller";
   }
 }
 

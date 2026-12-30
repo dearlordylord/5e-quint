@@ -39,7 +39,8 @@ export type Condition =
       feet: number;
     }>
   | Readonly<{ kind: "at_0_hit_points"; who: Ref }>
-  | Readonly<{ kind: "is_humanoid"; who: Ref }>;
+  | Readonly<{ kind: "is_humanoid"; who: Ref }>
+  | Readonly<{ kind: "is_large_or_smaller"; who: Ref }>;
 
 export type Ability = "str" | "dex" | "con" | "int" | "wis" | "cha";
 const damageTypes = [
@@ -70,7 +71,8 @@ export type Lasts =
   | Readonly<{ kind: "timed"; value: Span }>
   | Readonly<{ kind: "concentration"; upTo: Span }>;
 
-export type Cost = "reaction" | "slot";
+/** How a `casting` is paid for is the creature's affair: a slot or a free use. */
+export type Cost = "reaction" | "casting";
 /** "You can", and its price. A price cannot be written without a decider. */
 export type May = Readonly<{ by: Ref; pay: "nothing" | readonly Cost[] }>;
 export type Operation =
@@ -95,11 +97,19 @@ export type Operation =
       lasts: Lasts;
       statements: readonly Statement[];
     }>
+  /** Up to so many feet, as `by` chooses. */
+  | Readonly<{ kind: "push"; who: Ref; awayFrom: Ref; upTo: number; by: Ref }>
   | Readonly<{ kind: "end_this" }>;
 
 export type Given =
   | Readonly<{ kind: "modify_ac"; bonus: number }>
   | Readonly<{ kind: "modify_saving_throws"; bonus: number }>
+  | Readonly<{
+      kind: "roll_with_die";
+      on: readonly ("attack_roll" | "saving_throw")[];
+      sign: "+" | "-";
+      sides: number;
+    }>
   | Readonly<{ kind: "resistance"; to: "all" | DamageType }>
   | Readonly<{ kind: "condition"; condition: "paralyzed" }>;
 export type Response = Readonly<{
@@ -137,7 +147,7 @@ export type Rule = Readonly<{
 // ---- Where each word has a meaning ----
 
 type Scope = Readonly<{
-  /** Written in a spell, so a slot and "this spell" exist. */
+  /** Written in a spell, so a casting and "this spell" exist. */
   spell: boolean;
   /** `held` came with the creature or its item. The others were begun. */
   life: "held" | "begun" | "begun_for_attack";
@@ -181,15 +191,12 @@ function pattern(event: EventKind, scope: Scope) {
   const participants = Object.fromEntries(
     roles[event].map((role) => [role, who] as const),
   );
-  const extra = isAttack(event)
-    ? {
-        weapon: Schema.Literals(
-          scope.life === "held" ? ["this_item", "any"] : ["any"],
-        ),
-      }
-    : event === "spell_cast"
-      ? { spell: spellWord(scope) }
-      : {};
+  const extra: Schema.Struct.Fields = {};
+  if (isAttack(event))
+    extra.weapon = Schema.Literals(
+      scope.life === "held" ? ["this_item", "any"] : ["any"],
+    );
+  if (event === "spell_cast") extra.spell = spellWord(scope);
   return Schema.Struct({
     kind: Schema.Literal(event),
     ...participants,
@@ -216,7 +223,10 @@ function condition(scope: Scope, event?: EventKind) {
       feet: naturalNumber,
     }),
     Schema.Struct({ kind: Schema.Literal("at_0_hit_points"), who: ref }),
-    Schema.Struct({ kind: Schema.Literal("is_humanoid"), who: ref }),
+    Schema.Struct({
+      kind: Schema.Literals(["is_humanoid", "is_large_or_smaller"]),
+      who: ref,
+    }),
   ]);
 }
 
@@ -277,6 +287,13 @@ function operation(
       onFail: branch,
       onSuccess: branch,
     }),
+    Schema.Struct({
+      kind: Schema.Literal("push"),
+      who: ref,
+      awayFrom: ref,
+      upTo: naturalNumber.check(Schema.isMultipleOf(5)),
+      by: ref,
+    }),
     begin(
       Schema.Union([
         Schema.Struct({
@@ -313,7 +330,9 @@ function response(kind: "before" | "after", event: EventKind, scope: Scope) {
         pay: Schema.Union([
           Schema.Literal("nothing"),
           nonEmpty(
-            Schema.Literals(scope.spell ? ["reaction", "slot"] : ["reaction"]),
+            Schema.Literals(
+              scope.spell ? ["reaction", "casting"] : ["reaction"],
+            ),
           ).check(Schema.isUnique()),
         ]),
       }),
@@ -336,6 +355,12 @@ function statement(scope: Scope): Schema.Codec<Statement, unknown> {
         Schema.Struct({
           kind: Schema.Literals(["modify_ac", "modify_saving_throws"]),
           bonus: Schema.Int,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("roll_with_die"),
+          on: nonEmpty(Schema.Literals(["attack_roll", "saving_throw"])),
+          sign: Schema.Literals(["+", "-"]),
+          sides: naturalNumber,
         }),
         Schema.Struct({
           kind: Schema.Literal("resistance"),
