@@ -10,20 +10,52 @@ Production stays native. Use the following comparison to inform [phase 4](#phase
 
 [Ready Ray](experiments/core-ray-ready/README.md) established that a selected shared attack could affect public play. [Shield against Ray](experiments/admitted-step-boundary/ready-shield/README.md) tests the important split. Keep the accepted roll. After the defense, compare it with current AC. In [the focused runs](experiments/admitted-step-boundary/ready-shield/README.md#qualified-defense-components-and-combined-replay), total 14 hits AC 10 if Shield is declined and misses AC 15 if accepted. Total 15 still hits after Shield. [Reusing AC 10](experiments/admitted-step-boundary/ready-shield/900-stale-ac-arm.log) made selected Ray ask for damage at 14 while native Ready still passed. An implementation that always cancels the hit on Shield would fail at 15.
 
-A different caller should supply its roll and consequences without adding a new return case to Runtime.
+A second spell could pass through the same entrance. A weapon exposed the assumption that a pending attack had to come from `releaseReadiedSpell`. Removing only that restriction changed the result at `011d17572f`. The replacement at `0f225efba7` matched the attack to its waiting caller. A generic success would lose the adjusted roll or damage reductions. The first shared run at `427a4a3c46` stopped on two local declarations of `hit` before any test ran. Only after `11821ce99b` could the comparison test behavior.
 
-On the readied weapon branch the native control could defend, but the selected call reached the real defense and failed to bind it. The pending hit belonged to the right caller. The check also demanded `releaseReadiedSpell`. In `0f225efba7`, `battle-core-wait.ts` recognizes the matching replay subject at an attack hit. The negative probe on `011d17572f` lost the expected refusal when only the spell restriction was removed. The new test at `0f225efba7` specifies rejection of a changed target, route, window or exchanged checkpoints. Its run failed a different assertion. A global callback counter saw speculative offers that the table helper later discarded. Counting calls could not establish whether the actual pending attack resumed. The later test drops that assertion. Constructing a matching pair of checkpoints still tests a guard, not the returned game.
+The laboratory weapon adapter (`candidate-readied-weapon.ts` at `73a6445b7e`) supplies preparation, defense and settlement to the same `resolveOrderedHit`. The weapon still applies damage. Delegating the entire attack would leave native code deciding the hit, so the selected tests fail if that resolver runs. Counting calls was misleading because the engine also explores offers the table discards.
 
-Why keep the attack-hit return? It carries the roll as affected by the defense and any damage reductions. A generic “resolved” reply could pass a Shield example while losing a change to the roll. Wrapping the entire old resolver in a generator would leave the old code deciding the hit. Trying another cantrip would exercise the same spell entrance. A weapon forces a different caller through the decision.
+| Same readied longsword total of 14 against B at 30 HP | Observed live and after restoration                                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| A tries to answer for B, then B casts Shield          | Refuse A without changing the battle. B spends a slot and keeps 30 HP.     |
+| B declines Shield                                     | Reject 9 on a d8. Accept 4 for 7 damage. B keeps 23 HP and spends no slot. |
 
-A later laboratory candidate (`427a4a3c46`, `lab1349-paid-owner/candidate-readied-weapon.ts`) calls `resolveOrderedHit`. Weapon preparation and finishing still belong to the weapon code. The adapter still carries the native defense return and outstanding damage question. It passes a single weapon hit to the ordering procedure and leaves damage application native. It cannot show ordering between independently installed contributions. The first run at `427a4a3c46` failed on import. Two bindings named `hit` meant zero tests ran, including the attempted control. Its failure says nothing about whether Core decided the hit. Follow-up `11821ce99b` separates the hit verdict from the local variable for prepared settlement. The tests specify the following comparison, both directly and with saved state.
+Both branches took one attack roll and let B continue moving and end the turn. Removing Core’s second hit check made the attack ask for damage where Quint expected it to finish after Shield. Declining still worked. Both MCP surfaces also played the two branches. This establishes reuse of the hit decision for one weapon contribution. Ordinary attacks and ordering between independent contributions remain open.
 
-| Same readied longsword roll of 14 against B at 30 HP | Expected continuation |
-| --- | --- |
-| Wrong responder, then B casts Shield | Refuse without changing the session. Accept B's correction. B keeps 30 HP and spends one slot. |
-| B declines Shield | Ask for damage. A die of 4 gives 7 damage. B keeps 23 HP and spends no slot. |
+### Why does Hellish Rebuke finish before the attack can return?
 
-Both rows require one attack roll and let B continue moving and end the turn. A source check of these tests gives expectations. To credit transfer, independently reproduce both branches, make a wrong shared hit decision visible to the comparison and check the Quint bridge and both public surfaces. Count what another caller would have to repeat. Ordinary attacks remain a separate question.
+The first return check required a readied spell. Matching the pending hit let a weapon receive the adjusted roll and reductions too. But recognizing a list of native continuation shapes failed again at `8ae8f37e45`. Given the requested distance and sight, 8 longsword damage took B from 30 to 22 and offered Hellish Rebuke in native play. The selected attack rejected that damage answer and left B at 30. At `f45c449604` Core specified when it needed the defense result and Runtime checked which call owned the return. Both accepting and declining Rebuke worked without adding a Rebuke case.
+
+Now give A a club with Slow. Under [A90](../../assumptions/rolls-hits-and-reactions.md#a90-a-reaction-to-a-step-of-a-hits-order-comes-right-after-that-step), B’s damage Reaction precedes A’s optional mastery. At `5e08e4092f` closing the Reaction window required the native call to be finished. Its next question made Runtime reject the last damage answer as stale.
+
+```text
+B moves. A releases the readied club attack.
+  A deals 5 to B (30 → 25).
+  B casts Hellish Rebuke. A fails the save and takes 11 (30 → 19).
+  Rebuke is finished. B spent one slot. The attack still owes A “Use Slow?”
+  Use → one speed reduction on B. Decline → none. HP stay 19 and 25.
+Only now does the attack return. B can end the turn.
+```
+
+We expected to need another record of the unfinished work. Native `primaryAttackFollowUp` already kept it. Runtime retained the waiting caller until its own checkpoint was back on top. Fresh processes restored the same Slow question and completed both branches (`315ee71bb5`). At `73a6445b7e` the caller stayed suspended through an invalid answer, resumed once on correction and could not resume again on reuse of the completed transaction.
+
+### Can a second readied attack start while the first waits?
+
+Keep the club attack. Each creature starts at 30 HP. C has readied a longsword for when A damages B. The table reports that trigger while B can still respond. After C attacks, B decides whether to respond. Only after B has answered and A has resolved Slow can A’s attack return to B’s interrupted movement.
+
+```text
+A deals 5 to B (25 left). B’s response waits.
+  C attacks A for 7 (23 left). C’s attack finishes.
+B gets the original response back. Rebuke deals 11 to A (12 left).
+A chooses Slow. Both Ready responses clear. B can end the turn.
+```
+
+With A selected and C native, this worked live and restored (`6402fa8844`). Runtime refused a copied return binding and even A’s real binding while C still owned the top checkpoint. The returned battle stayed unchanged and allowed a retry.
+
+At the wave B checkpoint, selecting the same shared weapon procedure for both refused C (`ac62587cea`). C’s offered attack had a later checkpoint. Dropping checkpoint equality alone still failed because two suspended steps of A’s **one attack** counted as a caller and its parent. Simply finding A somewhere on the stack could skip another selected caller.
+
+At `eb6a5315c6`, `selectedCoreChildCanBegin` checks the current checkpoint and `coreActivationsMatch` checks retained calls. Steps of one route share an outer checkpoint. Across routes, the nearest selected caller below C must match A. The same implementation completed the trace live and restored, with all three Reactions and one slot spent, one Slow effect and C still at 30 HP. A stale Ready record in the all-native research control also occurred without C. The separate master probe (`a5e374b964`) cleared A’s Ready without C, so the research observation cannot establish a production defect.
+
+**Open question.** Does the relationship survive a different selected implementation? This experiment still requires the same implementation. Keep the fight fixed, vary only C’s implementation and require the same return to B. As a separate control, try to return past an intervening selected caller. Require refusal with a usable retry. The Quint comparison at `edb3aabe63` specifies the same-implementation case. Its separate negative test inserts a synthetic caller. That test cannot establish that a third creature can reach the same position in play. A passing trace alone cannot show that the next author can do this without changing Runtime or that migration gets cheaper.
 
 ### Can a selected Move silently change implementation?
 
@@ -45,7 +77,7 @@ The [first production branch](#first-shared-calculation) moved one real calculat
 
 Keep the admission question open for answers submitted alongside a readied attack’s spatial facts. Require [a correction on the returned transaction](#can-the-table-correct-the-last-answer) before judging a route.
 
-A spell in the [laboratory](README.md#what-can-change-before-the-orb-leaps) can delegate damage without managing recovery. The production procedure still knows where to resume. Check SRD coverage and interactions separately. An inventory of individual rules can miss combinations such as Shield suppressing an apparent hit. The [next proposed check](#which-cast-owns-the-slot) holds back combinations of roles, payment and nesting from the implementer. How to sample the wider SRD remains open.
+A spell in the [laboratory](README.md#what-can-change-before-the-orb-leaps) can delegate damage without managing recovery. The production procedure still knows where to resume. Check SRD coverage and interactions separately. An inventory of individual rules can miss combinations such as Shield suppressing an apparent hit. An [earlier proposed check](#which-cast-owns-the-slot) holds back combinations of roles, payment and nesting from the implementer. How to sample the wider SRD remains open.
 
 In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. Revisit shared defense eligibility when a second production caller needs it. Replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.
 

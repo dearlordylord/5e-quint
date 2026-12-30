@@ -8,7 +8,7 @@
 
 **Production stays native.** The [universal rule language](procedures.md#why-stop-building-a-universal-rule-language) made some rules easy to execute but left many impossible to write. The first [shared damage ordering procedure](procedures.md#who-orders-damage-to-several-creatures) corrected three fights and failed two original criteria. Neither result decides how far shared attacks can go.
 
-**Resume with [Ray and a readied weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray).** Can both use the same hit decision across Shield without either teaching the return mechanism its spell or weapon type? Look for the first question that changes when the wrong code runs. [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
+**Resume with [two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits).** [Ray and a weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray) shared the hit decision across Shield. Two attacks using the same weapon implementation also returned in order. Can a different implementation take the second attack without changing Runtime or bypassing a waiting caller? [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
 
 Before continuing, read the [project architecture](../../../ARCHITECTURE.md) and use the [context map](../../../CONTEXT-MAP.md) to check which decisions already govern the examples below.
 

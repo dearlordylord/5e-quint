@@ -2,14 +2,14 @@
 
 ## Which decision comes next?
 
-**30 December, research only.** Compare [Ray with a readied weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray) before deciding whether to scale. The weapon branch now has an explicit laboratory caller at `427a4a3c46` with a settlement correction at `11821ce99b`. Check its accepted and declined defenses against independent expectations, including wrong answers and restoration. Force a wrong hit decision. Show the first wrong public question and what adding the caller required outside the weapon. Preserve the [original phase 4 tests](migration.md#phase-4-extend-a-shared-attack). The ordinary attack and production cutover remain open.
+**30 December, research only.** [Hellish Rebuke and Slow](migration.md#why-does-hellish-rebuke-finish-before-the-attack-can-return) showed why closing a Reaction window can be too early to return. [Two readied attacks](migration.md#can-a-second-readied-attack-start-while-the-first-waits) then exposed a separate question of who can start the second call. Wave B stopped at a refusal to start the second attack. A follow-up reproduced the intended order with one shared implementation. Before authorizing another transfer, check whether the result depends on both attackers using that implementation. The original defender must get the pending response back. A return that skips a waiting caller must still fail. Preserve the [original phase 4 tests](migration.md#phase-4-extend-a-shared-attack). The ordinary attack and production cutover remain open.
 
-| Question | What changes the next step |
-| --- | --- |
-| [Can authors compose rules?](procedures.md#why-stop-building-a-universal-rule-language) | Keep native rules and named shared procedures. Reopen the interpreter question if duplicated decisions drift and a shared interpretation reduces author work. |
-| [Does ordering transfer?](procedures.md#who-orders-damage-to-several-creatures) | DEO failed its preset limits. Resolve the separate model mismatch and compare the cost of a second use before generalizing to turn end. |
-| [Can a selected call fall back?](migration.md#can-a-selected-move-silently-change-implementation) | Inspect the returned result after an interruption and require refusal when the selected implementation cannot run. |
-| [Does recovery compose?](recovery.md#what-did-two-rays-prove-about-replay) | Two declined offers survived process replacement. Keep the nested Counterspell branches and exclusive publication as separate checks. |
+| Question                                                                                          | What changes the next step                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Can authors compose rules?](procedures.md#why-stop-building-a-universal-rule-language)           | Keep native rules and named shared procedures. Reopen the interpreter question if duplicated decisions drift and a shared interpretation reduces author work. |
+| [Does ordering transfer?](procedures.md#who-orders-damage-to-several-creatures)                   | DEO failed its preset limits. Resolve the separate model mismatch and compare the cost of a second use before generalizing to turn end.                       |
+| [Can a selected call fall back?](migration.md#can-a-selected-move-silently-change-implementation) | Inspect the returned result after an interruption and require refusal when the selected implementation cannot run.                                            |
+| [Does recovery compose?](recovery.md#what-did-two-rays-prove-about-replay)                        | Two declined offers survived process replacement. Keep the nested Counterspell branches and exclusive publication as separate checks.                         |
 
 After wave B, pause to discuss a possible maintainer article using BEDR and the ADRs. Bring a code example showing what a second author changes as well as how deeply calls nest. The discussion is separate from the decision to scale.
 
