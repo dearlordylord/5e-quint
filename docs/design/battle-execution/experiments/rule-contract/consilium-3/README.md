@@ -22,6 +22,10 @@ Fable and Neon proposed Shield first, Astra Uncanny Dodge. Shield comes first be
 
 **Not now:** casting and Counterspell, several targets, movement, falling, Concentration, options, the end of a turn, a Surface compiler, any family, production.
 
+## Result of step 1
+
+[The kernel](../kernel/README.md) passes the test as fixed: 37 of 37 law scenes and 13 host operations. The pass is weak. If each condition and price passed through counts as an operation there are 25, over the limit. The pretended host also knew every distance and kept a list of the rules in force, and Runtime has neither. The coordinator keeps the count that was fixed in advance and goes on to step 2, because only a real host can answer the two open points. Two limits are added. If Runtime needs a list of rules in force that must be kept in step with its own state, or if `holds` needs positions, the slice stops there. Runtime keeps its one window for Shield and Uncanny Dodge; choosing one of them declines the other.
+
 ## What would stop this
 
 - The kernel fails step 1. Then repair native code and drop the contract.
