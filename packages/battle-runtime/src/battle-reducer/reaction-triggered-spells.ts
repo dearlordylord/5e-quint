@@ -92,9 +92,9 @@ export function triggeredReactionSpellChoices(
           ? fallingCreatureMitigationTriggerReactors(frame)
           : spellCastTriggerReactors(frame);
   const answering = answeringReactionSpells(frame, nativeReactorIds, rules);
-  return answering
-    .reactorIds(state)
-    .flatMap((reactorId): readonly BattleInterruptProcedureChoice[] => {
+  const reactorIds = answering.reactorIds(state);
+  return reactorIds.flatMap(
+    (reactorId): readonly BattleInterruptProcedureChoice[] => {
       const reactor = state.combatants.get(reactorId);
       if (
         !isCharacterBattleCreatureState(reactor) ||
@@ -180,7 +180,8 @@ export function triggeredReactionSpellChoices(
           ];
         },
       );
-    });
+    },
+  );
 }
 
 /**
