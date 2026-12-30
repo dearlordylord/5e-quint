@@ -189,6 +189,16 @@ async function labels(table: Table) {
   return acts.map(({ label }) => label);
 }
 
+/** What this surface sends to end the turn, from before a question opened. */
+async function endTurnArguments(surface: Surface, table: Table): Promise<Json> {
+  if (surface === "regular") return { actorId: CASTER };
+  const act = (await table.acts()).find(({ label }) => label === "End Turn");
+  const [ready] = act?.readyCalls ?? [];
+  if (ready === undefined)
+    throw new Error("Expected the call to end the turn.");
+  return ready.arguments;
+}
+
 const DispelHoleSchema = Schema.Struct({
   kind: Schema.Literal("ongoingSpellTargetChoice"),
   targetSpatialFactRequest: JsonSchema,
@@ -343,6 +353,7 @@ describe.each(SURFACES)(
       "refuses each wrong recipient, and can be called off",
       plays(surface, async (table, ownsPotion) => {
         const before = await stateOf(table);
+        const endTurnCall = await endTurnArguments(surface, table);
         const [[first, issue], ...others] = WRONG_ANSWERS;
         const question = "consumableRecipient";
         let open = await refuses(
@@ -359,6 +370,22 @@ describe.each(SURFACES)(
             message,
             question,
           );
+          expect(await stateOf(table)).toEqual(asked);
+        }
+        // Neither the turn nor the battle ends past the open question.
+        for (const [tool, call, code] of [
+          [
+            "end_turn",
+            endTurnCall,
+            surface === "chatgpt"
+              ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
+              : "BATTLE_FILLS_PENDING",
+          ],
+          ["end_battle", {}, "BATTLE_FILLS_PENDING"],
+        ] as const) {
+          const { refused, text } = await table.call(tool, call);
+          expect(refused).toBe(true);
+          expect(text).toContain(`"code":"${code}"`);
           expect(await stateOf(table)).toEqual(asked);
         }
         await cancelsAction(table);
