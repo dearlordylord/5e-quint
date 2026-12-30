@@ -14,6 +14,7 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 
 import { onlyHole, openedPlay } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { combatantShapeShiftingSuppressed } from "./battle-reducer/shape-shifting.ts";
 import {
   booleanField,
   defineDriver,
@@ -358,7 +359,7 @@ function quintProjection(raw: unknown): Projection {
               leaveBeastForm: booleanField(state, "qCanLeaveBeastForm"),
               druidLeavesBeam:
                 acting === "first" && beam !== null
-                  ? quintDruidHeld(state, beam)
+                  ? booleanField(beam, "holdsDruidInTrueForm")
                   : false,
             },
           }
@@ -366,15 +367,6 @@ function quintProjection(raw: unknown): Projection {
     refusal: booleanField(state, "qRefusedTooFar") ? TOO_FAR : null,
   };
 }
-
-/**
- * Issue #1595: the battle doesn't hold a Druid whom the failed save that ended
- * the Beast form dropped to 0 Hit Points. Only then is either answer accepted.
- */
-const quintDruidHeld = (state: QuintRecord, beam: QuintRecord): boolean =>
-  booleanField(state, "qRevertedAtZero")
-    ? expect.any(Boolean)
-    : booleanField(beam, "holdsDruidInTrueForm");
 
 function quintBeam(battle: QuintRecord): QuintRecord | null {
   const beam = quintField(battle, "beam");
@@ -506,6 +498,31 @@ describe("Moonbeam movable zone MBT parity", TIMEOUT, () => {
       },
     });
     expect(projection(afterBeastForm(left)).druidInBeastForm).toBe(true);
+  });
+
+  // spells.md:3976 makes no exception for a creature that the damage drops.
+  it("holds a Druid whom the failed save drops to 0 Hit Points", () => {
+    const beastInBeam = afterBeastForm(
+      begunCommand(
+        afterMoonbeam(openedBattle({ caster: 40, first: 5, second: 40 }), 2),
+        "endTurn",
+      ),
+    );
+    const dropped = afterDamageRoll(
+      afterSavingThrow(begunCommand(beastInBeam, "movableZoneSave"), false),
+      10,
+      10,
+    );
+    expect(projection(dropped)).toMatchObject({
+      creatures: { first: { hitPoints: 0 } },
+      druidInBeastForm: false,
+    });
+    expect(
+      combatantShapeShiftingSuppressed(
+        dropped.battle.session.state,
+        CREATURE_IDS.first,
+      ),
+    ).toBe(true);
   });
 
   // spells.md:3973 and playing-the-game.md:877. Too long for a random trace.

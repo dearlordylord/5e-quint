@@ -21,6 +21,19 @@
   at dawn: they ask for the roll of every item that recharges, then report
   `dawnPassed`. In the SDK: `giveCharacterSheetMagicItem` and
   `characterSheetAtDawn`.
+- Phantom Steed runs in battle, through the `creatureSummoning` procedure of Find
+  Steed. It is cast over ten turns. The form in its `summonedCreaturePlacement`
+  hole has an `initiativeModifier`: send the bare d20 as `initiativeD20`, since
+  this steed rolls an Initiative of its own. Find Steed's hole has no such
+  modifier and refuses a roll. Creatures other than its caster are offered
+  `mountCreature` for it too. The `mountReachRequest` then has
+  `chosenBySummonerId`; confirm it only when that caster lets the creature ride.
+  A mounted steed's Initiative becomes its rider's, so `turnOrder` can change.
+  The spell ends after 1 hour, by Dispel Magic, or when the steed takes damage.
+  The steed's snapshot then has `fadesUntilRound`, the round at whose start it
+  disappears, and it takes no new rider. The readings are in ASSUMPTIONS A223.
+- A character that casts Phantom Steed needs the Riding Horse among its
+  `summonableStatBlocks`. A character built from a build or sheet has it.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
   `reanimatedCreatures`: name each new creature with an id of your own, its form,
@@ -51,6 +64,14 @@
   rider's Readied movement, and movement that a feature gives it, are shorter by
   half its Speed, which it pays to get off. Other
   mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
+- Added: Life Bond and the Bonus Actions of the steed of Find Steed (ASSUMPTIONS
+  A214). `takeStatBlockBonusAction` (with `procedureRef`, and with `mountId` when
+  a rider directs its mount) takes Healing Touch, Fey Step or Fell Glare. When the
+  caster regains Hit Points from a level 1+ spell, `shareRegainedHitPoints` is the
+  only act offered, and its `targetSpatialFacts` hole asks how far apart the two
+  are. A `teleportDestination` hole now says in `destinationKind` which `kind` its
+  answer has: Fey Step takes the new `unoccupiedDestination`, a space that the
+  steed needn't see. The teleport of a ridden steed names its rider as `riderId`.
 - Plant Growth's Overgrowth runs in battle, through a new spell procedure,
   `movementCostArea`. Its `spellAreaChoice` hole says `casterMayExcludeAreas`;
   answer it with a `movementCostArea` value that names the area. The area stays
@@ -85,6 +106,24 @@
   cursed magic item and its owner's Attunement (ASSUMPTIONS A220). In the Surface
   catalog, Remove Curse's effect is now `end_all_curses` instead of `none`, and a
   `mark` attachment whose spell calls it a curse has `isCurse`.
+- Polymorph runs in battle, through a new spell procedure,
+  `saveGatedShapeShift`. When the target fails its save, the cast asks a new
+  hole, `spellShapeShiftFormChoice`, whose `choices` are the Beasts that the
+  target can become (`statBlockId` and `challengeRating`); answer with one
+  `statBlockId`. The target then has the Beast's Stat Block as its `origin` in
+  snapshots, with its own under the new `trueFormOrigin`, and the Beast's Hit
+  Points as `tempHp`. It turns back when it has no Temporary Hit Points left,
+  when the spell ends, or when it dies. Polymorph can be cast on any creature,
+  the caster included, and Dispel Magic works on it. What carries over is in
+  ASSUMPTIONS A221. A character needs the Stat Blocks to choose from: pass
+  `statBlockCatalog` with its sheet, or `shapeShiftStatBlocks` with its battle
+  entry, or the spell isn't offered. Not covered yet: Readying it, casting it from
+  a Stat Block or a Wand of Polymorph, a grapple by the Beast, a later action of a
+  spell that the creature cast before, and Antimagic Field, which the table
+  settles.
+- Breaking: `BattleState` can hold `shapeShiftForms`, a creature can hold
+  `trueForm`, and a Stat Block creature's `mechanics` gains `challengeRating`, so
+  battles saved before this change no longer open.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction
@@ -2221,9 +2260,7 @@
 - Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
   catalog, so temperate and tropical Circle of the Land Druids can enter
   battle at every supported level; before, their circle spells had no
-  installed Unit. Stinking Cloud and Polymorph have no battle procedure yet:
-  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
-  offer them.
+  installed Unit.
 
 - After a failed save against Ray of Enfeeblement, a Stat Block creature's
   Strength attacks now have Disadvantage, as a Character's already did; before,

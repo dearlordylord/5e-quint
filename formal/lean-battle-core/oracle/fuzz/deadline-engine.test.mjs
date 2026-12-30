@@ -28,7 +28,10 @@ async function run(label, jobs, { branch = "control", commandMilliseconds = 1_00
   const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
   process.env.ORACLE_HANG_CONFIGURATION = JSON.stringify({ branch, marker, trace });
   const results = [];
+  const timingStart = timings.length;
   await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: ["open", "selection", "after-refusal", "after-finding"].includes(branch) ? 5_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  atomic(path.join(directory, "results.json"), results);
+  atomic(path.join(directory, "timings.json"), timings.slice(timingStart));
   return { results, marker, trace };
 }
 

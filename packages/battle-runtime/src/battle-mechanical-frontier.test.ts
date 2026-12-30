@@ -266,6 +266,10 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
   }),
+  projectionHole("spellShapeShiftFormChoice", {
+    sourceProcedureRef: projectionProcedureRef,
+    choices: [{ statBlockId: "stat_block_dire_wolf", challengeRating: 1 }],
+  }),
   projectionHole("companionReappearanceInitiative", {
     ownerId: "projection-owner",
   }),
@@ -654,6 +658,7 @@ const projectionHoles = [
   projectionHole("teleportDestination", {
     sourceProcedureRef: projectionProcedureRef,
     actorId: "projection-actor",
+    destinationKind: "unoccupiedVisibleDestination",
     maxDistanceFeet: 30,
     requiresTableSpatialFact: true,
   }),

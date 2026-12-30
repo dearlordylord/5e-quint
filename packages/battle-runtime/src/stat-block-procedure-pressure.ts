@@ -101,6 +101,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_EXECUTION_OWNERS = [
   "battle-runtime Stat Block trait saving-throw mode",
   "battle-runtime Stat Block trait state roll mode",
   "battle-runtime Stat Block trait failed-saving-throw success",
+  "battle-runtime Stat Block trait summoner healing link",
   "battle-runtime Stat Block trait unprovoking movement",
   "battle-runtime delegated Bonus Action procedure",
   "battle-runtime generic Stat Block Multiattack control",
@@ -141,6 +142,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_RUNTIME_SHAPES = [
   "spellcastingGroup",
   "spellInvocation",
   "stateRollMode",
+  "summonerHealingLink",
   "unprovokingMovement",
 ] as const;
 
@@ -1308,6 +1310,11 @@ function traitDisposition(
         owner:
           "battle-runtime Stat Block trait failed-saving-throw success" as const,
         runtimeShape: "failedSavingThrowSuccess" as const,
+      }),
+      summonerHealingLink: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait summoner healing link" as const,
+        runtimeShape: "summonerHealingLink" as const,
       }),
       unsupported: ({ effect }) => ({
         kind: "missingOwner" as const,

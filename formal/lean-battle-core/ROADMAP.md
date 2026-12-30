@@ -2,22 +2,22 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Ready payment law and phase resumption
+## Current wave · Start-turn repair and the public Stable contract
 
-[Wave 4](oracle/reports/2026-12-29-wave4-ready-phases.md) starts at `d1b8601eb3`. The [Ready observer](oracle/fuzz/ready-ledger.md) derives payment from declared allowances and accepted choices. Six real histories check preparation, release/decline, expiry, Concentration loss and Reaction refresh. Three accepted interventions detect missing/double debit and extra debit to another actor. Existing formal controls retain these checks and raw receipts. Scope is the documented Wizard3 profile; pending reservation/admission remains outside the law.
+[Wave 6](oracle/reports/2026-12-30-wave6-start-turn-stable.md) starts at `89c8833be7`, which already includes the production start-turn repair `36b60fdfe4` and its added test `9c188caf14`. Independent before/after/current verification targets an accepted versus declined Readied Ray of Frost between two real Faithful Hound start obligations. The parent repeats the first 4 damage as 8 and additionally refuses the second declined-window damage answer. Both histories pass at the repair and current base; independent current replay passes with both raw histories matching exactly. Zero-test loader failures remain instrument failures, not production findings.
 
-The [#1716 neighbor](oracle/fuzz/readied-slot-resumption-report.md) resolves two boundaries. Acid Splash permits Shield's first slot. Grease hit 20 accepts paid Shield then rejects damage; hit 14 rejects Shield itself, preserving A while B's prior release stays spent. Declining then recovers. Five histories include four completed neighbors and a carried blocked anchor; old fixtures/faults are separately requalified.
+The unchanged native replay completes the original 18-input Stable Heroism history and five controls against current production. The original gap remains: production grants 3 Temporary Hit Points while Lean grants none. All five controls agree. No new native or full fixed inventory is credited.
 
-The [Stable relation](oracle/reports/2026-12-29-stable-phase-relation.md) proves prefix composition and resumed paths corresponding to public Lean run. A genuine Stable question resumes without repeating discharged work; redispatch duplicates its mark. Selected-slot entry remains isolated. Old scheduler and global proof contracts remain unchanged.
+An actual, unshipped public `step` candidate reaches the Stable question, preserves it on refusal and resumes on a valid answer without duplicate effects. Independent ordinary-kernel checks prove why it cannot retain the literal old `settle_cases`: every allowed intermediate state either keeps the old turn or reaches an actor with `actsAt=true`; the desired Stable pending actor has `actsAt=false`. Fresh Invariant compilation fails at that exact equality. The next decision is to replace the internal single-transition decomposition while preserving public readiness/frame/turn/fuel/stack guarantees. Seven direct proof consumers are identified; the estimated 6–10 active hours plus validation and proof risk is not a delivery promise. Initiative changes remain another unproved obligation. No partial scheduler is committed.
 
-Independent checks/corrected integration failures are in the report/checkpoint. No production/Quint/workflow/suppression/BEDR change or new native/MBT/MCP qualification. Engine/cache reuse avoids unchanged full controls, scenarios, collection and seeds. [Wave 3](oracle/reports/2026-12-29-wave3-interruptions.md) retains its evidence.
+[Wave 5](oracle/reports/2026-12-29-wave5-finite-ready.md) retains finite traversal and Ready payment evidence. Further Ready or #1716 permutations have poor returns. Production, Quint, workflow, suppression and BEDR sources and the MBT bridge remain outside this wave's edits.
 
 ## Next waves
 
 | Candidate | New decision | Evidence needed |
 | --- | --- | --- |
-| End phases and finite selection | Compose duration/end work and terminal precedence | Checked relation/progress, old helpers and public readiness/frame/turn/fuel preserved; full integration bar before scheduler changes. |
-| Higher-level Ready slots | Charge only the selected pool/level and keep release free | Full-slot Wizard profile, independent balances and wrong-pool control. More small #1716 variants have falling returns. |
+| Public Stable contract revision | Authorize replacing the internal single-transition `settle_cases` decomposition without weakening public guarantees | Derive a phase-traversal certificate, reprove its direct consumers, close dynamic order and pending ownership, then gate, matched old/new native, six controls, scenarios and full fixed collection with explained deltas. |
+| Initiative-changing quiet effects | Continue after summons or removal instead of the explicit changed-order stop | A new finite progress argument grounded in actual reachable effects; do not reuse the fixed itinerary after its order changes. |
 
 When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Report the two results separately. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
 

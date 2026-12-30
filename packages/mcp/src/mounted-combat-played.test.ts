@@ -21,8 +21,10 @@ import {
   cancelsAction,
   checkpointOf,
   creatureOf,
+  does,
   FEY,
   findSteed,
+  isBesideMount,
   MONSTER,
   nextTurn,
   PALADIN,
@@ -35,16 +37,8 @@ import { playsGoOnRecord } from "./table-plays.test-support.ts";
 /** 25 Hit Points, less three times 1d10 (2) plus 3. */
 const BITTEN_THRICE = 10;
 
-const isBesideMount: Answer = (hole) =>
-  hole.mountReachRequest === undefined
-    ? undefined
-    : { spatialFacts: [hole.mountReachRequest] };
-
 const walks: Answer = ({ kind }) =>
   kind === "movement" ? { value: tenFeet("walk", []) } : undefined;
-
-const does = (table: Table, label: string, answers: readonly Answer[] = []) =>
-  table.act((act) => act.label === label, answers);
 
 /**
  * The dire wolf's Bite, which knocks a Large or smaller creature Prone. It has

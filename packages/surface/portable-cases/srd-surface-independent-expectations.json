@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "3a36b13f5035f2e64c34b37708821da8293a8e3186c64f4ce4e4e89ca3f8dda0",
-  "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
+  "schemaSha256": "3c0c4e2cb5ab00e6665257b3a117eb6bba6a23f3fd368b08dde0e68186e95c3c",
+  "dependencyContractSha256": "5793732cecf912436f90c2e05d37d25dc66ce64757c913c40c7f478af5f3245d",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "3f5bb6344c2e14d95726b96603b9f9b27cd39df0ada2b111c728c55dd6db9e87",
+      "inputSha256": "a1f20bb470cc850c2e940045466cd234ea62f450309aeee1b41a2b262f92baf7",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "d84175682923018a9e5581cb7b456ed356fc705d02854bc6cb04a6af00ff7582",
+      "inputSha256": "967fc899f48b6a50d89b4845ed065d2038bb289604fbc2ccf2f4c8a746f279c4",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1385,6 +1385,13 @@
             "targetKind": "unit",
             "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.creature.monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_riding_horse",
+            "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -2751,6 +2758,22 @@
             "targetKind": "unit",
             "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.creature.monsterId",
+      "inputSha256": "5566f5a7ebc30a4e93c823e6a3e78b71f620915ac86aa9916eec39e080343dbe",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.creature.monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_riding_horse",
+            "relation": "monster-reference"
           }
         ]
       }

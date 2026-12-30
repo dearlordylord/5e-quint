@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import { abilityPresentationName } from "./skill-abilities.ts";
 import type {
   BoundCharacterWeaponAttackActionOption,
@@ -13,6 +14,7 @@ import type {
   BattleState,
 } from "./battle-state-execution.ts";
 import {
+  combatantStatBlockPresentation,
   characterWeaponPresentationSource,
   type BattleStatBlockPresentationSource,
   type BattleRuntimeContext,
@@ -126,7 +128,7 @@ export function statBlockProjectionIssuesForActor(
   const actor = state.combatants.get(actorId);
   if (actor?.origin.kind === "statBlock") {
     return statBlockProjectionIssues(
-      context.statBlocks.get(actorId),
+      combatantStatBlockPresentation(context, actor),
       actor.origin.execution,
     );
   }
@@ -205,10 +207,7 @@ function statBlockProjectionIssues(
       const admittedProcedure = procedureAtCoordinate(admitted, entry);
       if (
         admittedProcedure !== undefined &&
-        admittedProcedure.kind ===
-          (entry.kind === "bonusActionOption"
-            ? "bonusActionOption"
-            : entry.kind)
+        admittedProcedure.kind === entry.kind
       ) {
         return [];
       }
@@ -290,6 +289,7 @@ function projectionShape(
     Match.when("attack", () => "attack" as const),
     Match.when("multiattack", () => "multiattack" as const),
     Match.when("bonusActionOption", () => "actionOption" as const),
+    Match.when("bonusActionEffect", () => "special" as const),
     Match.when("spellcasting", () => "spellcasting" as const),
     Match.exhaustive,
   );
@@ -302,7 +302,8 @@ export function battleCreaturePresentationDisplayName(
 ): string | null {
   const combatant = state.combatants.get(combatantId);
   if (combatant === undefined) return null;
-  return combatant.origin.kind === "statBlock"
+  // A spell that changes its form leaves it who it is.
+  return trueFormOrigin(combatant).kind === "statBlock"
     ? (context.statBlocks.get(combatantId)?.displayName ?? null)
     : (context.characters.get(combatantId)?.displayName ?? null);
 }
@@ -396,6 +397,13 @@ function statBlockProcedurePresentationForBinding(
         labels,
       ),
     ),
+    Match.when({ kind: "bonusActionEffect" }, (procedure) =>
+      joinedExecutableStatBlockProcedurePresentation(
+        binding.procedureRef,
+        procedure,
+        labels,
+      ),
+    ),
     Match.when({ kind: "spellcasting" }, (procedure) =>
       joinedExecutableStatBlockProcedurePresentation(
         binding.procedureRef,
@@ -434,6 +442,10 @@ function joinedExecutableStatBlockProcedurePresentation(
       { kind: "bonusActionOption" },
       () => "bonusActionOption" as const,
     ),
+    Match.when(
+      { kind: "bonusActionEffect" },
+      () => "bonusActionEffect" as const,
+    ),
     Match.when({ kind: "spellcasting" }, () => "spellcasting" as const),
     Match.exhaustive,
   );
@@ -466,6 +478,13 @@ function joinedExecutableStatBlockProcedurePresentation(
       Result.succeed({
         procedureRef,
         kind: "bonusActionOption" as const,
+        label: entry.name,
+      }),
+    ),
+    Match.when({ kind: "bonusActionEffect" }, () =>
+      Result.succeed({
+        procedureRef,
+        kind: "bonusActionEffect" as const,
         label: entry.name,
       }),
     ),
@@ -678,7 +697,7 @@ export function statBlockProcedurePresentationsForActor(
 ): StatBlockProcedurePresentationResult | null {
   const actor = state.combatants.get(actorId);
   if (actor?.origin.kind === "statBlock") {
-    const presentation = context.statBlocks.get(actorId);
+    const presentation = combatantStatBlockPresentation(context, actor);
     return presentation === undefined
       ? null
       : statBlockProcedurePresentations({

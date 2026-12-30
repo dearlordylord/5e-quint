@@ -4,12 +4,10 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { cancelsAction } from "./cancelled-action.test-support.ts";
-import { createsCaster } from "./created-casters.test-support.ts";
 import {
   attacksFrom,
   dealsOrdinaryDamage,
   hits,
-  rolls,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -20,72 +18,31 @@ import {
   Table,
   casts,
   hitPointsOf,
-  reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  APPRENTICE,
+  castsForTenTurns,
+  longCastingOf,
+  startsWizardBattle,
+  turnsABlow,
+  untilOffered,
+} from "./long-casting-played.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 import {
   refusesEach,
   type WrongAnswers,
 } from "./wrong-answers.test-support.ts";
 
-const WIZARD = "wizard";
-/** A Wizard 1, whose body a Zombie can be made from. */
-const APPRENTICE = "apprentice";
 const SKELETON = "skeleton";
 const SECOND_SKELETON = "second-skeleton";
 const ZOMBIE = "zombie";
 const OGRES_HIT_POINTS = 68;
-const castingAt = (progress: "Start" | "Continue", level: number) =>
-  `${progress} casting Animate Dead at level ${level} with this turn's Magic action.`;
-const FINISH = "Use Animate Dead.";
+const ANIMATE_DEAD = longCastingOf("Animate Dead");
+const { turn: castingAt, finish: FINISH } = ANIMATE_DEAD;
 const ORDERS = "Order Your Creatures";
 
-/** The tools make the Wizard, and the battle starts with it and an Ogre. */
-async function startsBattle(
-  table: Table,
-  { withApprentice = false } = {},
-): Promise<void> {
-  await createsCaster(table, "wizard9", {
-    name: WIZARD,
-    alsoPrefers: ["animate_dead", "shield"],
-  });
-  if (withApprentice)
-    await createsCaster(table, "wizard", { name: APPRENTICE, alsoPrefers: [] });
-  const character = (name: string, initiative: number) => ({
-    kind: "characterSession",
-    characterId: `character:draft%3A${name}`,
-    combatantId: name,
-    initiative,
-    ammunitionStocks: [],
-  });
-  const { refused, text } = await table.call("start_battle", {
-    battleId: "battle:animate-dead",
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      character(WIZARD, 20),
-      ...(withApprentice ? [character(APPRENTICE, 5)] : []),
-      {
-        kind: "statBlock",
-        statBlockId: "stat_block_ogre",
-        combatantId: OGRE,
-        initiative: 10,
-        ammunitionStocks: [],
-        admissionSource: { kind: "encounterParticipant" },
-      },
-    ],
-  });
-  if (refused) throw new Error(text);
-}
-
-const summaries = async (table: Table) =>
-  (await table.acts()).map(({ summary }) => summary);
-
-/** The others end their turns, until the Wizard is offered this. */
-async function untilOffered(table: Table, act: string): Promise<void> {
-  do await table.endTurn();
-  while (!(await summaries(table)).some((summary) => summary.includes(act)));
-}
+const startsBattle = (table: Table, options = {}) =>
+  startsWizardBattle(table, ["animate_dead"], options);
 
 const rollsEights: Answer = (hole) =>
   hole.kind === "rolledDice" ? { value: [{ results: [8, 8] }] } : undefined;
@@ -100,36 +57,6 @@ async function losesApprentice(table: Table): Promise<void> {
     rollsEights,
     dealsOrdinaryDamage,
   ]);
-}
-
-/** The Ogre's blow would hit the Wizard, whose Shield turns it. */
-async function turnsABlow(table: Table): Promise<void> {
-  await untilOffered(table, "Greatclub");
-  const hit = await table.act(casts("Greatclub"), [
-    attacksFrom(WIZARD, 5),
-    rolls(15),
-  ]);
-  const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
-  expect(hitPointsOf(shielded, WIZARD)).toBe(hitPointsOf(hit, WIZARD));
-  expect(reactionIsAvailable(shielded, WIZARD)).toBe(false);
-}
-
-/**
- * The Magic actions of ten turns, after which the spell can be finished. What
- * `meanwhile` plays comes after the first.
- */
-async function castsForTenTurns(
-  table: Table,
-  level: number,
-  meanwhile: (table: Table) => Promise<void> = async () => {},
-): Promise<void> {
-  await table.act(casts(castingAt("Start", level)), []);
-  await meanwhile(table);
-  for (let turn = 2; turn <= 10; turn += 1) {
-    expect(await summaries(table)).not.toContain(FINISH);
-    await untilOffered(table, castingAt("Continue", level));
-    await table.act(casts(castingAt("Continue", level)), []);
-  }
 }
 
 const RemainsHoleSchema = Schema.Struct({
@@ -316,7 +243,7 @@ describe.each(SURFACES)(
         expect(starts.map(({ summary }) => summary)).toEqual(
           [3, 4, 5].map((level) => castingAt("Start", level)),
         );
-        await castsForTenTurns(table, 3, turnsABlow);
+        await castsForTenTurns(table, ANIMATE_DEAD, 3, turnsABlow);
         await table.act(casts(FINISH), [makesASkeleton]);
         await table.act(casts(ORDERS), [orders([SKELETON], "nextTurn")]);
         expect((await table.acts()).some(casts(ORDERS))).toBe(false);
@@ -343,7 +270,7 @@ describe.each(SURFACES)(
         await startsBattle(table, { withApprentice: true });
         await losesApprentice(table);
         await untilOffered(table, castingAt("Start", 4));
-        await castsForTenTurns(table, 4);
+        await castsForTenTurns(table, ANIMATE_DEAD, 4);
         const made = await table.act(casts(FINISH), [
           makes((hole) => {
             expect(hole.bodyChoices).toEqual([APPRENTICE]);
@@ -381,7 +308,7 @@ describe.each(SURFACES)(
         await startsBattle(table, { withApprentice: true });
         await losesApprentice(table);
         await untilOffered(table, castingAt("Start", 4));
-        await castsForTenTurns(table, 4);
+        await castsForTenTurns(table, ANIMATE_DEAD, 4);
         const cancels = async (act: string) => {
           await cancelsAction(table);
           expect((await table.acts()).some(casts(act))).toBe(true);

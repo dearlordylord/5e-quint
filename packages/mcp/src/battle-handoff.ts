@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "@dnd/battle-runtime";
 import type {
   BattleId,
   BattleRuntimeSession,
@@ -51,9 +52,10 @@ export function settleCharacterSessionsFromBattle(
   const state = battleSession.state;
   const settlements: BattleCharacterSessionSettlement[] = [];
   for (const combatant of state.combatants.values()) {
-    if (combatant.origin.kind !== "character") continue;
+    const origin = trueFormOrigin(combatant);
+    if (origin.kind !== "character") continue;
 
-    const characterId = combatant.origin.characterId;
+    const characterId = origin.characterId;
     const session = root.sessionStore.characters.get(characterId);
     if (session == null) {
       return Result.fail({

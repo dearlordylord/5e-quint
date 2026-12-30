@@ -411,6 +411,8 @@ describe("creatureSummoning admission", () => {
               atZeroHitPoints: true,
               whenSummonerDies: true,
               whenSummonedAgain: true,
+              whenSpellEnds: false,
+              spellEndsWhenDamaged: false,
             },
           },
         },
@@ -418,7 +420,80 @@ describe("creatureSummoning admission", () => {
     });
   });
 
+  const lasting = (
+    mechanics: SummoningMechanics,
+    onSpellEnd: "disappears" | "persists",
+  ) => ({
+    ...mechanics,
+    duration: { kind: "concentration", upTo: { unit: "minute", amount: 10 } },
+    dismissal: { ...mechanics.dismissal, onSpellEnd },
+  });
+
+  test("admits a spell with Concentration whose creature disappears as it ends", () => {
+    expect(
+      admissionOf((mechanics) => lasting(mechanics, "disappears")),
+    ).toMatchObject({
+      tag: "supported",
+      admitted: {
+        facts: {
+          summoning: {
+            departure: { whenSpellEnds: true },
+            stay: { kind: "concentration", durationTicks: 100 },
+          },
+        },
+      },
+    });
+  });
+
+  const untilDamaged = (duration: unknown) =>
+    admissionOf((mechanics) => ({
+      ...mechanics,
+      duration,
+      dismissal: {
+        onSpawnedCreatureDamage: "spell_ends",
+        onSpellEnd: {
+          kind: "gradual_fade",
+          riderDismountGrace: { unit: "minute", amount: 1 },
+        },
+      },
+    }));
+
+  test("admits a timed spell that damage ends and whose creature fades", () => {
+    expect(
+      untilDamaged({ kind: "timed", value: { unit: "hour", amount: 1 } }),
+    ).toMatchObject({
+      tag: "supported",
+      admitted: {
+        facts: {
+          summoning: {
+            departure: {
+              atZeroHitPoints: false,
+              whenSpellEnds: true,
+              fadeTicks: 10,
+              spellEndsWhenDamaged: true,
+            },
+            stay: { kind: "duration", durationTicks: 600 },
+          },
+        },
+      },
+    });
+  });
+
+  // Such a spell can be prepared, and the battle starts without it.
+  test("leaves a spell whose creature battle can't run to others", () => {
+    expect(admissionOf((mechanics) => mechanics, "summon_dragon")).toEqual({
+      tag: "notRepresented",
+    });
+  });
+
+  test("leaves a spell that lasts until dispelled to others", () => {
+    expect(untilDamaged({ kind: "permanent" })).toEqual({
+      tag: "notRepresented",
+    });
+  });
+
   test.each<[string, (mechanics: SummoningMechanics) => unknown]>([
+    ["dismissal", (mechanics) => lasting(mechanics, "persists")],
     [
       "castingTime",
       (mechanics) => ({ ...mechanics, castingTime: { kind: "bonus_action" } }),

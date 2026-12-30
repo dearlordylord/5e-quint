@@ -293,7 +293,7 @@ function statBlocksAreReady(
   return (
     ctx.kind === "character" &&
     menu[0].options.every(
-      ({ monsterId }) => ctx.summonableStatBlockIds?.has(monsterId) === true,
+      ({ monsterId }) => ctx.summonableStatBlocks?.has(monsterId) === true,
     )
   );
 }

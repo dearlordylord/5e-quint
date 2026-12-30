@@ -1,11 +1,8 @@
 -- Phantom Steed - SRD 5.2.1 Spell, level 3, Illusion.
 --
--- Surface owns the Spell Definition, the spell-created mount source facts,
--- the existing Riding Horse catalog reference, the spell-specific Speed
--- override, and the table travel/equipment facts needed by a future mount
--- owner. Battle runtime support is intentionally not claimed here: placement,
--- rider selection/control, travel pace, damage-triggered spell end, and the
--- one-minute fade/dismount grace need a promoted mount lifecycle owner.
+-- The steed is the Riding Horse of the Stat Block catalog at a Speed of 100
+-- feet. Its travel pace and the created equipment are for the table: battle
+-- runs neither.
 
 let phantomSteed =
       { kind = "spell"
@@ -13,7 +10,7 @@ let phantomSteed =
       , name = "Phantom Steed"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-M-P#Phantom Steed"
+          , section = "spells.md#Phantom Steed"
           }
 
       , mechanics =

@@ -101,7 +101,10 @@ import {
   translatingPersistentAreaReport,
 } from "./persistent-area-save-damage.ts";
 import { validateDirectionalPersistentAreaAreaPushFacts } from "./directional-area-push-facts.ts";
-import { revertShapeShiftedCombatantToTrueForm } from "./shape-shifting.ts";
+import {
+  combatantIsShapeShifted,
+  revertShapeShiftedCombatantToTrueForm,
+} from "./shape-shifting.ts";
 import {
   isEndTurnFillKind,
   resolveDelegatedEndTurnCommand,
@@ -2995,19 +2998,17 @@ function applyMovablePersistentAreaShapeShiftRider(input: {
   readonly targetId: CombatantId;
   readonly effect: MovablePersistentAreaEffect;
   readonly saveSucceeded: boolean;
+  /** Whether the failed save met another form, which its damage can have ended. */
+  readonly wasShapeShifted: boolean;
 }): BattleState {
-  if (input.saveSucceeded) {
+  if (input.saveSucceeded || !input.wasShapeShifted) {
     return input.state;
   }
-  const reversion = revertShapeShiftedCombatantToTrueForm({
-    state: input.state,
-    combatantId: input.targetId,
-  });
-  if (reversion.tag !== "reverted") {
-    return reversion.state;
-  }
   return addMovablePersistentAreaShapeShiftSuppression(
-    reversion.state,
+    revertShapeShiftedCombatantToTrueForm({
+      state: input.state,
+      combatantId: input.targetId,
+    }).state,
     input.targetId,
     input.effect,
   );
@@ -3131,6 +3132,10 @@ function finishMovablePersistentAreaSave(input: {
     targetId: input.resolution.subject.actorId,
     effect: input.effect,
     saveSucceeded: input.saveOutcome.succeeded,
+    wasShapeShifted: combatantIsShapeShifted(
+      input.resolution.state,
+      input.target,
+    ),
   });
   const afterMark = markMovablePersistentAreaSavedThisTurn(
     afterShapeShiftRider,

@@ -17,6 +17,7 @@
 //   - UBIQUITOUS_LANGUAGE.md: Spell Effect, Ability Check, Saving Throw,
 //     Damage Type, Area of Effect, Concentration, and table-owned spatial facts.
 
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
@@ -2196,9 +2197,10 @@ function glyphStoredSpellProcedureRef(
     return undefined;
   }
   const source = state.combatants.get(effect.sourceCombatantId);
-  return source?.origin.kind === "character"
+  const origin = source === undefined ? undefined : trueFormOrigin(source);
+  return origin?.kind === "character"
     ? characterStoredExecutionProcedureRef(
-        source.origin.execution,
+        origin.execution,
         effect.release.storedProcedure,
       )
     : undefined;
@@ -2345,6 +2347,7 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
         | "d20RollModifier"
         | "abilityCheckRollMode"
         | "spellCreatureSizeChange"
+        | "spellShapeShiftedForm"
         | "controlledVerticalSuspension"
         | "creatureTypeProtection"
         | "savingThrowRollMode"
@@ -2455,7 +2458,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     isGlyphStoredSpellDefenseEffect(effect) ||
     effect.kind === "d20RollModifier" ||
     isGlyphStoredSpellRollModeEffect(effect) ||
-    effect.kind === "spellCreatureSizeChange" ||
+    isGlyphStoredSpellBodyChangeEffect(effect) ||
     effect.kind === "controlledVerticalSuspension" ||
     effect.kind === "creatureTypeProtection" ||
     effect.kind === "savingThrowRollMode" ||
@@ -2480,6 +2483,18 @@ function isGlyphStoredSpellRollModeEffect(
   return (
     effect.kind === "abilityCheckRollMode" ||
     effect.kind === "attackAndAbilityCheckRollModeEndTurnSave"
+  );
+}
+
+function isGlyphStoredSpellBodyChangeEffect(
+  effect: BattleActiveEffect,
+): effect is Extract<
+  BattleActiveEffect,
+  { readonly kind: "spellCreatureSizeChange" | "spellShapeShiftedForm" }
+> {
+  return (
+    effect.kind === "spellCreatureSizeChange" ||
+    effect.kind === "spellShapeShiftedForm"
   );
 }
 

@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/phantom-steed-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "phantom_steed",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

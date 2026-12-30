@@ -1,4 +1,4 @@
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   CreatureActions,
   CreatureNamedAttackRoll,
@@ -112,6 +112,10 @@ export type StatBlockTraitSupport =
   | {
       readonly kind: "failedSavingThrowSuccess";
       readonly uses: StatBlockUses;
+    }
+  | {
+      readonly kind: "summonerHealingLink";
+      readonly rangeFeet: MovementFeet;
     }
   | {
       readonly kind: "unsupported";
@@ -255,9 +259,9 @@ export function statBlockTraitSupport(
         kind: "unsupported" as const,
         effect,
       }),
-      caster_heal_link: (effect) => ({
-        kind: "unsupported" as const,
-        effect,
+      caster_heal_link: ({ rangeFeet }) => ({
+        kind: "summonerHealingLink" as const,
+        rangeFeet: movementFeet(rangeFeet),
       }),
     }),
   );
@@ -380,6 +384,16 @@ export function statBlockTraitGivesOpportunityAttackReactionPerExtraHead(
       statBlockTraitSupport(trait).kind ===
       "opportunityAttackReactionPerExtraHead",
   );
+}
+
+export function statBlockTraitSummonerHealingLinkRangeFeet(
+  traits: StandaloneStatBlock["traits"],
+): MovementFeet | undefined {
+  for (const trait of traits ?? []) {
+    const support = statBlockTraitSupport(trait);
+    if (support.kind === "summonerHealingLink") return support.rangeFeet;
+  }
+  return undefined;
 }
 
 /** How often its traits let a creature succeed on a saving throw it failed. */

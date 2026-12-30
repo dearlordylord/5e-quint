@@ -791,6 +791,11 @@ type CharacterBattleSpellcastingInitBase = {
    * isn't offered.
    */
   readonly summonableStatBlocks?: readonly StatBlockRecord[];
+  /**
+   * The Stat Blocks whose forms the character's spells can give a creature
+   * (Polymorph's Beasts). Without them such a spell isn't offered.
+   */
+  readonly shapeShiftStatBlocks?: readonly StatBlockRecord[];
 };
 
 export type CharacterBattleSpellcastingInit =
@@ -2674,6 +2679,7 @@ export function characterSpellcastingState(
     proficiencyBonus: input.proficiencyBonus,
     canCastSpells: input.canCastSpells,
     ...optionalProperty("summonableStatBlocks", input.summonableStatBlocks),
+    ...optionalProperty("shapeShiftStatBlocks", input.shapeShiftStatBlocks),
     cantrips: classes.flatMap((source) =>
       distinctSpellsById([
         ...source.cantrips,
