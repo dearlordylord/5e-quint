@@ -1,0 +1,31 @@
+{"variant":"drop-live-source","index":5,"expected":"sword reply attack (advantage)","actual":"sword reply attack","state":{"creatures":{"fiend":{"hp":30,"maxHp":30,"ac":15,"reaction":true,"slot":true,"blinded":true},"caster":{"hp":23,"maxHp":30,"ac":15,"aura":{"id":"holy aura","dc":17},"dead":false},"sword user":{"hp":30,"maxHp":30,"ac":15}},"turn":1,"losses":{"aura strike":7}}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: First differing question
++ actual - expected
+
++ 'sword reply attack'
+- 'sword reply attack (advantage)'
+                     ^
+
+    at observeQuestion (/tmp/1349-claude-pool-3/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:124:16)
+    at play (/tmp/1349-claude-pool-3/docs/design/battle-execution/experiments/ordered-hit/core.ts:151:5)
+    at run (/tmp/1349-claude-pool-3/docs/design/battle-execution/experiments/ordered-hit/core.ts:168:18)
+    at assert (/tmp/1349-claude-pool-3/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:102:38)
+    at Object.<anonymous> (/tmp/1349-claude-pool-3/docs/design/battle-execution/experiments/composition-series/aura-blinded-rebuke.ts:149:75)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object.transformer (/tmp/1349-claude-pool-3/node_modules/.pnpm/tsx@4.21.0/node_modules/tsx/dist/register-D46fvsV_.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'sword reply attack',
+  expected: 'sword reply attack (advantage)',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

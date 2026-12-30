@@ -1,0 +1,10 @@
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends

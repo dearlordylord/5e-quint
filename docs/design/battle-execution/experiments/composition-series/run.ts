@@ -68,11 +68,7 @@ function knownDivergence(scenario: Scenario, failure: Divergence) {
       failure.expected.startsWith("swing order hit consequences")
     );
   }
-  return (
-    failure.label === "author rename repeats damage after reload" &&
-    failure.actual === 14 &&
-    failure.expected === 18
-  );
+  return false;
 }
 
 function minimize(

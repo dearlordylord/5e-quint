@@ -1,3 +1,10 @@
+import {
+  admit,
+  answer,
+  openBattle,
+  revisit,
+  type Turn,
+} from "../admitted-step-boundary/spark-admission/owner";
 import { suppliedAdjacentSight } from "./fixture-observer-sight";
 import assert from "node:assert/strict";
 import {
@@ -88,25 +95,22 @@ assert.deepEqual(blocked.world.creatures.target, {
 assert.deepEqual(blocked.world.losses, {});
 
 const reactionRules = [...barRules, rebuke];
-const toppleFirst = barbarian(
-  world(wizard),
-  [
-    true,
-    [8],
-    false,
-    false,
-    true,
-    true,
-    true,
-    [3],
-    [3, 4],
-    [6],
-    true,
-    true,
-    [4, 6],
-  ],
-  reactionRules,
-);
+const toppleFirstAnswers = [
+  true,
+  [8],
+  false,
+  false,
+  true,
+  true,
+  true,
+  [3],
+  [3, 4],
+  [6],
+  true,
+  true,
+  [4, 6],
+];
+const toppleFirst = barbarian(world(wizard), toppleFirstAnswers, reactionRules);
 assert.deepEqual(toppleFirst.questions.slice(3), [
   "maul damage first?",
   "maul Topple?",
@@ -686,24 +690,64 @@ const damage: DamageOccurrence = {
   target: maul.target,
   amount: 8,
 };
-assert.throws(
-  () => run(applyDamage(damage), toppleFirst.world, []),
-  /Repeated damage/,
+const retaliation: DamageOccurrence = {
+  id: "maul Hellish Rebuke",
+  source: "target",
+  target: "striker",
+  amount: 5,
+};
+function throughSave<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
+// The admitted maul returns from a save at every question. Neither its hit nor
+// the Wizard's retaliation is dealt again, there or after it has finished.
+const reactions = { rules: reactionRules };
+const admittedMaul = () => resolveAttack(maul, reactionRules, collect);
+let maulTurn: Turn<unknown> = admit(
+  openBattle(world(wizard)),
+  admittedMaul(),
+  reactions,
 );
-assert.throws(
-  () =>
-    run(
-      applyDamage({
-        id: "maul Hellish Rebuke",
-        source: "target",
-        target: "striker",
-        amount: 10,
-      }),
-      lethalRebuke.world,
-      [],
-    ),
-  /Repeated damage: maul Hellish Rebuke/,
-);
+for (const [index, value] of toppleFirstAnswers.entries()) {
+  assert.equal(maulTurn.kind, "waiting");
+  const restored: Turn<unknown> = revisit(
+    throughSave(maulTurn.battle),
+    maulTurn.admission,
+    admittedMaul(),
+    reactions,
+  );
+  assert.equal(restored.kind, "waiting", "The maul lost an owed question");
+  assert.equal(restored.question.prompt, toppleFirst.questions[index]);
+  maulTurn = answer(
+    restored.battle,
+    restored.question,
+    value,
+    admittedMaul(),
+    reactions,
+  );
+}
+assert.equal(maulTurn.kind, "finished");
+assert.deepEqual(maulTurn.battle.world, toppleFirst.world);
+for (const repeat of [
+  admittedMaul,
+  () => applyDamage(damage),
+  () => applyDamage(retaliation),
+]) {
+  const again: Turn<unknown> = revisit(
+    throughSave(maulTurn.battle),
+    maulTurn.admission,
+    repeat(),
+    reactions,
+  );
+  assert.equal(again.kind, "settled", "The finished maul ran again");
+  assert.equal(again.battle.world.creatures.target.hp, 5);
+  assert.equal(again.battle.world.creatures.striker.hp, 20);
+  assert.deepEqual(again.battle.world.losses, toppleFirst.world.losses);
+}
+// Another run is another admission, whatever its label.
+const nextMaul = run(applyDamage(damage), toppleFirst.world, []);
+assert.equal(toppleFirst.world.creatures.target.hp, 5);
+assert.deepEqual(nextMaul.result, { ...damage, hpLoss: 5 });
 
 function* staleAC() {
   const snapshot = yield* read(({ creatures }) => creatures.target);
@@ -801,5 +845,5 @@ for (const [label, trial] of Object.entries({
   console.log(label, trial.questions.join(" → "));
 }
 console.log(
-  "Healing used current HP. Duplicate attack and retaliation damage were rejected. Exact cleanup preserved the replacement.",
+  "Healing used current HP. A revisited admission repeated neither its hit nor its retaliation. A new admission with an old label dealt its own damage. Exact cleanup preserved the replacement.",
 );

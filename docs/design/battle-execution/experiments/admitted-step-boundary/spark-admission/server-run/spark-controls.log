@@ -1,0 +1,187 @@
+== none (exit 0)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== label (exit 1)
+FAIL 1 same admission, new label: Expected values to be strictly equal: 14 !== 18 
+FAIL 2 new admission, same label: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 3 pause inside the response
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 8 different procedure on return: Missing expected exception: answer with another Spark
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== payload (exit 1)
+PASS 1 same admission, new label
+FAIL 2 new admission, same label: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+FAIL 3 pause inside the response: Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { creatures: { striker: { ac: 15, hp: 22, ... losses: { + '["striker","target",4]': 4 - Sparkle: 4 }, turn: 1 } 
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 8 different procedure on return: Missing expected exception: answer with another Spark
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== finished-admission-runs-again (exit 1)
+FAIL 1 same admission, new label: Expected values to be strictly equal: 14 !== 18 
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+FAIL 4 two applications in one parent: Expected values to be strictly equal: 10 !== 14 
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: the older admission + actual - expected + 'waiting' - 'settled' 
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== finish-at-damage (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+FAIL 3 pause inside the response: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 5 same answer twice: Expected values to be strictly equal: + actual - expected + 'refused' - 'waiting' 
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Expected values to be strictly equal: + actual - expected + 'refused' - 'finished' 
+FAIL 8 different procedure on return: Missing expected exception: revisit with no damage
+FAIL 9 label is not the question: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 10 pause after an effect ends: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+== unchecked-answer (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+FAIL 5 same answer twice: second Spark Hellish Rebuke? + actual - expected + 'waiting' - 'refused' 
+PASS 6 admission never issued
+FAIL 7 older step while another waits: an older admission's answer + actual - expected + 'waiting' - 'refused' 
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== waiting-shows-the-admitted-world (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+FAIL 3 pause inside the response: Expected values to be strictly equal: 22 !== 18 
+FAIL 4 two applications in one parent: Admission 1 did not return to its question
+FAIL 5 same answer twice: Admission 1 did not return to its question
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Admission 1 did not return to its question
+FAIL 8 different procedure on return: Admission 1 did not return to its question
+FAIL 9 label is not the question: Admission 1 did not return to its question
+FAIL 10 pause after an effect ends: Admission 1 did not return to its question
+== refusal-shows-the-admitted-world (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+FAIL 5 same answer twice: HP shown with the refusal 22 !== 18 
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { settled: 1, waiting: { answers: [], from: { ... dead: false, + hp: 18, - hp: 14, maxHp: 22, reaction: true, slot: true } }, losses: { + Spark: 4 - Spark: 8 }, turn: 1 } } 
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== admission-zero-is-settled (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+FAIL 6 admission never issued: Missing expected exception.
+PASS 7 older step while another waits
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== answer-ignores-the-admission (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: an older admission's answer + actual - expected + 'waiting' - 'refused' 
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== revisit-ignores-the-admission (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: the older admission + actual - expected + 'waiting' - 'settled' 
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== admit-over-a-waiting-one (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+FAIL 7 older step while another waits: Missing expected exception.
+PASS 8 different procedure on return
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== return-at-another-position (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+FAIL 8 different procedure on return: Missing expected exception: revisit with 20 damage
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== return-without-the-question (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+FAIL 8 different procedure on return: Missing expected exception: revisit with no damage
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
+== question-label-must-match (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+PASS 8 different procedure on return
+FAIL 9 label is not the question: Expected values to be strictly equal: + actual - expected + 'refused' - 'waiting' 
+PASS 10 pause after an effect ends
+== position-before-saving (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+PASS 7 older step while another waits
+PASS 8 different procedure on return
+PASS 9 label is not the question
+FAIL 10 pause after an effect ends: Admission 1 did not return to its question
+== none in composition-series/run.ts (exit 0)
+== finished-admission-runs-again in composition-series/run.ts (exit 1)
+{"case":"admission","registration":[],"first":{"label":"author rename repeats damage after reload","actual":14,"expected":18},"replay":[],"answered":0}
+== settled-reported-as-waiting in composition-series/run.ts (exit 1)
+{"case":"admission","registration":[],"first":{"label":"revisited Spark","actual":"waiting","expected":"settled"},"replay":[],"answered":0}
+== none in ordered-hit/trial.ts (exit 0)
+== finished-admission-runs-again in ordered-hit/trial.ts (exit 1)
+AssertionError [ERR_ASSERTION]: The finished maul ran again
+== finish-at-damage in ordered-hit/trial.ts (exit 1)
+AssertionError [ERR_ASSERTION]: The maul lost an owed question
+Every control was caught first at its expected check.

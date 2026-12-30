@@ -1,0 +1,18 @@
+composition-series 0
+ordered-hit-pressure 0
+diverse-pending-work 0
+ordered-hit-authority 0
+roll-mode-probe 0
+brutal-strike-roll-sources 0
+aura-shield-after-spikes 0
+aura-replacement-ray-shield 0
+topple-prone-brutal-strike 0
+ordered-hit-trial 0
+spark-rows 0
+aura-sighted 0
+aura-blinded 0
+rebuke-self-source 0
+rebuke-sight-per-source 0
+spark-controls 0
+rebuke-sight-per-source-control 0
+aura-drop-live-source 1, expected 1

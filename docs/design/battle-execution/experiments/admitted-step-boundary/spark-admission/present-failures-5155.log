@@ -1,0 +1,8 @@
+Repeated Spark, renamed after load: 14 HP (required 18)
+Fresh run with identical damage proposal: Repeated damage: Spark
+New Ray, same label as Spark: Repeated damage: Spark (required 14 HP)
+New Ray, different label: hit 16 vs AC 15, 14 HP
+Pause at Rebuke, same label: refused, the owed question is lost
+Pause at Rebuke, renamed: question returns at 14 HP (required 18)
+Spark then same-label Ray in one parent: refused (required 14 HP)
+Same answer delivered again after a rename: 14 HP (required 18)
