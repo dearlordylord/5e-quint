@@ -552,7 +552,7 @@ export const withCat = (
       companionId: catId,
       identity: {
         tag: "retainedBetweenBattles",
-        durableCompanionId: "durable:cat",
+        durableCompanionId: `durable:${catId}`,
       },
       protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
       catalog: statBlockCatalog,
