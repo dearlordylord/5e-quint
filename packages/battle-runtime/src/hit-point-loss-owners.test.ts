@@ -39,6 +39,20 @@ const setsHitPoints = (property: ts.ObjectLiteralElementLike): boolean =>
     property.initializer.name.text === "hp"
   );
 
+/** Whether a call ends a creature's knock-out and leaves its Hit Points as they are. */
+const keepsHitPoints = ({ arguments: given }: ts.CallExpression): boolean => {
+  const [creature, hitPoints] = given;
+  return (
+    creature !== undefined &&
+    hitPoints !== undefined &&
+    ts.isIdentifier(creature) &&
+    ts.isPropertyAccessExpression(hitPoints) &&
+    hitPoints.name.text === "hp" &&
+    ts.isIdentifier(hitPoints.expression) &&
+    hitPoints.expression.text === creature.text
+  );
+};
+
 /** Whether the code copies a creature with other Hit Points, or has it done. */
 function writesHitPoints(code: string): boolean {
   let writes = false;
@@ -49,7 +63,8 @@ function writesHitPoints(code: string): boolean {
         node.properties.some(setsHitPoints)) ||
       (ts.isCallExpression(node) &&
         ts.isIdentifier(node.expression) &&
-        WRITERS.has(node.expression.text)) ||
+        WRITERS.has(node.expression.text) &&
+        !keepsHitPoints(node)) ||
       (ts.isBinaryExpression(node) &&
         node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
         ts.isPropertyAccessExpression(node.left) &&
@@ -91,9 +106,20 @@ describe("who changes a creature's Hit Points", () => {
     "const hurt = { ...target, hp: Hp(Number(target.hp) - damage) };",
     "const hp = Hp(0); const hurt = { ...target, hp };",
     "const hurt = battleCreatureStateWithDamageProjection(target, loss);",
+    "const awake = battleCreatureStateWithoutKnockOut(target, Hp(0), conditions);",
+    "const awake = battleCreatureStateWithoutKnockOut(target, other.hp, conditions);",
     "target.hp = Hp(0);",
   ])("control: it finds %s", (code) => {
     expect(writesHitPoints(code)).toBe(true);
+  });
+
+  // First aid wakes a knocked-out creature at the 1 Hit Point it has.
+  test("control: ending a knock-out at the same Hit Points isn't a change", () => {
+    expect(
+      writesHitPoints(
+        "const awake = battleCreatureStateWithoutKnockOut(target, target.hp, conditions);",
+      ),
+    ).toBe(false);
   });
 
   test("control: showing Hit Points isn't a change", () => {
