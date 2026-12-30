@@ -104,6 +104,8 @@ export function play(
   answers: Answers,
   options: {
     readonly restore?: boolean;
+    /** Fills that come with the act, such as who can react to the casting. */
+    readonly opening?: readonly BattleFill[];
     readonly onWindow?: (
       window: Window,
       state: BattleState,
@@ -120,7 +122,7 @@ export function play(
   let operation: BattleRuntimeTransactionOperation = {
     kind: "ordinarySubject",
     subject,
-    fills: [],
+    fills: options.opening ?? [],
   };
   for (let step = 0; step < 80; step += 1) {
     const result = settleBattleRuntimeTransaction({
