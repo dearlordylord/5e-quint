@@ -191,11 +191,7 @@ Higher-Level Spell Slot" and "Glyph of Warding", and `rules-glossary.md`,
 and Readied/stored spell timing under-specified. Upcasting sets the spell's
 level for that casting, and Readied spells release when the Reaction fires.
 
-**Implementation limit:** An area spell's opening question at cast or release
-does not evaluate Blindsight or Truesight and may omit a creature visible only
-via those senses (or skip asking); the cast itself evaluates them and accepts
-the choice even after the save unless that creature's rolled save was already
-submitted. Sculpt Spells does not yet offer choices for Wall of Fire, Wind Wall,
+**Implementation limit:** Sculpt Spells does not yet offer choices for Wall of Fire, Wind Wall,
 or Moonbeam (initial or later saves), Hellish Rebuke (Reaction), or Searing
 Smite.
 

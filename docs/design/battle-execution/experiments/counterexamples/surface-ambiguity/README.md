@@ -17,10 +17,28 @@ has reviewed this. Nothing is repaired. Scenes:
 where each red scene is a `test.fails`, and
 [what is right](../../../../../../packages/battle-runtime/src/hunt-surface-ambiguity-lawful.test.ts).
 
-**Next question.** Whoever repairs sight decides first what the battle does when
-the table says nothing about a target in fog: ask as an attack does
-(`targetSightFacts`), or trust the table to leave the target out, as `requiresSight`
-does now.
+**Repaired since: row 2 below.** The nine spells whose question already said
+that sight is needed now enforce it. The rest of this page describes the base
+named above. The choice was to ask as an attack does. The question says that the
+caster must see its targets, and takes `targetSightFacts` with the distance.
+Trusting the table to leave a target out was dropped, because the battle alone
+knows that a creature is Invisible, and a table that volunteered fog was refused.
+One procedure decides for the offer and for the answer
+([spell-target-sight.ts](../../../../../../packages/battle-runtime/src/battle-reducer/spell-target-sight.ts),
+on the shared decision of
+[ruling A106](../../../../../assumptions/space-sight-movement-and-areas.md#a106-sight-is-one-decision-the-table-gives-the-geometry-it-turns-on)).
+Two objections shaped it:
+
+- A caster with Truesight or Blindsight may target what others can't see. The
+  battle didn't know the senses that class features and species traits grant, so
+  it now records them when a character enters.
+- The battle works out an interrupted spell again after a Reaction. A caster that
+  the Reaction drops sees nobody, yet its darts are in the air. So a target counts
+  as seen from the moment it is chosen. A glyph's stored spell never asks, since
+  it targets whoever triggered it.
+
+**Next question.** Rows 1 and 3: how do the 15 records say that their target must
+be seen, without the spells vanishing from battle?
 
 ## What goes wrong, the lowest level first
 

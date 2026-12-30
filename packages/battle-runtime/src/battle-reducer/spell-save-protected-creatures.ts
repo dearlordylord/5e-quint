@@ -118,7 +118,7 @@ export function spellSaveProtectedCreaturesHole(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly protection: SpellSaveProtectedCreaturesForCast;
-  /** Undefined at discovery, which passes spells no senses (A164). */
+  /** Undefined where the battle's own record of the senses is read. */
   readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly affects:
     | { readonly kind: "area" }

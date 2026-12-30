@@ -309,11 +309,12 @@ describe('Sculpt Spells chooses from "other creatures that you can see"', () => 
   const offersProtection = (holes: readonly BattleHole[]) =>
     labels(holes).includes(PROTECTED_CREATURES_LABEL);
 
-  // The reducer is told the caster's senses; discovery isn't yet (A164).
+  // The offer and the question count the same senses.
   test.each(SIGHT_CASES)("$name", (sightCase) => {
     const session = battleWith(sightCase, fighterId);
-    const { subject } = castAct(session, "burning_hands", 1);
+    const { subject, initialHoles } = castAct(session, "burning_hands", 1);
     const { table, holes } = askedAtTheTable(session, subject);
+    expect(initialHoles).toEqual(holes);
     if (sightCase.blinded === true && sightCase.needs === false) {
       expect(holes.map(({ kind }) => kind)).toEqual(["savingThrowOutcome"]);
       return;
