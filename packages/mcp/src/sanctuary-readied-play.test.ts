@@ -10,6 +10,7 @@ import {
   attacksFrom,
   castsAt,
   hits,
+  rolls,
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -21,6 +22,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import {
@@ -28,7 +30,6 @@ import {
   cannotCancel,
   createsSanctuaryCleric,
   losesTheAttack,
-  offersNoNewTarget,
   newSpellTarget,
   newTarget,
   openQuestion,
@@ -37,6 +38,7 @@ import {
   refusal,
   sanctuaryQuestion,
   turnsSpellTo,
+  turnsTo,
   wards,
 } from "./sanctuary-answers.test-support.ts";
 
@@ -48,11 +50,12 @@ const createsWizard = (table: Table) =>
   createsCharacter(table, {
     name: WIZARD,
     classPath: ["class_wizard"],
+    // Enough Hit Points to stay up after the Ogre's hit.
     abilityScores: { str: 8, dex: 13, con: 14, int: 15, wis: 12, cha: 10 },
     options: [
       "background_soldier",
       "species_human",
-      "two_and_one:str:con",
+      "two_and_one:con:str",
       "option_b",
       "fire_bolt",
       "shield",
@@ -101,12 +104,14 @@ const hp = (played: Played, id: string) => Number(hitPointsOf(played, id));
 /**
  * The Ogre readies an attack, and the Cleric wards itself and reports the
  * trigger. The Ogre releases the attack at the Cleric and saves first. The
- * tools offer it no other target.
+ * tools offer the Wizard, which the Ogre can also attack (ASSUMPTIONS.md
+ * A226).
  */
 async function readiedAttackAtWarded(table: Table) {
   await startsBattle(table, [
     { id: OGRE, initiative: 20 },
     { id: CLERIC, initiative: 10 },
+    { id: WIZARD, initiative: 5 },
   ]);
   await table.act(({ label }) => label === "Ready", [readiesAttack]);
   await table.endTurn();
@@ -119,15 +124,17 @@ async function readiedAttackAtWarded(table: Table) {
     table.react(offered, "releaseReadiedAttack", [attacksFrom(CLERIC, 5)]),
   ).rejects.toThrow("Nobody answers");
   const ward = await openQuestion(table);
-  expect(sanctuaryQuestion(ward).choices).toEqual([]);
-  await offersNoNewTarget(table);
+  expect(sanctuaryQuestion(ward).choices).toEqual([WIZARD]);
   for (const targetId of [OGRE, CLERIC]) {
     expect(await refusal(table, newTarget(ward, targetId, 5))).toContain(
       "isn't one of the creatures",
     );
   }
+  expect(await refusal(table, newTarget(ward, WIZARD, 30))).toContain(
+    "can't be made against wizard as its new target",
+  );
   expect(await refusal(table, FAILS_WITHOUT_OUTCOME)).toContain(
-    "needs failedOutcome loseAttackOrSpell",
+    "needs failedOutcome: a new target",
   );
   await cannotCancel(table);
   return table.played("read_battle_state", {});
@@ -206,6 +213,49 @@ describe.each(SURFACES)(
             rollsTwos,
           ]);
           expect(hp(after, CLERIC)).toBeLessThan(hp(before, CLERIC));
+          expect(reactionIsAvailable(after, OGRE)).toBe(false);
+          await table.goesOn();
+        });
+      },
+    );
+
+    it(
+      "a failed save turns the Ogre's readied attack to the Wizard, whose Shield turns the hit",
+      { timeout: 300_000 },
+      async () => {
+        await Table.open(surface, async (table) => {
+          const before = await readiedAttackAtWarded(table);
+          // 14 hits the Wizard's Armor Class of 11, and misses 16 with Shield.
+          const hit = await table.settle(before, [
+            turnsTo(WIZARD, 5),
+            rolls(14),
+          ]);
+          expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
+          const shielded = await table.react(
+            hit,
+            "castTriggeredReactionSpell",
+            [],
+          );
+          for (const id of [CLERIC, WIZARD]) {
+            expect(hp(shielded, id)).toBe(hp(before, id));
+          }
+          expect(reactionIsAvailable(shielded, OGRE)).toBe(false);
+          expect(reactionIsAvailable(shielded, WIZARD)).toBe(false);
+          await table.goesOn();
+        });
+      },
+    );
+
+    it(
+      "a failed save turns the Ogre's readied attack to the Wizard, and it hits",
+      { timeout: 300_000 },
+      async () => {
+        await Table.open(surface, async (table) => {
+          const before = await readiedAttackAtWarded(table);
+          const hit = await table.settle(before, [turnsTo(WIZARD, 5), hits]);
+          const after = await table.passesOnce(hit, [rollsTwos]);
+          expect(hp(after, WIZARD)).toBeLessThan(hp(before, WIZARD));
+          expect(hp(after, CLERIC)).toBe(hp(before, CLERIC));
           expect(reactionIsAvailable(after, OGRE)).toBe(false);
           await table.goesOn();
         });
