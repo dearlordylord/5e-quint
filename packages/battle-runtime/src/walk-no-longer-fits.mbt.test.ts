@@ -110,7 +110,11 @@ function createDriver() {
     );
   /** Damage that may drop A, which the table then takes as ordinary damage. */
   const deals = (die: number) => {
-    t().damage([die]);
+    const hole = t().hole("rolledDice");
+    // The Ray can drop A between the Club's hit and its damage. The Runtime then
+    // doubles the Club's die, which changes nothing at 0 Hit Points.
+    const isDoubled = "critical" in hole && hole.critical === true;
+    t().damage(isDoubled ? [die, 1] : [die]);
     if (t().asks() === "attackDamageDisposition") t().ordinaryDamage();
   };
   const move = { tag: "runtimeCommand", actorId: A, command: "move" } as const;
