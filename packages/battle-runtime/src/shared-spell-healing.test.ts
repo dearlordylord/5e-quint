@@ -9,11 +9,22 @@ import {
   begun,
   commandAct,
   onlyHole,
+  openedPlay,
+  playedThrough,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
-import { findSteedUnitId, steedId } from "./find-steed.test-support.ts";
-import { discoverBattleActs } from "./index.ts";
+import {
+  damageRollFillWithGroups,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  findSteedUnitId,
+  secondSteedId,
+  steedId,
+  withSteed,
+} from "./find-steed.test-support.ts";
+import { battleTablePositionId, discoverBattleActs } from "./index.ts";
 import {
   commanded,
   creature,
@@ -33,6 +44,10 @@ import {
   withHitPoints,
 } from "./steed-bonus-actions.test-support.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  spellAct,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const wounded = (play: BattlePlay, rider: number, steed: number) =>
@@ -146,6 +161,51 @@ describe("Life Bond", () => {
     expect(hpOf(cured, riderId)).toBe(50 + CURED);
     expect(hpOf(cured, steedId)).toBe(5);
     expect(commandAct(cured, "shareRegainedHitPoints")).toBeUndefined();
+  });
+
+  test("tells apart the shares of two casters", () => {
+    const massCureWounds = spellRecord("mass_cure_wounds");
+    const first = beside("celestial", {
+      preparedSpells: [spellRecord(findSteedUnitId), massCureWounds],
+      spellSlots: [
+        { spellLevel: 2, count: 1 },
+        { spellLevel: 5, count: 1 },
+      ],
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord(findSteedUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    });
+    const secondCasters = ended(ended(first));
+    const second = openedPlay(
+      withSteed(secondCasters.session, {
+        combatantId: secondSteedId,
+        positionId: battleTablePositionId("second-steed-space"),
+      }),
+    );
+    const firstCasters = ended(ended(second));
+    const start = [riderId, steedId, spellTargetId, secondSteedId].reduce(
+      (play, id) => withHitPoints(play, id, 5),
+      firstCasters,
+    );
+    const cured = playedThrough(
+      start,
+      spellAct({ session: start.session, spellId: "mass_cure_wounds" }),
+      (hole) =>
+        hole.kind === "spellTargetList"
+          ? spellTargetListFill(hole, riderId, "mass_cure_wounds", [
+              riderId,
+              spellTargetId,
+            ])
+          : damageRollFillWithGroups(hole, [[1, 1, 1, 1, 1]]),
+    );
+    const texts = discoverBattleActs(cured.session).map(
+      ({ label, summary }) => `${label}\n${summary}`,
+    );
+    expect(texts).toEqual([
+      expect.stringContaining(`${steedId} is from ${riderId}`),
+      expect.stringContaining(`${secondSteedId} is from ${spellTargetId}`),
+    ]);
   });
 
   test("refuses each wrong answer, and then takes the right one", () => {

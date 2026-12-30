@@ -1009,6 +1009,11 @@ function tableReportSummary(
   if (subject.command === "saveToStayMounted")
     return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
   if (subject.command === "mountCreature") return `Mount ${subject.mountId}.`;
+  if (subject.command === "shareRegainedHitPoints") {
+    const summonerId = state.combatants.get(subject.actorId)?.summoning
+      ?.summonerId;
+    return `Report how far ${subject.actorId} is from ${summonerId}, to share the Hit Points that ${summonerId} regained.`;
+  }
   if (subject.command === "reportLightExposure") {
     return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
   }
