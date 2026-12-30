@@ -940,6 +940,10 @@
   repeat its saving throw against Sleep or the Cockatrice's Bite repeats it at
   the end of the first turn it takes after it is revived. It used to be never
   asked for.
+- Fixed: Chromatic Orb, Ice Knife's burst and Heat Metal ask for the Resistance
+  die of the creature they damage. A die of Resistance or Ray of Enfeeblement
+  that an SDK host sends before the damage asks for it is refused at once, in
+  every act; it used to block the battle.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target

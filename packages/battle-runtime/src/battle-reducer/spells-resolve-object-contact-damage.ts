@@ -27,7 +27,11 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  type DamageType,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import { Result } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -104,7 +108,9 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
+  spellDamageReductionRollChecks,
   type DamageTaken,
+  type SpellDamageReductionConsumption,
 } from "./damage-helpers.ts";
 import {
   resolvedSpellDamageApplication,
@@ -711,7 +717,9 @@ function resolveObjectContactDamage(input: {
       input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
       input.fillSet.objectContactSavingThrowOutcome !== undefined ||
       input.fillSet.objectDropResolution !== undefined ||
-      input.fillSet.sourceDamageRollPenaltyRolls.length > 0
+      input.fillSet.sourceDamageRollPenaltyRolls.length +
+        input.fillSet.spellDamageReductionRolls.length >
+        0
     ) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
       return invalidResult(
@@ -792,61 +800,19 @@ function resolveObjectContactDamage(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const resolvedDamageTargets: BattleDamageTarget<DamageTaken>[] = [];
-  const unresolvedSourcePenaltyHoles: BattleOrdinaryHole[] = [];
-  for (const damageTarget of damageTargets) {
-    const check = applyAvailableSourceDamageRollPenalty(
-      sourceCombatant,
-      damageTarget.damage,
-      damageRoll.holeId,
-      sourceDamageRollPenaltyRollForDamageRoll(
-        input.fillSet.sourceDamageRollPenaltyRolls,
-        sourceCombatant,
-        damageTarget.damage,
-        damageRoll.holeId,
-      ),
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (check.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.errorState,
-        "invalidFill",
-        damageRollAdjustmentRefusal(
-          check,
-          "Source damage roll penalty does not match an active source-side damage penalty.",
-        ),
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (check.tag === "needsHoles") {
-      unresolvedSourcePenaltyHoles.push(...check.holes);
-      continue;
-    }
-    resolvedDamageTargets.push({
-      target: damageTarget.target,
-      damage: damageTakenByTarget(
-        input.state,
-        damageTarget.target,
-        damageByTypeWithCurseDamage(
-          input.state,
-          check.damageByType,
-          spellCurseDamageTo(
-            damageRollResolution.curseDamage,
-            damageTarget.target.combatantId,
-          ),
-        ),
-      ),
-    });
-  }
-  const missingSourcePenaltyHoles = deduplicateBattleHolesById(
-    unresolvedSourcePenaltyHoles,
-  );
-  if (isReadonlyArrayNonEmpty(missingSourcePenaltyHoles)) {
-    return needsHolesResult(needsHolesState, input.subject, [
-      ...missingSourcePenaltyHoles,
-    ]);
-  }
+  const lowered = objectContactDamageAfterLoweringDice({
+    state: input.state,
+    fillSet: input.fillSet,
+    sourceCombatant,
+    damageRollHoleId: damageRoll.holeId,
+    curseDamage: damageRollResolution.curseDamage,
+    damageTargets,
+  });
+  if (lowered.tag === "invalid")
+    return invalidResult(input.errorState, "invalidFill", lowered.message);
+  if (lowered.tag === "needsHoles")
+    return needsHolesResult(needsHolesState, input.subject, lowered.holes);
+  const resolvedDamageTargets = lowered.targets;
   const concentrationSaves = resolvedDamageTargets.flatMap(
     ({ target, damage }) =>
       damageLifecycleConcentrationSavingThrowHoles({
@@ -1184,11 +1150,7 @@ function resolveObjectContactDamage(input: {
 
       return resolvedSpellDamageApplication(
         state,
-        {
-          ...damageTarget.damage,
-          targetId,
-          spellDamageReductionConsumption: { kind: "none" },
-        },
+        { ...damageTarget.damage, targetId },
         false,
         {
           concentrationSavingThrow:
@@ -1636,7 +1598,6 @@ function objectContactDamageUnrelatedFillsMessage(
       fillSet.reactionSpellTargetFacts.length > 0) ||
     fillSet.duplicateHitInterceptionRoll !== undefined ||
     fillSet.movement !== undefined ||
-    fillSet.spellDamageReductionRolls.length > 0 ||
     fillSet.attackBurstDamageRoll !== undefined ||
     fillSet.healingRoll !== undefined
   ) {
@@ -1725,4 +1686,95 @@ function objectContactDamageWithAbilityModifiers(
           ),
         },
       };
+}
+
+/**
+ * Each holder's damage after the caster's Ray of Enfeeblement 1d8
+ * (spells.md:4499) and the holder's Resistance die (spells.md:4632).
+ */
+function objectContactDamageAfterLoweringDice(input: {
+  readonly state: BattleState;
+  readonly fillSet: OkSpellFillSet;
+  readonly sourceCombatant: BattleCreatureState | undefined;
+  readonly damageRollHoleId: BattleHoleId;
+  readonly curseDamage: Parameters<typeof spellCurseDamageTo>[0];
+  readonly damageTargets: readonly BattleDamageTarget<
+    ReadonlyMap<DamageType, number>
+  >[];
+}):
+  | {
+      readonly tag: "ok";
+      readonly targets: readonly BattleDamageTarget<
+        DamageTaken & {
+          readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+        }
+      >[];
+    }
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    } {
+  const penalized = input.damageTargets.map(({ target, damage }) => ({
+    target,
+    check: applyAvailableSourceDamageRollPenalty(
+      input.sourceCombatant,
+      damage,
+      input.damageRollHoleId,
+      sourceDamageRollPenaltyRollForDamageRoll(
+        input.fillSet.sourceDamageRollPenaltyRolls,
+        input.sourceCombatant,
+        damage,
+        input.damageRollHoleId,
+      ),
+    ),
+  }));
+  const refused = penalized.find(({ check }) => check.tag === "invalid");
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (refused?.check.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        refused.check,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
+    };
+  /* v8 ignore stop -- @preserve */
+  const penaltyHoles = deduplicateBattleHolesById(
+    penalized.flatMap(({ check }) =>
+      check.tag === "needsHoles" ? [...check.holes] : [],
+    ),
+  );
+  if (isReadonlyArrayNonEmpty(penaltyHoles))
+    return { tag: "needsHoles", holes: penaltyHoles };
+  const reduction = spellDamageReductionRollChecks(
+    penalized.flatMap(({ target, check }) =>
+      check.tag === "ok"
+        ? [
+            {
+              target,
+              damageByType: damageByTypeWithCurseDamage(
+                input.state,
+                check.damageByType,
+                spellCurseDamageTo(input.curseDamage, target.combatantId),
+              ),
+            },
+          ]
+        : [],
+    ),
+    input.fillSet.spellDamageReductionRolls,
+  );
+  if (reduction.tag !== "ok") return reduction;
+  return {
+    tag: "ok",
+    targets: reduction.reductions.map(
+      ({ target, damageByType, consumption }) => ({
+        target,
+        damage: {
+          ...damageTakenByTarget(input.state, target, damageByType),
+          spellDamageReductionConsumption: consumption,
+        },
+      }),
+    ),
+  };
 }

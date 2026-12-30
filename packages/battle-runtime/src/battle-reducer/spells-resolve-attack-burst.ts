@@ -108,6 +108,8 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
+  spellDamageReductionRollChecks,
+  type SpellDamageReductionConsumption,
   type DamageTaken,
 } from "./damage-helpers.ts";
 import {
@@ -590,6 +592,7 @@ function attackBurstHitDamage(stage: {
       damageRoll.holeId,
     ),
     spellDamageReductionRolls: stage.fillSet.spellDamageReductionRolls,
+    laterDamageChecksTheRest: true,
   });
   if (reduction.tag === "needsHoles")
     return {
@@ -1425,6 +1428,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     ...input.fillSet.sourceDamageRollPenaltyRolls.filter(
       (fill) => fill.holeId === attackExpectedSourcePenaltyHole?.holeId,
     ),
+    ...[attackHit.reductionRoll].filter((roll) => roll !== undefined),
   ].map((fill) => fill.holeId);
   const attackProgress = {
     sourceProcedureRef: input.invocation.sourceProcedureRef,
@@ -1509,7 +1513,9 @@ function resolveAttackBurstDamageLifecycle(
     { tag: "continue" }
   >,
 ): BattleResolutionResult {
-  const dispositions = resolveAttackBurstDispositions(context);
+  const reduced = resolveAttackBurstReductions(context);
+  if (reduced.tag !== "continue") return reduced;
+  const dispositions = resolveAttackBurstDispositions(reduced);
   if (dispositions.tag !== "continue") return dispositions;
   const concentration = resolveAttackBurstConcentration(dispositions);
   if (concentration.tag !== "continue") return concentration;
@@ -1748,7 +1754,8 @@ function resolveAttackBurstSourcePenalty(
   return { ...context, burstSourcePenalty };
 }
 
-function resolveAttackBurstDispositions(
+/** Each failed target's Resistance die against the burst (spells.md:4632). */
+function resolveAttackBurstReductions(
   context: Extract<
     ReturnType<typeof resolveAttackBurstSourcePenalty>,
     { tag: "continue" }
@@ -1761,32 +1768,69 @@ function resolveAttackBurstDispositions(
     burstSourcePenalty,
     burstDamageRollResolution,
   } = context;
-  const burstDamageByTargetId = new Map(
-    failedTargets.flatMap((targetId): readonly [CombatantId, DamageTaken][] => {
-      const burstTarget = damagedByAttack.combatants.get(targetId);
+  const reduction = spellDamageReductionRollChecks(
+    failedTargets.flatMap((targetId) => {
+      const target = damagedByAttack.combatants.get(targetId);
       /* v8 ignore start -- @preserve -- Internal replay invariant: validated Ice Knife save outcomes name roster targets, and a failed save reaches this projection only after the burst damage roll is filled. */
-      if (burstTarget === undefined || input.fillSet.damageRoll === undefined) {
+      if (target === undefined || input.fillSet.damageRoll === undefined) {
         return [];
       }
       /* v8 ignore stop -- @preserve */
       return [
-        [
-          targetId,
-          damageTakenByTarget(
+        {
+          target,
+          damageByType: damageByTypeWithCurseDamage(
             damagedByAttack,
-            burstTarget,
-            damageByTypeWithCurseDamage(
-              damagedByAttack,
-              burstSourcePenalty.damageByType,
-              spellCurseDamageTo(
-                burstDamageRollResolution.curseDamage,
-                targetId,
-              ),
-            ),
+            burstSourcePenalty.damageByType,
+            spellCurseDamageTo(burstDamageRollResolution.curseDamage, targetId),
           ),
-        ],
+        },
       ];
     }),
+    input.fillSet.spellDamageReductionRolls,
+  );
+  if (reduction.tag === "invalid")
+    return invalidResult(input.input.state, "invalidFill", reduction.message);
+  if (reduction.tag === "needsHoles")
+    return needsHolesResult(
+      input.input.state,
+      input.input.subject,
+      reduction.holes,
+    );
+  return {
+    ...context,
+    burstReductionByTargetId: new Map(
+      reduction.reductions.map((reduced) => [
+        reduced.target.combatantId,
+        reduced,
+      ]),
+    ),
+  };
+}
+
+function resolveAttackBurstDispositions(
+  context: Extract<
+    ReturnType<typeof resolveAttackBurstReductions>,
+    { tag: "continue" }
+  >,
+) {
+  const { input, damagedByAttack, burstReductionByTargetId } = context;
+  const burstDamageByTargetId = new Map(
+    Array.from(
+      burstReductionByTargetId,
+      ([targetId, { target, damageByType, consumption }]): readonly [
+        CombatantId,
+        DamageTaken & {
+          readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+        },
+      ] => [
+        targetId,
+        {
+          ...damageTakenByTarget(damagedByAttack, target, damageByType),
+          spellDamageReductionConsumption: consumption,
+        },
+      ],
+    ),
   );
   const burstDamageDispositionHoles = Array.from(
     burstDamageByTargetId,
@@ -2044,11 +2088,7 @@ function applyAttackBurstDamage(
 
             return resolvedSpellDamageApplication(
               state,
-              {
-                ...damage,
-                targetId,
-                spellDamageReductionConsumption: { kind: "none" },
-              },
+              { ...damage, targetId },
               false,
               {
                 concentrationSavingThrow:
@@ -2198,6 +2238,9 @@ function burstInputAfterAttack(
         input.fillSet.sourceDamageRollPenaltyRolls.filter(
           (fill) => !completedIds.has(fill.holeId),
         ),
+      spellDamageReductionRolls: input.fillSet.spellDamageReductionRolls.filter(
+        (fill) => !completedIds.has(fill.holeId),
+      ),
       saveGatedConditionWithRepeatDamageRepeatSaves:
         input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
           (fill) => !completedIds.has(fill.holeId),
