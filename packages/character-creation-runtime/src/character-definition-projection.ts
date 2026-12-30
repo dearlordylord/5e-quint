@@ -281,7 +281,7 @@ type CharacterDefinitionReaders = {
 };
 
 function inspectCharacterDefinitionLinks(
-  unit: AuthoredUnitFacts | UnitRecord,
+  unit: AuthoredUnitFacts,
   readers: CharacterDefinitionReaders,
   issues: CharacterDefinitionAdmissionIssue[],
 ): void {
@@ -314,7 +314,7 @@ function inspectCharacterDefinitionLink(
     readonly link: SurfaceAuthoredRelation;
     readonly issues: CharacterDefinitionAdmissionIssue[];
     readonly owningClassName:
-      | Extract<UnitRecord, { readonly kind: "class" }>["className"]
+      | Extract<AuthoredUnitFacts, { readonly kind: "class" }>["className"]
       | undefined;
   } & CharacterDefinitionReaders,
 ): void {
@@ -350,7 +350,7 @@ type CharacterDefinitionUnitLinkInspection = {
   readonly issues: CharacterDefinitionAdmissionIssue[];
   readonly getUnit: CharacterDefinitionReaders["getUnit"];
   readonly owningClassName:
-    | Extract<UnitRecord, { readonly kind: "class" }>["className"]
+    | Extract<AuthoredUnitFacts, { readonly kind: "class" }>["className"]
     | undefined;
 };
 
@@ -435,16 +435,16 @@ function characterDefinitionTargetBelongsToOwningClass(
 
 const CHARACTER_DEFINITION_CLASS_FEATURE_KINDS = [
   "class_feature",
-] as const satisfies ReadonlyArray<UnitRecord["kind"]>;
+] as const satisfies ReadonlyArray<AuthoredUnitFacts["kind"]>;
 const CHARACTER_DEFINITION_SUBCLASS_KINDS = [
   "subclass",
-] as const satisfies ReadonlyArray<UnitRecord["kind"]>;
+] as const satisfies ReadonlyArray<AuthoredUnitFacts["kind"]>;
 const CHARACTER_DEFINITION_FEAT_KINDS = [
   "feat",
-] as const satisfies ReadonlyArray<UnitRecord["kind"]>;
+] as const satisfies ReadonlyArray<AuthoredUnitFacts["kind"]>;
 const CHARACTER_DEFINITION_SPELL_KINDS = [
   "spell",
-] as const satisfies ReadonlyArray<UnitRecord["kind"]>;
+] as const satisfies ReadonlyArray<AuthoredUnitFacts["kind"]>;
 const CHARACTER_DEFINITION_ITEM_KINDS = [
   "armor",
   "armor_template",
@@ -453,12 +453,12 @@ const CHARACTER_DEFINITION_ITEM_KINDS = [
   "shield_template",
   "weapon_template",
   "weapon",
-] as const satisfies ReadonlyArray<UnitRecord["kind"]>;
+] as const satisfies ReadonlyArray<AuthoredUnitFacts["kind"]>;
 
 type CharacterDefinitionTargetExpectation =
   | {
       readonly tag: "supported";
-      readonly targetKinds: readonly UnitRecord["kind"][];
+      readonly targetKinds: readonly AuthoredUnitFacts["kind"][];
       readonly requiresOwningClassName?: boolean;
     }
   | { readonly tag: "unowned" };

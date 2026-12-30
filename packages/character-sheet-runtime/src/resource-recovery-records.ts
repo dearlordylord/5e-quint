@@ -8,6 +8,7 @@ import type {
   HalfClassLevelCap,
   ResourceRecovery,
   ResourceRecoveryAmount,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Match, Option } from "effect";
@@ -49,7 +50,7 @@ export function mechanicsResourceRecovery(
 
 /** The resource recovery a class feature's record names, if any. */
 export function featureResourceRecovery(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): ResourceRecovery | undefined {
   const projection = projectCharacterSheetClassFeature(unit);
   return Option.isNone(projection)

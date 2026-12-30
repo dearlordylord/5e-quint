@@ -6,6 +6,7 @@ import { PositiveInteger, difficultyClass } from "@dnd/shared/types";
 import {
   classFeaturePreparedSpellFreeCastGrants,
   type SpellFreeCastGrant,
+  type AuthoredUnitFacts,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
@@ -144,7 +145,7 @@ function contactPatronFreeCastResource(input: {
 
 function contactPatronFreeCastsForResource(
   resource: ContactPatronFreeCastResource,
-  feature: UnitRecord,
+  feature: AuthoredUnitFacts,
 ): readonly ContactPatronFreeCast[] {
   return classFeaturePreparedSpellFreeCastGrants(feature).flatMap(
     ({ freeCastGrant }) => {

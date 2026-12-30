@@ -10,7 +10,7 @@ import {
 } from "./support-gates.ts";
 import type { CharacterProgression } from "./character-progression-types.ts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
 /**
@@ -40,7 +40,7 @@ export type CharacterCreationWorkflowRootIssue =
       readonly tag: "characterCreationWorkflowRootKindMismatch";
       readonly unitId: UnitRecord["id"];
       readonly expectedKind: "class" | "background" | "species";
-      readonly actualKind: UnitRecord["kind"];
+      readonly actualKind: AuthoredUnitFacts["kind"];
     };
 
 export type CharacterCreationWorkflowRootIssues = readonly [
@@ -142,13 +142,15 @@ function supportedClassIdsFor(
 }
 
 function supportedClassNamesFor(
-  units: readonly UnitRecord[],
+  units: readonly AuthoredUnitFacts[],
   supportedClassIds: ReadonlySet<UnitRecord["id"]>,
 ): ReadonlySet<string> {
   return new Set(
     units
       .filter(
-        (unit): unit is Extract<UnitRecord, { readonly kind: "class" }> =>
+        (
+          unit,
+        ): unit is Extract<AuthoredUnitFacts, { readonly kind: "class" }> =>
           unit.kind === "class" && supportedClassIds.has(unit.id),
       )
       .map((unit) => unit.className),
@@ -163,7 +165,7 @@ type WorkflowRootUnitContext = {
 };
 
 function isCharacterCreationWorkflowRootUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   context: WorkflowRootUnitContext,
 ): boolean {
   return (
@@ -177,28 +179,28 @@ function isCharacterCreationWorkflowRootUnit(
 }
 
 function isSupportedClassRoot(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportedClassIds: ReadonlySet<UnitRecord["id"]>,
 ): boolean {
   return unit.kind === "class" && supportedClassIds.has(unit.id);
 }
 
 function isSupportedBackgroundRoot(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportedBackgroundIds: ReadonlySet<UnitRecord["id"]>,
 ): boolean {
   return unit.kind === "background" && supportedBackgroundIds.has(unit.id);
 }
 
 function isSupportedSpeciesRoot(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportedSpeciesIds: ReadonlySet<UnitRecord["id"]>,
 ): boolean {
   return unit.kind === "species" && supportedSpeciesIds.has(unit.id);
 }
 
 function isSupportedClassFeatureRoot(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportedClassNames: ReadonlySet<string>,
 ): boolean {
   return (
@@ -209,7 +211,7 @@ function isSupportedClassFeatureRoot(
   );
 }
 
-function isUnconditionalWorkflowRootUnit(unit: UnitRecord): boolean {
+function isUnconditionalWorkflowRootUnit(unit: AuthoredUnitFacts): boolean {
   return (
     unit.kind === "species_trait" ||
     unit.kind === "feat" ||
@@ -237,7 +239,7 @@ function explicitWorkflowRootIds(
 }
 
 function requiredWorkflowRootIssues(input: {
-  readonly unitsById: ReadonlyMap<UnitRecord["id"], UnitRecord>;
+  readonly unitsById: ReadonlyMap<UnitRecord["id"], AuthoredUnitFacts>;
   readonly requiredRootIds: ReadonlySet<UnitRecord["id"]>;
   readonly supportedClassIds: ReadonlySet<UnitRecord["id"]>;
   readonly supportedBackgroundIds: ReadonlySet<UnitRecord["id"]>;

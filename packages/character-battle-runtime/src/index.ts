@@ -91,7 +91,7 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra";
 import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Result, Match, Option } from "effect";
@@ -1851,7 +1851,7 @@ type OwnedCharacterBattleUnitResource = Extract<
   { readonly tag: "unitResource" }
 >;
 
-type CharacterSheetPointPoolResourceUnit = UnitRecord & {
+type CharacterSheetPointPoolResourceUnit = AuthoredUnitFacts & {
   readonly id: CharacterSheetPointPoolResourceUnitId;
 };
 
@@ -1869,7 +1869,7 @@ type CharacterSheetSupportedOwnedBattlePointPoolResource = Omit<
 };
 
 function isCharacterSheetPointPoolResourceUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): unit is CharacterSheetPointPoolResourceUnit {
   return isCharacterSheetPointPoolResourceUnitId(unit.id);
 }

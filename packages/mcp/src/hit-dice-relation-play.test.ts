@@ -1,7 +1,7 @@
 import { classLevel } from "@dnd/shared/types";
 import { decodeMushroomCollections } from "@dnd/surface/surface/mushroom-collections";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { AuthoredUnitSource } from "@dnd/surface/surface/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Option, Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import publication from "../../surface/fixtures/hit-dice-relation.surface.json";
@@ -88,7 +88,7 @@ function services(useUnrelatedSource: boolean) {
     unrelated,
     configuredFollowup,
   ];
-  const byId = new Map<string, AuthoredUnitSource>(
+  const byId = new Map<string, UnitRecord>(
     replacements.map((unit) => [unit.id, unit]),
   );
   return {

@@ -29,6 +29,7 @@ import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-pat
 import type {
   SpellMechanics,
   SpellRecord,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 
@@ -200,7 +201,7 @@ const SHEET_OWNED_DIRECT_EFFECT_KINDS = new Set<DirectEffectSetCandidateKind>([
 ]);
 
 export function projectCharacterSheetSpell(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<CharacterSheetSpellFacts> {
   return Match.value(unit).pipe(
     Match.when({ kind: "spell" }, (spell) => ({
@@ -227,7 +228,7 @@ export function projectCharacterSheetSpell(
 }
 
 export function projectCharacterSheetSpellSource(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Option.Option<CharacterSheetSpellSource> {
   const projection = projectCharacterSheetSpell(unit);
   return projection.tag === "readable"
@@ -236,7 +237,7 @@ export function projectCharacterSheetSpellSource(
 }
 
 export function projectPartialCharacterSheetSpell(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): PartialCharacterSheetSpellProjectionResult {
   const projection = projectCharacterSheetSpell(unit);
   if (projection.tag !== "readable") {
@@ -1220,7 +1221,7 @@ function spellRootIssue(
 }
 
 function projectSpellAdmissionFacts(
-  spell: SpellRecord,
+  spell: SpellRecord & { readonly provenance?: unknown },
 ): CharacterSheetSpellFacts {
   const {
     id: _id,
@@ -1265,7 +1266,9 @@ function projectSpellComponents(
   };
 }
 
-function unsupportedSpellRoot(unit: UnitRecord): UnitReaderResult<never> {
+function unsupportedSpellRoot(
+  unit: AuthoredUnitFacts,
+): UnitReaderResult<never> {
   return {
     tag: "unreadable",
     issues: [

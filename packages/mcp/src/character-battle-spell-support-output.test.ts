@@ -9,7 +9,7 @@ import {
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
 import { unitId } from "@dnd/shared/game-facts";
-import type { SpellRecord } from "@dnd/surface/surface/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Option, Schema } from "effect";
 import { expect, test } from "vitest";
 import {
@@ -90,13 +90,13 @@ function startClericBattle(
 /** An SRD root whose Cure Wounds has the wrong school, which Battle refuses. */
 function rootWithRefusedCureWounds(): {
   readonly root: McpRoot;
-  readonly refused: SpellRecord;
+  readonly refused: Extract<UnitRecord, { readonly kind: "spell" }>;
 } {
   const services = createMcpApplicationServices();
   const catalog = services.unitLibrary;
   const cureWounds = catalog.requireUnit("cure_wounds");
   assert(cureWounds.kind === "spell");
-  const refused: SpellRecord = {
+  const refused: Extract<UnitRecord, { readonly kind: "spell" }> = {
     ...cureWounds,
     mechanics: { ...cureWounds.mechanics, school: "evocation" },
   };

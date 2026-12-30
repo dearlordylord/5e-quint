@@ -437,7 +437,7 @@ describe("persistentAreaTrait static admission", () => {
     const results = unitLibrary
       .listUnits()
       .filter(
-        (unit): unit is SpellRecord =>
+        (unit): unit is Extract<typeof unit, { readonly kind: "spell" }> =>
           unit.kind === "spell" && unit.id !== "fog_cloud",
       )
       .map((spell) =>

@@ -30,7 +30,7 @@ export type ClassUnitNameIssue =
   | {
       readonly code: "nonClassUnit";
       readonly unitId: UnitRecord["id"];
-      readonly unitKind: UnitRecord["kind"];
+      readonly unitKind: AuthoredUnitFacts["kind"];
     };
 
 export function parseCharacterProgressionShape(input: {

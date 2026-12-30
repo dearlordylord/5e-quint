@@ -481,7 +481,10 @@ describe("spell cast hole frontier catalog", () => {
     }
     const wizardSpells = unitLibrary
       .listUnits()
-      .filter((unit): unit is SpellRecord => unit.kind === "spell");
+      .filter(
+        (unit): unit is Extract<typeof unit, { readonly kind: "spell" }> =>
+          unit.kind === "spell",
+      );
     const wizardSpellsById = new Map(
       wizardSpells.map((spell) => [spell.id, spell]),
     );

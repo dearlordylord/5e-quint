@@ -45,7 +45,8 @@ export type SrdUnitCollection = {
   readonly units: readonly Srd521Unit[];
 };
 
-export type UnitCatalog<Entry = UnitRecord> = {
+/** Readers of mechanics need only a Unit's facts. Name `UnitRecord` as the entry where a citation is read. */
+export type UnitCatalog<Entry = AuthoredUnitFacts> = {
   readonly getUnit: (id: string) => Option.Option<Entry>;
   readonly listUnits: () => readonly Entry[];
   readonly requireUnit: (id: string) => Entry;

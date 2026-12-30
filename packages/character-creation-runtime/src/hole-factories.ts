@@ -32,6 +32,7 @@ import type {
   Skill,
   StartingEquipmentChoice,
   StartingEquipmentItemRef,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { ABILITIES } from "@dnd/shared/types";
@@ -208,7 +209,7 @@ export function holeIdForSource(source: CreationHoleSource): CreationHoleId {
 }
 
 export function unitOption(
-  unit: Pick<UnitRecord, "id" | "name">,
+  unit: Pick<AuthoredUnitFacts, "id" | "name">,
 ): CreationChoiceOption {
   return {
     optionId: creationChoiceOptionId(unit.id),

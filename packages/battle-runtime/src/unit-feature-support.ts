@@ -2899,7 +2899,7 @@ export function battleUnitRefWithSupportProfiles<
 >(
   input: BattleUnitRefSupportInput<Unit>,
 ): Result.Result<
-  BattleUnitRef & { readonly unit: Unit | ClassFeatureUnit },
+  Omit<BattleUnitRef, "unit"> & { readonly unit: Unit | ClassFeatureUnit },
   BattleUnitSupportProfileIssue
 > {
   if (input.unitRef.unitId !== input.unit.id) {
@@ -3761,7 +3761,7 @@ function isAlternateActionCostAction(
 export function isClassicNonSrdMechanicsUnit(
   unit: BattleUnitSupportSource,
 ): unit is ClassicNonSrdMechanicsUnit {
-  return unit.provenance.kind === "classic-2024-mechanics-source-lane";
+  return "syntheticLabel" in unit;
 }
 
 export function battleWeaponOrUnarmedCriticalRange19SupportForUnit(

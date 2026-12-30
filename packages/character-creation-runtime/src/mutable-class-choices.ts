@@ -9,7 +9,7 @@ import {
   weaponMasteryChoiceProfileForFeature,
   weaponMasteryChoiceProfileForProgression,
 } from "./weapon-mastery.ts";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 
 type UnitId = UnitRecord["id"];
 export type AttackRollDefenseChoice = Extract<
@@ -78,7 +78,7 @@ function weaponMasterySelectionIssue(input: {
   readonly current: readonly UnitId[];
   readonly selected: readonly UnitId[];
   readonly choiceCount: number;
-  readonly eligibleWeapons: readonly Pick<UnitRecord, "id">[];
+  readonly eligibleWeapons: readonly Pick<AuthoredUnitFacts, "id">[];
   readonly changeLimit: number | undefined;
 }): string | undefined {
   const { current, selected, choiceCount, eligibleWeapons, changeLimit } =

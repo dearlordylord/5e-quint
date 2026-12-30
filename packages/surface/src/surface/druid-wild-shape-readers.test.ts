@@ -4,12 +4,12 @@ import {
   druidWildShapeKnownFormRosterFromPhase,
   isDruidWildShapeFeatureRecord,
 } from "./druid-wild-shape-readers.ts";
-import { isEffectAtom, type UnitRecord } from "./types.ts";
+import { isEffectAtom, type AuthoredUnitFacts } from "./types.ts";
 import { srdUnitCollection } from "./unit-catalog.ts";
 
 describe("Druid Wild Shape readers", () => {
   test("admits the shipped Wild Shape feature and reads its known-form roster", () => {
-    const units: readonly UnitRecord[] = srdUnitCollection.units;
+    const units: readonly AuthoredUnitFacts[] = srdUnitCollection.units;
     const wildShape = units.find(isDruidWildShapeFeatureRecord);
     expect(wildShape).toBeDefined();
     if (wildShape === undefined) return;

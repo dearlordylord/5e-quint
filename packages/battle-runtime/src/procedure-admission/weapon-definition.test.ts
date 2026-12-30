@@ -4,7 +4,10 @@ import {
   inspectWeaponMasteryReferenceGraph,
   type UnitCatalog,
 } from "@dnd/surface/surface/unit-catalog-core";
-import type { UnitRecord, WeaponRecord } from "@dnd/surface/surface/types";
+import type {
+  AuthoredUnitFacts,
+  WeaponRecord,
+} from "@dnd/surface/surface/types";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -616,7 +619,7 @@ function decodeWeapon(input: unknown): WeaponRecord {
   return unit;
 }
 
-function catalogFor(units: readonly UnitRecord[]): UnitCatalog {
+function catalogFor(units: readonly AuthoredUnitFacts[]): UnitCatalog {
   return {
     getUnit: (id) => Option.fromNullishOr(units.find((unit) => unit.id === id)),
     listUnits: () => units,

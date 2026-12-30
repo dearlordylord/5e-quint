@@ -48,6 +48,7 @@ import {
   type ChargePoolResource,
   type ResourceRecovery,
   type RestResetCadence,
+  type AuthoredUnitFacts,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Match, Option } from "effect";
@@ -797,7 +798,7 @@ function layOnHandsResourceForBuild(
 }
 
 function layOnHandsHealingPoolResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): ChargePoolResource | null {
   const projection = projectCharacterSheetClassFeature(unit);
   if (Option.isNone(projection) || projection.value.className !== "paladin") {
@@ -929,7 +930,7 @@ export function characterSheetSpeciesTraitSpellFreeCastResources(
 }
 
 function classFeatureSpellFreeCastResourcesForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
@@ -1070,7 +1071,7 @@ function useCountResourcesForBuild(
 }
 
 function admittedUseCountResourceResetCadence(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Option.Option<RestResetCadence | undefined> {
   const projectedCadence = Option.flatMap(
     projectCharacterSheetClassFeature(unit),
@@ -1346,7 +1347,7 @@ function isShortRestPointPoolRecovery(
 
 // A species trait's use count resets like a class feature's.
 function restResetCadenceForUseCountResourceUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): RestResetCadence | undefined {
   const projection = projectCharacterSheetFeature(unit);
   /* v8 ignore next -- @preserve -- Unsupported authored resource data: this projector is called only for admitted class-feature and species-trait resource Units. */
@@ -1355,7 +1356,7 @@ function restResetCadenceForUseCountResourceUnit(
 }
 
 function restResetCadenceForClassFeatureResourceUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): RestResetCadence | undefined {
   /* v8 ignore next -- @preserve -- Unsupported authored resource data: this projector is called only for admitted class-feature resource Units. */
   const projection = projectCharacterSheetClassFeature(unit);

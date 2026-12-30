@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.sorcerous-restoration-sorcery-point-recovery
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.use-count-resource-recovery
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import type { UnitCatalog } from "@dnd/character-creation-runtime/consumer-protocol";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { ResourceRecovery, UnitRecord } from "@dnd/surface/surface/types";
 import { Option } from "effect";
@@ -77,7 +78,7 @@ function levelThreeWizard() {
 
 function arcaneRecoveryOfTwoLevelOneSlots(
   sheet: ReturnType<typeof levelThreeWizard>,
-  library: typeof unitLibrary,
+  library: UnitCatalog,
 ) {
   return completeShortRest({
     sheet,
@@ -219,7 +220,7 @@ describe("Character Sheet runtime / resource recovery records", () => {
 
   test("a point recovery cap follows the record's rounding", () => {
     const sheet = levelFiveSorcerer();
-    const recoverThree = (library: typeof unitLibrary) =>
+    const recoverThree = (library: UnitCatalog) =>
       completeShortRest({
         sheet,
         unitLibrary: library,

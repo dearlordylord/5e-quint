@@ -2695,7 +2695,10 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
-    const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>
+    const initBuild = (
+      candidateBuild: FixtureBuild,
+      catalog: UnitCatalog = unitLibrary,
+    ) =>
       battleCreatureInitFromCharacterBuild({
         combatantId: combatantId("support-profile-propagation"),
         characterId: characterId("character:support-profile-propagation"),

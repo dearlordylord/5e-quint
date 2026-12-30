@@ -15,6 +15,7 @@ import type {
   ConsumableMagicItemMechanics,
   MagicItemMechanics,
   ItemDestructionPolicy,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import {
@@ -84,7 +85,7 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly itemId: CharacterEquipmentItemId;
       readonly slot: CharacterEquipmentItemSlot;
       readonly expectedKind: "armor" | "shield" | "weapon";
-      readonly actualKind: UnitRecord["kind"];
+      readonly actualKind: AuthoredUnitFacts["kind"];
     }
   | {
       readonly tag: "armorTrainingRequired";
@@ -203,7 +204,9 @@ export function ownedItemInstanceIssues(
 }
 
 /** The damage types the GM chooses from for a copy of this item, if it has any. */
-function ownedItemDamageTypeOptions(unit: UnitRecord): readonly DamageType[] {
+function ownedItemDamageTypeOptions(
+  unit: AuthoredUnitFacts,
+): readonly DamageType[] {
   const mechanics = ownedConsumableDefinition(unit)?.mechanics;
   return mechanics?.family === "consumable_effects"
     ? mechanics.effects.flatMap((effect) =>
@@ -217,7 +220,7 @@ function ownedItemDamageTypeOptions(unit: UnitRecord): readonly DamageType[] {
 /** A copy has a damage type exactly when its record leaves one to the GM. */
 function ownedItemDamageTypeIssues(
   { instanceId, damageType }: CharacterBuildOwnedItemInstance,
-  definition: Option.Option<UnitRecord>,
+  definition: Option.Option<AuthoredUnitFacts>,
 ): readonly OwnedItemInstanceIssue[] {
   if (Option.isNone(definition)) return [];
   const damageTypes = ownedItemDamageTypeOptions(definition.value);
@@ -233,7 +236,7 @@ function ownedItemDamageTypeIssues(
 /** What is wrong with the charges or uses this item instance has left. */
 function ownedItemStateIssues(
   item: CharacterBuildOwnedItemInstance,
-  definition: Option.Option<UnitRecord>,
+  definition: Option.Option<AuthoredUnitFacts>,
 ): readonly OwnedItemInstanceIssue[] {
   if (Option.isSome(definition)) {
     if (ownedConsumableDefinition(definition.value) !== undefined)
@@ -283,7 +286,7 @@ function ownedItemWithoutChargesIssues({
 
 function ownedItemChargePool(
   item: CharacterBuildOwnedItemInstance,
-  definition: Option.Option<UnitRecord>,
+  definition: Option.Option<AuthoredUnitFacts>,
 ): Result.Result<SharedChargePool, OwnedItemInstanceIssue> {
   const { instanceId, definitionId, remaining } = item;
   if (Option.isNone(definition)) {
@@ -346,7 +349,7 @@ export function ownedConsumableIsIntact(
   return item.remaining === 1 && item.dawnRecharge === undefined;
 }
 
-export function ownedConsumableDefinition(unit: UnitRecord):
+export function ownedConsumableDefinition(unit: AuthoredUnitFacts):
   | {
       readonly definitionId: UnitRecord["id"];
       readonly mechanics: ConsumableMagicItemMechanics;
@@ -392,7 +395,7 @@ function lastChargeRollFollowsEverySpend(
  * The charge pool Battle and the Character Sheet run. An item that requires
  * Attunement has one too; only an attuned holder can use its activations.
  */
-export function ownedItemChargePoolDefinition(unit: UnitRecord):
+export function ownedItemChargePoolDefinition(unit: AuthoredUnitFacts):
   | {
       readonly definitionId: UnitRecord["id"];
       readonly mechanics: ChargePoolMagicItemMechanics;
@@ -424,7 +427,7 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
  * item requires Attunement the holder lacks.
  */
 export function ownedItemChargePoolInHand(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
   readonly instanceId: OwnedItemInstanceId;
   readonly equipment: Pick<RetainedCharacterEquipment, "attunements">;
 }) {
@@ -964,7 +967,7 @@ function appendEquipmentQuantityIssues(input: {
 
 function validateSelectedEquipmentItem(input: {
   readonly selectedItem: SelectedLoadoutItem;
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
   readonly armorTrainingSet: ReadonlySet<ArmorTrainingCategory>;
   readonly issues: CharacterBuildEquipmentLoadoutIssue[];
 }): void {

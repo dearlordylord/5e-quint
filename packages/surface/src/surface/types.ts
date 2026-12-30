@@ -20,12 +20,37 @@ import type {
   UnitRecord,
 } from "./schema-nonspell.ts";
 
+/**
+ * What a Unit says: its identity and mechanics, without the citation an SRD
+ * Unit adds. Code that reads mechanics takes these facts, so a Unit from any
+ * collection serves. `UnitRecord` is the cited Unit, for code that shows or
+ * checks the citation.
+ */
 export type AuthoredUnitFacts = Schema.Schema.Type<
   typeof SurfaceSchema.CollectionOwnedUnitRecordSchema
 >;
 
 export type AuthoredUnitFactsOf<Kind extends AuthoredUnitFacts["kind"]> =
   Extract<AuthoredUnitFacts, { readonly kind: Kind }>;
+
+/**
+ * A Unit as a catalog holds it, cited or not. Values that are kept or saved
+ * have this type, because a saved game is checked against every field its type
+ * names, and refuses any other.
+ */
+export type AuthoredUnitSource = AuthoredUnitFacts | UnitRecord;
+type AuthoredUnitSourceOf<Kind extends AuthoredUnitSource["kind"]> = Extract<
+  AuthoredUnitSource,
+  { readonly kind: Kind }
+>;
+
+export type ClassFeatureRecord = AuthoredUnitSourceOf<"class_feature">;
+export type FeatRecord = AuthoredUnitSourceOf<"feat">;
+export type SpeciesTraitRecord = AuthoredUnitSourceOf<"species_trait">;
+export type MagicItemRecord = AuthoredUnitSourceOf<"magic_item">;
+export type ArmorTemplateRecord = AuthoredUnitSourceOf<"armor_template">;
+export type ShieldTemplateRecord = AuthoredUnitSourceOf<"shield_template">;
+export type WeaponTemplateRecord = AuthoredUnitSourceOf<"weapon_template">;
 
 export type { SrdSurface, SrdUnitRecord } from "./srd-surface-types.ts";
 export type { SrdProvenance } from "./srd-provenance.ts";
@@ -58,7 +83,6 @@ export type {
 } from "./stat-block-types.ts";
 export type {
   ActivatedAbilityMechanics,
-  ArmorTemplateRecord,
   BarbarianClassFeatureMechanics,
   BarbarianClassFeatureRecord,
   ResourceRecoveryMechanics,
@@ -81,7 +105,6 @@ export type {
   ClassFeatureActivationMechanics,
   ClassFeatureComponentMechanics,
   ClassFeatureMechanics,
-  ClassFeatureRecord,
   ClassGeneralFeatureMechanics,
   ClericClassFeatureMechanics,
   ClericClassFeatureRecord,
@@ -91,14 +114,12 @@ export type {
   DruidClassFeatureMechanics,
   DruidClassFeatureRecord,
   FeatMechanics,
-  FeatRecord,
   FighterClassFeatureMechanics,
   FighterClassFeatureRecord,
   MagicEquipmentTrait,
   MagicEquipmentVariant,
   MagicItemComponentMechanics,
   MagicItemMechanics,
-  MagicItemRecord,
   MagicItemSpawnedCreatureMechanics,
   MagicItemVariant,
   MonkClassFeatureMechanics,
@@ -111,16 +132,13 @@ export type {
   RangerClassFeatureRecord,
   RogueClassFeatureMechanics,
   RogueClassFeatureRecord,
-  ShieldTemplateRecord,
   SorcererClassFeatureMechanics,
   SorcererClassFeatureRecord,
   SpeciesTraitMechanics,
-  SpeciesTraitRecord,
   TriggeredReactionAbilityMechanics,
   UnitRecord,
   WarlockClassFeatureMechanics,
   WarlockClassFeatureRecord,
-  WeaponTemplateRecord,
   WizardClassFeatureMechanics,
   WizardClassFeatureRecord,
 } from "./schema-nonspell.ts";
@@ -1085,9 +1103,7 @@ export type TriggeredReplacementMechanics = Schema.Schema.Type<
 export type Provenance = Schema.Schema.Type<
   typeof SurfaceSchema.ProvenanceSchema
 >;
-export type SpellRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.SpellRecordSchema
->;
+export type SpellRecord = AuthoredUnitSourceOf<"spell">;
 export type SpellMechanicsWithTopLevelCastingTime = Extract<
   SpellRecord["mechanics"],
   { readonly castingTime: CastingTime }
@@ -1223,12 +1239,8 @@ export type PotentCantripMechanics = Schema.Schema.Type<
 export type SpellSaveProtectedCreaturesMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpellSaveProtectedCreaturesMechanicsSchema
 >;
-export type ClassRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.ClassRecordSchema
->;
-export type SubclassRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.SubclassRecordSchema
->;
+export type ClassRecord = AuthoredUnitSourceOf<"class">;
+export type SubclassRecord = AuthoredUnitSourceOf<"subclass">;
 export type WizardClassRecord = Schema.Schema.Type<
   typeof SurfaceSchema.WizardClassRecordSchema
 >;
@@ -1253,12 +1265,8 @@ export type BackgroundToolProficiency = Schema.Schema.Type<
 export type BackgroundAbilityScoreIncrease = Schema.Schema.Type<
   typeof SurfaceSchema.BackgroundAbilityScoreIncreaseSchema
 >;
-export type BackgroundRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.BackgroundRecordSchema
->;
-export type MasteryRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.MasteryRecordSchema
->;
+export type BackgroundRecord = AuthoredUnitSourceOf<"background">;
+export type MasteryRecord = AuthoredUnitSourceOf<"mastery">;
 export type MagicInitiateMechanics = Extract<
   FeatMechanics,
   { readonly family: "magic_initiate" }
@@ -1493,9 +1501,7 @@ export type TieflingSpeciesTraits = Schema.Schema.Type<
 export type TieflingSpeciesRecord = Schema.Schema.Type<
   typeof SurfaceSchema.TieflingSpeciesRecordSchema
 >;
-export type SpeciesRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.SpeciesRecordSchema
->;
+export type SpeciesRecord = AuthoredUnitSourceOf<"species">;
 export type MagicItemRarity = Schema.Schema.Type<
   typeof SurfaceSchema.MagicItemRaritySchema
 >;
@@ -1508,17 +1514,10 @@ export type ItemDestructionPolicy = Schema.Schema.Type<
 export type MagicItemAttunement = Schema.Schema.Type<
   typeof SurfaceSchema.MagicItemAttunementSchema
 >;
-export type ArmorRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.ArmorRecordSchema
->;
-export type ShieldRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.ShieldRecordSchema
->;
-export type WeaponRecord = Schema.Schema.Type<
-  typeof SurfaceSchema.WeaponRecordSchema
->;
+export type ArmorRecord = AuthoredUnitSourceOf<"armor">;
+export type ShieldRecord = AuthoredUnitSourceOf<"shield">;
+export type WeaponRecord = AuthoredUnitSourceOf<"weapon">;
 export type AuthoredSpellSource = SpellRecord;
-export type AuthoredUnitSource = UnitRecord;
 export type DragonbornSpeciesSource = DragonbornSpeciesRecord;
 export type StatBlockId = StatBlockRecord["id"];
 
@@ -1571,7 +1570,7 @@ export const DRUID_CIRCLE_LAND_CHOICES = [
   "tropical",
 ] as const;
 export type DruidCircleLandChoice = (typeof DRUID_CIRCLE_LAND_CHOICES)[number];
-export function unitOwnsCircleSpellRecovery(unit: UnitRecord): boolean {
+export function unitOwnsCircleSpellRecovery(unit: AuthoredUnitFacts): boolean {
   return (
     unit.kind === "class_feature" &&
     unit.mechanics.family === "circle_spell_recovery"
@@ -1696,7 +1695,7 @@ export type ClassFeaturePreparedSpellFreeCastGrants = {
 };
 
 export function classFeaturePreparedSpellFreeCastGrants(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): readonly ClassFeaturePreparedSpellFreeCastGrants[] {
   // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-spell-free-cast-resource
   if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {

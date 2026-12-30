@@ -10,7 +10,7 @@ import type {
   ArmorAcFormula,
   ArmorRecord,
   ShieldRecord,
-  UnitRecord,
+  AuthoredUnitFacts,
 } from "@dnd/surface/surface/types";
 
 // RAW: .references/srd-5.2.1/equipment.md, "Armor" and "Armor Training".
@@ -63,7 +63,7 @@ const SHIELD_GENERAL_FACT_ORDINALS = {
  * sheet. Independent semantic failures accumulate before any facts escape.
  */
 export function projectCharacterSheetEquipmentDefinition(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<
   CharacterSheetEquipmentDefinitionProjection,
   CharacterSheetEquipmentDefinitionIssues
@@ -170,7 +170,7 @@ function projectArmorDefinition(
 }
 
 function projectShieldDefinition(
-  shield: ShieldRecord,
+  shield: ShieldRecord & { readonly provenance?: unknown },
 ): Result.Result<
   Extract<CharacterSheetEquipmentDefinitionProjection, { kind: "shield" }>,
   CharacterSheetEquipmentDefinitionIssues
@@ -231,7 +231,7 @@ function armorClassFormulaValue(formula: ArmorAcFormula): number {
 }
 
 function sourceFreeArmorCategoryFacts<Record extends ArmorRecord>(
-  record: Record,
+  record: Record & { readonly provenance?: unknown },
 ): Omit<Record, "id" | "kind" | "name" | "provenance"> {
   const {
     id: _id,
@@ -244,7 +244,7 @@ function sourceFreeArmorCategoryFacts<Record extends ArmorRecord>(
 }
 
 function unsupportedEquipmentDefinitionRoot(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<never, CharacterSheetEquipmentDefinitionIssues> {
   return Result.fail([
     {

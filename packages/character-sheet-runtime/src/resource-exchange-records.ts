@@ -3,7 +3,11 @@ import {
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { resourceExchangeSpendKey } from "@dnd/surface/surface/schema";
-import type { ResourceExchange, UnitRecord } from "@dnd/surface/surface/types";
+import type {
+  ResourceExchange,
+  AuthoredUnitFacts,
+  UnitRecord,
+} from "@dnd/surface/surface/types";
 import { Match, Option, Result } from "effect";
 import { projectCharacterSheetClassFeature } from "./character-feature-projection.ts";
 import { classFeatureOwnerLevel } from "./resources.ts";
@@ -18,7 +22,7 @@ import {
 
 /** The resource exchanges a class feature's record names, if any. */
 export function featureResourceExchanges(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): readonly ResourceExchange[] {
   const projection = projectCharacterSheetClassFeature(unit);
   if (Option.isNone(projection)) return [];
@@ -41,7 +45,7 @@ export function featureResourceExchanges(
 export function resourceExchangeFeatureOwnerLevel(input: {
   readonly build: CharacterSheet<SheetBuildHistory>["build"];
   readonly unitLibrary: UnitCatalog;
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
 }): Result.Result<number, CharacterSheetIssue> {
   const projection = projectCharacterSheetClassFeature(input.unit);
   return Option.isNone(projection)
@@ -107,7 +111,7 @@ function addCreatedSpellSlotAllowance(
     readonly recordedUses: Map<number, number>;
   },
   input: Parameters<typeof exchangeCreatedSpellSlotAllowance>[0],
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   exchange: ResourceExchange,
 ): void {
   if (exchange.gain.kind === "created_spell_slot_by_point_cost") {
@@ -136,7 +140,7 @@ function affordableCreatedSpellSlotLevels(
     readonly build: CharacterSheet<SheetBuildHistory>["build"];
     readonly unitLibrary: UnitCatalog;
   },
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   costs: readonly {
     readonly spellSlotLevel: number;
     readonly minimumClassLevel: number;

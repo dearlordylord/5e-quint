@@ -89,6 +89,7 @@ import {
   type ResourceExchangeSpend,
   type RestResetCadence,
   type SpellDamageRollAbilityModifierMechanics,
+  type AuthoredUnitFacts,
   type UnitRecord,
   type UseCountResource,
 } from "@dnd/surface/surface/types";
@@ -1596,7 +1597,7 @@ export function characterSheetIssue(
 export function getRequiredUnit(
   unitLibrary: UnitCatalog,
   unitId: UnitRecord["id"],
-): Result.Result<UnitRecord, CharacterSheetIssue> {
+): Result.Result<AuthoredUnitFacts, CharacterSheetIssue> {
   const unit = unitLibrary.getUnit(unitId);
   return Option.isSome(unit)
     ? Result.succeed(unit.value)

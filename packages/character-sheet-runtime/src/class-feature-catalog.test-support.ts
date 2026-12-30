@@ -1,11 +1,11 @@
 import type { UnitCatalog } from "@dnd/character-creation-runtime/consumer-protocol";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts } from "@dnd/surface/surface/types";
 import { Option } from "effect";
 
 /** Deliberately incomplete catalog projections exercise typed admission failures. */
 export function projectFixtureCatalog(
   base: UnitCatalog,
-  project: (unit: UnitRecord) => Option.Option<UnitRecord>,
+  project: (unit: AuthoredUnitFacts) => Option.Option<AuthoredUnitFacts>,
 ): UnitCatalog {
   const getUnit: UnitCatalog["getUnit"] = (id) =>
     Option.flatMap(base.getUnit(id), project);

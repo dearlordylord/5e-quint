@@ -3640,7 +3640,7 @@ function selectedSubclassFeatureGrantUnitIds(input: {
 function classUnitIdForSubclass(input: {
   readonly build: { readonly progression: CharacterProgression };
   readonly subclassClassName: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "subclass" }
   >["className"];
   readonly unitLibrary: CreationUnitCatalog;
@@ -6871,7 +6871,7 @@ export function isMulticlassProficiencyChoiceKey(
 }
 
 function characterBuildResourcesForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportProfile: CharacterCreationSupportProfile,
   speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): readonly CharacterBuildResource[] {
@@ -6888,7 +6888,7 @@ function characterBuildResourcesForUnit(
 }
 
 function supportedCharacterBuildResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   supportProfile: CharacterCreationSupportProfile,
   speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): CharacterBuildResource | undefined {

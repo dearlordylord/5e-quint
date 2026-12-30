@@ -12056,7 +12056,7 @@ function characterUnitRef(
 
 function syntheticWeaponUnitLibrary(
   unitLibrary: ReturnType<typeof createMcpPlaySessionRoot>["unitLibrary"],
-): UnitCatalog {
+): UnitCatalog<UnitRecord> {
   const canonicalDagger = unitLibrary.requireUnit("weapon_dagger");
   const canonicalShortsword = unitLibrary.requireUnit("weapon_shortsword");
   const canonicalSap = unitLibrary.requireUnit("mastery_sap");
@@ -12855,7 +12855,7 @@ function initialClassHoleIds(): readonly CreationHoleIdText[] {
 function fighterUnitLibraryWithClassFeatureGrant(
   unitLibrary: ReturnType<typeof createMcpPlaySessionRoot>["unitLibrary"],
   featureUnit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
-): UnitCatalog {
+): UnitCatalog<UnitRecord> {
   const fighter = unitLibrary.requireUnit("class_fighter");
   if (fighter.kind !== "class") {
     throw new Error("Expected Fighter class Unit.");
@@ -13017,7 +13017,7 @@ function characterBuildForClassProgression(input: {
 function unitLibraryWithOverrides(
   unitLibrary: ReturnType<typeof createMcpPlaySessionRoot>["unitLibrary"],
   overrides: readonly UnitRecord[],
-): UnitCatalog {
+): UnitCatalog<UnitRecord> {
   const unitById = new Map(
     unitLibrary.listUnits().map((unit) => [unit.id, unit]),
   );

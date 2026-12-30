@@ -1,6 +1,6 @@
 import type {
   ActivationResource,
-  UnitRecord,
+  AuthoredUnitFacts,
 } from "@dnd/surface/surface/types";
 
 export const ZERO_HIT_POINT_REPLACEMENT_RESOURCE = {
@@ -9,11 +9,11 @@ export const ZERO_HIT_POINT_REPLACEMENT_RESOURCE = {
 } as const satisfies ActivationResource;
 
 type ZeroHitPointReplacementUnit = Extract<
-  UnitRecord,
+  AuthoredUnitFacts,
   { readonly kind: "species_trait" }
 > & {
   readonly mechanics: Extract<
-    Extract<UnitRecord, { readonly kind: "species_trait" }>["mechanics"],
+    Extract<AuthoredUnitFacts, { readonly kind: "species_trait" }>["mechanics"],
     { readonly family: "triggered_replacement" }
   > & {
     readonly trigger: {
@@ -38,7 +38,7 @@ export type ZeroHitPointReplacementUnitProfile = {
 };
 
 export function zeroHitPointReplacementUnitProfile(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): ZeroHitPointReplacementUnitProfile | null {
   if (
     unit.kind !== "species_trait" ||

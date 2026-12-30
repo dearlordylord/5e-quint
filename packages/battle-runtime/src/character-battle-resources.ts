@@ -28,6 +28,7 @@ import type {
   SpeciesTraitSpellGrantSelection,
   SpeciesTraitSpellGrant,
   SpellRecord,
+  AuthoredUnitSource,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import {
@@ -153,7 +154,7 @@ export {
 export { SORCERER_METAMAGIC_EFFECT_KINDS as CHARACTER_BATTLE_METAMAGIC_EFFECT_KINDS } from "@dnd/surface/surface/schema";
 
 export type CharacterBattleUseCountResourceInit = {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly spellAccessFreeCast?: never;
   readonly usesRemaining?: number;
   readonly capAbilityModifier?: AbilityModifier;
@@ -161,7 +162,7 @@ export type CharacterBattleUseCountResourceInit = {
 };
 
 export type CharacterBattlePointPoolResourceInit = {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly spellAccessFreeCast?: never;
   readonly pointsRemaining?: number;
   readonly usesRemaining?: never;
@@ -169,7 +170,7 @@ export type CharacterBattlePointPoolResourceInit = {
 };
 
 export type CharacterBattleSpellAccessFreeCastResourceInit = {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly spellAccessFreeCast: {
     readonly spellId: SpellRecord["id"];
     readonly count: number;
@@ -330,7 +331,7 @@ function characterBattleResourceExecutionFactsOrNull(
 }
 
 export type CharacterBattleFeatureInit = SupportedUnitFeatureFacts & {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
 };
 
 export type CharacterBattleResourceProcedureAdmission =
@@ -513,7 +514,7 @@ export const PACT_OF_THE_CHAIN_FIND_FAMILIAR_INVOCATION_MODE = {
  */
 export type CharacterBattleResourceOwnership = {
   readonly resourcePoolRef: BattleResourcePoolExecutionRef;
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly purpose:
     | { readonly tag: "unitResource" }
     | {
@@ -614,7 +615,7 @@ export function isHeldItemSpellAccessInit(
 export type CharacterBattleFeatSpellAccessInit = {
   readonly source: {
     readonly tag: "feat";
-    readonly sourceUnit: Extract<UnitRecord, { readonly kind: "feat" }>;
+    readonly sourceUnit: Extract<AuthoredUnitSource, { readonly kind: "feat" }>;
     readonly spellList: CharacterBattleSpellListFact;
   };
   readonly spellcastingAbilityModifier: number;
@@ -633,7 +634,7 @@ export type CharacterBattleSpeciesTraitSpellAccessInit = {
   readonly source: {
     readonly tag: "speciesTrait";
     readonly sourceUnit: Extract<
-      UnitRecord,
+      AuthoredUnitSource,
       { readonly kind: "species_trait" }
     >;
     readonly grantSelection: CharacterBattleSpeciesTraitSpellGrantSelection;
@@ -1118,7 +1119,7 @@ function characterResourceStateDraft(
 }
 
 export function characterBattleResourceMaxUses(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly classLevels: CharacterBattleClassLevels;
   readonly capAbilityModifier?: AbilityModifier;
 }): ResourceCount | undefined {
@@ -1129,7 +1130,7 @@ export function characterBattleResourceMaxUses(input: {
 }
 
 export function characterBattleResourceMaxUsesForExecutionFacts(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly resource: CharacterBattleResourceExecutionFacts;
   readonly classLevels: CharacterBattleClassLevels;
   readonly capAbilityModifier?: AbilityModifier;
@@ -1149,7 +1150,7 @@ export function characterBattleResourceMaxUsesForExecutionFacts(input: {
 }
 
 export function characterBattleResourceMaxPoints(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly classLevels: CharacterBattleClassLevels;
   readonly capAbilityModifier?: AbilityModifier;
 }): ResourceCount | undefined {
@@ -1160,7 +1161,7 @@ export function characterBattleResourceMaxPoints(input: {
 }
 
 export function characterBattleResourceMaxPointsForExecutionFacts(input: {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitSource;
   readonly resource: CharacterBattleResourceExecutionFacts;
   readonly classLevels: CharacterBattleClassLevels;
   readonly capAbilityModifier?: AbilityModifier;
@@ -1177,7 +1178,7 @@ export function characterBattleResourceMaxPointsForExecutionFacts(input: {
 }
 
 function characterBattleResourceLevel(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
   classLevels: CharacterBattleClassLevels,
 ): number {
   const unitClassLevel =
@@ -1460,7 +1461,7 @@ export function characterBattleMetamagicState(
 }
 
 export function characterBattleResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceExecutionFacts {
   const resource = characterBattleResourceForUnitOrNull(unit);
   if (resource === null) {
@@ -1479,7 +1480,7 @@ export type CharacterBattleResourceUnitAdmission =
     };
 
 export function admitCharacterBattleResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceUnitAdmission {
   const feature = admitResourceFeature(unit);
   if (feature.tag !== "notBattleOwned") return feature;
@@ -1490,13 +1491,13 @@ export function admitCharacterBattleResourceForUnit(
 }
 
 export function characterBattleResourceSupportedForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): boolean {
   return characterBattleResourceForUnitOrNull(unit) !== null;
 }
 
 function characterBattleResourceForUnitOrNull(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceExecutionFacts | null {
   const admission = admitCharacterBattleResourceForUnit(unit);
   return Match.value(admission).pipe(
@@ -1510,7 +1511,7 @@ function characterBattleResourceForUnitOrNull(
 }
 
 function legacyCharacterBattleResourceForUnitOrNull(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceExecutionFacts | null {
   const freeCastResource = classFeatureSpellFreeCastResource(unit);
   if (freeCastResource !== null) {
@@ -1526,7 +1527,7 @@ function legacyCharacterBattleResourceForUnitOrNull(
 }
 
 function speciesTraitBattleResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceExecutionFacts | null {
   if (unit.kind !== "species_trait") return null;
   // A chosen Giant Ancestry benefit spends the trait's uses.
@@ -1546,7 +1547,7 @@ function speciesTraitBattleResourceForUnit(
 }
 
 function speciesTraitHasBattleResourceProfile(
-  unit: Extract<UnitRecord, { readonly kind: "species_trait" }>,
+  unit: Extract<AuthoredUnitSource, { readonly kind: "species_trait" }>,
 ): boolean {
   return (
     bonusActionDashTemporaryHitPointsProfileForUnit(unit) !== null ||
@@ -1556,7 +1557,7 @@ function speciesTraitHasBattleResourceProfile(
 }
 
 function classFeatureBattleResourceForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleResourceExecutionFacts | null {
   if (unit.kind !== "class_feature") return null;
   if (
@@ -1583,7 +1584,7 @@ function classFeatureBattleResourceForUnit(
 }
 
 function classFeatureActivationOrChargePoolResourceForUnit(
-  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
 ): CharacterBattleResourceExecutionFacts | null {
   return (
     touchHealingChargePoolResourceForUnit(unit) ??
@@ -1594,7 +1595,7 @@ function classFeatureActivationOrChargePoolResourceForUnit(
 // A charge pool is a battle resource only for a feature the battle spends it
 // on: Lay On Hands's pool of healing.
 function touchHealingChargePoolResourceForUnit(
-  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
 ): SupportedChargePoolResource | null {
   if (
     unit.mechanics.family !== "activation" ||
@@ -1615,7 +1616,7 @@ function touchHealingChargePoolResourceForUnit(
 }
 
 function classFeatureActivationResourceForUnit(
-  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
 ): CharacterBattleResourceExecutionFacts | null {
   const featureDieOwnUse = d20TestFeatureDieOwnUseResource(unit);
   if (featureDieOwnUse !== null) {
@@ -1640,7 +1641,7 @@ function classFeatureActivationResourceForUnit(
 }
 
 function classFeatureSpellFreeCastResource(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): LimitedUseCountActivationResource | null {
   const grants = classFeatureSpellFreeCastGrantsForUnit(unit);
   const freeCastGrant = grants?.freeCastGrant;
@@ -1661,7 +1662,7 @@ type CharacterBattleClassFeatureSpellFreeCastGrants = Omit<
 };
 
 export function classFeatureSpellFreeCastGrantsForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): CharacterBattleClassFeatureSpellFreeCastGrants | null {
   const grants = classFeaturePreparedSpellFreeCastGrants(unit);
   const grant = grants[0];
@@ -1719,7 +1720,7 @@ function activationResourceIsSupportedByBattle(
 }
 
 function activationResourceIsSupportedByBattleForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
   resource: ActivationResource,
 ): resource is CharacterBattleActivationResource {
   if (!activationResourceIsSupportedByBattle(resource)) {
@@ -1744,7 +1745,7 @@ function pointPoolResourceIsSupportedByBattle(
 }
 
 function unitHasSupportedAbilityModifierBattleResourceProfile(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
 ): boolean {
   if (unit.kind !== "class_feature") {
     return false;
@@ -1799,7 +1800,7 @@ function admittedClassSpell(
 }
 
 function circleSpellFreeCastApplies(
-  unit: UnitRecord,
+  unit: AuthoredUnitSource,
   spell: SpellRecord,
   preparationSource: UnitRecord["id"] | undefined,
 ): boolean {
@@ -1818,7 +1819,7 @@ export function characterSpellcastingStateInitIssue(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
   classLevels: CharacterBattleClassLevels,
 ): string | null {
   const issues = [
@@ -1844,7 +1845,7 @@ export function characterSpellcastingStateInitIssue(
 
 function druidCircleLandSpellInitIssues(
   input: CharacterBattleSpellcastingInit,
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
   classLevels: CharacterBattleClassLevels,
 ): readonly string[] {
   const access = input.druidCircleLandSpells;
@@ -1874,7 +1875,7 @@ function druidCircleLandSpellInitIssues(
     : ["Circle Spells must match the selected land and Druid level."];
 }
 
-function druidCircleLandSpellGrant(unit: UnitRecord | undefined) {
+function druidCircleLandSpellGrant(unit: AuthoredUnitSource | undefined) {
   if (
     unit?.kind !== "class_feature" ||
     unit.className !== "druid" ||
@@ -1906,7 +1907,7 @@ function spellcastingAccessInitIssues(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
   characterLevel: number,
 ): readonly string[] {
   const issues: string[] = [];
@@ -2110,7 +2111,7 @@ function featurePreparedSpellAccessInitIssues(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
   classLevels: CharacterBattleClassLevels,
 ): readonly string[] {
   const spells = grantedFeaturePreparedSpellsByClass(
@@ -2178,7 +2179,7 @@ export function grantedFeaturePreparedSpellsByClass(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
   classLevels: CharacterBattleClassLevels,
 ): readonly CharacterBattleFeaturePreparedSpell[] {
   const units = [...spellAccessUnits.map(({ unit }) => unit), ...sourceUnits];
@@ -2229,7 +2230,7 @@ function magicInitiateSpellAccessSourceInitIssues(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
 ): readonly string[] {
   const source = access.source;
   const facts = readMagicInitiateSpellAccessSourceFacts(source.sourceUnit);
@@ -2271,7 +2272,7 @@ function magicInitiateSourceInvariantIssues(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
-  sourceUnits: readonly UnitRecord[],
+  sourceUnits: readonly AuthoredUnitSource[],
 ): string[] {
   const sourceId = access.source.sourceUnit.id;
   const sourceIsOwned =
@@ -2454,7 +2455,7 @@ type SpellAccessSourceInitContext = {
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[];
-  readonly sourceUnits: readonly UnitRecord[];
+  readonly sourceUnits: readonly AuthoredUnitSource[];
   readonly characterLevel: number;
   readonly proficiencyBonus: number;
 };

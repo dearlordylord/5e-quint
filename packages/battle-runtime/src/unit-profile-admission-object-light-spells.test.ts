@@ -294,7 +294,7 @@ describe("objectLight static admission", () => {
     const results = unitLibrary
       .listUnits()
       .filter(
-        (unit): unit is SpellRecord =>
+        (unit): unit is Extract<typeof unit, { readonly kind: "spell" }> =>
           unit.kind === "spell" &&
           unit.id !== lightUnitId &&
           unit.id !== continualFlameUnitId,

@@ -22,6 +22,7 @@ import {
   FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
   type DragonbornSpeciesRecord,
   type RestChoiceResistanceFacts,
+  type AuthoredUnitFacts,
   type UnitRecord,
   type WeaponMasteryName,
 } from "@dnd/surface/surface/types";
@@ -44,7 +45,7 @@ type CharacterBattleWeaponMasterySelection = NonNullable<
 >[number];
 
 type AuthoredBattleUnitRef = Omit<BattleUnitRef, "unit"> & {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
 };
 
 const BATTLE_SUPPORTED_WEAPON_MASTERY_UNIT_ID_BY_PROPERTY = {
@@ -329,7 +330,7 @@ function battleRunsChosenBenefit({
 }
 
 function characterBattleResourceAdmission(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<
   CharacterBattleSupportUnitAdmission["battleResourceAdmission"],
   BattleSupportProfileIssue
@@ -474,7 +475,7 @@ function speciesChoiceSourceFactsForBuild(
 }
 
 function draconicAncestryDamageTypeSource(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): DragonbornSpeciesRecord["draconicAncestry"]["damageType"] | undefined {
   return unit.kind === "species" && "draconicAncestry" in unit
     ? unit.draconicAncestry.damageType

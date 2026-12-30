@@ -10,6 +10,7 @@ import {
   srdUnitCollection,
   type UnitCatalog,
 } from "@dnd/surface/surface/unit-catalog";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   type CharacterCreationSupportProfile,
@@ -42,7 +43,8 @@ import {
 } from "./battle-stat-block-execution-catalog.ts";
 
 export type McpApplicationServices = {
-  readonly unitLibrary: UnitCatalog;
+  /** The installed SRD Units, cited, because the catalog tools show them. */
+  readonly unitLibrary: UnitCatalog<UnitRecord>;
   readonly statBlockCatalog: SrdStatBlockCatalog;
   readonly battleStatBlockExecutionCatalog: McpBattleStatBlockExecutionCatalog;
   readonly battleProcedureDependencies: BattleProcedureDependencies;

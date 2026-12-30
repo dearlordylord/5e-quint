@@ -1,6 +1,10 @@
 import { ARMOR_CATEGORIES } from "@dnd/shared/types";
 
-import type { DiceDelta, EquipmentPredicate, UnitRecord } from "./types.ts";
+import type {
+  DiceDelta,
+  EquipmentPredicate,
+  AuthoredUnitFacts,
+} from "./types.ts";
 
 export type PassiveArmorClassBonusProfile = {
   readonly bonus: 1;
@@ -12,7 +16,7 @@ export type PassiveArmorClassBonusProfile = {
 
 /** The Armor Class bonus a feat gives while its owner wears any armor. */
 export function passiveArmorClassBonusProfileForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): PassiveArmorClassBonusProfile | null {
   if (unit.kind !== "feat" || unit.mechanics.family !== "passive") return null;
   const { condition, grants } = unit.mechanics;

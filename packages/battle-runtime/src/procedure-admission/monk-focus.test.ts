@@ -1,7 +1,7 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { NonNegativeInteger } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { AuthoredUnitSource } from "@dnd/surface/surface/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -372,14 +372,11 @@ describe("Monk Focus composite admission", () => {
 });
 
 type ResourceContainerUnit = Extract<
-  AuthoredUnitSource,
+  UnitRecord,
   { readonly kind: "class_feature" }
 > & {
   readonly mechanics: Extract<
-    Extract<
-      AuthoredUnitSource,
-      { readonly kind: "class_feature" }
-    >["mechanics"],
+    Extract<UnitRecord, { readonly kind: "class_feature" }>["mechanics"],
     { readonly family: "resource_container" }
   >;
 };
@@ -392,7 +389,7 @@ function canonicalMechanics(): ResourceContainerUnit {
   return unit;
 }
 
-function admitted(unit: AuthoredUnitSource) {
+function admitted(unit: UnitRecord) {
   const admission = admitMonkFocusProcedure(unit);
   if (admission.tag !== "admitted") {
     throw new Error("Expected admitted Monk Focus mechanics.");
@@ -401,7 +398,7 @@ function admitted(unit: AuthoredUnitSource) {
 }
 
 function isResourceContainerUnit(
-  unit: AuthoredUnitSource,
+  unit: UnitRecord,
 ): unit is ResourceContainerUnit {
   return (
     unit.kind === "class_feature" &&

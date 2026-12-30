@@ -6,6 +6,7 @@ import type {
   ClassFeatureRecord,
   DiceExpr,
   DiceExprDelta,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "./types.ts";
@@ -204,7 +205,7 @@ function restLimitResetCadence(
 }
 
 function isMonkUncannyMetabolismFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): unit is MonkUncannyMetabolismFeature {
   if (
     unit.kind !== "class_feature" ||
@@ -225,7 +226,7 @@ function isMonkUncannyMetabolismFeature(
 }
 
 function findMonkMartialArtsDieGrant(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): MonkMartialArtsDieGrant | undefined {
   if (
     unit.kind === "class_feature" &&

@@ -2,12 +2,13 @@ import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
 import type {
   ItemDestructionPolicy,
   MagicItemAttunement,
+  UnitRecord,
 } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option } from "effect";
 
 export function ownedChargedItemFixture(
-  unitLibrary: UnitCatalog,
+  unitLibrary: UnitCatalog<UnitRecord>,
   options: {
     readonly destruction?: ItemDestructionPolicy;
     readonly additionalHealingEffect?: boolean;
@@ -66,7 +67,7 @@ export function ownedChargedItemFixture(
       ],
     },
   });
-  const unitCatalog: UnitCatalog = {
+  const unitCatalog: UnitCatalog<UnitRecord> = {
     getUnit: (id) =>
       id === definition.id ? Option.some(definition) : unitLibrary.getUnit(id),
     listUnits: () => [...unitLibrary.listUnits(), definition],

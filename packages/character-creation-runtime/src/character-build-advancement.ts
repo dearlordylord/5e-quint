@@ -77,6 +77,7 @@ import type {
   EffectAtom,
   FeatRecord,
   PactMagicSpellcastingCreation,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 
@@ -441,7 +442,7 @@ export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "nonClassUnit";
       readonly unitId: UnitRecord["id"];
-      readonly unitKind: UnitRecord["kind"];
+      readonly unitKind: AuthoredUnitFacts["kind"];
       readonly message: string;
     }
   | {
@@ -465,7 +466,7 @@ export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "nonFightingStyleFeat";
       readonly unitId: UnitRecord["id"];
-      readonly unitKind?: UnitRecord["kind"];
+      readonly unitKind?: AuthoredUnitFacts["kind"];
       readonly featCategory?: FeatRecord["category"];
       readonly message: string;
     }
@@ -603,13 +604,13 @@ export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "nonWeaponMasteryFeature";
       readonly unitId: UnitRecord["id"];
-      readonly unitKind?: UnitRecord["kind"];
+      readonly unitKind?: AuthoredUnitFacts["kind"];
       readonly message: string;
     }
   | {
       readonly code: "nonWeaponMasteryWeapon";
       readonly unitId: UnitRecord["id"];
-      readonly unitKind?: UnitRecord["kind"];
+      readonly unitKind?: AuthoredUnitFacts["kind"];
       readonly message: string;
     }
   | {
@@ -5128,7 +5129,7 @@ function validateAdvancedFeatRepeatability(
 }
 
 function resolveAdvancedFeatScoreIncreases(
-  feat: Extract<UnitRecord, { readonly kind: "feat" }>,
+  feat: Extract<AuthoredUnitFacts, { readonly kind: "feat" }>,
   gain: ClassLevelFeatGain,
 ): Result.Result<
   readonly AbilityScoreIncreaseDeltaWithCap[],
@@ -5236,7 +5237,10 @@ type PreparedSpellAccessGainResolution =
   | { readonly tag: "unchanged" }
   | {
       readonly tag: "selection";
-      readonly feature: Extract<UnitRecord, { readonly kind: "class_feature" }>;
+      readonly feature: Extract<
+        AuthoredUnitFacts,
+        { readonly kind: "class_feature" }
+      >;
       readonly gain: PreparedSpellAccessGain;
       readonly previous: CharacterBuildFeature | undefined;
     };
@@ -5308,7 +5312,7 @@ function classLevelChoiceGains(
 
 function resolvePreparedSpellAccessSelection(
   previousBuild: CharacterBuildProjection,
-  feature: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  feature: Extract<AuthoredUnitFacts, { readonly kind: "class_feature" }>,
   gain: PreparedSpellAccessGain | undefined,
 ): Result.Result<
   PreparedSpellAccessGainResolution,

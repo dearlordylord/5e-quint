@@ -5,7 +5,7 @@ import {
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Hp, characterLevel } from "@dnd/shared/types";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 import { Match, Result } from "effect";
 
 import { characterSheetProficiencyBonusForCharacterLevel } from "./ability-checks.ts";
@@ -163,7 +163,7 @@ function hasBattleOnlyCost(
  */
 function benefitChoice(
   sheet: CharacterSheet<SheetBuildHistory>,
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): "notBenefitChoice" | "notRunYet" | "runsAfterHit" | "runsOnDamageTaken" {
   const projection = projectCharacterSheetFeature(unit);
   if (
@@ -191,7 +191,7 @@ function chosenBenefitRun(
 }
 
 function sheetSpendableFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): SheetSpendableFeature | undefined {
   const projection = projectCharacterSheetFeature(unit);
   if (

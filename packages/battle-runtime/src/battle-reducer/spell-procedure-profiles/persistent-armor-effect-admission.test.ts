@@ -167,7 +167,7 @@ describe("persistentArmorEffect static admission", () => {
     const unrelatedSpellResults = unitLibrary
       .listUnits()
       .filter(
-        (unit): unit is SpellRecord =>
+        (unit): unit is Extract<typeof unit, { readonly kind: "spell" }> =>
           unit.kind === "spell" && unit.id !== "mage_armor",
       )
       .map((spell) =>

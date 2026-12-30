@@ -2,7 +2,7 @@ import { workflowGuide } from "./workflow-guide.ts";
 import type { McpToolSurface } from "./mcp-tool-surface.ts";
 import { Match, Result, Schema } from "effect";
 import { ChallengeRatingSchema, SizeSchema } from "@dnd/surface/surface/schema";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts } from "@dnd/surface/surface/types";
 
 import type { McpApplicationServices } from "./composition-root.ts";
 import {
@@ -321,7 +321,7 @@ export function handleContentToolCall(
   );
 }
 
-function groupUnitsByKind(units: readonly UnitRecord[]) {
+function groupUnitsByKind(units: readonly AuthoredUnitFacts[]) {
   const groups: Record<
     string,
     Array<{ readonly id: string; readonly name: string }>

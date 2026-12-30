@@ -27,13 +27,13 @@ type WeaponMasteryChoiceMechanics = Extract<
 >;
 
 export type WeaponMasteryChoiceFeature<
-  Entry extends AuthoredUnitFacts = UnitRecord,
+  Entry extends AuthoredUnitFacts = AuthoredUnitFacts,
 > = Extract<Entry, { readonly kind: "class_feature" }> & {
   readonly mechanics: WeaponMasteryChoiceMechanics;
 };
 
 export type WeaponMasteryChoiceProfile<
-  Entry extends AuthoredUnitFacts = UnitRecord,
+  Entry extends AuthoredUnitFacts = AuthoredUnitFacts,
 > = {
   readonly feature: WeaponMasteryChoiceFeature<Entry>;
   readonly classRecord: Extract<Entry, { readonly kind: "class" }>;
@@ -46,7 +46,7 @@ export type WeaponMasteryChoiceProfile<
 };
 
 export type WeaponMasteryChoiceProfileAtClassLevel<
-  Entry extends AuthoredUnitFacts = UnitRecord,
+  Entry extends AuthoredUnitFacts = AuthoredUnitFacts,
 > = Omit<WeaponMasteryChoiceProfile<Entry>, "choiceCount"> & {
   readonly classLevel: CharacterClassLevel;
   readonly choiceCount: number;

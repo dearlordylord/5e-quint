@@ -39,6 +39,7 @@ import {
 import type {
   ResourceRecovery,
   SleeplessTranceMechanics,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
@@ -873,7 +874,7 @@ export function pactSlotRecoveryProfileForBuild(
 
 function pactSlotRecoveryProfileForGrant(input: {
   readonly unitLibrary: UnitCatalog;
-  readonly classUnit: UnitRecord;
+  readonly classUnit: AuthoredUnitFacts;
   readonly classUnitId: CharacterSheetPactSlotRecoveryProfile["classUnitId"];
   readonly featureUnitId: UnitRecord["id"];
   readonly classLevel: CharacterSheetPactSlotRecoveryProfile["classLevel"];

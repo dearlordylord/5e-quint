@@ -1,7 +1,7 @@
 import { Option, Result } from "effect";
 
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts, UnitRecord } from "@dnd/surface/surface/types";
 
 import { progressionClassLevels } from "./character-progression-types.ts";
 import type { CharacterBuild } from "./types.ts";
@@ -59,7 +59,7 @@ export type CharacterBuildDisplayNameIssue =
       readonly tag: "characterBuildDisplayUnitKindMismatch";
       readonly role: "species" | "background" | "class";
       readonly unitId: UnitRecord["id"];
-      readonly actualKind: UnitRecord["kind"];
+      readonly actualKind: AuthoredUnitFacts["kind"];
     };
 
 export type CharacterBuildDisplayNameIssues = readonly [

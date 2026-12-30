@@ -86,6 +86,7 @@ import type {
   ResourceExchange,
   RestChoiceResistanceFacts,
   SpeciesRecord,
+  AuthoredUnitFacts,
   UnitRecord,
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
@@ -1390,7 +1391,7 @@ function characterBattleResourceInitsFromSpellAccesses(
 function characterBattleResourceInit(
   build: CharacterBuildProjection,
   unit: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "class_feature" | "species_trait" }
   >,
   unitLibrary: UnitCatalog,
@@ -1443,7 +1444,7 @@ function characterBattleResourceInit(
 function characterBattlePersistedPointsRemaining(
   build: CharacterBuildProjection,
   unit: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "class_feature" | "species_trait" }
   >,
   unitLibrary: UnitCatalog,
@@ -1486,7 +1487,7 @@ function characterBattlePersistedPointsRemaining(
 function characterBattlePointCountResourceInit(
   build: CharacterBuildProjection,
   unit: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "class_feature" | "species_trait" }
   >,
   unitLibrary: UnitCatalog,
@@ -1523,7 +1524,7 @@ function characterBattlePointCountResourceInit(
 /** The points left in the pool of healing (Lay On Hands) that the sheet records. */
 function characterBattlePersistedHealingPoolPoints(
   unit: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "class_feature" | "species_trait" }
   >,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
@@ -1564,7 +1565,7 @@ function characterBattlePersistedHealingPoolPoints(
 function characterBattlePersistedUsesRemaining(
   build: CharacterBuildProjection,
   unit: Extract<
-    UnitRecord,
+    AuthoredUnitFacts,
     { readonly kind: "class_feature" | "species_trait" }
   >,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],

@@ -42,6 +42,7 @@ import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import type {
   ClassFeatureComponentMechanics,
   EquipmentPredicate,
+  AuthoredUnitFacts,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { passiveArmorClassBonusProfileForUnit } from "@dnd/surface/surface/passive-armor-class-bonus";
@@ -252,7 +253,7 @@ function selectedShield(
 }
 
 type SelectedEquipmentItem = {
-  readonly unit: UnitRecord;
+  readonly unit: AuthoredUnitFacts;
   readonly definition: CharacterSheetEquipmentDefinitionProjection;
   readonly magicVariantId: string | undefined;
 };
@@ -385,7 +386,7 @@ function selectedFeatBonuses({
 }
 
 function selectedEquipmentDefinition(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Result.Result<
   CharacterSheetEquipmentDefinitionProjection,
   CharacterSheetIssue
@@ -599,7 +600,7 @@ function characterSheetClassFeatureArmorClassBaseCandidates(
 }
 
 function armorClassBaseCandidatesForUnit(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   equipment: CharacterSheetArmorClassEquipmentState,
 ): readonly CharacterSheetArmorClassBaseCandidate[] {
   const projection = projectCharacterSheetClassFeature(unit);

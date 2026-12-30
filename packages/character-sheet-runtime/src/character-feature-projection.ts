@@ -13,7 +13,7 @@ import type {
   ClassFeatureRecord,
   FeatRecord,
   SpeciesTraitRecord,
-  UnitRecord,
+  AuthoredUnitFacts,
 } from "@dnd/surface/surface/types";
 
 type SourceFreeFeatureFacts<Record> = Omit<
@@ -119,7 +119,7 @@ export type PartialCharacterSheetFeatureProjectionResult =
 
 /** Project one already-decoded feature root without live sheet state. */
 export function projectCharacterSheetFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): UnitReaderResult<CharacterSheetFeatureProjection> {
   return Match.value(unit).pipe(
     Match.when({ kind: "class_feature" }, (feature) => ({
@@ -159,13 +159,15 @@ export function projectCharacterSheetFeature(
 
 export function projectCharacterSheetClassFeatureFacts<
   Record extends ClassFeatureRecord,
->(record: Record): SourceFreeFeatureFacts<Record> {
+>(
+  record: Record & { readonly provenance?: unknown },
+): SourceFreeFeatureFacts<Record> {
   return sourceFreeFeatureFacts(record);
 }
 
 /** Narrow the owner projection to class-feature facts for production consumers. */
 export function projectCharacterSheetClassFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Option.Option<CharacterSheetClassFeatureFacts> {
   return Match.value(projectCharacterSheetFeature(unit)).pipe(
     Match.when(
@@ -178,7 +180,7 @@ export function projectCharacterSheetClassFeature(
 
 /** Narrow the owner projection to species-trait facts for production consumers. */
 export function projectCharacterSheetSpeciesTrait(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): Option.Option<CharacterSheetSpeciesTraitFacts> {
   return Match.value(projectCharacterSheetFeature(unit)).pipe(
     Match.when(
@@ -191,7 +193,7 @@ export function projectCharacterSheetSpeciesTrait(
 
 /** Emit path evidence only for structurally partial Character Sheet roots. */
 export function projectPartialCharacterSheetFeature(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): PartialCharacterSheetFeatureProjectionResult {
   const projected = projectCharacterSheetFeature(unit);
   if (projected.tag !== "readable") {
@@ -773,7 +775,9 @@ function partialFeatureRootIssue(
 
 function sourceFreeFeatureFacts<
   Record extends ClassFeatureRecord | FeatRecord | SpeciesTraitRecord,
->(record: Record): SourceFreeFeatureFacts<Record> {
+>(
+  record: Record & { readonly provenance?: unknown },
+): SourceFreeFeatureFacts<Record> {
   const {
     id: _id,
     kind: _kind,
@@ -784,7 +788,9 @@ function sourceFreeFeatureFacts<
   return facts;
 }
 
-function unsupportedFeatureRoot(unit: UnitRecord): UnitReaderResult<never> {
+function unsupportedFeatureRoot(
+  unit: AuthoredUnitFacts,
+): UnitReaderResult<never> {
   return {
     tag: "unreadable",
     issues: [

@@ -3,7 +3,7 @@ import type {
   AreaDirectEffectAtom,
   ClassFeatureRecord,
   ShapeShiftFormSource,
-  UnitRecord,
+  AuthoredUnitFacts,
   UseCountResource,
 } from "./types.ts";
 import { isEffectAtom, isStatBlockTransformTargetEffect } from "./types.ts";
@@ -46,7 +46,7 @@ type DruidWildShapeTransformEffect = Extract<
 >;
 
 export function isDruidWildShapeFeatureRecord(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
 ): unit is DruidWildShapeFeatureRecord {
   if (
     unit.kind !== "class_feature" ||

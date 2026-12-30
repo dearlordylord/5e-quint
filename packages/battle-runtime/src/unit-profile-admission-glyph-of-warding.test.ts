@@ -1032,7 +1032,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     ]).filter((ref) => ref !== undefined);
     const storedBindings = JSON.stringify(duplicated.procedureBindings);
     expect(storedBindings).not.toContain(guidingBolt.name);
-    expect(storedBindings).not.toContain(guidingBolt.provenance.section);
+    expect(storedBindings).not.toContain(
+      unitLibrary.requireUnit(guidingBoltUnitId).provenance.section,
+    );
     expect(originalRefs).toHaveLength(2);
     expect(new Set(originalRefs).size).toBe(2);
     const [firstRef, secondRef] = originalRefs;

@@ -3,7 +3,6 @@ import type { UnattunedTemplateMagic } from "@dnd/shared-algebras/armor-magic-al
 import type {
   AuthoredUnitFacts,
   MagicItemAttunement,
-  UnitRecord,
 } from "@dnd/surface/surface/types";
 import {
   resolveMagicTemplateVariant,
@@ -184,7 +183,7 @@ function ownedCatalogItemMagic(
 
 /** Undefined when no single template defines the variant for this base item. */
 function templateVariantAttunement(
-  base: UnitRecord | undefined,
+  base: AuthoredUnitFacts | undefined,
   variantId: string,
   unitCatalog: UnitCatalog,
 ): MagicItemAttunement | undefined {

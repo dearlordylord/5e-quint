@@ -114,6 +114,7 @@ import type {
   ClassName,
   DamageType,
   SpellRecord,
+  AuthoredUnitFacts,
   UnitRecord,
   WeaponProficiency,
   WeaponRecord,
@@ -1577,7 +1578,7 @@ export function characterBuildEquippedWeaponBattleBlockers(input: {
 
 function characterMartialArtsWeaponAttack(
   baseAttack: PhysicalAbilityWeaponAttack,
-  weapon: Extract<UnitRecord, { readonly kind: "weapon" }>,
+  weapon: Extract<AuthoredUnitFacts, { readonly kind: "weapon" }>,
   build: CharacterBuildProjection,
   martialArts: MartialArtsAttackProjection | null,
 ): PhysicalAbilityWeaponAttack {
@@ -3012,7 +3013,7 @@ function battleProjectedSpellRecordsForIds(input: {
 export function getRequiredUnit(
   unitLibrary: UnitCatalog,
   unitId: UnitRecord["id"],
-): Result.Result<UnitRecord, BattleCreatureInitIssue> {
+): Result.Result<AuthoredUnitFacts, BattleCreatureInitIssue> {
   const unit = unitLibrary.getUnit(unitId);
   return Option.isSome(unit)
     ? Result.succeed(unit.value)

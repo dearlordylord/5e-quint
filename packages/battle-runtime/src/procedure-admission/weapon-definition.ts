@@ -13,7 +13,10 @@ import {
   type UnitCatalog,
   type WeaponMasteryReferenceIssue,
 } from "@dnd/surface/surface/unit-catalog-core";
-import type { UnitRecord, WeaponRecord } from "@dnd/surface/surface/types";
+import type {
+  AuthoredUnitSource,
+  WeaponRecord,
+} from "@dnd/surface/surface/types";
 
 import type {
   WeaponExecutionFactsWithMasteryProperty,
@@ -33,7 +36,10 @@ const WEAPON_MASTERY_REFERENCE_PATH = unitMechanicsPath([
 type WeaponDefinitionAdmissionIssue =
   UnitMechanicsAdmissionIssueDraft<UnitMechanicsPath>;
 
-type WeaponMasteryUnit = Extract<UnitRecord, { readonly kind: "mastery" }>;
+type WeaponMasteryUnit = Extract<
+  AuthoredUnitSource,
+  { readonly kind: "mastery" }
+>;
 
 /**
  * Battle admits a weapon for ordinary use whatever its mastery. Its mastery
@@ -72,7 +78,9 @@ export type WeaponDefinitionAdmission =
   | AdmittedWeaponDefinition
   | Extract<UnitMechanicsAdmissionResult, { readonly tag: "rejected" }>;
 
-export function isWeaponDefinitionUnit(unit: UnitRecord): unit is WeaponRecord {
+export function isWeaponDefinitionUnit<Unit extends AuthoredUnitSource>(
+  unit: Unit,
+): unit is Unit & WeaponRecord {
   return unit.kind === "weapon";
 }
 

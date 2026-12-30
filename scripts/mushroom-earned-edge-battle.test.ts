@@ -136,16 +136,3 @@ test("Character Battle knows no collection class in the catalog it accepts", () 
     unitId: reef,
   });
 });
-
-test("Character Battle does not accept the installed facts a collection class was created from", () => {
-  const { build, unitLibrary } = createdReefRogue();
-
-  expect(() =>
-    battleCreatureInitFromCharacterBuild({
-      ...battleInput(build),
-      // @ts-expect-error Battle reads Units that carry provenance; a
-      // collection record has none, and none may be invented for it.
-      unitLibrary,
-    }),
-  ).toThrow(TypeError);
-});

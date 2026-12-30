@@ -6,7 +6,7 @@ import { type Ability, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { CLASS_NAMES, type ClassName } from "@dnd/shared/game-facts";
 import { classCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { srdUnitCollection } from "@dnd/surface/surface/unit-catalog";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AuthoredUnitFacts } from "@dnd/surface/surface/types";
 import {
   abilityScoreAssignment,
   type AbilityScoreAssignmentIssue,
@@ -149,7 +149,7 @@ export type MulticlassPrerequisiteLookupIssue =
 const byTag = Match.discriminator("tag");
 
 export function multiclassPrerequisitesFromSrdClassContainers(
-  units: readonly UnitRecord[] = srdUnitCollection.units,
+  units: readonly AuthoredUnitFacts[] = srdUnitCollection.units,
 ): Result.Result<
   MulticlassPrerequisiteTable,
   ReadonlyNonEmptyArray<MulticlassPrerequisiteTableIssue>

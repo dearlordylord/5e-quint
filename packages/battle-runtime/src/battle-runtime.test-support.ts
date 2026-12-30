@@ -147,6 +147,7 @@ import type {
   SpellRecord,
   StatBlockRecord,
   StatBlockProcedureEntry,
+  AuthoredUnitFacts,
   UnitRecord,
   WeaponRecord,
 } from "@dnd/surface/surface/types";
@@ -391,7 +392,7 @@ import {
 export { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 
 export function characterBattleFeatureInitForTest(
-  unit: UnitRecord,
+  unit: AuthoredUnitFacts,
   classLevels: readonly CharacterBattleClassLevel[] = [],
   sourceFacts?: BattleUnitSupportProfileSourceFacts,
 ): CharacterBattleFeatureInit {
@@ -1224,7 +1225,10 @@ export function admitResolvedCharacterWeaponAttackExecutionWeapon(
 function catalogForResolvedWeaponDefinition(
   resolution: WeaponMasteryReferenceResolution,
 ): UnitCatalog {
-  const units: readonly UnitRecord[] = [resolution.weapon, resolution.mastery];
+  const units: readonly AuthoredUnitFacts[] = [
+    resolution.weapon,
+    resolution.mastery,
+  ];
   return {
     getUnit: (id) => Option.fromNullishOr(units.find((unit) => unit.id === id)),
     listUnits: () => units,
@@ -5967,7 +5971,7 @@ export function resource(input?: {
   };
 }
 
-export function supportedBattleUnitRef(unit: UnitRecord): BattleUnitRef {
+export function supportedBattleUnitRef(unit: AuthoredUnitFacts): BattleUnitRef {
   const profiles = battleUnitSupportProfilesForUnit({ unit });
   if (Result.isFailure(profiles)) {
     throw new Error(profiles.failure.message);
@@ -6111,7 +6115,7 @@ export function sneakAttackFeature(input?: {
  * ref at the given class levels, with the support profiles admission gives it.
  */
 export function syntheticClassFeatureForTest(
-  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  unit: Extract<AuthoredUnitFacts, { readonly kind: "class_feature" }>,
   classLevels: Parameters<typeof parseCharacterBattleClassLevels>[0],
   selectedOption?: BattleUnitSupportProfileSelectedOption,
 ): {

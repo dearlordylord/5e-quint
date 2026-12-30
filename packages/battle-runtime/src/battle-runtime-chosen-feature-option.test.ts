@@ -1,5 +1,8 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type {
+  AuthoredUnitFacts,
+  ClassFeatureRecord,
+} from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -26,11 +29,6 @@ import {
   battleUnitRefWithSupportProfiles,
   parseSupportedUnitFeatureProfile,
 } from "./unit-feature-support.ts";
-
-type ClassFeatureRecord = Extract<
-  UnitRecord,
-  { readonly kind: "class_feature" }
->;
 
 const CLASS_LEVELS = [{ className: "cleric", level: 7 }] as const;
 
@@ -105,7 +103,7 @@ function chosenFeatureRecord(): ClassFeatureRecord {
 
 function issueMessage(
   selectedOption: Parameters<typeof battleUnitForSelectedFeatureOption>[1],
-  unit: UnitRecord = chosenFeatureRecord(),
+  unit: AuthoredUnitFacts = chosenFeatureRecord(),
 ): string | null {
   const result = battleUnitRefWithSupportProfiles({
     unitRef: {

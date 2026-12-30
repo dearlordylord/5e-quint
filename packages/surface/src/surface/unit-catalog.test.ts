@@ -3133,7 +3133,10 @@ describe("SRD Unit catalog boundary", () => {
 
     const weaponRoots = result.catalog
       .listUnits()
-      .filter((unit): unit is WeaponRecord => unit.kind === "weapon");
+      .filter(
+        (unit): unit is Extract<typeof unit, { readonly kind: "weapon" }> =>
+          unit.kind === "weapon",
+      );
 
     const graph = inspectWeaponMasteryReferenceGraph({
       weaponRoots,

@@ -46,8 +46,7 @@ import {
 import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
 import type {
   ItemDestructionPolicy,
-  MagicItemRecord,
-  WeaponRecord,
+  UnitRecord,
 } from "@dnd/surface/surface/types";
 import { decodeDiceSeed, type DiceSeed } from "./dice-sampling-service.ts";
 import {
@@ -83,7 +82,7 @@ import {
 
 function fixture(
   includeSyntheticFlatWeapon = false,
-  syntheticItem?: MagicItemRecord,
+  syntheticItem?: Extract<UnitRecord, { readonly kind: "magic_item" }>,
 ) {
   const services = createMcpApplicationServices();
   const catalog = services.unitLibrary;
@@ -96,7 +95,7 @@ function fixture(
     provenance: { kind: "synthetic-test", section: "synthetic-test" },
     damage: { kind: "flat", amount: 1, damageType: "piercing" },
     properties: [],
-  } satisfies WeaponRecord;
+  } satisfies Extract<UnitRecord, { readonly kind: "weapon" }>;
   // Battle can't resolve this weapon's mastery reference, so it refuses the
   // weapon itself.
   const unresolvedMasteryWeapon = {
@@ -105,8 +104,11 @@ function fixture(
     name: "Synthetic Unresolved Mastery Weapon",
     provenance: { kind: "synthetic-test", section: "synthetic-test" },
     masteryUnitId: unitId("synthetic:mastery-missing"),
-  } satisfies WeaponRecord;
-  const syntheticWeapons: readonly WeaponRecord[] = includeSyntheticFlatWeapon
+  } satisfies Extract<UnitRecord, { readonly kind: "weapon" }>;
+  const syntheticWeapons: readonly Extract<
+    UnitRecord,
+    { readonly kind: "weapon" }
+  >[] = includeSyntheticFlatWeapon
     ? [unresolvedMasteryWeapon, flatWeapon]
     : [unresolvedMasteryWeapon];
   const syntheticUnits =
@@ -594,7 +596,7 @@ const heldItem = {
 const sibling = decodeOwnedItemId("copy:two");
 
 function heldChargeFixture(
-  definition: MagicItemRecord,
+  definition: Extract<UnitRecord, { readonly kind: "magic_item" }>,
   openingCharges: number,
 ) {
   const { root, characterId, spear, equip } = fixture(false, definition);

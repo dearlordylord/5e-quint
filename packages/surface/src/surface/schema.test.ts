@@ -173,16 +173,17 @@ describe("SRD Surface publication schema", () => {
       ],
     );
     expect(classFeaturePreparedSpellFreeCastGrants(fighterClass)).toEqual([]);
+    const renamedFavoredEnemy: UnitRecord = {
+      ...favoredEnemy,
+      id: UnitId.make("synthetic_prepared_free_cast"),
+      name: "Synthetic Prepared Free Cast",
+      provenance: {
+        kind: "synthetic-test",
+        section: "Synthetic/Prepared Free Cast",
+      },
+    };
     expect(
-      classFeaturePreparedSpellFreeCastGrants({
-        ...favoredEnemy,
-        id: UnitId.make("synthetic_prepared_free_cast"),
-        name: "Synthetic Prepared Free Cast",
-        provenance: {
-          kind: "synthetic-test",
-          section: "Synthetic/Prepared Free Cast",
-        },
-      }),
+      classFeaturePreparedSpellFreeCastGrants(renamedFavoredEnemy),
     ).toEqual(classFeaturePreparedSpellFreeCastGrants(favoredEnemy));
     if (
       favoredEnemy.kind !== "class_feature" ||
