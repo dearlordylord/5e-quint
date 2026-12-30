@@ -93,6 +93,11 @@ import {
   SURFACE_UNIT_RECORD_SCHEMA_NEGATIVE_TEST_TIMEOUT_MILLISECONDS,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { snapshotBattle } from "./index.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const remarkableAthleteActorId = combatantId("remarkable-athlete-actor");
 const remarkableAthleteTargetId = combatantId("remarkable-athlete-target");
@@ -1087,7 +1092,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         state: session.state,
         subject: {
           ...castAct.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -1095,20 +1100,13 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     const targetTurn = requireResolved(
       endTurn({ state: readied.state, actorId: spellCasterId }),
     );
-    const heldSpell = targetTurn.state.readiedSpells.get(spellCasterId);
-    if (heldSpell === undefined) {
-      throw new Error("Expected the caster to hold the readied spell.");
-    }
-    const releaseSubject = {
-      tag: "runtimeCommand" as const,
-      actorId: spellTargetId,
-      command: "releaseReadiedSpell" as const,
-      readiedSpellCasterId: spellCasterId,
-      procedureRef: heldSpell.procedureRef,
-    };
+    const { state: releasing, subject: releaseSubject } = releasedAtFailedSave(
+      targetTurn.state,
+      spellCasterId,
+    );
     const target = requireResultHole(
       resolveBattleSubject({
-        state: targetTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [],
       }),
@@ -1122,7 +1120,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     );
     const attack = requireResultHole(
       resolveBattleSubject({
-        state: targetTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [targetSelection],
       }),
@@ -1134,7 +1132,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     });
 
     const awaitingDecision = resolveBattleSubject({
-      state: targetTurn.state,
+      state: releasing,
       subject: releaseSubject,
       fills: [targetSelection, critical],
     });
@@ -1150,7 +1148,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       throw new Error("Expected a Remarkable Athlete decision hole.");
     }
     expect(awaitingDecision.state).toEqual({
-      ...targetTurn.state,
+      ...releasing,
       subjectResolutionPhase: {
         kind: "subjectContinuation",
         subject: releaseSubject,
@@ -1158,7 +1156,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     });
 
     const awaitingMovement = resolveBattleSubject({
-      state: targetTurn.state,
+      state: releasing,
       subject: releaseSubject,
       fills: [
         targetSelection,
@@ -1176,7 +1174,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       throw new Error("Expected a Remarkable Athlete movement hole.");
     }
     expect(awaitingMovement.state).toEqual({
-      ...targetTurn.state,
+      ...releasing,
       subjectResolutionPhase: {
         kind: "subjectContinuation",
         subject: releaseSubject,
@@ -1184,7 +1182,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
     });
 
     const invalidMovement = resolveBattleSubject({
-      state: targetTurn.state,
+      state: releasing,
       subject: releaseSubject,
       fills: [
         targetSelection,
@@ -1202,7 +1200,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       reason: "invalidFill",
       message: "Movement cost exceeds the combatant's remaining Movement.",
     });
-    expect(invalidMovement.snapshot).toEqual(targetTurn.snapshot);
+    expect(invalidMovement.snapshot).toEqual(snapshotBattle(releasing));
   });
 
   test("Remarkable Athlete resumes an independent spell attack sequence after Critical Hit movement", () => {

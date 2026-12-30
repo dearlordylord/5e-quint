@@ -2,6 +2,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 import { describe, expect, test } from "vitest";
 import {
+  battleFrontierInterruptDecisionForState,
   armorClass,
   attackRollFill,
   battleId,
@@ -10,7 +11,6 @@ import {
   characterSeed,
   damageAmount,
   damageRollFillWithGroups,
-  discoverBattleActCandidates,
   endTurn,
   findAct,
   findHole,
@@ -32,18 +32,25 @@ import {
   targetFill,
 } from "./battle-runtime.test-support.ts";
 import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 describe("battle runtime: Fire Bolt object targets", () => {
   test("a readied Fire Bolt exposes both creature and object target holes on release", () => {
-    const { skeletonTurn } = resolveReadiedFireBoltObjectScenario({
+    const { awaitingRelease } = resolveReadiedFireBoltObjectScenario({
       battleIdValue: battleId("battle-readied-fire-bolt-object-targets"),
     });
-    const release = discoverBattleActCandidates(skeletonTurn.state).find(
-      (candidate) =>
-        candidate.subject.tag === "runtimeCommand" &&
-        candidate.subject.command === "releaseReadiedSpell" &&
-        candidate.subject.readiedSpellCasterId === wizardId,
-    );
+    const [release] =
+      battleFrontierInterruptDecisionForState(awaitingRelease.state)?.choices ??
+      [];
+    expect(release).toMatchObject({
+      subject: {
+        command: "releaseReadiedSpell",
+        readiedSpellCasterId: wizardId,
+      },
+    });
 
     expect(release?.initialHoles).toEqual(
       expect.arrayContaining([
@@ -204,7 +211,7 @@ describe("battle runtime: Fire Bolt object targets", () => {
           tag: "actionSpell",
           actorId: wizardId,
           procedureRef,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -212,14 +219,9 @@ describe("battle runtime: Fire Bolt object targets", () => {
     const nextTurn = requireResolved(
       endTurn({ state: ready.state, actorId: wizardId }),
     );
-    const release = discoverBattleActCandidates(nextTurn.state).find(
-      (candidate) =>
-        candidate.subject.tag === "runtimeCommand" &&
-        candidate.subject.command === "releaseReadiedSpell" &&
-        candidate.subject.readiedSpellCasterId === wizardId,
-    );
+    const release = releasedAtFailedSave(nextTurn.state, wizardId);
 
-    expect(release?.initialHoles).toEqual([
+    expect(release.initialHoles).toEqual([
       expect.objectContaining({ kind: "targetChoice" }),
     ]);
   });

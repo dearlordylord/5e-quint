@@ -62,6 +62,10 @@ import {
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const wearerId = combatantId("chain-mail-wearer");
 
@@ -256,24 +260,13 @@ const attackRoutes: readonly AttackRoute[] = [
             wizardId,
             cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
           ),
-          trigger: "attackHit",
+          trigger: FAILED_SAVE,
         }),
       );
       const { state } = requireResolved(
         endTurn({ state: readied.state, actorId: wizardId }),
       );
-      const held = state.readiedSpells.get(wizardId);
-      if (held === undefined) throw new Error("Expected a held spell.");
-      return {
-        state,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: wearerId,
-          command: "releaseReadiedSpell",
-          readiedSpellCasterId: wizardId,
-          procedureRef: held.procedureRef,
-        },
-      };
+      return releasedAtFailedSave(state, wizardId);
     },
   },
 ];
