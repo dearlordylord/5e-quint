@@ -40,13 +40,12 @@ export type Case = Readonly<{
   after: Readonly<Record<string, Partial<Combatant>>>;
   // The last scripted answer is illegal and must be refused.
   lastAnswerIsIllegal?: true;
-  // Added after the first run: the recorded divergence. Absent means pass.
-  finding?: string;
 }>;
 export type InteractionSet = Readonly<{
   mechanics: readonly string[];
   lowestLevel: number;
-  depth: 0 | 1 | 2;
+  // Attack calls that the scene really makes inside its first attack.
+  nestedAttacks: 0 | 1;
   cases: readonly Case[];
 }>;
 
@@ -119,7 +118,7 @@ function shieldThenGraze(): InteractionSet {
   return {
     mechanics: ["attack", "graze", "rebuke", "shield"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("Shield spends the Reaction that Rebuke needs", "scene", [
         shield,
@@ -167,7 +166,7 @@ function grazeResponses(): InteractionSet {
   return {
     mechanics: ["attack", "concentration", "graze", "rebuke"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("Rebuke registered before the save", "scene", [rebuke, save]),
       make("save registered before Rebuke", "control", [save, rebuke]),
@@ -222,7 +221,7 @@ function baneAgainstRebuke(): InteractionSet {
   return {
     mechanics: ["bane", "concentration", "rebuke", "sacredFlame"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make(
         "Rebuke registered before the save",
@@ -273,7 +272,7 @@ function cleaveAfterDamage(): InteractionSet {
   return {
     mechanics: ["attack", "cleave", "shield"],
     lowestLevel: 1,
-    depth: 1,
+    nestedAttacks: 0,
     cases: [
       make(
         "Cleave always follows damage",
@@ -338,7 +337,7 @@ function cleaveMarkAndEnsnaring(): InteractionSet {
   return {
     mechanics: ["attack", "cleave", "ensnaringStrike", "huntersMark", "shield"],
     lowestLevel: 1,
-    depth: 1,
+    nestedAttacks: 1,
     cases: [
       {
         name: "Cleave rolls the mark, then Ensnaring Strike ends it",
@@ -427,7 +426,7 @@ function rebukeStopsCleave(): InteractionSet {
   return {
     mechanics: ["attack", "cleave", "ensnaringStrike", "rebuke"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("a dropped attacker begins neither follow-up", "scene", rules),
       make("without Rebuke", "broken", withoutRebuke),
@@ -493,7 +492,7 @@ function markLostBeforeDamage(): InteractionSet {
   return {
     mechanics: ["attack", "concentration", "huntersMark", "readyRay", "topple"],
     lowestLevel: 1,
-    depth: 2,
+    nestedAttacks: 1,
     cases: [
       make("the hit keeps the die its roll earned", "scene", true),
       make("the Concentration save succeeds", "control", false),
@@ -545,7 +544,7 @@ function readiedGrazeInsideTopple(): InteractionSet {
   return {
     mechanics: ["attack", "graze", "readyWeapon", "shield", "topple"],
     lowestLevel: 1,
-    depth: 2,
+    nestedAttacks: 1,
     cases: [
       make(
         "a nested Shield leaves the outer hit standing",
@@ -626,7 +625,7 @@ function oneShotRollEffects(): InteractionSet {
   return {
     mechanics: ["attack", "nick", "sap", "vex"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("a miss spends Vex and Sap together", "scene", both, [
         "lunge attack",
@@ -670,7 +669,7 @@ function diceOnTheAttackRoll(): InteractionSet {
   return {
     mechanics: ["attack", "bane", "bless", "heroicInspiration"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make(
         "Inspiration rerolls Bless under Bane",
@@ -732,7 +731,7 @@ function shieldEndsSanctuary(): InteractionSet {
   return {
     mechanics: ["attack", "nick", "sanctuary", "shield"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("casting Shield ends the caster's own ward", "scene", true, [
         ["swing Sanctuary Wisdom save succeeds?", true],
@@ -774,7 +773,7 @@ function rebukeEndsSanctuary(): InteractionSet {
   return {
     mechanics: ["attack", "nick", "rebuke", "sanctuary"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("dealing Rebuke damage ends the ward", "scene", [
         rebuke,
@@ -837,7 +836,7 @@ function sanctuaryRetarget(): InteractionSet {
   return {
     mechanics: ["attack", "huntersMark", "nick", "sanctuary", "vex"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("riders stay with the warded creature", "scene", riders),
       make("without Vex", "broken", riders.slice(1)),
@@ -874,7 +873,7 @@ function pushAcrossSpikes(): InteractionSet {
   return {
     mechanics: ["attack", "concentration", "push", "spikeDamage"],
     lowestLevel: 3,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make("the first 5 feet end the second 5 feet's hazard", "scene", [
         pushRule,
@@ -916,7 +915,7 @@ function damageDiceReplaced(): InteractionSet {
       "savageAttacker",
     ],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make(
         "roll twice, use one, floor every die",
@@ -976,7 +975,7 @@ function naturalTwenty(): InteractionSet {
   return {
     mechanics: ["attack", "critical", "graze", "huntersMark", "shield"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make(
         "Shield cannot turn a natural 20 into Graze",
@@ -1050,7 +1049,7 @@ function resistanceByType(): InteractionSet {
   return {
     mechanics: ["attack", "huntersMark", "rageResistance"],
     lowestLevel: 1,
-    depth: 0,
+    nestedAttacks: 0,
     cases: [
       make(
         "Rage halves 8 Slashing and leaves 5 Force",

@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { resolveAttack, run } from "../../ordered-hit/core";
 import type { Rules, World } from "../../ordered-hit/core";
 import type { Combatant } from "./mechanics";
+import { findings } from "./findings";
 import { sets } from "./sets";
 import type { Case } from "./sets";
 
@@ -114,11 +115,15 @@ function reachedFields(die: number): readonly string[] {
 }
 
 let unexpected = 0;
-for (const { mechanics, lowestLevel, depth, cases } of sets) {
-  console.log(`${mechanics.join("+")} (level ${lowestLevel}, depth ${depth})`);
+const unused = new Set(Object.keys(findings));
+for (const { mechanics, lowestLevel, nestedAttacks, cases } of sets) {
+  const set = mechanics.join("+");
+  console.log(`${set} (level ${lowestLevel}, nested attacks ${nestedAttacks})`);
   for (const scene of cases) {
     const result = playCase(scene);
-    const recorded = scene.finding ?? "pass";
+    const key = `${set}: ${scene.name}`;
+    unused.delete(key);
+    const recorded = findings[key] ?? "pass";
     const matches = result === recorded;
     if (!matches) unexpected += 1;
     console.log(
@@ -137,4 +142,4 @@ console.log(
     unexpected,
   }),
 );
-if (unexpected > 0) process.exitCode = 1;
+if (unexpected > 0 || unused.size > 0) process.exitCode = 1;
