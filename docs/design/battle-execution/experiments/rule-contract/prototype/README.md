@@ -89,7 +89,7 @@ An answer is accepted if it names the open question and is possible for it. Othe
 
 ## What ran?
 
-The frozen fight is `../expectations/fight.ts` at `32cf106a8e` on `claude/1349-rule-contract-expectations`, loaded unedited. [frozen.ts](frozen.ts) compares each question's decider and options, and every frozen state value at each question and at the end. It reads the amounts between proposed and taken damage only through the Hit Points they leave.
+The frozen fight is `../expectations/fight.ts` at `32cf106a8e` on `claude/1349-rule-contract-expectations`, loaded unedited. I opened it shortly before that commit, and the file is byte for byte the same. [frozen.ts](frozen.ts) compares each question's decider and options, and every frozen state value at each question and at the end. It reads the amounts between proposed and taken damage only through the Hit Points they leave.
 
 | Check                                                    | Result                                                                                                                |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -115,6 +115,8 @@ The orders and restarts repeat known combinations. They aren't new interactions.
 | The halving put after the damage             | `free-dodge` (own, synthetic)  |
 | A Reaction that waits for other consequences | `push-before-damage`           |
 | One fixed Concentration reading              | `reaction-first-bane`          |
+
+A statement that is alone in its list can't be taken out, because an empty list doesn't decode. There I removed the whole rule.
 
 No frozen scene notices owed work that is dropped with its source. The share is always paid at once there.
 
