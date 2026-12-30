@@ -5,6 +5,10 @@
 // effect ends."
 // spells.md:810: "Whenever a target makes an attack roll or a saving throw
 // before the spell ends, the target adds 1d4 to the attack roll or save."
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { classLevel } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
@@ -24,6 +28,7 @@ import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   attackDamageDispositionFill,
+  battleProcedureExecutionRefForTest,
   characterBattleFeatureInitForTest,
   concentrationSavingThrowFill,
   supportedBattleUnitRef,
@@ -33,6 +38,7 @@ import {
 import {
   combatantId,
   type AvailableBattleAct,
+  type BattleFill,
   type BattleHole,
   type CombatantId,
 } from "./index.ts";
@@ -799,4 +805,313 @@ describe("a Concentration save in a Paladin's aura", () => {
       expect(saveOf(struck, spellTargetId).targetBonuses).toHaveLength(bonuses);
     },
   );
+});
+
+/**
+ * Each of these submissions is refused at once, and the question stays open. A
+ * refusal of several answers can show the question after the right ones, so
+ * only a single answer's is compared: the caller goes on from the same play.
+ */
+function refusesAll(
+  play: BattlePlay,
+  submissions: Readonly<Record<string, readonly BattleFill[]>>,
+): void {
+  if (play.pending === null) throw new Error("Expected an open question.");
+  const { transaction, subject, holes } = play.pending;
+  for (const [name, fills] of Object.entries(submissions)) {
+    const result = submitToBattle(play.session, transaction, {
+      kind: "ordinarySubject",
+      subject,
+      fills,
+    });
+    expect(result.tag, name).toBe("invalid");
+    if (result.tag !== "invalid" || fills.length > 1) continue;
+    const { frontier } = result.resolution.envelope;
+    expect(frontier.kind === "holes" ? frontier.holes : null, name).toEqual(
+      holes,
+    );
+  }
+}
+
+type DispositionHole = Extract<
+  BattleHole,
+  { readonly kind: "attackDamageDisposition" }
+>;
+
+const dropQuestion = (play: BattlePlay, targetId: CombatantId) => {
+  const question = onlyHole(play);
+  if (question.kind !== "attackDamageDisposition")
+    throw new Error(`Expected the choice, got ${question.kind}.`);
+  expect(question.targetId).toBe(targetId);
+  return question;
+};
+
+const enduring = (question: DispositionHole) => {
+  const choice = question.choices.find(
+    ({ kind }) => kind === "zeroHitPointReplacement",
+  );
+  if (choice?.kind !== "zeroHitPointReplacement")
+    throw new Error("Expected Relentless Endurance.");
+  return choice;
+};
+
+/** Wrong answers to a drop: procedure, creature, option, and twice. */
+function wrongDropAnswers(
+  question: DispositionHole,
+  otherHoleId: BattleHole["holeId"],
+): Readonly<Record<string, readonly BattleFill[]>> {
+  const right = attackDamageDispositionFill(question, enduring(question));
+  return {
+    "wrong procedure": [
+      attackDamageDispositionFill(question, {
+        kind: "zeroHitPointReplacement",
+        procedureRef: battleProcedureExecutionRefForTest("invented"),
+      }),
+    ],
+    "wrong creature": [{ ...right, holeId: otherHoleId }],
+    "right, and another creature's before it is asked": [
+      right,
+      { ...right, holeId: holeId("battle:damage-disposition:nobody") },
+    ],
+    "wrong option": [
+      attackDamageDispositionFill(question, { kind: "knockOut" }),
+    ],
+    "the same answer twice": [right, right],
+    "two answers": [
+      right,
+      attackDamageDispositionFill(question, { kind: "ordinaryDamage" }),
+    ],
+  };
+}
+
+const wrongSaveAnswers = (
+  save: ConcentrationHole,
+): Readonly<Record<string, readonly BattleFill[]>> => {
+  const right = concentrationSavingThrowFill(save, true);
+  return {
+    "wrong creature": [
+      { ...right, holeId: holeId("battle:concentration:saving-throw:nobody") },
+    ],
+    "right, and a save that nobody makes": [
+      right,
+      { ...right, holeId: holeId("battle:concentration:saving-throw:nobody") },
+    ],
+    "the same answer twice": [right, right],
+    "two answers": [right, concentrationSavingThrowFill(save, false)],
+  };
+};
+
+describe("wrong answers while one damage asks several questions", () => {
+  it("refuses a wrong choice about the first of two drops, and the right ones go on", () => {
+    const { casterResources, casterUnitRefs } = relentlessOrc;
+    const opened = castersBattle(
+      { first: [blessUnitId], second: [shieldOfFaithUnitId] },
+      {
+        ...relentlessOrc,
+        casterHp: 10,
+        targetHp: 10,
+        targetResources: casterResources,
+        targetUnitRefs: casterUnitRefs,
+      },
+    );
+    const afterBless = endTurn(blesses(opened, spellCasterId, [spellTargetId]));
+    const struck = coneOfCold(
+      endTurn(endTurn(shieldsItself(afterBless, spellTargetId))),
+      [spellCasterId, spellTargetId],
+    );
+    const first = dropQuestion(struck, spellCasterId);
+    const secondHoleId = holeId(`battle:damage-disposition:${spellTargetId}`);
+    refusesAll(struck, {
+      ...wrongDropAnswers(first, secondHoleId),
+      "with a save that isn't asked yet": [
+        attackDamageDispositionFill(first, enduring(first)),
+        {
+          kind: "concentrationSavingThrow",
+          holeId: holeId(`battle:concentration:saving-throw:${spellTargetId}`),
+          value: { succeeded: true, withoutRoll: true },
+        },
+      ],
+    });
+
+    const next = answered(
+      struck,
+      attackDamageDispositionFill(first, enduring(first)),
+    );
+    const second = dropQuestion(next, spellTargetId);
+    expect(second.holeId).toBe(secondHoleId);
+    refusesAll(next, wrongDropAnswers(second, first.holeId));
+
+    const saves = answered(
+      next,
+      attackDamageDispositionFill(second, enduring(second)),
+    );
+    refusesAll(saves, {
+      ...wrongSaveAnswers(saveOf(saves, spellCasterId)),
+      "a save that waits": [
+        {
+          kind: "concentrationSavingThrow",
+          holeId: holeId(`battle:concentration:saving-throw:${spellTargetId}`),
+          value: { succeeded: true, withoutRoll: true },
+        },
+      ],
+      "a drop that is settled": [
+        attackDamageDispositionFill(first, enduring(first)),
+      ],
+    });
+    const last = save(saves, spellCasterId, false);
+    refusesAll(last, wrongSaveAnswers(saveOf(last, spellTargetId)));
+    const done = save(last, spellTargetId, true);
+    expect(done.pending).toBeNull();
+    expect(hitPoints(done, spellCasterId)).toBe(1);
+    expect(hitPoints(done, spellTargetId)).toBe(1);
+  });
+
+  it("refuses wrong answers about the enemy and the shared damage, and the right ones go on", () => {
+    const struck = wardingBondAndBless(5, [third, spellTargetId], {
+      ...darkOnesOrc,
+      extraTargetHp: 5,
+    });
+    const asks = askedHole(struck, "damageRelationshipDecisions");
+    const [{ questionId }] = asks.questions;
+    const about = (
+      questionIds: readonly [typeof questionId, ...(typeof questionId)[]],
+      answer: boolean,
+      hole = asks.holeId,
+    ): BattleFill => {
+      const [first, ...rest] = questionIds;
+      return {
+        kind: "damageRelationshipDecisions",
+        holeId: hole,
+        answers: [
+          { questionId: first, answer },
+          ...rest.map((id) => ({ questionId: id, answer: !answer })),
+        ],
+      };
+    };
+    const no = about([questionId], false);
+    const other = holeId(
+      String(asks.holeId).replace(String(third), String(spellTargetId)),
+    );
+    expect(other).not.toBe(asks.holeId);
+    refusesAll(struck, {
+      "wrong question": [
+        about([damageRelationshipQuestionId(["invented"])], true),
+      ],
+      "wrong creature": [about([questionId], true, other)],
+      "right, and another creature's": [no, about([questionId], true, other)],
+      "the question answered twice": [about([questionId, questionId], true)],
+      "the same answer twice": [no, no],
+    });
+
+    const shared = answered(struck, no);
+    const drop = dropQuestion(shared, spellCasterId);
+    // Said to be an enemy, it leaves the Warlock standing with nothing to choose.
+    refusesAll(struck, {
+      "a choice that the answer takes away": [
+        about([questionId], true),
+        attackDamageDispositionFill(drop, enduring(drop)),
+      ],
+    });
+    refusesAll(shared, {
+      ...wrongDropAnswers(
+        drop,
+        holeId(`battle:damage-disposition:${spellTargetId}`),
+      ),
+      "the creature that it isn't shared with": [
+        {
+          ...attackDamageDispositionFill(drop, enduring(drop)),
+          holeId: holeId(
+            String(drop.holeId).replace(String(spellCasterId), "nobody"),
+          ),
+        },
+      ],
+    });
+    const done = keepsAllSaves(
+      answered(shared, attackDamageDispositionFill(drop, enduring(drop))),
+    );
+    expect(hitPoints(done, spellCasterId)).toBe(1);
+  });
+
+  // spells.md, "Hideous Laughter": "each time it takes damage, it makes another
+  // Wisdom saving throw".
+  it("refuses wrong repeat saves of two creatures, and the right ones go on", () => {
+    const { session } = castersBattle({ first: [], second: [] });
+    const state = [spellTargetId, third].reduce(
+      (current, ownerId) =>
+        battleStateWithAllocatedEffectForTest({
+          state: current,
+          ownerId,
+          effect: {
+            kind: "condition",
+            magical: true,
+            sourceProcedureRef: battleProcedureExecutionRefForTest("laughter"),
+            sourceCombatantId: blaster,
+            expiresAt: {
+              kind: "duration",
+              durationTicks: elapsedTimeTicks(100),
+            },
+            conditions: ["prone", "incapacitated"],
+            end: {
+              kind: "endTurnSave",
+              save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+              heightenedSpellTargetDisadvantage: null,
+              damageSave: { rollMode: "advantage" },
+            },
+            turnStartDamage: null,
+            turnRestriction: null,
+            speed: null,
+          },
+        }),
+      session.state,
+    );
+    const laughing = openedPlay(
+      battleRuntimeSessionForTest({ ...session, state }),
+    );
+    let turn = endTurn(laughing);
+    for (const laughingId of [spellTargetId, third]) {
+      turn = endTurn(turn);
+      turn = answered(
+        turn,
+        singleTargetSavingThrowOutcomeFill(
+          askedHole(turn, "savingThrowOutcome"),
+          laughingId,
+          false,
+        ),
+      );
+    }
+    const struck = coneOfCold(turn, [spellTargetId, third]);
+    const holes = (struck.pending?.holes ?? []).flatMap((hole) =>
+      hole.kind === "savingThrowOutcome" ? [hole] : [],
+    );
+    expect(holes).toHaveLength(2);
+    const [first, second] = holes;
+    if (first === undefined || second === undefined)
+      throw new Error("Expected two repeat saves.");
+    const right = singleTargetSavingThrowOutcomeFill(
+      first,
+      spellTargetId,
+      false,
+    );
+    const other = singleTargetSavingThrowOutcomeFill(second, third, false);
+    refusesAll(struck, {
+      "wrong creature": [
+        singleTargetSavingThrowOutcomeFill(first, third, false),
+      ],
+      "the other's right, and one that nobody makes": [
+        other,
+        { ...right, holeId: holeId(`${first.holeId}:nobody`) },
+      ],
+      "wrong option": [
+        {
+          ...right,
+          value: {
+            area: { originAnchorId: blaster, affectedTargetIds: [] },
+            outcomes: [],
+          },
+        },
+      ],
+      "the same answer twice": [right, right],
+    });
+    expect(answered(answered(struck, other), right).pending).toBeNull();
+  });
 });

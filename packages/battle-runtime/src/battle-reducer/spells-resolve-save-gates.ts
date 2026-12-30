@@ -77,13 +77,7 @@ import {
   damageTakenByTarget,
   type DamageTaken,
 } from "./damage-helpers.ts";
-import {
-  breakBattleConcentration,
-  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
-  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-  fillsMatchingHoleIds,
-} from "./damage-apply.ts";
-import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
+import { breakBattleConcentration } from "./damage-apply.ts";
 import { deduplicateBattleHolesById } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -167,7 +161,6 @@ import {
   type BattleExecutableSpellInvocation,
   type BattleFill,
   type BattleOrdinaryHole,
-  type BattleHoleId,
   type BattleObjectDamageOutcome,
   type BattleCompelledBehaviorOption,
   type BattleObjectIgnitionOutcome,
@@ -2090,95 +2083,20 @@ export function resolveSaveGateDamageSpellAct(input: {
     );
   }
 
-  const saveGatedConditionWithRepeatSaveChecks = resolvedTargetDamages.map(
-    ({ target, damageAmount }) => {
-      const holes =
-        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-          state: stateAfterCastConcentrationBreak,
-          target,
-          damageAmount,
-          damageOccurrenceKey:
-            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-        });
-      return damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck(
-        {
-          state: stateAfterCastConcentrationBreak,
-          target,
-          damageAmount,
-          fills: fillsMatchingHoleIds(
-            input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-            holes,
-          ),
-          damageOccurrenceKey:
-            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-              holeId: damageRoll.holeId,
-              targetId: target.combatantId,
-            }),
-        },
-      );
-    },
-  );
-  const invalidSaveGatedConditionWithRepeatSaveCheck =
-    saveGatedConditionWithRepeatSaveChecks.find(
-      (check) => check.tag === "invalid",
-    );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (invalidSaveGatedConditionWithRepeatSaveCheck?.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      invalidSaveGatedConditionWithRepeatSaveCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingSaveGatedConditionWithRepeatSaveHoles: BattleOrdinaryHole[] =
-    saveGatedConditionWithRepeatSaveChecks.flatMap((check) =>
-      check.tag === "needsHoles"
-        ? check.holes.map((hole): BattleOrdinaryHole => hole)
-        : [],
-    );
-  if (isReadonlyArrayNonEmpty(missingSaveGatedConditionWithRepeatSaveHoles)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingSaveGatedConditionWithRepeatSaveHoles,
-    );
-  }
-  const saveGatedConditionWithRepeatSaveHoleIds = new Set<BattleHoleId>(
-    saveGatedConditionWithRepeatSaveChecks.flatMap((check) =>
-      check.tag === "ok" ? check.holes.map((hole) => hole.holeId) : [],
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.some(
-      (fill) => !saveGatedConditionWithRepeatSaveHoleIds.has(fill.holeId),
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "damage-triggered repeat-save condition damage repeat save fill must match a requested damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const damage = resolveOrderedDamage({
     state: stateAfterCastConcentrationBreak,
     damages: resolvedTargetDamages,
     damageSourceId: input.actorId,
     damageEventHoleId: damageRoll.holeId,
-    application: ({ state, target, damage, damageDisposition }) => {
+    application: ({
+      state,
+      target,
+      damage,
+      damageDisposition,
+      saveGatedConditionDamageRepeatSave,
+    }) => {
       const { damageAmount, damageTypes } = damage;
       const targetId = target.combatantId;
-      const occurrenceKey = saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-        holeId: damageRoll.holeId,
-        targetId,
-      });
       return resolvedSpellDamageApplication(
         state,
         {
@@ -2191,19 +2109,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         false,
         {
           concentrationSavingThrow: undefined,
-          saveGatedConditionDamageRepeatSave: {
-            kind: "repeatSave",
-            fills: fillsMatchingHoleIds(
-              input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-              damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-                state,
-                target,
-                damageAmount,
-                damageOccurrenceKey: occurrenceKey,
-              }),
-            ),
-            occurrenceKey,
-          },
+          saveGatedConditionDamageRepeatSave,
           damageDisposition,
           damageSourceId: input.actorId,
           spatialFacts: input.fillSet.targetSpatialFacts,
@@ -2215,6 +2121,8 @@ export function resolveSaveGateDamageSpellAct(input: {
         },
       );
     },
+    repeatSaveFills:
+      input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
     dispositionFills: input.fillSet.damageDispositions,
     relationshipFills:
       input.fillSet.damageRelationshipDecisions.receivedFills(),
