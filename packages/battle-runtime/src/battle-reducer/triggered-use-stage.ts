@@ -1050,17 +1050,22 @@ function entryInPlay(
 /**
  * The uses ordered after the damage of an attack whose hit offers no follow-up
  * attack (Horde Breaker's attack): the run never stops for one, and a
- * follow-up attack among the things after the damage is invalid.
+ * follow-up attack among the things after the damage is invalid. A step opens
+ * a Reaction window only where `reactionWindows` opens one.
  */
-export function resolveTriggeredUseBodiesAfterAttackDamage(
+export function resolveTriggeredUseBodiesAfterAttackDamage<
+  Window extends TriggeredUseReactionWindow = never,
+>(
   input: Omit<
-    Parameters<typeof resolveTriggeredUsesAfterAttackDamage>[0],
+    Parameters<typeof resolveTriggeredUsesAfterAttackDamage<Window>>[0],
     "reactionWindows"
-  >,
-): TriggeredUsesRunResult {
+  > & {
+    readonly reactionWindows?: TriggeredUseReactionWindows<Window>;
+  },
+): TriggeredUsesRunResult<Window> {
   const result = resolveTriggeredUsesAfterAttackDamage({
     ...input,
-    reactionWindows: NO_REACTION_WINDOWS,
+    reactionWindows: input.reactionWindows ?? NO_REACTION_WINDOWS,
   });
   return result.tag === "followUpAttack"
     ? {

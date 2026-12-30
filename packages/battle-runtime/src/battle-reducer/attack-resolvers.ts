@@ -5,6 +5,7 @@ import type {
   AttackBattleResolutionInput,
   BattleInterruptRouteOptions,
   BattleAttackHostSubject,
+  BattleAttackHitOrderProgress,
   BattleAttackHitUsesAfterDamage,
   BattleFill,
   BattleFollowUpAttackFrame,
@@ -38,6 +39,11 @@ export type BattleAttackContinuationResolutionInput = {
    */
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
   readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
+  /**
+   * How far the follow-up attack's own hit's order had gone when a spell's
+   * casting in it opened a Reaction window.
+   */
+  readonly followUpHitOrderProgress?: BattleAttackHitOrderProgress;
 };
 
 export type BattleAttackResolvers = {

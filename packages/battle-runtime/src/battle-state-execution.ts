@@ -1385,6 +1385,8 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly hordeBreakerDamage?: BattleHordeBreakerDamage;
         readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
         readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
+        /** How far the follow-up attack's own hit's order had gone. */
+        readonly followUpHitOrderProgress?: BattleAttackHitOrderProgress;
       }
     | {
         readonly kind: "movement";
@@ -2047,6 +2049,8 @@ export type BattleHordeBreakerHit = {
 
 export type BattleHordeBreakerDamage = Omit<BattleHordeBreakerHit, "parent"> & {
   readonly damageAmount: DamageAmount;
+  /** Where the hit's things after the damage resume; right after it when absent. */
+  readonly resumeAfter?: BattleHitOrderResumePoint;
 };
 
 /** The primary attack's work after its damage, once its damage is dealt. */
