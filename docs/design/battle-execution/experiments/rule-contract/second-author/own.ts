@@ -44,6 +44,8 @@ type Play = Readonly<{
   /** Facts that must hold at the end, `creature.fact`. */
   end: Readonly<Record<string, unknown>>;
   wrong?: string;
+  /** Another rule text to put on the table. */
+  text?: { id: string };
   /** What the Core did that predictions.ts does not say. Added after the run. */
   surprise?: string;
 }>;
@@ -310,9 +312,82 @@ const plays: Readonly<Record<string, Play>> = {
   },
 };
 
-function run(id: string): readonly string[] {
-  const { creatures, rules, play, end, wrong } = plays[id]!;
+/**
+ * Written after reading the Core, so these are not predictions from outside.
+ * Each shows something that the rules text wants and the Core does otherwise.
+ */
+const counterspellForShield = JSON.parse(
+  JSON.stringify(documents.get("counterspell")).replaceAll(
+    "fireball",
+    "shield",
+  ),
+) as { id: string };
+const probes: Readonly<Record<string, Play>> = {
+  "two Clerics bless one Fighter, and both dice count (spells.md:254)": {
+    creatures: {
+      fighter: { weapons: { longsword: weapon(6, 0, 8) } },
+      ogre: { kind: "monster", hp: 20, maxHp: 20, ac: 18, at: [5, 0] },
+      cleric: { at: [5, 5] },
+      priest: { at: [10, 5] },
+    },
+    rules: [
+      active("bless", "fighter", "cleric", true),
+      active("bless", "fighter", "priest", true),
+    ],
+    play: [
+      attack("fighter", "ogre", "longsword"),
+      ["attack roll @fighter", [6]],
+      ["Bless @fighter", [3]],
+      ["Bless @fighter", [3]],
+      ["damage roll @fighter", [5]],
+    ],
+    end: { "ogre.hp": 15 },
+  },
+  "Fire Shield cast twice burns twice (spells.md:254)": {
+    creatures: { ...shielded, wizard: { ...shielded.wizard, ...caster(4, 2) } },
+    rules: [held("wizard", "fire_shield")],
+    play: [
+      cast("wizard", "fire_shield", "wizard"),
+      act({ kind: "end_turn" }),
+      cast("wizard", "fire_shield", "wizard"),
+      attack("fighter", "wizard", "longsword"),
+      ["attack roll @fighter", [10]],
+      ["@fighter", "first"],
+      ["damage roll @fighter", [5]],
+      ["@fighter", "first"],
+      ["damage roll @wizard", [5, 6]],
+      ["damage roll @wizard", [5, 6]],
+    ],
+    end: { "fighter.hp": 18 },
+  },
+  "Shield is cast in front of a Counterspell that names it, and nobody is asked":
+    {
+      creatures: {
+        fighter: { ...shielded.fighter, ...caster(3) },
+        wizard: { ...shielded.wizard, ...caster(1) },
+      },
+      rules: [held("wizard", "shield"), held("fighter", "counterspell")],
+      text: counterspellForShield,
+      play: [
+        attack("fighter", "wizard", "longsword"),
+        ["attack roll @fighter", [10]],
+        ["use it? @wizard", true],
+        ["damage roll @fighter", [5]],
+      ],
+      end: { "fighter.reaction": true, "fighter.slots3": 1 },
+    },
+};
+
+function run({
+  creatures,
+  rules,
+  play,
+  end,
+  wrong,
+  text,
+}: Play): readonly string[] {
   const texts = new Map(documents);
+  if (text !== undefined) texts.set(text.id, text);
   if (wrong !== undefined) {
     const file = new URL(`wrong/${wrong}.json`, import.meta.url);
     const text = JSON.parse(readFileSync(file, "utf8")) as { id: string };
@@ -410,7 +485,7 @@ function run(id: string): readonly string[] {
 }
 
 for (const { id, srd } of predictions) {
-  const problems = run(id);
+  const problems = run(plays[id]!);
   const against = srd === undefined ? "agrees with" : "contradicts";
   console.log(
     problems.length === 0
@@ -419,4 +494,12 @@ for (const { id, srd } of predictions) {
   );
   const { surprise } = plays[id]!;
   if (surprise !== undefined) console.log(`    but: ${surprise}`);
+}
+for (const [what, probe] of Object.entries(probes)) {
+  const problems = run(probe);
+  console.log(
+    problems.length === 0
+      ? `shown         ${what}`
+      : `NOT SHOWN     ${what}\n    ${problems.join("\n    ")}`,
+  );
 }
