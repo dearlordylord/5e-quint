@@ -263,6 +263,28 @@ module zeroHitPointLifecycle {
     }
   }
 
+  // playing-the-game.md:1245 and :1205: stabilizing a creature with 0 Hit Points
+  // and first aid for a knocked-out one both take a DC 10 Wisdom (Medicine) check.
+  pure val firstAidCheckDc: int = 10
+
+  // playing-the-game.md:1245: "You can take the Help action to try to stabilize a
+  // creature with 0 Hit Points, which requires a successful DC 10 Wisdom
+  // (Medicine) check." :1237: becoming Stable resets both counts. :1247: a Stable
+  // creature still has 0 Hit Points and the Unconscious condition. A failed check
+  // changes nothing, and neither does helping a Stable or a dead creature.
+  pure def applyStabilizingCheck(
+    vitals: CreatureVitals,
+    lifecycle: DeathSavingThrowLifecycle,
+    checkTotal: int
+  ): ZeroHitPointLifecycleResult = {
+    vitals: vitals,
+    deathSavingThrows:
+      if (canUseDeathSavingThrowLifecycle(vitals, lifecycle) and checkTotal >= firstAidCheckDc) Stable
+      else lifecycle,
+    deathSavingThrowFailuresAdded: 0,
+    deathSavingThrowOutcome: DeathSavingThrowNoHitPointRecovery,
+  }
+
   pure def deathSavingThrowLifecycleAfterPositiveHitPointDamage(
     previous: DeathSavingThrowLifecycle,
     damageResult: DamageResult
