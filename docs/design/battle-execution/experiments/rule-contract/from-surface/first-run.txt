@@ -1,0 +1,89 @@
+ok   shield-then-graze with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   uncanny-dodge with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   declined-then-sibling-attack with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   share-breaks-concentration with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   share-drops-the-caster with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   natural-20-with-shield with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   reaction-already-spent with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   reaction-returns-without-shield with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   unseen-attacker with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   push-before-damage with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   damage-before-push with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   dodge-then-push-before-damage with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   repeated-save-succeeds with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   repeated-save-fails with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   repeated-save-after-the-spell with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   turn-end-hold-first with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   turn-end-sphere-first with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   temporary-hit-points with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   protected-creature-drops with mastery_graze, mastery_push, shield, rogue_uncanny_dodge, warding_bond, hold_person
+ok   save-first-hold-person with mastery_graze, mastery_push, hold_person, hellish_rebuke, bane
+ok   reaction-first-hold-person with mastery_graze, mastery_push, hold_person, hellish_rebuke, bane
+ok   save-first-bane with mastery_graze, mastery_push, hold_person, hellish_rebuke, bane
+ok   reaction-first-bane with mastery_graze, mastery_push, hold_person, hellish_rebuke, bane
+ok   counterspell-on-counterspell with fireball, counterspell
+ok   fireball-blesser-saves-first with fireball, bless, hold_person
+ok   fireball-holder-saves-first with fireball, bless, hold_person
+ok   fire-shield-outlives-its-caster with fire_shield
+ok   feather-fall-chooses-two with feather_fall
+ok   nick-keeps-the-bonus-action with mastery_nick
+ok   great-weapon-savage-attacker with savage_attacker
+ok   bless-with-bane with hold_person, bless, bane
+ok   sanctuary-new-target with sanctuary
+ok   relentless-endurance-keeps-the-bond with relentless_endurance, warding_bond, hold_person
+ok   rebuke-stops-the-second-attack with hellish_rebuke
+ok   owed-share with hellish_rebuke, warding_bond
+ok   repeated-save-dropped with hold_person, warding_bond
+ok   free-dodge with no compiled rule
+ok   shield-against-magic-missile with magic_missile, shield
+ok   magic-missile-without-shield with magic_missile, shield
+ok   casting-hold-person with hold_person
+ok   hold-person-runs-out with hold_person
+ok   bond-cast-again-on-rogue with warding_bond
+ok   bond-cast-again-on-cleric with warding_bond
+ok   shield-of-a-hit-stops-magic-missile with magic_missile, shield
+ok   shield-of-magic-missile-stops-a-hit with magic_missile, shield
+ok   miss-with-another-weapon with mastery_graze
+ok   warded-save with warding_bond, hold_person
+FAIL out-of-reach with hold_person, warding_bond
+       out-of-reach after 0 questions: an impossible action is "accepted", not "refused"
+ok   turn-owner-orders with hellish_rebuke, hold_person
+ok   not-a-lawful-action with shield, hold_person
+ok   a-target-that-cannot-be-affected with hold_person
+ok   counterspell-on-shield with shield, counterspell
+ok   counterspell-fails-on-shield with shield, counterspell
+ok   counterspell-on-hold-person with hold_person, counterspell
+ok   feather-fall-is-countered with feather_fall, counterspell
+ok   fireball-on-a-bonded-pair with fireball, warding_bond
+ok   fireball-with-a-higher-slot with fireball
+ok   two-rebukes-of-one-fireball with fireball, hellish_rebuke
+ok   hold-two-with-a-higher-slot with hold_person
+ok   two-damages-of-one-effect with relentless_endurance
+ok   two-clerics-bless-one-fighter with bless
+ok   two-fire-shields-burn-once with fire_shield, fireball
+ok   a-harmless-gift-has-no-place-before-the-damage with no compiled rule
+ok   a-halving-behind-a-save-still-comes-first with no compiled rule
+ok   burned-after-being-pushed-away with mastery_push, fire_shield
+ok   no-flames-for-the-dead with hellish_rebuke, fire_shield
+ok   an-archer-does-not-burn with fire_shield
+ok   a-die-under-a-condition with no compiled rule
+ok   resistance-for-one-attack with no compiled rule
+ok   knocked-out-or-enduring with relentless_endurance
+ok   killed-outright with relentless_endurance
+ok   light-as-a-bonus-action with no compiled rule
+ok   dash-and-steady-aim with no compiled rule
+ok   sanctuary-and-shield with shield, sanctuary
+ok   sanctuary-loses-the-attack with shield, sanctuary
+ok   savage-attacker-with-a-critical-hit with savage_attacker
+ok   two-counterspells-on-one-fireball with fireball, counterspell
+ok   from-one-sanctuary-to-another with sanctuary
+FAIL who-can-be-chosen with bane, bless, magic_missile, sanctuary
+       who-can-be-chosen after 0 questions: an impossible action is "accepted", not "refused"
+ok   reactions-need-sight-and-range with magic_missile, counterspell, feather_fall, hellish_rebuke
+ok   warm-against-chill with fire_shield
+ok   steady-aim-is-for-one-roll with no compiled rule
+ok   sanctuary-ends-when-the-warded-hits-for-no-damage with sanctuary
+ok   sanctuary-ends-when-the-warded-misses with sanctuary
+ok   sanctuary-ends-by-its-bearers-flames with fire_shield, sanctuary
+ok   too-large-to-push-too-far-to-burn with mastery_push
+78 scenes with at least one compiled rule
