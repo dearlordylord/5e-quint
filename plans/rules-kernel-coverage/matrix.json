@@ -576,7 +576,8 @@
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
         "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -15731,6 +15732,10 @@
       "profileId": "unit-feature.giant-ancestry-retaliatory-damage"
     },
     {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.giant-ancestry-teleport"
+    },
+    {
       "obligationIds": [
         "BATTLE.SPELL.CREATURE_SUMMONING",
         "BATTLE.MOVEMENT.MOUNTED_COMBAT",
@@ -21329,6 +21334,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt is the covered obligation QNT owner carrying Cloud's Jaunt: uses equal to the Proficiency Bonus and a Long Rest refill, one Bonus Action a turn that spends a use and no movement and provokes no Opportunity Attack, another space within 30 feet that the Goliath can see and not into an Antimagic Field, a mount left behind, and no offer in an Antimagic Field, a grapple that prevents teleportation or a Wild Shape form, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.giant-ancestry-teleport"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt is assessed generator-readiness proofOnly example evidence for Cloud's Jaunt.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "The turn rules that Insect Plague, Sleet Storm and Web share: who can save now, once per turn, and what a foot in the area costs.",
       "obligationIds": [
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
@@ -23135,6 +23158,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25511,6 +25544,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.giant-ancestry-teleport",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.grappler",
       "qntOwners": [
         {
@@ -26436,7 +26479,8 @@
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -26487,7 +26531,8 @@
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
         "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/clouds-jaunt-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -34540,6 +34585,7 @@
     "unit-feature.giant-ancestry-after-hit",
     "unit-feature.giant-ancestry-damage-taken",
     "unit-feature.giant-ancestry-retaliatory-damage",
+    "unit-feature.giant-ancestry-teleport",
     "unit-feature.grappler",
     "unit-feature.hide-action-obscurement-permission",
     "unit-feature.hunters-prey",

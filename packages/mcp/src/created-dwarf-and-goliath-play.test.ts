@@ -90,7 +90,7 @@ const stonecunningUses = async (table: PlayedTable) =>
 describe.each(SURFACES)("on the %s surface", (surface) => {
   // character-origins.md (Goliath): "Giant Ancestry. [...] Choose one of the
   // following benefits".
-  it("a Goliath's player learns at the choice and on the sheet which benefits no battle runs", async () => {
+  it("a Goliath's player learns at the choice and on the sheet what of a benefit no battle runs", async () => {
     const table = await tableOn(surface);
     try {
       await table.accepted("create_character_draft", { draftId: "draft:asks" });
@@ -112,23 +112,23 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         "operation.result.creationInputs",
       ).find(({ holeId }) => holeId === ANCESTRY_HOLE);
       expect(asked?.instructions).toContain(
-        "Tell the player before the choice that no Battle runs Cloud's Jaunt yet, nor any benefit on a hit with a spell attack or on an object, nor Stone's Endurance on other damage (a character's spell attack included), nor Storm's Thunder on damage for which the Battle offers no Reaction, such as an area that stays or damage at the start or end of a turn: the table applies those and counts their uses.",
+        "Tell the player before the choice that no Battle runs any benefit on a hit with a spell attack or on an object, nor Stone's Endurance on other damage (a character's spell attack included), nor Storm's Thunder on damage for which the Battle offers no Reaction, such as an area that stays or damage at the start or end of a turn: the table applies those and counts their uses.",
       );
 
       await createAndFinalizeBarbarianOne(
         table.client,
         GOLIATH_DRAFT,
         "species_goliath",
-        { [ANCESTRY_HOLE]: ["clouds_jaunt"] },
+        { [ANCESTRY_HOLE]: ["fires_burn"] },
       );
       const sheet = await sheetOf(table, GOLIATH_DRAFT);
       expect(sheet.benefitsLeftToTable).toEqual([
         {
           unitId: "species_goliath_giant_ancestry",
           name: "Giant Ancestry",
-          benefit: "Cloud's Jaunt",
+          benefit: "Fire's Burn",
           instruction:
-            "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest.",
+            "A Battle offers this benefit on the character's hits on a creature with a weapon, an Unarmed Strike or True Strike, and counts those uses. The table applies it on a hit with any other spell attack or on an object, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.",
         },
       ]);
       await createAndFinalizeBarbarianOne(
@@ -144,17 +144,17 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         withRecord: sheet.benefitsLeftToTable,
         withoutRecord: benefitsLeftToTable,
       });
-      // Nothing can spend a use, so the sheet doesn't count any.
+      // Only a battle spends a use of Fire's Burn.
       expect(
         jsonObjectArrayAt(sheet, "resources").map(({ unitId }) => unitId),
-      ).toEqual(["barbarian_rage"]);
+      ).toEqual(["barbarian_rage", "species_goliath_giant_ancestry"]);
       const refused = await table.spendLimitedUse(
         GOLIATH_DRAFT,
         "species_goliath_giant_ancestry",
       );
       expect(refused.isError).toBe(true);
       expect(get(refused.payload, "operation.result.details.message")).toBe(
-        "Giant Ancestry can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.",
+        "Giant Ancestry is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.",
       );
 
       await startBattle(table, GOLIATH_DRAFT);
