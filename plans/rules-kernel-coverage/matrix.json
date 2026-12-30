@@ -8648,12 +8648,19 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-battle-runtime/src/held-item-resistance.mbt.test.ts",
+          "qntSpecPath": "packages/character-battle-runtime/character-battle-held-item-resistance.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["magic-item.held-damage-resistance"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+        "packages/character-battle-runtime/character-battle-held-item-resistance.mbt.qnt"
       ],
       "reason": "A charged item that its holder has in hand halves damage of the types its record names, once with any other Resistance to them. That asks for the Attunement the item requires and for no charge, so it lasts through the last charge until the item is destroyed, leaves the hand or merges with a Wild Shape form. The Character Sheet lists the damage types, and Battle asks at each instance of damage.",
       "runtime": "battle",
@@ -19280,6 +19287,12 @@
         "SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"
       ],
       "ownerPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random fights of a character holding a staff of one to four charges, attuned to it or not: castings from the staff, one over the holder itself, the roll for the last charge, and an enemy's Fire and Lightning damage, checked against the held item model through the Hit Points, the charges, the roll owed, the destruction and the Resistance.",
+      "obligationIds": ["BATTLE.ITEM.HELD_ITEM_RESISTANCE"],
+      "ownerPath": "packages/character-battle-runtime/character-battle-held-item-resistance.mbt.qnt",
       "role": "mbt-fixture"
     },
     {

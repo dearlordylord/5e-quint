@@ -1,0 +1,110 @@
+{
+  "testPath": "packages/mcp/src/staff-of-fire-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "burning_hands",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "fireball",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "wall_of_fire",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_staff_of_fire",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "withRecord": {
+        "casts": [
+          "Use Burning Hands. Level 1 from the item's charges.",
+          "Use Fireball.",
+          "Use Wall of Fire."
+        ]
+      },
+      "withoutRecord": {
+        "casts": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_staff_of_fire",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.held-damage-resistance"
+      ],
+      "withRecord": {
+        "hellishRebukeDamage": 5
+      },
+      "withoutRecord": {
+        "hellishRebukeDamage": 10
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_staff_of_fire",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.held-last-charge-destruction"
+      ],
+      "withRecord": {
+        "rolls": [
+          "Roll for the Item's Last Charge"
+        ]
+      },
+      "withoutRecord": {
+        "rolls": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

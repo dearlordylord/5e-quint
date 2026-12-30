@@ -58,23 +58,18 @@ import {
   WARLOCK,
 } from "./damage-reaction-table.test-support.ts";
 
-type Sheet = ReturnType<typeof characterSheet>["sheet"];
-const hasCreationHistory = (sheet: Sheet): sheet is CharacterSheet =>
-  sheet.build.development !== undefined;
-
-/** The sheet, once it has the history of its creation, which a session keeps. */
-export function savedSheet(sheet: Sheet): CharacterSheet {
-  if (!hasCreationHistory(sheet)) {
-    throw new Error(`${sheet.characterId} has no creation history.`);
-  }
-  return sheet;
-}
+/** Whether the sheet has the history of its creation, which a session keeps. */
+const hasCreationHistory = (
+  sheet: ReturnType<typeof characterSheet>["sheet"],
+): sheet is CharacterSheet => sheet.build.development !== undefined;
 
 export const battleOf = (
   input: Parameters<typeof battleSessionFromSheets>[0],
 ): Battle => ({
   session: battleSessionFromSheets(input),
-  sheets: input.characters.map(({ sheet }) => savedSheet(sheet)),
+  sheets: input.characters.flatMap(({ sheet }) =>
+    hasCreationHistory(sheet) ? [sheet] : [],
+  ),
 });
 
 /** The battle with this creature down to so many Hit Points. */

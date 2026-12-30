@@ -9357,6 +9357,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-battle-runtime/src/held-item-resistance.mbt.test.ts"
         }
       ]
     },
@@ -58701,14 +58705,11 @@
       "sourceRecordPath": "packages/surface/content/wall_of_fire.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-wall-area-save-damage"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
       },
       "unitId": "wall_of_fire"
     },
@@ -60989,7 +60990,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
       },
       "unitId": "burning_hands"
     },
@@ -65351,7 +65354,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/magic-item-tools-play.test.ts"
+          "packages/mcp/src/magic-item-tools-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts"
         ]
       },
       "unitId": "fireball"
@@ -74724,6 +74728,7 @@
           "packages/mcp/src/remove-curse-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts",
           "packages/mcp/src/steed-bonus-actions-played.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
         ]
@@ -77653,6 +77658,7 @@
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/staff-of-fire-play.test.ts",
           "packages/mcp/src/worn-item-detonation-play.test.ts"
         ]
       },
@@ -83760,6 +83766,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/held-item-resistance-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-battle-runtime/src/held-item-resistance.mbt.test.ts"
             }
           ]
         }
@@ -83767,22 +83777,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_fire.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.held-charge-spellcasting"
-          },
-          {
-            "place": "battle",
-            "profileId": "magic-item.held-last-charge-destruction"
-          },
-          {
-            "place": "battle",
-            "profileId": "magic-item.held-damage-resistance"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/staff-of-fire-play.test.ts"
+        ]
       },
       "unitId": "magic_item_staff_of_fire"
     },
