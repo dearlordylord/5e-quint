@@ -596,7 +596,6 @@
       "module/binding:isMonkUncannyMetabolismFeature": 10
     },
     "packages/character-creation-runtime/src/types.ts": {
-      "module/binding:parseLoadoutSourceKey": 10,
       "module/binding:parseUnitChoiceSourceKey": 9
     },
     "packages/character-sheet-runtime/src/ability-checks.ts": {

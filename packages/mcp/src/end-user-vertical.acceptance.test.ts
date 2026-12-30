@@ -139,12 +139,9 @@ describe("end-user MCP vertical", () => {
       draftId,
       expectedRevision: 3,
       fills: [
-        choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-        choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          loadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+        choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     });
 
@@ -1711,18 +1708,18 @@ function createAndFinalizeFighterTwo(
     fills: [
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("armor_chain_mail", "armor"),
-        "worn",
+        loadoutHoleId("armor"),
+        "armor_chain_mail",
       ),
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("equipment_shield", "shield"),
-        "wielded",
+        loadoutHoleId("shield"),
+        "equipment_shield",
       ),
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("weapon_flail", "weapon"),
-        "wielded_one_handed",
+        loadoutHoleId("weapon"),
+        "weapon_flail:one_handed",
       ),
     ],
   });
@@ -1874,13 +1871,13 @@ function createAndFinalizeElfWizardTwo(
     fills: [
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("equipment_shield", "shield"),
-        "wielded",
+        loadoutHoleId("shield"),
+        "equipment_shield",
       ),
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
+        loadoutHoleId("weapon"),
+        "weapon_longsword:one_handed",
       ),
     ],
   });
@@ -2029,13 +2026,13 @@ function createWizardOneThroughLoadout(
     fills: [
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("equipment_shield", "shield"),
-        "wielded",
+        loadoutHoleId("shield"),
+        "equipment_shield",
       ),
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
+        loadoutHoleId("weapon"),
+        "weapon_longsword:one_handed",
       ),
     ],
   });
@@ -2167,13 +2164,13 @@ function createAndFinalizeBardOne(
     fills: [
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("equipment_shield", "shield"),
-        "wielded",
+        loadoutHoleId("shield"),
+        "equipment_shield",
       ),
       choiceFillFromHole(
         creationHoles(loadoutHoles),
-        loadoutHoleId("weapon_longsword", "weapon"),
-        "wielded_one_handed",
+        loadoutHoleId("weapon"),
+        "weapon_longsword:one_handed",
       ),
     ],
   });

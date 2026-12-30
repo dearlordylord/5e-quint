@@ -41,8 +41,8 @@ const bardSkills = {
 };
 const loadout = {
   kind: "loadout",
-  source: { tag: "loadout", equipmentUnitId: "weapon_dagger", slot: "weapon" },
-  options: [{ optionId: "weapon_dagger" }],
+  source: { tag: "loadout", slot: "weapon" },
+  options: [{ optionId: "weapon_dagger:one_handed" }],
 };
 const replacementCantrips = ["vicious_mockery", "mage_hand"];
 

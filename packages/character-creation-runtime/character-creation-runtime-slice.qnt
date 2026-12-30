@@ -113,6 +113,7 @@ module characterCreationRuntimeSlice {
     | OLoadoutWorn
     | OLoadoutWielded
     | OLoadoutWieldedOneHanded
+    | OLoadoutWieldedTwoHanded
 
   type AbilityScores = {
     strength: int,
@@ -211,6 +212,7 @@ module characterCreationRuntimeSlice {
     loadoutArmor: bool,
     loadoutShield: bool,
     loadoutWeapon: bool,
+    loadoutWeaponTwoHanded: bool,
   }
 
   type FillBatchResult =
@@ -242,6 +244,7 @@ module characterCreationRuntimeSlice {
     loadoutArmor: false,
     loadoutShield: false,
     loadoutWeapon: false,
+    loadoutWeaponTwoHanded: false,
   }
 
   pure val fighterLevel2Progression: CharacterProgression =
@@ -294,6 +297,12 @@ module characterCreationRuntimeSlice {
       or draft.classEquipment == ClassEquipmentItemBundleWithWeaponAndCurrency
       or (hasFighterProgression(draft)
         and draft.classEquipment == ClassEquipmentItemBundleWithCurrency)
+
+  pure def backgroundEquipmentHasBundleWeapon(draft: Draft): bool =
+    draft.backgroundEquipment == BackgroundEquipmentItemBundleWithCurrency
+
+  pure def ownsWeapon(draft: Draft): bool =
+    draft.purchasedWeapon or classEquipmentHasBundleWeapon(draft) or backgroundEquipmentHasBundleWeapon(draft)
 
   pure def classEquipmentHasStartingCurrency(draft: Draft): bool = match draft.classEquipment {
     | ClassEquipmentCoinGrant => true
@@ -472,7 +481,7 @@ module characterCreationRuntimeSlice {
       else Set()
 
     val weaponLoadout =
-      if ((draft.purchasedWeapon or classEquipmentHasBundleWeapon(draft)) and not(draft.loadoutWeapon))
+      if (ownsWeapon(draft) and not(draft.loadoutWeapon))
         Set(HLoadoutWeapon)
       else Set()
 
@@ -501,7 +510,7 @@ module characterCreationRuntimeSlice {
         or (hasEquipmentPurchase(draft)
           and (not(draft.purchasedArmor) or draft.loadoutArmor)
           and (not(draft.purchasedShield) or draft.loadoutShield)
-          and (not(draft.purchasedWeapon) or draft.loadoutWeapon))
+          and (not(ownsWeapon(draft)) or draft.loadoutWeapon))
       )
     ) Ready
     else Invalid
@@ -577,7 +586,7 @@ module characterCreationRuntimeSlice {
     | HEquipmentPurchase => Set(OArmorChainMail, OWeaponLongsword, OWeaponDagger, OWeaponFlail, OWeaponQuarterstaff, OEquipmentShield)
     | HLoadoutArmor => Set(OLoadoutWorn)
     | HLoadoutShield => Set(OLoadoutWielded)
-    | HLoadoutWeapon => Set(OLoadoutWieldedOneHanded)
+    | HLoadoutWeapon => Set(OLoadoutWieldedOneHanded, OLoadoutWieldedTwoHanded)
     | HAbilityScores => Set()
     | HProgression => Set()
   }
@@ -738,7 +747,11 @@ module characterCreationRuntimeSlice {
           }
         | HLoadoutArmor => draft.with("loadoutArmor", true)
         | HLoadoutShield => draft.with("loadoutShield", true)
-        | HLoadoutWeapon => draft.with("loadoutWeapon", true)
+        | HLoadoutWeapon => {
+            ...draft,
+            loadoutWeapon: true,
+            loadoutWeaponTwoHanded: optionSelected(v.options, OLoadoutWieldedTwoHanded),
+          }
         | HAbilityScores => draft
       }
     | FAbilityScores(_) => draft.with("abilityScores", true)
@@ -749,10 +762,28 @@ module characterCreationRuntimeSlice {
     fills.foldl(draft, (nextDraft, fill) => applyFill(nextDraft, fill))
       .with("revision", draft.revision + 1)
 
+  // equipment.md, Two-Handed and Versatile: a weapon held in two hands leaves no
+  // hand for a Shield. The fill that would put both in the loadout is refused.
+  pure def shieldBesideTwoHandedIssues(draft: Draft, fills: List[Fill]): Set[FillIssue] =
+    fills.foldl({ fillIndex: 0, draft: draft, issues: Set() }, (acc, fill) => {
+      val filled = applyFill(acc.draft, fill)
+      {
+        fillIndex: acc.fillIndex + 1,
+        draft: filled,
+        issues:
+          if (acc.issues == Set() and filled.loadoutShield and filled.loadoutWeaponTwoHanded)
+            Set({ fillIndex: acc.fillIndex, hole: fillHole(fill), code: InvalidChoice })
+          else acc.issues,
+      }
+    }).issues
+
   pure def fillCreationHoles(draft: Draft, expectedRevision: int, fills: List[Fill]): FillBatchResult = {
     val open = openCreationHoles(draft)
     val batchIssues = if (expectedRevision == draft.revision) Set() else Set(StaleRevision)
-    val fillIssues = fillIssuesForBatch(fills, open)
+    val shapeIssues = fillIssuesForBatch(fills, open)
+    val fillIssues =
+      if (shapeIssues == Set()) shieldBesideTwoHandedIssues(draft, fills)
+      else shapeIssues
     val issues = { batch: batchIssues, fills: fillIssues }
 
     if (batchIssues != Set() or fillIssues != Set())

@@ -13,7 +13,6 @@ import {
   creationChoiceOptionId,
   draftRevision,
   isCharacterSpeciesSizeSelection,
-  loadoutEquipmentUnitId,
   unitChoiceKey,
   unitChoiceSourceUnitId,
   type BackgroundAbilityScoreIncreaseSelection,
@@ -551,27 +550,12 @@ function parseLoadoutSelectionSource(
   if (source.success.tag !== "loadout") {
     return invalid(`${path}.tag`, "Expected loadout source.");
   }
-  const equipmentUnitId = stringAt(
-    source.success,
-    "equipmentUnitId",
-    `${path}.equipmentUnitId`,
-  );
-  if (Result.isFailure(equipmentUnitId))
-    return failIssue(equipmentUnitId.failure);
-  const parsedEquipmentUnitId = loadoutEquipmentUnitId(equipmentUnitId.success);
-  if (Result.isFailure(parsedEquipmentUnitId)) {
-    return invalid(
-      `${path}.equipmentUnitId`,
-      "Expected a non-empty equipment Unit id.",
-    );
-  }
   const slot = source.success.slot;
   if (!loadoutSlot(slot)) {
     return invalid(`${path}.slot`, "Expected a supported loadout slot.");
   }
   return Result.succeed({
     tag: "loadout",
-    equipmentUnitId: parsedEquipmentUnitId.success,
     slot,
   });
 }

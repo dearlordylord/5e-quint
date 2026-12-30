@@ -16,7 +16,6 @@ import {
 import {
   DEFAULT_MAX_FILL_PASSES,
   manifestFixtureOptionIds,
-  oneLoadoutQuestionPerSlot,
   requireAcceptedBatch,
   supportedFillForHole,
   testProgression,
@@ -126,7 +125,7 @@ function replayStartingEquipment(input: {
       holes.map(({ holeId }) => holeId),
     );
     if (holes.length === 0) break;
-    const fills = oneLoadoutQuestionPerSlot(holes).map((hole) =>
+    const fills = holes.map((hole) =>
       supportedFillForHole({
         hole,
         classPath,

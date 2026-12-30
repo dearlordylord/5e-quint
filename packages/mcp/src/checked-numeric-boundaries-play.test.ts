@@ -280,6 +280,8 @@ describe.each(SURFACES)(
                 "species_human",
                 "two_and_one:str:con",
               ],
+              // A Flail in one hand leaves a hand to draw and throw a Javelin.
+              holds: "weapon_flail",
             });
             const { client, playSessionId } = table.connection;
             retainAcceptancePlaySessionAccess(client, { playSessionId });

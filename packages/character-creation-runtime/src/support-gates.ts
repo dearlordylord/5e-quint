@@ -33,19 +33,12 @@ import {
   WIZARD_CANTRIP_CHOICE_KEY,
   WIZARD_PREPARED_SPELL_CHOICE_KEY,
   WIZARD_SPELLBOOK_CHOICE_KEY,
-  LOADOUT_ARMOR_SLOT,
-  LOADOUT_SHIELD_SLOT,
-  LOADOUT_WEAPON_SLOT,
-  PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID,
   PHASE1_CLASS_FIGHTER_UNIT_ID,
   SRD_BARD_CLASS_UNIT_ID,
   SRD_CLERIC_CLASS_UNIT_ID,
   SRD_DRUID_CLASS_UNIT_ID,
   SRD_MONK_CLASS_UNIT_ID,
   CLASS_TOOL_PROFICIENCY_CHOICE_KEY,
-  PHASE1_LOADOUT_ARMOR_OPTION_ID,
-  PHASE1_LOADOUT_SHIELD_OPTION_ID,
-  PHASE1_LOADOUT_WEAPON_OPTION_ID,
   ORIGIN_FEAT_PROFICIENCY_CHOICE_KEY,
   ORIGIN_FEAT_MAGIC_INITIATE_CANTRIP_CHOICE_KEY,
   ORIGIN_FEAT_MAGIC_INITIATE_LEVEL_ONE_SPELL_CHOICE_KEY,
@@ -54,10 +47,6 @@ import {
   SPECIES_ORIGIN_FEAT_PROFICIENCY_CHOICE_KEY,
   SPECIES_TRAIT_PROFICIENCY_CHOICE_KEY,
   SRD_ROGUE_CLASS_UNIT_ID,
-  PHASE1_SHIELD_UNIT_ID,
-  PHASE1_WEAPON_FLAIL_UNIT_ID,
-  PHASE1_WEAPON_LONGSWORD_UNIT_ID,
-  PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
   PRIMAL_ORDER_CHOICE_KEY,
   PALADIN_FIGHTING_STYLE_CHOICE_KEY,
   RANGER_FIGHTING_STYLE_CHOICE_KEY,
@@ -83,7 +72,6 @@ import {
 import { SORCERER_METAMAGIC_OPTION_IDS } from "@dnd/surface/surface/schema";
 import type {
   CharacterAlignment,
-  CharacterBuildLoadout,
   ChoiceCreationHole,
   SelectableStandardLanguage,
   CreationChoiceOptionId,
@@ -91,7 +79,6 @@ import type {
   DraftChoiceCreationHoleSource,
   NonEmptyReadonlyArray,
   ProgressionCapabilities,
-  LoadoutSource,
   UnitChoiceKey,
   UnitChoiceSource,
   UnitRef,
@@ -125,30 +112,6 @@ import {
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { proficiencyGrantSubjectOptionId } from "./choice-option-codecs.ts";
 
-export type SupportedLoadoutChoice =
-  | {
-      readonly slot: typeof LOADOUT_ARMOR_SLOT;
-      readonly unitId: UnitRecord["id"];
-      readonly optionId: CreationChoiceOptionId;
-      readonly label: string;
-      readonly buildSlot: "armor";
-    }
-  | {
-      readonly slot: typeof LOADOUT_SHIELD_SLOT;
-      readonly unitId: UnitRecord["id"];
-      readonly optionId: CreationChoiceOptionId;
-      readonly label: string;
-      readonly buildSlot: "shield";
-    }
-  | {
-      readonly slot: typeof LOADOUT_WEAPON_SLOT;
-      readonly unitId: UnitRecord["id"];
-      readonly optionId: CreationChoiceOptionId;
-      readonly label: string;
-      readonly buildSlot: "weapon";
-      readonly grip: NonNullable<CharacterBuildLoadout["weapon"]>["grip"];
-    };
-
 type SupportProfileUnitChoiceKey = Exclude<
   UnitChoiceKey,
   | typeof CLASS_EQUIPMENT_CHOICE_KEY
@@ -163,7 +126,6 @@ export type CharacterCreationSupportProfile = {
   readonly backgroundUnitIds: readonly UnitRecord["id"][];
   readonly purchasableEquipmentUnitIds: readonly UnitRecord["id"][];
   readonly equipmentPurchaseChoiceCount: 3;
-  readonly loadoutChoices: readonly SupportedLoadoutChoice[];
   readonly manifest: {
     readonly languages: readonly SelectableStandardLanguage[];
     readonly alignments: readonly CharacterAlignment[];
@@ -407,61 +369,6 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
   backgroundUnitIds: SUPPORTED_BACKGROUND_UNIT_IDS,
   purchasableEquipmentUnitIds: SUPPORTED_PURCHASE_UNIT_IDS,
   equipmentPurchaseChoiceCount: 3,
-  loadoutChoices: [
-    {
-      slot: LOADOUT_ARMOR_SLOT,
-      unitId: authoredUnitId(PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID),
-      optionId: PHASE1_LOADOUT_ARMOR_OPTION_ID,
-      label: "Worn",
-      buildSlot: "armor",
-    },
-    {
-      slot: LOADOUT_ARMOR_SLOT,
-      unitId: authoredUnitId("armor_chain_shirt"),
-      optionId: PHASE1_LOADOUT_ARMOR_OPTION_ID,
-      label: "Worn",
-      buildSlot: "armor",
-    },
-    {
-      slot: LOADOUT_SHIELD_SLOT,
-      unitId: authoredUnitId(PHASE1_SHIELD_UNIT_ID),
-      optionId: PHASE1_LOADOUT_SHIELD_OPTION_ID,
-      label: "Wielded",
-      buildSlot: "shield",
-    },
-    {
-      slot: LOADOUT_WEAPON_SLOT,
-      unitId: authoredUnitId(PHASE1_WEAPON_LONGSWORD_UNIT_ID),
-      optionId: PHASE1_LOADOUT_WEAPON_OPTION_ID,
-      label: "Wielded one-handed",
-      buildSlot: "weapon",
-      grip: "one_handed",
-    },
-    {
-      slot: LOADOUT_WEAPON_SLOT,
-      unitId: authoredUnitId(PHASE1_WEAPON_FLAIL_UNIT_ID),
-      optionId: PHASE1_LOADOUT_WEAPON_OPTION_ID,
-      label: "Wielded one-handed",
-      buildSlot: "weapon",
-      grip: "one_handed",
-    },
-    {
-      slot: LOADOUT_WEAPON_SLOT,
-      unitId: authoredUnitId(PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID),
-      optionId: PHASE1_LOADOUT_WEAPON_OPTION_ID,
-      label: "Wielded one-handed",
-      buildSlot: "weapon",
-      grip: "one_handed",
-    },
-    {
-      slot: LOADOUT_WEAPON_SLOT,
-      unitId: authoredUnitId("weapon_javelin"),
-      optionId: PHASE1_LOADOUT_WEAPON_OPTION_ID,
-      label: "Wielded one-handed",
-      buildSlot: "weapon",
-      grip: "one_handed",
-    },
-  ],
   manifest: {
     languages: STANDARD_LANGUAGES.filter(
       (language): language is Exclude<typeof language, "Common"> =>
@@ -503,11 +410,7 @@ export function supportedHoleOptionIds(
   }
 
   if (source.tag === "loadout") {
-    const loadoutChoice = supportedLoadoutChoiceForSource(
-      source,
-      supportProfile,
-    );
-    return loadoutChoice == null ? undefined : [loadoutChoice.optionId];
+    return hole.options.map((option) => option.optionId);
   }
 
   return supportedUnitChoiceOptionIds(hole, source, supportProfile);
@@ -689,12 +592,6 @@ export function supportedEquipmentPurchaseChoiceCount(
   return supportProfile.equipmentPurchaseChoiceCount;
 }
 
-export function supportedLoadoutChoices(
-  supportProfile: CharacterCreationSupportProfile,
-): readonly SupportedLoadoutChoice[] {
-  return supportProfile.loadoutChoices;
-}
-
 export function isSupportedProgression(
   progression: CharacterProgression,
   supportProfile: CharacterCreationSupportProfile,
@@ -732,16 +629,6 @@ export function supportsCharacterBuildResourceUnitId(
 ): boolean {
   return supportProfile.characterBuildResourceUnitIds.some(
     (supportedUnitId) => supportedUnitId === unitId,
-  );
-}
-
-export function supportedLoadoutChoiceForSource(
-  source: LoadoutSource,
-  supportProfile: CharacterCreationSupportProfile,
-): SupportedLoadoutChoice | undefined {
-  return supportProfile.loadoutChoices.find(
-    (choice) =>
-      choice.unitId === source.equipmentUnitId && choice.slot === source.slot,
   );
 }
 

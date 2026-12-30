@@ -150,31 +150,21 @@ describe("character-creation primitive boundaries", () => {
       _tag: "Failure",
       failure: { tag: "loadoutEquipmentUnitIdEmpty" },
     });
-    const source = {
-      tag: "loadout",
-      equipmentUnitId: expectRight(
-        loadoutEquipmentUnitId("synthetic:equipment"),
-      ),
-      slot: "weapon",
-    } as const;
     expect(
       characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId(
-        source.equipmentUnitId,
+        expectRight(loadoutEquipmentUnitId("synthetic:equipment")),
       ),
     ).toBe("synthetic:equipment");
+    const source = { tag: "loadout", slot: "weapon" } as const;
     const key = loadoutSourceKey(source);
+    expect(key).toBe("s:weapon");
     expect(parseLoadoutSourceKey(key)).toEqual(Result.succeed(source));
     expect(parseCreationHoleId(loadoutSourceHoleIdText(source))).not.toBeNull();
 
     const malformedCases = [
-      ["x:1:a:s:weapon", "loadoutSourceKeyPrefixMismatch"],
-      ["e:1", "loadoutSourceKeyMissingLength"],
-      ["e:x:a:s:weapon", "loadoutSourceKeyInvalidLength"],
-      ["e:01:a:s:weapon", "loadoutSourceKeyInvalidLength"],
-      ["e:2:a", "loadoutSourceKeyInvalidLength"],
-      ["e:1: :s:weapon", "loadoutSourceKeyInvalidLength"],
-      ["e:1:a:x:weapon", "loadoutSourceKeyMissingSlotPrefix"],
-      ["e:1:a:s:synthetic_unknown", "loadoutSourceKeyUnsupportedSlot"],
+      ["x:weapon", "loadoutSourceKeyMissingSlotPrefix"],
+      ["e:1:a:s:weapon", "loadoutSourceKeyMissingSlotPrefix"],
+      ["s:synthetic_unknown", "loadoutSourceKeyUnsupportedSlot"],
     ] as const;
     for (const [value, tag] of malformedCases) {
       expect(parseLoadoutSourceKey(value)).toMatchObject({

@@ -64,6 +64,8 @@ async function startsBattle(table: Table) {
     classPath: ["class_fighter"],
     abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
     options: ["background_soldier", "species_human", "two_and_one:str:con"],
+    // A Flail in one hand leaves a hand to draw and throw a Javelin.
+    holds: "weapon_flail",
   });
   const character = (
     characterId: string,

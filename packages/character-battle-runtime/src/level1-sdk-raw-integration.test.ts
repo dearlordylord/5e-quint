@@ -50,10 +50,11 @@ import {
   createCharacterDraft,
   creationChoiceOptionId,
   creationHoleId,
+  discoverCreationHoles,
   fillCreationHoles,
+  LOADOUT_EMPTY_OPTION_ID,
   finalizeCharacterDraft,
   copperPieceAmount,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   unitChoiceKey,
   unitChoiceSourceHoleIdText,
@@ -7114,7 +7115,10 @@ function finalizedLevelOneBardBuild(input: {
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterPurchase),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -7374,7 +7378,10 @@ function finalizedLevelOneClericBuild(input: {
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterPurchase),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -7613,13 +7620,16 @@ function finalizedLevelOneDruidBuild(input: {
             expectedRevision: afterPurchase.revision,
             fills: [
               creationChoiceFill(
-                testLoadoutHoleId(weaponPurchase.unitId, "weapon"),
-                weaponPurchase.loadout,
+                testLoadoutHoleId("weapon"),
+                `${weaponPurchase.unitId}:one_handed`,
               ),
             ],
           }),
         );
-  const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterLoadout),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -7791,13 +7801,16 @@ function finalizedLevelOnePaladinBuild(input: {
       expectedRevision: afterPurchase.revision,
       fills: [
         creationChoiceFill(
-          testLoadoutHoleId(authoredUnitId("weapon_longsword"), "weapon"),
-          "wielded_one_handed",
+          testLoadoutHoleId("weapon"),
+          "weapon_longsword:one_handed",
         ),
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterLoadout),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -7965,13 +7978,16 @@ function finalizedLevelOneRangerBuild(input: {
       expectedRevision: afterPurchase.revision,
       fills: [
         creationChoiceFill(
-          testLoadoutHoleId(authoredUnitId("weapon_longsword"), "weapon"),
-          "wielded_one_handed",
+          testLoadoutHoleId("weapon"),
+          "weapon_longsword:one_handed",
         ),
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterLoadout, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterLoadout),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -8280,7 +8296,10 @@ function finalizedLevelOneSorcererBuild(input: {
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterPurchase),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -8455,7 +8474,10 @@ function finalizedLevelOneWarlockBuild(input: {
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterPurchase),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
@@ -8850,13 +8872,41 @@ function finalizedLevelOneWizardBuild(input: {
       ],
     }),
   );
-  const result = finalizeCharacterDraft({ draft: afterPurchase, unitLibrary });
+  const result = finalizeCharacterDraft({
+    draft: withEmptyLoadoutSlots(afterPurchase),
+    unitLibrary,
+  });
   if (result.tag !== "ready") {
     throw new Error(
       `Expected finalized ${input.expectedBuildLabel} build, received ${creationFinalizationResultSummary(result)}`,
     );
   }
   return result.build;
+}
+
+/** Leaves each unanswered loadout slot empty, as these spell builds hold nothing. */
+function withEmptyLoadoutSlots(draft: CharacterDraft): CharacterDraft {
+  const fills = discoverCreationHoles({ draft, unitLibrary }).flatMap((hole) =>
+    hole.source.tag === "loadout"
+      ? [
+          {
+            kind: "choice" as const,
+            holeId: hole.holeId,
+            optionIds: [LOADOUT_EMPTY_OPTION_ID],
+          },
+        ]
+      : [],
+  );
+  return fills.length === 0
+    ? draft
+    : requireAcceptedCreationBatch(
+        fillCreationHoles({
+          draft,
+          unitLibrary,
+          expectedRevision: draft.revision,
+          fills,
+        }),
+      );
 }
 
 function requireAcceptedCreationBatch(
@@ -8933,15 +8983,8 @@ function testUnitChoiceHoleId(
   });
 }
 
-function testLoadoutHoleId(
-  equipmentUnitId: UnitRecord["id"],
-  slot: LoadoutSlot,
-): CreationHoleIdText {
-  return loadoutSourceHoleIdText({
-    tag: "loadout",
-    equipmentUnitId: requireSuccess(loadoutEquipmentUnitId(equipmentUnitId)),
-    slot,
-  });
+function testLoadoutHoleId(slot: LoadoutSlot): CreationHoleIdText {
+  return loadoutSourceHoleIdText({ tag: "loadout", slot });
 }
 
 function unitFeatureActForUnitId(
