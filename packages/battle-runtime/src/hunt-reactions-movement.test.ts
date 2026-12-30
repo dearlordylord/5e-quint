@@ -186,7 +186,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   );
 
   test.each([
-    ["RED: C, whose reach B leaves", C],
+    ["C, whose reach B leaves", C],
     ["A, who stands by", A],
   ])(
     "M8 a readied step is taken while an Opportunity Attack is offered. %s",
@@ -213,7 +213,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     },
   );
 
-  test("M11 RED: C's readied attack is taken instead of its Opportunity Attack, and misses", () => {
+  test("M11 C's readied attack is taken instead of its Opportunity Attack, and misses", () => {
     const t = battleOf(saved, person(C, 40, 20, longsword), person(B, 30, 20));
     t.ready(C, ({ kind }) => kind === "attack");
     t.endTurn(C);

@@ -303,7 +303,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
 
   test.each([
     ["the hit that it could Shield against", "shield", 14],
-    ["RED: the damage that it could Rebuke", "hellish_rebuke", 18],
+    ["the damage that it could Rebuke", "hellish_rebuke", 18],
   ])("K11 a readied step taken at %s", (_when, spell, total) => {
     const t = battleOf(
       saved,
