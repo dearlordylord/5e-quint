@@ -414,7 +414,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 26
+      "module/binding:resolveEndTurnCommandForParent": 18
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
