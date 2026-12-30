@@ -74,7 +74,6 @@ import {
   damageDispositionForTarget,
   attackBurstDamageDispositionHoleKey,
   spellAttackDamageDispositionHole,
-  zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeStands,
