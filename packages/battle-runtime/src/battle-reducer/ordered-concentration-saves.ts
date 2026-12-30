@@ -1,16 +1,15 @@
-// The Concentration saves that one damage asks of several creatures, in the
-// order of the damage (ASSUMPTIONS.md A229).
+// One damage to several creatures: all of it first, in the order of the damage,
+// and then the Concentration saves it asks for (ASSUMPTIONS.md A229).
 //
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Simultaneous Effects" and
 // "Concentration": "Your Concentration ends if you have the Incapacitated
-// condition or you die."; spells.md, "Warding Bond": "each time it takes
-// damage, you take the same amount of damage", and "Haste": "When the spell
-// ends, the target is Incapacitated".
-import type { DamageType, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+// condition or you die."
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 
 import type {
   BattleAttackDamageDisposition,
+  BattleAttackDamageDispositionHole,
   BattleConcentrationSavingThrowHole,
   BattleCreatureState,
   BattleFill,
@@ -18,271 +17,188 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { optionalProperty } from "../optional-property.ts";
-import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import {
+  damageDispositionFillFor,
+  damageDispositionFillsValidation,
+  zeroHitPointReplacementDispositionHole,
+} from "./attack-damage-apply.ts";
 import { concentrationSavingThrowFillThatStands } from "./d20-test-rolls-that-stand.ts";
 import {
   breakBattleConcentration,
+  concentrationSavingThrowModifiers,
   damageLifecycleConcentrationSavingThrowHoles,
-  finishBattleHitPointDamage,
-  prepareBattleHitPointDamage,
+  type BattleHitPointDamageApplication,
 } from "./damage-apply.ts";
-import { enemyZeroHitPointTemporaryHitPointsProcedures } from "./enemy-zero-hit-point-temporary-hit-points.ts";
-import { battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints } from "./linked-defense-damage-share.ts";
-import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
+import {
+  resolveDamageRelationshipSequence,
+  type DamageRelationshipApplicationResolution,
+} from "./damage-relationship-decisions.ts";
 
-type ConcentrationSavingThrowFill = Extract<
+type FillOf<Kind extends BattleFill["kind"]> = Extract<
   BattleFill,
-  { readonly kind: "concentrationSavingThrow" }
+  { readonly kind: Kind }
 >;
+type ConcentrationSavingThrowFill = FillOf<"concentrationSavingThrow">;
+type DispositionFill = FillOf<"attackDamageDisposition">;
 
-type OrderedConcentrationDamage = {
+type CreatureDamage = {
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
-  readonly damageTypes: readonly DamageType[];
 };
 
-type OrderedDamages = {
+type OrderedDamage<Damage extends CreatureDamage> = {
   readonly state: BattleState;
-  readonly damages: readonly OrderedConcentrationDamage[];
-  readonly damageDispositions: ReadonlyMap<
-    CombatantId,
-    BattleAttackDamageDisposition
-  >;
+  readonly damages: readonly Damage[];
+  readonly damageSourceId: CombatantId;
   /** The hole that tells this damage from any other: its roll's. */
   readonly damageEventHoleId: BattleHoleId;
-  /** The answers of the creatures that share the damage, among others. */
-  readonly sharedDispositionFills: readonly BattleFill[];
+  /** The damage as it is dealt, without the answers to the Concentration saves. */
+  readonly application: (dealing: {
+    readonly state: BattleState;
+    readonly target: BattleCreatureState;
+    readonly damage: Damage;
+    readonly damageDisposition: BattleAttackDamageDisposition;
+  }) => BattleHitPointDamageApplication;
+  readonly dispositionFills: readonly DispositionFill[];
+  readonly relationshipFills: readonly BattleFill[];
+  readonly concentrationFills: readonly ConcentrationSavingThrowFill[];
 };
 
-type PendingSharedDisposition = Exclude<
-  ReturnType<typeof checkSharedDamageDispositions>,
-  { readonly tag: "ok" }
->;
-
-/**
- * The saves asked now, or all of them once each has its answer. A creature that the damage drops to 0 Hit
- * Points, its own or shared, loses Concentration and makes no save. Whether a
- * creature that shares the damage avoids 0 Hit Points is asked before the
- * saves. A failed save ends Concentration before the saves of the others. A
- * save waits while an earlier save that could change it has no answer.
- */
-export function orderedConcentrationSavingThrowHoles(
-  input: OrderedDamages & {
-    readonly fills: readonly ConcentrationSavingThrowFill[];
-  },
-):
-  | PendingSharedDisposition
+type Pending =
+  | Exclude<DamageRelationshipApplicationResolution, { readonly tag: "ok" }>
   | {
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleConcentrationSavingThrowHole>;
-    }
-  | {
-      readonly tag: "ok";
-      readonly holes: readonly BattleConcentrationSavingThrowHole[];
-    } {
-  const order: ConcentrationSaveOrder = {
-    holes: [],
-    asked: [],
-    failed: [],
-    unanswered: [],
-  };
-  const dropped = battleAfterTheDrops(input);
-  if (dropped.tag !== "ok") return dropped;
-  const base = dropped.state;
-  for (const damage of input.damages) {
-    for (const baseHole of concentrationHolesIn(base, damage)) {
-      if (order.holes.some(({ holeId }) => holeId === baseHole.holeId))
-        continue;
-      takeConcentrationSave(order, input.fills, base, damage, baseHole);
-    }
-  }
-  const { asked, holes } = order;
-  return isReadonlyArrayNonEmpty(asked)
-    ? { tag: "needsHoles", holes: asked }
-    : { tag: "ok", holes };
-}
+    };
 
-type ConcentrationSaveOrder = {
-  readonly holes: BattleConcentrationSavingThrowHole[];
-  readonly asked: BattleConcentrationSavingThrowHole[];
-  readonly failed: CombatantId[];
-  readonly unanswered: CombatantId[];
-};
-
-function takeConcentrationSave(
-  order: ConcentrationSaveOrder,
-  fills: readonly ConcentrationSavingThrowFill[],
-  base: BattleState,
-  damage: OrderedConcentrationDamage,
-  baseHole: BattleConcentrationSavingThrowHole,
-): void {
-  const saver = baseHole.combatantId;
-  const holeAfter = (ended: readonly CombatantId[]) =>
-    concentrationHolesIn(
-      ended.reduce(breakBattleConcentration, base),
-      damage,
-    ).find(({ holeId }) => holeId === baseHole.holeId);
-  const hole = holeAfter(order.failed);
-  if (hole === undefined) return;
-  order.holes.push(hole);
-  const fill = fills.find(({ holeId }) => holeId === hole.holeId);
-  if (fill !== undefined) {
-    if (!concentrationSavingThrowFillThatStands(fill).value.succeeded)
-      order.failed.push(saver);
-    return;
-  }
-  // Ending Concentration only takes effects away, so if the save is the same
-  // once every earlier unanswered save has failed, it is the same when some do.
-  if (
-    sameConcentrationSave(
-      hole,
-      holeAfter([...order.failed, ...order.unanswered]),
-    )
-  )
-    order.asked.push(hole);
-  order.unanswered.push(saver);
+/**
+ * Deals the damage to one creature after another, with every question that
+ * decides who drops to 0 Hit Points, asked on the state the damage before it
+ * left. Then it takes the Concentration saves of the creatures that still
+ * concentrate. No answer to a save changes a question about the damage.
+ */
+export function resolveOrderedDamage<Damage extends CreatureDamage>(
+  input: OrderedDamage<Damage>,
+): Pending | { readonly tag: "ok"; readonly state: BattleState } {
+  const { damageSourceId, damageEventHoleId, dispositionFills } = input;
+  const owedSaves: BattleConcentrationSavingThrowHole[] = [];
+  const dispositionHoles: BattleAttackDamageDispositionHole[] = [];
+  const dealt = resolveDamageRelationshipSequence({
+    state: input.state,
+    items: input.damages,
+    application: (state, damage) => {
+      const target = state.combatants.get(damage.target.combatantId);
+      if (target === undefined) return undefined;
+      const { damageAmount } = damage;
+      owedSaves.push(
+        ...damageLifecycleConcentrationSavingThrowHoles({
+          state,
+          target,
+          damageAmount,
+        }),
+      );
+      const deal = (damageDisposition: BattleAttackDamageDisposition) =>
+        input.application({ state, target, damage, damageDisposition });
+      const hole = zeroHitPointReplacementDispositionHole({
+        state,
+        damageSourceId,
+        target,
+        damageAmount,
+      });
+      if (hole === null) return deal({ kind: "ordinaryDamage" });
+      dispositionHoles.push(hole);
+      const fill = damageDispositionFillFor(dispositionFills, hole);
+      return fill === undefined
+        ? { tag: "needsHoles", holes: [hole] }
+        : deal(fill.value);
+    },
+    damageEventHoleId,
+    fills: input.relationshipFills,
+    scope: {
+      kind: "targets",
+      targetIds: input.damages.map(({ target }) => target.combatantId),
+    },
+  });
+  if (dealt.tag !== "ok") return dealt;
+  const message = damageDispositionFillsValidation({
+    holes: dispositionHoles,
+    fills: dispositionFills,
+  });
+  return message === null
+    ? concentrationAfterSaves(dealt.state, owedSaves, input.concentrationFills)
+    : { tag: "invalid", message };
 }
 
 /**
- * The battle once the damage has dropped creatures to 0 Hit Points, with their
- * Concentration ended and every other creature as it was. A creature that could
- * gain Temporary Hit Points as an earlier creature drops isn't sure to drop, so
- * it keeps its save.
+ * Takes the saves in order. A failed save ends Concentration, and what ends
+ * with it, before the later saves. A save waits while an earlier save without
+ * an answer could change it.
  */
-function battleAfterTheDrops(
-  input: OrderedDamages,
-):
-  | PendingSharedDisposition
-  | { readonly tag: "ok"; readonly state: BattleState } {
-  let dealt = input.state;
-  let earlierDrop = false;
-  const uncertain = new Set<CombatantId>();
-  for (const damage of input.damages) {
-    const step = damageDealt(input, dealt, damage);
-    if (step.tag !== "ok") return step;
-    if (earlierDrop)
-      for (const creature of fallenBetween(dealt, step.state))
-        if (mayGainTemporaryHitPointsAsAnEnemyDrops(creature))
-          uncertain.add(creature.combatantId);
-    earlierDrop = earlierDrop || step.targetDropped;
-    dealt = step.state;
+function concentrationAfterSaves(
+  damaged: BattleState,
+  owedSaves: readonly BattleConcentrationSavingThrowHole[],
+  fills: readonly ConcentrationSavingThrowFill[],
+): ReturnType<typeof resolveOrderedDamage> {
+  let state = damaged;
+  const unanswered: CombatantId[] = [];
+  const asked: BattleConcentrationSavingThrowHole[] = [];
+  const answered = new Set<BattleHoleId>();
+  for (const owed of owedSaves) {
+    const save = saveIn(state, owed);
+    if (save === undefined) continue;
+    const fill = fills.find(({ holeId }) => holeId === save.holeId);
+    if (fill === undefined) {
+      // Ending Concentration only takes effects away, so a save that is the
+      // same after every earlier open save fails is the same after some do.
+      const last = saveIn(
+        unanswered.reduce(breakBattleConcentration, state),
+        owed,
+      );
+      if (sameModifiers(save, last)) asked.push(save);
+      unanswered.push(save.combatantId);
+      continue;
+    }
+    answered.add(fill.holeId);
+    if (!concentrationSavingThrowFillThatStands(fill).value.succeeded)
+      state = breakBattleConcentration(state, save.combatantId);
   }
-  return {
-    tag: "ok",
-    state: battleWithTheFallen(
-      input.state,
-      dealt,
-      fallenBetween(input.state, dealt).filter(
-        ({ combatantId }) => !uncertain.has(combatantId),
-      ),
-    ),
-  };
+  if (isReadonlyArrayNonEmpty(asked))
+    return { tag: "needsHoles", holes: asked };
+  return fills.every(({ holeId }) => answered.has(holeId))
+    ? { tag: "ok", state }
+    : {
+        tag: "invalid",
+        message:
+          "Concentration Saving Throw fill is only valid for a concentrating damaged target.",
+      };
 }
 
-/** One creature's damage, dealt to it and to those that share it. */
-function damageDealt(
-  input: OrderedDamages,
+/** The save as this state modifies it, if the creature still concentrates. */
+function saveIn(
   state: BattleState,
-  {
-    target: { combatantId },
-    damageAmount,
-    damageTypes,
-  }: OrderedConcentrationDamage,
-):
-  | PendingSharedDisposition
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly targetDropped: boolean;
-    } {
-  const target = state.combatants.get(combatantId);
-  if (target === undefined) return { tag: "ok", state, targetDropped: false };
-  const shared = checkSharedDamageDispositions({
-    state,
-    target,
-    damageAmount,
-    damageEventHoleId: input.damageEventHoleId,
-    fills: input.sharedDispositionFills,
-  });
-  if (shared.tag !== "ok") return shared;
-  const prepared = prepareBattleHitPointDamage({
-    state,
-    target,
-    damageAmount,
-    damageTypes,
-    deathFailuresAtZeroHp: 1,
-    ...optionalProperty(
-      "damageDisposition",
-      input.damageDispositions.get(combatantId),
-    ),
-    sharedDamageDispositions: shared.dispositions,
-    saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-  });
-  return {
-    tag: "ok",
-    state: finishBattleHitPointDamage(prepared, undefined),
-    targetDropped: prepared.targetReducedToZeroHitPoints,
-  };
+  owed: BattleConcentrationSavingThrowHole,
+): BattleConcentrationSavingThrowHole | undefined {
+  const { rollMode: _rollMode, ...save } = owed;
+  const creature = state.combatants.get(owed.combatantId);
+  return creature === undefined || creature.concentration === null
+    ? undefined
+    : {
+        ...save,
+        ...concentrationSavingThrowModifiers(
+          state,
+          creature,
+          creature.concentration,
+        ),
+      };
 }
 
-/** Who had Hit Points before and has none after. */
-function fallenBetween(
-  before: BattleState,
-  after: BattleState,
-): readonly BattleCreatureState[] {
-  return [...before.combatants.values()].filter(
-    ({ combatantId, hp }) =>
-      hp > 0 && (after.combatants.get(combatantId)?.hp ?? 0) === 0,
-  );
-}
-
-/** The battle before the damage, with only the fallen as the damage left them. */
-function battleWithTheFallen(
-  before: BattleState,
-  after: BattleState,
-  fallen: readonly BattleCreatureState[],
-): BattleState {
-  const ids = fallen.map(({ combatantId }) => combatantId);
-  const broken = ids.reduce(breakBattleConcentration, before);
-  const combatants = new Map(broken.combatants);
-  for (const id of ids) {
-    const creature = after.combatants.get(id);
-    if (creature !== undefined) combatants.set(id, creature);
-  }
-  return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints({
-    ...broken,
-    combatants,
-  });
-}
-
-function mayGainTemporaryHitPointsAsAnEnemyDrops(
-  creature: BattleCreatureState,
-): boolean {
-  return (
-    isCharacterBattleCreatureState(creature) &&
-    enemyZeroHitPointTemporaryHitPointsProcedures(creature).length > 0
-  );
-}
-
-function concentrationHolesIn(
-  state: BattleState,
-  { target, damageAmount }: OrderedConcentrationDamage,
-): readonly BattleConcentrationSavingThrowHole[] {
-  return damageLifecycleConcentrationSavingThrowHoles({
-    state,
-    target: state.combatants.get(target.combatantId) ?? target,
-    damageAmount,
-  });
-}
-
-function sameConcentrationSave(
-  hole: BattleConcentrationSavingThrowHole,
+function sameModifiers(
+  save: BattleConcentrationSavingThrowHole,
   other: BattleConcentrationSavingThrowHole | undefined,
 ): boolean {
   return (
     other !== undefined &&
-    hole.rollMode === other.rollMode &&
-    JSON.stringify(hole.targetBonuses) === JSON.stringify(other.targetBonuses)
+    save.rollMode === other.rollMode &&
+    JSON.stringify(save.targetBonuses) === JSON.stringify(other.targetBonuses)
   );
 }

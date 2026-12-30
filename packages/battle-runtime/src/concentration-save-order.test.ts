@@ -5,6 +5,7 @@
 // effect ends."
 // spells.md:810: "Whenever a target makes an attack roll or a saving throw
 // before the spell ends, the target adds 1d4 to the attack roll or save."
+import { classLevel } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
 
@@ -23,6 +24,7 @@ import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   attackDamageDispositionFill,
+  characterBattleFeatureInitForTest,
   concentrationSavingThrowFill,
   supportedBattleUnitRef,
   testCharacterD20Statistics,
@@ -43,6 +45,7 @@ import {
   spellCasterId,
   spellTargetId,
   unitLibrary,
+  warlockDarkOnesBlessingUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
@@ -506,6 +509,120 @@ describe("Concentration saves when the damage is shared through Warding Bond", (
       expect(hitPoints(done, spellCasterId)).toBe(hitPointsLeft);
     },
   );
+});
+
+const relentlessOrc = (() => {
+  const unit = unitLibrary.requireUnit(orcRelentlessEnduranceUnitId);
+  return {
+    casterResources: [{ unit }],
+    casterUnitRefs: [
+      { unit, supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE] },
+    ],
+  } satisfies SpellBattleInput;
+})();
+
+const darkOnesOrc = (() => {
+  const unit = unitLibrary.requireUnit(warlockDarkOnesBlessingUnitId);
+  return {
+    ...relentlessOrc,
+    casterClassLevels: [{ className: "warlock", level: 3 }],
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitFeatures: [
+      characterBattleFeatureInitForTest(unit, [
+        { className: "warlock", level: classLevel(3) },
+      ]),
+    ],
+    casterUnitRefs: [
+      ...relentlessOrc.casterUnitRefs,
+      supportedBattleUnitRef(unit),
+    ],
+  } satisfies SpellBattleInput;
+})();
+
+const askedKinds = ({ pending }: BattlePlay) =>
+  (pending?.holes ?? []).map(({ kind }) => kind);
+
+function endures(play: BattlePlay, choiceKind: string): BattlePlay {
+  const question = askedHole(play, "attackDamageDisposition");
+  expect(question.targetId).toBe(spellCasterId);
+  const choice = question.choices.find(({ kind }) => kind === choiceKind);
+  if (choice === undefined) throw new Error("Expected the choice.");
+  return answered(play, attackDamageDispositionFill(question, choice));
+}
+
+function keepsAllSaves(play: BattlePlay): BattlePlay {
+  let current = play;
+  while (current.pending !== null) {
+    const [hole] = concentrationSaves(current);
+    if (hole === undefined) throw new Error("Expected a save.");
+    current = answered(current, concentrationSavingThrowFill(hole, true));
+  }
+  return current;
+}
+
+// classes.md, "Dark One's Blessing": the Temporary Hit Points come before the
+// damage that the Warlock shares, when the enemy is listed first.
+describe("a Warlock that gains Temporary Hit Points as the damage drops an enemy", () => {
+  /** The Warlock wards the second. The third, with 5 Hit Points, is an enemy. */
+  const struckAfterEnemy = (isEnemy: boolean) => {
+    const struck = wardingBondAndBless(5, [third, spellTargetId], {
+      ...darkOnesOrc,
+      extraTargetHp: 5,
+    });
+    const asks = onlyHole(struck);
+    if (asks.kind !== "damageRelationshipDecisions")
+      throw new Error(`Expected who the enemy is, got ${asks.kind}.`);
+    const [{ questionId }] = asks.questions;
+    return answered(struck, {
+      kind: "damageRelationshipDecisions",
+      holeId: asks.holeId,
+      answers: [{ questionId, answer: isEnemy }],
+    });
+  };
+
+  it("stands on them, and saves with no question about the drop", () => {
+    const gained = struckAfterEnemy(true);
+    expect(asked(gained)).toEqual([
+      { saver: spellTargetId, blessDie: true },
+      { saver: spellCasterId, blessDie: false },
+    ]);
+    const done = keepsAllSaves(gained);
+    expect(hitPoints(done, spellCasterId)).toBe(3);
+    expect(concentrates(done, spellCasterId)).toBe(true);
+    expect(commandAct(done, "endTurn")).toBeDefined();
+  });
+
+  it.each([
+    ["ordinaryDamage", 0, [spellTargetId]],
+    ["zeroHitPointReplacement", 1, [spellTargetId, spellCasterId]],
+  ])(
+    "is asked about the drop when the fallen is no enemy: %s",
+    (choiceKind, hitPointsLeft, savers) => {
+      const chosen = endures(struckAfterEnemy(false), choiceKind);
+      expect(asked(chosen).map(({ saver }) => saver)).toEqual(savers);
+      expect(hitPoints(keepsAllSaves(chosen), spellCasterId)).toBe(
+        hitPointsLeft,
+      );
+    },
+  );
+});
+
+// character-origins.md:323: "When you are reduced to 0 Hit Points but not
+// killed outright, you can drop to 1 Hit Point instead."
+describe("Relentless Endurance when only own and shared damage together drop it", () => {
+  it.each([
+    ["the shared damage first", [spellTargetId, spellCasterId]],
+    ["its own damage first", [spellCasterId, spellTargetId]],
+  ])("is asked before the saves, with %s", (_order, order) => {
+    const struck = wardingBondAndBless(20, order, relentlessOrc);
+    expect(askedKinds(struck)).toEqual(["attackDamageDisposition"]);
+    const stands = keepsAllSaves(endures(struck, "zeroHitPointReplacement"));
+    expect(hitPoints(stands, spellCasterId)).toBe(1);
+    expect(concentrates(stands, spellCasterId)).toBe(true);
+    const falls = endures(struck, "ordinaryDamage");
+    expect(asked(falls)).toEqual([{ saver: spellTargetId, blessDie: false }]);
+    expect(hitPoints(keepsAllSaves(falls), spellCasterId)).toBe(0);
+  });
 });
 
 /** The table says who is in the creature's aura. */
