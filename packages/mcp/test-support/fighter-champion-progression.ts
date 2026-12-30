@@ -232,12 +232,12 @@ async function rerollFailedSaveWithIndomitable(
     succeeded: false,
     d20TestRoll: { tag: "single", naturalD20: 4 },
   };
-  const fillSave = (outcome: JsonObject) =>
+  const fillSave = (holeId: unknown, outcome: JsonObject) =>
     callTool(client, "fill_battle_hole", {
       subject: fireball.subject,
       fill: {
         kind: "savingThrowOutcome",
-        holeId: saveHole.holeId,
+        holeId,
         value: {
           area: {
             kind: "pointOriginSphereSaveDamageArea",
@@ -249,7 +249,7 @@ async function rerollFailedSaveWithIndomitable(
         },
       },
     });
-  const rerollOffered = await fillSave(failedSave);
+  const rerollOffered = await fillSave(saveHole.holeId, failedSave);
   assert.deepEqual(
     jsonObjectArrayAt(
       resultHole(rerollOffered, "savingThrowOutcome"),
@@ -257,7 +257,9 @@ async function rerollFailedSaveWithIndomitable(
     ).map(({ rollerId, bonus }) => ({ rollerId, bonus })),
     [{ rollerId: combatantId, bonus: 10 }],
   );
-  const rerolled = await fillSave({
+  // The save is asked again, so it has the id of its second asking.
+  const askedAgain = resultHole(rerollOffered, "savingThrowOutcome");
+  const rerolled = await fillSave(askedAgain.holeId, {
     ...failedSave,
     d20TestRerolls: [
       {

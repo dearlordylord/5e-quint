@@ -1,3 +1,4 @@
+import { bareId } from "./shown-question.test-support.ts";
 import { McpInitialInitiativeSetupSnapshotSchema } from "./session-snapshot-output.ts";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -1871,7 +1872,7 @@ test.each([
         expect(pending.fills).toEqual([]);
         expect(pending.frontier).toEqual({
           kind: "heldChargeRoll",
-          holeId: healing.holeId,
+          holeId: bareId(healing.holeId),
         });
         const predecessorFrontier = {
           kind: "ordinaryHoles",
@@ -1947,7 +1948,7 @@ test.each([
       assert(canonical.battle.tag === "activeBattle");
       const pendingFrontier = canonical.battle.battle.pending?.frontier;
       assert(pendingFrontier?.kind === "heldChargeRoll");
-      expect(pendingFrontier.holeId).toBe(terminal.holeId);
+      expect(pendingFrontier.holeId).toBe(bareId(terminal.holeId));
       assert(Reflect.deleteProperty(pendingFrontier, "holeId"));
       const withoutIssuedHole = Result.getOrThrow(
         parseContinuationGraph(

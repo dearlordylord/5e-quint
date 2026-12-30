@@ -186,6 +186,12 @@ describe("operation-owned dice results", () => {
             },
           },
         });
+        const attackRoll = await host.playSessions.run(
+          playSessionId,
+          { tag: "localProcess" },
+          (root) =>
+            asSent(root, attackRollFill(roll, { naturalD20: 1, total: 5 })),
+        );
         const completed = await client.callTool({
           name:
             toolSurface === "chatgpt"
@@ -194,7 +200,7 @@ describe("operation-owned dice results", () => {
           arguments: {
             playSessionId,
             ...(toolSurface === "regular" ? { subject } : {}),
-            fill: attackRollFill(roll, { naturalD20: 1, total: 5 }),
+            fill: Result.getOrThrow(attackRoll).value,
           },
         });
         expect(completed.isError).not.toBe(true);
