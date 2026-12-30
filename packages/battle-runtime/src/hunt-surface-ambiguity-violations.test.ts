@@ -30,7 +30,7 @@ import {
   castAt,
   casting,
   casts,
-  names,
+  pickRefusal,
   sightBattle,
   targetHole,
   withRollMode,
@@ -78,6 +78,17 @@ describe("a target that the caster can't see", () => {
       );
     },
   );
+
+  // spells.md:3943 "to an unoccupied space you can see" and spells.md:3119
+  // "that you can see within range". Both records say so.
+  describe.each(["misty_step", "heat_metal"] as const)("%s", (spellId) => {
+    test("goes through for a caster that sees", () => {
+      expect(pickRefusal(spellId, "plain")).toBeNull();
+    });
+    test.fails("RED is refused to a Blinded caster", () => {
+      expect(pickRefusal(spellId, "caster Blinded")).not.toBeNull();
+    });
+  });
 
   // spells.md:3242 "to a new creature you can see within range"
   describe("Hunter's Mark moves on", () => {

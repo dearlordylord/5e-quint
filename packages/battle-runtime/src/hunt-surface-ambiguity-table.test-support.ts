@@ -49,8 +49,10 @@ import {
   persistentAreaSaveDamageAreaFill,
   POINT_IN_PLAIN_VIEW,
   savingThrowOutcomeFill,
+  spellManufacturedMetalObjectTargetFill,
   spellTargetFill,
   spellTargetListFill,
+  teleportDestinationFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type Hole<Kind extends BattleHole["kind"]> = Extract<
@@ -127,6 +129,34 @@ export function sightBattle(
   if (how === "caster Blinded") castAt(t, C, "blindness_deafness", A);
   t.endTurn(C);
   return t;
+}
+
+/**
+ * Why the battle refuses the space, point or object that the caster of
+ * sightBattle picks, or null. The table says that it sees it.
+ */
+export function pickRefusal(
+  spellId: "misty_step" | "heat_metal" | "call_lightning",
+  how: "plain" | "caster Blinded",
+): string | null {
+  const t = sightBattle(spellId, how);
+  t.cast(spellId);
+  const { holes, replaySubject: subject } = t.holes();
+  const [hole] = holes;
+  const fill = ((): BattleFill => {
+    if (hole.kind === "teleportDestination")
+      return teleportDestinationFill({ hole });
+    if (hole.kind === "objectTargetChoice")
+      return spellManufacturedMetalObjectTargetFill({
+        hole,
+        spellId,
+        casterId: A,
+      });
+    if (hole.kind === "spellAreaChoice")
+      return callLightningCloudFill(hole, AREA);
+    throw new Error(`${spellId} asks ${t.asks()}.`);
+  })();
+  return t.refusal({ kind: "ordinarySubject", subject, fills: [fill] });
 }
 
 /** Whether the question tells the table that the caster must see the target. */

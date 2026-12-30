@@ -41,6 +41,7 @@ import {
   casts,
   concentrates,
   names,
+  pickRefusal,
   rolls,
   saves,
   sightBattle,
@@ -475,6 +476,14 @@ describe("sight of the target", () => {
       expect(asksAboutSight(targetHole(t))).toBe(true);
     },
   );
+
+  // spells.md:893. The control for the two red ones, Misty Step and Heat Metal.
+  test("Call Lightning needs a caster that sees the point", () => {
+    expect(pickRefusal("call_lightning", "plain")).toBeNull();
+    expect(pickRefusal("call_lightning", "caster Blinded")).toContain(
+      "The caster must see the point",
+    );
+  });
 
   // Why the record alone is not the place to repair: these readers take the
   // word, and say nothing of it to the table.
