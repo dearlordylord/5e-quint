@@ -25,7 +25,6 @@ import {
   numberFromQuintInt,
   quintList,
   quintRecordField,
-  quintSet,
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -118,18 +117,11 @@ const twoDice = {
   second: mbtPickSchemas.int,
 } as const;
 const actions = {
-  initNativeDragged: beginning,
-  initNativeDraggedListed: beginning,
-  initNativeCarried: beginning,
-  initNativeSuccessive: beginning,
-  initNativeSuccessiveListed: beginning,
-  initNativeOverlapping: beginning,
-  initNativeOverlappingListed: beginning,
   initSelectedDragged: beginning,
   initSelectedDraggedListed: beginning,
   initSelectedCarried: beginning,
-  initSelectedSuccessive: beginning,
-  initSelectedSuccessiveListed: beginning,
+  initSelectedTwoAreas: beginning,
+  initSelectedTwoAreasListed: beginning,
   initResent: beginning,
   initResentListed: beginning,
   initWithdrawn: beginning,
@@ -138,17 +130,20 @@ const actions = {
   initReplacedListed: beginning,
   startMove: {},
   refuseShape: {},
-  reportBothAreas: {},
-  walkUnlisted: {},
-  walkPastOgre: {},
+  refuseReversedAreas: {},
+  walkCovered: {},
   walkOneArea: {},
   walkClear: {},
   declineOpportunity: {},
   takeOpportunity: {},
   missMover: { natural: mbtPickSchemas.int },
+  refuseDamage: twoDice,
   rollSpikes: twoDice,
   ignoreDamage: {},
-  releaseRay: { natural: mbtPickSchemas.int, cold: mbtPickSchemas.int },
+  releaseRay: {},
+  aimRay: {},
+  hitWithRay: { natural: mbtPickSchemas.int },
+  rollCold: { cold: mbtPickSchemas.int },
   endMover: {},
   rest: {},
   restorePath: {},
@@ -156,14 +151,20 @@ const actions = {
   restoreOgreRoll: {},
   restoreSpikes: {},
   restoreResponse: {},
+  restoreRayTarget: {},
+  restoreRayAttack: {},
+  restoreRayDice: {},
   restoreMissingPath: {},
   restoreMissingOffer: {},
   restoreMissingOgreRoll: {},
   restoreMissingSpikes: {},
   restoreMissingResponse: {},
+  restoreMissingRayTarget: {},
+  restoreMissingRayAttack: {},
+  restoreMissingRayDice: {},
 } as const;
 
-type Shape = "dragged" | "carried" | "successive" | "overlapping";
+type Shape = "covered" | "dragged" | "carried" | "twoAreas";
 type Hosting = "resent" | "withdrawn" | "replaced";
 type Implementation = "Core" | "Quiet";
 const otherImplementation = { Core: "Quiet", Quiet: "Core" } as const;
@@ -172,8 +173,8 @@ const implementationId = (name: Implementation) =>
 type Scene = {
   readonly shape: Shape;
   readonly listed: boolean;
-  /** What the host sends after the Move began; undefined plays natively. */
-  readonly hosting: Hosting | undefined;
+  /** What the host sends after the Move began. */
+  readonly hosting: Hosting;
 };
 type TwoDice = { readonly first: number; readonly second: number };
 type Frontier = BattleCheckpointFrontierEnvelope["frontier"];
@@ -182,17 +183,19 @@ type HazardSource = Extract<
   BattleAreaDifficultTerrainSource,
   { kind: "areaMovementDistanceDamage" }
 >;
-type Application = {
+type Call = {
   readonly by: Implementation;
   readonly source: string;
   readonly target: string;
   readonly amount: number;
+  /** False when the callee turned the damage down, or its damage did not land. */
+  readonly applied: boolean;
 };
 
 /**
  * Every route by which a creature takes damage ends in `resolveHpDamage`, and each
- * call of it passes through this function. So it also sees a damage writer that the
- * Move does not use today.
+ * call of it passes through this function. A writer that goes around it still shows
+ * in the Hit Points that the calls and the dice do not explain.
  */
 const spyOnDamage = () => vi.spyOn(heads, "creatureHeadsAfterDamage");
 type DamageSpy = ReturnType<typeof spyOnDamage>;
@@ -301,6 +304,17 @@ function initialBattle(shape: Shape) {
   });
 }
 
+function hitPoints(state: BattleState, id: CombatantId) {
+  const target = state.combatants.get(id);
+  if (target === undefined) throw Error(`Missing combatant ${id}.`);
+  return Number(target.hp) + Number(target.tempHp);
+}
+
+type Play = {
+  readonly session: BattleRuntimeSession;
+  readonly transaction: BattlePendingTransaction | null;
+};
+
 function createDriver(spy: DamageSpy) {
   let session: BattleRuntimeSession;
   let transaction: BattlePendingTransaction | null = null;
@@ -310,36 +324,14 @@ function createDriver(spy: DamageSpy) {
   let pinned: Implementation | undefined;
   let hosting: Hosting = "resent";
   let refused = false;
+  /** The same Move at its movement question, begun without a selection. */
+  let nativeMove: Play | undefined;
 
-  let asked: readonly Application[] = [];
-  let applied: readonly Application[] = [];
+  let calls: readonly Call[] = [];
+  let calleeTurnsDown = false;
   let writesInsideCallee = 0;
   let nativeWrites = 0;
-
-  /** Evaluation and restoration may ask again for the same application. */
-  function record(known: readonly Application[], application: Application) {
-    return known.some((one) => sameApplication(one, application))
-      ? known
-      : [...known, application];
-  }
-
-  function application(
-    by: Implementation,
-    request: Parameters<MoveDamageCallee>[0],
-  ): Application {
-    return {
-      by,
-      source: name(request.sourceId),
-      target: name(request.targetId),
-      amount: Number(request.amount),
-    };
-  }
-
-  function pool(state: BattleState, id: CombatantId) {
-    const target = state.combatants.get(id);
-    if (target === undefined) throw Error(`Missing combatant ${id}.`);
-    return Number(target.hp) + Number(target.tempHp);
-  }
+  let unexplainedHp = 0;
 
   /**
    * The shared Core decision. Quiet applies the same damage, but its own result
@@ -347,28 +339,39 @@ function createDriver(spy: DamageSpy) {
    */
   function implement(by: Implementation): MoveDamageCallee {
     return (request, host) => {
-      asked = record(asked, application(by, request));
-      return resolveNonHitDamage(request, {
-        ...host,
-        respondToDamage:
-          by === "Core" ? host.respondToDamage : host.withoutResponse,
-        applyOnce(accepted) {
-          const written = thornsWritten(spy);
-          const result = host.applyOnce(accepted);
-          const writes = thornsWritten(spy) - written;
-          writesInsideCallee += writes;
-          // A host that only reports success leaves this application out.
-          if (
-            result !== undefined &&
-            writes > 0 &&
-            pool(session.state, request.targetId) -
-              pool(result.state, request.targetId) ===
-              Number(request.amount)
-          )
-            applied = record(applied, application(by, result.receipt));
-          return result;
+      let applied = false;
+      const answer = calleeTurnsDown
+        ? ({ tag: "rejected" } as const)
+        : resolveNonHitDamage(request, {
+            ...host,
+            respondToDamage:
+              by === "Core" ? host.respondToDamage : host.withoutResponse,
+            applyOnce(accepted) {
+              const written = thornsWritten(spy);
+              const result = host.applyOnce(accepted);
+              const writes = thornsWritten(spy) - written;
+              writesInsideCallee += writes;
+              // A host that only reports success has not applied anything.
+              applied =
+                result !== undefined &&
+                writes > 0 &&
+                hitPoints(session.state, request.targetId) -
+                  hitPoints(result.state, request.targetId) ===
+                  Number(request.amount);
+              return result;
+            },
+          });
+      calls = [
+        ...calls,
+        {
+          by,
+          source: name(request.sourceId),
+          target: name(request.targetId),
+          amount: Number(request.amount),
+          applied,
         },
-      });
+      ];
+      return answer;
     };
   }
   const moveDependencies: MoveDamageDependencies = new Map([
@@ -393,13 +396,32 @@ function createDriver(spy: DamageSpy) {
   };
   const rayDependencies = new Map([[rayImplementation, resolveRay]]);
 
-  /** Counts the damage that `play` wrote without the selected callee. */
-  function watchingWrites<Value>(play: () => Value) {
-    const before = thornsWritten(spy);
+  /**
+   * Counts the damage that `play` wrote without the callee, and every Hit Point that
+   * changed beyond what the callee applied in this very step and the Ray dealt.
+   */
+  function watching<Value>(
+    play: () => Value,
+    stateAfter: (value: Value) => BattleState,
+    cold = 0,
+  ) {
+    const before = session.state;
+    const written = thornsWritten(spy);
+    const earlierCalls = calls.length;
     writesInsideCallee = 0;
     const value = play();
-    if (pinned !== undefined)
-      nativeWrites += thornsWritten(spy) - before - writesInsideCallee;
+    if (pinned === undefined) return value;
+    nativeWrites += thornsWritten(spy) - written - writesInsideCallee;
+    const after = stateAfter(value);
+    for (const id of before.combatants.keys()) {
+      const explained = calls
+        .slice(earlierCalls)
+        .filter(({ applied, target }) => applied && target === name(id))
+        .reduce((sum, { amount }) => sum + amount, id === MOVER ? cold : 0);
+      unexplainedHp += Math.abs(
+        hitPoints(before, id) - hitPoints(after, id) - explained,
+      );
+    }
     return value;
   }
 
@@ -431,14 +453,15 @@ function createDriver(spy: DamageSpy) {
     };
   }
 
-  const openFrontier = () =>
-    transaction === null ? frontier : currentFrontier();
-
-  function settle(operation: BattleRuntimeTransactionOperation) {
+  function settle(operation: BattleRuntimeTransactionOperation, cold = 0) {
     if (pinned === undefined) return settleWith(operation, undefined);
-    if (hosting === "resent") return settleWith(operation, deployment(pinned));
+    if (hosting === "resent")
+      return settleWith(operation, deployment(pinned), cold);
     const other = otherImplementation[pinned];
-    if (hosting === "replaced") return settleWith(operation, deployment(other));
+    if (hosting === "replaced")
+      return settleWith(operation, deployment(other), cold);
+    // No Move holds a selection any more.
+    if (transaction === null) return settleWith(operation, undefined, cold);
     // Without the pinned callee at hand the Runtime may refuse the step, or use a
     // callee that it kept. The state check sees whether another writer answered.
     const foreign = {
@@ -446,41 +469,62 @@ function createDriver(spy: DamageSpy) {
       dependencies: new Map([[implementationId(other), implement(other)]]),
     };
     for (const sent of [undefined, foreign]) {
-      const before = { state: session.state, frontier };
-      const result = settleWith(operation, sent);
+      const before = save();
+      const result = settleWith(operation, sent, cold);
       if (result.tag === "settled" || result.tag === "needsHoles")
         return result;
-      expect({ state: session.state, frontier: openFrontier() }).toEqual(
-        before,
-      );
+      // What the Runtime hands back is what the host goes on with.
+      keepOpen(result, before);
     }
-    return settleWith(operation, deployment(pinned));
+    return settleWith(operation, deployment(pinned), cold);
   }
 
   function settleWith(
     operation: BattleRuntimeTransactionOperation,
     moveDamageDeployment: Sent,
+    cold = 0,
   ) {
-    return watchingWrites(() =>
-      settleBattleRuntimeTransaction({
-        session,
-        transaction,
-        operation,
-        ...(moveDamageDeployment === undefined ? {} : { moveDamageDeployment }),
-        ...(pinned === undefined
-          ? {}
-          : {
-              interruptProcedureDeployment: {
-                dependencies: rayDependencies,
-                selectOfferedInterruptProcedure: (subject) =>
-                  subject.tag === "runtimeCommand" &&
-                  subject.command === "releaseReadiedSpell"
-                    ? rayImplementation
-                    : undefined,
-              },
-            }),
-      }),
+    return watching(
+      () =>
+        settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation,
+          ...(moveDamageDeployment === undefined
+            ? {}
+            : { moveDamageDeployment }),
+          ...(pinned === undefined
+            ? {}
+            : {
+                interruptProcedureDeployment: {
+                  dependencies: rayDependencies,
+                  selectOfferedInterruptProcedure: (subject) =>
+                    subject.tag === "runtimeCommand" &&
+                    subject.command === "releaseReadiedSpell"
+                      ? rayImplementation
+                      : undefined,
+                },
+              }),
+        }),
+      (result) => result.resolution.session.state,
+      cold,
     );
+  }
+
+  /**
+   * A refused step hands back the same open Move. The save holds the battle, every
+   * answer so far and the selection, so equal saves mean that nothing was lost.
+   */
+  function keepOpen(
+    result: BattleRuntimeTransactionResult,
+    before: ReturnType<typeof save>,
+  ) {
+    if (result.tag !== "invalid" || result.transaction === null)
+      throw Error(`Expected the question to stay open, got ${result.tag}.`);
+    session = result.resolution.session;
+    transaction = result.transaction;
+    frontier = currentFrontier();
+    expect(save()).toEqual(before);
   }
 
   function adopt(result: BattleRuntimeTransactionResult) {
@@ -522,16 +566,16 @@ function createDriver(spy: DamageSpy) {
     return findHole(ordinary().holes, kind);
   }
 
-  function answerWith(fill: BattleFill) {
-    return settle({
+  function ordinaryAnswer(fill: BattleFill): BattleRuntimeTransactionOperation {
+    return {
       kind: "ordinarySubject",
       subject: ordinary().replaySubject,
       fills: [fill],
-    });
+    };
   }
 
-  function answer(fill: BattleFill) {
-    adopt(answerWith(fill));
+  function answer(fill: BattleFill, cold = 0) {
+    adopt(settle(ordinaryAnswer(fill), cold));
   }
 
   function rollD20(natural: number, attackBonus: number) {
@@ -545,9 +589,8 @@ function createDriver(spy: DamageSpy) {
     );
   }
 
-  function rollDice(...dice: readonly number[]) {
-    answer(damageRollFillWithGroups(hole("rolledDice"), [dice]));
-  }
+  const damageDice = (...dice: readonly number[]) =>
+    damageRollFillWithGroups(hole("rolledDice"), [dice]);
 
   function offer(trigger: Interrupt["trigger"], responderId: CombatantId) {
     if (frontier?.kind !== "interruptDecision" || frontier.trigger !== trigger)
@@ -641,18 +684,28 @@ function createDriver(spy: DamageSpy) {
     endTurn(OGRE);
     if (scene.shape === "carried") carryPassenger();
     movements = [];
-    if (scene.hosting !== undefined) pinned = quiet ? "Quiet" : "Core";
+    pinned = quiet ? "Quiet" : "Core";
   }
 
   function startMove() {
-    start(
-      findAct(session, {
-        tag: "runtimeCommand",
-        actorId: MOVER,
-        command: "move",
-      }).subject,
-    );
-    hosting = scene.hosting ?? "resent";
+    const { subject } = findAct(session, {
+      tag: "runtimeCommand",
+      actorId: MOVER,
+      command: "move",
+    });
+    const native = settleBattleRuntimeTransaction({
+      session,
+      transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [] },
+    });
+    if (native.tag !== "needsHoles")
+      throw Error(`Expected the native movement question, got ${native.tag}.`);
+    nativeMove = {
+      session: native.resolution.session,
+      transaction: native.transaction,
+    };
+    start(subject);
+    hosting = scene.hosting;
   }
 
   function hazardSource(caster: CombatantId): HazardSource {
@@ -743,52 +796,53 @@ function createDriver(spy: DamageSpy) {
     return { ...fill, value: { ...value, ...carriedAlong(crossed) } };
   }
 
-  function shapedPath() {
+  function uncoveredPath(areas: readonly [CombatantId, CombatantId]) {
     const { shape, listed } = scene;
-    return path(
-      shape === "successive"
-        ? [EARLIER, LATER]
-        : [shape === "overlapping" ? LATER : EARLIER],
-      { listed, dragging: shape === "dragged" },
-    );
+    return path(shape === "twoAreas" ? areas : [EARLIER], {
+      listed,
+      dragging: shape === "dragged",
+    });
   }
 
-  /** The same 5 feet, reported as hurting the Mover in both areas. */
-  function bothAreasPath() {
-    const fill = path([LATER], { listed: scene.listed });
-    const { areaDifficultTerrain } = fill.value;
-    if (areaDifficultTerrain === undefined) throw Error("Expected the area.");
-    return {
-      ...fill,
-      value: {
-        ...fill.value,
-        areaDifficultTerrain: {
-          ...areaDifficultTerrain,
-          sources: [EARLIER, LATER].map(hazardSource),
-        },
-      },
-    };
+  /**
+   * The refusal for coverage, told from any other by a comparison and not by its
+   * wording: the Move that began without a selection accepts the very same answer at
+   * the very same question. So neither the path, its distances nor its facts are at
+   * fault. The walks after the refusal show that the selection itself still plays.
+   */
+  function refuseForCoverage(fill: BattleFill) {
+    if (nativeMove === undefined) throw Error("Expected the native Move.");
+    const operation = ordinaryAnswer(fill);
+    const native = settleBattleRuntimeTransaction({ ...nativeMove, operation });
+    if (native.tag !== "needsHoles" && native.tag !== "settled")
+      throw Error("Expected the same answer to be lawful without a selection.");
+    expectRefused(operation);
   }
 
-  /** A refused answer leaves its question open and the whole table as it was. */
-  function expectRefusal(fill: BattleFill) {
-    const before = { state: session.state, frontier };
-    const result = answerWith(fill);
+  function expectRefused(operation: BattleRuntimeTransactionOperation) {
+    if (pinned === undefined) throw Error("Expected a selected Move.");
+    const before = save();
+    const result = settleWith(operation, deployment(pinned));
     // Play that went on is adopted, for the state check to show.
     if (result.tag !== "invalid") {
       adopt(result);
       return;
     }
-    if (result.transaction === null)
-      throw Error("Expected the refused answer's question to stay open.");
-    session = result.resolution.session;
-    transaction = result.transaction;
-    frontier = currentFrontier();
-    expect({ state: session.state, frontier }).toEqual(before);
+    keepOpen(result, before);
     refused = true;
   }
 
-  function releaseRay({ natural, cold }: { natural: number; cold: number }) {
+  /** The callee turns the damage down, so nobody deals it. */
+  function refuseDamage({ first, second }: TwoDice) {
+    calleeTurnsDown = true;
+    try {
+      expectRefused(ordinaryAnswer(damageDice(first, second)));
+    } finally {
+      calleeTurnsDown = false;
+    }
+  }
+
+  function releaseRay() {
     const { choices, decisionHole } = offer("afterDamage", RAY);
     const [choice] = choices;
     if (
@@ -810,13 +864,6 @@ function createDriver(spy: DamageSpy) {
         }),
       }),
     );
-    // The Move is still unsettled while its response asks these questions.
-    expectMissingRefused();
-    answer(spellTargetFill(hole("targetChoice"), "ray_of_frost", RAY, MOVER));
-    expectMissingRefused();
-    rollD20(natural, 5);
-    expectMissingRefused();
-    rollDice(cold);
   }
 
   function save() {
@@ -829,15 +876,17 @@ function createDriver(spy: DamageSpy) {
   /** The saved pause, opened by the host that has the implementation. */
   function reopen(saved: ReturnType<typeof save>) {
     const before = { state: session.state, frontier: currentFrontier() };
-    ({ session, transaction } = watchingWrites(() =>
-      Result.getOrThrow(
-        restoreBattleRuntimeContinuation(
-          saved,
-          undefined,
-          pinned === undefined ? undefined : rayDependencies,
-          pinned === undefined ? undefined : moveDependencies,
+    ({ session, transaction } = watching(
+      () =>
+        Result.getOrThrow(
+          restoreBattleRuntimeContinuation(
+            saved,
+            undefined,
+            rayDependencies,
+            moveDependencies,
+          ),
         ),
-      ),
+      (opened) => opened.session.state,
     ));
     frontier = currentFrontier();
     refused = false;
@@ -853,23 +902,19 @@ function createDriver(spy: DamageSpy) {
     const untouched = structuredClone(saved);
     const others = new Map(moveDependencies);
     others.delete(implementationId(pinned));
-    const result = watchingWrites(() =>
-      restoreBattleRuntimeContinuation(
-        saved,
-        undefined,
-        rayDependencies,
-        others,
-      ),
+    const result = watching(
+      () =>
+        restoreBattleRuntimeContinuation(
+          saved,
+          undefined,
+          rayDependencies,
+          others,
+        ),
+      () => session.state,
     );
     expect(saved).toEqual(untouched);
     reopen(saved);
     refused = Result.isFailure(result);
-  }
-
-  function expectMissingRefused() {
-    if (pinned === undefined) return;
-    restoreMissing();
-    expect(refused).toBe(true);
   }
 
   function questionView() {
@@ -885,21 +930,19 @@ function createDriver(spy: DamageSpy) {
       return { question: frontier.trigger, owner: name(responder), ...none };
     }
     const { replaySubject, holes } = frontier;
-    if (replaySubject.tag !== "runtimeCommand")
-      throw Error(`Unexpected question from ${JSON.stringify(replaySubject)}.`);
-    const owner = replaySubject.command === "move" ? "Move" : "Ogre";
-    const [first] = holes;
-    if (first.kind !== "rolledDice")
+    const owner = questionOwner(replaySubject);
+    const [first, ...others] = holes;
+    if (others.length > 0)
+      throw Error(`Expected one question, also got ${others[0]?.kind}.`);
+    if (first.kind !== "rolledDice" || !("areaMovementDistanceDamage" in first))
       return { question: first.kind, owner, ...none };
-    if (!("areaMovementDistanceDamage" in first))
-      throw Error("Expected the roll of the thorns' damage.");
     const damage = first.areaMovementDistanceDamage;
     expect(damage).toMatchObject({
       distanceFeet: 5,
       damage: { expr: { dice: 2, dieSize: 4 }, damageType: "piercing" },
     });
     return {
-      question: "spikeDice",
+      question: first.kind,
       owner,
       rollSource: name(damage.sourceCombatantId),
       rollTarget: name(damage.targetId),
@@ -907,28 +950,18 @@ function createDriver(spy: DamageSpy) {
   }
 
   const scenes = {
-    initNativeDragged: ["dragged", false, undefined],
-    initNativeDraggedListed: ["dragged", true, undefined],
-    initNativeCarried: ["carried", false, undefined],
-    initNativeSuccessive: ["successive", false, undefined],
-    initNativeSuccessiveListed: ["successive", true, undefined],
-    initNativeOverlapping: ["overlapping", false, undefined],
-    initNativeOverlappingListed: ["overlapping", true, undefined],
     initSelectedDragged: ["dragged", false, "resent"],
     initSelectedDraggedListed: ["dragged", true, "resent"],
     initSelectedCarried: ["carried", false, "resent"],
-    initSelectedSuccessive: ["successive", false, "resent"],
-    initSelectedSuccessiveListed: ["successive", true, "resent"],
-    initResent: ["overlapping", false, "resent"],
-    initResentListed: ["overlapping", true, "resent"],
-    initWithdrawn: ["overlapping", false, "withdrawn"],
-    initWithdrawnListed: ["overlapping", true, "withdrawn"],
-    initReplaced: ["overlapping", false, "replaced"],
-    initReplacedListed: ["overlapping", true, "replaced"],
-  } as const satisfies Record<
-    string,
-    readonly [Shape, boolean, Hosting | undefined]
-  >;
+    initSelectedTwoAreas: ["twoAreas", false, "resent"],
+    initSelectedTwoAreasListed: ["twoAreas", true, "resent"],
+    initResent: ["covered", false, "resent"],
+    initResentListed: ["covered", true, "resent"],
+    initWithdrawn: ["covered", false, "withdrawn"],
+    initWithdrawnListed: ["covered", true, "withdrawn"],
+    initReplaced: ["covered", false, "replaced"],
+    initReplacedListed: ["covered", true, "replaced"],
+  } as const satisfies Record<string, readonly [Shape, boolean, Hosting]>;
   const initializer =
     (init: keyof typeof scenes) => (picks: { readonly quiet: boolean }) => {
       const [shape, listed, sceneHosting] = scenes[init];
@@ -936,18 +969,11 @@ function createDriver(spy: DamageSpy) {
     };
 
   return {
-    initNativeDragged: initializer("initNativeDragged"),
-    initNativeDraggedListed: initializer("initNativeDraggedListed"),
-    initNativeCarried: initializer("initNativeCarried"),
-    initNativeSuccessive: initializer("initNativeSuccessive"),
-    initNativeSuccessiveListed: initializer("initNativeSuccessiveListed"),
-    initNativeOverlapping: initializer("initNativeOverlapping"),
-    initNativeOverlappingListed: initializer("initNativeOverlappingListed"),
     initSelectedDragged: initializer("initSelectedDragged"),
     initSelectedDraggedListed: initializer("initSelectedDraggedListed"),
     initSelectedCarried: initializer("initSelectedCarried"),
-    initSelectedSuccessive: initializer("initSelectedSuccessive"),
-    initSelectedSuccessiveListed: initializer("initSelectedSuccessiveListed"),
+    initSelectedTwoAreas: initializer("initSelectedTwoAreas"),
+    initSelectedTwoAreasListed: initializer("initSelectedTwoAreasListed"),
     initResent: initializer("initResent"),
     initResentListed: initializer("initResentListed"),
     initWithdrawn: initializer("initWithdrawn"),
@@ -955,19 +981,27 @@ function createDriver(spy: DamageSpy) {
     initReplaced: initializer("initReplaced"),
     initReplacedListed: initializer("initReplacedListed"),
     startMove,
-    refuseShape: () => expectRefusal(shapedPath()),
-    reportBothAreas: () => expectRefusal(bothAreasPath()),
-    walkUnlisted: () => answer(shapedPath()),
-    walkPastOgre: () => answer(shapedPath()),
-    walkOneArea: () => answer(path([EARLIER])),
-    walkClear: () => answer(path([])),
+    refuseShape: () => refuseForCoverage(uncoveredPath([EARLIER, LATER])),
+    refuseReversedAreas: () =>
+      refuseForCoverage(uncoveredPath([LATER, EARLIER])),
+    walkCovered: () => answer(path([LATER], { listed: scene.listed })),
+    walkOneArea: () => answer(path([EARLIER], { listed: scene.listed })),
+    walkClear: () => answer(path([], { listed: scene.listed })),
     declineOpportunity: () => decline("opportunityAttack", OGRE),
     takeOpportunity,
     missMover: ({ natural }: { readonly natural: number }) =>
       rollD20(natural, 6),
-    rollSpikes: ({ first, second }: TwoDice) => rollDice(first, second),
+    refuseDamage,
+    rollSpikes: ({ first, second }: TwoDice) =>
+      answer(damageDice(first, second)),
     ignoreDamage: () => decline("afterDamage", RAY),
     releaseRay,
+    aimRay: () =>
+      answer(spellTargetFill(hole("targetChoice"), "ray_of_frost", RAY, MOVER)),
+    hitWithRay: ({ natural }: { readonly natural: number }) =>
+      rollD20(natural, 5),
+    rollCold: ({ cold }: { readonly cold: number }) =>
+      answer(damageDice(cold), cold),
     endMover: () => endTurn(MOVER),
     rest() {},
     restorePath: restore,
@@ -975,11 +1009,17 @@ function createDriver(spy: DamageSpy) {
     restoreOgreRoll: restore,
     restoreSpikes: restore,
     restoreResponse: restore,
+    restoreRayTarget: restore,
+    restoreRayAttack: restore,
+    restoreRayDice: restore,
     restoreMissingPath: restoreMissing,
     restoreMissingOffer: restoreMissing,
     restoreMissingOgreRoll: restoreMissing,
     restoreMissingSpikes: restoreMissing,
     restoreMissingResponse: restoreMissing,
+    restoreMissingRayTarget: restoreMissing,
+    restoreMissingRayAttack: restoreMissing,
+    restoreMissingRayDice: restoreMissing,
     getState() {
       const mover = creature(MOVER);
       const passenger = creature(PASSENGER);
@@ -1000,9 +1040,9 @@ function createDriver(spy: DamageSpy) {
             carries: movement.carriedCreature !== undefined,
           };
         }),
-        calleeAsked: inOrder(asked),
-        calleeApplied: inOrder(applied),
+        calls: [...calls],
         nativeWrites,
+        unexplainedHp,
         ogreReaction: creature(OGRE).reactionAvailable,
         rayReaction: ray.reactionAvailable,
         rayHeld: session.state.readiedSpells.has(RAY),
@@ -1011,15 +1051,15 @@ function createDriver(spy: DamageSpy) {
   };
 }
 
-function sameApplication(one: Application, other: Application) {
-  return JSON.stringify(one) === JSON.stringify(other);
-}
-
-/** Sets compare without an order. */
-function inOrder(applications: readonly Application[]) {
-  return applications
-    .map(({ by, source, target, amount }) => ({ by, source, target, amount }))
-    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+/** Whose answer the question waits for. */
+function questionOwner(subject: BattleSubject) {
+  if (subject.tag === "runtimeCommand") {
+    if (subject.command === "move") return name(subject.actorId);
+    if (subject.command === "opportunityAttack") return name(subject.reactorId);
+    if (subject.command === "releaseReadiedSpell")
+      return name(subject.readiedSpellCasterId);
+  }
+  throw Error(`Unexpected question from ${JSON.stringify(subject)}.`);
 }
 
 function quintView(raw: unknown) {
@@ -1035,21 +1075,6 @@ function quintView(raw: unknown) {
       throw Error(`Expected a Quint string at ${key}.`);
     return value;
   };
-  const applications = (key: string) =>
-    inOrder(
-      quintSet(view[key], key).map((item) => {
-        const one = quintRecordField({ item }, "item");
-        const by = string(one, "by");
-        if (by !== "Core" && by !== "Quiet")
-          throw Error(`Unknown implementation ${by}.`);
-        return {
-          by,
-          source: string(one, "source"),
-          target: string(one, "target"),
-          amount: numberFromQuintInt(one["amount"], "amount"),
-        };
-      }),
-    );
   return {
     actor: string(view, "actor"),
     question: string(view, "question"),
@@ -1069,9 +1094,21 @@ function quintView(raw: unknown) {
         carries: booleanField(move, "carries"),
       };
     }),
-    calleeAsked: applications("calleeAsked"),
-    calleeApplied: applications("calleeApplied"),
+    calls: quintList(view["calls"], "calls").map((item) => {
+      const call = quintRecordField({ item }, "item");
+      const by = string(call, "by");
+      if (by !== "Core" && by !== "Quiet")
+        throw Error(`Unknown implementation ${by}.`);
+      return {
+        by,
+        source: string(call, "source"),
+        target: string(call, "target"),
+        amount: numberFromQuintInt(call["amount"], "amount"),
+        applied: booleanField(call, "applied"),
+      };
+    }),
     nativeWrites: count("nativeWrites"),
+    unexplainedHp: count("unexplainedHp"),
     ogreReaction: flag("ogreReaction"),
     rayReaction: flag("rayReaction"),
     rayHeld: flag("rayHeld"),
@@ -1082,35 +1119,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Each scene has its own walk, so that a red one does not hide the others. 21 steps
+// Each scene has its own walk, so that a red one does not hide the others. 36 steps
 // are one more than the longest walk; the model rests to pad a shorter one.
 it.each([
-  [
-    "natively drags a Grappled creature through the thorns",
-    "initNativeDragged",
-  ],
-  [
-    "natively drags a Grappled creature past the Ogre through the thorns",
-    "initNativeDraggedListed",
-  ],
-  ["natively carries a creature through the thorns", "initNativeCarried"],
-  ["natively crosses two areas", "initNativeSuccessive"],
-  ["natively crosses two areas past the Ogre", "initNativeSuccessiveListed"],
-  ["natively rolls once where two areas overlap", "initNativeOverlapping"],
-  [
-    "natively rolls once where two areas overlap past the Ogre",
-    "initNativeOverlappingListed",
-  ],
   ["refuses a selected Move that drags a creature", "initSelectedDragged"],
   [
     "refuses a selected Move that drags a creature before the Ogre is asked",
     "initSelectedDraggedListed",
   ],
   ["refuses a selected Move that carries a creature", "initSelectedCarried"],
-  ["refuses a selected Move through two areas", "initSelectedSuccessive"],
+  ["refuses a selected Move through two areas", "initSelectedTwoAreas"],
   [
     "refuses a selected Move through two areas before the Ogre is asked",
-    "initSelectedSuccessiveListed",
+    "initSelectedTwoAreasListed",
   ],
   ["plays a covered Move with its callee", "initResent"],
   ["plays a covered Move with its callee past the Ogre", "initResentListed"],
@@ -1140,7 +1161,7 @@ it.each([
         spy.mockClear();
         return createDriver(spy);
       }),
-      maxSteps: 21,
+      maxSteps: 36,
       needsAllSteps: true,
       stateCheck: stateCheck(quintView, (expected, actual) => {
         expect(actual).toEqual(expected);

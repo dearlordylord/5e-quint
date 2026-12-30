@@ -66,7 +66,6 @@ import {
   type BattleFill,
   type BattleHole,
   type BattleMovementOutcome,
-  type BattleState,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
