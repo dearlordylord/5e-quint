@@ -39,8 +39,21 @@ export type DamageLifecycleInput = {
   readonly damageSourceId?: CombatantId;
 };
 
+/**
+ * Damage to a creature, with what the creature answered. `undefined` says that
+ * the damage asked nothing: a procedure that forgets to ask doesn't compile.
+ */
+export type AnsweredHitPointDamageApplication =
+  BattleHitPointDamageApplication &
+    Required<
+      Pick<
+        BattleHitPointDamageApplication,
+        "concentrationSavingThrow" | "damageDisposition"
+      >
+    >;
+
 type DamageApplicationAnswers = Pick<
-  BattleHitPointDamageApplication,
+  AnsweredHitPointDamageApplication,
   | "concentrationSavingThrow"
   | "damageDisposition"
   | "linkedDefenseResistanceDamageShareConcentrationSavingThrows"
