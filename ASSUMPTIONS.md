@@ -81,7 +81,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A196](docs/assumptions/space-sight-movement-and-areas.md#a196-cover-that-the-table-doesnt-name-for-an-attacker-is-none): Cover that the table doesn't name for an attacker is none
 - [A194](docs/assumptions/space-sight-movement-and-areas.md#a194-the-movement-question-names-each-creature-that-could-make-an-opportunity-attack-and-the-table-names-the-reaches-the-walk-leaves): The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
 - [A203](docs/assumptions/space-sight-movement-and-areas.md#a203-levitates-self-movement-counts-all-vertical-travel-against-20-feet-per-turn): Levitate's self-movement counts all vertical travel against 20 feet per turn
-- [A204](docs/assumptions/space-sight-movement-and-areas.md#a204-a-push-asks-whether-a-third-creatures-grapple-is-still-in-range-and-open-hand-techniques-push-counts-from-5-feet): A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
+- [A204](docs/assumptions/space-sight-movement-and-areas.md#a204-a-push-asks-what-it-takes-out-of-range-of-a-third-creature-and-open-hand-techniques-push-counts-from-5-feet): A push asks what it takes out of range of a third creature, and Open Hand Technique's Push counts from 5 feet
 
 ### Auras, Emanations, and Persistent Areas
 

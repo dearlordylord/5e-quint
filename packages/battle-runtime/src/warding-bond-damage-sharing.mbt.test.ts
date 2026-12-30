@@ -27,12 +27,24 @@ import {
 } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
+  admittedWeaponMasteryUnitRef,
+  attackDamageDispositionFill,
+  attackTargetFill,
+  battleTablePositionId,
+  characterAttackSubjectForTest,
   deathSavingThrowFill,
+  pushedTargetFill,
+  simultaneousEffectOrderFill,
+  testLibraryWeaponAttack,
+  triggeredUseDecisionFill,
+  unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
 import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
 import {
   combatantId,
+  discoverBattleActs,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
@@ -81,6 +93,24 @@ const CAST_DISTANCE_FEET = movementFeet(CONNECTION_RANGE_FEET);
 const SEPARATION_NOT_SHOWN_REFUSAL =
   "Linked defense separation requires a table fact that the connected creatures are beyond 60 feet.";
 
+const warhammer = (() => {
+  const unit = unitLibrary.requireUnit("weapon_warhammer");
+  if (unit.kind !== "weapon") throw new Error("Expected the Warhammer.");
+  return unit;
+})();
+/** The Strength modifier that the Warhammer adds to its 1d8. */
+const WARHAMMER_MODIFIER = 3;
+const USE_PUSH = "Use Push";
+const ATTACK_DAMAGE = "The attack's damage";
+
+type Strike = {
+  readonly damage: number;
+  readonly pushes: boolean;
+  readonly pushFirst: boolean;
+  /** How far the push leaves the ward from whoever wears the other ring. */
+  readonly apartFeet: number;
+};
+
 type Opening = {
   readonly sourceHitPoints: number;
   readonly rivalHitPoints: number;
@@ -96,6 +126,12 @@ const driverSchema = {
     bondPresent: mbtPickSchemas.bool,
   },
   doDamageWard: { incomingDamage: mbtPickSchemas.int },
+  doStrikeAndPush: {
+    damage: mbtPickSchemas.int,
+    pushes: mbtPickSchemas.bool,
+    pushFirst: mbtPickSchemas.bool,
+    apartFeet: mbtPickSchemas.int,
+  },
   doMeasureDistance: { distanceFeet: mbtPickSchemas.int },
   doRivalCast: {
     target: mbtPickSchemas.stringLiteral("ward", "source", "bystander"),
@@ -115,6 +151,9 @@ function createWardingBondDriver() {
       },
       doDamageWard: ({ incomingDamage }) => {
         play = afterPoisonSprayOnWard(current(), incomingDamage);
+      },
+      doStrikeAndPush: (strike) => {
+        play = afterWarhammerOnWard(current(), strike);
       },
       doMeasureDistance: ({ distanceFeet }) => {
         play = afterDistanceMeasured(current(), distanceFeet);
@@ -141,6 +180,13 @@ function openedBattle(opening: Opening): BattlePlay {
       targetHp: opening.wardHitPoints,
       targetMaxHp: HIT_POINT_MAXIMUM,
       extraTargetIds: [rivalId, attackerId, bystanderId],
+      extraTargetAttack: testLibraryWeaponAttack("weapon_warhammer"),
+      extraTargetMastery: {
+        characterUnitRefs: [
+          admittedWeaponMasteryUnitRef(warhammer.masteryUnitId),
+        ],
+        weaponMasteries: [{ weaponUnitId: warhammer.id }],
+      },
       extraTargetHp: opening.rivalHitPoints,
       extraTargetMaxHp: HIT_POINT_MAXIMUM,
       extraTargetSpellcasting: wizardSpellcasting({
@@ -218,6 +264,59 @@ function afterPoisonSprayOnWard(
   });
 }
 
+/** The attacker hits the ward, whom its Push can take out of the bond. */
+function afterWarhammerOnWard(battle: BattlePlay, strike: Strike): BattlePlay {
+  const { play, act } = turnWith(battle, attackerId, ({ session }) => {
+    const subject = characterAttackSubjectForTest(
+      session.state,
+      attackerId,
+      warhammer.name,
+    );
+    return discoverBattleActs(session).find((candidate) =>
+      sameBattleSubject(candidate.subject, subject),
+    );
+  });
+  return playedThrough(play, act, (hole) => strikeFill(hole, strike));
+}
+
+function strikeFill(hole: BattleHole, strike: Strike): BattleFill {
+  switch (hole.kind) {
+    case "targetChoice":
+      return hole.pushRequest === undefined
+        ? attackTargetFill(hole, attackerId, wardId)
+        : pushedTargetFill(
+            hole,
+            {
+              kind: "pushed",
+              distanceFeet: movementFeet(10),
+              destinationId: battleTablePositionId("after-the-push"),
+              provokesOpportunityAttacks: false,
+            },
+            undefined,
+            () => strike.apartFeet,
+          );
+    case "attackRoll":
+      return attackRollFill(hole, { total: 25, naturalD20: 15 });
+    case "simultaneousEffectOrder":
+      return simultaneousEffectOrderFill(
+        hole,
+        strike.pushFirst
+          ? [USE_PUSH, ATTACK_DAMAGE]
+          : [ATTACK_DAMAGE, USE_PUSH],
+      );
+    case "triggeredUseDecision":
+      return triggeredUseDecisionFill(hole, strike.pushes ? "use" : "decline");
+    case "rolledDice":
+      return damageRollFillWithGroups(hole, [
+        [strike.damage - WARHAMMER_MODIFIER],
+      ]);
+    case "attackDamageDisposition":
+      return attackDamageDispositionFill(hole, { kind: "ordinaryDamage" });
+    default:
+      throw unexpectedQuestion(hole);
+  }
+}
+
 /** Without a bond the battle offers no act that asks for the distance. */
 function afterDistanceMeasured(
   play: BattlePlay,
@@ -270,7 +369,23 @@ function turnOffering(
   play: BattlePlay,
   casterId: CombatantId,
   spellId: string,
-): { readonly play: BattlePlay; readonly act: AvailableBattleAct } {
+): TurnWithAct {
+  return turnWith(play, casterId, ({ session }) =>
+    maybeSpellAct({ session, spellId }),
+  );
+}
+
+type TurnWithAct = {
+  readonly play: BattlePlay;
+  readonly act: AvailableBattleAct;
+};
+
+/** Ends turns until the battle offers the act on the creature's own turn. */
+function turnWith(
+  play: BattlePlay,
+  actorId: CombatantId,
+  offered: (current: BattlePlay) => AvailableBattleAct | undefined,
+): TurnWithAct {
   let current = play;
   for (
     let turn = 0;
@@ -278,13 +393,13 @@ function turnOffering(
     turn += 1
   ) {
     const act =
-      currentActorId(current.session.state) === casterId
-        ? maybeSpellAct({ session: current.session, spellId })
+      currentActorId(current.session.state) === actorId
+        ? offered(current)
         : undefined;
     if (act !== undefined) return { play: current, act };
     current = afterTurnBoundary(current);
   }
-  throw new Error(`Expected ${spellId} on a turn of ${casterId}.`);
+  throw new Error(`Expected the act on a turn of ${actorId}.`);
 }
 
 /** A battle that opens on a creature at 0 Hit Points first starts its turn. */
@@ -391,6 +506,23 @@ describe("Warding Bond damage-sharing MBT parity", () => {
     const measured = afterDistanceMeasured(bonded(), distanceFeet);
     expect(projection(measured).wardBondCasters).toEqual(casters);
   });
+
+  it.each([
+    { pushFirst: true, apartFeet: 65, ward: 1, source: 12, casters: [] },
+    { pushFirst: true, apartFeet: 60, ward: 7, source: 7, casters: [sourceId] },
+    { pushFirst: false, apartFeet: 65, ward: 7, source: 7, casters: [] },
+  ])(
+    "a hit for 11 whose push comes first ($pushFirst) and leaves $apartFeet feet",
+    ({ pushFirst, apartFeet, ward, source, casters }) => {
+      const strike = { damage: 11, pushes: true, pushFirst, apartFeet };
+      expect(projection(afterWarhammerOnWard(bonded(), strike))).toEqual({
+        sourceHitPoints: source,
+        rivalHitPoints: 12,
+        wardHitPoints: ward,
+        wardBondCasters: casters,
+      });
+    },
+  );
 
   it.each<[RivalTarget, readonly CombatantId[]]>([
     ["ward", [rivalId]],

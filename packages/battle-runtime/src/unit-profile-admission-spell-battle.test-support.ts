@@ -110,6 +110,11 @@ export function spellBattle(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["attack"];
+  /** The mastery that each extra target uses with its weapon. */
+  readonly extraTargetMastery?: Pick<
+    Parameters<typeof characterCreature>[0],
+    "characterUnitRefs" | "weaponMasteries"
+  >;
   readonly extraTargetHp?: number;
   readonly extraTargetMaxHp?: number;
   readonly targetHp?: number;
@@ -322,6 +327,7 @@ export function spellBattle(input: {
           initiative: 9 - index,
           ...optionalProperty("armorClass", input.defenderArmorClass),
           ...optionalProperty("attack", input.extraTargetAttack),
+          ...input.extraTargetMastery,
           ...optionalProperty("currentHp", input.extraTargetHp),
           ...optionalProperty("maxHp", input.extraTargetMaxHp),
           ...optionalProperty("spellcasting", input.extraTargetSpellcasting),

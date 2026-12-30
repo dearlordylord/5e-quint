@@ -76,6 +76,38 @@ module battleRuntimeWardingBondDamageSharingMbt {
     }
   }
 
+  // A Warhammer hits the ward: "If you hit a creature with this weapon, you can
+  // push the creature up to 10 feet straight away from yourself"
+  // (equipment.md:104). The attacker orders the push and the damage
+  // (ASSUMPTIONS.md A88). `apartFeet` is how far the push leaves the ward from
+  // whoever wears the other ring.
+  action doStrikeAndPush = {
+    nondet damage = 4.to(11).oneOf()
+    nondet pushes = Set(true, false).oneOf()
+    nondet pushFirst = Set(true, false).oneOf()
+    nondet apartFeet = Set(15, 60, 61, 65).oneOf()
+    val separated = pushes and apartFeet > CONNECTION_RANGE_FEET
+    val fill = { incomingDamage: damage }
+    def struck(bond: WardingBondDamageSharingState): WardingBondDamageSharingState =
+      if (pushFirst)
+        resolveWardingBondSharedDamage(resolveWardingBondCleanup(bond, separated, false), fill)
+      else
+        resolveWardingBondCleanup(resolveWardingBondSharedDamage(bond, fill), separated, false)
+    val fromSource = struck(sourceBond)
+    val fromRival = struck(rivalBond)
+    all {
+      // A hit on a creature at 0 Hit Points from beside it is a Critical Hit.
+      qWardHitPoints > 0,
+      qSourceHitPoints' = fromSource.sourceHitPoints,
+      qRivalHitPoints' = fromRival.sourceHitPoints,
+      qWardHitPoints' =
+        if (qRivalBondPresent) fromRival.wardHitPoints else fromSource.wardHitPoints,
+      qSourceBondPresent' = fromSource.bondPresent,
+      qRivalBondPresent' = fromRival.bondPresent,
+      qHitsOnDownedWard' = qHitsOnDownedWard,
+    }
+  }
+
   action doMeasureDistance = {
     nondet distanceFeet = Set(5, 60, 61, 120).oneOf()
     val separated = distanceFeet > CONNECTION_RANGE_FEET
@@ -114,6 +146,7 @@ module battleRuntimeWardingBondDamageSharingMbt {
 
   action step = any {
     doDamageWard,
+    doStrikeAndPush,
     doMeasureDistance,
     doRivalCast,
   }

@@ -1,4 +1,7 @@
-# The present Battle Runtime plays 24 of the 36 frozen fights right and 12 wrong
+# The Battle Runtime plays 24 of the 36 frozen fights right and 12 wrong, and 27 after two repairs
+
+The body is about `5615864e6f`. Scenes 9, 10 and 12 have been
+[repaired since](#after-the-two-repairs-inside-a-hit) on `claude/1349-fix-inside-hit`.
 
 None is unplayable. Three of the 12 test an order that the SRD leaves open, and
 the battle plays another one. The other nine have six causes. The
@@ -113,6 +116,38 @@ So `claude/1349-fix-area-damage-order` makes each save meet the battle that the 
 
 No repair branch of tonight covers the other causes. `claude/1349-fix-turn-end-areas` at `a613c0b82f`, not yet merged into that head, leaves 16 and 17 as they are: reporting the sphere still puts it first, and End Turn first still loses it (the Tough keeps 32).
 
+## After the two repairs inside a hit
+
+On `claude/1349-fix-inside-hit` scenes 9, 10 and 12 play as they are frozen, the
+24 others as before, and nine scenes stay wrong for their old reasons. No
+difference was newly accepted. The row "the table reports that the rings are too
+far apart, after the attack" is gone, because the push question now asks it.
+
+- **Scene 9.** The word that the target can't see its attacker came with the
+  attack's target, and only the attack roll read it. `reactionReductionSight` now
+  reads it from the window that the hit holds open. Nothing more is asked or saved.
+- **Scenes 10 and 12.** The push question listed the grapples that the push can
+  break. It now lists Warding Bond beside them, and the table states the new
+  distance once. At 60 feet the Bond holds, and at 65 it ends before the damage.
+
+Which other rules have the same cause:
+
+| Rule                                                                                                    | Text                                                                                                                  | What the battle reads                                                   | Right?                                                                               |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Uncanny Dodge                                                                                           | `classes.md:7087`, "an attacker that you can see hits you"                                                            | Before: conditions and senses. Now also the attack's word               | Repaired                                                                             |
+| Cutting Words of the creature that is hit                                                               | `classes.md:1735`, "a creature that you can see within 60 feet" makes a damage roll or succeeds on an attack roll     | The same function                                                       | Repaired with it, for the hit and the damage                                         |
+| Cutting Words of a bystander                                                                            | The same                                                                                                              | The bystander's own `sightFacts`. The attack's word is about its target | Right                                                                                |
+| Hellish Rebuke                                                                                          | `spells.md:3129`, "damage from a creature that you can see within 60 feet"                                            | A report of its own, `reactorCanSeeSource`, given for the damage        | Right. An answer that contradicts the attack's word is taken                         |
+| Retaliation, Deflect Attacks, Stone's Endurance, Shield, Parry                                          | None asks for sight of the attacker (`classes.md:365`, `classes.md:5180` asks for sight of the redirect's new target) | No sight                                                                | Right                                                                                |
+| Redirect Attack (Goblin Boss)                                                                           | `monsters-A-Z.md:7487`, "A creature the goblin can see makes an attack roll"                                          | Not executed                                                            | Open                                                                                 |
+| Protection, Interception                                                                                | Not in SRD 5.2.1                                                                                                      |                                                                         |                                                                                      |
+| A grapple                                                                                               | `rules-glossary.md:842`                                                                                               | Asked with the push (A204)                                              | Right for the Push property and Repelling Blast                                      |
+| Warding Bond                                                                                            | `spells.md:5882`, "separated by more than 60 feet"                                                                    | Before: a report between two acts. Now asked with the push              | Repaired for the Push property and Repelling Blast                                   |
+| Both, for Open Hand Technique's Push and Forceful Blow                                                  | `classes.md:5270`, `classes.md:310`                                                                                   | Not asked                                                               | **Wrong** when the attacker orders that push before the damage. A204 names the limit |
+| Both, for a Stat Block's push, Shove and Thunderwave                                                    | Their text has the damage first, or none                                                                              | A report after the act                                                  | Right for the Bond                                                                   |
+| Fear                                                                                                    | `spells.md:2194`, "at least 60 feet away from you where it can't see you"                                             | Its own move on its own turn                                            | No hit moves it that way                                                             |
+| Mage Hand, Floating Disk, Dancing Lights, a pact weapon and other things that end or vanish by distance | `spells.md:3594`, `:2562`, `:1615`, `classes.md:9185`                                                                 |                                                                         | No number or question of a hit depends on them                                       |
+
 ## Predictions against results
 
 The table of predictions was committed as `3d1d91ebc4` before the first run. All 36
@@ -168,12 +203,14 @@ In `packages/battle-runtime`:
 pnpm exec vitest run src/native-frozen-fights.test.ts
 ```
 
-It reports 239 passes and 15 expected failures: the 12 wrong scenes and the three
-wrong answers that are taken.
+On `5615864e6f` it reports 239 passes and 15 expected failures: the 12 wrong scenes
+and the three wrong answers that are taken. After the two repairs there are 11
+expected failures: nine scenes and two answers.
 
 ## Not covered
 
-- Quint MBT and MCP play.
+- Quint MBT and MCP play, except for the two repairs: `attacked-creature-sight.mbt.test.ts`,
+  `warding-bond-damage-sharing.mbt.test.ts` and `facts-inside-a-hit-play.test.ts`.
 - Species traits and class features that no scene meets are left off the sheets:
   the Life domain's, the Elf's and Dwarf's, Cunning Strike, invocations.
 - A restart in a new process.
