@@ -36,19 +36,22 @@ import {
 } from "./sorcerer-and-two-warlocks.test-support.ts";
 
 /** Two rays at the first Warlock, and the last at the second. */
-const aimsThreeRays = inTurn(
-  castsAt(SECOND_CASTER, reportsAsAsked),
-  castsAt(SECOND_CASTER, reportsAsAsked),
-  castsAt(THIRD_CASTER, reportsAsAsked),
-);
+const aimsThreeRays = () =>
+  inTurn(
+    ...[SECOND_CASTER, SECOND_CASTER, THIRD_CASTER].map((id) =>
+      castsAt(id, reportsAsAsked, { distanceFeet: 30 }),
+    ),
+  );
 
 describe.each(SURFACES)("on the %s surface", (surface) => {
   it.each([
-    { what: "hurts", hitPoints: 20, left: 16 },
-    { what: "drops", hitPoints: 1, left: 0 },
+    { what: "hurts", hitPoints: 20, left: 16, warlockLoses: 4 },
+    // The drop gives the Warlock Dark One's Blessing's Temporary Hit Points
+    // before the second ray, which takes its 2 from them.
+    { what: "drops", hitPoints: 1, left: 0, warlockLoses: 2 },
   ])(
     "a Rebuke that $what the Sorcerer comes after its first ray, and the others still strike",
-    async ({ hitPoints, left }) => {
+    async ({ hitPoints, left, warlockLoses }) => {
       const battle = withHitPoints(sorcererAndTwoWarlocks(), CASTER, hitPoints);
       // Saves the game after each call, and opens it again between the rays.
       await Table.playSaved(surface, battle, async (table) => {
@@ -56,7 +59,7 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         const lost = (played: typeof start, id: string) =>
           Number(hitPointsOf(start, id)) - Number(hitPointsOf(played, id));
         const struck = await table.act(casts("Scorching Ray"), [
-          aimsThreeRays,
+          aimsThreeRays(),
           hits,
           rollsSpellDamage(1, 1),
         ]);
@@ -76,7 +79,7 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
           ifAsked(confirmsEachRelationship),
         ]);
         expect(hitPointsOf(last, CASTER)).toBe(left);
-        expect(lost(last, SECOND_CASTER)).toBe(4);
+        expect(lost(last, SECOND_CASTER)).toBe(warlockLoses);
         expect(lost(last, THIRD_CASTER)).toBe(2);
         expect(responders(last)).toEqual([THIRD_CASTER]);
         const passed = await table.passesOnce(last, []);
