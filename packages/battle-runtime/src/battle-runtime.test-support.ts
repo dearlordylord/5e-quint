@@ -3428,6 +3428,21 @@ export function attackTargetFill(
   ]);
 }
 
+/** The target can't see the attacker, said where the target question asks. */
+export function attackerUnseenFacts(
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  attackerId: CombatantId,
+  targetId: CombatantId,
+): NonNullable<
+  Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
+> {
+  return (hole.attack?.factRequests ?? []).flatMap((request) =>
+    request.kind === "attackTargetCannotSeeAttacker"
+      ? [{ ...request, attackerId, targetId }]
+      : [],
+  );
+}
+
 type ObjectTargetFillForTest = Extract<
   BattleFill,
   { readonly kind: "objectTargetChoice" }

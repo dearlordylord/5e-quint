@@ -6,6 +6,7 @@
 import { classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
+  attackerUnseenFacts,
   attackRollFill,
   attackTargetFill,
   characterAttackSubjectForTest,
@@ -71,20 +72,13 @@ type Said = {
 /** A's Longsword against the target, up to the answer to its roll. */
 function strike(t: HuntTable, target: CombatantId, said: Said, total = 18) {
   t.begin(characterAttackSubjectForTest(t.state(), A, "Longsword"));
+  const asked = t.hole("targetChoice");
   const fill = attackTargetFill(
-    t.hole("targetChoice"),
+    asked,
     A,
     target,
     undefined,
-    said.unseen === true
-      ? [
-          {
-            kind: "attackTargetCannotSeeAttacker",
-            attackerId: A,
-            targetId: target,
-          },
-        ]
-      : [],
+    said.unseen === true ? attackerUnseenFacts(asked, A, target) : [],
     movementFeet(said.feet ?? 5),
   );
   t.answer({

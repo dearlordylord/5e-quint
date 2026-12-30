@@ -22,6 +22,7 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
+  attackerUnseenFacts,
   attackRollFill,
   attackTargetFill,
   characterAttackSubjectForTest,
@@ -104,14 +105,13 @@ const openedBattle = (blindsightRange: number): HuntTable =>
 /** Plays one attack; returns whether the Rogue was offered Uncanny Dodge. */
 function attack(table: HuntTable, picks: AttackPicks): boolean {
   table.begin(characterAttackSubjectForTest(table.state(), A, "Whip"));
+  const asked = table.hole("targetChoice");
   const target = attackTargetFill(
-    table.hole("targetChoice"),
+    asked,
     A,
     B,
     undefined,
-    picks.unseen
-      ? [{ kind: "attackTargetCannotSeeAttacker", attackerId: A, targetId: B }]
-      : [],
+    picks.unseen ? attackerUnseenFacts(asked, A, B) : [],
     movementFeet(picks.distanceFeet),
   );
   const { attackerCover } = picks;

@@ -3,7 +3,6 @@
 
 module battleRuntimeAttackedCreatureSightMbt {
   import observerSight.* from "../shared-algebras/proofs/rule-core/observer-sight"
-  import unitFeatureReactionReductionCore.* from "../shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core"
 
   // RAW anchors:
   // - .references/srd-5.2.1/classes.md, "Uncanny Dodge": "When an attacker that
@@ -12,6 +11,9 @@ module battleRuntimeAttackedCreatureSightMbt {
   // - .references/srd-5.2.1/rules-glossary.md, "Blindsight" and "Reaction".
   // - ASSUMPTIONS.md A196: the table's word that the target can't see the
   //   attacker stands.
+  //
+  // `uncannyDodgeDamage` in unit-feature-reaction-reduction-core.qnt owns the
+  // halving. Its imports don't fit a trace model, so the one number is here.
   //
   // An attacker with two attacks in each turn strikes a Rogue. Each attack has its
   // own word of the table, and the Rogue dodges whenever it may and wants to.
@@ -85,11 +87,8 @@ module battleRuntimeAttackedCreatureSightMbt {
       sees(attackedCreatureSight(facts, word)),
     }
     val dodged = offered and dodges
-    val damage = uncannyDodgeDamage({
-      attackerSeen: dodged,
-      hitWithAttackRoll: hits,
-      incomingDamage: if (hits) ATTACK_DAMAGE else 0,
-    })
+    val damage =
+      if (not(hits)) 0 else if (dodged) ATTACK_DAMAGE / 2 else ATTACK_DAMAGE
     all {
       qAttacksLeft > 0,
       qAttacksLeft' = qAttacksLeft - 1,
