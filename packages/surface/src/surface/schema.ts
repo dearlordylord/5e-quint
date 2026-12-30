@@ -390,6 +390,8 @@ export {
   SpellcastingChargePoolMagicItemMechanicsSchema,
   itemChargeSpellCastingCost,
   type ItemChargeSpellCasting,
+  ThrownSpellDetonationMagicItemMechanicsSchema,
+  type ThrownSpellDetonationMagicItemMechanics,
   MagicItemRecordSchema,
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,

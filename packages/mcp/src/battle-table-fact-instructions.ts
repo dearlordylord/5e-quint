@@ -282,11 +282,16 @@ export const MOVEMENT_COST_AREA_INSTRUCTION =
 export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
   "For each entry of hole.spellCreatedLightOverlapChoices whose Bright or Dim Light (for sunlight, only its Bright Light) shares any of the new Darkness's area, put {kind: spellCreatedLightOverlapsArea, effectRef} in value.spellCreatedLightOverlaps.";
 
-/** What fill_battle_hole says about spell areas that ask for more than a place. */
+/** SRD 5.2.1 "Necklace of Fireballs" (ASSUMPTIONS A169). */
+export const THROWN_ITEM_AREA_INSTRUCTION =
+  "When a savingThrowOutcome hole's areaInput has radiusFeet, charges are thrown off a worn item. The table picks a point within areaInput.rangeFeet of the acting creature, computes the Sphere of areaInput.radiusFeet around it, and reports every affectedTargetId; geometry is not inferred by the engine. If that point is inside an Antimagic Field, nothing detonates: report no affectedTargetIds and no objectIgnitionFacts. Nothing passes the barrier of a Resilient Sphere: a creature inside one can only pick a point in there with it, and only what is in there is affected.";
+
+/** What fill_battle_hole says about areas that ask for more than a place. */
 export const SPELL_AREA_INSTRUCTIONS = [
   MOVEMENT_COST_AREA_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
+  THROWN_ITEM_AREA_INSTRUCTION,
 ] as const;
 
 /** What fill_battle_hole says about a walk, a flight that ends, and a fall. */

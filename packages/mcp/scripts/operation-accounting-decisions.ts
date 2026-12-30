@@ -1432,6 +1432,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.throwWornItemCharges": account(
+      "operation",
+      "runtimeCommand.throwWornItemCharges",
+      at(
+        "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "resolveWornItemChargeThrow",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.changeWeaponGrip": account(
       "operation",
       "runtimeCommand.changeWeaponGrip",
@@ -4857,6 +4866,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/character-execution-queries.ts",
         "characterUnitProcedure",
+      ),
+      REASONS.binding,
+    ),
+    wornChargedItem: account(
+      "internal",
+      "wornChargedItem",
+      at(
+        "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "resolveWornItemChargeThrow",
       ),
       REASONS.binding,
     ),

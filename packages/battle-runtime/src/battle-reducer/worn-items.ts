@@ -39,7 +39,7 @@ import { wildShapeEquipmentDispositionWearsObject } from "./wild-shape-equipment
  * "Equipment that merges with the form has no effect while you're in that
  * form" (SRD 5.2.1 classes.md "Wild Shape").
  */
-function wornItemsInEffect(
+export function wornItemsInEffect(
   state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly WornItem[] {

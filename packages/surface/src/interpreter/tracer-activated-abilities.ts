@@ -381,6 +381,37 @@ export function traceSpellcastingChargePoolMagicItem(
   });
 }
 
+/** Thrown charges detonate as a spell: an effect of the item, not a casting. */
+export function traceThrownSpellDetonationMagicItem(
+  mechanics: Extract<MagicItemMechanics, { family: "thrown_spell_detonation" }>,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const { pool, condition, detonation, furtherCharges } = mechanics;
+  const poolId = traceActivationResource(pool, nodes, edges, ids);
+  const procId = ids("act");
+  nodes.push({
+    id: procId,
+    category: "procedure",
+    atomKind: "detonate_as_spell",
+    label: [
+      "detonate_as_spell",
+      detonation.spellId,
+      `level ${detonation.castLevel}`,
+      `save DC ${detonation.saveDc.dc}`,
+      `thrown ${mechanics.throwRangeFeet} ft`,
+      `each further charge +${furtherCharges.diceEach} dice, maximum ${furtherCharges.maximumDice}`,
+    ].join("\n"),
+  });
+  for (const conditionId of traceEquipmentPredicate(condition, nodes, ids)) {
+    edges.push({ from: procId, to: conditionId, relation: "requires" });
+  }
+  traceActivationCost(mechanics.activationCost, procId, nodes, edges, ids);
+  edges.push({ from: procId, to: poolId, relation: "spends" });
+  return procId;
+}
+
 export function traceActivatedAbility(
   m: ActivatedAbilityMechanics,
   nodes: TraceNode[],

@@ -6583,6 +6583,39 @@ export const SpellcastingChargePoolMagicItemMechanicsSchema = Schema.Struct({
   }),
 );
 
+/**
+ * A worn item whose charges its wearer throws, and which detonate together as
+ * a spell that nobody casts. The spell gives the area, its save and what the
+ * area does. The item gives the level, the save DC and how far it is thrown,
+ * and each charge after the first adds dice up to a maximum.
+ */
+export const ThrownSpellDetonationMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("thrown_spell_detonation"),
+  pool: Schema.Struct({
+    kind: SharedItemChargePoolSchema.fields.kind,
+    poolId: SharedItemChargePoolSchema.fields.poolId,
+    cap: SharedItemChargePoolSchema.fields.cap,
+    initialCount: ItemRolledDiceAmountSchema,
+  }),
+  activationCost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+  condition: Schema.Struct({ kind: Schema.Literal("wearing_item") }),
+  throwRangeFeet: ItemChargeCountSchema,
+  detonation: Schema.Struct({
+    spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+    castLevel: SpellSlotLevelSchema,
+    saveDc: ItemFixedSaveDcSchema,
+  }),
+  furtherCharges: Schema.Struct({
+    diceEach: ItemChargeCountSchema,
+    maximumDice: ItemChargeCountSchema,
+  }),
+});
+export type ThrownSpellDetonationMagicItemMechanics =
+  typeof ThrownSpellDetonationMagicItemMechanicsSchema.Type;
+
 // SRD 5.2.1 magic-items.md "Using a Potion": "Drinking a potion or
 // administering it to another creature requires a Bonus Action."
 const potionUseFields = codecFields({
@@ -6764,6 +6797,7 @@ const magicItemMechanicsMembers = codecMembers(
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
   SpellcastingChargePoolMagicItemMechanicsSchema,
+  ThrownSpellDetonationMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
   ConsumableEffectsMagicItemMechanicsSchema,
   ConsumableRestorationMagicItemMechanicsSchema,

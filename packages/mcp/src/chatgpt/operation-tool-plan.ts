@@ -288,6 +288,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     unavailableSpellInvocation: unavailable(),
     unitFeature: refine("unitFeatureProcedures"),
     unitSupportProfile: refine("unitSupportProcedures"),
+    wornChargedItem: internal(),
   },
   unitFeatureProcedures: UNIT_FEATURE_EXPOSURE,
   unitSupportProcedures: UNIT_SUPPORT_EXPOSURE,

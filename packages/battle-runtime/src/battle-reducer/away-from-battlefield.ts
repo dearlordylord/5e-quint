@@ -223,6 +223,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   consumeHeldPotion: false,
   endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
+  throwWornItemCharges: false,
   // The item rolls, not the creature.
   rollHeldItemDestruction: true,
   changeWeaponGrip: false,

@@ -31,6 +31,7 @@
     "test:mbt:turn-end-ethereal-phase": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/turn-end-ethereal-phase.mbt.test.ts",
     "test:mbt:same-spell-area-overlap": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/same-spell-area-overlap.mbt.test.ts",
     "test:mbt:mist-cloud-form": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mist-cloud-form.mbt.test.ts",
+    "test:mbt:worn-item-detonation": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/worn-item-detonation.mbt.test.ts",
     "test:mbt:suggested-activity": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/suggested-activity.mbt.test.ts",
     "test:mbt:phantasm": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/phantasm.mbt.test.ts",
     "test:mbt:save-gated-shape-shift": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/save-gated-shape-shift.mbt.test.ts",

@@ -5,7 +5,6 @@ import { Schema } from "effect";
 import { expect, test } from "vitest";
 
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
-import { testCharacterId } from "../test-support/mcp-acceptance-scenarios.ts";
 import { createsCharacter } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
@@ -29,9 +28,15 @@ import {
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  betweenBattles,
+  characterIdOf,
+  dawn,
+  type Given,
+  instanceIdOf,
+  itemIdOf,
+} from "./magic-items-between-battles.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
-
-type Surface = (typeof SURFACES)[number];
 
 const CLERIC = "cleric";
 const BARE_BARBARIAN = "barbarian-without-ring";
@@ -103,134 +108,6 @@ const paladin = (table: Table) =>
     },
     holds: "weapon_longsword",
   });
-const characterIdOf = (id: string) => testCharacterId(`draft:${id}`);
-
-const answered = Schema.decodeUnknownSync(
-  Schema.Struct({
-    operation: Schema.Struct({
-      result: Schema.Struct({
-        result: Schema.Record(Schema.String, Schema.Unknown),
-      }),
-    }),
-  }),
-);
-const inspected = Schema.decodeUnknownSync(
-  Schema.Struct({
-    operation: Schema.Struct({
-      result: Schema.Struct({
-        detail: Schema.StructWithRest(
-          Schema.Struct({
-            build: Schema.StructWithRest(
-              Schema.Struct({
-                equipment: Schema.StructWithRest(
-                  Schema.Struct({
-                    owned: Schema.Array(
-                      Schema.Record(Schema.String, Schema.Unknown),
-                    ),
-                  }),
-                  [Schema.Record(Schema.String, Schema.Unknown)],
-                ),
-              }),
-              [Schema.Record(Schema.String, Schema.Unknown)],
-            ),
-          }),
-          [Schema.Record(Schema.String, Schema.Unknown)],
-        ),
-      }),
-    }),
-  }),
-);
-const GivenSchema = Schema.Struct({
-  tag: Schema.Literal("magicItemGiven"),
-  item: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("itemInstance"),
-      instanceId: Schema.String,
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("catalogItem"),
-      itemId: Schema.String,
-    }),
-  ]),
-});
-type Given = (typeof GivenSchema.Type)["item"];
-
-/** What the GM and the players do with the items between the battles. */
-function betweenBattles(surface: Surface, table: Table) {
-  const attempt = (tool: string, who: string, operation: Json) =>
-    table.call(
-      surface === "chatgpt" ? tool : "apply_character_session_operation",
-      { characterId: characterIdOf(who), operation },
-    );
-  const does = async (tool: string, who: string, operation: Json) => {
-    const { refused, text, json } = await attempt(tool, who, operation);
-    expect(refused, text).toBe(false);
-    return json;
-  };
-  const inspects = async (who: string) =>
-    (
-      await table.call("inspect_character_session", {
-        characterId: characterIdOf(who),
-      })
-    ).json;
-  const rest = (kind: string, item: Given) => ({
-    kind: "completeShortRest",
-    restedTicks: 600,
-    attunementFocus: { kind, item },
-  });
-  return {
-    attempt,
-    gives: async (who: string, item: Json): Promise<Given> => {
-      const given = await does("give_magic_item", who, {
-        kind: "giveMagicItem",
-        item,
-      });
-      return Schema.decodeUnknownSync(GivenSchema)(
-        answered(given).operation.result.result,
-      ).item;
-    },
-    attunes: (who: string, item: Given) =>
-      does("complete_short_rest", who, rest("attune", item)),
-    triesToAttune: (who: string, item: Given) =>
-      attempt("complete_short_rest", who, rest("attune", item)),
-    endsAttunement: (who: string, item: Given) =>
-      does("complete_short_rest", who, rest("endAttunement", item)),
-    equips: (who: string, loadout: Json) =>
-      does("set_equipment_loadout", who, {
-        kind: "setEquipmentLoadout",
-        loadout,
-      }),
-    dawns: async (who: string, day: number, fills: readonly Json[]) =>
-      answered(await does("pass_dawn", who, dawn(day, fills))).operation.result
-        .result,
-    sheet: async (who: string) =>
-      inspected(await inspects(who)).operation.result.detail,
-    owned: async (who: string) =>
-      inspected(await inspects(who)).operation.result.detail.build.equipment
-        .owned,
-  };
-}
-
-const dawn = (day: number, fills: readonly Json[]) => ({
-  kind: "passDawn",
-  occurrence: {
-    occurrenceId: `dawn:${day}`,
-    origin: "localDawn",
-  },
-  fills,
-});
-
-const instanceIdOf = (item: Given): string => {
-  if (item.kind !== "itemInstance")
-    throw new Error(`Not one item: ${item.itemId}`);
-  return item.instanceId;
-};
-const itemIdOf = (item: Given): string => {
-  if (item.kind !== "catalogItem")
-    throw new Error(`Not made by a template: ${item.instanceId}`);
-  return item.itemId;
-};
-
 /** Starts a battle against an Ogre, in this order of Initiative. */
 const fights = async (table: Table, ...order: readonly string[]) => {
   const { refused, text } = await table.call("start_battle", {

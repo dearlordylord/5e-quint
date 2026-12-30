@@ -6,7 +6,10 @@ import type {
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "./battle-action-options.ts";
-import type { CharacterProcedureBinding } from "./character-execution-vocabulary.ts";
+import {
+  isCharacterHeldItemProcedure,
+  type CharacterProcedureBinding,
+} from "./character-execution-vocabulary.ts";
 import { isIntactHeldItemPool } from "./held-item-charge-pool.ts";
 import type { BattleResourcePoolExecutionRef } from "./identity.ts";
 
@@ -74,6 +77,7 @@ function wornItemsWithoutAttunement(
 
 function procedureSource(binding: CharacterProcedureBinding): unknown {
   const procedure = binding.procedure;
+  if (isCharacterHeldItemProcedure(procedure)) return procedure;
   switch (procedure.kind) {
     case "unitFeature":
     case "unitSupportProfile":
@@ -87,8 +91,6 @@ function procedureSource(binding: CharacterProcedureBinding): unknown {
       return spellProcedureSource(procedure);
     }
     case "effectOccurrenceSource":
-    case "heldConsumable":
-    case "heldChargedItem":
       return procedure;
   }
   return procedure satisfies never;

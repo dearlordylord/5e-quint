@@ -1,6 +1,13 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS BATTLE.ITEM.WORN_THROWN_DETONATION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-thrown-detonation
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema, abilityScore } from "@dnd/shared/types";
+import {
+  DifficultyClass,
+  OwnedItemInstanceIdSchema,
+  abilityScore,
+  movementFeet,
+  resourceCount,
+} from "@dnd/shared/types";
 import { expect, test } from "vitest";
 
 import {
@@ -13,12 +20,15 @@ import {
   abilityScoresWithWornItems,
   wornItemAbilityCheckBonuses,
   wornItemArmorClassBonuses,
+  wornItemChargesLeft,
   wornItemConditionImmunities,
   wornItemDamageImmunities,
   wornItemDamageResistances,
   wornItemNegatesRepeatedDamageAllocation,
   wornItemSavingThrowBonuses,
   wornItemSetsAbilityScore,
+  wornItemThrownDetonation,
+  wornItemWithChargesLeft,
   type WornItem,
 } from "./worn-item-algebra.ts";
 
@@ -179,4 +189,42 @@ test("only an item in effect sets a score", () => {
   expect(wornItemSetsAbilityScore(amulet)).toBe(true);
   expect(wornItemSetsAbilityScore({ ...amulet, unattuned: true })).toBe(false);
   expect(wornItemSetsAbilityScore(cloak)).toBe(false);
+});
+
+test("an item's charges can be thrown while any are left and its magic works", () => {
+  const beads = (remaining: number): WornItem => ({
+    instanceId: OwnedItemInstanceIdSchema.make("beads:one"),
+    unitId: unitId("synthetic_beads"),
+    benefits: [
+      { kind: "armorClassBonus", bonus: 1 },
+      {
+        kind: "thrownDetonation",
+        detonation: {
+          throwRangeFeet: movementFeet(30),
+          radiusFeet: movementFeet(10),
+          save: { ability: "dex", dc: DifficultyClass.make(12) },
+          damage: {
+            damageType: "cold",
+            dieSize: 8,
+            dice: 2,
+            dicePerFurtherCharge: 1,
+            maximumDice: 4,
+          },
+        },
+        remaining: resourceCount(remaining),
+      },
+    ],
+  });
+  expect(wornItemThrownDetonation(beads(2))).toEqual(beads(2).benefits[1]);
+  expect(wornItemThrownDetonation(beads(0))).toBeUndefined();
+  expect(wornItemThrownDetonation(cloak)).toBeUndefined();
+  expect(
+    wornItemThrownDetonation({ ...beads(2), unattuned: true }),
+  ).toBeUndefined();
+
+  expect(wornItemChargesLeft(beads(0))).toBe(0);
+  expect(wornItemChargesLeft({ ...beads(2), unattuned: true })).toBe(2);
+  expect(wornItemChargesLeft(cloak)).toBeUndefined();
+  expect(wornItemWithChargesLeft(beads(2), resourceCount(1))).toEqual(beads(1));
+  expect(wornItemWithChargesLeft(cloak, resourceCount(1))).toEqual(cloak);
 });

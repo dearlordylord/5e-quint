@@ -10455,6 +10455,15 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
       };
       readonly targetSpatialFactRequest?: never;
     }
+  | ({
+      /** A Sphere around a point within range that the actor chooses. */
+      readonly areaInput: {
+        readonly kind: "pointOriginSphereSaveDamageArea";
+        readonly rangeFeet: MovementFeet;
+        readonly radiusFeet: MovementFeet;
+      };
+      readonly targetSpatialFactRequest?: never;
+    } & BattleDamageTakenReactionRequests)
   | {
       readonly areaInput?: never;
       readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;

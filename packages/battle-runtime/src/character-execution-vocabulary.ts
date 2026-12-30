@@ -48,18 +48,30 @@ export type CharacterEffectOccurrenceSourceProcedure =
   EffectOccurrenceSourceProcedure;
 
 /**
- * The item in hand as the source of its effects: one that the character can use
- * up, or one with its own activations to spend charges on.
+ * An item as the source of its own effects: in hand, one that the character can
+ * use up or one with activations to spend charges on, and worn, one with
+ * charges to throw.
  */
 export const CHARACTER_HELD_ITEM_PROCEDURE_KINDS = [
   "heldConsumable",
   "heldChargedItem",
+  "wornChargedItem",
 ] as const;
 
 export type CharacterHeldItemProcedure = {
   readonly kind: (typeof CHARACTER_HELD_ITEM_PROCEDURE_KINDS)[number];
   readonly instanceId: OwnedItemInstanceId;
 };
+
+export function isCharacterHeldItemProcedure<
+  Procedure extends CharacterProcedureBinding["procedure"],
+>(
+  procedure: Procedure,
+): procedure is Extract<Procedure, CharacterHeldItemProcedure> {
+  return CHARACTER_HELD_ITEM_PROCEDURE_KINDS.some(
+    (kind) => kind === procedure.kind,
+  );
+}
 
 export type CharacterProcedureBinding =
   | {

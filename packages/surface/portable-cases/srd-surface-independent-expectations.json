@@ -2582,6 +2582,13 @@
             "targetKind": "unit",
             "targetId": "weapon_dagger",
             "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.detonation.spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
           }
         ]
       }
@@ -3688,6 +3695,22 @@
             "targetKind": "unit",
             "targetId": "weapon_greataxe",
             "relation": "item-reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.detonation.spellId",
+      "inputSha256": "a33e13f8b6a066b68f41008212c91cb992ae13927bb000842993bd2f752b3265",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.detonation.spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
           }
         ]
       }

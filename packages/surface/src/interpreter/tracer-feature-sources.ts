@@ -45,6 +45,7 @@ import {
   traceMagicItemSpawnedCreature,
   traceSharedChargePoolMagicItem,
   traceSpellcastingChargePoolMagicItem,
+  traceThrownSpellDetonationMagicItem,
   traceConsumableEffectsMagicItem,
   traceConsumableHealingMagicItem,
   traceConsumablePoisonMagicItem,
@@ -183,6 +184,9 @@ export function traceMagicItemMechanics(
     Match.when({ family: "spellcasting_charge_pool" }, (mechanics) =>
       traceSpellcastingChargePoolMagicItem(mechanics, nodes, edges, ids),
     ),
+    Match.when({ family: "thrown_spell_detonation" }, (mechanics) => [
+      traceThrownSpellDetonationMagicItem(mechanics, nodes, edges, ids),
+    ]),
     Match.when({ family: "composite" }, ({ parts }) =>
       parts.map((part) => {
         switch (part.family) {

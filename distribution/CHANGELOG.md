@@ -1881,6 +1881,14 @@
   A failed save gives the Paralyzed condition for 1 minute, with a new save at
   the end of each of the creature's turns. The last charge asks for the wand's
   d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
+- The Necklace of Fireballs is published. `giveMagicItem` asks how many beads it
+  has (`charges`, up to 9). List the copy in `wornItems`. While it is
+  worn, the new `throwWornItemCharges` command offers a throw of each number of
+  beads. It asks for the creatures and objects in the Sphere and the creatures'
+  saves in one `savingThrowOutcome`, then for the one damage roll, and settles
+  each creature's damage in turn. The first question also asks which creatures
+  could take a Reaction to the damage (`damageTakenReactionRequests`). The
+  Character Sheet keeps the beads that are left (ASSUMPTIONS A169).
 - Magic Resistance applies to a repeated save against a magical condition even
   after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
@@ -1934,7 +1942,14 @@
 - Breaking: a character's execution has the new procedure binding kind
   `heldChargedItem`. A battle or Play Session continuation saved while the
   character held an item with activations fails to load with "Saved Battle held
-  item has no procedure of its own." and must be started again.
+  or worn item has no procedure of its own." and must be started again.
+- Surface: a magic item can have `thrown_spell_detonation` mechanics: a worn item
+  with a pool of charges that never return, thrown to detonate together as the
+  spell it names. The record of the Necklace of Fireballs changes to it.
+- Breaking: a worn item's benefits can include `thrownDetonation`, the first that
+  counts charges, and a character's execution has the new procedure binding kind
+  `wornChargedItem` for it. The `areaInput` of a feature's `savingThrowOutcome`
+  can be a `pointOriginSphereSaveDamageArea`.
 - Breaking: a character's spell access can come from a `heldItem`, and a battle's
   `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending

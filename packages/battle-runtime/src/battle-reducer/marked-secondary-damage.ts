@@ -41,30 +41,27 @@ import {
   attackHitPointDamageApplication,
   finishAttackDamageApplication,
   applyBattleHitPointDamage,
-  concentrationSavingThrowHole,
-  damageLifecycleConcentrationSavingThrowHoles,
-  damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-  resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import {
-  damageDispositionFillsValidation,
-  zeroHitPointReplacementDispositionHole,
-} from "./attack-damage-apply.ts";
+  OrderedDamageAnswers,
+  invalidDamageAnswer,
+  readDamageConsequences,
+  readDamageRollAdjustment,
+  readUntilSettled,
+} from "./ordered-damage-answers.ts";
 import {
-  damageRollAdjustmentRefusal,
-  type DamageRollAdjustmentInvalid,
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
 } from "./damage-helpers.ts";
 import {
+  type DamageRelationshipApplicationResolution,
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
   isDamageRelationshipAnswer,
   type DamageRelationshipApplicationInput,
 } from "./damage-relationship-decisions.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   currentActorId,
   zeroHpLifecycleIsTerminal,
@@ -827,7 +824,7 @@ export function settleAttributedAttackDamage(
   );
   if (applied.tag !== "settled") return applied;
   if (applied.consumed !== fills.filter(belongsToMarkedSecondaryDamage).length)
-    return invalidLifecycleAnswer();
+    return invalidDamageAnswer();
   return {
     ...applied,
     state: finishAttackDamageApplication(input, applied.state),
@@ -955,7 +952,7 @@ export function settleDeferredMarkedSecondaryDamage(
   fills: readonly BattleFill[],
 ) {
   if (!markedSecondaryWorkMatchesOwner(state, work))
-    return invalidLifecycleAnswer();
+    return invalidDamageAnswer();
   const selected = work.accepted[1];
   const target = state.combatants.get(selected.value);
   if (target === undefined || zeroHpLifecycleIsTerminal(target)) {
@@ -965,7 +962,7 @@ export function settleDeferredMarkedSecondaryDamage(
   const damageByType = isCharacterBattleCreatureState(owner)
     ? markedSecondaryCastDamage(owner, work)
     : undefined;
-  if (damageByType === undefined) return invalidLifecycleAnswer();
+  if (damageByType === undefined) return invalidDamageAnswer();
   return settleMarkedSecondaryHit(
     state,
     {
@@ -985,41 +982,6 @@ export function settleDeferredMarkedSecondaryDamage(
   );
 }
 
-class SecondaryDamageAnswers {
-  private index = 0;
-  readonly #event: BattleHoleId;
-  readonly #fills: readonly BattleFill[];
-  constructor(event: BattleHoleId, fills: readonly BattleFill[]) {
-    this.#event = event;
-    this.#fills = fills;
-  }
-
-  read(
-    hole: BattleOrdinaryHole,
-  ):
-    | { readonly tag: "answered"; readonly fill: BattleFill }
-    | Exclude<AttributedDamageResult, { readonly tag: "settled" }> {
-    const scope =
-      MARKED_DAMAGE_HOLE_PREFIX +
-      JSON.stringify([this.#event, hole.holeInstanceKey]);
-    const emitted = {
-      ...hole,
-      holeId: holeId(scope),
-      holeInstanceKey: holeInstanceKey(scope),
-    };
-    const answer = this.#fills[this.index];
-    if (answer === undefined) return { tag: "needsHoles", holes: [emitted] };
-    if (answer.kind !== hole.kind || answer.holeId !== emitted.holeId)
-      return invalidLifecycleAnswer();
-    this.index++;
-    return { tag: "answered", fill: { ...answer, holeId: hole.holeId } };
-  }
-
-  get complete(): boolean {
-    return this.index === this.#fills.length;
-  }
-}
-
 function settleMarkedSecondaryHit(
   state: BattleState,
   hit: SecondaryHit,
@@ -1031,11 +993,16 @@ function settleMarkedSecondaryHit(
       readonly state: BattleState;
       readonly secondaryDamageEvent: BattleAfterDamageEvent;
     } {
-  const answers = new SecondaryDamageAnswers(
-    hit.damageRollId,
+  const answers = new OrderedDamageAnswers(
+    MARKED_DAMAGE_HOLE_PREFIX,
     hit.lifecycleFills,
   );
-  const penalized = secondaryDamageRollAdjustment(answers, (roll) =>
+  const occurrence = {
+    answers,
+    occurrenceId: hit.damageRollId,
+    damageSourceId: hit.ownerId,
+  };
+  const penalized = readDamageRollAdjustment(occurrence, (roll) =>
     applyAvailableSourceDamageRollPenalty(
       state.combatants.get(hit.ownerId),
       hit.damageByType,
@@ -1044,7 +1011,7 @@ function settleMarkedSecondaryHit(
     ),
   );
   if (penalized.tag !== "ok") return penalized;
-  const reduced = secondaryDamageRollAdjustment(answers, (roll) =>
+  const reduced = readDamageRollAdjustment(occurrence, (roll) =>
     applyAvailableSpellDamageReduction(
       hit.target,
       penalized.damageByType,
@@ -1064,35 +1031,27 @@ function settleMarkedSecondaryHit(
     damageAmount: amount,
     damageTypes: damage.damageTypes,
   };
-  const repeat = readSecondaryDamageRepeatSaves(answers, hit, application);
-  if (repeat.tag !== "ok") return repeat;
-  const concentration = readSecondaryDamageConcentration(answers, application);
-  if (concentration.tag !== "ok") return concentration;
-  const { concentrationFills } = concentration;
-  const disposition = readSecondaryDamageDisposition(answers, hit, application);
-  if (disposition.tag !== "ok") return disposition;
-  const { damageDisposition } = disposition;
-  const direct = concentrationSavingThrowHole(state, reduced.target, amount);
-  const relationship = readSecondaryDamageRelationship(
-    answers,
-    hit.damageRollId,
-    {
-      ...application,
-      state: spendMarkedSecondaryDamage(state, hit.featureRef),
-      damageSourceId: hit.ownerId,
-      deathFailuresAtZeroHp: 1,
-      damageDisposition,
-      saveGatedConditionDamageRepeatSave: repeat.context,
-      concentrationSavingThrow: concentrationFills.find(
-        (fill) => fill.holeId === direct?.holeId,
-      ),
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        concentrationFills,
-      spatialFacts,
-    },
+  const lifecycle = readDamageConsequences(occurrence, application);
+  if (lifecycle.tag !== "ok") return lifecycle;
+  const dealt = {
+    ...application,
+    ...lifecycle.consequences,
+    state: spendMarkedSecondaryDamage(state, hit.featureRef),
+    damageSourceId: hit.ownerId,
+    deathFailuresAtZeroHp: 1 as const,
+    spatialFacts,
+  };
+  const relationship = readUntilSettled<
+    Extract<DamageRelationshipApplicationResolution, { readonly tag: "ok" }>
+  >(occurrence, (fills) =>
+    resolveDamageRelationshipApplication({
+      application: dealt,
+      damageEventHoleId: hit.damageRollId,
+      fills,
+    }),
   );
   if (relationship.tag !== "ok") return relationship;
-  if (!answers.complete) return invalidLifecycleAnswer();
+  if (!answers.complete) return invalidDamageAnswer();
   return {
     tag: "settled",
     secondaryDamageEvent: {
@@ -1117,167 +1076,4 @@ function spendMarkedSecondaryDamage(
       markedDamageSecondaryTargetUses: [featureRef, ...uses],
     },
   };
-}
-
-type SecondaryDamageApplication = Pick<PrimaryDamage, "state" | "target"> & {
-  readonly damageAmount: BattleAfterDamageEvent["damageAmount"];
-};
-
-type PendingSecondaryDamage = Exclude<
-  AttributedDamageResult,
-  { readonly tag: "settled" }
->;
-
-function readSecondaryDamageRepeatSaves(
-  answers: SecondaryDamageAnswers,
-  hit: SecondaryHit,
-  application: SecondaryDamageApplication,
-) {
-  const damageOccurrenceKey =
-    saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-      holeId: hit.damageRollId,
-      targetId: hit.target.combatantId,
-    });
-  const repeatFills: Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[] = [];
-  for (const hole of damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles(
-    { ...application, damageOccurrenceKey },
-  )) {
-    const answer = answers.read(hole);
-    if (answer.tag !== "answered") return answer;
-    if (answer.fill.kind !== "savingThrowOutcome")
-      return invalidLifecycleAnswer();
-    repeatFills.push(answer.fill);
-  }
-  const repeat = resolveSaveGatedConditionDamageRepeatSave({
-    ...application,
-    damageOccurrenceKey,
-    fills: repeatFills,
-  });
-  if (repeat.tag !== "ok")
-    return repeat.tag === "invalid" ? repeat : invalidLifecycleAnswer();
-  return repeat;
-}
-
-function readSecondaryDamageConcentration(
-  answers: SecondaryDamageAnswers,
-  application: SecondaryDamageApplication,
-) {
-  const concentrationFills: Extract<
-    BattleFill,
-    { readonly kind: "concentrationSavingThrow" }
-  >[] = [];
-  for (const hole of damageLifecycleConcentrationSavingThrowHoles(
-    application,
-  )) {
-    const answer = answers.read(hole);
-    if (answer.tag !== "answered") return answer;
-    if (answer.fill.kind !== "concentrationSavingThrow")
-      return invalidLifecycleAnswer();
-    concentrationFills.push(answer.fill);
-  }
-  return { tag: "ok", concentrationFills } as const;
-}
-
-function readSecondaryDamageDisposition(
-  answers: SecondaryDamageAnswers,
-  hit: SecondaryHit,
-  application: SecondaryDamageApplication,
-):
-  | PendingSecondaryDamage
-  | {
-      readonly tag: "ok";
-      readonly damageDisposition: PrimaryDamage["damageDisposition"];
-    } {
-  const dispositionHole = zeroHitPointReplacementDispositionHole({
-    ...application,
-    damageSourceId: hit.ownerId,
-  });
-  let damageDisposition: PrimaryDamage["damageDisposition"];
-  if (dispositionHole !== null) {
-    const answer = answers.read(dispositionHole);
-    if (answer.tag !== "answered") return answer;
-    if (
-      answer.fill.kind !== "attackDamageDisposition" ||
-      damageDispositionFillsValidation({
-        holes: [dispositionHole],
-        fills: [answer.fill],
-      }) !== null
-    )
-      return invalidLifecycleAnswer();
-    damageDisposition = answer.fill.value;
-  }
-  return { tag: "ok", damageDisposition };
-}
-
-function readSecondaryDamageRelationship(
-  answers: SecondaryDamageAnswers,
-  event: BattleHoleId,
-  application: PrimaryDamage,
-):
-  | PendingSecondaryDamage
-  | { readonly tag: "ok"; readonly state: BattleState } {
-  const fills: BattleFill[] = [];
-  for (;;) {
-    const related = resolveDamageRelationshipApplication({
-      application,
-      damageEventHoleId: event,
-      fills,
-    });
-    if (related.tag === "invalid") return related;
-    if (related.tag === "ok") return { tag: "ok", state: related.state };
-    const answer = answers.read(related.holes[0]);
-    if (answer.tag !== "answered") return answer;
-    fills.push(answer.fill);
-  }
-}
-
-function invalidLifecycleAnswer(): {
-  readonly tag: "invalid";
-  readonly message: string;
-} {
-  return {
-    tag: "invalid",
-    message:
-      "The answer does not settle the offered secondary damage lifecycle.",
-  };
-}
-
-function secondaryDamageRollAdjustment<T extends { readonly tag: "ok" }>(
-  answers: SecondaryDamageAnswers,
-  resolve: (roll?: Extract<BattleFill, { readonly kind: "rolledDice" }>) =>
-    | T
-    | DamageRollAdjustmentInvalid
-    | {
-        readonly tag: "needsHoles";
-        readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
-      },
-): T | Exclude<AttributedDamageResult, { readonly tag: "settled" }> {
-  const first = resolve();
-  if (first.tag === "ok") return first;
-  if (first.tag === "invalid")
-    return {
-      tag: "invalid",
-      message: damageRollAdjustmentRefusal(
-        first,
-        invalidLifecycleAnswer().message,
-      ),
-    };
-  const answer = answers.read(first.holes[0]);
-  if (answer.tag !== "answered") return answer;
-  if (answer.fill.kind !== "rolledDice") return invalidLifecycleAnswer();
-  const resolved = resolve(answer.fill);
-  return resolved.tag === "ok"
-    ? resolved
-    : resolved.tag === "invalid"
-      ? {
-          tag: "invalid",
-          message: damageRollAdjustmentRefusal(
-            resolved,
-            invalidLifecycleAnswer().message,
-          ),
-        }
-      : invalidLifecycleAnswer();
 }

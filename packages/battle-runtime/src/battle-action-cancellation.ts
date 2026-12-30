@@ -180,6 +180,7 @@ const CANCELLABLE_COMMANDS = {
   replaceSelfTransformationMode: true,
   standFromProne: true,
   startSpellCasting: true,
+  throwWornItemCharges: true,
   startTurn: false,
   endTurn: false,
   reportReadyTrigger: false,

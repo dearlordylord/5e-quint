@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 308,
-    "covered": 291,
+    "total": 309,
+    "covered": 292,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 260,
+      "battle": 261,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 291,
+      "covered": 292,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 281,
+    "total": 282,
     "bySubject": {
       "battle-hole-family": 148,
       "battle-fill-kind": 85,
-      "battle-subject-kind": 48
+      "battle-subject-kind": 49
     },
     "byClassification": {
-      "semantic-frontier": 201,
+      "semantic-frontier": 202,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 80,
       "unsupported-dead-branch": 0
@@ -8647,7 +8647,8 @@
       "reason": "The feature uses the matching owned mark, positive primary damage and a distinct visible creature at the rule distance. The attack host pays the attack and opens the primary window on primary-only state. The secondary uses its own mark dice and applies once; shared Reaction rules retain responder and replay authority.",
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -10261,6 +10262,63 @@
         ".references/srd-5.2.1/character-creation.md#Multiclassing"
       ],
       "title": "Character Creation and class level gains give a character with Spellcasting from more than one class the Spell Slots of the Multiclass Spellcaster table"
+    },
+    {
+      "id": "BATTLE.ITEM.WORN_THROWN_DETONATION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/shared-algebras/src/worn-item-algebra.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-detonation.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/worn-item-detonation.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.worn-thrown-detonation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+        "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt"
+      ],
+      "reason": "The wearer of an admitted item spends the Magic action and any number of the charges it has left to throw them together, and the charges never return. The table places the Sphere within the range the item prints and names every creature and object in it. Each creature saves against the printed DC, and one roll of the dice that the number of charges gives, up to the printed maximum, is dealt to all of them, half on a success. What each creature takes is worked out from the battle before any of the damage, then its own Concentration, damage reduction, 0 Hit Point choices and Reactions follow. Flammable objects that aren't worn or carried burn. An item on the ground, a Wild Shape form, Gaseous Form, an Antimagic Field and an item without charges offer no throw. The detonation reaches no creature inside an Antimagic Field or past the barrier of a Resilient Sphere.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/thrown-detonation-algebra.ts",
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts",
+        "packages/battle-runtime/src/battle-reducer/area-object-ignition.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Necklace of Fireballs",
+        ".references/srd-5.2.1/spells.md#Fireball",
+        ".references/srd-5.2.1/rules-glossary.md#Magic [Action]",
+        ".references/srd-5.2.1/playing-the-game.md#Damage against Multiple Targets"
+      ],
+      "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
     },
     {
       "id": "BATTLE.SPELL.DIRECTED_MOVEMENT",
@@ -12013,12 +12071,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
-        "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW"
+        "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+        "BATTLE.ITEM.WORN_THROWN_DETONATION"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleUnitFeatureSavingThrowOutcomeHole",
-      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path. A held item's charge asks for its creature and that creature's save through the same hole, and its own transition settles them.",
+      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path. A held item's charge asks for its creature and that creature's save through the same hole, and its own transition settles them. Charges thrown off a worn item ask for the creatures in their area and those creatures' saves the same way.",
       "subject": "battle-hole-family"
     },
     {
@@ -12026,12 +12085,13 @@
       "coveredByObligationIds": [
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.ITEM.HELD_CHARGE_HEALING",
-        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+        "BATTLE.ITEM.WORN_THROWN_DETONATION"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleUnitFeatureRollHole",
-      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions, and the d20 after a spell takes the last charge maps to its own.",
+      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions, and the d20 after a spell takes the last charge maps to its own. The damage of charges thrown off a worn item is one roll, which its own transition deals to the whole area.",
       "subject": "battle-hole-family"
     },
     {
@@ -13691,6 +13751,18 @@
       "reason": "The admitted runtime command names the held copy whose last charge a spell took. The owning transition binds one d20 to that copy and settles whether it is destroyed.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeHeldItemDestructionRoll"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.WORN_THROWN_DETONATION"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeWornItemChargeThrow",
+      "reason": "The admitted runtime command names one worn copy and how many of its charges are thrown together. The owning transition binds the area's saves and its one damage roll to that throw and settles the charges, the Magic action and every creature's damage together.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeWornItemChargeThrow"
     },
     {
       "classification": "semantic-frontier",
@@ -15435,6 +15507,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
       "profileId": "magic-item.worn-ability-check-bonus"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
+      "profileId": "magic-item.worn-thrown-detonation"
     },
     {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
@@ -20651,6 +20727,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when charges can be thrown off a worn item, what the throw costs, the dice it rolls, and what the one roll does to each creature and object in the area.",
+      "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises the dice for each number of charges, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and which objects burn.",
+      "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random rounds of a wearer who throws any number of the charges left at any of the creatures near it, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the wearer or on another creature, checked against the detonation model through the throws that the battle offers, the creatures each one lists, and every creature's Hit Points.",
+      "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Owns when a character qualifies for a new class: a score of at least 13 in the primary ability of the new class and of every current class, with the either-or and both-of primary abilities.",
       "obligationIds": ["CREATION.MULTICLASS.PREREQUISITE_ADMISSION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt",
@@ -24883,6 +24977,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -32717,6 +32821,31 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "record",
+        "record-update",
+        "variant",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block"
+      ],
+      "obligationId": "BATTLE.ITEM.WORN_THROWN_DETONATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "variant",
         "map",
         "set",
@@ -33912,6 +34041,7 @@
     "magic-item.worn-condition-immunity",
     "magic-item.worn-damage-defense",
     "magic-item.worn-saving-throw-bonus",
+    "magic-item.worn-thrown-detonation",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",

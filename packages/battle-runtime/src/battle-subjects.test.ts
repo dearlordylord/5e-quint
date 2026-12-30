@@ -11,6 +11,7 @@ import {
   movementFeet,
   NonNegativeInteger,
   OwnedItemInstanceIdSchema,
+  resourceCount,
 } from "@dnd/shared/types";
 import { ItemChargeActivationIdSchema } from "@dnd/surface/surface/schema";
 import {
@@ -194,6 +195,12 @@ describe("BattleSubject identity", () => {
         activationId: Schema.decodeUnknownSync(ItemChargeActivationIdSchema)(
           "restore_spark",
         ),
+      },
+      throwWornItemCharges: {
+        instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+          "runtime-command-worn-item",
+        ),
+        charges: resourceCount(2),
       },
       rollHeldItemDestruction: {
         instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(

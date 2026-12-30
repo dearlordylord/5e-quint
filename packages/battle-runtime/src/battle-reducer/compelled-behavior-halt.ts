@@ -140,6 +140,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   consumeHeldPotion: true,
   endMistCloudFormWithBonusAction: true,
   activateHeldItemCharge: true,
+  throwWornItemCharges: true,
   // The item rolls, not the creature.
   rollHeldItemDestruction: false,
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).

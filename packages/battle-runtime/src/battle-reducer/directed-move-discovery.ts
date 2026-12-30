@@ -243,6 +243,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   consumeHeldPotion: false,
   endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
+  throwWornItemCharges: false,
   rollHeldItemDestruction: false,
   changeWeaponGrip: false,
   exchangeSpellSlotForFeatureUse: false,

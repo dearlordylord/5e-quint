@@ -31,6 +31,7 @@ import {
   COVER_TYPES,
   RULED_COVER_TYPES,
   MovementFeet,
+  ResourceCount,
   SpellSlotLevel,
   SpellSlotPool,
   spellSlotLevel,
@@ -234,6 +235,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "changeWeaponAfterAttack",
   "consumeHeldPotion",
   "activateHeldItemCharge",
+  "throwWornItemCharges",
   "rollHeldItemDestruction",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
@@ -1067,6 +1069,15 @@ const BattleHeldItemChargeActivationSubjectSchema = Schema.Struct({
   activationId: ItemChargeActivationIdSchema,
 });
 
+/** Charges thrown together from a worn item, to detonate as one. */
+const BattleWornItemChargeThrowSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("throwWornItemCharges"),
+  instanceId: OwnedItemInstanceIdSchema,
+  charges: ResourceCount.check(Schema.isGreaterThan(0)),
+});
+
 /** The roll an item makes when a spell takes its last charge. */
 const BattleHeldItemDestructionRollSubjectSchema = Schema.Struct({
   tag: Schema.Literal("runtimeCommand"),
@@ -1614,6 +1625,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleChangeWeaponAfterAttackSubjectSchema,
   BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
+  BattleWornItemChargeThrowSubjectSchema,
   BattleHeldItemDestructionRollSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
@@ -2163,6 +2175,7 @@ function battleRuntimeCommandProcedureRefs(
       changeWeaponAfterAttack: noProcedureExecutionReferences,
       consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
+      throwWornItemCharges: noProcedureExecutionReferences,
       rollHeldItemDestruction: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
@@ -2291,6 +2304,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         changeWeaponAfterAttack: (v) => v.actorId,
         consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
+        throwWornItemCharges: (v) => v.actorId,
         rollHeldItemDestruction: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
@@ -2537,6 +2551,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       changeWeaponAfterAttack: noBoundExecutionReferences,
       consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
+      throwWornItemCharges: noBoundExecutionReferences,
       rollHeldItemDestruction: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
@@ -3091,6 +3106,17 @@ function battleSubjectKey(subject: BattleSubject): string {
                 command.command,
                 command.instanceId,
                 command.activationId,
+              ]),
+          ),
+          Match.when(
+            { tag: "runtimeCommand", command: "throwWornItemCharges" },
+            (command) =>
+              JSON.stringify([
+                command.tag,
+                command.actorId,
+                command.command,
+                command.instanceId,
+                command.charges,
               ]),
           ),
           Match.when(

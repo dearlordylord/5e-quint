@@ -66,6 +66,8 @@ const RUNTIME_NEEDS = {
   changeWeaponAfterAttack: null,
   consumeHeldPotion: null,
   activateHeldItemCharge: null,
+  // The save lists only the creatures on the thrower's side of a barrier.
+  throwWornItemCharges: null,
   rollHeldItemDestruction: null,
   changeWeaponGrip: null,
   exchangeSpellSlotForFeatureUse: null,

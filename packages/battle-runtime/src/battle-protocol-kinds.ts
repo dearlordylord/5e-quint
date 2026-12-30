@@ -699,6 +699,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeHeldItemChargeActivation" as const,
       ),
       byCommand(
+        "throwWornItemCharges",
+        () => "runtimeWornItemChargeThrow" as const,
+      ),
+      byCommand(
         "rollHeldItemDestruction",
         () => "runtimeHeldItemDestructionRoll" as const,
       ),
