@@ -900,7 +900,9 @@ export function parseBattleMovement(
       answeredHoleIds: [],
       legs: movementLegs(state, mover, fill.value, {
         movementCostFeet,
-        paidAtOnce: mode.kind === "fixedCostMovementReplacement",
+        paidAtOnce:
+          mode.kind === "fixedCostMovementReplacement" ||
+          mode.kind === "rollOfBarrier",
       }),
       ...(battleMovementPathIsCrawled(fill.value.path)
         ? { crawled: true as const }
@@ -958,7 +960,10 @@ function movementLegs(
   value: BattleMovementFillValue,
   cost: {
     readonly movementCostFeet: MovementFeet;
-    /** The Jump spell's jump costs its 10 feet however far it goes. */
+    /**
+     * The feet have no price of their own: the Jump spell's jump costs its 10
+     * feet however far it goes, and a barrier carries whom it encloses.
+     */
     readonly paidAtOnce: boolean;
   },
 ): readonly BattleMovementLeg[] {
