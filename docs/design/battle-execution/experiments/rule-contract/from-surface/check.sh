@@ -27,7 +27,7 @@ orders)
   ;;
 controls)
   sed -n 's/^  \([a-z_]*\): "prototype.*/\1/p' records.ts |
-    grep -v flaming_sphere |
+    grep -v flaming_sphere | cat - <(echo shield_of_faith) |
     xargs -P 8 -I{} pnpm exec tsx controls.ts {}
   ;;
 *)

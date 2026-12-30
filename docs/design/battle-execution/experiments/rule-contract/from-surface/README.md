@@ -161,16 +161,16 @@ The [third consilium](https://github.com/dearlordylord/5e-quint/blob/docs/1349-c
 
 ## What ran?
 
-| Check                                                                 | Result                                                                           |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| The prototype's 86 scenes with every compiled rule in place           | 84 as before. 81 scenes use a compiled rule, none of them edited                 |
-| The two that differ, `out-of-reach` and `who-can-be-chosen`           | An unseen target is accepted. With "that you can see" put back by hand both pass |
-| The third author's nine playable scenes                               | 9 of 9, two of them with Shield of Faith                                         |
-| [Three scenes](more-scenes.ts) for four Units that nobody wrote       | 3 of 3 in every order, and each fails when a new rule is emptied                 |
-| Orders of installation for the frozen scenes                          | ORDERS                                                                           |
-| Every value of every compiled record changed                          | CONTROLS                                                                         |
-| An unknown word or an unknown field, in every place of the 21 records | UNKNOWN                                                                          |
-| Records with a family that has no compiler                            | 45 of 45 refused                                                                 |
+| Check                                                                 | Result                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The prototype's 86 scenes with every compiled rule in place           | 84 as before. 81 scenes use a compiled rule, none of them edited                                                                                                                                                              |
+| The two that differ, `out-of-reach` and `who-can-be-chosen`           | An unseen target is accepted. With "that you can see" put back by hand both pass                                                                                                                                              |
+| The third author's nine playable scenes                               | 9 of 9, two of them with Shield of Faith                                                                                                                                                                                      |
+| [Three scenes](more-scenes.ts) for four Units that nobody wrote       | 3 of 3 in every order, and each fails when a new rule is emptied                                                                                                                                                              |
+| Orders of installation for the frozen scenes                          | 23,537 arrangements of 33 scenes, with the same questions and results                                                                                                                                                         |
+| Every value of every compiled record changed                          | 481 values in 21 records. 260 changes are refused, and 77 make a scene fail. 40 change the rule and no scene here notices. 91 are named as omitted, or are ids, labels, components and scenery. 13 have no other value to try |
+| An unknown word or an unknown field, in every place of the 21 records | 398 tried, none skipped                                                                                                                                                                                                       |
+| Records with a family that has no compiler                            | 45 of 45 refused                                                                                                                                                                                                              |
 
 Interactions that ran here for the first time: Inflict Wounds on a bonded creature, and Shatter against Protection from Energy. Expeditious Retreat played alone. Everything else repeats known scenes.
 
@@ -180,7 +180,9 @@ Interactions that ran here for the first time: Inflict Wounds on a bonded creatu
 - My three new scenes failed at first by my own mistake. I had given the casters several slots, and Core rightly asked which one. I also had the name of a question wrong.
 - **The controls found many places where my compilers skipped something in silence.** One traversal had marked a whole record as read, so an unknown field anywhere in Bless was ignored. Others didn't look at Shield's range, at Counterspell's components or at the level from which a higher slot counts. Now every plain value of a word must be read or the record is refused. That also uncovered fields I had missed in three Units, such as Daylight's `sunlight`.
 
-A changed field that no scene notices still changes the compiled rule. Most are the casting time, the minutes of a duration and the level, which no scene here reads.
+The 40 unnoticed changes are mostly the casting time, the minutes of a duration, the level and one foot more of range, which no scene here reads. Seven belong to Shield of Faith, whose bonus only the third author's scenes read. [third.ts](third.ts) changes it to +3 there, and both scenes fail. Where Surface accepts only one value, the changed record went to the compiler undecoded.
+
+The orders ran at `9ecff37733` and the controls at `95a72648e3`, both on the server, in `/srv/logs/1349-claude-s2c-orders-1` and `-controls-1`. After the orders, one more refusal was added to a compiler, and no compiled rule changed. Shield of Faith's controls ran here.
 
 ## Limits
 
