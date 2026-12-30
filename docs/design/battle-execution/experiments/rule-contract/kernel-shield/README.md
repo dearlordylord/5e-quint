@@ -57,7 +57,7 @@ I named every file that had to change. I was wrong about the size of three, and 
 
 ## Where did it break?
 
-1. **Not where I feared most.** I expected native Shield to come back when Runtime works out the choices a second time. It would have. But Runtime does that only while another creature in the window is still to be asked, so my first test could not notice it. With the rules taken away at that point every test stayed green. The scene now has two Bards, so that Runtime does work them out again.
+1. **Not where I feared most.** I expected native Shield to come back when Runtime works out the choices a second time. It would have. But Runtime does that only while another creature in the window is still to be asked, so my first test could not notice it. With the rules taken away at that point every test stayed green. The scene now has two Bards, and with the rules taken away it turns red. Without that control the hole in the test would have stayed.
 2. **Magic Missile broke as expected.** See below.
 3. **The judges name their implementation.** Their drivers now run once with the Core and once with the rule file. No expectation, model or step changed. They contain no miss, so I added scenes that do.
 
@@ -96,23 +96,29 @@ Two fears did not come true. No condition was needed, so `holds` was not tested 
 
 ## What ran?
 
-**This section is not finished.** The final runs, all from one commit, are still waiting. What stands now comes from earlier commits of this branch.
+**This section is not finished.** Later commits change only this page, so `packages/` is the same in every run at `30e0f1d8e0` or after it.
 
-| Check                                                                                                                                                            | Result so far                                                                                                                                          | Where                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| The older judges, on the rule file and on the Core: two Quint models, one public game on both surfaces                                                           | Pass                                                                                                                                                   | `/srv/logs/1349-claude-ks-mutants2`, part `none`, at `9b63611578` |
-| New: a miss, Shield that helps, Shield that is too low, declined, a Critical Hit, then two later native attacks. Quint, and in part public                       | Pass                                                                                                                                                   | The same run                                                      |
-| New, Battle Runtime only: Counterspell with either save, Cutting Words before and after Shield, Reaction spent, no slot, unseen attacker, another implementation | Pass, 24 of 24                                                                                                                                         | The same run                                                      |
-| The published +1 instead of +5                                                                                                                                   | Red in all three older judges and in the new scenes, Quint and public                                                                                  | The same run                                                      |
-| Shield offered on a miss                                                                                                                                         | Red in the new scenes, Quint and public. **The older judges contain no miss and stay green**                                                           | The same run                                                      |
-| The base `d59cf9c8e3`                                                                                                                                            | 317 Runtime, 70 public and 48 Quint tests pass. Three static checks are red there already: table facts, import ownership, the inventory of MBT scripts | `/srv/logs/1349-claude-ks-base2-*`                                |
+| Check                                                                                                                                                                                       | Result                                                                                                                                                 | Where                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Quint: all ten drivers that play a pinned readied Ray, four traces each. The older judges run on the rule file and on the Core                                                              | 61 of 61. The base has 48 of 48                                                                                                                        | `/srv/logs/1349-claude-ks-f1-mbt`                  |
+| Public games on both surfaces, on the rule file and on the Core: the older judge, a miss, and Shield with two later native attacks                                                          | 12 of 12                                                                                                                                               | `/srv/logs/1349-claude-ks-f1-mutants`, part `none` |
+| Battle Runtime: Counterspell with either save, Cutting Words before and after Shield, Reaction spent, no slot, unseen attacker, another or no implementation, a restart in the same process | 24 of 24                                                                                                                                               | The same run                                       |
+| The base `d59cf9c8e3`                                                                                                                                                                       | 317 Runtime, 70 public and 48 Quint tests pass. Three static checks are red there already: table facts, import ownership, the inventory of MBT scripts | `/srv/logs/1349-claude-ks-base2-*`                 |
 
-The mutant "offered on a miss" is made in `ordered-hit.ts`. The kernel is never asked about a miss, so it can't offer one by itself.
+**Controls**, all in `/srv/logs/1349-claude-ks-f1-mutants`:
+
+| Broken                                                    | Quint                               | Public                            | Runtime |
+| --------------------------------------------------------- | ----------------------------------- | --------------------------------- | ------- |
+| The published Shield gives 1 and not 5                    | 5 red, among them both older judges | 4 red, among them the older judge | 8 red   |
+| Shield is offered on a miss                               | 2 red, new scenes only              | 4 red, new scenes only            | 2 red   |
+| At the second question Runtime has no rules               | **Green**                           | **Green**                         | 1 red   |
+| The casting begins native Shield's effect, not the rule's | **Green**                           | **Green**                         | 2 red   |
+
+The older judges contain no miss, so they stay green when Shield is offered on one. That mutant is made in `ordered-hit.ts`. The kernel is never asked about a miss, so it can't offer one by itself. The last two rows show what Quint and the public games can't see here: native Shield does the same as the published one, so only a changed rule file tells them apart.
 
 **Still unproven:**
 
-- Every question answered in a new process. In the first form the test ran out of its 600 seconds under load. It is shorter now and has not passed yet.
-- That the repaired test notices native Shield coming back at the second question.
+- Every question answered in a new process. In its first form the test ran out of its 600 seconds under load. It is shorter now and has not passed yet.
 - The complexity check. It was red because of my edits, and I split the two functions that it named.
 - The remaining tests of the readied Ray and `move-route-*` on this code.
 
