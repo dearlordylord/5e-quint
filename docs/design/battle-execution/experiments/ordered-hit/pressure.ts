@@ -1,3 +1,4 @@
+import { suppliedAdjacentSight } from "./fixture-observer-sight";
 import assert from "node:assert/strict";
 
 import {
@@ -210,7 +211,7 @@ const shotRules = {
     holder: "ally",
     targetIsLargeOrSmaller: true,
   }),
-  "Hellish Rebuke": hellishRebuke("b"),
+  "Hellish Rebuke": hellishRebuke("b", { a: suppliedAdjacentSight }),
   Shield: shield,
 };
 type ShotRule = keyof typeof shotRules;

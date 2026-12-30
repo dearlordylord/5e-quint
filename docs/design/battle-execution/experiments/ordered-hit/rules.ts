@@ -10,6 +10,10 @@ import {
   yesNo,
 } from "./core";
 import type { Hit, Procedure, Rules } from "./core";
+import {
+  fixtureObserverSight,
+  type FixtureSightBySource,
+} from "./fixture-observer-sight";
 
 export const shield: Rules = {
   *defend({ id, target }) {
@@ -124,10 +128,24 @@ export function topple(holder: string): Rules {
   };
 }
 
-export function hellishRebuke(holder: string): Rules {
+export function hellishRebuke(
+  holder: string,
+  sightBySource: FixtureSightBySource,
+): Rules {
   return {
     *damageTaken({ id, source, target }) {
       if (target !== holder) return;
+      const sourceSight = sightBySource[source];
+      if (sourceSight === undefined) return;
+      const distance = sourceSight.spatial?.distanceFeet;
+      if (distance === undefined || distance > 60) return;
+      // The damage source is the spell's target, and a target "can't be behind
+      // Total Cover" (spells.md:228), even where the holder can see it.
+      if (sourceSight.spatial?.cover === "total") return;
+      const sight = yield* read(
+        fixtureObserverSight(holder, source, sourceSight),
+      );
+      if (sight.tag !== "sees") return;
       const available = yield* read(
         ({ creatures }) =>
           !creatures[holder].dead &&
@@ -135,7 +153,6 @@ export function hellishRebuke(holder: string): Rules {
           creatures[holder].reaction &&
           creatures[holder].slot,
       );
-      // Sight and range are supplied true in the fixture. The save succeeds.
       if (available && (yield* yesNo(`${id} Hellish Rebuke?`))) {
         yield* update(holder, (creature) => ({
           ...creature,
