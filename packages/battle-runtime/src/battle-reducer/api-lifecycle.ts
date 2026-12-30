@@ -1,3 +1,4 @@
+import { battleStateWithUnconsciousDrops } from "./unconscious-drop.ts";
 import {
   attunementEndFacts,
   creatureWithoutAttunement,
@@ -1144,7 +1145,7 @@ function initialBattleState(
       accumulator.initializationIssues,
     );
   }
-  return Result.succeed({
+  const state: BattleState = {
     battleId: input.battleId,
     initiative: initiative.success,
     combatants: accumulator.combatants,
@@ -1166,7 +1167,8 @@ function initialBattleState(
     pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,
-  });
+  };
+  return Result.succeed(battleStateWithUnconsciousDrops(state));
 }
 
 function appendCharacterWeaponPresentationIssues(input: {

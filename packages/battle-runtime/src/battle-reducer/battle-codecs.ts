@@ -1738,6 +1738,7 @@ export const BattleDroppedObjectOutcomeSchema = Schema.Struct({
       formExecutionRef: BattleStatBlockExecutionScopeRef,
     }),
     Schema.Struct({ kind: Schema.Literal("attackWeaponChange") }),
+    Schema.Struct({ kind: Schema.Literal("unconscious") }),
     Schema.Struct({
       kind: Schema.Literal("thrownWeaponAttack"),
       procedureRef: BattleAttackProcedureExecutionRef,

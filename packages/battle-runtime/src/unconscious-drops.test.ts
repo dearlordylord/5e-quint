@@ -31,6 +31,7 @@ import {
   battleObjectId,
   battleResolutionHolesForTest,
   characterSeed,
+  concentrationSavingThrowFill,
   damageRollFill,
   deathSavingThrowFill,
   endTurn,
@@ -135,6 +136,8 @@ const strikes =
             disposition,
           ),
         );
+      case "concentrationSavingThrow":
+        return concentrationSavingThrowFill(hole, true);
       default:
         throw new Error(`Unexpected question ${hole.kind}.`);
     }
@@ -145,12 +148,26 @@ function required<T>(value: T | undefined, what: string): T {
   return value;
 }
 
+/** The attacks with a weapon that is in hand already. */
 const weaponAttacks = ({ session }: BattlePlay) =>
   discoverBattleActs(session).filter(
     ({ subject, summary }) =>
       subject.tag === "action" &&
       subject.action === "attack" &&
+      subject.weaponChange === undefined &&
       !summary.includes("Unarmed"),
+  );
+/**
+ * What the attacks equip first. "Equipping a weapon includes drawing it from a
+ * sheath or picking it up" (rules-glossary.md, Attack [Action]).
+ */
+const equippedByAttacks = ({ session }: BattlePlay) =>
+  discoverBattleActs(session).flatMap(({ subject }) =>
+    subject.tag === "action" &&
+    subject.action === "attack" &&
+    subject.weaponChange?.kind === "equip"
+      ? [subject.weaponChange.objectId]
+      : [],
   );
 const pickUps = ({ session }: BattlePlay) =>
   discoverBattleActs(session).flatMap((act) =>
@@ -240,6 +257,7 @@ describe("a character that falls to 0 Hit Points", () => {
     expect(isUnconscious(stateOf(up))).toBe(false);
     expect(weaponAttacks(up)).toEqual([]);
     expect(pickUps(up).map(({ objectId }) => objectId)).toEqual([swordId]);
+    expect(new Set(equippedByAttacks(up))).toEqual(new Set([swordId]));
 
     const armed = picksUp(up, swordId);
     expect(fallen(stateOf(armed))).toEqual([]);
