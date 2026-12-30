@@ -24,11 +24,13 @@ import {
 import {
   damageTypeChoiceFill,
   spellTargetFill,
+  summonedCreaturePlacementFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   A,
   B,
   C,
+  D,
   battleOf,
   damageFacts,
   person,
@@ -219,6 +221,35 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     expect(t.asks()).toBe("attackRoll");
   });
 
+  // spells.md:2316: "The steed disappears if it drops to 0 Hit Points or if you
+  // die." ASSUMPTIONS.md A180: the ray aimed at it is lost without a roll.
+  test("a ray at a steed that is gone is lost, and the next one goes on", () => {
+    const t = battleOf(
+      saved,
+      person(C, 40, 3, spells(["find_steed"], 2)),
+      caster(90),
+      person(B, 20, 40, spells(["hellish_rebuke", "shield"])),
+    );
+    t.cast("find_steed");
+    t.answer(
+      summonedCreaturePlacementFill(t.hole("summonedCreaturePlacement"), {
+        combatantId: D,
+      }),
+    );
+    t.endTurn(C);
+    t.endTurn(D);
+    aims(t, C, D, B);
+    strikes(t);
+    t.roll(14);
+    expect(t.asks()).toBe(`attackHit? B:${SPELL}`);
+    t.pass(B);
+    t.damage([3, 3]);
+    expect(t.asks()).toBe(offered(B));
+    rebukes(t, B);
+    expect([t.asks(), t.hp(A), t.hp(B)]).toEqual(["nothing", 70, 34]);
+    expect(t.state().combatants.has(D)).toBe(false);
+  });
+
   /** Chromatic Orb hits B with these d8s; two alike make it leap. */
   const orbHits = (...d8s: readonly number[]) => {
     const t = battleOf(
@@ -388,6 +419,22 @@ describe("a saved window between two rays", () => {
     const { archive, progress } = windowAt(ALL_HIT, 1);
     Object.assign(progress, forged);
     expect(restoreBattleRuntimeContinuation(archive)).toMatchObject(REFUSED);
+  });
+
+  test("is refused when a ray at a creature that is there has no roll", () => {
+    const { archive, frame } = windowAt(ALL_HIT, 2);
+    if (frame.continuation.kind !== "replay") throw new Error("Expected rays.");
+    const { continuation } = frame;
+    const firstRoll = continuation.fills.find(
+      ({ kind }) => kind === "attackRoll",
+    );
+    Object.assign(continuation, {
+      fills: continuation.fills.filter((fill) => fill !== firstRoll),
+    });
+    expect(restoreBattleRuntimeContinuation(archive)).toMatchObject({
+      failure:
+        "Saved spell attack sequence progress skips an attack without an accepted roll.",
+    });
   });
 
   test("is refused with another amount than the ray dealt", () => {

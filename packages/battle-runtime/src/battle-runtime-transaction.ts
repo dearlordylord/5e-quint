@@ -144,6 +144,7 @@ import {
   spellAttackSequencePartAttackRollHoleId,
   spellAttackSequencePartDamageHoleId,
 } from "./battle-reducer/spells-damage-fills.ts";
+import { combatantOnBattlefield } from "./battle-reducer/away-from-battlefield.ts";
 import { spellAttackSequencePartTargetHoleId } from "./battle-reducer/spells-targeting.ts";
 import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-level.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
@@ -1532,22 +1533,24 @@ function retainedSpellAttackSequenceProgressIssue(
   if (attackRollHoleId === undefined)
     return "Saved spell attack sequence progress has no admitted attack.";
 
+  const rays = retainedRays(state, subject.actorId, progress);
   const windowIssue = retainedSpellAttackSequenceWindowIssue(
     entry,
     subject.actorId,
     progress,
     attackRollHoleId,
-    retainedRays(state, subject.actorId, progress),
+    rays,
     continuation.fills,
   );
   if (windowIssue !== null) return windowIssue;
 
   return attackRollHoleIds
     .slice(0, progress.partIndex)
-    .every((holeId) =>
-      continuation.fills.some(
-        (fill) => fill.kind === "attackRoll" && fill.holeId === holeId,
-      ),
+    .every(
+      (holeId, part) =>
+        continuation.fills.some(
+          (fill) => fill.kind === "attackRoll" && fill.holeId === holeId,
+        ) || retainedRayIsLost(state, rays, continuation.fills, part),
     )
     ? null
     : "Saved spell attack sequence progress skips an attack without an accepted roll.";
@@ -1599,6 +1602,23 @@ function retainedRays(
   return invocation?.procedure === "spellAttackSequence"
     ? invocation
     : undefined;
+}
+
+/** A ray aimed at a creature that is gone is lost without a roll (ASSUMPTIONS.md A180). */
+function retainedRayIsLost(
+  state: BattleRuntimeSessionContinuation["state"],
+  rays: RetainedRays | undefined,
+  fills: readonly BattleFill[],
+  part: number,
+): boolean {
+  if (rays === undefined) return false;
+  const targetHoleId = spellAttackSequencePartTargetHoleId(rays, part);
+  return fills.some(
+    (fill) =>
+      fill.kind === "targetChoice" &&
+      fill.holeId === targetHoleId &&
+      combatantOnBattlefield(state, fill.value) === undefined,
+  );
 }
 
 /**
