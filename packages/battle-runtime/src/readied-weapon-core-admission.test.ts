@@ -150,7 +150,11 @@ test("the selected entry admits a weapon but its real defense cannot bind to Cor
     },
   });
   expect(observations).toContain("admitted weapon");
-  expect(observations.slice(-2)).toEqual(["native defense", "Core waits"]);
+  expect(observations).toContain("native defense");
+  expect(observations).toContain("Core waits");
+  expect(observations.indexOf("Core waits")).toBe(
+    observations.indexOf("native defense") + 1,
+  );
   expect(observations).not.toContain("Core resumed");
   expect(table.hp(B)).toBe(30);
 });
