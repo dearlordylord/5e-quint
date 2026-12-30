@@ -4,6 +4,10 @@
 // normal (expending any resources used to cast it) but hold its energy, which
 // you release with your Reaction when the trigger occurs."
 import {
+  battleActSpellPresentation,
+  discoverBattleActs,
+} from "./battle-act-composition.ts";
+import {
   classLevel,
   movementFeet,
   resourceCount,
@@ -33,6 +37,7 @@ import { battleTable } from "./battle-table.test-support.ts";
 import {
   at,
   DARK,
+  LIT,
   senseUnitRefs,
   SIGHT_CASES,
   withSightConditions,
@@ -365,24 +370,50 @@ describe('Sculpt Spells chooses from "other creatures that you can see"', () => 
     ).toBe("needsHoles");
   });
 
-  /** What Sacred Flame asks after its target. */
+  /** Whether Sacred Flame, which needs sight of its target too, can take the Skeleton. */
+  const offersTheSkeleton = (sightCase: Conditions) =>
+    discoverBattleActs(battleWith(sightCase, skeletonId))
+      .filter(
+        (act) =>
+          battleActSpellPresentation(act)?.invocation.spellId ===
+          "sacred_flame",
+      )
+      .flatMap(({ initialHoles }) => initialHoles)
+      .some(
+        (hole) =>
+          hole.kind === "targetChoice" && hole.choices.includes(skeletonId),
+      );
+
+  /** What Sacred Flame asks after its target, a Skeleton 5 feet away in good light. */
   const askedAtTheSkeleton = (sightCase: Conditions) => {
     const session = battleWith(sightCase, skeletonId);
     const { subject, initialHoles } = castAct(session, "sacred_flame", null);
     const [target] = initialHoles;
     if (target?.kind !== "targetChoice") throw new Error("Expected a target.");
-    return askedAtTheTable(session, subject, [targetFill(target, skeletonId)])
-      .holes;
+    const { distanceFeet, cover, ...targetSightFacts } = at(5, LIT);
+    const aimed = targetFill(target, skeletonId);
+    return askedAtTheTable(session, subject, [
+      {
+        ...aimed,
+        spatialFacts: (aimed.spatialFacts ?? []).map((fact) =>
+          fact.kind === "spellTarget"
+            ? { ...fact, distanceFeet, cover, targetSightFacts }
+            : fact,
+        ),
+      },
+    ]).holes;
   };
 
   test.each<Conditions & { readonly name: string }>([
     { name: "a Blinded Evoker", blinded: true },
     { name: "an Invisible target", targetInvisible: true },
-  ])("Sacred Flame asks nobody to be spared for $name", (sightCase) => {
-    expect(askedAtTheSkeleton(sightCase).map(({ kind }) => kind)).toEqual([
-      "savingThrowOutcome",
-    ]);
-  });
+  ])(
+    "Sacred Flame spares nobody for $name, whom it can't strike",
+    (sightCase) => {
+      expect(offersTheSkeleton(sightCase)).toBe(false);
+      expect(offersTheSkeleton({})).toBe(true);
+    },
+  );
 
   test.each<Conditions & { readonly name: string }>([
     { name: "Blinded with Blindsight", blinded: true, sense: "blindsight" },

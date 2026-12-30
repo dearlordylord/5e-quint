@@ -1,4 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE
+import { withEffect } from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   expectRouteKeepsFromFrightenedSource,
   frightenedState,
@@ -880,7 +882,7 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
       "movement",
     );
 
-    const fills = [
+    const fleesPast = (reactorId: typeof spellCasterId) => [
       targetFill,
       saveFill,
       damageRollFillWithGroups(damageRoll, [[3, 4, 5]]),
@@ -888,12 +890,12 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
         distanceFeet: 30,
         provokedOpportunityAttacks: [
           {
-            reactorId: spellCasterId,
+            reactorId,
             distanceFeet: movementFeet(5),
             ...attackExecutionSelectionForSubjectForTest(
               characterAttackSubjectForTest(
                 state.state,
-                spellCasterId,
+                reactorId,
                 "Unarmed Strike",
               ),
             ),
@@ -901,6 +903,7 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
         ],
       }),
     ];
+    const fills = fleesPast(spellCasterId);
     const result = resolveBattleSubject({
       state: state.state,
       subject: act.subject,
@@ -924,11 +927,19 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
         "interruptDecision",
       ).trigger,
     ).toBe("opportunityAttack");
+    // The caster must see its target, so somebody else is Blinded, and See
+    // Invisibility shows the caster the Invisible one.
+    const pastTheOther = fleesPast(thunderwaveSecondTargetId);
     expectRouteReadsReactorSenses(
-      state.state,
-      { reactorId: spellCasterId, moverId: spellTargetId },
-      (resolve) => resolve.subject(act.subject, fills),
-      (resolve) => resolve.subject(act.subject, fills.slice(0, -1)),
+      withEffect(state.state, spellCasterId, {
+        kind: "seeInvisibleAndEthereal",
+        sourceProcedureRef: act.subject.procedureRef,
+        sourceCombatantId: spellCasterId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+      }),
+      { reactorId: thunderwaveSecondTargetId, moverId: spellTargetId },
+      (resolve) => resolve.subject(act.subject, pastTheOther),
+      (resolve) => resolve.subject(act.subject, pastTheOther.slice(0, -1)),
     );
 
     const reaction = requireResultHole(result, "interruptDecision");

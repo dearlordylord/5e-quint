@@ -690,11 +690,12 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     }
   });
 
-  test("save-gated roll modifier admission accepts only its optional creature target key", () => {
+  test("save-gated roll modifier admission accepts only its optional creature target and sight keys", () => {
     const withSelection = (
       id: string,
       selection:
         | { readonly targetKinds: readonly ["creature" | "object"] }
+        | { readonly typeFilter: readonly ["humanoid"] }
         | { readonly visibility: "caster_can_see" },
     ): SpellRecord =>
       decodeSpellRecordForTest({
@@ -730,12 +731,19 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     );
     const additionalSelectionKey = withSelection(
       "synthetic_save_gated_roll_modifier_additional_selection_key",
+      { typeFilter: ["humanoid"] },
+    );
+    const seenTarget = withSelection(
+      "synthetic_save_gated_roll_modifier_seen_target",
       { visibility: "caster_can_see" },
     );
 
     expect(
       inspectRegisteredSpellMechanicsForTest(explicitCreatureTarget),
     ).toMatchObject({ tag: "admitted" });
+    expect(inspectRegisteredSpellMechanicsForTest(seenTarget)).toMatchObject({
+      tag: "admitted",
+    });
     expect(inspectRegisteredSpellMechanicsForTest(objectTarget).tag).toBe(
       "rejected",
     );

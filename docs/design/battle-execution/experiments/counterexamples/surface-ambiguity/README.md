@@ -44,7 +44,7 @@ creature or object within range". Its caster now encloses a creature that it
 can't see.
 
 The fourteen records say `visibility: "caster_can_see"`, and the word is a rule
-fact of every spell (`casterMustSeeTargets`), so no reader has to know it. Six
+fact of every spell (`casterMustSeeTargets`), so no reader has to know it. Five
 readers refused a record that has it, and learned to admit it first. A count
 before and after guards this: 598 Units, 260 of them admitted, each by the same
 reader. It caught Bane and Enthrall on the way, which one of two checks in their
