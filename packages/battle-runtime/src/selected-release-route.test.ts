@@ -284,8 +284,6 @@ describe("a readied Ray given to a selected implementation", () => {
       playThrough(table, game);
       finish(table, game);
       expect(selected.asked).not.toEqual([]);
-      // Neither the Opportunity Attack nor Shield can be given away.
-      expect([...table.selectable]).toEqual(["releaseReadiedSpell"]);
       expect(nativeReleases()).toEqual([]);
     },
   );
@@ -346,4 +344,26 @@ describe("a readied Ray given to a selected implementation", () => {
       finish(table, game);
     },
   );
+
+  test("an Opportunity Attack given to an implementation is refused before it is paid", () => {
+    const selected = selectedImplementation(implementationId, replayed);
+    const table = seat(selectionOf(selected), [[firstRay, "afterDamage"]]);
+    table.walk(true);
+    const before = { asks: table.asks(), ...table.view() };
+    table.selectsForAll = selected;
+    table.strike();
+    expect({
+      outcome: table.outcome(),
+      asks: table.asks(),
+      ...table.view(),
+    }).toEqual({
+      ...before,
+      outcome:
+        "refused: Only the release of a readied spell can be given to an implementation.",
+    });
+    expect(selected.asked).toEqual([]);
+    table.selectsForAll = undefined;
+    table.strike();
+    expect(table.outcome()).toBe("attackRoll");
+  });
 });

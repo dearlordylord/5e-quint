@@ -19,17 +19,11 @@ export type BattleProcedureSelection = {
 };
 
 /**
- * What an implementation can be selected for. Each way back into this one asks
- * the registry, and no other interrupt's does.
+ * Whether an implementation can be given the interrupt. Each way back into the
+ * release of a readied spell asks the registry for it. The others go on natively
+ * once a window inside them has closed.
  */
-export type ReadiedSpellRelease = Extract<
-  BattleSubject,
-  { readonly tag: "runtimeCommand"; readonly command: "releaseReadiedSpell" }
->;
-
-export const isReadiedSpellRelease = (
-  subject: BattleSubject,
-): subject is ReadiedSpellRelease =>
+export const canBeSelected = (subject: BattleSubject): boolean =>
   subject.tag === "runtimeCommand" && subject.command === "releaseReadiedSpell";
 
 /** What a selected implementation is given at its first step and at each later one. */
@@ -39,7 +33,6 @@ export type AdmittedSelectedProcedure = {
 };
 
 export type BattleProcedureRoute = BattleProcedureSelection & {
-  readonly subject: ReadiedSpellRelease;
   readonly checkpoint: InterruptCheckpointIdentity;
   readonly resolve: (
     admitted: AdmittedSelectedProcedure,
@@ -112,7 +105,7 @@ export type BattleProcedureDependencies = ReadonlyMap<
 >;
 
 export type SelectOfferedInterruptProcedure = (
-  subject: ReadiedSpellRelease,
+  subject: BattleSubject,
 ) => string | undefined;
 
 export type BattleInterruptProcedureDeployment = {

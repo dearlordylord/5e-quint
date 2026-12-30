@@ -155,6 +155,11 @@ export type Selected = ReturnType<typeof selectedImplementation>;
 /** The implementation of each caster's release. The others play natively. */
 export type Selection = ReadonlyMap<CombatantId, Selected>;
 
+const releaseSelection = (selection: Selection, subject: BattleSubject) =>
+  subject.tag === "runtimeCommand" && subject.command === "releaseReadiedSpell"
+    ? selection.get(subject.readiedSpellCasterId)
+    : undefined;
+
 const dependenciesOf = (selected: Iterable<Selected>) =>
   new Map(
     [...selected].map(({ implementationId, resolve }) => [
@@ -240,8 +245,8 @@ function battle(casters: readonly CombatantId[]): BattleRuntimeSession {
 export class Table {
   /** Whether it saves the open question and opens it again before it answers. */
   reopens = false;
-  /** The commands that this host could give to an implementation. */
-  readonly selectable = new Set<string>();
+  /** The implementation that this host selects for every Reaction, if it does. */
+  selectsForAll: Selected | undefined;
   /** What this host selects and cannot run. */
   readonly lacks = new Set<Selected>();
   private last: BattleRuntimeTransactionResult | null = null;
@@ -270,11 +275,9 @@ export class Table {
         ? {}
         : {
             interruptProcedureDeployment: {
-              selectOfferedInterruptProcedure: (subject) => {
-                this.selectable.add(subject.command);
-                return selection.get(subject.readiedSpellCasterId)
-                  ?.implementationId;
-              },
+              selectOfferedInterruptProcedure: (subject) =>
+                (this.selectsForAll ?? releaseSelection(selection, subject))
+                  ?.implementationId,
               dependencies: dependenciesOf(
                 [...selection.values()].filter(
                   (selected) => !this.lacks.has(selected),
@@ -453,12 +456,17 @@ export class Table {
     });
   }
 
-  greatclub(naturalD20: number): void {
+  /** The Opportunity Attack that the walk provokes, up to its attack roll. */
+  strike(): void {
     this.decide(({ choices: [choice] }) => ({
       kind: "resolve",
       responderId: ogre,
       choice: opportunityAttackProcedureSelectionForTest(choice),
     }));
+  }
+
+  greatclub(naturalD20: number): void {
+    this.strike();
     this.reply(
       attackRollFill(this.hole("attackRoll"), {
         naturalD20,

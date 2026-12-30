@@ -8,8 +8,8 @@ import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-
 import { randomUUID } from "node:crypto";
 import {
   admitProcedureRoute,
+  canBeSelected,
   innermostProcedureRoute,
-  isReadiedSpellRelease,
   type BattleProcedureRoute,
   type BattleInterruptProcedureDeployment,
   type BattleProcedureSelection,
@@ -2403,18 +2403,15 @@ function restoreProcedureRoutes(
         ({ procedureSelection }) =>
           procedureSelection?.id === active.procedureRouteId,
       )?.procedureSelection;
-      const { subject } = active;
       if (
         selection === undefined ||
-        !isReadiedSpellRelease(subject) ||
-        !sameBattleSubject(selection.subject, subject)
+        !sameBattleSubject(selection.subject, active.subject)
       )
         return yield* Result.fail(
           "The selected procedure has no matching accepted release.",
         );
       admitProcedureRoute({
         ...selection,
-        subject,
         checkpoint: interruptCheckpointIdentity(checkpoint),
         resolve: yield* selectedProcedureResolver(
           dependencies,
@@ -3246,8 +3243,10 @@ const pendingCoreCalls = new WeakMap<
 /** Isolated #1349 entry: choose the procedure before native child admission. */
 export function settleBattleRuntimeTransactionWithProcedure(
   input: Parameters<typeof settleBattleRuntimeTransaction>[0] & {
-    readonly procedure: Omit<BattleProcedureSelection, "id"> &
-      Pick<BattleProcedureRoute, "resolve">;
+    readonly procedure: Pick<
+      BattleProcedureRoute,
+      "implementationId" | "subject" | "resolve"
+    >;
   },
 ): BattleRuntimeTransactionResult {
   return settleSelectedProcedureOperation(input, {
@@ -3261,12 +3260,10 @@ function settleSelectedProcedureOperation(
   selected: BattleProcedureSelection & Pick<BattleProcedureRoute, "resolve">,
 ): BattleRuntimeTransactionResult {
   const checkpoint = currentInterruptCheckpoint(input.session.state);
-  const { subject } = selected;
   if (
     input.transaction === null ||
     input.operation.kind !== "interruptDecision" ||
-    checkpoint === null ||
-    !isReadiedSpellRelease(subject)
+    checkpoint === null
   )
     return transactionDefectResult(
       invalidTransactionResolution(
@@ -3278,7 +3275,6 @@ function settleSelectedProcedureOperation(
   let called = false;
   const begins: BattleProcedureRoute = {
     ...selected,
-    subject,
     checkpoint: interruptCheckpointIdentity(checkpoint),
     resolve: (admitted) => {
       called = true;
@@ -3417,12 +3413,8 @@ function settleTransactionOperation(
       { tag: "selectedProcedureDependencyUnavailable" },
     );
   const { moveDamageRoute, begins } = selected.success;
-  if (!selectedCoreChildCanBegin(coreWait, begins)) {
-    return selectedCoreWaitDefect(
-      input.session,
-      "A second selected procedure cannot begin outside the waiting Core call's native response and deployment.",
-    );
-  }
+  const issue = selectedProcedureIssue(coreWait, begins);
+  if (issue !== null) return selectedCoreWaitDefect(input.session, issue);
   return settleAdmittedOperation(
     {
       ...input,
@@ -3769,6 +3761,18 @@ function procedureStepFor(
   };
 }
 
+/** Why the selected procedure cannot begin. Nothing has been paid for it yet. */
+function selectedProcedureIssue(
+  waiting: CoreWaitOwner | undefined,
+  begins: BattleProcedureRoute | undefined,
+): string | null {
+  if (!selectedCoreChildCanBegin(waiting, begins))
+    return "A second selected procedure cannot begin outside the waiting Core call's native response and deployment.";
+  return begins === undefined || canBeSelected(begins.subject)
+    ? null
+    : "Only the release of a readied spell can be given to an implementation.";
+}
+
 function selectedCoreChildCanBegin(
   waiting: CoreWaitOwner | undefined,
   selected: BattleProcedureRoute | undefined,
@@ -4027,20 +4031,14 @@ function selectInterruptProcedure(
     state: input.session.state,
     fill: operation.fill,
   });
-  if (offered === undefined || !isReadiedSpellRelease(offered.subject))
-    return Result.succeed(undefined);
-  const { checkpoint, subject } = offered;
-  const implementationId = deployment.selectOfferedInterruptProcedure(subject);
+  if (offered === undefined) return Result.succeed(undefined);
+  const implementationId = deployment.selectOfferedInterruptProcedure(
+    offered.subject,
+  );
   if (implementationId === undefined) return Result.succeed(undefined);
   return Result.map(
     selectedProcedureResolver(deployment.dependencies, implementationId),
-    (resolve) => ({
-      id: randomUUID(),
-      implementationId,
-      subject,
-      checkpoint,
-      resolve,
-    }),
+    (resolve) => ({ ...offered, id: randomUUID(), implementationId, resolve }),
   );
 }
 
