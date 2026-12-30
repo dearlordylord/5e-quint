@@ -16,7 +16,7 @@ import {
 import { A, B, slotsSpent } from "../hunt-reactions-table.test-support.ts";
 import { selected, weaponTable } from "./readied-weapon.test-support.ts";
 
-const questions = ["attackRoll", "attackHit", "done"] as const;
+const questions = ["attackRoll", "attackHit", "rolledDice", "done"] as const;
 type Projection = {
   question: (typeof questions)[number];
   hp: number;
@@ -27,44 +27,50 @@ type Projection = {
 afterEach(() => vi.restoreAllMocks());
 
 function driver(saved: boolean) {
-  return defineDriver({ init: {}, doRollHit: {}, doShield: {} }, () => {
-    let table: ReturnType<typeof weaponTable>;
-    return {
-      init: () => {
-        table = weaponTable(saved);
-        table.ready(A, ({ kind }) => kind === "attack");
-        table.endTurn(A);
-        table.walk(B, 10);
-        table.trigger(B, A);
-        table.take(A, "releaseReadiedAttack", { targetId: B });
-      },
-      doRollHit: () => table.roll(14, 9),
-      doShield: () => table.take(B, "castTriggeredReactionSpell"),
-      getState: (): Projection => {
-        const asks = table.asks();
-        const question =
-          asks === "nothing"
-            ? "done"
-            : asks.startsWith("attackHit?")
-              ? "attackHit"
-              : asks === "attackRoll"
-                ? "attackRoll"
-                : undefined;
-        if (question === undefined)
-          throw new Error(`Unexpected live question: ${asks}`);
-        const defender = table.state().combatants.get(B);
-        if (defender === undefined)
-          throw new Error("The defender disappeared.");
-        return {
-          question,
-          hp: table.hp(B),
-          slotsSpent: slotsSpent(table, B),
-          defenderReaction: defender.reactionAvailable,
-          readyHeld: table.state().readiedResponses.has(A),
-        };
-      },
-    };
-  });
+  return defineDriver(
+    { init: {}, doRollHit: {}, doShield: {}, doDecline: {} },
+    () => {
+      let table: ReturnType<typeof weaponTable>;
+      return {
+        init: () => {
+          table = weaponTable(saved);
+          table.ready(A, ({ kind }) => kind === "attack");
+          table.endTurn(A);
+          table.walk(B, 10);
+          table.trigger(B, A);
+          table.take(A, "releaseReadiedAttack", { targetId: B });
+        },
+        doRollHit: () => table.roll(14, 9),
+        doShield: () => table.take(B, "castTriggeredReactionSpell"),
+        doDecline: () => table.pass(B),
+        getState: (): Projection => {
+          const asks = table.asks();
+          const question =
+            asks === "nothing"
+              ? "done"
+              : asks.startsWith("attackHit?")
+                ? "attackHit"
+                : asks === "attackRoll"
+                  ? "attackRoll"
+                  : asks === "rolledDice"
+                    ? "rolledDice"
+                    : undefined;
+          if (question === undefined)
+            throw new Error(`Unexpected live question: ${asks}`);
+          const defender = table.state().combatants.get(B);
+          if (defender === undefined)
+            throw new Error("The defender disappeared.");
+          return {
+            question,
+            hp: table.hp(B),
+            slotsSpent: slotsSpent(table, B),
+            defenderReaction: defender.reactionAvailable,
+            readyHeld: table.state().readiedResponses.has(A),
+          };
+        },
+      };
+    },
+  );
 }
 
 const check = stateCheck(
