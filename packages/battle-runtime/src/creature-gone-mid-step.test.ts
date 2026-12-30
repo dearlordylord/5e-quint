@@ -55,6 +55,7 @@ import {
   type Ask,
 } from "./hunt-areas-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
+import { secondTargetFact } from "./sanctuary-follow-up-attacks.test-support.ts";
 import { snapshotBattle } from "./index.ts";
 import {
   legendaryActionStatBlock,
@@ -280,17 +281,12 @@ describe.each(MODES)("what was aimed at the familiar, %s", (_mode, restore) => {
       greataxe,
       {
         unitFeatureDecision: (hole) => unitFeatureDecisionFill(hole, "use"),
-        targetChoice: (hole, nth) =>
-          nth === 0
+        targetChoice: (hole) =>
+          hole.targetSpatialFactRequest === undefined
             ? attackTargetFill(hole, W, B)
             : targetFill(hole, C, [
                 attackTargetSpatialFact(W, C, execution),
-                {
-                  kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-                  attackerId: W,
-                  firstTargetId: B,
-                  secondTargetId: C,
-                },
+                secondTargetFact(hole.targetSpatialFactRequest, C),
               ]),
         attackRoll: (hole) => attack(hole, 15),
         savingThrowOutcome: allFail(A, W, C),
