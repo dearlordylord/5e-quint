@@ -70,6 +70,8 @@ Record the observed result and remaining limits for each check. Keep family migr
 
 ## Cheap composition series
 
+**Native Runtime has nine Concentration and Hit Point errors.** [About 35 scenes](experiments/counterexamples/concentration/README.md) on `5155aac409` find them, and none needs a saved game. The likeliest is level 1: a Bard who holds Bane on a creature casts Hideous Laughter on it, and the save still loses Bane's 1d4, although Bane ends "the moment you start casting". The causes are few. The new casting reads its modifiers too early, the end of a turn projects all damage before its saves, and a walk through Spike Growth is one damage for its whole length. A repair of the first cause has started. These are product errors in the native route, separate from the new Core.
+
 **Three gaps explain most new failures.** Three separately written series ran 50 configured sets of level 1–5 mechanics on the fixture Core at `5155aac409`, with expectations committed before each first run. They cover [weapon masteries and misses](experiments/composition-series/mastery-and-miss/README.md) (17 sets, 7 pass), [healing, dying and durations](experiments/composition-series/healing-and-duration/README.md) (17 sets, 15 diverge visibly and one more reports the wrong HP lost) and [movement and control](experiments/composition-series/movement-and-control/README.md) (16 sets, 11 pass). The authors worked apart and reached the same causes.
 
 1. A rule has no place to act between the d20 and its result, on a miss, or before Hit Points are lost. With 7 Temporary HP and 3 of 8 HP, 11 damage should leave the creature alive at 0. Core kills it.
