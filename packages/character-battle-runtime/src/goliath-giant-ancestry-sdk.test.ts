@@ -500,10 +500,10 @@ function factsOfAttack(before: BattleRuntimeSession, striker: Striker) {
     transaction: null,
     operation: { kind: "ordinarySubject", subject, fills: [] },
   });
-  if (asked.tag !== "needsHoles" || asked.resolution.frontier.kind !== "holes")
-    throw new Error("The attack asks nothing.");
-  const [hole] = asked.resolution.frontier.holes;
-  if (hole.kind !== "targetChoice") throw new Error("No target is asked.");
+  if (asked.tag !== "needsHoles") throw new Error("The attack asks nothing.");
+  const { frontier } = asked.resolution.envelope;
+  const [hole] = frontier.kind === "holes" ? frontier.holes : [];
+  if (hole?.kind !== "targetChoice") throw new Error("No target is asked.");
   const target = attackTargetFill(hole, striker.id, goliathId, striker.attack);
   if (target.kind !== "targetChoice" || target.spatialFacts === undefined)
     throw new Error("The target has no distance.");
