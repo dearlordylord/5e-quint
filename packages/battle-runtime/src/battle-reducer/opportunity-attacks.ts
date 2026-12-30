@@ -411,10 +411,12 @@ export function prepareCoreReadiedWeaponRoll(
         },
         pendingAttackDamageReductions: damageReductions,
       };
-      const hit = prepareReactionAttackHit(returned, battle);
+      const preparedHit = prepareReactionAttackHit(returned, battle);
       return finishReadiedAttackRelease(
         input,
-        hit.tag === "result" ? hit.result : finishReactionAttackHit(hit.value),
+        preparedHit.tag === "result"
+          ? preparedHit.result
+          : finishReactionAttackHit(preparedHit.value),
       );
     },
   };
