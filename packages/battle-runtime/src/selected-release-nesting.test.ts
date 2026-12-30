@@ -217,17 +217,13 @@ const SCENES: readonly { readonly scene: string; readonly steps: Step[] }[] = [
   },
 ];
 
-/** Every answer is given after a restore in one of the two halves. */
+/** Every answer is given after a restore in one of the last three plays. */
 const PLAYS = [
   { play: "live", reopensAt: () => false },
-  {
-    play: "restored before every odd answer",
-    reopensAt: (index: number) => index % 2 === 0,
-  },
-  {
-    play: "restored before every even answer",
-    reopensAt: (index: number) => index % 2 === 1,
-  },
+  ...[0, 1, 2].map((first) => ({
+    play: `restored before every third answer from number ${first + 1}`,
+    reopensAt: (index: number) => index % 3 === first,
+  })),
 ];
 const PAUSES = [
   { pause: "live", reopens: false },
