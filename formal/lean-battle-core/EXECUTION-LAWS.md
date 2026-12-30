@@ -10,6 +10,8 @@ When a nested action finishes, the next decision belongs to the nearest caller t
 
 [Lean phase composition](oracle/StablePhaseRelation.lean) proves that a discharged prefix composes with its remaining instructions and relates selected dispatch paths to public execution. [Two reactors](oracle/reports/2026-12-29-two-reactor.md) exercise a different question in production. Prone can cancel travel while a second provoked attack is still owed. Neither establishes correct returns for arbitrary nested implementations.
 
+[Nearest-caller check](oracle/reports/2026-12-30-wave13-nearest-caller.md) follows an explicitly synthetic Goblin Scimitar → Hellish Rebuke → Legendary Resistance → remaining Rebuke damage. A scoped theorem about existing public Lean execution preserves B’s exact burn and the arbitrary outer tail. Two real runtime histories retain B’s damage question at unchanged HP, refuse the wrong outer subject atomically and accept the correct retry. Identical occurrence tokens are not exposed by these interfaces; this establishes structural caller retention and subject ownership on that path, not the first target’s full identical-occurrence property. A private premature return is actually reached and detected while HP and resource counters remain equal; the untargeted declined control passes. The canonical Dragon alternative stops at unsupported admission before any runtime history.
+
 ## 2. Apply each accepted consequence once
 
 Identify the occurrence, payer, resource, amount and point at which payment becomes due. After resumption an already paid occurrence must not pay again. Distinct attacks can legitimately cause identical damage. Count actual applications where observable, since equal final HP can hide duplication.
