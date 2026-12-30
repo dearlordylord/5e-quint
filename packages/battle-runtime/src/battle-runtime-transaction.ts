@@ -3131,17 +3131,20 @@ function invalidTransactionWithRetryOwner(
       input.transaction,
     );
   }
-  if (input.transaction !== null && acceptedOperation.fills.length === 0) {
+  const frontier = resolution.envelope.frontier;
+  if (keepsTheActAsBefore(input, acceptedOperation, frontier.holes)) {
     return transactionInvalidResult(
-      invalidTransactionRetryResolution(
-        input.session,
-        input.transaction,
-        resolution,
-      ),
+      {
+        ...resolution,
+        ...invalidTransactionRetryResolution(
+          input.session,
+          input.transaction,
+          resolution,
+        ),
+      },
       input.transaction,
     );
   }
-  const frontier = resolution.envelope.frontier;
   const retryResolution: NeedsHolesResolution = {
     tag: "needsHoles",
     session: resolution.session,
@@ -3159,6 +3162,41 @@ function invalidTransactionWithRetryOwner(
         acceptedOperation,
         transactionInvalidResult(resolution, transaction.success.transaction),
       );
+}
+
+type AcceptedOrdinaryOperation = Extract<
+  BattleRuntimeTransactionOperation,
+  { readonly kind: "ordinarySubject" }
+>;
+
+/**
+ * A refused answer keeps the pending act as it was when it takes no answer. A
+ * refused first answer keeps the act unbegun when beginning it would lose the
+ * question that only its offer lists: who could react to the casting
+ * (Counterspell).
+ */
+function keepsTheActAsBefore(
+  input: OperationToResolve,
+  accepted: AcceptedOrdinaryOperation,
+  asked: readonly BattleHole[] | undefined,
+): boolean {
+  return input.transaction === null
+    ? dropsOfferedQuestion(input, accepted, asked)
+    : accepted.fills.length === 0;
+}
+
+function dropsOfferedQuestion(
+  input: OperationToResolve,
+  accepted: AcceptedOrdinaryOperation,
+  asked: readonly BattleHole[] | undefined,
+): boolean {
+  const kept = new Set([
+    ...accepted.fills.map(({ holeId }) => holeId),
+    ...(asked ?? []).map(({ holeId }) => holeId),
+  ]);
+  return questionsOffered(input).some(
+    (hole) => "spellCastReactionRequests" in hole && !kept.has(hole.holeId),
+  );
 }
 
 function acceptedOperationBeforeInvalid(
