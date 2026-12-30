@@ -6,7 +6,7 @@ broken Concentration or dropped the creature?
 
 This page answers violations 5, 8 and 9 of the [record](README.md). The layer is
 the Battle Runtime, then Quint. MCP wasn't played by hand. The table of expected
-results was committed before the fix (`b211f2596c`), which is `a07305e5ef`.
+results was committed before the fix (`b211f2596c`), which starts at `a07305e5ef`.
 
 ## Rules
 
@@ -90,6 +90,13 @@ End Turn asked every question from one projection of all the damages, on the
 battle before the saves. Now it applies the saves, then takes the damages one at
 a time: Resistance die, the spell's save, Concentration, dropping to 0, damage.
 The Monk's path already worked this way, and both now use the same steps.
+Two creatures that one damage makes save, through Warding Bond, are still asked
+together. The Monk's path asks them one by one, as before.
+
+One existing test expected the saves of two damages against one Hideous Laughter
+together (`end-turn-answer-checked-when-sent.test.ts`). That can't be right: a
+success on the first ends the spell. The test now expects the second save only
+after a failure.
 
 - [end-turn-due-damage.test.ts](../../../../../../packages/battle-runtime/src/end-turn-due-damage.test.ts)
   plays the table. The three red tests of the record turned green, live and restored.

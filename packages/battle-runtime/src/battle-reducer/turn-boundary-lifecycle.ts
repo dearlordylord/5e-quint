@@ -6305,7 +6305,7 @@ function resolveSeededSelfRestorationEndTurn(
     accepted,
   });
   if (traversal.kind === "invalid") return reject();
-  if (traversal.kind === "needsHole") return request(traversal.hole);
+  if (traversal.kind === "needsHoles") return request(traversal.holes[0]);
   const result = resolveStartTurnAfterEndTurn(
     resolution,
     input.parent,
@@ -6344,7 +6344,7 @@ function traverseSeededOutgoingOccurrences(input: {
           );
     if (step.kind === "invalid") return step;
     accepted.push(...step.accepted);
-    if (step.kind === "needsHole") return step;
+    if (step.kind === "needsHoles") return step;
     settledRoutes.push(...(step.routeEvents ?? []));
     state = step.state;
   }
@@ -6587,8 +6587,8 @@ function resolveSeededSelfRestorationChoice(
   const [fill] = fills;
   if (fill === undefined)
     return {
-      kind: "needsHole",
-      hole: { ...choice, conditions: current },
+      kind: "needsHoles",
+      holes: [{ ...choice, conditions: current }],
       accepted: [],
     };
   if (fills.length !== 1 || fill.holeId !== choice.holeId)
@@ -6673,8 +6673,8 @@ function seededOutgoingEffectOccurrenceOption({
 type SeededOutgoingEffectStep =
   | { readonly kind: "invalid"; readonly message?: string }
   | {
-      readonly kind: "needsHole";
-      readonly hole: BattleOrdinaryHole;
+      readonly kind: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
       readonly accepted: readonly EndTurnFillIdentity[];
     }
   | {
@@ -6908,7 +6908,7 @@ function admitOrderedRepeatSave(
     readonly effectRef: BattleEffectExecutionRef;
   }>["validate"],
 ):
-  | Extract<SeededOutgoingEffectStep, { kind: "invalid" | "needsHole" }>
+  | Extract<SeededOutgoingEffectStep, { kind: "invalid" | "needsHoles" }>
   | {
       readonly kind: "admitted";
       readonly fill: Extract<BattleFill, { kind: "savingThrowOutcome" }>;
@@ -6920,7 +6920,8 @@ function admitOrderedRepeatSave(
     (fill) => fill.kind === "savingThrowOutcome",
   );
   const fill = savingThrowOutcomeFillThatStandsFor(savingThrows, hole);
-  if (fill === undefined) return { kind: "needsHole", hole, accepted: [] };
+  if (fill === undefined)
+    return { kind: "needsHoles", holes: [hole], accepted: [] };
   if (
     matching.length !== 1 ||
     fill.relationshipFacts !== undefined ||
@@ -7005,7 +7006,11 @@ function admitSeededOutgoingDamageRoll(
     .filter((fill) => fill.holeId === rollHole.holeId);
   const [roll] = rollFills;
   if (roll === undefined)
-    return { kind: "needsHole" as const, hole: rollHole, accepted: [] };
+    return {
+      kind: "needsHoles" as const,
+      holes: [rollHole] as const,
+      accepted: [],
+    };
   if (
     rollFills.length !== 1 ||
     laterSpellDamageRollIssue(
@@ -7046,8 +7051,8 @@ function admitSeededOutgoingDamageReduction(
         });
   if (step.tag === "needsHole")
     return {
-      kind: "needsHole" as const,
-      hole: step.hole,
+      kind: "needsHoles" as const,
+      holes: [step.hole] as const,
       accepted: [roll],
     };
   if (step.tag === "invalid")
@@ -7085,7 +7090,7 @@ function settleSeededOutgoingDamage(
   );
   if (repeatSave.kind === "invalid") return repeatSave;
   accepted.push(...repeatSave.accepted);
-  if (repeatSave.kind === "needsHole") return { ...repeatSave, accepted };
+  if (repeatSave.kind === "needsHoles") return { ...repeatSave, accepted };
   const concentration = admitSeededOutgoingDamageConcentration(
     effect,
     occurrence,
@@ -7093,7 +7098,8 @@ function settleSeededOutgoingDamage(
   );
   if (concentration.kind === "invalid") return concentration;
   accepted.push(...concentration.accepted);
-  if (concentration.kind === "needsHole") return { ...concentration, accepted };
+  if (concentration.kind === "needsHoles")
+    return { ...concentration, accepted };
 
   const disposition = admitSeededOutgoingDamageDisposition(
     effect,
@@ -7102,7 +7108,7 @@ function settleSeededOutgoingDamage(
   );
   if (disposition.kind === "invalid") return disposition;
   accepted.push(...disposition.accepted);
-  if (disposition.kind === "needsHole") return { ...disposition, accepted };
+  if (disposition.kind === "needsHoles") return { ...disposition, accepted };
 
   const settled = applyEndTurnSpellDamageOccurrence(actorId, occurrence, {
     concentrationSavingThrows: concentration.accepted,
@@ -7149,7 +7155,8 @@ function settleDueEndTurnDamages(
     )
       continue;
     const roll = spellTurnEndDamageRollFor(fills, hole);
-    if (roll === undefined) return { kind: "needsHole", hole, accepted };
+    if (roll === undefined)
+      return { kind: "needsHoles", holes: [hole], accepted };
     const play = admitSeededOutgoingDamageReduction(
       state,
       turn.actorId,
@@ -7197,17 +7204,10 @@ function admitSeededOutgoingDamageRepeatSave(
   if (repeatCheck.tag === "invalid")
     return { kind: "invalid" as const, message: repeatCheck.message };
   if (repeatCheck.tag === "needsHoles") {
-    const [missingHole] = spellTurnEndDamageDownstreamHoles(
-      effect,
-      repeatCheck.holes,
-    );
-    return missingHole === undefined
-      ? { kind: "invalid" as const }
-      : {
-          kind: "needsHole" as const,
-          hole: missingHole,
-          accepted: repeatFills,
-        };
+    const holes = spellTurnEndDamageDownstreamHoles(effect, repeatCheck.holes);
+    return isReadonlyArrayNonEmpty(holes)
+      ? { kind: "needsHoles" as const, holes, accepted: repeatFills }
+      : { kind: "invalid" as const };
   }
 
   return { kind: "admitted" as const, accepted: repeatFills };
@@ -7228,15 +7228,15 @@ function admitSeededOutgoingDamageConcentration(
   );
   if (!distinctEndTurnFillIds(concentrationSavingThrows))
     return { kind: "invalid" as const };
-  const missingConcentration = concentrationHoles.find(
+  const missingConcentration = concentrationHoles.filter(
     (hole) =>
       concentrationSavingThrowFillFor(concentrationSavingThrows, hole) ===
       undefined,
   );
-  if (missingConcentration !== undefined)
+  if (isReadonlyArrayNonEmpty(missingConcentration))
     return {
-      kind: "needsHole" as const,
-      hole: missingConcentration,
+      kind: "needsHoles" as const,
+      holes: missingConcentration,
       accepted: concentrationSavingThrows,
     };
   if (concentrationSavingThrows.length !== concentrationHoles.length)
@@ -7263,13 +7263,13 @@ function admitSeededOutgoingDamageDisposition(
     fills: damageDispositions,
   });
   if (message !== null) return { kind: "invalid" as const, message };
-  const missingDisposition = dispositionHoles.find(
+  const missingDisposition = dispositionHoles.filter(
     (hole) => damageDispositionFillFor(damageDispositions, hole) === undefined,
   );
-  if (missingDisposition !== undefined)
+  if (isReadonlyArrayNonEmpty(missingDisposition))
     return {
-      kind: "needsHole" as const,
-      hole: missingDisposition,
+      kind: "needsHoles" as const,
+      holes: missingDisposition,
       accepted: damageDispositions,
     };
 
@@ -8096,15 +8096,16 @@ function resolveEndTurnCommandForParent(
         "End Turn fill does not match the damage it answers for.",
     );
   }
-  if (damage.kind === "needsHole") {
+  if (damage.kind === "needsHoles") {
     // The dice still to roll are asked beside what the damage before them asks.
-    const missingRolls = endTurnDamageRollCollection.missingHoles;
+    const [firstRoll, ...otherRolls] =
+      endTurnDamageRollCollection.missingHoles.filter(
+        ({ holeId }) => !damage.holes.some((hole) => hole.holeId === holeId),
+      );
     const holes: ReadonlyNonEmptyArray<BattleOrdinaryHole> =
-      isReadonlyArrayNonEmpty(missingRolls)
-        ? missingRolls.some(({ holeId }) => holeId === damage.hole.holeId)
-          ? missingRolls
-          : [...missingRolls, damage.hole]
-        : [damage.hole];
+      firstRoll === undefined
+        ? damage.holes
+        : [firstRoll, ...otherRolls, ...damage.holes];
     return turnBoundaryNeedsHolesResult({
       kind: "outgoingEndTurn",
       state: input.state,

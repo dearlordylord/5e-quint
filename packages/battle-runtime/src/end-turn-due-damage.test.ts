@@ -129,6 +129,12 @@ const acidArrow = (session: BattleRuntimeSession, initialDice = 4) =>
 const twiceBurned = (session: BattleRuntimeSession) =>
   endTurn(acidArrow(endTurn(acidArrow(session)).session)).session;
 
+const laterTurn = (session: BattleRuntimeSession, turns: number) =>
+  Array.from({ length: turns }).reduce<BattleRuntimeSession>(
+    (current) => endTurn(current).session,
+    session,
+  );
+
 const wizards = () => [
   caster(wizard, 20, "wizard", ["acid_arrow"]),
   caster(otherWizard, 15, "wizard", ["acid_arrow"]),
@@ -192,7 +198,7 @@ const hauntedAndBurned = () => {
     caster(wizard, 20, "wizard", ["acid_arrow"]),
     caster(burning, 10, "fighter", []),
   );
-  let round = play(opened, cast(opened, "warding_bond"), {
+  const bonded = play(opened, cast(opened, "warding_bond"), {
     targetChoice: (hole) =>
       linkedDefenseResistanceDamageShareSpellTargetFill(
         hole,
@@ -201,7 +207,7 @@ const hauntedAndBurned = () => {
         burning,
       ),
   }).session;
-  for (const _turn of [cleric, wizard, burning]) round = endTurn(round).session;
+  const round = laterTurn(bonded, 3);
   const haunted = play(round, cast(round, "phantasmal_killer"), {
     targetChoice: (hole) =>
       spellTargetFill(hole, "phantasmal_killer", cleric, burning),
@@ -342,9 +348,7 @@ describe.each([
           burning,
         ),
     }).session;
-    let round = endTurn(bonded).session;
-    for (const _other of [wizard, otherWizard, burning])
-      round = endTurn(round).session;
+    const round = laterTurn(bonded, 4);
     const blessed = play(round, cast(round, "bless"), {
       spellTargetList: (hole) =>
         spellTargetListFill(hole, cleric, "bless", [cleric]),
