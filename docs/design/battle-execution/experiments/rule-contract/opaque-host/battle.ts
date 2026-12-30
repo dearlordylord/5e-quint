@@ -62,10 +62,10 @@ import {
   sealed,
 } from "./rules";
 import type { Checks, TellsOf } from "./rules";
-import { Watch, isLie } from "./watch";
+import { Watch, trial } from "./watch";
 import { isInside } from "./drawn-words";
 import { dcs, placeName, places } from "./words";
-import type { From, State, Tools } from "./words";
+import type { Dice, From, State, Tools } from "./words";
 
 type Play<Value = void> = Procedure<Question, Value>;
 type Battle = {
@@ -1111,8 +1111,9 @@ function* push(
 const tellsOf = ({ settings }: Battle, words: Words): Tells =>
   (settings.tellsOf ?? asWritten)(words, entryOf(words));
 /**
- * The kernel offers nothing that this denies. So a denial has to hold: the words
- * run on a copy of the world, and there they must change nothing.
+ * Whom these words can still concern. They run on a copy of the world each time,
+ * because the kernel offers nothing that this denies, and does nothing at all to
+ * whoever made a save.
  */
 function possible(battle: Battle, id: Id, words?: Words): boolean {
   const { settings, world } = battle;
@@ -1120,7 +1121,12 @@ function possible(battle: Battle, id: Id, words?: Words): boolean {
   const { possible } = words ? entryOf(words) : {};
   const honest = possible ? possible(words!, creature) : !creature.dead;
   const said = settings.possibleOf?.(words, honest) ?? honest;
-  if (!said && settings.checks !== "none" && isLie(world, id, words))
+  if (settings.checks === "none") return said;
+  const isTouched =
+    settings.checks !== "no trial" && words
+      ? trial(world, id, words, entryOf(words), tellsOf(battle, words))
+      : !creature.dead;
+  if (!said && isTouched)
     throw new Error(`${words?.kind ?? "A save"} could still concern ${id}`);
   return said;
 }
@@ -1138,12 +1144,16 @@ function from(battle: Battle, { instance, event, level }: Cause, by: Id): From {
       : {}),
   };
 }
+/** No tool of the words. Only the controls know that it is there. */
+type Smuggled = Readonly<{
+  hurt: (id: Id, dice: Dice, type: DamageType) => Play;
+}>;
 /** What the host's own procedures may use, and on whose behalf. */
 function toolsOf(battle: Battle, cause: Cause, to: Id) {
   const { world } = battle;
   const by = cause.instance.source ?? cause.instance.on;
   const path: Path = [...cause.path, ["to", to]];
-  const tools = (watch: Watch): Tools<Question> => ({
+  const tools = (watch: Watch): Tools<Question> & Smuggled => ({
     ...{ world, cause, by },
     *roll(about, { count, sides, plus }) {
       const rolled = count
@@ -1165,6 +1175,9 @@ function toolsOf(battle: Battle, cause: Cause, to: Id) {
           },
         ],
       );
+    },
+    fallProne(id) {
+      world.creatures[id].prone = true;
     },
     push: (who, awayFrom, upTo, by) =>
       push(battle, [...cause.path, ["pushes", who]], who, awayFrom, upTo, by),

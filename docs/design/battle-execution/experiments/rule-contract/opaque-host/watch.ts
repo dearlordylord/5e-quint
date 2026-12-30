@@ -5,8 +5,7 @@
 // is saved.
 import type { World } from "../prototype/world";
 import type { Event, Id, Tells, Words } from "./host";
-import { entryOf } from "./rules";
-import type { Entry } from "./words";
+import type { Dice, Entry } from "./words";
 
 /** What a change of this field needs. */
 const FIELDS: Readonly<
@@ -127,8 +126,9 @@ export class Watch {
 }
 
 /**
- * Runs the procedures of these words on a copy of the world, with tools that
- * only take notes, and compares as above. True if anything happened to `id`.
+ * Runs the procedures of these words on a copy of the world, once with the
+ * lowest dice and once with the highest. Their tools only take notes. Compares
+ * as above. True if anything happened to `id`.
  */
 export function trial(
   world: World,
@@ -137,45 +137,43 @@ export function trial(
   { now, begins, ends }: Entry,
   { lasts, damage }: Tells,
 ): boolean {
-  const copy = structuredClone(world);
-  const { creatures } = copy;
-  const watch = new Watch(copy, words.kind);
-  let touched = false;
-  const touch = () => {
-    touched ||= !creatures[id].dead;
-  };
-  function* touches() {
-    touch();
+  return [false, true].map((isHigh) => once(isHigh)).includes(true);
+  function once(isHigh: boolean) {
+    const copy = structuredClone(world);
+    const { creatures } = copy;
+    const watch = new Watch(copy, words.kind);
+    let touched = false;
+    const touch = () => {
+      touched ||= !creatures[id].dead;
+    };
+    function* touches() {
+      touch();
+    }
+    const [by] = Object.keys(creatures);
+    const who = { target: [id], attacker: [by], creature: [id], caster: [by] };
+    const tools: any = {
+      ...{ world: copy, by, heal: touch, take: touch, push: touches },
+      cause: { instance: { on: id, source: by }, event: { who } },
+      fallProne: touch,
+      *roll(_: string, { count, sides, plus }: Dice) {
+        return count * (isHigh ? sides : 1) + plus;
+      },
+      *lose() {
+        touch();
+      },
+      *hurt() {
+        touch();
+        watch.reports([{ path: [], kind: "damage_taken", who }]);
+      },
+    };
+    const sheet = { classLevel: 1, characterLevel: 1, ...creatures[id] };
+    const weapon = { attackBonus: 0, abilityModifier: 0 };
+    const from = { level: 1, sheet, weapon };
+    const plays = lasts
+      ? [begins?.(words, id, 5, tools), ends?.(words, id, 5, tools)]
+      : [damage ? undefined : now?.(words, id, tools, from)];
+    for (const play of plays) while (play && !play.next(1).done);
+    watch.compare();
+    return touched || !same(copy, world);
   }
-  const [by] = Object.keys(creatures);
-  const who = { target: [id], attacker: [by], creature: [id], caster: [by] };
-  const tools: any = {
-    ...{ world: copy, by, heal: touch, take: touch, push: touches },
-    cause: { instance: { on: id, source: by }, event: { who } },
-    *roll() {
-      return 1;
-    },
-    *lose() {
-      touch();
-    },
-    *hurt() {
-      touch();
-      watch.reports([{ path: [], kind: "damage_taken", who }]);
-    },
-  };
-  const sheet = { classLevel: 1, characterLevel: 1, ...creatures[id] };
-  const weapon = { attackBonus: 0, abilityModifier: 0 };
-  const from = { level: 1, sheet, weapon };
-  const plays = lasts
-    ? [begins?.(words, id, 5, tools), ends?.(words, id, 5, tools)]
-    : [damage ? undefined : now?.(words, id, tools, from)];
-  for (const play of plays) while (play && !play.next(1).done);
-  watch.compare();
-  return touched || !same(copy, world);
-}
-/** Whether words that "can do nothing" would change this creature after all. */
-export function isLie(world: World, id: Id, words?: Words): boolean {
-  if (!words) return !world.creatures[id].dead;
-  const entry = entryOf(words);
-  return trial(world, id, words, entry, entry.tells(words));
 }

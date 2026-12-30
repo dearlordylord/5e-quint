@@ -25,18 +25,19 @@ export type State =
 export type Dice = Readonly<{ count: number; sides: number; plus: number }>;
 /** What the host's procedures may use. Whoever changes something else is caught. */
 export type Tools<Step> = Readonly<{
-  world: World;
+  /** To look at. Whatever is to change goes through the tools below. */
+  world: Unchanging<World>;
   cause: Cause;
   /** Whoever did this: the caster, or the creature that has the rule. */
   by: Id;
   roll: (about: string, dice: Dice) => Procedure<Step, number>;
   heal: (id: Id, amount: number) => void;
   lose: (id: Id, amount: number) => Procedure<Step, void>;
-  /** Damage of its own. Words that said so before don't need it. */
-  hurt: (id: Id, dice: Dice, type: DamageType) => Procedure<Step, void>;
+  fallProne: (id: Id) => void;
   push: (who: Id, awayFrom: Id, upTo: number, by: Id) => Procedure<Step, void>;
   take: (who: Id, action: "dash" | "disengage" | "hide") => void;
 }>;
+type Unchanging<T> = { readonly [K in keyof T]: Unchanging<T[K]> };
 type Sheet = World["creatures"][Id] &
   Readonly<{ classLevel?: number; characterLevel?: number }>;
 /** What an amount or a DC may depend on. */
@@ -142,10 +143,10 @@ export const entries: Record<string, Entry> = {
     // long as their rule says.
     tells: ({ condition }) => (condition === "prone" ? {} : { lasts: true }),
     meanwhile: ({ condition }) => [{ kind: "condition", condition }],
-    *now({ condition }, id, { world }) {
+    *now({ condition }, id, { fallProne }) {
       if (condition !== "prone")
         throw new Error(`Nothing would ever end ${condition}`);
-      world.creatures[id].prone = true;
+      fallProne(id);
     },
   },
 };

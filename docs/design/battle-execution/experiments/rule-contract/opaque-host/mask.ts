@@ -17,9 +17,11 @@ entries.contract = {
   },
   damage: () => ({ amount: "contract", type: "fire" }),
   meanwhile: ({ says }) => [says],
-  *now({ says }, id, { cause, push, take, hurt }) {
+  *now({ says }, id, tools) {
+    const { cause, push, take } = tools;
     // Only for the control in which damage doesn't say that it is damage.
-    if (says.kind === "damage") return yield* hurt(id, says.amount, says.type);
+    if (says.kind === "damage")
+      return yield* (tools as any).hurt(id, says.amount, says.type);
     const { instance, event } = cause;
     const people: any = {
       ...event?.who,

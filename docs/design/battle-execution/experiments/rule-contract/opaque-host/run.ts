@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { groups, others } from "../kernel/judges";
 import { UNWRITTEN } from "../prototype/settings";
-import { checkControls, checkUnknown } from "./controls";
+import { checkControls, checkSly, checkUnknown } from "./controls";
 import { coreWith } from "./cores";
 import { play, published } from "./play";
 import { PROBED, scenes, units } from "./units";
@@ -148,7 +148,11 @@ function checkEmptied() {
     });
     const silent = playable
       .filter(({ rules }) => rules.some(({ rule }) => rule === unit))
-      .filter((scene) => !play(core, scene, empty).problem)
+      .filter((scene) => {
+        // What stands since before the fight goes with the rule.
+        const left = scene.rules.filter(({ rule, at }) => rule !== unit || !at);
+        return !play(core, scene, empty, left).problem;
+      })
       .map(({ id }) => id);
     report(
       undefined,
@@ -175,8 +179,10 @@ if (what === "scenes") {
 } else if (what === "hidden") checkHidden();
 else if (what === "orders") checkOrders();
 else if (what === "emptied") checkEmptied();
-else if (what === "controls") checkControls(report);
-else if (what === "unknown") checkUnknown(report);
+else if (what === "controls") {
+  checkSly(report);
+  checkControls(report);
+} else if (what === "unknown") checkUnknown(report);
 else if (what === "restarts") void checkRestarts().then(finish);
 else throw new Error(`Unknown check: ${what}`);
 finish();

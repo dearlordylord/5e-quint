@@ -1,0 +1,107 @@
+{
+  "about": "What I think of the 91 Units and the 13 pieces after playing ten of them. Read by hand from the SRD text and the record. Whoever isn't listed holds. Played means in scenes.ts or drawn-scenes.ts.",
+  "units": {
+    "a law is lacking": {
+      "tiny_hut": "Whom a casting can reach. Played. The record also lacks 'if you leave the Emanation' (spells.md:5609)",
+      "rope_trick": "The same: attacks and spells can't pass (spells.md, Rope Trick), and Core offers Reactions through it",
+      "sanctuary": "The compilers drop 'or a damaging spell', which the record has"
+    },
+    "a law stands inside an effect that is handed on": {
+      "jump": "Once on each turn, for 10 feet of movement: frequency and movementCostFeet",
+      "water_walk": "A Bonus Action to pass through the surface: deliberateCost"
+    },
+    "the record leaves a law out, or one word means two things": {
+      "entangle": "The caster doesn't save. Played. The action that frees a Restrained creature has no price here, because it isn't there",
+      "calm_emotions": "The second effect to choose, and what ends it early",
+      "color_spray": "1 round is the end of your next turn here and the start of it for Shield. The compiler takes the start",
+      "fly": "The target falls when the spell ends, and a fall can be answered"
+    },
+    "it begins on a place or a thing and not on somebody": {
+      "silence": "Played as a probe",
+      "darkness": "",
+      "daylight": "",
+      "pass_without_trace": "Whoever is in the aura now, not at the casting",
+      "speak_with_plants": "",
+      "light": "An object",
+      "magic_weapon": "A weapon"
+    }
+  },
+  "pieces": {
+    "phase:attack_roll": {
+      "holds": true,
+      "units": [
+        "eldritch_blast",
+        "fire_bolt",
+        "poison_spray",
+        "scorching_ray",
+        "sorcerous_burst"
+      ],
+      "why": "Not for Ray of Frost, whose record doesn't say how long the Speed is lower, nor for Chill Touch and Starry Wisp, which hide 'until the end of your next turn' inside the effect"
+    },
+    "effect:modify_roll_advantage[whose attack, not said]": {
+      "holds": true,
+      "units": ["blur", "faerie_fire"],
+      "why": "Guiding Bolt also needs 'the next attack roll' and the end of your next turn"
+    },
+    "earlyEnd:target_damaged_by_caster_or_ally": {
+      "holds": true,
+      "units": ["animal_friendship", "charm_person"],
+      "why": "The host says who is an ally"
+    },
+    "family:activation.ongoingFeature": {
+      "holds": true,
+      "units": [
+        "sorcerer_innate_sorcery",
+        "species_dragonborn_draconic_flight",
+        "species_dwarf_stonecunning",
+        "species_goliath_large_form"
+      ],
+      "why": "Together with the next piece"
+    },
+    "lifecycle:fixed_duration": {
+      "holds": true,
+      "units": [],
+      "why": "Together with the piece before"
+    },
+    "effect:damage.timing": {
+      "holds": true,
+      "units": ["acid_arrow"],
+      "why": "Damage that is owed later"
+    },
+    "effect:initiative_swap": {
+      "holds": true,
+      "units": ["alert"],
+      "why": "Before the first turn, so nothing of Core meets it"
+    },
+    "commandCost:bonus_action": {
+      "holds": false,
+      "units": [],
+      "why": "Animate Dead also needs a creature that another one commands, and what it does without a command"
+    },
+    "effect:scale_attack_count": {
+      "holds": false,
+      "units": [],
+      "why": "Two attacks of one action mean nothing while an action has no price"
+    },
+    "effect:offer_ability_substitution_for_ability_checks": {
+      "holds": "open",
+      "units": [],
+      "why": "Core has no ability check that anybody could answer"
+    },
+    "effect:grant_die_token": {
+      "holds": false,
+      "units": [],
+      "why": "Bardic Inspiration answers a failed D20 Test, which is an event that Core lacks"
+    },
+    "family:resource_recovery": {
+      "holds": true,
+      "units": ["bard_font_of_inspiration"],
+      "why": "A spell slot as a price"
+    },
+    "effect:maximize_healing_received": {
+      "holds": true,
+      "units": ["beacon_of_hope"],
+      "why": "No law after all. The host heals and reads its own state"
+    }
+  }
+}

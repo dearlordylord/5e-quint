@@ -385,6 +385,12 @@ export function kernelOf<Step>(
       if (saved !== undefined) (saved ? made : failed).push(id);
     }
     const half = onSuccess === "half_damage";
+    // Unread: what is done only on a failure never runs for whoever saved. If it
+    // were damage and hadn't said so, their half would be lost without a trace.
+    for (const one of half ? onFail : []) {
+      const unread = unreadIn(one);
+      if (unread) for (const id of made) host.possible(id, unread.words);
+    }
     const isDamage = (one: Operation) => {
       const unread = unreadIn(one);
       return unread ? host.tells(unread.words).damage : one.kind === "damage";

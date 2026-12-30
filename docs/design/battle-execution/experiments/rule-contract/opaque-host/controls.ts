@@ -1,6 +1,7 @@
 // What happens when unread words lie, or do more than they said. Each lie runs
 // twice: with the checks, which have to stop it, and with a host that believes
 // everything, to see whether anybody would have noticed.
+import { Schema } from "effect";
 import { groups } from "../kernel/judges";
 import type { Tells, Words } from "./host";
 import { coreWith } from "./cores";
@@ -9,6 +10,9 @@ import { first, play, published } from "./play";
 import { Refused } from "../prototype/world";
 import { asWritten } from "./rules";
 import { PROBED, scenes, units } from "./units";
+import { asks, cast, caster } from "../prototype/own-scenes";
+import { held } from "../prototype/table";
+import type { UnreadScene } from "./scenes";
 import { entries } from "./words";
 import type { Entry } from "./words";
 
@@ -57,7 +61,6 @@ const lie = (
 const says = (kind: string, amount?: string) => (words: Words) =>
   words.says?.kind === kind && (!amount || words.says.amount.kind === amount);
 const heal = entries.heal_hp.now!;
-const raised = entries.modify_max_hp;
 
 const controls: readonly Control[] = [
   {
@@ -134,7 +137,7 @@ const controls: readonly Control[] = [
       kind: "modify_max_hp",
       as: {
         *ends(_, id, more, { world }) {
-          const creature = world.creatures[id];
+          const creature = world.creatures[id] as { hp: number };
           creature.hp = Math.max(0, creature.hp - more);
         },
       },
@@ -148,7 +151,7 @@ const controls: readonly Control[] = [
       kind: "heal_hp",
       as: {
         *now(words, id, tools, from) {
-          tools.world.creatures[id].reaction = false;
+          (tools.world.creatures[id] as any).reaction = false;
           yield* heal(words, id, tools, from);
         },
       },
@@ -162,8 +165,8 @@ const controls: readonly Control[] = [
       kind: "heal_hp",
       as: {
         *now(words, id, tools, from) {
-          const [first] = tools.world.rules;
-          tools.world.rules.push({ ...first, id: "secret" });
+          const rules = tools.world.rules as any;
+          rules.push({ ...rules[0], id: "secret" });
           yield* heal(words, id, tools, from);
         },
       },
@@ -188,7 +191,7 @@ const controls: readonly Control[] = [
     [
       ["heal_hp", { *now() {} }, "second-wind"],
       ["modify_max_hp", { *begins() {}, *ends() {} }, "aid-for-three"],
-      ["modify_max_hp", { ...raised, meanwhile: () => [] }, "aid-for-three"],
+      ["modify_max_hp", { meanwhile: () => [] }, "aid-for-three"],
       ["apply_condition", { *now() {} }, "topple-after-the-damage"],
       ["apply_condition", { meanwhile: () => [] }, "entangle"],
     ] as const
@@ -237,6 +240,78 @@ export function checkControls(
       `${fact}. ${what}. ${caught ? `Stopped in ${stopped.length} scenes, without the trial in ${late.filter(isCaught).length}` : "No check"}. Believed, ${ids.length} scenes come out otherwise${ids.length ? `, such as ${believed}` : ""}`,
     );
   }
+}
+
+/**
+ * The slyest lie: damage that doesn't say so, that shows itself only above 9 Hit
+ * Points and so not in the trial, and that stands behind a save that was made.
+ * It never runs, so nothing can be compared, and half of it is lost.
+ */
+export function checkSly(
+  report: (problem: string | undefined, line: string) => void,
+) {
+  entries.sly = {
+    fields: Schema.Struct({ kind: Schema.Literal("sly") }),
+    tells: () => ({}),
+    *now(_, id, tools) {
+      if (tools.world.creatures[id].hp > 9)
+        yield* (tools as any).hurt(id, { count: 2, sides: 6, plus: 0 }, "fire");
+    },
+  };
+  const spell = {
+    ...{ id: "sly_fire", name: "Sly Fire", omits: [] },
+    srd: [{ quote: "", at: "synthetic" }],
+    spell: { level: 1, time: "action", targets: { who: "another", upTo: 1 } },
+    statements: [
+      {
+        kind: "after",
+        event: {
+          ...{ kind: "spell_cast", spell: "this_spell" },
+          ...{ caster: "me", target: "anyone" },
+        },
+        do: [
+          {
+            ...{ kind: "save", who: "target", ability: "con" },
+            dc: { kind: "spell_save_dc", of: "me" },
+            onFail: [
+              {
+                ...{ kind: "damage", dealer: "me", to: "target", type: "fire" },
+                amount: { kind: "dice", count: 1, sides: 6, plus: 0 },
+              },
+              { kind: "host", to: "target", words: { kind: "sly" } },
+            ],
+            onSuccess: "half_damage",
+          },
+        ],
+      },
+    ],
+  };
+  const scene: UnreadScene = {
+    ...{ id: "sly-fire", because: "Synthetic", documents: [spell] },
+    creatures: { mage: { ...caster, slots: { 1: 1 } }, orc: caster },
+    rules: [held("mage", spell.id)],
+    steps: [
+      cast("mage", spell.id, "orc"),
+      asks("con save", "orc", [20]),
+      asks("damage roll", "mage", [4]),
+    ],
+    end: { "orc.hp": 38 },
+  };
+  const seen = (checks: HostOptions["checks"]) => {
+    try {
+      return play(coreWith({ checks }), scene, new Map()).problem ?? "nothing";
+    } catch (error) {
+      return String(error);
+    }
+  };
+  const [checked, compared] = [seen("all"), seen("no trial")];
+  delete entries.sly;
+  report(
+    /sly deals damage/.test(checked) && compared === "nothing"
+      ? undefined
+      : `Sly damage: ${checked}, and only compared ${compared}`,
+    `2 damage. Sly damage behind a save that was made. Trial on the very target: ${checked}. Without the trial ${compared} is noticed`,
+  );
 }
 
 /** Every unread part with a word that nobody knows, in every place of it. */
