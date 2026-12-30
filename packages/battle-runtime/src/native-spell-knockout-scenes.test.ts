@@ -95,14 +95,25 @@ const chooses = (
     return picked.fill(hole, state);
   });
 
-test("the catalog's melee spell attacks are the six of the SRD's battle spells", () => {
+/** Where a spell's floating weapon appears or moves. */
+const force = (): Answer =>
+  answer("spatialMeleeSpellAttackProxyPosition", (hole) =>
+    spatialMeleeSpellAttackProxyPositionFill({ hole }),
+  );
+const strikes = (by: CombatantId): Answer =>
+  answer("targetChoice", (hole) =>
+    spatialMeleeSpellAttackProxyTargetFill(hole, "", by, orc),
+  );
+
+test("the catalog's melee spell attacks are these five", () => {
   const melee = unitLibrary
     .listUnits()
     .filter((unit) => JSON.stringify(unit).includes('"melee_spell_attack"'))
     .map((unit) => String(unit.id));
-  // Arcane Hand's Clenched Fist (spells.md:549) is no attack in its Unit.
+  // Three more SRD spells make one, and no battle can cast them: Arcane Sword
+  // (spells.md:581) isn't published in the catalog, Arcane Hand's Clenched Fist
+  // (:549) is no attack in its Unit, and Conjure Fey (:1255) has no Unit.
   expect([...melee].sort()).toEqual([
-    "arcane_sword",
     "chill_touch",
     "flame_blade",
     "shocking_grasp",
@@ -432,14 +443,6 @@ describe("every way a melee spell attack is made", () => {
   // spells.md:5173: "one melee spell attack against one creature", at the cast
   // and with a Bonus Action on later turns.
   describe("Spiritual Weapon", () => {
-    const force = (): Answer =>
-      answer("spatialMeleeSpellAttackProxyPosition", (hole) =>
-        spatialMeleeSpellAttackProxyPositionFill({ hole }),
-      );
-    const strikes = (by: CombatantId): Answer =>
-      answer("targetChoice", (hole) =>
-        spatialMeleeSpellAttackProxyTargetFill(hole, "", by, orc),
-      );
     const priest = () => caster(wizard, 20, "cleric", ["spiritual_weapon"]);
     test("at the cast", () => {
       const at = battle([priest(), victim()]);

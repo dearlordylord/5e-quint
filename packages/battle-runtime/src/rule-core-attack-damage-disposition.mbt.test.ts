@@ -490,10 +490,11 @@ function resolveSpellAttackHit(
   });
 }
 
-function offersKnockOut(
-  hole: Extract<BattleHole, { readonly kind: "attackDamageDisposition" }>,
-): boolean {
-  return hole.choices.some(({ kind }) => kind === "knockOut");
+function offersKnockOut(hole: BattleHole): boolean {
+  return (
+    hole.kind === "attackDamageDisposition" &&
+    hole.choices.some(({ kind }) => kind === "knockOut")
+  );
 }
 
 type SnapshotCombatant = Extract<
