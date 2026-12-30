@@ -2008,7 +2008,6 @@ function retainedOriginalMoveMatchesDebit(
     currentActorId(state) === moverId &&
     movement.moverId === moverId &&
     movement.spendsTurnMovement &&
-    movement.carriedCreature === undefined &&
     movement.movementCostFeet > 0 &&
     movement.movementCostFeet <= mover.movementSpentFeet
   );

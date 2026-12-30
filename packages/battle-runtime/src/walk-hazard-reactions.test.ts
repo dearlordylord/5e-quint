@@ -22,9 +22,13 @@
 //   "the person at the game table whose turn it is decides" (rules-glossary.md:1297).
 //   The battle doesn't ask: the mover comes first. A Reaction to the one damage
 //   can't undo the feet that the other one has already travelled.
+import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
+  characterBattleFeatureInitForTest,
+  classLevel,
   rageResource,
+  wizardSpellcasting,
   supportedBattleUnitRef,
   unitFeatureDecisionFill,
   unitLibrary,
@@ -44,6 +48,11 @@ import {
 import { battleLineDirectionId, type CombatantId } from "./identity.ts";
 import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
 import {
+  statBlockCreature,
+  statBlockWithCreatureType,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  savingThrowOutcomeFill,
   directedMoveDirectionChoiceFill,
   jumpSpellTargetListFill,
   spellTargetListFill,
@@ -103,6 +112,17 @@ const outcome = (t: HuntTable, id: CombatantId = A) => {
 };
 const wentFeet = (...feet: readonly number[]) =>
   feet.map((cost) => ({ moverId: A, feet: cost }));
+
+const answersBlindness = (t: HuntTable) => {
+  if (t.asks().includes("spellTargetList"))
+    return t.answer(
+      spellTargetListFill(t.hole("spellTargetList"), B, "blindness_deafness", [
+        A,
+      ]),
+    );
+  if (t.asks() === "savingThrowOutcome") return t.save(A);
+  throw new Error(`Blindness asks ${t.asks()}.`);
+};
 
 describe.each(PLAYS)("%s", (_play, saved) => {
   describe("a readied step in B's turn", () => {
@@ -207,14 +227,26 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   });
 
   describe("a commanded walk", () => {
-    const commanded = (option: "approach" | "flee", hitPoints = 40) => {
+    const commanded = (
+      option: "approach" | "flee",
+      hitPoints = 40,
+      blinded = false,
+    ) => {
       const t = among(
         saved,
+        ...(blinded
+          ? [person(B, 60, 40, spells(["blindness_deafness"], 2))]
+          : []),
         druid(D, 50),
         person(E, 45, 40, spells(["command"])),
         person(C, 40, 20, rayOfFrost),
         person(A, 30, 40, { currentHp: hitPoints }),
       );
+      if (blinded) {
+        t.cast("blindness_deafness");
+        while (t.asks() !== "nothing") answersBlindness(t);
+        t.endTurn(B);
+      }
       spikesOf(t, D);
       t.endTurn(D);
       t.cast("command");
@@ -270,6 +302,22 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       frosts(t);
       expect(outcome(t)).toEqual({ hp: 23, moved: wentFeet(30) });
       expect(turnOf(t)).toBe(D);
+    });
+
+    // spells.md, "Blindness/Deafness": "At the end of each of its turns, the
+    // target repeats the save".
+    test("Flee: A repeats a save at the end of that turn", () => {
+      const t = commanded("flee", 40, true);
+      flees(t, 15);
+      hurtsAndPasses(t, [2, 2]);
+      hurtsAndPasses(t, [2, 2]);
+      hurts(t, [2, 2]);
+      frosts(t);
+      expect(t.asks()).toBe("savingThrowOutcome");
+      expect(turnOf(t)).toBe(A);
+      t.save(A, true);
+      expect(outcome(t)).toEqual({ hp: 23, moved: wentFeet(30) });
+      expect(turnOf(t)).toBe(B);
     });
 
     test("Flee: stopped by the Ray, A flees on with what is left", () => {
@@ -396,6 +444,101 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       hurts(t, [2, 2]);
       expect(outcome(t)).toEqual({ hp: 32, moved: wentFeet(20) });
       expect(turnOf(t)).toBe(A);
+      expect(offers(t, "move")).toBe(true);
+    });
+  });
+
+  // classes.md:2225: "For that duration, it tries to move as far from you as it can
+  // on its turns. This effect ends early on the creature if it takes any damage".
+  // The first spikes free it, so it finishes its route and keeps its turn (A96).
+  describe("the flight from Turn Undead", () => {
+    const turned = () => {
+      const turnUndead = unitLibrary.requireUnit("cleric_turn_undead");
+      const classLevels = [
+        { className: "cleric" as const, level: classLevel(2) },
+      ];
+      const t = among(
+        saved,
+        druid(D, 50),
+        person(E, 45, 40, {
+          classLevels,
+          characterUnitRefs: [supportedBattleUnitRef(turnUndead)],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(turnUndead, classLevels),
+          ],
+          resources: [
+            {
+              unit: unitLibrary.requireUnit("cleric_channel_divinity"),
+              usesRemaining: 2,
+            },
+          ],
+          spellcasting: {
+            ...wizardSpellcasting(),
+            spellcastingSource: {
+              tag: "classSpellcasting",
+              className: "cleric",
+              abilityModifier: 3,
+            },
+          },
+        }),
+        person(C, 40, 20, rayOfFrost),
+        statBlockCreature({
+          combatantId: A,
+          statBlock: statBlockWithCreatureType("undead"),
+          initiative: 30,
+        }),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      const act = t.acts().find(({ subject }) => subject.tag === "unitFeature");
+      if (act === undefined) throw new Error("Expected Turn Undead.");
+      t.begin(act.subject);
+      const save = t.hole("savingThrowOutcome");
+      if (
+        !("targetSpatialFactRequest" in save) ||
+        save.targetSpatialFactRequest === undefined
+      )
+        throw new Error("Expected the question who is near.");
+      t.answer({
+        ...savingThrowOutcomeFill(save, [
+          { targetId: A, succeeded: false, withoutRoll: true },
+        ]),
+        spatialFacts: [{ ...save.targetSpatialFactRequest, targetId: A }],
+      });
+      t.endTurn(E);
+      t.cast("ray_of_frost", "ready", "afterDamage");
+      t.endTurn(C);
+      return t;
+    };
+    const flees = (t: HuntTable, feet: number) => {
+      t.begin(commandOffered(t, "executeCompelledFlee"));
+      goesOn(t, feet, {
+        compelledFlee: {
+          kind: "compelledFleeFastestAvailableRouteAwayFromSource",
+        },
+      });
+    };
+
+    test("the spikes free it, and it still finishes its route", () => {
+      const t = turned();
+      const before = t.hp(A);
+      flees(t, 10);
+      hurtsAndPasses(t, [1, 1]);
+      hurtsAndPasses(t, [1, 1]);
+      expect(outcome(t)).toEqual({ hp: before - 4, moved: wentFeet(20) });
+      expect(turnOf(t)).toBe(A);
+      expect(offers(t, "move")).toBe(true);
+    });
+
+    test("stopped by the Ray, it is free and isn't asked again", () => {
+      const t = turned();
+      const before = t.hp(A);
+      flees(t, 15);
+      hurts(t, [1, 1]);
+      frosts(t);
+      expect(outcome(t)).toEqual({ hp: before - 7, moved: wentFeet(10) });
+      expect(turnOf(t)).toBe(A);
+      expect(offers(t, "executeCompelledFlee")).toBe(false);
       expect(offers(t, "move")).toBe(true);
     });
   });
@@ -579,7 +722,8 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   });
 
   // classes.md:304: "As part of the Bonus Action you take to enter your Rage, you
-  // can move up to half your Speed."
+  // can move up to half your Speed." Rage has begun, so A has "Resistance to
+  // Bludgeoning, Piercing, and Slashing damage" (classes.md:242): 2 of each 4.
   describe("Instinctive Pounce", () => {
     const pounces = () => {
       const t = among(
@@ -613,7 +757,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       const t = pounces();
       hurtsAndPasses(t, [2, 2]);
       hurtsAndPasses(t, [2, 2]);
-      expect(outcome(t)).toEqual({ hp: 32, moved: wentFeet(20) });
+      expect(outcome(t)).toEqual({ hp: 36, moved: wentFeet(20) });
       expect(t.creature(A).activeOngoingFeatureOccurrences.size).toBe(1);
     });
 
@@ -622,7 +766,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       const t = pounces();
       hurts(t, [2, 2]);
       frosts(t);
-      expect(outcome(t)).toEqual({ hp: 31, moved: wentFeet(10) });
+      expect(outcome(t)).toEqual({ hp: 33, moved: wentFeet(10) });
       expect(t.creature(A).activeOngoingFeatureOccurrences.size).toBe(1);
     });
   });
@@ -631,13 +775,18 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   // its Reaction, if available, to move as far away from you as it can". The walk
   // comes immediately, so the answer to the spell's own damage waits for it.
   describe("Dissonant Whispers", () => {
-    const flees = (feet: number, hitPoints = 40) => {
+    const flees = (
+      feet: number,
+      hitPoints = 40,
+      left: readonly ReturnType<typeof person>[] = [],
+    ) => {
       const t = among(
         saved,
         druid(D, 50),
         person(C, 40, 20, rayOfFrost),
         person(E, 35, 40, spells(["dissonant_whispers"])),
         person(A, 30, 40, { currentHp: hitPoints }),
+        ...left,
       );
       spikesOf(t, D);
       t.endTurn(D);
@@ -647,7 +796,12 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       if (t.asks() === "targetChoice") t.spellTarget(E, A);
       t.save(A);
       t.damage([1, 1, 1]);
-      goesOn(t, feet);
+      goesOn(t, feet, {
+        provokedOpportunityAttacks: left.map(({ combatantId }) => ({
+          reactorId: combatantId,
+          distanceFeet: movementFeet(5),
+        })),
+      });
       return t;
     };
 
@@ -678,6 +832,52 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       t.pass(C);
       expect(outcome(t)).toEqual({ hp: 0, moved: wentFeet(10) });
       expect(turnOf(t)).toBe(E);
+    });
+
+    test("a readied one goes the same way in B's turn", () => {
+      const t = among(
+        saved,
+        druid(D, 50),
+        person(C, 40, 20, rayOfFrost),
+        person(E, 35, 40, spells(["dissonant_whispers"])),
+        person(A, 30, 40, longsword),
+        person(B, 20, 40),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      t.cast("ray_of_frost", "ready", "afterDamage");
+      t.endTurn(C);
+      t.cast("dissonant_whispers", "ready", "attackHit");
+      t.endTurn(E);
+      t.attack(A, "Longsword", B, 18);
+      t.take(E, "releaseReadiedSpell");
+      if (t.asks() === "targetChoice") t.spellTarget(E, A);
+      t.save(A);
+      t.damage([1, 1, 1]);
+      goesOn(t, 15);
+      hurts(t, [2, 2]);
+      frosts(t);
+      expect(t.hp(A)).toBe(40 - 3 - 4 - 5);
+      // A's own attack, which the spell interrupted, goes on.
+      expect(t.asks()).toBe("rolledDice");
+      t.damage([4]);
+      expect(t.asks()).toBe("nothing");
+      expect(t.moves()).toEqual(wentFeet(10));
+      expect(t.hp(B)).toBeLessThan(40);
+      expect(turnOf(t)).toBe(A);
+    });
+
+    test("an Opportunity Attack comes before the spikes", () => {
+      const t = flees(10, 40, [person(B, 20, 40, longsword)]);
+      expect(t.asks()).toBe("opportunityAttack? B:opportunityAttack");
+      t.take(B, "opportunityAttack");
+      t.roll(18);
+      t.damage([5]);
+      while (t.asks() === RAY_OFFER) t.pass(C);
+      hurtsAndPasses(t, [2, 2]);
+      hurtsAndPasses(t, [2, 2]);
+      t.pass(C);
+      expect(outcome(t)).toEqual({ hp: 21, moved: wentFeet(20) });
     });
   });
 });
