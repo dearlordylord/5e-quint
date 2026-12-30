@@ -944,4 +944,24 @@ const add = (...cases: Case[]) => deck.push(...cases);
   );
 }
 
+// Each pass above that depends on one rule loses that rule and keeps the rest
+// of its expectation.
+const removals: readonly (readonly [string, readonly Rules[]])[] = [
+  ["relentless-concentration/installed-first", [relentlessEndurance]],
+  ["burning-heroism/burning-first-given", [concentration]],
+  ["acid-arrow-sleep/acid-first-given", [sleepEndsOnDamage]],
+  ["caster-falls-at-turn-end/acid-first-given", [concentration]],
+  ["bane-rebuke/concentration-first-given", [concentration]],
+];
+for (const [id, removed] of removals) {
+  const passing = deck.find((entry) => entry.id === id);
+  if (!passing) throw new Error(`No case ${id}`);
+  add({
+    ...passing,
+    id: `${id}/removal`,
+    kind: "removal",
+    rules: passing.rules.filter((rule) => !removed.includes(rule)),
+  });
+}
+
 export const cases: readonly Case[] = deck;
