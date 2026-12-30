@@ -2106,6 +2106,7 @@ function scalarBuffTemporaryHitPointChoiceHole(input: {
 type ScalarBuffTemporaryHitPointSettlement =
   | {
       readonly tag: "ready";
+      /** What each creature gets that doesn't keep its own instead. */
       readonly amounts: ReadonlyMap<CombatantId, Hp>;
     }
   | { readonly tag: "result"; readonly result: BattleResolutionResult };
@@ -2148,12 +2149,8 @@ function scalarBuffTemporaryHitPointSettlement(
       continue;
     }
     answered.add(hole.holeId);
-    amounts.set(
-      recipientId,
-      choice.value === "replaceWithGranted"
-        ? grantedTemporaryHitPoints
-        : recipient.tempHp,
-    );
+    if (choice.value === "replaceWithGranted")
+      amounts.set(recipientId, grantedTemporaryHitPoints);
   }
   if (answered.size !== choices.length) {
     return {
