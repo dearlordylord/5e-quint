@@ -85,7 +85,7 @@
       "module/binding:zeroHitPointConcentrationTeardown": 9
     },
     "packages/battle-runtime/src/battle-reducer/combatant-removal.ts": {
-      "module/binding:removeCombatantsFromBattle": 12
+      "module/binding:removeCombatantsFromBattle": 10
     },
     "packages/battle-runtime/src/battle-reducer/companion-lifecycle-procedures.ts": {
       "module/binding:deliverTouchSpellThroughSpawnedCompanion": 9
@@ -352,7 +352,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
       "module/binding:chainedSpellFillSet": 35,
-      "module/binding:resolveChainedSpellAttackDamageAct": 58
+      "module/binding:resolveChainedSpellAttackDamageAct": 57
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
