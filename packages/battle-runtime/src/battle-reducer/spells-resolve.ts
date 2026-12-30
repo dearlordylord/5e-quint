@@ -5140,6 +5140,14 @@ export function resolveBonusActionDashSpellAct(
     );
   }
   /* v8 ignore stop -- @preserve */
+  const preventedReason = preventedCastReason("bonus-action Dash effect", {
+    state: input.state,
+    actor,
+    invocation,
+  });
+  if (preventedReason !== undefined) {
+    return invalidResult(input.state, "staleSubject", preventedReason);
+  }
   const castingState = stateAfterCastingStarts({
     state: input.state,
     casterId: subject.actorId,

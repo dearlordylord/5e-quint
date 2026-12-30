@@ -55,12 +55,6 @@ module battleRuntimeEnclosingBarrierMbt {
     not(state.qSlotSpent),
   }
 
-  // Resilient Sphere needs Concentration, so the caster's earlier barrier is
-  // gone "the moment you start casting" (rules-glossary.md:455), and no longer
-  // stands between the caster and the targets that it then picks.
-  pure def afterCastingStarts(state: BarrierWitnessState): Barriers =
-    afterConcentrationEnds(state.qBarriers, actor(state))
-
   pure def observed(state: BarrierWitnessState): BarrierWitnessState = {
     val turnOf = actor(state)
     val barriers = state.qBarriers
@@ -69,7 +63,7 @@ module battleRuntimeEnclosingBarrierMbt {
       ...state,
       qEnclosed: CREATURES.filter(creature => isEnclosed(barriers, creature)),
       qCastTargets: CREATURES.filter(creature =>
-        casts and canTarget(afterCastingStarts(state), turnOf, creature, MediumSize)
+        casts and canTarget(barriers, turnOf, creature, MediumSize)
       ),
       qPlacesArea: casts and canPlaceArea(barriers, turnOf),
       qAttackTargets: CREATURES.exclude(Set(turnOf)).filter(creature =>
@@ -117,7 +111,7 @@ module battleRuntimeEnclosingBarrierMbt {
       if (willing or target == actor(qState)) Willing
       else if (succeeds) SaveSucceeded
       else SaveFailed
-    val casts = canTarget(afterCastingStarts(qState), actor(qState), target, MediumSize)
+    val casts = canTarget(qState.qBarriers, actor(qState), target, MediumSize)
     qState' = observed({
       ...qState,
       qActed: casts,

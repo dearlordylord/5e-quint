@@ -4,6 +4,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
@@ -32,6 +33,22 @@ export function stateAfterCastingStarts(casting: SpellCasting): BattleState {
     stateAfterVerbalComponent(casting),
     casting.casterId,
     casting.invocation,
+  );
+}
+
+/**
+ * The creatures that only the end of the old spell brings into the caster's
+ * reach. Whom a casting can target is settled as it starts, so they are no
+ * targets of it.
+ */
+export function broughtIntoReach(
+  before: BattleState,
+  after: BattleState,
+  casterId: CombatantId,
+): readonly CombatantId[] {
+  const reached = combatantIdsReachableBy(before, casterId);
+  return combatantIdsReachableBy(after, casterId).filter(
+    (id) => !reached.includes(id),
   );
 }
 

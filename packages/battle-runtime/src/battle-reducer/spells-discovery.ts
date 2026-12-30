@@ -12,6 +12,7 @@ import {
 import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
 import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
+import { broughtIntoReach } from "./spell-cast-declaration.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -404,14 +405,18 @@ export function discoverSupportedSpellInvocations(
       if (!naturalTurnResourceAvailable && !quickenedTurnResourceAvailable) {
         return [];
       }
-      // The offer names the questions that the casting will ask.
+      // The offer names the questions that the casting will ask, and only the
+      // targets that its caster reaches before the old spell ends.
+      const started = stateAfterConcentrationCastingStarts(
+        state,
+        actorId,
+        executionInvocation,
+      );
       return discoverRegisteredSpellProcedureCastAct(
         executionRegistry,
-        stateAfterConcentrationCastingStarts(
-          state,
-          actorId,
-          executionInvocation,
-        ),
+        broughtIntoReach(state, started, actorId).length === 0
+          ? started
+          : state,
         actorId,
         executionInvocation,
       );
