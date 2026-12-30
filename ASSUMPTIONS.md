@@ -45,6 +45,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A200](docs/assumptions/rolls-hits-and-reactions.md#a200-fire-shields-damage-is-damage-from-the-shielded-creature): Fire Shield's damage is damage from the shielded creature
 - [A201](docs/assumptions/rolls-hits-and-reactions.md#a201-stones-endurance-is-offered-once-an-attacks-damage-is-rolled-and-reduces-it-before-resistance): Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
 - [A202](docs/assumptions/rolls-hits-and-reactions.md#a202-cleaves-or-horde-breakers-attack-that-a-ward-makes-its-attacker-lose-is-spent): Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
+- [A226](docs/assumptions/rolls-hits-and-reactions.md#a226-a-readied-attack-that-a-ward-stops-can-turn-to-another-creature-it-reaches): A readied attack that a ward stops can turn to another creature it reaches
 
 ### Stat Block Attacks and On-Hit Effects
 
