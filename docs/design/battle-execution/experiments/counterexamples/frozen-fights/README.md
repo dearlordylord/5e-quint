@@ -58,8 +58,44 @@ tried. Three are taken. One is the surplus Uncanny Dodge of scene 9. In
 for the second, and so is the Cleric's first Concentration save for the second.
 Both questions of a turn have the same `holeId`, so nothing in the answer says
 which attack it means. A host that sends an answer twice can thus answer the next
-question. Whether MCP guards against that was not checked. The owner is the
-naming of the holes and of the interrupt decision (`battle:interrupt:decision`).
+question.
+
+**Can that happen to a player over MCP?** Yes, on both tool surfaces, until the
+repair below. A test client played small games and sent every earlier call again
+at every later point. These repeats were taken for a later question:
+
+| Game                                    | Taken again                                                                                              |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Extra Attack                            | Target, attack roll, Shield's decision, Concentration save                                               |
+| An Ape's two Fists, an Ogre's two turns | The same and the damage dice                                                                             |
+| Three rays of Scorching Ray             | Shield's decision, for each later ray                                                                    |
+| Two Opportunity Attacks on one walk     | Attack roll, damage dice, Concentration save on ChatGPT. The regular tools name the reactor and refused. |
+| Two walks of one turn                   | The walk, which then moved the creature another 10 feet                                                  |
+| Fireball on two concentrating targets   | Nothing. The ids already name the target.                                                                |
+
+On the regular tools the Ogre's game stopped at a crash with a cause of its own,
+a second Haste on oneself, so its row comes from ChatGPT.
+
+We first looked for the owner in the naming of the holes and of the interrupt
+decision (`battle:interrupt:decision`). But the Runtime already tells the two
+questions apart: a host submits an answer with a transaction token, and the old
+token still leads to the old question. MCP keeps the token itself and paired every
+answer with the current one. There the identity was lost.
+
+So the tools show each question under an id with a mark, such as
+`battle:attack:roll@3.2`: the third act begun at this table, and the second time
+that it asks this. Both numbers come from what a saved game holds anyway. The
+Runtime's ids stay as they are. A repeat is refused, and the refusal carries the
+battle as it stands, so the host goes on from it. Renaming the ids in the Runtime
+instead would have touched about 84 production files.
+
+What this doesn't do: an act that asks nothing, such as End Turn, names no
+question on the regular tools. And a host that keeps an old list of reports has to
+take the next one from the latest reply.
+
+[Plays](../../../../../../packages/mcp/src/repeated-answers-play.test.ts),
+[model](../../../../../../packages/mcp/repeated-answers.mbt.qnt) and
+[rule for hosts without MCP](../../../../../../packages/battle-runtime/README.md#runtime-protocol).
 
 ## What counts as agreement
 
