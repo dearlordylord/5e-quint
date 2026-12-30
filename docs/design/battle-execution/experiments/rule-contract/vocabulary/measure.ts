@@ -1,5 +1,5 @@
 // Counts the words of the coded rules and of the same Units in packages/surface.
-// Run: pnpm exec tsx measure.ts [words|curve|stability|units]
+// Run: pnpm exec tsx measure.ts [words|curve|alone|units|stability|again]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -418,6 +418,10 @@ if (show("words")) {
       `${level}\t${all.size} words\t${once(all)} used once (${percent(once(all), all.size)})`,
     );
   }
+  for (const level of levels)
+    console.log(
+      `the twenty written rules alone, ${level}: ${count(written.map((id) => wordsOf(byId.get(id)!.skeleton, level))).size}`,
+    );
   const laws = count(coded.map((unit) => new Set(unit.laws)));
   console.log(
     `laws of Core\t${laws.size}\t${once(laws)} met once\t${coded.filter((u) => u.laws.length > 0).length} rules need one`,
@@ -509,6 +513,34 @@ if (show("curve")) {
   }
 }
 
+if (show("alone")) {
+  const uses = count(coded.map((unit) => wordsOf(unit.skeleton, "middle")));
+  const others = readJson(join(here, "second-users.json")).words as Record<
+    string,
+    string | null
+  >;
+  const alone = [...uses].filter(([, n]) => n === 1).map(([word]) => word);
+  const user = (word: string) =>
+    coded.find((unit) => wordsOf(unit.skeleton, "middle").has(word))!.id;
+  if (alone.sort().join() !== Object.keys(others).sort().join())
+    throw new Error("second-users.json does not match the words used once");
+  for (const [word, other] of Object.entries(others))
+    if (
+      other !== null &&
+      (other === user(word) || !frame.some((unit) => unit.id === other))
+    )
+      throw new Error(`${word}: ${other} is not another Unit of the frame`);
+  const none = alone.filter((word) => others[word] === null);
+  const inSample = none.filter((word) => sampleIds.includes(user(word)));
+  console.log(
+    `\n== Words that one coded rule uses: ${alone.length}. No other Unit of the frame was found for ${none.length} ==`,
+  );
+  console.log(none.map((word) => `${word} (${user(word)})`).join(", "));
+  console.log(
+    `${inSample.length} of them belong to the ${sampleIds.length} random rules, so about ${round((inSample.length / sampleIds.length) * frame.length)} in the whole frame of ${frame.length}`,
+  );
+}
+
 if (show("units")) {
   const uses = count(coded.map((unit) => wordsOf(unit.skeleton, "middle")));
   for (const unit of coded) {
@@ -552,3 +584,7 @@ if (show("stability") && existsSync(join(here, "recoded.json"))) {
     );
   }
 }
+
+/** The fifteen rules of the second pass, drawn apart from the sample. */
+if (command === "again")
+  console.log(shuffled(sampleIds, random(2026)).slice(0, 15).join(" "));
