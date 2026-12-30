@@ -302,6 +302,7 @@ describe("Cutting Words on a successful Hide check", () => {
         combatants: new Map(state.combatants).set(otherBardId, {
           ...fallen,
           hp: Hp(0),
+          positiveHpUnconscious: null,
           zeroHpLifecycle: { policy: "usesDeathSavingThrows", deathSaves },
         }),
       } as const satisfies BattleState;
@@ -335,7 +336,10 @@ describe("Cutting Words on a successful Hide check", () => {
       subject,
       check,
       total: 12,
-      fill: abilityCheckFill(check, 12, [check.helperReachRequest]),
+      fill: {
+        ...abilityCheckFill(check, 12),
+        spatialFacts: [check.helperReachRequest],
+      },
       answered: [whom],
     });
 
