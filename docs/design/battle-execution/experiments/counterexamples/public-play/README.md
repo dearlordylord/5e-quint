@@ -1,7 +1,7 @@
 # Where does an ordinary low-level battle go wrong over the public tools?
 
 Seven whole battles went from character creation to the sheets after End
-Battle, on both tool surfaces. None got stuck, lost a question or charged a cost
+Battle, on both tool surfaces. None got stuck, refused a right answer or charged a cost
 twice. Six offers or omissions contradict the SRD. Each has a red test in
 [hunt-play-findings.test.ts](../../../../../../packages/mcp/src/hunt-play-findings.test.ts).
 
@@ -114,11 +114,12 @@ movement and conditions after it.
 | Druid 5, Fighter 2 against two Wolves                | 4      | 90    | Opportunity Attack     | Too few dice             | Entangle, Spike Growth and Moonbeam in turn                    |
 
 A second search let a program take offered acts at random. It answered from the
-same table facts and kept its own books of Reactions, slots, Hit Points and turn
-order. It played 80 games over 12,635 calls with twelve classes, and 35 reached
-their seventh round. It found the
-sixth case and met the fourth on its own. No creature paid twice, moved past its
-Speed or acted out of turn. Three notes of a Reaction spent unasked were two spells
+same table facts and checked Reactions, slots, the Hit Point range and turn order
+after every call. It played 80 games over 12,635 calls with twelve classes, and 35
+reached their seventh round. It found the sixth case and met the fourth on its own.
+Otherwise no creature lost a slot or a Reaction that it hadn't used, or acted out of
+turn. It did not check damage totals or movement.
+Three notes of a Reaction spent unasked were two spells
 released as in the fourth case and one Dissonant Whispers, which spends it by rule.
 About half the games stopped early, at a question the program had no answer for or
 at the server's limit of 120 calls a minute. Those questions remain untested here.
