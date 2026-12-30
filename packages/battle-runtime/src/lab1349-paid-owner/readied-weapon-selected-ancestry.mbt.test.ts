@@ -5,6 +5,7 @@ import {
   stateCheck, stringLiteralField,
 } from "../battle-runtime-mbt-driver-kit.test-support.ts";
 import * as core from "../battle-core-wait.ts";
+import * as transactions from "../battle-runtime-transaction.ts";
 import { snapshotBattle } from "../battle-reducer/battle-snapshot.ts";
 import { interruptCheckpointIdentity } from "../battle-reducer/interrupt-checkpoint-identity.ts";
 import type { BattleResolutionResult } from "../battle-state-execution.ts";
@@ -108,6 +109,20 @@ test.each([false, true].flatMap((saved) => [false, true].map((use) => ({ saved, 
 test.each([false, true])("a selected child cannot skip another selected owner (saved=%s)", (saved) => {
   const latest = selected();
   const write = core.withCoreControl;
+  const read = core.coreControl;
+  const seen = new WeakSet<object>();
+  let childResumeCount: (() => number) | undefined;
+  vi.spyOn(core, "coreControl").mockImplementation((result) => {
+    const control = read(result);
+    if (control?.kind === "boundCorePause" && control.binding.subject.tag === "runtimeCommand" &&
+      control.binding.subject.command === "releaseReadiedAttack" && control.binding.subject.reactorId === C &&
+      !seen.has(control.pause)) {
+      seen.add(control.pause);
+      const resume = vi.spyOn(control.pause, "resume");
+      childResumeCount = () => resume.mock.calls.length;
+    }
+    return control;
+  });
   let armed = false;
   let injected = false;
   function inject<T extends BattleResolutionResult>(result: T,
@@ -147,7 +162,25 @@ test.each([false, true])("a selected child cannot skip another selected owner (s
   expect(latest()).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
   expect(latest()?.resolution.session.state).toEqual(before);
   table.roll(14, 9);
+  const resumedChild = childResumeCount;
+  if (resumedChild === undefined) throw new Error("Expected C's actual accepted pause.");
+  expect(resumedChild()).toBe(0);
+  const settleSelected = vi.mocked(transactions.settleBattleRuntimeTransaction).getMockImplementation();
+  if (settleSelected === undefined) throw new Error("Expected the selected dependency.");
+  let childInput: Parameters<typeof transactions.settleBattleRuntimeTransaction>[0] | undefined;
+  vi.mocked(transactions.settleBattleRuntimeTransaction).mockImplementation((input) => {
+    childInput = input;
+    return settleSelected(input);
+  });
   table.damage([4]);
+  expect(resumedChild()).toBe(1);
+  const afterChild = table.state();
+  if (childInput === undefined) throw new Error("Expected the actual accepted C damage input.");
+  expect(settleSelected(childInput)).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+  expect(resumedChild()).toBe(1);
+  expect(table.state()).toBe(afterChild);
+  expect(table.window().decisionHole.trigger).toBe("afterDamage");
+  expect([table.hp(A), table.hp(B), slotsSpent(table, B)]).toEqual([23, 25, 0]);
   rebukeDamage(table);
   finishSlow(table, true);
   expect(project(table)).toMatchObject({ question: "done", attackerHp: 12,
