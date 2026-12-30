@@ -73,8 +73,10 @@ at every later point. These repeats were taken for a later question:
 | Two walks of one turn                   | The walk, which then moved the creature another 10 feet                                                  |
 | Fireball on two concentrating targets   | Nothing. The ids already name the target.                                                                |
 
-On the regular tools the Ogre's game stopped at a crash with a cause of its own,
-a second Haste on oneself, so its row comes from ChatGPT.
+A game saved after every call and opened again gave the same. One repeat, the
+Wizard's Haste on itself, first crashed the regular tools. That had a cause of its
+own, which any second Haste on oneself met: the turn kept an action of the spell
+that had ended.
 
 We first looked for the owner in the naming of the holes and of the interrupt
 decision (`battle:interrupt:decision`). But the Runtime already tells the two
