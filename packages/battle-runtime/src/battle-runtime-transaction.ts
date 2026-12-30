@@ -1647,16 +1647,8 @@ function retainedSpellAttackSequenceWindowIssue(
   rays: RetainedRays | undefined,
   fills: readonly BattleFill[],
 ): string | null {
-  if (entry.kind === "replayContinuation") {
-    const { trigger } = entry.handledInterruptOccurrence;
-    return trigger === "attackHit" ||
-      (trigger === "afterDamage" &&
-        rays !== undefined &&
-        !progress.hitWindowHandled &&
-        progress.afterDamageEvents.length > 0)
-      ? null
-      : "Saved spell attack sequence replay does not resume a matching window.";
-  }
+  if (entry.kind === "replayContinuation")
+    return retainedSpellAttackSequenceReplayIssue(entry, progress, rays);
 
   const frame = entry.frame;
   if (frame.trigger === "afterDamage")
@@ -1673,6 +1665,22 @@ function retainedSpellAttackSequenceWindowIssue(
     frame.attackRollHoleId === attackRollHoleId
     ? null
     : "Saved spell attack sequence progress does not match its attack-hit window.";
+}
+
+/** A replay follows a hit's window, or the damage window of an earlier ray. */
+function retainedSpellAttackSequenceReplayIssue(
+  entry: Extract<RetainedSequenceWindow, { kind: "replayContinuation" }>,
+  progress: BattleSpellAttackSequenceProgress,
+  rays: RetainedRays | undefined,
+): string | null {
+  const { trigger } = entry.handledInterruptOccurrence;
+  return trigger === "attackHit" ||
+    (trigger === "afterDamage" &&
+      rays !== undefined &&
+      !progress.hitWindowHandled &&
+      progress.afterDamageEvents.length > 0)
+    ? null
+    : "Saved spell attack sequence replay does not resume a matching window.";
 }
 
 /** The one damage window a sequence stops at: that of the attack just settled. */

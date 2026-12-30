@@ -344,7 +344,7 @@
       "module/binding:resolveAttackBurstSaveDamageSpellAct": 78
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
-      "module/binding:resolveSpellAttackSequenceAct": 20,
+      "module/binding:resolveSpellAttackSequenceAct": 19,
       "module/binding:resolveSpellAttackSequenceCreaturePart": 55,
       "module/binding:resolveSpellAttackSequenceObjectPart": 18
     },

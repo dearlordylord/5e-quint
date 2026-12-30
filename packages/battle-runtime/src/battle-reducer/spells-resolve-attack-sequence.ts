@@ -275,8 +275,7 @@ export function resolveSpellAttackSequenceAct(input: {
     const beforePart: BattleSpellAttackSequenceProgress = {
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       partIndex: Index(partIndex),
-      hitWindowHandled:
-        progress?.partIndex === partIndex && progress.hitWindowHandled,
+      hitWindowHandled: resumesAfterHitWindow(progress, partIndex),
       objectDamages,
       afterDamageEvents,
       completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
@@ -312,26 +311,23 @@ export function resolveSpellAttackSequenceAct(input: {
     for (const holeId of resolved.usedExtraFillHoleIds) {
       usedExtraFillHoleIds.add(holeId);
     }
-    unansweredDamage = [...unansweredDamage, ...resolved.afterDamageEvents];
     if (resolved.sequenceStopped) break;
-    if (partIndex + 1 < input.fillSet.attackSequencePartFills.length) {
-      const reaction = openSpellAttackSequencePartDamageWindow(
-        input,
-        state,
-        resolved.afterDamageEvents,
-        {
-          sourceProcedureRef: input.invocation.sourceProcedureRef,
-          partIndex: Index(partIndex + 1),
-          hitWindowHandled: false,
-          objectDamages,
-          afterDamageEvents,
-          completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
-          ...nonEmptyArrayProperty("shovePushes", [...shovePushes]),
-        },
-      );
-      if (reaction.tag === "opened") return reaction.result;
-      if (reaction.tag === "nobodyReacts") unansweredDamage = [];
-    }
+    const reactions = reactionsToSpellAttackSequencePart(
+      input,
+      state,
+      [...unansweredDamage, ...resolved.afterDamageEvents],
+      {
+        sourceProcedureRef: input.invocation.sourceProcedureRef,
+        partIndex: Index(partIndex + 1),
+        hitWindowHandled: false,
+        objectDamages,
+        afterDamageEvents,
+        completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
+        ...nonEmptyArrayProperty("shovePushes", [...shovePushes]),
+      },
+    );
+    if (reactions.tag === "opened") return reactions.result;
+    unansweredDamage = reactions.unanswered;
   }
   const unusedExtraFill = [
     ...input.input.fills.filter(isDamageRelationshipAnswer),
@@ -367,27 +363,33 @@ export function resolveSpellAttackSequenceAct(input: {
  * replay that can't hold the progress starts from the first attack again, so its
  * Reactions wait for the last. No spell of this kind is Readied or stored today.
  */
-function openSpellAttackSequencePartDamageWindow(
+function reactionsToSpellAttackSequencePart(
   input: SpellAttackSequenceActInput,
   state: SpellAttackSequenceActInput["input"]["state"],
-  events: readonly BattleAfterDamageEvent[],
+  unanswered: readonly BattleAfterDamageEvent[],
   progress: BattleSpellAttackSequenceProgress,
 ):
   | {
       readonly tag: "opened";
       readonly result: Extract<BattleResolutionResult, { tag: "needsHoles" }>;
     }
-  | { readonly tag: "nobodyReacts" | "waitsForLastAttack" } {
+  | {
+      readonly tag: "goesOn";
+      /** The damage whose Reactions wait until the cast is settled. */
+      readonly unanswered: readonly BattleAfterDamageEvent[];
+    } {
   const continuation = spellAttackSequenceReplay(
     spellReplayContinuation(input.input),
     progress,
   );
-  if (continuation.spellAttackSequenceProgress === undefined)
-    return { tag: "waitsForLastAttack" };
-  // An attack damages one target at most.
+  if (
+    progress.partIndex === input.fillSet.attackSequencePartFills.length ||
+    continuation.spellAttackSequenceProgress === undefined
+  )
+    return { tag: "goesOn", unanswered };
   const [hit] = withDistancesAfterPushes(
     input,
-    events,
+    unanswered,
     shovePushesOf(progress),
   );
   const result =
@@ -398,7 +400,17 @@ function openSpellAttackSequencePartDamageWindow(
           { trigger: "afterDamage", ...hit, continuation },
           undefined,
         );
-  return result === null ? { tag: "nobodyReacts" } : { tag: "opened", result };
+  return result === null
+    ? { tag: "goesOn", unanswered: [] }
+    : { tag: "opened", result };
+}
+
+/** Whether a replay resumes at this attack, after the Reactions to its hit. */
+function resumesAfterHitWindow(
+  progress: BattleSpellAttackSequenceProgress | undefined,
+  partIndex: number,
+): boolean {
+  return progress?.partIndex === partIndex && progress.hitWindowHandled;
 }
 
 /**
@@ -1650,9 +1662,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     spellTargetDamageRiders,
     input.partFill.damageRoll,
   );
+  const damagingRolls =
+    spellDamageAmount <= 0 ? [] : [input.partFill.damageRoll];
   const usedExtraFillHoleIds = [
     // Saved progress shows by this roll which attacks have dealt damage.
-    ...(spellDamageAmount <= 0 ? [] : [input.partFill.damageRoll.holeId]),
+    ...damagingRolls.map((fill) => fill.holeId),
     ...damage.consumedFills.map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
       ? []
@@ -1667,21 +1681,16 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     state: damaged,
     objectDamages: [],
     shovePushes,
-    afterDamageEvents:
-      spellDamageAmount <= 0
-        ? []
-        : [
-            {
-              damageSourceId: input.actorId,
-              damagedId: target.combatantId,
-              damageAmount: toDamageAmount(spellDamageAmount),
-              reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-                facts: input.target.spatialFacts,
-                damagedId: target.combatantId,
-                damageSourceId: input.actorId,
-              }),
-            },
-          ],
+    afterDamageEvents: damagingRolls.map(() => ({
+      damageSourceId: input.actorId,
+      damagedId: target.combatantId,
+      damageAmount: toDamageAmount(spellDamageAmount),
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: input.target.spatialFacts,
+        damagedId: target.combatantId,
+        damageSourceId: input.actorId,
+      }),
+    })),
     usedExtraFillHoleIds,
   };
 }
