@@ -366,6 +366,10 @@
           "spellLevel": 4
         },
         {
+          "spellId": "giant_insect",
+          "spellLevel": 4
+        },
+        {
           "spellId": "ice_storm",
           "spellLevel": 4
         },
@@ -664,12 +668,12 @@
       "id": "option_a",
       "items": [
         {
-          "itemName": "Leather Armor",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "armor_leather"
         },
         {
-          "itemName": "Shield",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "equipment_shield"
         },
         {
           "kind": "unit_ref",

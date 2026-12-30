@@ -1,6 +1,8 @@
 // The Resistance cantrip lowers damage of its type by 1d4, once per turn
 // (spells.md:4632). Damage that comes later than its casting asks for the die
-// too: at the start or end of a turn, from an area and from a move.
+// too: at the start or end of a turn, from an area and from a move. A caster
+// under Ray of Enfeeblement "subtracts 1d8 from all its damage rolls"
+// (spells.md:4499), so its spell's later damage asks for the 1d8 first.
 import type { DamageType } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -182,6 +184,89 @@ function expectNoDieOnceUsed(input: {
   ).toMatchObject({ tag: "invalid" });
 }
 
+/** The caster is under another creature's Ray of Enfeeblement. */
+function enfeebled(state: BattleState): BattleState {
+  return battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: spellCasterId,
+    effect: {
+      kind: "sourceDamageRollPenalty",
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "ray-of-enfeeblement",
+      ),
+      sourceCombatantId: spellTargetId,
+      amount: { dice: 1, dieSize: 8 },
+      expiresAt: { kind: "concentration", combatantId: spellTargetId },
+    },
+  });
+}
+
+function questionWith(
+  result: BattleResolutionResult,
+  key: "sourceDamageRollPenalty" | "spellDamageReduction",
+): RolledDiceHole {
+  const holes =
+    result.tag === "needsHoles" && result.frontier.kind === "holes"
+      ? result.frontier.holes
+      : [];
+  const hole = holes.find(
+    (candidate) => candidate.kind === "rolledDice" && key in candidate,
+  );
+  if (hole?.kind !== "rolledDice")
+    throw new Error(`Expected a ${key} question.`);
+  return hole;
+}
+
+/**
+ * One later damage of an enfeebled caster's spell to a warded creature: the
+ * 1d8 is asked after the damage roll and refuses a wrong die or a second
+ * answer, then the Resistance die is asked, and both come off the damage.
+ */
+function expectEnfeebledDamage(input: {
+  readonly state: BattleState;
+  readonly damageType: DamageType;
+  readonly resolve: (
+    state: BattleState,
+    fills: readonly BattleFill[],
+  ) => BattleResolutionResult;
+  readonly roll: (state: BattleState) => RolledDiceFill;
+  readonly rolled: number;
+}) {
+  const state = wards(enfeebled(input.state), input.damageType);
+  const roll = input.roll(state);
+  const penalty = questionWith(
+    input.resolve(state, [roll]),
+    "sourceDamageRollPenalty",
+  );
+  expect(penalty).toMatchObject({
+    sourceDamageRollPenalty: { affectedCombatantId: spellCasterId },
+  });
+  for (const { wrong, message } of [
+    { wrong: [9], message: "filled die roll 9 is outside d8" },
+    {
+      wrong: [1, 1],
+      message: "filled dice count does not match current phase",
+    },
+  ]) {
+    expect(
+      input.resolve(state, [roll, damageRollFillWithGroups(penalty, [wrong])]),
+    ).toMatchObject({ tag: "invalid", message });
+  }
+  const lowered = damageRollFillWithGroups(penalty, [[1]]);
+  expect(input.resolve(state, [roll, lowered, lowered])).toMatchObject({
+    tag: "invalid",
+    message: "Source damage roll penalty roll was filled twice.",
+  });
+  const die = questionWith(
+    input.resolve(state, [roll, lowered]),
+    "spellDamageReduction",
+  );
+  const dealt = requireResolved(
+    input.resolve(state, [roll, lowered, damageRollFillWithGroups(die, [[1]])]),
+  ).state;
+  expect(hp(dealt)).toBe(hp(state) - (input.rolled - 1 - 1));
+}
+
 describe("the Resistance die on damage at the start of a turn", () => {
   function ensnared() {
     const spell = spellRecord(ensnaringStrikeUnitId);
@@ -248,6 +333,14 @@ describe("the Resistance die on damage at the start of a turn", () => {
   test("Ensnaring Strike's vines ask for the die and take it off the damage", () => {
     expectDieLowers({
       warded: wards(ensnared(), "piercing"),
+      resolve,
+      roll,
+      rolled: 4,
+    });
+    // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+    expectEnfeebledDamage({
+      state: ensnared(),
+      damageType: "piercing",
       resolve,
       roll,
       rolled: 4,
@@ -347,6 +440,16 @@ describe("the Resistance die on damage at the end of a turn", () => {
     });
   });
 
+  test("an enfeebled caster's later acid asks for the 1d8, then the die", () => {
+    expectEnfeebledDamage({
+      state: burning(),
+      damageType: "acid",
+      resolve,
+      roll,
+      rolled: 4,
+    });
+  });
+
   test("two Acid Arrows ending at once ask for one die, and it lowers one of them", () => {
     const spell = spellRecord(acidArrowUnitId);
     const sharedTargetId = combatantId(
@@ -402,6 +505,79 @@ describe("the Resistance die on damage at the end of a turn", () => {
     expect(Number(requireCombatant(after, sharedTargetId).hp)).toBe(
       Number(requireCombatant(state, sharedTargetId).hp) - 5,
     );
+  });
+  test("two enfeebled casters' Acid Arrows each lose a 1d8, and one die lowers one", () => {
+    const spell = spellRecord(acidArrowUnitId);
+    const sharedTargetId = combatantId("enfeebled-acid-arrow-shared-target");
+    const session = spellBattle({
+      preparedSpells: [spell],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spell],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+      extraTargetIds: [sharedTargetId],
+      extraTargetHp: 40,
+      extraTargetMaxHp: 40,
+    });
+    const casterTurnEnded = endedTurn(acidArrowHit(session, sharedTargetId));
+    const secondCast = acidArrowHit(
+      battleRuntimeSessionForTest({
+        state: casterTurnEnded,
+        context: session.context,
+      }),
+      sharedTargetId,
+    );
+    const state = battleStateWithAllocatedEffectForTest({
+      state: wards(
+        enfeebled(endedTurn(secondCast)),
+        "acid",
+        false,
+        sharedTargetId,
+      ),
+      ownerId: spellTargetId,
+      effect: {
+        kind: "sourceDamageRollPenalty",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "second-ray-of-enfeeblement",
+        ),
+        sourceCombatantId: spellCasterId,
+        amount: { dice: 1, dieSize: 8 },
+        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+      },
+    });
+    const subject = {
+      tag: "runtimeCommand" as const,
+      actorId: sharedTargetId,
+      command: "endTurn" as const,
+    };
+    const asked: string[] = [];
+    let fills: readonly BattleFill[] = [];
+    let result = resolveBattleSubject({ state, subject, fills });
+    while (result.tag === "needsHoles" && result.frontier.kind === "holes") {
+      const answers = result.frontier.holes.flatMap((hole) => {
+        if (hole.kind !== "rolledDice") return [];
+        const kind =
+          "sourceDamageRollPenalty" in hole
+            ? "1d8"
+            : "spellDamageReduction" in hole
+              ? "d4"
+              : "damage";
+        asked.push(kind);
+        const dice = kind === "1d8" ? [1] : kind === "d4" ? [2] : [2, 2];
+        return [damageRollFillWithGroups(hole, [dice])];
+      });
+      if (answers.length === 0) break;
+      fills = [...fills, ...answers];
+      result = resolveBattleSubject({ state, subject, fills });
+    }
+    expect([...asked].sort()).toEqual(["1d8", "1d8", "d4", "damage", "damage"]);
+    // 4 and 4, each less a 1d8 of 1, and one of them less a die of 2.
+    expect(
+      Number(
+        requireCombatant(requireResolved(result).state, sharedTargetId).hp,
+      ),
+    ).toBe(Number(requireCombatant(state, sharedTargetId).hp) - 4);
   });
 });
 
@@ -597,6 +773,14 @@ describe("the Resistance die on a standing area's damage", () => {
       roll,
       rolled: 30,
     });
+    // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+    expectEnfeebledDamage({
+      state: state,
+      damageType: "poison",
+      resolve,
+      roll,
+      rolled: 30,
+    });
     expectNoDieOnceUsed({
       state,
       damageType: "poison",
@@ -641,6 +825,8 @@ describe("the Resistance die on a standing area's fixed damage", () => {
       });
     const warded = wards(state, "radiant");
     const die = dieQuestion(resolve(warded, []));
+    // Fixed damage is no damage roll, so an enfeebled caster loses no 1d8.
+    expect(dieQuestion(resolve(enfeebled(warded), []))).toEqual(die);
     for (const { wrong, message } of [
       { wrong: [5], message: "filled die roll 5 is outside d4" },
       {
@@ -740,6 +926,14 @@ describe("the Resistance die on a moved area's damage", () => {
         rolled: 7,
         usedAfter: false,
       });
+      // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+      expectEnfeebledDamage({
+        state: state,
+        damageType,
+        resolve,
+        roll,
+        rolled: 7,
+      });
       expectNoDieOnceUsed({ state, damageType, die, resolve, roll, rolled: 7 });
     },
   );
@@ -786,6 +980,14 @@ describe("the Resistance die on a moved area's damage", () => {
       roll,
       rolled: 7,
     });
+    // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+    expectEnfeebledDamage({
+      state: state,
+      damageType: "radiant",
+      resolve,
+      roll,
+      rolled: 7,
+    });
     expectNoDieOnceUsed({
       state,
       damageType: "radiant",
@@ -824,6 +1026,14 @@ describe("the Resistance die on a moved area's damage", () => {
       );
     const { die } = expectDieLowers({
       warded: wards(cast, "fire"),
+      resolve,
+      roll,
+      rolled: 7,
+    });
+    // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+    expectEnfeebledDamage({
+      state: cast,
+      damageType: "fire",
       resolve,
       roll,
       rolled: 7,
@@ -887,6 +1097,14 @@ describe("the Resistance die on Spike Growth's damage", () => {
       roll,
       rolled: 4,
     });
+    // An enfeebled caster's 1d8 comes off first (spells.md:4499).
+    expectEnfeebledDamage({
+      state: state,
+      damageType: "piercing",
+      resolve,
+      roll,
+      rolled: 4,
+    });
     expectNoDieOnceUsed({
       state,
       damageType: "piercing",
@@ -895,6 +1113,94 @@ describe("the Resistance die on Spike Growth's damage", () => {
       roll,
       rolled: 4,
     });
+  });
+});
+
+describe("the order of an enfeebled caster's 1d8 and the save", () => {
+  // Cloudkill's 5d8 against a warded target, with a 1d8 and then a die of 2.
+  test.each([
+    {
+      name: "the 1d8 comes off before a successful save halves",
+      succeeded: true,
+      rolled: [6, 6, 6, 6, 6],
+      penalty: 3,
+      // 30 less 3 is 27, halved to 13, less 2.
+      taken: 11,
+    },
+    {
+      name: "a 1d8 above the roll leaves no damage and asks no die",
+      succeeded: false,
+      rolled: [1, 1, 1, 1, 1],
+      penalty: 8,
+      taken: 0,
+    },
+  ])("$name", ({ succeeded, rolled, penalty, taken }) => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(cloudkillUnitId)],
+      spellSlots: [{ spellLevel: 5, count: 1 }],
+      targetHp: TARGET_HP,
+      targetMaxHp: TARGET_HP,
+    });
+    const act = spellAct({ session, spellId: cloudkillUnitId, slotLevel: 5 });
+    const at = wards(
+      enfeebled(
+        endedTurn(
+          requireResolved(
+            resolveBattleSubject({
+              state: session.state,
+              subject: act.subject,
+              fills: [
+                cloudkillAreaFill(
+                  requireHole(act.initialHoles, "spellAreaChoice"),
+                ),
+              ],
+            }),
+          ).state,
+        ),
+      ),
+      "poison",
+    );
+    const saveAct = cloudkillAreaHazardSaveAct(
+      battleRuntimeSessionForTest({ ...session, state: at }),
+      spellTargetId,
+      "endsTurnInArea",
+    );
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: at,
+        subject: saveAct.subject,
+        fills: [
+          singleTargetSavingThrowOutcomeFill(
+            requireHole(saveAct.initialHoles, "savingThrowOutcome"),
+            spellTargetId,
+            succeeded,
+          ),
+          ...fills,
+        ],
+      });
+    const roll = damageRollFillWithGroups(
+      requireResultHole(resolve(), "rolledDice"),
+      [rolled],
+    );
+    const lowered = damageRollFillWithGroups(
+      questionWith(resolve(roll), "sourceDamageRollPenalty"),
+      [[penalty]],
+    );
+    const afterPenalty = resolve(roll, lowered);
+    const after =
+      taken === 0
+        ? requireResolved(afterPenalty).state
+        : requireResolved(
+            resolve(
+              roll,
+              lowered,
+              damageRollFillWithGroups(
+                questionWith(afterPenalty, "spellDamageReduction"),
+                [[2]],
+              ),
+            ),
+          ).state;
+    expect(hp(after)).toBe(TARGET_HP - taken);
   });
 });
 

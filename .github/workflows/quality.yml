@@ -127,6 +127,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       shards: ${{ steps.list.outputs.shards }}
+      mcp-parts: ${{ steps.list.outputs.mcp-parts }}
 
     steps:
       - name: Check out repository
@@ -142,6 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "shards=$(node scripts/workspace-quality-harness.mjs coverage:shards)" >> "$GITHUB_OUTPUT"
+          echo "mcp-parts=$(node scripts/workspace-quality-harness.mjs coverage:parts --shard mcp)" >> "$GITHUB_OUTPUT"
 
   coverage:
     name: Coverage (${{ matrix.shard }})
@@ -171,10 +173,80 @@ jobs:
       - name: Run coverage shard
         run: pnpm coverage --shard ${{ matrix.shard }}
 
+  # The MCP suite is too long for one job. Each part runs some of its test files
+  # and is held to no coverage floor; the merge job below applies the floors.
+  coverage-parts:
+    name: Coverage part (mcp ${{ matrix.part }})
+    needs: coverage-shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      GOMEMLIMIT: 8GiB
+      GOGC: "75"
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.coverage-shards.outputs.mcp-parts) }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run coverage part
+        run: pnpm coverage --shard mcp --part ${{ matrix.part }}
+
+      - name: Upload the part's results
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coverage-mcp-part-${{ strategy.job-index }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          path: packages/mcp/coverage-parts/
+
+  coverage-merge:
+    name: Coverage (mcp)
+    # Fail when a part did not succeed; a skipped check would look harmless.
+    if: always()
+    needs: coverage-parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Require every part to pass
+        if: needs.coverage-parts.result != 'success'
+        run: |
+          echo "::error::Coverage parts: ${{ needs.coverage-parts.result }}."
+          exit 1
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Download every part's results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-mcp-part-*
+          merge-multiple: true
+          path: packages/mcp/coverage-parts
+
+      - name: Merge the parts and apply the coverage floors
+        run: pnpm coverage:merge --shard mcp
+
   quality-gate:
     name: Workspace quality gate
     if: always()
-    needs: [quality, typecheck, coverage]
+    needs: [quality, typecheck, coverage, coverage-parts, coverage-merge]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -183,7 +255,9 @@ jobs:
         if: >-
           needs.quality.result != 'success' ||
           needs.typecheck.result != 'success' ||
-          needs.coverage.result != 'success'
+          needs.coverage.result != 'success' ||
+          needs.coverage-parts.result != 'success' ||
+          needs.coverage-merge.result != 'success'
         run: |
-          echo "::error::Milestone: ${{ needs.quality.result }}; typecheck: ${{ needs.typecheck.result }}; coverage: ${{ needs.coverage.result }}."
+          echo "::error::Milestone: ${{ needs.quality.result }}; typecheck: ${{ needs.typecheck.result }}; coverage: ${{ needs.coverage.result }}; mcp coverage parts: ${{ needs.coverage-parts.result }}; mcp coverage: ${{ needs.coverage-merge.result }}."
           exit 1

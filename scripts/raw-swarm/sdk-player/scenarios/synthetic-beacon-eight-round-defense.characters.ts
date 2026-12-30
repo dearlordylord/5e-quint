@@ -183,7 +183,7 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
     plan: CharacterPlan,
   ): readonly string[] | undefined => {
     if (hole.kind !== "choice") return undefined;
-    if (hole.source.tag === "loadout") return ["Wielded one-handed"];
+    if (hole.source.tag === "loadout") return ["Quarterstaff, one-handed"];
     if (hole.source.tag === "draft") {
       const draftChoices: Partial<
         Record<typeof hole.source.path, readonly string[]>

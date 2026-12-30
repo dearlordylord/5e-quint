@@ -22,6 +22,8 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `equipment.md`, "Two-Handed" requires two hands only when attacking, and "Versatile" grants its alternate damage on two-handed melee attacks. The SRD does not forbid holding other weapons with both hands.
 
+**Implementation limit:** Creation's weapon question offers only the grips that change an attack: a Two-Handed weapon in the two-handed grip, a Versatile weapon in each grip, and any other weapon in the one-handed grip. A Shield beside a two-handed grip is refused. After creation, set_equipment_loadout can set any grip this ruling allows.
+
 ## A60: The free object interaction belongs to the creature's own turn
 
 **Assumption:** Battle offers one free object interaction only on a creature's own turn while it can act (not Incapacitated and not under Command's Halt), untied to a specific moment of movement or action; additional interactions—or an object the table rules requires an action—take Utilize. Off its turn a creature has no free interaction, even during Readied movement, though Ready may hold an object interaction whose release spends that Readied Utilize action regardless of table ruling. Reach to a fallen weapon and exceptional off-turn interactions remain Table Decisions.
@@ -282,6 +284,16 @@ The table answers what the battle can't know: the destination, whether the compa
 
 **Rules basis / gap:** `magic-items.md`, "Wand of Paralysis" and `playing-the-game.md`, "Cover" do not state whether the save precedes the last-charge roll or how repeated hits from the same wand overlap. The model resolves the save first, restarts same-wand paralysis, and keeps separate wands independent.
 
+## A169: Beads thrown from a Necklace of Fireballs detonate together, and nobody casts a spell
+
+**Assumption:** The wearer throws one or more beads with one Magic action, all to the same point, and they detonate as one Fireball. The detonation is an effect of the item. Counterspell doesn't answer it, it needs no components or free hand, and it isn't a spell its wearer has cast. It is magical, so Magic Resistance applies to the save and it doesn't reach into an Antimagic Field.
+
+The necklace must be worn. In a Wild Shape form that means that the form wears it, and the form's limbs must be able to handle objects. The table says both as the form is taken. A bead that was thrown never returns, and a necklace without beads stays with its owner and does nothing. A bead whose point is inside an Antimagic Field is spent and does nothing: the table reports nobody in the area. The detonation doesn't pass the barrier of Resilient Sphere, in or out, and a creature in Gaseous Form can't throw a bead (A174 and A175).
+
+Every creature in the area takes its damage at once. What each one takes is worked out before any of them takes it, so a protection that one creature's Concentration gives another still counts for this detonation. The creatures then answer for their own damage in the order the table names them.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Necklace of Fireballs": "You can take a Magic action to detach a bead and throw it up to 60 feet away. When it reaches the end of its trajectory, the bead detonates as a level 3 _Fireball_ (save DC 15)." "You can hurl multiple beads, or even the whole necklace, at one time." It doesn't say whether the wearer casts the spell, where several beads land, or what becomes of an empty necklace. `.references/srd-5.2.1/classes.md`, "Wild Shape": "Your ability to handle objects is determined by the form's limbs rather than your own" and "Worn equipment functions as normal". `.references/srd-5.2.1/spells.md`, "Antimagic Field": "Magical properties of magic items don't work inside the aura or on anything inside it." `.references/srd-5.2.1/playing-the-game.md`, "Damage against Multiple Targets": "roll the damage once for all the targets".
+
 ### Companions, Wild Shape, and Class or Species Features
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion
@@ -438,3 +450,9 @@ Wild Shape also says "Equipment that merges with the form has no effect while yo
 - **The table's:** where the creature fits, its voice, its personality, and a fall when it loses a Fly Speed of its own in the air. The table also settles what an Antimagic Field does to the form.
 
 **Rules basis / gap:** `spells.md`, "Polymorph" says "The target's game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice", "The spell ends early on the target if it has no Temporary Hit Points left", and "it can't speak or cast spells. The target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment." It doesn't say what becomes of features that were running, of a held action or of a grapple, or which Temporary Hit Points count. `rules-glossary.md`, "Shape-Shifting" carries "any ongoing effects on you—conditions, spells, curses, and the like" over to the new form. The model reads that of what was put on the creature, not of its own features, which are part of the statistics that the Beast's replace. That sentence could also keep a misty form through Polymorph. The model ends it, since the mist is itself a shape-shift and not an effect on the form. `playing-the-game.md`, "Temporary Hit Points" says that they "can't be added together" and that "any leftover damage carries over to your Hit Points".
+
+## A227: The damage roll of Dragon's Breath is its caster's, not the exhaling creature's
+
+**Assumption:** The 3d6 of Dragon's Breath is a damage roll of the creature that cast the spell, also when another creature exhales. A Ray of Enfeeblement on the caster therefore takes its 1d8 off the exhale's damage roll, once for all the creatures in the Cone and before their saving throws. A Ray of Enfeeblement on the exhaling creature takes nothing off it, unless that creature is the caster.
+
+**Rules basis / gap:** `spells.md`, "Dragon's Breath" says "Until the spell ends, the target can take a Magic action to exhale a 15-foot Cone. Each creature in that area makes a Dexterity saving throw, taking 3d6 damage of the chosen type on a failed save or half as much damage on a successful one." `spells.md`, "Ray of Enfeeblement" says "During that time, it also subtracts 1d8 from all its damage rolls." The first doesn't say whose damage roll the 3d6 is, and the second doesn't say whose roll it is when one creature cast the spell and another uses it. This is a reading, not settled RAW: the other one gives the roll to the exhaling creature, because it takes the Magic action. The model follows its own precedent. A95 counts the exhale as a damage roll of the casting, and A130 attributes its damage to the caster, whose curses alone it checks.

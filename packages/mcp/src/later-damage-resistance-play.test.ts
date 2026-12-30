@@ -6,8 +6,10 @@
 // Arrow's acid as its turn ends, and Moonbeam or Spirit Guardians as it ends
 // its turn in them. Under two castings, the Ogre gets one die in a turn: for
 // the first of two dagger hits, and as it ends its turn in Spirit Guardians and
-// then in Moonbeam (spells.md:254, castings of one spell don't combine). The
-// table answers only what the tools ask, to end_battle.
+// then in Moonbeam (spells.md:254, castings of one spell don't combine). A
+// caster under a Wizard's Ray of Enfeeblement "subtracts 1d8 from all its
+// damage rolls" (spells.md:4499), so its spell's later damage asks for the 1d8
+// first. The table answers only what the tools ask, to end_battle.
 import { combatantId } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
 import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
@@ -29,16 +31,22 @@ import {
   hits,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
+import { saves } from "./area-feature-answers.test-support.ts";
+import { doesNotSeeTheCasting } from "./cancelled-battle-action.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
+import { castsAtOnly } from "./spell-target-answers.test-support.ts";
 import {
+  RAY_DIE,
   RESISTANCE_DIE,
   WRONG_D4,
+  WRONG_D8,
   actsUpTo,
   answersRest,
   cannotCancel,
   castsFirstOffered,
   dealsDamageOfType,
   guardiansAroundTheCaster,
+  leavesOpen,
   moonbeamAtAPoint,
   ordersAsListed,
   refusals,
@@ -65,7 +73,10 @@ const cleric = (initiative: number, id = CLERIC) =>
   });
 
 const WIZARD = "wizard";
-/** A Wizard 8 who prepared Acid Arrow, from its spellbook, in place of Scorching Ray. */
+/**
+ * A Wizard 8 who copied Ray of Enfeeblement in place of Ray of Sickness, and
+ * prepared Acid Arrow, from its spellbook, in place of Scorching Ray.
+ */
 const wizard = (initiative: number) =>
   characterSheet({
     characterIdText: "character:wizard",
@@ -76,15 +87,18 @@ const wizard = (initiative: number) =>
         levels: {
           ...wizardLevelPathScenario.levels,
           8: {
-            choices: wizardLevelPathScenario.levels[8].choices.map((choice) =>
-              choice.choiceKey === WIZARD_PREPARED_SPELL_CHOICE_KEY
-                ? {
-                    ...choice,
-                    optionIds: choice.optionIds.map((id) =>
-                      id === "scorching_ray" ? "acid_arrow" : id,
-                    ),
-                  }
-                : choice,
+            choices: wizardLevelPathScenario.levels[8].choices.map(
+              (choice) => ({
+                ...choice,
+                optionIds: choice.optionIds.map((id) =>
+                  id === "ray_of_sickness"
+                    ? "ray_of_enfeeblement"
+                    : id === "scorching_ray" &&
+                        choice.choiceKey === WIZARD_PREPARED_SPELL_CHOICE_KEY
+                      ? "acid_arrow"
+                      : id,
+                ),
+              }),
             ),
           },
         },
@@ -320,6 +334,92 @@ describe.each(SURFACES)(
       });
     }, 120_000);
 
+    it("an enfeebled Druid's Moonbeam asks for the 1d8, then the Ogre's Resistance die", async () => {
+      const battle = battleOf({
+        battleIdText: "battle:enfeebled-moonbeam",
+        characters: [wizard(20), cleric(19), druid(15)],
+        monsters: [ogre(OGRE, 5)],
+      });
+      await Table.play(surface, battle, async (table) => {
+        await table.act(casts("Ray of Enfeeblement"), [
+          castsAtOnly(DRUID),
+          saves({ [DRUID]: false }),
+        ]);
+        await table.endTurn();
+        await table.act(casts("Resistance"), wards(OGRE, "radiant"));
+        await table.endTurn();
+        await table.act(casts("Moonbeam"), [moonbeamAtAPoint]);
+        await table.act(
+          ({ label }) => label === "End Turn",
+          [saves({ [DRUID]: false })],
+        );
+        expect(
+          await actsUpTo(table, ({ summary }) => summary.includes("Moonbeam"), [
+            failsSave(OGRE),
+            rollsFor("ends-turn-in-area damage", [5, 5]),
+          ]),
+        ).toBe(RAY_DIE);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
+        await cannotCancel(table);
+        expect(
+          await leavesOpen(table, answersRest(table, [rollsFor(RAY_DIE, [3])])),
+        ).toBe(RESISTANCE_DIE);
+        const lit = await answersRest(table, [rollsFor(RESISTANCE_DIE, [1])]);
+        // 68, less 10 radiant lowered by 3, then by 1.
+        expect(hitPointsOf(lit, OGRE)).toBe(62);
+        await table.goesOn();
+      });
+    }, 120_000);
+
+    it("an enfeebled Ranger's vines at the start of the Ogre's turn ask for the 1d8", async () => {
+      const battle = battleOf({
+        battleIdText: "battle:enfeebled-vines",
+        characters: [wizard(20), ranger(15)],
+        monsters: [ogre(OGRE, 5)],
+      });
+      await Table.play(surface, battle, async (table) => {
+        await table.act(casts("Ray of Enfeeblement"), [
+          castsAtOnly(RANGER),
+          saves({ [RANGER]: false }),
+        ]);
+        await table.endTurn();
+        await table.act(
+          ({ summary }) =>
+            summary.startsWith("Take the Attack action with Dagger."),
+          [
+            attacksFrom(OGRE, 5),
+            hits,
+            ordersAsListed,
+            castsFirstOffered(),
+            // The Wizard does not see the Ranger cast, so no Counterspell.
+            doesNotSeeTheCasting,
+            failsSave(OGRE),
+            // The dagger's own damage roll loses the 1d8 too.
+            rollsFor(RAY_DIE, [1]),
+            rollsTwos,
+          ],
+        );
+        expect(
+          await actsUpTo(table, ({ label }) => label === "End Turn", [
+            saves({ [RANGER]: false }),
+            rollsFor("Turn-start damage (1d6)", [4]),
+          ]),
+        ).toBe(RAY_DIE);
+        expect(await refusals(table, WRONG_D8)).toEqual([
+          "filled die roll 9 is outside d8",
+          "filled dice count does not match current phase",
+        ]);
+        await cannotCancel(table, "runtimeProcedure");
+        const bound = await answersRest(table, [rollsFor(RAY_DIE, [3])]);
+        // 68, less 5 piercing lowered by 1, then 4 piercing lowered by 3.
+        expect(hitPointsOf(bound, OGRE)).toBe(63);
+        await table.goesOn();
+      });
+    }, 120_000);
+
     it("Ensnaring Strike's vines at the start of the Ogre's turn ask for the die", async () => {
       const battle = battleOf({
         battleIdText: "battle:later-vines",
@@ -332,7 +432,8 @@ describe.each(SURFACES)(
         await table.act(
           ({ summary }) =>
             summary ===
-            "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.",
+            // Creation leaves the Dagger in hand.
+            "Take the Attack action with Dagger.",
           [
             attacksFrom(OGRE, 5),
             hits,

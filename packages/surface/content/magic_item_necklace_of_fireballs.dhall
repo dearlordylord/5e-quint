@@ -1,6 +1,6 @@
 -- Necklace of Fireballs — SRD 5.2.1 magic item (rare).
 --
--- RAW (MagicItems#NecklaceOfFireballs):
+-- RAW (magic-items.md):
 --   "This necklace has 1d6 + 3 beads hanging from it. You can take a
 --    Magic action to detach a bead and throw it up to 60 feet away.
 --    When it reaches the end of its trajectory, the bead detonates as
@@ -9,22 +9,10 @@
 --    time. When you do so, increase the damage of the Fireball by 1d6
 --    for each bead after the first (maximum 12d6)."
 --
--- Honest fit to the existing magic-item activation surface:
---   • ActivationResource.charge_pool with rolled initialCount (1d6 + 3 beads)
---   • RestResetCadence.never (spent beads do not return)
---   • activationCost = standard_action magic (explicit Magic action)
---   • save_gate over a point-anchored 20-foot-radius Sphere at 60 feet
---   • DiceAmount.resource_spent_linear for 8d6 + 1d6 per extra bead,
---     capped at 12d6 total
---   • no destruction policy — the text does not say the necklace is
---     destroyed or becomes nonmagical when emptied; the exhausted bead
---     pool alone makes it inert
---
--- The standalone Fireball record now authors object ignition. Magic-item
--- Fireball aliases need a separate projection policy so Staff/Wand/Necklace
--- casts do not duplicate or drift from spell-owned Fireball mechanics; this
--- necklace record remains the pre-existing damage-only subset until that
--- policy lands.
+-- Fireball's own record gives the Sphere, the save, the damage and the
+-- objects it ignites, so the necklace can't drift from the spell. Nothing
+-- restores a thrown bead, and nothing says that an empty necklace is
+-- destroyed.
 
 let necklace =
       { kind = "magic_item"
@@ -38,45 +26,25 @@ let necklace =
           }
 
       , mechanics =
-          { family = "activation"
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
+          { family = "thrown_spell_detonation"
+          , pool =
               { kind = "charge_pool"
+              , poolId = "beads"
               , cap = { kind = "fixed", uses = 9 }
               , initialCount =
-                  Some
-                    { kind = "fixed"
-                    , expr = { dice = 1, dieSize = 6, flat = 3 }
-                    }
+                  { kind = "fixed"
+                  , expr = { dice = 1, dieSize = 6, flat = 3 }
+                  }
               }
-          , resetCadence = { kind = "never" }
-          , phases =
-              [ { kind = "save_gate"
-                , attachment =
-                    { kind = "hole"
-                    , holeId = "magic_item_necklace_of_fireballs_point"
-                    , label = "spell origin point"
-                    , value =
-                        { kind = "area"
-                        , shape = { kind = "sphere", radiusFeet = 20 }
-                        , origin = { kind = "point_within_range" }
-                        }
-                    }
-                , ability = "dex"
-                , dc = { kind = "fixed", dc = 15 }
-                , onFail =
-                    { kind = "damage"
-                    , damageType = "fire"
-                    , amount =
-                        { kind = "resource_spent_linear"
-                        , base = { dice = 7, dieSize = 6 }
-                        , perResource = { dice = 1 }
-                        , maximum = { dice = 12, dieSize = 6 }
-                        }
-                    }
-                , onSuccess = { kind = "half_damage" }
-                }
-              ]
+          , activationCost = { kind = "standard_action", action = "magic" }
+          , condition = { kind = "wearing_item" }
+          , throwRangeFeet = 60
+          , detonation =
+              { spellId = "fireball"
+              , castLevel = 3
+              , saveDc = { kind = "fixed", dc = 15 }
+              }
+          , furtherCharges = { diceEach = 1, maximumDice = 12 }
           }
       , destruction = { kind = "none" }
       }

@@ -36,7 +36,7 @@ module characterCreationRogueExpertiseSelectedIdentityRouteMbt {
         routeApplyAndDiscoverCreationFill(
           afterRogueExpertiseClassSkillChoiceRoute,
           Set(CreationChoiceSetFill, CreationEquipmentSelectionFill),
-          Set(CreationEquipmentSelectionHoleFamily),
+          Set(CreationEquipmentSelectionHoleFamily, CreationLoadoutHoleFamily),
           CreationSupportProfileAdmissionOwner,
         ),
         Set(CreationEquipmentSelectionFill),

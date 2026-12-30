@@ -1,0 +1,70 @@
+{
+  "testPath": "packages/mcp/src/storms-thunder-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "druid_wild_shape",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "sacred_flame",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "sanctuary",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "battle",
+      "profileIds": [
+        "unit-feature.giant-ancestry-retaliatory-damage"
+      ],
+      "withRecord": "5 Thunder damage to the Ogre",
+      "withoutRecord": "no damage to the Ogre",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "sheet",
+      "profileIds": [
+        "character-sheet.class-feature-use-count-resource"
+      ],
+      "withRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 2
+      },
+      "withoutRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 0
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

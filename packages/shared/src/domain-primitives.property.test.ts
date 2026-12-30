@@ -44,6 +44,7 @@ import {
   PositiveInteger,
   proficiencyBonus,
   proficiencyBonusForCharacterLevel,
+  roundDown,
   resourceCount,
   spellSlotLevel,
   tempHp,
@@ -151,6 +152,7 @@ describe("shared domain primitive constructors", () => {
     expect(proficiencyBonusForCharacterLevel(characterLevel(1))).toBe(2);
     expect(proficiencyBonusForCharacterLevel(characterLevel(20))).toBe(6);
     expect(abilityScoreToMod(9)).toBe(-1);
+    expect(roundDown(7 / 2)).toBe(3);
     expect(copperPieceAmount(29)).toBe(29);
     expect(isCopperPieceAmount(0)).toBe(true);
     expect(isCopperPieceAmount(Number.MAX_SAFE_INTEGER)).toBe(true);

@@ -9,57 +9,23 @@
       "action": "magic",
       "kind": "standard_action"
     },
-    "family": "activation",
-    "phases": [
-      {
-        "ability": "dex",
-        "attachment": {
-          "holeId": "magic_item_necklace_of_fireballs_point",
-          "kind": "hole",
-          "label": "spell origin point",
-          "value": {
-            "kind": "area",
-            "origin": {
-              "kind": "point_within_range"
-            },
-            "shape": {
-              "kind": "sphere",
-              "radiusFeet": 20
-            }
-          }
-        },
-        "dc": {
-          "dc": 15,
-          "kind": "fixed"
-        },
-        "kind": "save_gate",
-        "onFail": {
-          "amount": {
-            "base": {
-              "dice": 7,
-              "dieSize": 6
-            },
-            "kind": "resource_spent_linear",
-            "maximum": {
-              "dice": 12,
-              "dieSize": 6
-            },
-            "perResource": {
-              "dice": 1
-            }
-          },
-          "damageType": "fire",
-          "kind": "damage"
-        },
-        "onSuccess": {
-          "kind": "half_damage"
-        }
-      }
-    ],
-    "resetCadence": {
-      "kind": "never"
+    "condition": {
+      "kind": "wearing_item"
     },
-    "resource": {
+    "detonation": {
+      "castLevel": 3,
+      "saveDc": {
+        "dc": 15,
+        "kind": "fixed"
+      },
+      "spellId": "fireball"
+    },
+    "family": "thrown_spell_detonation",
+    "furtherCharges": {
+      "diceEach": 1,
+      "maximumDice": 12
+    },
+    "pool": {
       "cap": {
         "kind": "fixed",
         "uses": 9
@@ -72,8 +38,10 @@
         },
         "kind": "fixed"
       },
-      "kind": "charge_pool"
-    }
+      "kind": "charge_pool",
+      "poolId": "beads"
+    },
+    "throwRangeFeet": 60
   },
   "name": "Necklace of Fireballs",
   "provenance": {

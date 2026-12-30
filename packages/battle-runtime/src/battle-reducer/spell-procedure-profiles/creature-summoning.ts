@@ -52,6 +52,7 @@ import {
   type SummoningCast,
 } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import { optionalProperty } from "../../optional-property.ts";
+import { casterSeesPoint, spellSpotOutOfReachReason } from "../caster-sight.ts";
 import { mapReadonlyNonEmptyArray } from "../../readonly-non-empty-array.ts";
 import {
   printedSummonableCreatures,
@@ -215,6 +216,23 @@ function mountRiders({ mount }: SpawnedCreatureMechanics): SummonedMountRiders {
     : "summonerOrChosenCreature";
 }
 
+function summoningFacts(
+  mechanics: SpawnedCreatureMechanics,
+  rangeFeet: SpellCreatureSummoning["rangeFeet"],
+  stay: SummonedCreatureStay | undefined,
+): Facts["summoning"] {
+  return {
+    rangeFeet,
+    ...(mechanics.placement === undefined
+      ? {}
+      : { requiresCasterSight: true as const }),
+    initiative: mechanics.control === undefined ? "own" : "summoners",
+    departure: departureFacts(mechanics),
+    ...optionalProperty("stay", stay),
+    riders: mountRiders(mechanics),
+  };
+}
+
 type Forms = SpellCreatureSummoning["forms"];
 type FormsForCaster = (ctx: SpellAdmissionContext) => Forms | null;
 
@@ -245,10 +263,19 @@ function summonableForms(
 }
 
 function summonableForm(
-  { creatureType, size }: SummonableStatBlockFacts,
+  {
+    optionId,
+    creatureType,
+    size,
+  }: SummonableStatBlockFacts & Pick<Forms[number], "optionId">,
   index: number,
 ): Forms[number] {
-  return { formOrdinal: PositiveInteger(index + 1), creatureType, size };
+  return {
+    formOrdinal: PositiveInteger(index + 1),
+    ...optionalProperty("optionId", optionId),
+    creatureType,
+    size,
+  };
 }
 
 /**
@@ -344,13 +371,7 @@ function admitMechanics(
 
   const facts: Facts = {
     ...source.spellDefinitionRuleFacts,
-    summoning: {
-      rangeFeet,
-      initiative: mechanics.control === undefined ? "own" : "summoners",
-      departure: departureFacts(mechanics),
-      ...optionalProperty("stay", stay),
-      riders: mountRiders(mechanics),
-    },
+    summoning: summoningFacts(mechanics, rangeFeet, stay),
   };
   return {
     tag: "supported",
@@ -424,6 +445,10 @@ function placementHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     summonerId,
     rangeFeet: invocation.summoning.rangeFeet,
+    ...optionalProperty(
+      "requiresCasterSight",
+      invocation.summoning.requiresCasterSight,
+    ),
     forms: formsToPlace(state, summonerId, invocation),
     requiresTableSpatialFact: true,
   };
@@ -483,21 +508,52 @@ function discoverCastAct(
   ];
 }
 
+/** Why the space isn't one that the caster sees, if it has to be, or null. */
+function casterSightIssue(
+  { input, actorId, invocation }: ResolveInput,
+  { distanceFeet, casterSightFacts }: PlacementFill["value"],
+): string | null {
+  if (invocation.summoning.requiresCasterSight === undefined)
+    return casterSightFacts === undefined
+      ? null
+      : "Caster sight facts apply only to a creature that appears in a space its caster must see.";
+  if (casterSightFacts === undefined)
+    return "The summoned creature must appear in a space its caster sees: supply casterSightFacts.";
+  if (casterSightFacts.distanceFeet !== distanceFeet)
+    return "The caster's view must be of the space the summoned creature appears in, at the same distance.";
+  const outOfReach = spellSpotOutOfReachReason(
+    "The space the summoned creature appears in",
+    casterSightFacts,
+    invocation.summoning.rangeFeet,
+  );
+  if (outOfReach !== undefined) return outOfReach;
+  return casterSeesPoint({
+    state: input.state,
+    casterId: actorId,
+    battleObserverSenses: input.battleObserverSenses,
+    sightFacts: casterSightFacts,
+  })
+    ? null
+    : "The caster must see the unoccupied space the summoned creature appears in.";
+}
+
 /** Why the table's answer isn't a creature the spell can summon, or null. */
 function placementIssue(
-  { input: { state }, actorId, invocation }: ResolveInput,
-  {
-    combatantId,
-    formOrdinal,
-    distanceFeet,
-    initiativeD20,
-  }: PlacementFill["value"],
+  resolution: ResolveInput,
+  placement: PlacementFill["value"],
 ): string | null {
-  const { summoning, spellCombiningKey } = invocation;
+  const {
+    input: { state },
+    actorId,
+    invocation: { summoning, spellCombiningKey },
+  } = resolution;
+  const { combatantId, formOrdinal, distanceFeet, initiativeD20 } = placement;
   if (!summoning.forms.some((form) => form.formOrdinal === formOrdinal))
     return "The summoned creature must be one of the spell's forms.";
   if (distanceFeet > summoning.rangeFeet)
     return `The summoned creature must appear within ${summoning.rangeFeet} feet of the caster.`;
+  const sightIssue = casterSightIssue(resolution, placement);
+  if (sightIssue !== null) return sightIssue;
   if ((summoning.initiative === "own") !== (initiativeD20 !== undefined))
     return summoning.initiative === "own"
       ? "The summoned creature needs its own Initiative roll, in initiativeD20."
@@ -621,6 +677,7 @@ export const creatureSummoningProfile: SpellProcedureDeclaration<
       actionCost: Schema.Literals(["magicAction", "bonusAction"]),
       summoning: Schema.Struct({
         rangeFeet: MovementFeet,
+        requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
         forms: Schema.NonEmptyArray(Schema.Struct(SPELL_SUMMONING_FORM_FIELDS)),
         initiative: Schema.Literals(SUMMONED_CREATURE_INITIATIVES),
         departure: Schema.Struct({

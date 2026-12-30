@@ -174,15 +174,15 @@
   [ { coinsGp = 9
     , id = "option_a"
     , items = Some
-      [ { itemName = Some "Chain Mail"
-        , kind = "draft_owned_item"
+      [ { itemName = None Text
+        , kind = "unit_ref"
         , quantity = None Natural
-        , unitId = None Text
+        , unitId = Some "armor_chain_mail"
         }
-      , { itemName = Some "Shield"
-        , kind = "draft_owned_item"
+      , { itemName = None Text
+        , kind = "unit_ref"
         , quantity = None Natural
-        , unitId = None Text
+        , unitId = Some "equipment_shield"
         }
       , { itemName = None Text
         , kind = "unit_ref"

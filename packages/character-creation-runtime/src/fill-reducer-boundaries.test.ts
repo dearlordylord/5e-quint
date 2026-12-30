@@ -14,7 +14,6 @@ import {
 import {
   abilityScoreFillIssues,
   applyCreationFills,
-  applyLoadoutFill,
   applyUnitFill,
   choiceFillIssues,
   creationFillIssues,
@@ -48,6 +47,7 @@ import {
   type CreationFill,
   type CreationHole,
   type FinalizedCharacterSelections,
+  type LoadoutSlot,
 } from "./types.ts";
 import {
   finalizedClassChoiceFeatures,
@@ -275,74 +275,78 @@ describe("creation fill reducer boundaries", () => {
     ]);
   });
 
-  test("rejects a second loadout fill for an already selected slot", () => {
-    const equipmentUnitId = authoredUnitId("synthetic_weapon");
-    const optionId = creationChoiceOptionId("synthetic_weapon");
-    const hole = choiceHole({
-      source: loadoutSource(equipmentUnitId, "weapon"),
-      cardinality: exactChoiceCardinality(1),
-      options: [
-        {
-          optionId,
-          label: "Synthetic Weapon",
-          unitRef: { unitId: equipmentUnitId },
-        },
-      ],
-    });
-    if (hole?.kind !== "choice" || hole.source.tag !== "loadout") {
-      throw new Error("The loadout fixture must produce a choice hole.");
-    }
-    const loadoutHole = { ...hole, source: hole.source };
-    const fill = {
-      kind: "choice",
-      holeId: loadoutHole.holeId,
-      optionIds: [optionId],
-    } as const;
-    const acceptedFill = {
-      hole: loadoutHole,
-      fill,
-      selectedOption: { optionId },
+  describe("a weapon held two-handed and a Shield", () => {
+    const acceptedLoadoutFill = (slot: LoadoutSlot, option: string) => {
+      const optionId = creationChoiceOptionId(option);
+      const hole = choiceHole({
+        source: loadoutSource(slot),
+        cardinality: exactChoiceCardinality(1),
+        options: [{ optionId, label: option }],
+      });
+      if (hole?.kind !== "choice" || hole.source.tag !== "loadout") {
+        throw new Error("The loadout fixture must produce a choice hole.");
+      }
+      return {
+        hole: { ...hole, source: hole.source },
+        fill: { kind: "choice", holeId: hole.holeId, optionIds: [optionId] },
+        selectedOption: { optionId },
+      } as const;
     };
-
-    const first = applyLoadoutFill(
-      { choices: [] },
-      acceptedFill,
-      creationFillIndex(0),
+    const fillInOrder = (
+      fills: readonly ReturnType<typeof acceptedLoadoutFill>[],
+    ) =>
+      applyCreationFills(
+        draft,
+        fills.map((acceptedFill, index) => ({
+          fillIndex: creationFillIndex(index),
+          acceptedFill: { tag: "loadout", acceptedFill },
+        })),
+      );
+    const shield = acceptedLoadoutFill("shield", "equipment_shield");
+    const greatsword = acceptedLoadoutFill(
+      "weapon",
+      "weapon_greatsword:two_handed",
     );
-    if (Result.isFailure(first)) {
-      throw new Error("The first loadout fill must be accepted.");
-    }
-    expect(first.success.choices).toHaveLength(1);
-    expect(
-      applyLoadoutFill(first.success, acceptedFill, creationFillIndex(1)),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "illegalFill",
-        fillIndex: 1,
-        code: "duplicateFill",
-      },
-    });
-    expect(
-      applyCreationFills(draft, [
-        {
-          fillIndex: creationFillIndex(0),
-          acceptedFill: { tag: "loadout", acceptedFill },
-        },
-        {
-          fillIndex: creationFillIndex(1),
-          acceptedFill: { tag: "loadout", acceptedFill },
-        },
-      ]),
-    ).toMatchObject({
+    const refusal = (message: string) => ({
       _tag: "Failure",
       failure: [
         {
           tag: "illegalFill",
           fillIndex: 1,
-          code: "duplicateFill",
+          code: "invalidChoice",
+          message,
         },
       ],
+    });
+
+    test.each([
+      [
+        "the Shield first",
+        [shield, greatsword],
+        'A two-handed grip leaves no hand for the Shield. Answer the weapon question with a one-handed option or "none".',
+      ],
+      [
+        "the weapon first",
+        [greatsword, shield],
+        'A weapon held two-handed leaves no hand for a Shield. Answer the Shield question with "none".',
+      ],
+    ] as const)(
+      "refuses the second answer with %s",
+      (_order, fills, message) => {
+        expect(fillInOrder(fills)).toMatchObject(refusal(message));
+      },
+    );
+
+    test("accepts a one-handed weapon beside a Shield, and no Shield beside a two-handed weapon", () => {
+      expect(
+        fillInOrder([
+          shield,
+          acceptedLoadoutFill("weapon", "weapon_longsword:one_handed"),
+        ]),
+      ).toMatchObject({ _tag: "Success" });
+      expect(
+        fillInOrder([greatsword, acceptedLoadoutFill("shield", "none")]),
+      ).toMatchObject({ _tag: "Success" });
     });
   });
 

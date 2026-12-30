@@ -461,6 +461,17 @@ whether that is damage from the creature. `spells.md`, "Range", and
 
 **Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `equipment.md`, "Cleave": "You can make this extra attack only once per turn." `classes.md`, "Horde Breaker": "Once on each of your turns". Neither says whether an attack lost to the save was made. The model spends the use, as it spends the first attack of the Attack action that a ward makes the attacker lose: the attacker began the attack by choosing its target (`playing-the-game.md`, "Making an Attack"). A first attack lost to a ward doesn't offer Horde Breaker, which stays available for the next attack of the turn.
 
+## A228: Cleave can follow the one melee attack of a Reaction
+
+**Assumption:** This is a reading, not a printed rule. When an Opportunity Attack, a readied attack or Retaliation hits with a weapon whose Cleave the attacker can use, the attacker can make Cleave's extra attack, on any creature's turn. The Reaction pays for its one attack and the mastery property grants the extra one, so Cleave costs nothing more. Its use is the attacker's and counts for the turn in which it is made: an attacker that used Cleave on its own turn can use it again with a Reaction on the next creature's turn, but not with a Reaction in the same turn.
+
+**Rules basis / gap:** `equipment.md`, "Cleave": "If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach." and "You can make this extra attack only once per turn." `rules-glossary.md`, "Opportunity Attacks": "To make the Opportunity Attack, take a Reaction to make one melee attack with a weapon or an Unarmed Strike against the provoking creature." `classes.md`, "Retaliation", says "one melee attack" too. "Cleave" doesn't say whether the hit can be a Reaction's. "Opportunity Attacks" doesn't say whether "one melee attack" keeps out an attack that its hit grants, nor whether "against the provoking creature" does. The model reads "one melee attack" as what the Reaction buys. "Cleave" asks only for a hit and has a limit of its own, "once per turn", where `classes.md`, "Horde Breaker", says "Once on each of your turns".
+
+Two rulings read "one melee attack" more narrowly:
+
+- A145 gives the Allosaurus no Bite after Claws on another creature's turn. Its Bite too is granted by a hit, but its text has no limit for each turn that would reach other creatures' turns, so the Reaction's one attack is the limit there. A table that finds the two alike can rule them alike.
+- A133 gives no Cleave to a creature under Confusion that rolled 7–8. There "one melee attack" is all that the spell lets the creature do with its action, against a creature that it doesn't choose. A Reaction's text permits an attack and doesn't restrict the creature.
+
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 
 **Assumption:** The table determines whether a target is behind Wind Wall and
@@ -531,6 +542,20 @@ The hit's damage is counted with the benefit's own die in it: a Longsword's hit 
 A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "Game Statistics"), so damage to a Goliath in a form offers no Stone's Endurance.
 
 **Implementation limit:** A Battle offers Stone's Endurance only on the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, True Strike's weapon attack and an Opportunity Attack included. It doesn't offer it on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), on a character's spell attack, or on fixed damage such as Graze's. The creation question and the Character Sheet say so.
+
+## A224: Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
+
+**Assumption:** A Battle offers Storm's Thunder to a Goliath that chose it once a creature's attack or spell has dealt damage to it, while the Goliath has its Reaction and a use left and the creature is within 60 feet. The creature that made the attack or cast the spell is the creature that dealt the damage. The Battle takes the distance from the attack or the spell when the table reported it; otherwise the question about the damage asks the table whether the creature is within 60 feet. The Goliath doesn't need to see the creature. The 1d8 Thunder damage is damage from the Goliath to that creature: Resistance and what else changes damage taken apply. A use is spent when the Reaction is taken.
+
+**Rules basis / gap:** `character-origins.md`, "Goliath", says "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature", but not when the damage counts as taken or how the distance is known. `playing-the-game.md`, "Reactions", says "a Reaction takes place immediately after its trigger unless the Reaction's description says otherwise", and the trigger is the damage taken, so the Reaction comes after it is dealt, as Hellish Rebuke's does. The rule names no sight, so a creature the Goliath can't see triggers it too.
+
+A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "Game Statistics"), so damage to a Goliath in a form offers no Storm's Thunder. Storm's Thunder is neither an attack nor a spell, so a Goliath in the form of a misty cloud can take it (`spells.md`, "Gaseous Form": "the target can't attack or cast spells"). A barrier that encloses one of the two creatures keeps the Reaction from the other, as it does for Retaliation.
+
+**Implementation limit:** A Battle offers Storm's Thunder only where it knows that the creature is within 60 feet: from an attack's or a spell's reported distance, or from the table's answer where the question about the damage asks it. Weapon and stat block attacks (an Opportunity Attack included), spell attacks, spells that target creatures, Hellish Rebuke and Fire Shield ask it. It isn't offered on the damage of an area that stays, damage at the start or end of a turn, a fall, a glyph, a granted area action or Deflect Attacks's redirected attack. Where a creature within 60 feet damages the Goliath and the Battle offers no Reaction, the table applies the benefit; the creation question and the inspection of the Character Sheet say so.
+
+When one act damages two Goliaths and the first one's Storm's Thunder kills the creature, the second is still offered the Reaction. Its player declines it, or the use is spent for nothing.
+
+The creature that the 1d8 damages can take a Reaction to it only where the Battle already knows what that Reaction needs, such as its own Storm's Thunder after an attack that reported the distance. The roll's question asks the table nothing more, so a Reaction that needs sight, such as Hellish Rebuke, isn't offered to it.
 
 ### Stat Block Attacks and On-Hit Effects
 

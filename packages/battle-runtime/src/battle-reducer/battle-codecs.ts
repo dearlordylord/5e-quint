@@ -16,7 +16,11 @@ import {
   StatBlockSpellcastingGroupOrdinal,
   StatBlockSpellcastingInvocationOrdinal,
 } from "../identity.ts";
-import { statBlockSpellcastingGroupPoolRefs } from "../stat-block-execution-state.ts";
+import {
+  STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS,
+  STAT_BLOCK_BONUS_ACTION_CONDITIONS,
+  statBlockSpellcastingGroupPoolRefs,
+} from "../stat-block-execution-state.ts";
 import {
   STAT_BLOCK_SPELL_INVOCATION_UNSUPPORTED_REASONS,
   isStatBlockSpellCastProcedureExecution,
@@ -1090,6 +1094,11 @@ const UnitFeatureAreaInputRequestSchema = Schema.Struct({
   shapeChoices:
     AttackActionAreaSaveDamageReplacementProcedureExecutionSchema.fields.breath
       .fields.area.fields.shapeChoice,
+});
+const UnitFeaturePointOriginSphereAreaInputRequestSchema = Schema.Struct({
+  kind: Schema.Literal("pointOriginSphereSaveDamageArea"),
+  rangeFeet: MovementFeet,
+  radiusFeet: MovementFeet,
 });
 const ThrownWeaponLandingFactSchema = Schema.Struct({
   kind: Schema.Literal("thrownWeaponLanding"),
@@ -5151,6 +5160,7 @@ const BattleHolePayloadMembers = [
     sourceProcedureRef: BattleProcedureExecutionRef,
     summonerId: CombatantId,
     rangeFeet: MovementFeet,
+    requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
     forms: Schema.NonEmptyArray(
       Schema.Struct({
         ...SPELL_SUMMONING_FORM_FIELDS,
@@ -5633,6 +5643,30 @@ const BattleHolePayloadMembers = [
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaInput: UnitFeatureAreaInputRequestSchema,
+      targetSpatialFactRequest: Schema.optionalKey(Schema.Never),
+      targetIds: Schema.Array(CombatantId),
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("savingThrowOutcome"),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      areaInput: UnitFeaturePointOriginSphereAreaInputRequestSchema,
+      ...BattleDamageTakenReactionRequestsFields,
       targetSpatialFactRequest: Schema.optionalKey(Schema.Never),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
@@ -6778,6 +6812,11 @@ export function battleInterruptDecisionFillSchema() {
             fills: Schema.Array(BattleFillSchema),
           }),
           Schema.Struct({
+            kind: Schema.Literal("retaliationDamage"),
+            procedureRef: BattleProcedureExecutionRef,
+            fills: Schema.Array(BattleFillSchema),
+          }),
+          Schema.Struct({
             kind: Schema.Literal("reactionRollOrDamageReduction"),
             procedureRef: BattleProcedureExecutionRef,
             modifierKind: Schema.Literals([
@@ -7526,6 +7565,7 @@ const battleFillUnionSchema = () =>
         positionId: BattleTablePositionId,
         distanceFeet: MovementFeet,
         occupancy: Schema.Literal("unoccupied"),
+        casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
         initiativeD20: Schema.optionalKey(D20Roll),
       }),
     }),
@@ -8481,7 +8521,8 @@ const StatBlockBonusActionEffectProcedureSchema = Schema.Struct({
       kind: Schema.Literal("savingThrowCondition"),
       ability: AbilitySchema,
       dc: DifficultyClass,
-      condition: Schema.Literal("frightened"),
+      condition: Schema.Literals(STAT_BLOCK_BONUS_ACTION_CONDITIONS),
+      until: Schema.Literals(STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS),
       rangeFeet: MovementFeet,
     }),
     Schema.Struct({
@@ -11597,6 +11638,7 @@ function serializedRuntimeCommandReferencePolicy(
         targetId: command.targetId,
         procedureRef: command.procedureRef,
       }),
+      retaliationDamage: (command) => combatantOwned(command.reactorId),
       persistentAreaSaveCompositeSave: actorOwned,
       standFromProne: actorOwned,
       dropProne: actorOwned,
@@ -11616,6 +11658,7 @@ function serializedRuntimeCommandReferencePolicy(
       changeWeaponAfterAttack: actorOwned,
       consumeHeldPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
+      throwWornItemCharges: actorOwned,
       rollHeldItemDestruction: actorOwned,
       changeWeaponGrip: actorOwned,
       exchangeSpellSlotForFeatureUse: actorOwned,
@@ -11738,6 +11781,7 @@ function characterProcedureBindingKind(
   | "effectOccurrenceSource"
   | "heldConsumable"
   | "heldChargedItem"
+  | "wornChargedItem"
   | undefined {
   return characterProcedureBinding(combatants, combatantId, procedureRef)
     ?.procedure.kind;
@@ -12904,6 +12948,7 @@ function serializedReadiedInterruptChoiceOwnsResponse(
       castTriggeredReactionSpell: () => true,
       opportunityAttack: () => true,
       retaliationAttack: () => true,
+      retaliationDamage: () => true,
     }),
   );
 }
@@ -13624,6 +13669,7 @@ function serializedInterruptChoiceMatchesTrigger(
               trigger === "creatureFalls",
             opportunityAttack: () => trigger === "opportunityAttack",
             retaliationAttack: () => trigger === "afterDamage",
+            retaliationDamage: () => trigger === "afterDamage",
           }),
         ),
       reactionModifier: ({ modifier }) =>

@@ -180,6 +180,7 @@ const CANCELLABLE_COMMANDS = {
   replaceSelfTransformationMode: true,
   standFromProne: true,
   startSpellCasting: true,
+  throwWornItemCharges: true,
   startTurn: false,
   endTurn: false,
   reportReadyTrigger: false,
@@ -223,6 +224,7 @@ const CANCELLABLE_COMMANDS = {
   releaseReadiedMovement: false,
   releaseReadiedSpell: false,
   retaliationAttack: false,
+  retaliationDamage: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
 type CancellableCommand = {

@@ -73,6 +73,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
+import { withoutReadiedResponse } from "./readied-release.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
 import { battleContinuationFillEquals } from "./battle-fill-equality.ts";
 import { withoutCurrentFrame } from "./without-current-frame.ts";
@@ -436,8 +437,60 @@ export function resolveInterruptLifecycleDecision(input: {
     );
   }
   return withInterruptRoute(
-    completeResolvedActiveInterruptIfPending(interruptResult, input.execution),
+    completedUnlessAnswersStray({
+      state: input.state,
+      execution: input.execution,
+      choice,
+      fills: admittedChoice.selection.fills,
+      result: interruptResult,
+    }),
   );
+}
+
+type NestedChoice = Extract<
+  BattleInterruptProcedureChoice,
+  { readonly kind: "nestedProcedure" }
+>;
+
+/** The Reaction's result, completed if nothing is asked, or its refusal. */
+function completedUnlessAnswersStray(input: {
+  readonly state: BattleState;
+  readonly execution: InterruptLifecycleExecution;
+  readonly choice: NestedChoice;
+  readonly fills: readonly BattleFill[];
+  readonly result: BattleResolutionResult;
+}): BattleResolutionResult {
+  const { state, execution, choice, fills, result } = input;
+  return (
+    strayAnswersRefusal(state, choice, fills, result) ??
+    completeResolvedActiveInterruptIfPending(result, execution)
+  );
+}
+
+/**
+ * The refusal of a roll sent with a Reaction that answers none of its choice's
+ * questions while one of them is still asked, or null. A transaction would keep
+ * that roll and refuse every right answer after it.
+ */
+function strayAnswersRefusal(
+  state: BattleState,
+  choice: NestedChoice,
+  fills: readonly BattleFill[],
+  result: BattleResolutionResult,
+): BattleResolutionResult | null {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes")
+    return null;
+  const questions = new Set(choice.initialHoles.map(({ holeId }) => holeId));
+  return result.frontier.holes.some(({ holeId }) => questions.has(holeId)) &&
+    fills.some(
+      (fill) => fill.kind === "rolledDice" && !questions.has(fill.holeId),
+    )
+    ? invalidResult(
+        state,
+        "invalidFill",
+        "Fills sent with this Reaction must answer its questions.",
+      )
+    : null;
 }
 
 /** A selected reduction, once it is still bound and its sight rule is met. */
@@ -1131,7 +1184,10 @@ function completeActiveInterruptProcedure(
       "No active interrupt procedure is pending completion.",
     );
   }
-  const ended = readiedReleaseWeaponChangeEnd(state, activeInterrupt);
+  const ended = readiedReleaseWeaponChangeEnd(
+    withoutReleasedReadiedAttack(state, activeInterrupt.subject),
+    activeInterrupt,
+  );
   return advanceInterruptCheckpointAfterResponder({
     state: ended.state,
     frame,
@@ -1158,6 +1214,20 @@ function completeActiveInterruptProcedure(
           },
     ),
   });
+}
+
+/**
+ * A released readied attack spends the readied response, also when the attack
+ * ends after a Reaction window it opened.
+ */
+function withoutReleasedReadiedAttack(
+  state: BattleState,
+  subject: BattleActiveInterruptProcedure["subject"],
+): BattleState {
+  return subject.command === "releaseReadiedAttack" &&
+    state.readiedResponses.has(subject.reactorId)
+    ? withoutReadiedResponse(state, subject.reactorId)
+    : state;
 }
 
 function stateForContinuingInterruptCheckpoint(
@@ -1573,6 +1643,14 @@ function sameInterruptProcedureChoice(
           choice.subject,
           decision.selection,
         ),
+    ),
+    Match.when(
+      { kind: "retaliationDamage" },
+      (decision) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.command === "retaliationDamage" &&
+        choice.subject.reactorId === responderId &&
+        choice.subject.procedureRef === decision.procedureRef,
     ),
     Match.exhaustive,
   );

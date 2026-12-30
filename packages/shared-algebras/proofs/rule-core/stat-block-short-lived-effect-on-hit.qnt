@@ -12,6 +12,8 @@
 //   by 10 feet until the end of its next turn." Merfolk Skirmisher, Ocean Spear:
 //   "If the target is a creature, its Speed decreases by 10 feet until the end
 //   of its next turn."
+// - spells.md, Giant Insect, Web Bolt: "and the target's Speed is reduced to 0
+//   until the start of the insect's next turn."
 // - ASSUMPTIONS.md A129: the hit's damage and what limits the target come as
 //   one step, so a Reaction to the damage dealt comes too late.
 // - ASSUMPTIONS.md A137: each hit's Speed decrease applies.
@@ -31,6 +33,7 @@ module statBlockShortLivedEffectOnHit {
     | AdvantageForAttacker
     | ReactionsPrevented
     | SpeedDecreasedBy(int)
+    | SpeedReducedToZero
 
   /// `turnStarted` tells the target's next turn from the one a hit lands in.
   type HeldEffect =
@@ -55,6 +58,7 @@ module statBlockShortLivedEffectOnHit {
             | AdvantageForAttacker => true
             | ReactionsPrevented => false
             | SpeedDecreasedBy(_) => false
+            | SpeedReducedToZero => false
           }
     }
 
@@ -76,6 +80,7 @@ module statBlockShortLivedEffectOnHit {
       | AdvantageForAttacker => false
       | ReactionsPrevented => creature == Attacker
       | SpeedDecreasedBy(_) => false
+      | SpeedReducedToZero => creature == Attacker
     }
 
   /// "This turn" is the turn the hit lands in, whoever takes it.
@@ -85,6 +90,7 @@ module statBlockShortLivedEffectOnHit {
       | AdvantageForAttacker => true
       | ReactionsPrevented => false
       | SpeedDecreasedBy(_) => creature == HitTarget and turnStarted
+      | SpeedReducedToZero => false
     }
 
   pure def effectAfterBoundary(held: HeldEffect, boundary: TurnBoundary): HeldEffect =
@@ -125,6 +131,7 @@ module statBlockShortLivedEffectOnHit {
             | AdvantageForAttacker => rollIsByAttacker(roll)
             | ReactionsPrevented => false
             | SpeedDecreasedBy(_) => false
+            | SpeedReducedToZero => false
           }
     }
 
@@ -154,7 +161,14 @@ module statBlockShortLivedEffectOnHit {
             | AdvantageForAttacker => 0
             | ReactionsPrevented => 0
             | SpeedDecreasedBy(feet) => feet
+            | SpeedReducedToZero => 0
           }
+    }
+
+  pure def speedIsZero(held: HeldEffect): bool =
+    match held {
+      | NothingHeld => false
+      | Holding(holding) => holding.effect == SpeedReducedToZero
     }
 
   /// A later hit replaces nothing an earlier one left (ASSUMPTIONS A137).
@@ -164,6 +178,11 @@ module statBlockShortLivedEffectOnHit {
   /// Each hit's effect ends at its own time.
   pure def allHeldAfterBoundary(held: List[HeldEffect], boundary: TurnBoundary): List[HeldEffect] =
     held.foldl([], (kept, one) => kept.append(effectAfterBoundary(one, boundary)))
+
+  /// What's left of a Speed while each hit's effect lasts.
+  pure def speedLeft(speedFeet: int, held: List[HeldEffect]): int =
+    val decreased = speedFeet - totalSpeedDecreaseFeet(held)
+    if (held.indices().exists(i => speedIsZero(held[i])) or decreased < 0) 0 else decreased
 
   pure def totalSpeedDecreaseFeet(held: List[HeldEffect]): int =
     held.foldl(0, (total, one) => total + speedDecreaseFeet(one))

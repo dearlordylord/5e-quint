@@ -85,6 +85,21 @@ describe("an item with a record of its own", () => {
     ]);
   });
 
+  // SRD 5.2.1 magic-items.md, "Necklace of Fireballs": "This necklace has 1d6 + 3
+  // beads hanging from it."
+  test("arrives with the charges that the table rolled, if its dice decide them", () => {
+    const necklace = "magic_item_necklace_of_fireballs";
+    expect(
+      given(instance(necklace, { remaining: resourceCount(4) })).added,
+    ).toMatchObject([{ definitionId: necklace, remaining: 4 }]);
+    expect(refusal(instance(necklace))).toBe(
+      "Say how many charges magic_item_necklace_of_fireballs has. The table rolls for them.",
+    );
+    expect(
+      refusal(instance(necklace, { remaining: resourceCount(10) })),
+    ).toContain("9");
+  });
+
   test("is refused when its record doesn't allow it", () => {
     expect(
       refusal(

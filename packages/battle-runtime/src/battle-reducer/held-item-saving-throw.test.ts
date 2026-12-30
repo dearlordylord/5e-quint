@@ -759,7 +759,7 @@ test("a saved battle needs the wand's own procedure", () => {
     }),
   };
   expect(restore(state)).toMatchObject({
-    failure: "Saved Battle held item has no procedure of its own.",
+    failure: "Saved Battle held or worn item has no procedure of its own.",
   });
   expect(
     chargedItemActs(battleRuntimeSessionWithState(session, state)),

@@ -649,8 +649,8 @@ function choiceHoleByLoadout(
     holes,
     (hole) =>
       hole.source.tag === "loadout" &&
-      hole.source.equipmentUnitId === equipmentUnitId &&
-      hole.source.slot === slot,
+      hole.source.slot === slot &&
+      hole.options.some((option) => option.unitRef?.unitId === equipmentUnitId),
     `loadout ${equipmentUnitId}/${slot}`,
   );
 }

@@ -82,6 +82,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.releaseReadiedSpell"],
     "runtimeCommand.retaliationAttack":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.retaliationAttack"],
+    "runtimeCommand.retaliationDamage":
+      BATTLE_SUBJECT_EXPOSURE["runtimeCommand.retaliationDamage"],
   },
   readiedActionSubjects: {
     "action.dash": BATTLE_SUBJECT_EXPOSURE["action.dash"],
@@ -266,6 +268,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     releaseReadiedMovement: tool("move"),
     releaseReadiedSpell: tool("release_readied_spell"),
     retaliationAttack: tool("attack"),
+    retaliationDamage: tool("deal_reaction_damage"),
   },
   reactionModifiers: {
     abilityCheckReduction: tool("reduce_ability_check"),
@@ -288,6 +291,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     unavailableSpellInvocation: unavailable(),
     unitFeature: refine("unitFeatureProcedures"),
     unitSupportProfile: refine("unitSupportProcedures"),
+    wornChargedItem: internal(),
   },
   unitFeatureProcedures: UNIT_FEATURE_EXPOSURE,
   unitSupportProcedures: UNIT_SUPPORT_EXPOSURE,

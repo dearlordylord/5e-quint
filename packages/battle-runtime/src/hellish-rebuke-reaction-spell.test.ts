@@ -20,6 +20,7 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   BattleInterruptProcedureChoiceSchema,
+  BattleHoleIdSchema,
   BattleSnapshotSchema,
 } from "./index.ts";
 
@@ -309,6 +310,44 @@ function acidArrowTakingAffinityBeforeHellishRebuke() {
 }
 
 describe("Hellish Rebuke Reaction spell", () => {
+  test("refuses a roll that answers no question of it, and stays answerable", () => {
+    const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
+    const { damage, resolve } = hellishRebukeDamageRoll(state);
+    const roll = damageRollFillWithGroups(damage, [[1, 1, 1]]);
+    const awaiting = resolveUnarmedStrikeAgainstCaster({
+      state,
+      includeHellishRebukeTriggerFact: true,
+    });
+    if (awaiting.tag !== "needsHoles") throw new Error("No Reaction window.");
+    const choice = requireHellishRebukeChoice(awaiting, spellCasterId, state);
+    // Alone, the stray roll leaves the save unanswered.
+    const refused = resolveBattleInterrupt({
+      state: awaiting.state,
+      fill: interruptDecisionFill(
+        requireHole(
+          battleResolutionHolesForTest(awaiting),
+          "interruptDecision",
+        ),
+        {
+          kind: "resolve",
+          responderId: spellCasterId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: choice.subject.procedureRef,
+            fills: [
+              { ...roll, holeId: BattleHoleIdSchema.make("no-such-question") },
+            ],
+          },
+        },
+      ),
+    });
+    expect(refused).toMatchObject({
+      tag: "invalid",
+      message: "Fills sent with this Reaction must answer its questions.",
+    });
+    expect(resolve(roll)).toMatchObject({ tag: "resolved" });
+  });
+
   test("is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend", () => {
     const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
     const awaitingReaction = resolveUnarmedStrikeAgainstCaster({

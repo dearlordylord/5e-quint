@@ -724,11 +724,10 @@ function intrinsicSubjectPresentation(
   context: BattleRuntimeContext,
   subject: IntrinsicBattleSubject,
 ): BattleActPresentation | undefined {
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "consumeHeldPotion"
-  ) {
-    return heldPotionPresentation(state, subject);
+  if (isUsedItemSubject(subject)) {
+    return subject.command === "consumeHeldPotion"
+      ? heldPotionPresentation(state, subject)
+      : wornItemThrowPresentation(state, subject);
   }
   if (
     subject.tag === "runtimeCommand" &&
@@ -795,12 +794,14 @@ function reactionAttackPresentation(
       };
 }
 
+type HeldPotionSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "consumeHeldPotion" }
+>;
+
 function heldPotionPresentation(
   state: BattleState,
-  subject: Extract<
-    IntrinsicBattleSubject,
-    { readonly tag: "runtimeCommand" }
-  > & { readonly command: "consumeHeldPotion" },
+  subject: HeldPotionSubject,
 ): BattleActPresentation | undefined {
   const actor = state.combatants.get(subject.actorId);
   if (actor === undefined || !isCharacterBattleCreatureState(actor))
@@ -816,6 +817,41 @@ function heldPotionPresentation(
   return procedureRef === undefined
     ? undefined
     : { kind: "unit", procedureRef, unitId: consumable.definitionId };
+}
+
+type WornItemThrowSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "throwWornItemCharges" }
+>;
+
+function isUsedItemSubject(
+  subject: IntrinsicBattleSubject,
+): subject is HeldPotionSubject | WornItemThrowSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "consumeHeldPotion" ||
+      subject.command === "throwWornItemCharges")
+  );
+}
+
+/** Names the record of the worn item whose charges are thrown. */
+function wornItemThrowPresentation(
+  state: BattleState,
+  { actorId, instanceId }: WornItemThrowSubject,
+): BattleActPresentation | undefined {
+  const actor = state.combatants.get(actorId);
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
+  const { execution, selectedLoadout } = actor.origin;
+  const worn = selectedLoadout.wornItems?.find(
+    (item) => item.instanceId === instanceId,
+  );
+  const procedureRef = characterHeldItemProcedureRef(execution, {
+    kind: "wornChargedItem",
+    instanceId,
+  });
+  return worn === undefined || procedureRef === undefined
+    ? undefined
+    : { kind: "unit", procedureRef, unitId: worn.unitId };
 }
 
 /** The attacks the act can be among: those after its weapon change, if any. */
@@ -1209,7 +1245,7 @@ function statBlockProcedureName(
     : presentation?.label;
 }
 
-/** The words of a command that a spell stands behind, if any. */
+/** The words of a command that need more than its label, if any. */
 function runtimeCommandPresentationText(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -1231,9 +1267,32 @@ function runtimeCommandPresentationText(
   if (subject.command === "completeSuggestedActivity") {
     return suggestedActivityPresentationText(state, context, subject);
   }
+  return singleCommandPresentationText(state, context, subject);
+}
+
+function singleCommandPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: RuntimeCommandSubject,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (subject.command === "throwWornItemCharges") {
+    return wornItemThrowPresentationText(subject);
+  }
   return subject.command === "fixedCostMovementReplacement"
     ? fixedCostMovementReplacementPresentationText(state, subject)
     : runtimeSpellCommandPresentationText(state, context, subject);
+}
+
+/** One throw is offered for each number of charges, so the summary counts them. */
+function wornItemThrowPresentationText({
+  charges,
+  command,
+  instanceId,
+}: WornItemThrowSubject): { readonly label: string; readonly summary: string } {
+  return {
+    label: INTRINSIC_RUNTIME_COMMAND_LABELS[command],
+    summary: `Throw ${charges} ${Number(charges) === 1 ? "charge" : "charges"} from ${instanceId}.`,
+  };
 }
 
 function statBlockProcedurePresentationText(
@@ -1822,6 +1881,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   changeWeaponAfterAttack: "Equip or Unequip Weapon",
   consumeHeldPotion: "Use Held Potion",
   activateHeldItemCharge: "Activate Held Magic Item",
+  throwWornItemCharges: "Throw Worn Item's Charges",
   rollHeldItemDestruction: "Roll for the Item's Last Charge",
   changeWeaponGrip: "Change Grip",
   exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",
@@ -1840,6 +1900,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   releaseGrapple: "Release Grapple",
   opportunityAttack: "Opportunity Attack",
   retaliationAttack: "Retaliation Attack",
+  retaliationDamage: "Reaction Damage",
   persistentAreaSaveConditionSave: "Area Saving Throw",
   persistentAreaSaveConditionEscapeSave: "Area Saving Throw",
   persistentAreaSaveCompositeSave: "Area Saving Throw",

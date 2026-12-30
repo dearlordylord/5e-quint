@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: character creation asks one loadout question for each slot, `armor`,
+  `shield` and `weapon`, for every owned item that fits it. The hole id
+  `cc:loadout-source:e:<n>:<unit>:s:<slot>` is now `cc:loadout-source:s:<slot>`,
+  and the loadout source has no `equipmentUnitId`. The option ids `worn`,
+  `wielded` and `wielded_one_handed` are gone: an armor or Shield option is its
+  Unit id, a weapon option is `<unit>:one_handed` or `<unit>:two_handed`, and
+  `none` (`LOADOUT_EMPTY_OPTION_ID` in the SDK) leaves the slot empty.
+  `CharacterCreationSupportProfile` has no `loadoutChoices`. In the SDK,
+  `LoadoutSourceKeyText` is `s:<slot>`, and `LoadoutSourceKeyIssue` has no
+  `loadoutSourceKeyPrefixMismatch`, `loadoutSourceKeyMissingLength` or
+  `loadoutSourceKeyInvalidLength` tag. A weapon held two-handed beside a Shield
+  is refused.
 - Potion of Gaseous Form runs in battle. A character that owns it can drink it or
   administer it with a Bonus Action. The creature has the effect of the Gaseous
   Form spell for an hour without Concentration, and ends it with a Bonus Action:
@@ -9,6 +21,24 @@
   to the `endMistCloudForm` Magic action, which ends only a casting's form.
   `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
   potion's recipients, and Dispel Magic doesn't end what the potion gave.
+- Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
+  Steed. Druids can prepare it, and it is in the SRD unit catalog
+  (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's
+  `forms` has an `optionId` (`centipede`, `spider` or `wasp`), and with
+  `requiresCasterSight` the answer needs `casterSightFacts`, the caster's view of
+  the space at the same `distanceFeet`. The insect has the numbers for the slot's
+  level, a Multiattack of half that level, and for the spider a Web Bolt that
+  reduces its target's Speed to 0 until the start of the insect's next turn. The
+  centipede can take its Bonus Action Venomous Spew with
+  `takeStatBlockBonusAction` on each of its turns. The insect
+  leaves the battle when it drops to 0 Hit Points or when the spell ends, as
+  another casting, lost Concentration or Dispel Magic ends it (ASSUMPTIONS A222).
+  The table takes the Dodge action for an insect that gets no command.
+- Surface: a spawned creature's `placement` can say
+  `visible_unoccupied_space_within_range`. A Stat Block attack's hit can have the
+  effect `reduce_speed_to_zero`, a condition's `duration` can be
+  `start_of_source_next_turn`, and a named Multiattack's `count` can be
+  `half_spell_level`, with `anyOf` for a choice of attacks.
 - The GM can give a character a magic item over MCP: the operation
   `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
   `give_magic_item`. It takes every published magic item except ammunition,
@@ -729,9 +759,8 @@
   joins the battle as a combatant with the Otherworldly Steed's numbers for that
   slot. Its turn comes directly after its caster's (ASSUMPTIONS A215), and its
   snapshot names the caster as `summonerId`. It leaves the battle when it drops
-  to 0 Hit Points, when its caster dies, or when another casting replaces it.
-  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
-  with the character after the battle.
+  to 0 Hit Points, when its caster dies, or when another casting replaces it. It
+  doesn't stay with the character after the battle yet.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Outside a battle,
@@ -832,7 +861,7 @@
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
   Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
-  SRD unit catalog. Still missing, with no record yet: Giant Insect,
+  SRD unit catalog. Still missing, with no record yet:
   Hallucinatory Terrain, Private Sanctum and Secret Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
   Person, Geas, Greater Restoration, Remove Curse or
@@ -1881,6 +1910,14 @@
   A failed save gives the Paralyzed condition for 1 minute, with a new save at
   the end of each of the creature's turns. The last charge asks for the wand's
   d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
+- The Necklace of Fireballs is published. `giveMagicItem` asks how many beads it
+  has (`charges`, up to 9). List the copy in `wornItems`. While it is
+  worn, the new `throwWornItemCharges` command offers a throw of each number of
+  beads. It asks for the creatures and objects in the Sphere and the creatures'
+  saves in one `savingThrowOutcome`, then for the one damage roll, and settles
+  each creature's damage in turn. The first question also asks which creatures
+  could take a Reaction to the damage (`damageTakenReactionRequests`). The
+  Character Sheet keeps the beads that are left (ASSUMPTIONS A169).
 - Magic Resistance applies to a repeated save against a magical condition even
   after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
@@ -1934,7 +1971,14 @@
 - Breaking: a character's execution has the new procedure binding kind
   `heldChargedItem`. A battle or Play Session continuation saved while the
   character held an item with activations fails to load with "Saved Battle held
-  item has no procedure of its own." and must be started again.
+  or worn item has no procedure of its own." and must be started again.
+- Surface: a magic item can have `thrown_spell_detonation` mechanics: a worn item
+  with a pool of charges that never return, thrown to detonate together as the
+  spell it names. The record of the Necklace of Fireballs changes to it.
+- Breaking: a worn item's benefits can include `thrownDetonation`, the first that
+  counts charges, and a character's execution has the new procedure binding kind
+  `wornChargedItem` for it. The `areaInput` of a feature's `savingThrowOutcome`
+  can be a `pointOriginSphereSaveDamageArea`.
 - Breaking: a character's spell access can come from a `heldItem`, and a battle's
   `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending

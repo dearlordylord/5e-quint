@@ -15,7 +15,7 @@ import type {
   CombatantId,
 } from "./identity.ts";
 import type { StatBlockId, WeaponId } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { PositiveInteger, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   CreatureTraitEffect,
   WeaponRecord,
@@ -45,6 +45,12 @@ export type RetainedCompanionBattleSelection =
 export type SpellPresentationSource = {
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly invocation: AuthoredSelectedSpellInvocation;
+};
+
+/** "Understands the languages you know", of a creature that a spell prints. */
+export type SummonedCreatureCommunication = {
+  readonly kind: "understands_caster_languages";
+  readonly telepathy?: { readonly rangeFeet: PositiveInteger };
 };
 
 /** What each creature shows that one casting can bring in, in the order of the spell's forms. */
@@ -145,7 +151,9 @@ export type BattleStatBlockAuthoredTraitPresentation = {
 export type BattleStatBlockPresentationSource = {
   readonly displayName: string;
   /** Authored communication is presentation data; no communication is explicit. */
-  readonly communication: StatBlockCommunication;
+  readonly communication:
+    | StatBlockCommunication
+    | SummonedCreatureCommunication;
   /** Authored trait facts retained for presentation-boundary diagnostics. */
   readonly traits: readonly BattleStatBlockAuthoredTraitPresentation[];
   readonly orderedProcedures: readonly BattleStatBlockAuthoredProcedurePresentation[];

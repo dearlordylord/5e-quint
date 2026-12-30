@@ -35,7 +35,6 @@ import {
   fillCreationHoles,
   finalizeCharacterDraft,
   copperPieceAmount,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   MONK_MONKS_FOCUS_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
@@ -1835,12 +1834,9 @@ function completeFighterDraftForBackground(input: {
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-        choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          loadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+        choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -1882,23 +1878,8 @@ function unitChoiceHoleId(
   });
 }
 
-function loadoutHoleId(
-  equipmentUnitId: string,
-  slot: LoadoutSlot,
-): CreationHoleIdText {
-  const parsedEquipmentUnitId = loadoutEquipmentUnitId(
-    authoredUnitId(equipmentUnitId),
-  );
-  if (Result.isFailure(parsedEquipmentUnitId)) {
-    throw new Error(
-      `Invalid route loadout equipment Unit id ${equipmentUnitId}.`,
-    );
-  }
-  return loadoutSourceHoleIdText({
-    tag: "loadout",
-    equipmentUnitId: parsedEquipmentUnitId.success,
-    slot,
-  });
+function loadoutHoleId(slot: LoadoutSlot): CreationHoleIdText {
+  return loadoutSourceHoleIdText({ tag: "loadout", slot });
 }
 
 function indexedActionEntries<const Schema extends RouteDriverSchema>(

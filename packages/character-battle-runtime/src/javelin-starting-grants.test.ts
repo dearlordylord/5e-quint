@@ -138,8 +138,9 @@ test.each([
         ],
       },
       fixtureOptionIds: manifestFixtureOptionIds,
-      selectLoadout: (source) =>
-        source.slot !== "weapon" || source.equipmentUnitId === "weapon_javelin",
+      loadoutOptionIds: {
+        weapon: creationChoiceOptionId("weapon_javelin:one_handed"),
+      },
     });
     const finalized = finalizeCharacterDraft({ draft, unitLibrary });
     assert(

@@ -239,6 +239,67 @@ describe("Surface non-spell schema readers", () => {
       ).toThrow(issue);
   });
 
+  test("admits and traces charges that a worn item's wearer throws to detonate as a spell", () => {
+    const { record } = sharedChargeItemFixture();
+    const mechanics = {
+      family: "thrown_spell_detonation",
+      pool: {
+        kind: "charge_pool",
+        poolId: "embers",
+        cap: { kind: "fixed", uses: 5 },
+        initialCount: { kind: "fixed", expr: { dice: 1, dieSize: 4, flat: 1 } },
+      },
+      activationCost: { kind: "standard_action", action: "magic" },
+      condition: { kind: "wearing_item" },
+      throwRangeFeet: 30,
+      detonation: {
+        spellId: "synthetic_burst",
+        castLevel: 2,
+        saveDc: { kind: "fixed", dc: 13 },
+      },
+      furtherCharges: { diceEach: 2, maximumDice: 9 },
+    };
+    const withMechanics = (changes: object) => ({
+      ...record,
+      mechanics: { ...mechanics, ...changes },
+    });
+    const decoded = decodeMagicItemRecordSync(withMechanics({}));
+    expect(decoded).toEqual(withMechanics({}));
+
+    const { nodes, edges } = traceMagicItemUnit(decoded);
+    const [detonation, ...others] = nodes.filter(
+      ({ atomKind }) => atomKind === "detonate_as_spell",
+    );
+    expect(others).toEqual([]);
+    expect(detonation?.label).toBe(
+      "detonate_as_spell\nsynthetic_burst\nlevel 2\nsave DC 13\nthrown 30 ft\neach further charge +2 dice, maximum 9",
+    );
+    const pool = nodes.find(({ atomKind }) => atomKind === "charge");
+    expect(edges).toContainEqual({
+      from: detonation?.id,
+      to: pool?.id,
+      relation: "spends",
+    });
+    expect(
+      edges.filter(
+        ({ from, relation }) =>
+          from === detonation?.id && relation === "requires",
+      ),
+    ).toHaveLength(1);
+
+    const { initialCount: _count, ...uncounted } = mechanics.pool;
+    for (const [invalid, issue] of [
+      [{ condition: { kind: "holding_item" } }, /condition/],
+      [{ throwRangeFeet: 0 }, /throwRangeFeet/],
+      [{ pool: uncounted }, /initialCount/],
+      [{ detonation: { ...mechanics.detonation, castLevel: 0 } }, /castLevel/],
+      [{ furtherCharges: { diceEach: 0, maximumDice: 9 } }, /diceEach/],
+    ] as const)
+      expect(() => decodeMagicItemRecordSync(withMechanics(invalid))).toThrow(
+        issue,
+      );
+  });
+
   test("admits and traces an activation that one visible creature saves against", () => {
     const { record, mechanics, activation, second } = sharedChargeItemFixture();
     const phase = {

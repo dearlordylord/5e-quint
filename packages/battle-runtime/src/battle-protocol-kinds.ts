@@ -480,7 +480,11 @@ function runtimeCommandSubjectKind(
       ),
       byCommand("castTriggeredReactionSpell", () => "runtimeReaction" as const),
       byCommand("releaseGrapple", () => "runtimeLinkRelease" as const),
-      byCommand("opportunityAttack", () => "runtimeReaction" as const),
+      byCommand(
+        "opportunityAttack",
+        "retaliationDamage",
+        () => "runtimeReaction" as const,
+      ),
       byCommand(
         "retaliationAttack",
         () => "runtimeCommandRetaliationAttack" as const,
@@ -697,6 +701,10 @@ function runtimeCommandSubjectKind(
       byCommand(
         "activateHeldItemCharge",
         () => "runtimeHeldItemChargeActivation" as const,
+      ),
+      byCommand(
+        "throwWornItemCharges",
+        () => "runtimeWornItemChargeThrow" as const,
       ),
       byCommand(
         "rollHeldItemDestruction",

@@ -52,7 +52,7 @@ function summonableCreatureProjection(
   cast: SummoningCast,
   creature: SettledCreature,
 ): SummonableCreatureProjection {
-  const { displayName, creatureType, traits, attacks, bonusActions } = creature;
+  const { displayName, creatureType, traits, senses, bonusActions } = creature;
   const scores = creature.abilityScores;
   const abilityScores = {
     str: abilityScore(scores.str),
@@ -64,6 +64,7 @@ function summonableCreatureProjection(
   };
   const initiativeModifier = abilityScoreToMod(abilityScores.dex);
   const attackRollModes = supportedStatBlockTraitAttackRollModes(traits);
+  const { multiattacks, attacks } = numberedActions(creature);
   return {
     runtime: {
       challengeRating: {
@@ -84,55 +85,85 @@ function summonableCreatureProjection(
             10 + abilityScoreToMod(abilityScores.wis),
           ),
           ...optionalProperty("traits", traits),
+          ...(senses === undefined
+            ? {}
+            : {
+                senses: mapReadonlyNonEmptyArray(
+                  senses,
+                  ({ kind, rangeFeet }) => ({
+                    kind,
+                    rangeFeet: PositiveInteger(rangeFeet),
+                  }),
+                ),
+              }),
         },
         creature.size,
         creature.speeds,
       ),
       procedures: [
-        ...attacks.map(({ attack }, index) => ({
+        ...multiattacks.map(({ procedureOrdinal, dispatches }) => ({
+          kind: "multiattack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          dispatches,
+          resourceRefs: [],
+        })),
+        ...attacks.map(({ procedureOrdinal, attack }) => ({
           kind: "attack" as const,
           section: "actions" as const,
-          procedureOrdinal: procedureOrdinal(index),
+          procedureOrdinal,
           attack,
           resourceRefs: [],
           ...optionalProperty("traitAttackRollModes", attackRollModes),
         })),
-        ...bonusActions.map(({ effect }, index) => ({
+        ...bonusActions.map(({ effect, uses }, index) => ({
           kind: "bonusActionEffect" as const,
           section: "bonusActions" as const,
-          procedureOrdinal: procedureOrdinal(index),
+          procedureOrdinal: ordinalInSection(index),
           effect,
-          resourceRefs: [resourceOrdinal(index)],
+          resourceRefs: useResourceRefs(uses, index),
         })),
       ],
       // No rest ends within a battle, so a Long Rest is any other rest.
-      resources: bonusActions.map((_bonusAction, index) => ({
-        ordinal: resourceOrdinal(index),
-        ownership: "each",
-        limit: { kind: "recharge_after_rest" },
-      })),
+      resources: bonusActions
+        .flatMap(({ uses }, index) => useResourceRefs(uses, index))
+        .map((ordinal) => ({
+          ordinal,
+          ownership: "each" as const,
+          limit: { kind: "recharge_after_rest" as const },
+        })),
     },
     presentation: {
       displayName,
       communication: {
-        kind: "none",
+        kind:
+          creature.languages === "caster_languages"
+            ? "understands_caster_languages"
+            : "none",
         ...optionalProperty("telepathy", telepathy(mechanics.control)),
       },
       traits: authoredTraitPresentations(traits ?? []),
       orderedProcedures: [
-        ...attacks.map(({ name }, index) => ({
-          kind: "attack" as const,
+        ...multiattacks.map(({ procedureOrdinal, name }) => ({
+          kind: "multiattack" as const,
           section: "actions" as const,
-          procedureOrdinal: procedureOrdinal(index),
+          procedureOrdinal,
           name,
           resourceRefs: [],
         })),
-        ...bonusActions.map(({ name }, index) => ({
+        ...attacks.map(({ procedureOrdinal, name }) => ({
+          kind: "attack" as const,
+          section: "actions" as const,
+          procedureOrdinal,
+          name,
+          resourceRefs: [],
+        })),
+        ...bonusActions.map(({ name, uses }, index) => ({
           kind: "bonusActionEffect" as const,
           section: "bonusActions" as const,
-          procedureOrdinal: procedureOrdinal(index),
+          procedureOrdinal: ordinalInSection(index),
           name,
-          resourceRefs: [resourceOrdinal(index)],
+          resourceRefs: useResourceRefs(uses, index),
         })),
       ],
       spellPresentationSources: [],
@@ -150,12 +181,47 @@ function telepathy(control: InlineCreatureMechanics["control"]) {
     : { rangeFeet: PositiveInteger(control.telepathy.rangeFeet) };
 }
 
-function procedureOrdinal(index: number) {
+/** The creature's actions, numbered as printed: its Multiattack comes first. */
+function numberedActions({ multiattacks, attacks }: SettledCreature) {
+  const attackOrdinal = (index: number) =>
+    ordinalInSection(multiattacks.length + index);
+  return {
+    multiattacks: multiattacks.map(({ name, dispatches }, index) => ({
+      name,
+      procedureOrdinal: ordinalInSection(index),
+      dispatches: mapReadonlyNonEmptyArray(
+        dispatches,
+        ({ attackIndices, count }) => ({
+          procedureOrdinals: mapReadonlyNonEmptyArray(
+            attackIndices,
+            attackOrdinal,
+          ),
+          count,
+        }),
+      ),
+    })),
+    attacks: attacks.map((attack, index) => ({
+      ...attack,
+      procedureOrdinal: attackOrdinal(index),
+    })),
+  };
+}
+
+/** Each section of a Stat Block numbers its own procedures. */
+function ordinalInSection(index: number) {
   return StatBlockProcedureOrdinalSchema.make(PositiveInteger(index + 1));
 }
 
-function resourceOrdinal(index: number) {
-  return StatBlockProcedureResourceOrdinalSchema.make(
-    PositiveInteger(index + 1),
-  );
+/** A limited Bonus Action has a resource of its own, numbered like it. */
+function useResourceRefs(
+  uses: SettledCreature["bonusActions"][number]["uses"],
+  index: number,
+) {
+  return uses === "atWill"
+    ? []
+    : [
+        StatBlockProcedureResourceOrdinalSchema.make(
+          PositiveInteger(index + 1),
+        ),
+      ];
 }

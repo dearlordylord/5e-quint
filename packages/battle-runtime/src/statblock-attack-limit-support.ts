@@ -4,7 +4,10 @@
 // Giant, "Great Bow": "and the target's Speed decreases by 10 feet until the end
 // of its next turn." Merfolk Skirmisher, "Ocean Spear": "If the target is a
 // creature, its Speed decreases by 10 feet until the end of its next turn."
+// .references/srd-5.2.1/spells.md, Giant Insect, "Web Bolt": "and the target's
+// Speed is reduced to 0 until the start of the insect's next turn."
 import { movementFeet } from "@dnd/shared/types";
+import { Match } from "effect";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import type {
   StatBlockAttackLimit,
@@ -21,7 +24,9 @@ export function statBlockAttackHitEffectIsLimit(
   effect: CreatureAttackHitEffect,
 ): effect is StatBlockAttackLimitEffect {
   return (
-    effect.kind === "prevent_reactions" || effect.kind === "decrease_speed"
+    effect.kind === "prevent_reactions" ||
+    effect.kind === "decrease_speed" ||
+    effect.kind === "reduce_speed_to_zero"
   );
 }
 
@@ -52,13 +57,22 @@ export function supportedStatBlockAttackLimitRiders(
 function limitRider(
   effect: StatBlockAttackLimitEffect,
 ): StatBlockAttackLimitRider {
-  return effect.kind === "prevent_reactions"
-    ? { kind: "reactionsPrevented", expiresAt: effect.expiresAt.kind }
-    : {
-        kind: "speedDecreased",
-        feet: movementFeet(effect.feet),
-        expiresAt: effect.expiresAt.kind,
-      };
+  return Match.value(effect).pipe(
+    Match.when({ kind: "prevent_reactions" }, ({ expiresAt }) => ({
+      kind: "reactionsPrevented" as const,
+      expiresAt: expiresAt.kind,
+    })),
+    Match.when({ kind: "decrease_speed" }, ({ feet, expiresAt }) => ({
+      kind: "speedDecreased" as const,
+      feet: movementFeet(feet),
+      expiresAt: expiresAt.kind,
+    })),
+    Match.when({ kind: "reduce_speed_to_zero" }, ({ expiresAt }) => ({
+      kind: "speedReducedToZero" as const,
+      expiresAt: expiresAt.kind,
+    })),
+    Match.exhaustive,
+  );
 }
 
 /** The limit the attack's hit puts on its target, if it has one. */

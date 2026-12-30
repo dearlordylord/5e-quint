@@ -39,7 +39,6 @@ const UnitChoiceCreationHoleSourceSchema = Schema.Struct({
 });
 const LoadoutCreationHoleSourceSchema = Schema.Struct({
   tag: Schema.Literal("loadout"),
-  equipmentUnitId: UnitId,
   slot: Schema.Literals(LOADOUT_SLOTS),
 });
 const ChoiceCreationHoleSourceSchema = Schema.Union([

@@ -188,7 +188,10 @@ function actionEligibilityFacts(
       () => ({ tag: "notApplicable" }) as const,
     ),
     Match.when(
-      { tag: "runtimeCommand", command: "activateHeldItemCharge" },
+      {
+        tag: "runtimeCommand",
+        command: Match.is("activateHeldItemCharge", "throwWornItemCharges"),
+      },
       () => ({ tag: "magicAction" }) as const,
     ),
     Match.when(

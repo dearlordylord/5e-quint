@@ -16,7 +16,6 @@ import {
 import {
   DEFAULT_MAX_FILL_PASSES,
   manifestFixtureOptionIds,
-  oneLoadoutQuestionPerSlot,
   requireAcceptedBatch,
   supportedFillForHole,
   testProgression,
@@ -82,7 +81,10 @@ function replayStartingEquipment(input: {
   readonly classUnitId: ReturnType<typeof unitId>;
   readonly packageChoice: EquipmentPackageChoice;
   readonly expectedArmorClass: number;
-  readonly equipmentLoadout?: { readonly armor: string | null };
+  readonly equipmentLoadout?: {
+    readonly armor: string | null;
+    readonly shield?: string;
+  };
   readonly fightingStyle?: "defense";
   readonly expectedEquipment: {
     readonly startingEquipmentCurrencyRemainderCp: number;
@@ -123,7 +125,7 @@ function replayStartingEquipment(input: {
       holes.map(({ holeId }) => holeId),
     );
     if (holes.length === 0) break;
-    const fills = oneLoadoutQuestionPerSlot(holes).map((hole) =>
+    const fills = holes.map((hole) =>
       supportedFillForHole({
         hole,
         classPath,
@@ -270,17 +272,56 @@ const armorPackages = [
     expectedArmorClass: 12,
     expectedCurrency: 5600,
   },
+  // The Druid's package is played in starting-equipment-armor-play.test.ts:
+  // at level 5 its finalization asks for a Circle land and Wild Shape forms,
+  // which this helper does not give.
+  {
+    classUnitId: unitId("class_bard"),
+    packageChoice: "option_a",
+    armorItemId: "armor:armor_leather",
+    expectedArmorClass: 12,
+    expectedCurrency: 6700,
+  },
+  {
+    classUnitId: unitId("class_paladin"),
+    packageChoice: "option_a",
+    armorItemId: "armor:armor_chain_mail",
+    shieldItemId: "shield:equipment_shield",
+    expectedArmorClass: 18,
+    expectedCurrency: 5700,
+  },
+  {
+    classUnitId: unitId("class_ranger"),
+    packageChoice: "option_a",
+    armorItemId: "armor:armor_studded_leather_armor",
+    expectedArmorClass: 13,
+    expectedCurrency: 5500,
+  },
+  {
+    classUnitId: unitId("class_warlock"),
+    packageChoice: "option_a",
+    armorItemId: "armor:armor_leather",
+    expectedArmorClass: 12,
+    expectedCurrency: 6300,
+  },
 ] as const;
 
 for (const scenario of armorPackages) {
+  const shield = "shieldItemId" in scenario ? scenario.shieldItemId : undefined;
   test(`${scenario.classUnitId} ${scenario.packageChoice} owns and equips its starting armor in Battle`, () => {
     replayStartingEquipment({
       ...scenario,
-      equipmentLoadout: { armor: scenario.armorItemId },
+      equipmentLoadout: {
+        armor: scenario.armorItemId,
+        ...(shield === undefined ? {} : { shield }),
+      },
       expectedEquipment: {
         startingEquipmentCurrencyRemainderCp: scenario.expectedCurrency,
         owned: expect.arrayContaining([
           { kind: "catalogItem", itemId: scenario.armorItemId, quantity: 1 },
+          ...(shield === undefined
+            ? []
+            : [{ kind: "catalogItem", itemId: shield, quantity: 1 }]),
         ]),
         loadout: {},
       },

@@ -162,7 +162,6 @@ import type {
   BattleConditionEndTurnSavingThrowOutcomeHole,
   BattleSpellTurnEndDamageRollHole,
   BattleSpellTurnStartDamageRollHole,
-  BattleSpellDamageReductionRollHole,
   SpellTurnStartDamageOrigin,
   BattleWoundHitPointLossRollHole,
   BattleSpellTurnStartSavingThrowOutcomeHole,
@@ -175,7 +174,11 @@ import type {
 import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
 import {
   laterSpellDamage,
+  answeredLoweringDice,
+  laterSpellDamagePenaltyStep,
   laterSpellDamageReductionStep,
+  type LoweringDieHole,
+  spellDamageReductionHoleOf,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -2264,9 +2267,10 @@ function spellTurnEndDamage(
 }
 
 /**
- * The Resistance spell's die for each damage at the end of a turn whose dice
- * are right. The spell helps once per turn (spells.md:4632), so a die that an
- * earlier damage already asks for or uses isn't asked again.
+ * The dice that lower each damage at the end of a turn whose dice are right:
+ * an enfeebled source's 1d8 (spells.md:4499), then the Resistance spell's die.
+ * The spell helps once per turn (spells.md:4632), so a die that an earlier
+ * damage already asks for or uses isn't asked again; the 1d8 still is.
  */
 function endTurnDamageReductions<
   Request extends {
@@ -2285,21 +2289,20 @@ function endTurnDamageReductions<
       request.effect,
       actor.combatantId,
     );
-    const step =
-      laterSpellDamageRollIssue(state, damageRoll, request.roll) === null
-        ? laterSpellDamageReductionStep({
-            state,
-            target: actor,
-            damageRoll,
-            fill: request.roll,
-            fills,
-          })
-        : ({ tag: "none", holes: [] } as const);
-    if (step.tag === "none") return { ...request, step };
-    const id =
-      step.tag === "answered" ? step.holes[0].holeId : step.hole.holeId;
-    if (seen.has(id))
+    if (laterSpellDamageRollIssue(state, damageRoll, request.roll) !== null)
       return { ...request, step: { tag: "none" as const, holes: [] as const } };
+    const damage = {
+      state,
+      target: actor,
+      damageRoll,
+      fill: request.roll,
+      fills,
+    };
+    const step = laterSpellDamageReductionStep(damage);
+    const id = spellDamageReductionHoleOf(step)?.holeId;
+    if (id === undefined) return { ...request, step };
+    if (seen.has(id))
+      return { ...request, step: laterSpellDamagePenaltyStep(damage) };
     seen.add(id);
     return { ...request, step };
   });
@@ -2336,14 +2339,14 @@ function endTurnDamageOccurrences<
         actor,
         effect,
         roll,
-        step.tag === "answered" ? reductionRolls : [],
+        answeredLoweringDice(step, reductionRolls),
       ),
     ),
     missingReductionHoles: reductions.flatMap(({ step }) =>
       step.tag === "needsHole" ? [step.hole] : [],
     ),
     reductionHoleIds: reductions.flatMap(({ step }) =>
-      step.tag === "answered" ? [step.holes[0].holeId] : [],
+      step.tag === "answered" ? step.holes.map((hole) => hole.holeId) : [],
     ),
     reductionIssue:
       reductions.flatMap(({ step }) =>
@@ -3868,7 +3871,7 @@ function resolveStartTurnDamageRoll(input: {
 }): StartTurnDamageStage<{
   readonly rollHole: BattleSpellTurnStartDamageRollHole;
   readonly roll: StartTurnDamageRollFill;
-  readonly reductionHoles: readonly BattleSpellDamageReductionRollHole[];
+  readonly reductionHoles: readonly LoweringDieHole[];
   readonly damageAmount: number;
 }> {
   const rollHole = spellTurnStartDamageRollHole(
@@ -3937,8 +3940,9 @@ function resolveStartTurnDamageRoll(input: {
 }
 
 /**
- * The die of the creature's Resistance spell against the damage, if the spell
- * protects it (spells.md:4632).
+ * The 1d8 of an enfeebled source (spells.md:4499), then the die of the
+ * creature's Resistance spell against the damage, if the spell protects it
+ * (spells.md:4632).
  */
 function resolveStartTurnDamageReduction(
   input: {
@@ -3947,7 +3951,7 @@ function resolveStartTurnDamageReduction(
     readonly target: BattleCreatureState;
   },
   roll: StartTurnDamageRollFill,
-): StartTurnDamageStage<readonly BattleSpellDamageReductionRollHole[]> {
+): StartTurnDamageStage<readonly LoweringDieHole[]> {
   const step = laterSpellDamageReductionStep({
     state: input.input.state,
     target: input.target,
@@ -4260,7 +4264,7 @@ function applyResolvedStartTurnDamageOccurrence(input: {
   readonly target: BattleCreatureState;
   readonly rollHole: BattleSpellTurnStartDamageRollHole;
   readonly roll: StartTurnDamageRollFill;
-  readonly reductionHoles: readonly BattleSpellDamageReductionRollHole[];
+  readonly reductionHoles: readonly LoweringDieHole[];
   readonly damageAmount: number;
   readonly concentrationHoles: readonly BattleConcentrationSavingThrowHole[];
   readonly exactConcentrationFills: readonly StartTurnDamageConcentrationFill[];

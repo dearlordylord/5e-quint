@@ -1,9 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.HELD_CHARGE_HEALING BATTLE.ITEM.HELD_CHARGE_SAVING_THROW BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.held-charge-healing magic-item.held-charge-saving-throw magic-item.held-last-charge-destruction
-import {
-  canSpendAction,
-  spendActivationResource,
-} from "@dnd/shared-algebras/action-economy-algebra";
+import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -44,14 +41,10 @@ import {
 } from "../held-item-charge-pool.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { effectiveHeldOwnedItem } from "./character-effective-loadout.ts";
-import {
-  combatantCanTakeActions,
-  currentActorId,
-} from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
+import { creatureCanTakeMagicItemAction } from "./magic-item-action.ts";
 import {
   heldItemSavingThrowEffect,
   heldItemSavingThrowHole,
@@ -111,7 +104,7 @@ function heldChargeActivationAvailability(
 ): HeldChargeActivationAvailability | undefined {
   const actor = state.combatants.get(actorId);
   if (!isCharacterBattleCreatureState(actor)) return undefined;
-  if (!heldChargeMagicActionAvailable(state, actorId, actor)) return undefined;
+  if (!creatureCanTakeMagicItemAction(state, actor)) return undefined;
   const item = effectiveHeldOwnedItem(state, actor);
   const pool = usableActivationPool(actor);
   if (item === undefined || pool === undefined) return undefined;
@@ -144,20 +137,6 @@ function usableActivationPool({
     !("unattuned" in pool)
     ? pool
     : undefined;
-}
-
-function heldChargeMagicActionAvailable(
-  state: BattleState,
-  actorId: CombatantId,
-  actor: CharacterBattleCreatureState,
-): boolean {
-  return (
-    actorId === currentActorId(state) &&
-    state.currentTurnStart === "started" &&
-    combatantCanTakeActions(state, actor) &&
-    canSpendAction(state.currentTurnResources, "magic") &&
-    !combatantInsideActiveMagicSuppressionEmanation(state, actorId)
-  );
 }
 
 /** An activation the holder can pay for, and what it does. */

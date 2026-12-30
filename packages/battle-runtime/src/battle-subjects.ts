@@ -31,6 +31,7 @@ import {
   COVER_TYPES,
   RULED_COVER_TYPES,
   MovementFeet,
+  ResourceCount,
   SpellSlotLevel,
   SpellSlotPool,
   spellSlotLevel,
@@ -234,6 +235,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "changeWeaponAfterAttack",
   "consumeHeldPotion",
   "activateHeldItemCharge",
+  "throwWornItemCharges",
   "rollHeldItemDestruction",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
@@ -252,6 +254,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "releaseGrapple",
   "opportunityAttack",
   "retaliationAttack",
+  "retaliationDamage",
   "persistentAreaSaveConditionSave",
   "persistentAreaSaveConditionEscapeSave",
   "persistentAreaSaveCompositeSave",
@@ -1012,6 +1015,17 @@ const BattleInterruptRetaliationAttackSubjectSchema =
     targetId: CombatantId,
   });
 
+// A Reaction that deals damage back to the creature that damaged the reactor,
+// such as Storm's Thunder (SRD 5.2.1 character-origins.md, Goliath).
+const BattleInterruptRetaliationDamageSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("retaliationDamage"),
+  reactorId: CombatantId,
+  targetId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+});
+
 export const BattleInterruptSubjectSchema = Schema.Union([
   BattleInterruptReleaseReadiedSpellSubjectSchema,
   BattleInterruptReleaseReadiedMovementSubjectSchema,
@@ -1020,6 +1034,7 @@ export const BattleInterruptSubjectSchema = Schema.Union([
   BattleInterruptCastTriggeredReactionSpellSubjectSchema,
   BattleInterruptOpportunityAttackSubjectSchema,
   BattleInterruptRetaliationAttackSubjectSchema,
+  BattleInterruptRetaliationDamageSubjectSchema,
 ]);
 export type BattleInterruptSubject = typeof BattleInterruptSubjectSchema.Type;
 
@@ -1065,6 +1080,15 @@ const BattleHeldItemChargeActivationSubjectSchema = Schema.Struct({
   command: Schema.Literal("activateHeldItemCharge"),
   instanceId: OwnedItemInstanceIdSchema,
   activationId: ItemChargeActivationIdSchema,
+});
+
+/** Charges thrown together from a worn item, to detonate as one. */
+const BattleWornItemChargeThrowSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("throwWornItemCharges"),
+  instanceId: OwnedItemInstanceIdSchema,
+  charges: ResourceCount.check(Schema.isGreaterThan(0)),
 });
 
 /** The roll an item makes when a spell takes its last charge. */
@@ -1614,6 +1638,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleChangeWeaponAfterAttackSubjectSchema,
   BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
+  BattleWornItemChargeThrowSubjectSchema,
   BattleHeldItemDestructionRollSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
@@ -1690,6 +1715,7 @@ export const BattleSubjectSchema = Schema.Union([
   }),
   BattleInterruptOpportunityAttackSubjectSchema,
   BattleInterruptRetaliationAttackSubjectSchema,
+  BattleInterruptRetaliationDamageSubjectSchema,
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
@@ -2163,6 +2189,7 @@ function battleRuntimeCommandProcedureRefs(
       changeWeaponAfterAttack: noProcedureExecutionReferences,
       consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
+      throwWornItemCharges: noProcedureExecutionReferences,
       rollHeldItemDestruction: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
@@ -2181,6 +2208,7 @@ function battleRuntimeCommandProcedureRefs(
       releaseGrapple: noProcedureExecutionReferences,
       opportunityAttack: (value) => [value.procedureRef],
       retaliationAttack: (value) => [value.procedureRef],
+      retaliationDamage: (value) => [value.procedureRef],
       persistentAreaSaveConditionSave: noProcedureExecutionReferences,
       persistentAreaSaveConditionEscapeSave: noProcedureExecutionReferences,
       persistentAreaSaveCompositeSave: noProcedureExecutionReferences,
@@ -2291,6 +2319,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         changeWeaponAfterAttack: (v) => v.actorId,
         consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
+        throwWornItemCharges: (v) => v.actorId,
         rollHeldItemDestruction: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
@@ -2309,6 +2338,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         releaseGrapple: (v) => v.actorId,
         opportunityAttack: (v) => v.reactorId,
         retaliationAttack: (v) => v.reactorId,
+        retaliationDamage: (v) => v.reactorId,
         persistentAreaSaveConditionSave: (v) => v.actorId,
         persistentAreaSaveConditionEscapeSave: (v) => v.actorId,
         persistentAreaSaveCompositeSave: (v) => v.actorId,
@@ -2537,6 +2567,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       changeWeaponAfterAttack: noBoundExecutionReferences,
       consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
+      throwWornItemCharges: noBoundExecutionReferences,
       rollHeldItemDestruction: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
@@ -2555,6 +2586,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       releaseGrapple: noBoundExecutionReferences,
       opportunityAttack: noBoundExecutionReferences,
       retaliationAttack: noBoundExecutionReferences,
+      retaliationDamage: noBoundExecutionReferences,
       persistentAreaSaveConditionSave: activeEffectOccurrence,
       persistentAreaSaveConditionEscapeSave: activeEffectOccurrence,
       persistentAreaSaveCompositeSave: (value) =>
@@ -3091,6 +3123,17 @@ function battleSubjectKey(subject: BattleSubject): string {
                 command.command,
                 command.instanceId,
                 command.activationId,
+              ]),
+          ),
+          Match.when(
+            { tag: "runtimeCommand", command: "throwWornItemCharges" },
+            (command) =>
+              JSON.stringify([
+                command.tag,
+                command.actorId,
+                command.command,
+                command.instanceId,
+                command.charges,
               ]),
           ),
           Match.when(

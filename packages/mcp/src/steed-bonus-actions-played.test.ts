@@ -28,12 +28,16 @@ import {
   appears,
   cancelsAction,
   CELESTIAL,
+  conditionsOf,
   creatureOf,
   does,
   FEY,
   FIEND,
   findSteed,
   isBesideMount,
+  isInRange,
+  labelsOf,
+  makesSave,
   MONSTER,
   nextTurn,
   PALADIN,
@@ -49,16 +53,6 @@ const GREATCLUB = 8;
 const STEEDS_HIT_POINTS = 25;
 const SHARE = "Share Regained Hit Points";
 
-const RangeRequestSchema = Schema.Struct({
-  targetSpatialFactRequest: JsonSchema,
-});
-/** The fact about the target, which is near enough and seen, as it is asked. */
-const isInRange = (hole: Json, targetId: string, change: Json = {}): Json => {
-  const { targetSpatialFactRequest } =
-    Schema.decodeUnknownSync(RangeRequestSchema)(hole);
-  return { ...targetSpatialFactRequest, targetId, ...change };
-};
-
 /** Healing Touch on this creature. */
 const touches =
   (targetId: string, change?: Json): Answer =>
@@ -66,25 +60,6 @@ const touches =
     hole.kind === "targetChoice"
       ? {
           value: targetId,
-          spatialFacts: [isInRange(hole, targetId, change)],
-        }
-      : undefined;
-
-/** Fell Glare at this creature. */
-const glaresAt =
-  (targetId: string, naturalD20: number, change?: Json): Answer =>
-  (hole) =>
-    hole.kind === "savingThrowOutcome"
-      ? {
-          value: {
-            outcomes: [
-              {
-                targetId,
-                succeeded: naturalD20 > 10,
-                d20TestRoll: { tag: "single", naturalD20 },
-              },
-            ],
-          },
           spatialFacts: [isInRange(hole, targetId, change)],
         }
       : undefined;
@@ -106,9 +81,6 @@ const stepsTo =
           },
         }
       : undefined;
-
-const labelsOf = ({ operation }: Played) =>
-  operation.result.envelope.frontier.acts?.map(({ label }) => label);
 
 const ogreHits = (table: Table, targetId: string) =>
   table.act(
@@ -135,9 +107,6 @@ const curesItself = (table: Table) =>
     castsAt(PALADIN),
     rollsSpellDamage(8, 8),
   ]);
-
-const conditionsOf = (played: Played, id: string) =>
-  creatureOf(played, id)?.conditions;
 
 const SEEN: Json = { kind: "unoccupiedVisibleDestination" };
 
@@ -274,7 +243,7 @@ describe.each(SURFACES)("steed's abilities on the %s surface", (surface) => {
     plays(surface, async (table) => {
       await table.act(findSteed("spellSlot"), [appears(FIEND)]);
       await table.endTurn();
-      const glared = await does(table, "Fell Glare", [glaresAt(MONSTER, 2)]);
+      const glared = await does(table, "Fell Glare", [makesSave(MONSTER, 2)]);
       expect(conditionsOf(glared, MONSTER)).toEqual(["frightened"]);
       expect(labelsOf(glared)).not.toContain("Fell Glare");
       await table.endTurn();
@@ -329,17 +298,17 @@ describe.each(SURFACES)("steed's abilities on the %s surface", (surface) => {
       await table.act(findSteed("spellSlot"), [appears(FIEND)]);
       await does(table, "Mount", [isBesideMount]);
       await refuses(table, "Fell Glare", [
-        [glaresAt(STEED, 2), "one of the creatures that the question lists"],
+        [makesSave(STEED, 2), "one of the creatures that the question lists"],
         [
-          glaresAt(MONSTER, 2, { rangeFeet: 65 }),
+          makesSave(MONSTER, 2, { rangeFeet: 65 }),
           "the table-supplied target evidence",
         ],
         [
-          glaresAt(MONSTER, 2, { targetId: PALADIN }),
+          makesSave(MONSTER, 2, { targetId: PALADIN }),
           "the table-supplied target evidence",
         ],
       ]);
-      const saved = await does(table, "Fell Glare", [glaresAt(MONSTER, 15)]);
+      const saved = await does(table, "Fell Glare", [makesSave(MONSTER, 15)]);
       expect(conditionsOf(saved, MONSTER)).toEqual([]);
       expect(labelsOf(saved)).not.toContain("Fell Glare");
       await table.goesOn();

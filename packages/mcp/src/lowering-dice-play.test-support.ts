@@ -153,6 +153,8 @@ export const answersRest = async (table: Table, answers: readonly Answer[]) =>
 export const MISMATCH =
   "A die that lowers the damage doesn't match its question.";
 export const WRONG_D4 = [[5], [1, 2]] as const;
+export const RAY_DIE = "Source damage roll penalty (1d8)";
+export const WRONG_D8 = [[9], [1, 2]] as const;
 
 const OrderSchema = Schema.Struct({
   kind: Schema.Literal("simultaneousEffectOrder"),

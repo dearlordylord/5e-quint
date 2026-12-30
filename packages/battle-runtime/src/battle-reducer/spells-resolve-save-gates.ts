@@ -1,6 +1,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import {
+  objectIgnitionFactsIssue,
+  objectIgnitionOutcomes,
+} from "./area-object-ignition.ts";
 import { battleAfterAreaPushes } from "./mounted-combat.ts";
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
@@ -4240,17 +4244,7 @@ function validateObjectIgnitingSphericalBurstAreaEffect(
   if (area === undefined || area.kind !== "pointOriginSphereSaveDamageArea") {
     return "object-igniting spherical burst requires caller-supplied object ignition area facts.";
   }
-  const objectIds = new Set<string>();
-  for (const fact of area.objectIgnitionFacts) {
-    /* v8 ignore start -- @preserve -- Malformed Fireball object witness: the table adapter emits each object identity once, so this rejects only a caller-mutated duplicate. */
-    if (objectIds.has(fact.objectId)) {
-      return "object-igniting spherical burst object ignition facts must not duplicate objects.";
-    }
-    /* v8 ignore stop -- @preserve */
-    const _objectIds: typeof objectIds = objectIds.add(fact.objectId);
-    void _objectIds;
-  }
-  return null;
+  return objectIgnitionFactsIssue(area.objectIgnitionFacts);
 }
 
 function postSaveAreaObjectIgnitions(input: {
@@ -4267,18 +4261,10 @@ function postSaveAreaObjectIgnitions(input: {
   ) {
     return [];
   }
-  return input.area.objectIgnitionFacts.flatMap((fact) =>
-    fact.disposition.kind === "flammableUnattended"
-      ? [
-          {
-            kind: "startsBurning" as const,
-            objectId: fact.objectId,
-            sourceCombatantId: input.actorId,
-            sourceProcedureRef: input.invocation.sourceProcedureRef,
-          },
-        ]
-      : [],
-  );
+  return objectIgnitionOutcomes(input.area.objectIgnitionFacts, {
+    sourceCombatantId: input.actorId,
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
+  });
 }
 
 function validateObjectAffectingThunderBurstAreaEffect(
