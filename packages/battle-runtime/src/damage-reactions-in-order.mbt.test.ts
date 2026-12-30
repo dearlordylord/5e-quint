@@ -16,11 +16,14 @@ import {
   quintField,
   quintRecordField,
   quintStateRecord,
-  quintVariantTag,
-  quintVariantValue,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { interruptChoiceResponderId } from "./battle-state-execution.ts";
+import {
+  characterVitals,
+  hitPointPair,
+  quintCharacterVitals,
+} from "./damage-reactions-model.test-support.ts";
 import {
   A,
   B,
@@ -98,57 +101,27 @@ function createDriver(saved: boolean) {
       t().damage(FULL_REBUKE);
     },
     passes: () => t().pass(responder()),
-    getState: () => {
-      const caster = t().creature(A);
-      const { zeroHpLifecycle } = caster;
-      if (zeroHpLifecycle.policy !== "usesDeathSavingThrows")
-        throw new Error("Expected a character.");
-      const { deathSaves } = zeroHpLifecycle;
-      return {
-        asked: t().asks() === "nothing" ? null : String(responder()),
-        casterHitPoints: Number(caster.hp),
-        casterIsDead: deathSaves.tag === "dead",
-        failures:
-          deathSaves.tag === "dying" ? deathSaves.deathSaves.failures : null,
-        warlocks: WARLOCKS.map((id) => ({
-          hitPoints: t().hp(id),
-          reactionAvailable: t().creature(id).reactionAvailable,
-          slotsLeft: WARLOCK_SLOTS - slotsSpent(t(), id),
-        })),
-      };
-    },
+    getState: () => ({
+      asked: t().asks() === "nothing" ? null : String(responder()),
+      caster: characterVitals(t().creature(A)),
+      warlocks: WARLOCKS.map((id) => ({
+        hitPoints: t().hp(id),
+        reactionAvailable: t().creature(id).reactionAvailable,
+        slotsLeft: WARLOCK_SLOTS - slotsSpent(t(), id),
+      })),
+    }),
   };
-}
-
-function hitPointPair(raw: unknown): readonly [number, number] {
-  if (!Array.isArray(raw) || raw.length !== 2)
-    throw new Error(`Expected the caster's Hit Points: ${JSON.stringify(raw)}`);
-  return [
-    numberFromQuintInt(raw[0], "hit points"),
-    numberFromQuintInt(raw[1], "maximum"),
-  ];
 }
 
 function quintBattle(raw: unknown) {
   const state = quintStateRecord(raw);
-  const caster = quintRecordField(state, "qCaster");
-  const vitals = quintRecordField(caster, "vitals");
-  const lifecycle = quintField(caster, "deathSavingThrows");
   const warlocks = quintField(state, "qWarlocks");
   const hurt = quintField(state, "qHurt");
   if (!(warlocks instanceof Map) || !Array.isArray(hurt))
     throw new Error("Expected the Warlocks and whom the spell hurt.");
   return {
     asked: hurt[0] ?? null,
-    casterHitPoints: numberFromQuintInt(vitals["hitPoints"], "hitPoints"),
-    casterIsDead: vitals["dead"],
-    failures:
-      quintVariantTag(lifecycle, "deathSavingThrows") === "Dying"
-        ? numberFromQuintInt(
-            quintStateRecord(quintVariantValue(lifecycle, "Dying"))["failures"],
-            "failures",
-          )
-        : null,
+    caster: quintCharacterVitals(quintRecordField(state, "qCaster")),
     warlocks: WARLOCKS.map((id) => {
       const warlock = quintStateRecord(warlocks.get(String(id)));
       return {
