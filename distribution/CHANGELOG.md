@@ -218,6 +218,9 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
+- Changed: Land's Aid asks one question first, who is in the Sphere. The saves,
+  the healing target and the dice are asked after it, and only creatures in the
+  Sphere can be named. The act's `initialHoles` had all five questions before.
 - Fixed: Breath Weapon, Land's Aid and Sear Undead asked what their damage to a
   creature leads to, and then refused the answer, so the feature could never
   finish. This happened when they dropped a creature to 0 Hit Points in a battle

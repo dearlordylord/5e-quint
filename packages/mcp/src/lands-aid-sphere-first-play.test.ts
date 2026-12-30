@@ -1,8 +1,7 @@
 // Land's Aid (SRD 5.2.1 classes.md, Circle of the Land): "Each creature of your
-// choice in a 10-foot-radius Sphere centered on a point within 60 feet of you
-// must make a Constitution saving throw ... One creature of your choice in
-// that area regains a number of Hit Points equal to 2d6." The saves and the
-// healing are of creatures in the Sphere, so the tools ask who is in it first
+// choice in the Sphere must make a Constitution saving throw against your spell
+// save DC", and "One creature of your choice in that area regains 2d6 Hit
+// Points." The saves and the healing are of creatures in the Sphere, so the tools ask who is in it first
 // (GH-1567). A save for a creature outside it is refused, and the question
 // stays open. The table answers only what the tools ask, to end_battle.
 import { combatantId } from "@dnd/battle-runtime";

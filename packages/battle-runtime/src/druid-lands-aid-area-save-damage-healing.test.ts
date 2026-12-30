@@ -490,8 +490,14 @@ describe("Druid Land's Aid area save damage and healing", () => {
     const outsider = landsAidSavingThrowFill(savingThrow, [
       { targetId: secondTargetId, succeeded: false, withoutRoll: true },
     ]);
-    // A die rolled before the Sphere is refused too, so cancel stays open.
-    for (const early of [outsider, rolledDiceFill(damageRoll, [4, 4])]) {
+    // So is any other answer before the Sphere. No die is rolled then, so
+    // cancel stays open.
+    for (const early of [
+      outsider,
+      targetChoiceFill(healingTarget, healingTargetId),
+      rolledDiceFill(damageRoll, [4, 4]),
+      rolledDiceFill(healingRoll, [2, 5]),
+    ]) {
       expect(
         settleBattleRuntimeTransaction({
           session,
