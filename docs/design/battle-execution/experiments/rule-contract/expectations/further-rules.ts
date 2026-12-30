@@ -732,7 +732,7 @@ export const furtherScenes: readonly Scene[] = [
         step: "roll",
         id: "a1.dice.first",
         kind: "dice",
-        purpose: "First roll, 6 on the dice and 6 with Great Weapon Fighting",
+        purpose: "Greatsword damage, first roll",
         by: "fighter",
         dice: "2d6",
         values: [3, 3],
@@ -742,12 +742,19 @@ export const furtherScenes: readonly Scene[] = [
         step: "roll",
         id: "a1.dice.second",
         kind: "dice",
-        purpose: "Second roll, 5 on the dice and 7 with Great Weapon Fighting",
+        purpose: "Greatsword damage, second roll",
         by: "fighter",
         dice: "2d6",
         values: [1, 4],
-        add: [{ from: "Great Weapon Fighting: the 1 counts as 3", amount: 2 }],
-        total: 7,
+        total: 5,
+      },
+      {
+        step: "choice",
+        id: "a1.dice.second.floor",
+        decider: "fighter",
+        question: "The second roll shows a 1. Treat it as a 3?",
+        legal: ["treat as 3", "leave at 1"],
+        answer: "treat as 3",
       },
       {
         step: "choice",
@@ -771,10 +778,20 @@ export const furtherScenes: readonly Scene[] = [
     end: { "goblinBoss.hp": 11 },
     reverseWouldBreak:
       "If the roll is picked before the 1 counts as 3, the player is shown 6 against 5.",
+    notAsked: [
+      {
+        after: "a1.dice.first",
+        what: "Great Weapon Fighting. Neither die shows a 1 or a 2",
+      },
+    ],
     restart: [
       {
+        at: "a1.dice.second.floor",
+        keep: "Both rolls. The question is about the 1 of the second one.",
+      },
+      {
         at: "a1.which",
-        keep: "Both rolls, each with its own dice. Savage Attacker is used for this turn.",
+        keep: "Both rolls, each with its own dice, and that the 1 counts as 3. Savage Attacker is used for this turn.",
       },
     ],
   },
