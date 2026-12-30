@@ -47,6 +47,7 @@ import {
   type SavedCast,
 } from "./spell-cast-reactions.test-support.ts";
 import {
+  notTakenFill,
   spellTargetListFill,
   spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -312,6 +313,14 @@ const answerNext = (t: HuntTable, next: () => number) => {
     return next() % 2 === 0 ? t.pass(C) : t.take(C, "releaseReadiedSpell");
   if (asked === "targetChoice") return t.spellTarget(C, D);
   if (asked === "attackRoll") return t.roll(next() % 3 === 0 ? 5 : 18);
+  // Another way of a flight that the Ray has stopped.
+  if (asked === "movement") {
+    const { factRequests } = t.hole("movement");
+    return next() % 2 === 0 &&
+      factRequests.some(({ kind }) => kind === "areaDifficultTerrain")
+      ? throughSpikes(t, 5)
+      : t.answer(notTakenFill(t.hole("movement")));
+  }
   throw new Error(`Nobody expected ${asked}.`);
 };
 const streamOf = (numbers: readonly number[]) => {
@@ -347,7 +356,13 @@ const NO_REPLAY =
 /** Before the replay: the stored battle doesn't even ask what it waits for. */
 const NO_QUESTION =
   "The saved transaction no longer has a derivable input frontier; deployment investigation is required.";
-const REFUSALS = [DIFFERS, NO_QUESTION];
+/** Before the replay too: the stored battle waits for something else. */
+const OTHER_QUESTION = "Saved ordinaryHoles transaction derived ";
+const isRefusal = (verdict: string | Pending) =>
+  typeof verdict === "string" &&
+  [DIFFERS, NO_QUESTION, OTHER_QUESTION].some((refusal) =>
+    verdict.startsWith(refusal),
+  );
 
 describe.each(SCENES)("%s saved %s", (walk, pause) => {
   test("the honest save plays on like the battle that was never saved", () => {
@@ -525,7 +540,8 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
     const honest = structuredClone(saved);
     forge(savedWalk(saved), saved);
     expect(saved).not.toEqual(honest);
-    expect(REFUSALS).toContain(restored(saved));
+    const verdict = restored(saved);
+    expect(isRefusal(verdict), String(verdict)).toBe(true);
   });
 
   test("refused: the act's answers are gone, so that nothing is owed", () => {
