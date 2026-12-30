@@ -329,6 +329,7 @@ function createDriver(spy: DamageSpy) {
 
   let calls: readonly Call[] = [];
   let calleeTurnsDown = false;
+  let restoring = false;
   let writesInsideCallee = 0;
   let nativeWrites = 0;
   let unexplainedHp = 0;
@@ -368,9 +369,12 @@ function createDriver(spy: DamageSpy) {
         amount: Number(request.amount),
         applied,
       };
-      // The Runtime may ask again for damage that was turned down: nothing happened.
+      // The Runtime may ask again for damage that was turned down, since nothing
+      // happened. To open a save it replays the damage that landed before.
+      const known = restoring ? { ...call, applied: true } : call;
       const repeated =
-        !applied && JSON.stringify(calls.at(-1)) === JSON.stringify(call);
+        (restoring || !applied) &&
+        JSON.stringify(calls.at(-1)) === JSON.stringify(known);
       if (!repeated) calls = [...calls, call];
       return answer;
     };
@@ -880,20 +884,35 @@ function createDriver(spy: DamageSpy) {
     );
   }
 
-  /** The saved pause, opened by the host that has the implementation. */
-  function reopen(saved: ReturnType<typeof save>) {
-    const before = { state: session.state, frontier: currentFrontier() };
-    ({ session, transaction } = watching(
-      () =>
-        Result.getOrThrow(
+  function open(
+    saved: ReturnType<typeof save>,
+    dependencies: MoveDamageDependencies,
+  ) {
+    restoring = true;
+    try {
+      return watching(
+        () =>
           restoreBattleRuntimeContinuation(
             saved,
             undefined,
             rayDependencies,
-            moveDependencies,
+            dependencies,
           ),
-        ),
-      (opened) => opened.session.state,
+        (opened) =>
+          Result.isSuccess(opened)
+            ? opened.success.session.state
+            : session.state,
+      );
+    } finally {
+      restoring = false;
+    }
+  }
+
+  /** The saved pause, opened by the host that has the implementation. */
+  function reopen(saved: ReturnType<typeof save>) {
+    const before = { state: session.state, frontier: currentFrontier() };
+    ({ session, transaction } = Result.getOrThrow(
+      open(saved, moveDependencies),
     ));
     frontier = currentFrontier();
     refused = false;
@@ -909,16 +928,7 @@ function createDriver(spy: DamageSpy) {
     const untouched = structuredClone(saved);
     const others = new Map(moveDependencies);
     others.delete(implementationId(pinned));
-    const result = watching(
-      () =>
-        restoreBattleRuntimeContinuation(
-          saved,
-          undefined,
-          rayDependencies,
-          others,
-        ),
-      () => session.state,
-    );
+    const result = open(saved, others);
     expect(saved).toEqual(untouched);
     reopen(saved);
     refused = Result.isFailure(result);
