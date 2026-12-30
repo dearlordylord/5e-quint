@@ -1376,7 +1376,7 @@ function spellTargetDistanceRefusal(
   );
   return fact?.kind === "spellTarget" &&
     statedDistanceIsPastRange(fact, invocation, options)
-    ? `The spellTarget fact puts ${targetId} at ${fact.distanceFeet} feet, past the spell's range of ${spellTargetFarthestFeet(invocation)} feet.`
+    ? `The spellTarget fact puts ${targetId} at ${fact.distanceFeet} feet, past the spell's supported range of ${spellTargetFarthestFeet(invocation)} feet.`
     : null;
 }
 

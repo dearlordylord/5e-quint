@@ -37,6 +37,11 @@ Two objections shaped it:
   as seen from the moment it is chosen. A glyph's stored spell never asks, since
   it targets whoever triggered it.
 
+Making the word binding exposed one that was wrong. Resilient Sphere's question
+said that sight is needed, and `spells.md:4615` asks only for "a Large or smaller
+creature or object within range". Its caster now encloses a creature that it
+can't see.
+
 **Next question.** Rows 1 and 3: how do the 15 records say that their target must
 be seen, without the spells vanishing from battle?
 

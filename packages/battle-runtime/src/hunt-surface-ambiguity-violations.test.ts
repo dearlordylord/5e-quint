@@ -100,8 +100,10 @@ describe("a target that the caster can't see", () => {
     test("goes through for a caster that sees", () => {
       expect(pickRefusal(spellId, "plain")).toBeNull();
     });
-    test.fails("RED is refused to a Blinded caster", () => {
-      expect(pickRefusal(spellId, "caster Blinded")).not.toBeNull();
+    test("isn't offered to a Blinded caster", () => {
+      expect(() => pickRefusal(spellId, "caster Blinded")).toThrow(
+        `${spellId} is not offered.`,
+      );
     });
   });
 
