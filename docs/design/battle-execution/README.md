@@ -82,9 +82,15 @@ This design rationale records the investigation in [#1349](https://github.com/de
 
 ## What makes a good design?
 
-Use the [draft criteria in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) now. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) will check their completeness against two production migrations. The deterministic immutable reducer, named shared rules, Quint comparison against production and [play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) apply whichever design we choose.
+The [draft in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) separates obligations from ways to test them. These questions guide comparison. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) still needs to check for omissions against two migrations and historical failures. A single score would let an easy edit compensate for a lost Reaction.
 
-Judge the next change first by **readability, ease of writing, locality, composability and extensibility**. Can a reader predict the next question after Shield? Can a new author write a bonus from the immediate contract? Which unrelated rules must they read or edit? Can it coexist with a separately written response? Can the next source reuse it? Count changed lines as an indirect signal. Preserve any limit fixed before an experiment when reporting its result.
+**What must every candidate preserve?** Follow an attack through Shield. Keep the accepted roll, read current AC and charge the right creature once. Reject a stale answer without advancing the battle. After a restart, the same legal choices must remain. Ask who has the authority to change HP and what prevents a rule from spending another hit's payment. Keep the deterministic immutable reducer and [shared rule procedures](../../../ARCHITECTURE.md#authored-content). A rule should never need to know how its caller resumes.
+
+**What makes a correct design easier to change?** Compare readability, ease of writing, locality, composability and extensibility separately. Can a reader predict the next question after Shield? Can a new author write a bonus from the immediate contract? Which unrelated rules must they read or edit? Can the bonus coexist with an independently written response? Can a second source reuse it? A short rule that requires the author to reconstruct hidden registration order fails the locality test. A longer shared procedure may earn its cost by making that mistake impossible.
+
+**How would we find a mistake?** Predict the first wrong question, cost or result independently of the implementation. Try a deliberate fault and a harmless internal change. A check should catch the fault and tolerate the other change. Can a maintainer locate the first wrong decision from the returned result without inspecting private control state? The [Move comparison](migration.md#can-a-selected-move-silently-change-implementation) shows why the right HP can hide the wrong execution path. Use [Quint against production](verification.md#quint-and-production-replay) to check behavior. [Play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) checks that the table can finish. Transport details and the count of passing games do not rank Core designs.
+
+**What would justify scaling?** Check what the next author can remove from the old path and what new adapters they need. Compare the effort of adding a second user of a mechanic with introducing a genuinely new interaction. Check [response time as history and nesting grow independently](#how-to-test-a-candidate-after-comparison). Count changed lines as an indirect signal. Preserve any limit fixed before an experiment when reporting its result. Explain which tradeoff mattered and what evidence would reverse the recommendation.
 
 **Does the same bonus reach every eligible attack?** Try an ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray] and each [Chromatic Orb][rule-orb] hit. An ineligible attack should ask no extra questions. Try this with all Reactions declined. The prototype exercised Orb. It did not establish coverage across all attack paths.
 
@@ -178,6 +184,8 @@ A separate runner started from the initial world with a JSON copy of the accepte
 All **65 question positions and five completed runs** matched on the pending question or result, history, HP, Concentration, slots, Reactions and event order. At each question the runner rejected both a null answer and an answer addressed to the next occurrence without changing state, history or the question. The corrected answer still worked. These were fresh executions in one process. They shared the same simplified rules, so a wrong ruling could agree in both.
 
 ### Where should implementation start?
+
+This section records the earlier choice of a first experiment. For the current comparison, see [Ray and a readied weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray).
 
 The first proposal started with [Brutal Strike and Shield](#why-does-the-attack-procedure-check-for-replay) in the shared weapon attack. That remains a test of whether the procedure can forget about recovery. We moved it later because a failure there could come from either the new execution mechanism or the many rules that share the attack.
 
