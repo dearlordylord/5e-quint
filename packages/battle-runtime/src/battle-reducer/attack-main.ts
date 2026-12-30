@@ -151,6 +151,8 @@ import {
   damageRollAdjustmentRefusal,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
+  spellDamageReductionRollCheck,
+  spellDamageReductionRollsForTarget,
   applyAvailableSourceDamageRollPenalty,
   attackDamageByTypeEntries,
   damageAmountByTypeEntriesToMap,
@@ -7148,27 +7150,29 @@ function resolveFollowUpAttackDamageDealt(
     readonly hordeBreakerHitAfterDamage?: BattleAttackHitAfterDamage;
   },
 ): BattleResolutionResult {
-  const { input, procedure, prepared, rolled } = stage;
+  const { input, procedure, prepared } = stage;
+  const lowered = followUpAttackDamageAfterReductionDie(stage);
+  if (lowered.tag === "result") return lowered.result;
   const disposition = followUpAttackDamageDisposition(procedure, input.fillSet);
   return resolveAdditionalWeaponAttackDamage({
-    state: rolled.state,
+    state: lowered.state,
     invalidFillState: input.state,
     subject: input.subject,
-    target: prepared.secondTarget,
+    target: lowered.target,
     targetSpatialFacts: prepared.targetFacts,
     attackRoll: prepared.attackRoll.attackRoll,
     attack: prepared.attack,
-    damageSource: stage.damageSource,
+    damageSource: lowered.damageSource,
     family: prepared.family,
     damageDispositionHole: followUpAttackDamageDispositionHole(procedure, {
-      state: rolled.state,
+      state: lowered.state,
       attack: prepared.attack,
       attackerId: followUpAttackerId(input.subject),
-      target: prepared.secondTarget,
+      target: lowered.target,
       damageAmount: attackDamageEventAmountForTarget(
-        rolled.state,
-        prepared.secondTarget,
-        stage.damageSource.event,
+        lowered.state,
+        lowered.target,
+        lowered.damageSource.event,
       ),
     }),
     damageDispositionFilled: disposition.filled,
@@ -7212,6 +7216,101 @@ function resolveFollowUpAttackDamageDealt(
         }
       : {}),
   });
+}
+
+/**
+ * A follow-up attack's damage after its second target's Resistance die
+ * (spells.md:4632). The first target's die stays with the first attack.
+ */
+function followUpAttackDamageAfterReductionDie(
+  stage: FollowUpAttackStage & {
+    readonly damageSource: AdditionalWeaponAttackDamageSource;
+  },
+):
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly target: BattleCreatureState;
+      readonly damageSource: AdditionalWeaponAttackDamageSource;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const { input, prepared, rolled, damageSource } = stage;
+  const target =
+    rolled.state.combatants.get(prepared.secondTargetId) ??
+    prepared.secondTarget;
+  const reduction = spellDamageReductionRollCheck(
+    target,
+    damageAmountByTypeEntriesToMap(
+      attackDamageEventEntries(damageSource.event),
+    ),
+    spellDamageReductionRollsForTarget(
+      rolledDiceAfterFollowUpDecision(input.fills, stage.procedure),
+      target,
+    ),
+  );
+  if (reduction.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", reduction.message),
+    };
+  if (reduction.tag === "needsHoles")
+    return {
+      tag: "result",
+      result: needsHolesResult(rolled.state, input.subject, [
+        ...reduction.holes,
+      ]),
+    };
+  return {
+    tag: "ok",
+    state: {
+      ...rolled.state,
+      combatants: new Map(rolled.state.combatants).set(
+        target.combatantId,
+        reduction.target,
+      ),
+    },
+    target: reduction.target,
+    damageSource: followUpAttackDamageSourceWithEntries(
+      damageSource,
+      damageAmountByTypeMapEntries(reduction.damageByType),
+    ),
+  };
+}
+
+/**
+ * The dice answered after this follow-up attack's decision. A die from before
+ * it, such as the one a redirect of the first damage used, isn't this attack's.
+ */
+function rolledDiceAfterFollowUpDecision(
+  fills: readonly BattleFill[],
+  procedure: FollowUpAttackProcedure,
+): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
+  const decisionHoleId =
+    procedure === "weaponMasteryCleave"
+      ? WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID
+      : HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID;
+  const decisionIndex = fills.findIndex(
+    (fill) =>
+      fill.kind === "unitFeatureDecision" && fill.holeId === decisionHoleId,
+  );
+  return fills
+    .slice(decisionIndex + 1)
+    .filter((fill) => fill.kind === "rolledDice");
+}
+
+function followUpAttackDamageSourceWithEntries(
+  source: AdditionalWeaponAttackDamageSource,
+  entries: readonly DamageAmountByTypeEntry[],
+): AdditionalWeaponAttackDamageSource {
+  return source.kind === "rolled"
+    ? { ...source, event: { ...source.event, damageRollByType: entries } }
+    : {
+        ...source,
+        event: {
+          ...source.event,
+          damageByTypeBeforeTargetAdjustments: entries,
+        },
+      };
 }
 
 /** The damage disposition filled for a follow-up attack's damage. */
