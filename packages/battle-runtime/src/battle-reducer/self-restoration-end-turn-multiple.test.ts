@@ -469,10 +469,13 @@ test.each([
   ["control: a Monk that the acid drops still does", 40, "needsHoles"],
 ] as const)("%s", (_name, maxHp, expected) => {
   const { state } = opening();
+  const monk = requireCombatant(state, spellTargetId);
+  if (monk.positiveHpUnconscious !== null)
+    throw new Error("Expected a conscious Monk.");
   const frail = {
     ...state,
     combatants: new Map(state.combatants).set(spellTargetId, {
-      ...requireCombatant(state, spellTargetId),
+      ...monk,
       hp: Hp(1),
       maxHp: Hp(maxHp),
     }),
@@ -484,16 +487,20 @@ test.each([
   const damage = order.occurrences.find(
     ({ kind }) => kind === "spellTurnEndDamage",
   );
-  if (damage === undefined) throw new Error("Expected the acid.");
+  const repeat = order.occurrences.find(
+    ({ kind }) => kind === "conditionRepeatSave",
+  );
+  if (damage === undefined || repeat === undefined)
+    throw new Error("Expected the acid and the repeated save.");
+  const [restoration] = order.occurrences;
   fills.push({
     kind: "endTurnOccurrenceOrder",
     holeId: order.holeId,
     value: {
       occurrenceIds: [
         damage.occurrenceId,
-        ...order.occurrences
-          .map(({ occurrenceId }) => occurrenceId)
-          .filter((id) => id !== damage.occurrenceId),
+        restoration.occurrenceId,
+        repeat.occurrenceId,
       ],
     },
   });

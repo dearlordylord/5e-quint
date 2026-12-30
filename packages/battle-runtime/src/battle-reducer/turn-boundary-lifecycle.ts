@@ -1402,6 +1402,19 @@ type OutgoingTurnSaves = {
  * End Turn's outgoing work up to its damage, for the actor ending its turn: a
  * long casting that must fail, and the end-of-turn repeat saves.
  */
+/**
+ * The creature whose turn ends, unless it is dead or gone: a dead one "makes no
+ * rolls, saves, or choices" (ASSUMPTIONS.md A73) and takes no more damage.
+ */
+function creatureAliveAtTurnEnd(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleCreatureState | undefined {
+  return participantIsDead(state, actorId)
+    ? undefined
+    : state.combatants.get(actorId);
+}
+
 function battleAfterOutgoingTurnSaves(
   saves: OutgoingTurnSaves,
   { actorId, round }: ParticipantTurn,
@@ -6626,7 +6639,7 @@ function resolveSeededSelfRestorationChoice(
   fills: readonly Extract<BattleFill, { kind: "selfRestorationChoice" }>[],
 ): SeededOutgoingEffectStep {
   const { actorId } = choice.sourceTurn;
-  const target = state.combatants.get(actorId);
+  const target = creatureAliveAtTurnEnd(state, actorId);
   const current =
     target === undefined
       ? []
@@ -6919,7 +6932,7 @@ function resolveSeededOutgoingRepeatSave<
   fills: readonly BattleFill[],
   owner: OrderedRepeatSaveOwner<Effect>,
 ): SeededOutgoingEffectStep {
-  const target = state.combatants.get(actorId);
+  const target = creatureAliveAtTurnEnd(state, actorId);
   const effect = owner
     .discover(target, state)
     .find((candidate) => candidate.effectRef === effectRef);
@@ -6991,7 +7004,7 @@ function resolveSeededOutgoingDamage(
   effectRef: BattleEffectExecutionRef,
   fills: readonly BattleFill[],
 ): SeededOutgoingEffectStep {
-  const target = state.combatants.get(actorId);
+  const target = creatureAliveAtTurnEnd(state, actorId);
   const effect = spellTurnEndDamageEffects(target, actorId, round).find(
     (candidate) => candidate.effectRef === effectRef,
   );
@@ -7187,9 +7200,48 @@ type DueEndTurnDamage = {
   readonly hole: BattleSpellTurnEndDamageRollHole;
 };
 
+/** The creature that a due damage still burns: alive, with the effect on it. */
+function creatureOfDueDamage(
+  state: BattleState,
+  { actorId }: ParticipantTurn,
+  { effect }: DueEndTurnDamage,
+): BattleCreatureState | undefined {
+  const target = creatureAliveAtTurnEnd(state, actorId);
+  return target?.activeEffects.some(
+    ({ effectRef }) => effectRef === effect.effectRef,
+  )
+    ? target
+    : undefined;
+}
+
+/** The dice, not rolled yet, of the damages that this battle still deals. */
+function rollsStillToAsk(
+  state: BattleState,
+  turn: ParticipantTurn,
+  due: readonly DueEndTurnDamage[],
+  fills: readonly BattleFill[],
+): readonly BattleSpellTurnEndDamageRollHole[] {
+  return due
+    .filter(
+      (damage) =>
+        creatureOfDueDamage(state, turn, damage) !== undefined &&
+        spellTurnEndDamageRollFor(fills, damage.hole) === undefined,
+    )
+    .map(({ hole }) => hole);
+}
+
+function askedBeside(
+  [firstRoll, ...otherRolls]: readonly BattleOrdinaryHole[],
+  holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>,
+): ReadonlyNonEmptyArray<BattleOrdinaryHole> {
+  return firstRoll === undefined ? holes : [firstRoll, ...otherRolls, ...holes];
+}
+
 /**
  * The due damages one after another, each on the battle that the turn's saves
- * and the damage before it left. An effect that ended meanwhile deals nothing.
+ * and the damage before it left. An effect that ended meanwhile deals nothing, and
+ * a creature that died takes nothing. The dice still to roll are asked beside what
+ * the damage before them asks.
  */
 function settleDueEndTurnDamages(
   afterSaves: BattleState,
@@ -7199,18 +7251,16 @@ function settleDueEndTurnDamages(
 ): SeededOutgoingEffectStep {
   const accepted: EndTurnFillIdentity[] = [];
   let state = afterSaves;
-  for (const { effect, hole } of due) {
-    const target = state.combatants.get(turn.actorId);
-    if (
-      target === undefined ||
-      !target.activeEffects.some(
-        ({ effectRef }) => effectRef === effect.effectRef,
-      )
-    )
-      continue;
+  for (const damage of due) {
+    const target = creatureOfDueDamage(state, turn, damage);
+    if (target === undefined) continue;
+    const { effect, hole } = damage;
     const roll = spellTurnEndDamageRollFor(fills, hole);
+    const otherRolls = rollsStillToAsk(state, turn, due, fills).filter(
+      ({ holeId }) => holeId !== hole.holeId,
+    );
     if (roll === undefined)
-      return { kind: "needsHoles", holes: [hole], accepted };
+      return { kind: "needsHoles", holes: [hole, ...otherRolls], accepted };
     const play = admitSeededOutgoingDamageReduction(
       state,
       turn.actorId,
@@ -7222,7 +7272,9 @@ function settleDueEndTurnDamages(
       play.kind === "admitted"
         ? settleSeededOutgoingDamage(state, turn, target, effect, play, fills)
         : play;
-    if (step.kind !== "resolved") return step;
+    if (step.kind === "needsHoles")
+      return { ...step, holes: askedBeside(otherRolls, step.holes) };
+    if (step.kind === "invalid") return step;
     accepted.push(...step.accepted);
     state = step.state;
   }
@@ -7865,7 +7917,7 @@ function resolveEndTurnCommandForParent(
   const nextActorId = currentActing(initiative);
   const { endingTurn } = input;
   const { actorId } = endingTurn;
-  const actor = input.state.combatants.get(actorId);
+  const actor = creatureAliveAtTurnEnd(input.state, actorId);
   const {
     hitPointBudgetConditionRepeatSaveRequests,
     hitPointBudgetConditionRepeatSaveHoles,
@@ -8154,22 +8206,13 @@ function resolveEndTurnCommandForParent(
     );
   }
   if (damage.kind === "needsHoles") {
-    // The dice still to roll are asked beside what the damage before them asks.
-    const [firstRoll, ...otherRolls] =
-      endTurnDamageRollCollection.missingHoles.filter(
-        ({ holeId }) => !damage.holes.some((hole) => hole.holeId === holeId),
-      );
-    const holes: ReadonlyNonEmptyArray<BattleOrdinaryHole> =
-      firstRoll === undefined
-        ? damage.holes
-        : [firstRoll, ...otherRolls, ...damage.holes];
     return turnBoundaryNeedsHolesResult({
       kind: "outgoingEndTurn",
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
       sourceTurn: outgoingFrontierSource,
-      holes,
+      holes: damage.holes,
     });
   }
   const incomingFillIssue = validateEndTurnFixedIncomingFillIdentities(
