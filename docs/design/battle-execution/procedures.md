@@ -12,12 +12,12 @@ The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to
 
 Remove Shield. An attack still needs a roll, a chance to intervene and a comparison with current AC. Remove the attack. Shield still describes a benefit with a duration. This is the [project's placement test](../../../ARCHITECTURE.md#authored-content). Apply it twice, first to the rule and then to its interaction with other rules.
 
-| Who | Work that belongs here | Mistake the boundary should prevent |
-| --- | --- | --- |
-| Unit author, through Surface | Supply the trigger, eligible recipient, benefit, price and lifetime that distinguish this rule. Use existing data when the mechanic exists. | Adding another source of the same bonus requires editing every kind of attack. |
-| Core procedure author | Interpret those terms. Decide when a hit is provisional, which effects apply, who chooses an order and when to read the world again. Route consequences through shared rules. | A responder subtracts HP itself and skips death, or the caller knows every possible responder. |
-| Battle Runtime | Keep the accepted roll and payments with this invocation, bind the pending question to its owner, and publish one successor. | A second hit consumes the first hit's answer, or restoring the call charges twice. |
-| Table | Choose when entitled and report external facts such as sight when asked. | The engine silently uses list order as a player's choice or invents visibility. |
+| Who                          | Work that belongs here                                                                                                                                                        | Mistake the boundary should prevent                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Unit author, through Surface | Supply the trigger, eligible recipient, benefit, price and lifetime that distinguish this rule. Use existing data when the mechanic exists.                                   | Adding another source of the same bonus requires editing every kind of attack.                 |
+| Core procedure author        | Interpret those terms. Decide when a hit is provisional, which effects apply, who chooses an order and when to read the world again. Route consequences through shared rules. | A responder subtracts HP itself and skips death, or the caller knows every possible responder. |
+| Battle Runtime               | Keep the accepted roll and payments with this invocation, bind the pending question to its owner, and publish one successor.                                                  | A second hit consumes the first hit's answer, or restoring the call charges twice.             |
+| Table                        | Choose when entitled and report external facts such as sight when asked.                                                                                                      | The engine silently uses list order as a player's choice or invents visibility.                |
 
 These are responsibilities. Native TypeScript still performs much of the interpretation inside Battle Runtime. The open design question is how little a new author needs to know to use it correctly. A missing relationship in Surface may require a shared interpretation in Core. Moving the same special case behind a data field leaves the next author with the same work.
 
@@ -57,22 +57,22 @@ In the [readied Ray trial](experiments/rule-contract/kernel-shield/README.md), R
 
 A Cleric concentrates on Bless. An ally benefiting from Bless concentrates on another spell. Both take damage and stay up. Hold the damage and the Cleric's failed Concentration save fixed.
 
-| First damage resolved | What the ally can use | Why order matters |
-| --- | --- | --- |
-| Cleric | No Bless die | The failure ended Bless before the ally's save. |
-| Ally | Add 1d4 | Bless still applies when the ally saves. The Cleric's later failure cannot change that roll. |
+| First damage resolved | What the ally can use | Why order matters                                                                            |
+| --------------------- | --------------------- | -------------------------------------------------------------------------------------------- |
+| Cleric                | No Bless die          | The failure ended Bless before the ally's save.                                              |
+| Ally                  | Add 1d4               | Bless still applies when the ally saves. The Cleric's later failure cannot change that roll. |
 
-On `31a9d12a48` listing targets silently chose the branch. The candidate asks when order can matter, then applies each damage in the chosen order. If damage drops a concentrating creature and Incapacitated ends Concentration, skip that save. See the [rule texts, test rows and doubtful cases](experiments/damage-event-order/README.md). Whether a creature can stay up, an unrecorded protection bonus, a longer chain of lost protections or a response after the damage can change the analysis. The simple pair does not settle Fireball with all those interactions. First establish the rule sequence independently, including who may react and when.
+On `31a9d12a48` listing targets silently chose the branch. The candidate asks when order can matter, then applies each damage in the chosen order. If damage drops a concentrating creature and Incapacitated ends Concentration, skip that save. See the [rule texts, test rows and doubtful cases](experiments/damage-event-order/README.md). Whether a creature can stay up, an unrecorded protection bonus, a longer chain of lost protections or a response after the damage can change the analysis. The simple pair does not settle [Fireball with linked defenses and Reactions](#can-fireball-end-a-defense-before-it-protects-the-next-target). First establish the rule sequence independently, including who may react and when.
 
 **Did the change work?** The [frozen fights](experiments/counterexamples/frozen-fights/README.md) began with 24 of 36 judged correct by the driver author. DEO corrected 5, 27 and 28 while preserving those 24. The separate inside-hit repairs corrected 9, 10 and 12 on another branch. Both results read “27”. Neither run exercised the union. Some other disagreements concern open readings. The [controls](verification.md#could-the-wrong-implementation-pass) explain which errors these fights miss.
 
 **Did it meet the agreed limits? No.** Compare `31a9d12a48..eab13f2b9d` on the DEO branch. Count additions plus deletions, excluding the experiment report.
 
-| Scope | Forecast | Observed |
-| --- | ---: | ---: |
-| Production, rulings and registry | 1,135 | 1,474 |
-| Tests and models | 780 | 1,925 |
-| Together | 1,915 | 3,399 |
+| Scope                            | Forecast | Observed |
+| -------------------------------- | -------: | -------: |
+| Production, rulings and registry |    1,135 |    1,474 |
+| Tests and models                 |      780 |    1,925 |
+| Together                         |    1,915 |    3,399 |
 
 The total exceeded the 1.5× ceiling. Several models expected the obsolete save. The second failure was a red composed-caller test outside the allowed edit area. It answered a save after Ray had dropped the grapple holder. Diagnostic `556b4cca11` removed that stale answer and checked the return. It repairs the test in isolation. It cannot change either historical verdict. A separate Moonbeam comparison at seed `0x2e160e6593af` also expected a save after the drop. Check that model against the rule and rerun its production bridge before relying on it.
 
@@ -150,6 +150,33 @@ Suppose A protects B while concentrating. Both face damage. A fails a save that 
 | Apply both losses as a group                         | Neither target can respond between the two losses. Which defenses were used still depends on when they were read. |
 
 A single atomic commit can publish any of these outcomes. It cannot establish simultaneity. Specify separately when to read, which changes belong together and when consequences run. Who goes first, or who chooses, remains a question for the applicable rules. [Ordering the effects of one hit](#who-orders-the-effects-of-one-hit) answers a narrower question.
+
+### Can Fireball end a defense before it protects the next target?
+
+[Fireball](../../../.references/srd-5.2.1/spells.md#L2431-L2441) calls for a Dexterity save from each creature. [Roll damage once](../../../.references/srd-5.2.1/playing-the-game.md#L1170) for the blast. The [Simultaneous Effects rule](../../../.references/srd-5.2.1/rules-glossary.md#L1297) lets the person whose turn it is order events that happen together. It leaves a prior question open. Does each target's damage include a fresh check of its defenses? Choosing an order during play and choosing a reading of the rules are different decisions.
+
+**Worked predictions, not play results.** A protects B from Fire with [Protection from Energy](../../../.references/srd-5.2.1/spells.md#L4425-L4434). A third creature casts Fireball on its turn. Both targets fail their saves and survive. The roll is 28. A takes 28 and fails the [Concentration save](../../../.references/srd-5.2.1/rules-glossary.md#L457) against DC 14. B has no other defense. [Resistance](../../../.references/srd-5.2.1/rules-glossary.md#L1212) halves 28 to 14.
+
+| When does Core check B's Resistance? | A takes damage first                  | B takes damage first                     |
+| ------------------------------------ | ------------------------------------- | ---------------------------------------- |
+| When each target takes damage        | B takes 28. A has lost Concentration. | B takes 14. A loses Concentration later. |
+| Before either target takes damage    | B takes 14. The earlier check stands. | B takes 14. The earlier check stands.    |
+
+Resolving A first distinguishes the readings. Resolving B first checks that both preserve an active defense. Two further choices survive either reading.
+
+- **When does B's damage also hurt A?** Replace the protection with [Warding Bond](../../../.references/srd-5.2.1/spells.md#L5871-L5882). A has 20 HP and stays within 60 feet of B. Both still fail. If B goes first, B takes 14. A takes 14 through the bond and has 6 HP left before the blast hits A. If A goes first, A drops to 0 and the bond ends. A fresh check gives B 28. An earlier check gives B 14, but did it also commit A to taking 14? Look for a second damage event on A. Final HP would be 0 either way.
+- **Does this depend on an area?** [Magic Missile](../../../.references/srd-5.2.1/spells.md#L3655) makes the same question possible outside an area. Its darts explicitly strike together. Give A 4 HP, aim one dart at A and two at B, each dealing 4. If A takes damage first, B takes 8 on fresh checks or 4 with the earlier protection. This comparison leaves open whether to order individual darts or recipients.
+- **When can C interrupt?** Return to Protection from Energy. This time A casts Fireball from outside the blast. B and enemy C fail. C takes damage first, survives, sees A within 60 feet and can spend a Reaction and slot on [Hellish Rebuke](../../../.references/srd-5.2.1/spells.md#L3129-L3134). A takes damage and loses Concentration. With fresh checks, B takes 28 if C responds before B takes damage, or 14 if C responds after both losses. [Reactions follow their trigger immediately](../../../.references/srd-5.2.1/playing-the-game.md#L697). The disputed point is when the trigger completes. The [trial's spell path](https://github.com/dearlordylord/5e-quint/blob/0be7c8e7dcd704c39285afa16798ebb6dad264db/packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts#L2009-L2112) collects the damage results before opening responses.
+
+**Design consequence.** Keep the rule's timing visible in the [shared procedure](#who-orders-damage-to-several-creatures). Runtime must preserve accepted answers and apply each consequence once to current HP. Remembering a defense never licenses restoring an old creature record. The [Bless comparison](#who-orders-damage-to-several-creatures) tests sequential saves. It does not establish either Rebuke timing or the alternative defense reading.
+
+A table setting with a default remains a proposal. First ask whether a second reading can change only the relevant rule without changing unrelated callers. Compare the same rolls and both orders in Quint against Runtime. Save at A's Concentration question and reload before answering. If B went first, its damage must occur only once. If A went first, the same failed save must lead to the predicted damage for B. Check the next question, each damage source and the Reaction cost. Separately, always asking for order avoids missing a dependency the engine cannot see, at the cost of more questions. Neither experiment requires a general settings system.
+
+### Must the caster choose every Scorching Ray target up front?
+
+[Scorching Ray](../../../.references/srd-5.2.1/spells.md#L4711-L4720) calls for an attack per ray. [Each attack starts with target choice](../../../.references/srd-5.2.1/playing-the-game.md#L1021-L1025). The [Sage Advice Compendium](https://www.dndbeyond.com/sources/dnd/sae/sage-advice-compendium#SpellAttacks) explicitly allows choosing the next target after resolving the previous attack. Declaring all targets first is optional. The project uses [SRD 5.2.1 as its authority](../../../ARCHITECTURE.md#reading-and-formalizing-rules). Sage Advice is evidence for reconsidering the local choice. Instantaneous duration alone cannot group attacks like simultaneous darts.
+
+[Project ruling A180](../../assumptions/spells-items-weapons-and-classes.md#L177-L181) and the [target prompt](../../../packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts#L581-L590) require all targets first. If the first ray makes a familiar disappear, a later ray already aimed at it is lost. Could the caster instead leave that ray unassigned and then choose a surviving enemy? Check that question after a restore as well. Review [A190](../../assumptions/rolls-hits-and-reactions.md#L503-L511) for an interrupted caster and [A193](../../assumptions/spells-items-weapons-and-classes.md#L321-L326) for a displaced target before revising A180. This comparison of text and code changes no ruling.
 
 ## Can the trial run with published data?
 

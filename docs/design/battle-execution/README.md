@@ -1015,7 +1015,7 @@ No Ready call needs to remain suspended across turns. No asynchronous interrupt 
 
 ## How can three rays test restoration?
 
-In the main example for #1349, caster A aims all three rays of [Scorching Ray][rule-scorching-ray] at B, who has AC 15.
+In the main example for #1349, caster A aims all three rays of [Scorching Ray][rule-scorching-ray] at B, who has AC 15. This example works whether A chooses B three times or names all targets together. [When must the caster choose each target?](procedures.md#must-the-caster-choose-every-scorching-ray-target-up-front)
 
 | Ray | Attack total | B's decision               | Expected result |
 | --- | ------------ | -------------------------- | --------------- |
