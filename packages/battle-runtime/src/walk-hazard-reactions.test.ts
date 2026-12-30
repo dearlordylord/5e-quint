@@ -12,7 +12,9 @@
 //   still to walk, no longer fit the Speed that is left. A readied step goes "up to
 //   your Speed" (rules-glossary.md:1203) and so does the one of Dissonant Whispers.
 // - A creature that is stopped on the way and is still compelled is asked for a
-//   new route (ASSUMPTIONS A160, A190). One that the damage frees "finishes the
+//   new route (ASSUMPTIONS A160, A190). One that flees from Dissonant Whispers must
+//   "move as far away from you as it can" (spells.md:1845) with the same Reaction,
+//   so its new route has what is left of its Speed after the feet it went. One that the damage frees "finishes the
 //   declared route and keeps the rest of its turn" (A96).
 // - What comes after the walk waits for the walk's last Reaction: the end of the
 //   turn after Command's Flee (spells.md:1066), the save after Compulsion's move
@@ -22,10 +24,13 @@
 //   "the person at the game table whose turn it is decides" (rules-glossary.md:1297).
 //   The battle doesn't ask: the mover comes first. A Reaction to the one damage
 //   can't undo the feet that the other one has already travelled.
+import { unitId } from "@dnd/shared/game-facts";
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  admittedWeaponMasteryUnitRef,
+  testLibraryWeaponAttack,
   characterBattleFeatureInitForTest,
   rageResource,
   wizardSpellcasting,
@@ -45,8 +50,13 @@ import {
   PLAYS,
   spells,
   type HuntTable,
+  type Traits,
 } from "./hunt-reactions-table.test-support.ts";
-import { battleLineDirectionId, type CombatantId } from "./identity.ts";
+import {
+  battleLineDirectionId,
+  combatantId,
+  type CombatantId,
+} from "./identity.ts";
 import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
 import { savedCast } from "./spell-cast-reactions.test-support.ts";
 import {
@@ -57,6 +67,7 @@ import {
   savingThrowOutcomeFill,
   directedMoveDirectionChoiceFill,
   jumpSpellTargetListFill,
+  notTakenFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { classLevel } from "./unit-profile-admission.test-support.ts";
@@ -769,6 +780,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       feet: number,
       hitPoints = 40,
       left: readonly ReturnType<typeof person>[] = [],
+      others: readonly ReturnType<typeof person>[] = [],
     ) => {
       const t = among(
         saved,
@@ -777,6 +789,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
         person(E, 35, 40, spells(["dissonant_whispers"])),
         person(A, 30, 40, { currentHp: hitPoints }),
         ...left,
+        ...others,
       );
       spikesOf(t, D);
       t.endTurn(D);
@@ -806,12 +819,97 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       expect(turnOf(t)).toBe(E);
     });
 
-    test("stops when the lowered Speed doesn't allow all of it", () => {
+    const asksForRest = (t: HuntTable, feet: number) => {
+      expect(t.asks()).toBe("movement");
+      expect(t.hole("movement")).toMatchObject({
+        actorId: A,
+        movementBudgetFeet: feet,
+        acceptsNotTaken: true,
+      });
+    };
+    const staysThere = (t: HuntTable) =>
+      t.answer(notTakenFill(t.hole("movement")));
+
+    test("stopped by the Ray, A flees on with what is left of its Speed", () => {
       const t = flees(15);
       hurts(t, [2, 2]);
       frosts(t);
-      expect(outcome(t)).toEqual({ hp: 28, moved: wentFeet(10) });
+      // Speed 20, 10 of it gone.
+      asksForRest(t, 10);
+      expect(t.creature(A).reactionAvailable).toBe(false);
+      goesOn(t, 5);
+      hurts(t, [1, 1]);
+      expect(outcome(t)).toEqual({ hp: 26, moved: wentFeet(20) });
       expect(turnOf(t)).toBe(E);
+    });
+
+    test("stopped by the Ray, A can have nowhere to go", () => {
+      const t = flees(15);
+      hurts(t, [2, 2]);
+      frosts(t);
+      staysThere(t);
+      expect(outcome(t)).toEqual({ hp: 28, moved: wentFeet(10) });
+    });
+
+    // Slow (equipment.md, "Mastery Properties"): 10 feet less.
+    const slowClub: Traits = {
+      attack: testLibraryWeaponAttack("weapon_club"),
+      weaponMasteries: [{ weaponUnitId: unitId("weapon_club") }],
+      characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_slow")],
+    };
+    const clubs = (t: HuntTable, attackerId: CombatantId) => {
+      t.take(attackerId, "opportunityAttack");
+      t.roll(18);
+      t.damage([1]);
+      while (t.asks() === RAY_OFFER) t.pass(C);
+    };
+
+    test("an Opportunity Attack that slows A makes it flee another way", () => {
+      const t = flees(15, 40, [person(B, 20, 40, slowClub)]);
+      const before = t.hp(A);
+      clubs(t, B);
+      expect(t.hp(A)).toBeLessThan(before);
+      asksForRest(t, 20);
+      const hp = t.hp(A);
+      goesOn(t, 10);
+      hurtsAndPasses(t, [1, 1]);
+      hurtsAndPasses(t, [1, 1]);
+      expect(t.asks()).toBe(RAY_OFFER);
+      t.pass(C);
+      expect(outcome(t)).toEqual({ hp: hp - 4, moved: wentFeet(20) });
+      expect(t.creature(A).reactionAvailable).toBe(false);
+    });
+
+    // 10 feet of 20 go, then the Ray leaves a Speed of 10 that is used up.
+    test("all the feet of one flight count against the Speed", () => {
+      const t = flees(15, 40, [person(B, 20, 40, slowClub)]);
+      clubs(t, B);
+      goesOn(t, 10);
+      hurts(t, [1, 1]);
+      frosts(t);
+      expect(outcome(t).moved).toEqual(wentFeet(10));
+    });
+
+    test("the other way can provoke somebody else", () => {
+      const other = combatantId("F");
+      const t = flees(
+        15,
+        40,
+        [person(B, 20, 40, slowClub)],
+        [person(other, 10, 40, longsword)],
+      );
+      clubs(t, B);
+      asksForRest(t, 20);
+      goesOn(t, 5, {
+        provokedOpportunityAttacks: [
+          { reactorId: other, distanceFeet: movementFeet(5) },
+        ],
+      });
+      expect(t.asks()).toBe("opportunityAttack? F:opportunityAttack");
+      t.pass(other);
+      hurtsAndPasses(t, [1, 1]);
+      t.pass(C);
+      expect(outcome(t).moved).toEqual(wentFeet(10));
     });
 
     test("spikes that drop A leave C its answer to the spell", () => {
@@ -848,6 +946,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       hurts(t, [2, 2]);
       frosts(t);
       expect(t.hp(A)).toBe(40 - 3 - 4 - 5);
+      staysThere(t);
       // A's own attack, which the spell interrupted, goes on.
       expect(t.asks()).toBe("rolledDice");
       t.damage([4]);
