@@ -5,14 +5,25 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
+  paladinSorcererAndOgre,
   SECOND_CASTER,
   says,
   seesTheCasting,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
-import { castsAt, misses } from "./damage-reaction-answers.test-support.ts";
+import {
+  attacksFrom,
+  castsAt,
+  declines,
+  inTurn,
+  misses,
+  rolls,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
+  OGRE,
+  SURFACES,
   Table,
   offeredCommands,
   type Answer,
@@ -33,9 +44,11 @@ const orb: Parameters<Table["act"]>[0] = ({ label, summary }) =>
 
 const fire = says("damageTypeChoice", "fire");
 
-// ChatGPT lists the question of who sees a cast, but asks it only for Reaction
-// spells, and takes Shield without it (#1277). So only the regular surface
-// offers Counterspell against a cast.
+const TWICE = "Reaction spatial facts must contain at most one witness";
+
+// A ChatGPT host begins an act with no answers, and the begun act doesn't ask
+// who sees the cast (#1277). So only the regular surface offers Counterspell
+// against a cast that is an act.
 describe("a Counterspell report sent twice on the regular surface", () => {
   it.each([
     ["alone", [seesTheCastingTwice]],
@@ -44,9 +57,7 @@ describe("a Counterspell report sent twice on the regular surface", () => {
     "is refused %s, and sent once Counterspell is offered",
     async (_how, firstAnswers) => {
       await Table.play("regular", twoSorcerers(), async (table) => {
-        await expect(table.act(orb, firstAnswers)).rejects.toThrow(
-          "Reaction spatial facts must contain at most one witness",
-        );
+        await expect(table.act(orb, firstAnswers)).rejects.toThrow(TWICE);
         const offered = await table.act(orb, [
           seesTheCasting,
           fire,
@@ -61,3 +72,36 @@ describe("a Counterspell report sent twice on the regular surface", () => {
     },
   );
 });
+
+// A spell that a hit casts asks who sees the cast on both surfaces.
+describe.each(SURFACES)(
+  "a Divine Smite report sent twice on the %s surface",
+  (surface) => {
+    it("is refused, and sent once Counterspell is offered", async () => {
+      await Table.play(surface, paladinSorcererAndOgre(), async (table) => {
+        const takesSmite: Answer = (hole) =>
+          hole.kind === "triggeredUseDecision" ? { value: "use" } : undefined;
+        await expect(
+          table.act(
+            ({ summary }) => summary === "Take the Attack action with Dagger.",
+            [
+              attacksFrom(OGRE, 5),
+              rolls(25),
+              // The Paladin's Savage Attacker is asked first.
+              inTurn(declines, takesSmite),
+              seesTheCastingTwice,
+              declines,
+            ],
+          ),
+        ).rejects.toThrow(TWICE);
+        const smites = await table.settle(
+          await table.played("read_battle_state", {}),
+          [seesTheCasting],
+        );
+        expect(offeredCommands(smites)).toContain("castTriggeredReactionSpell");
+        await table.passes(smites, [rollsTwos]);
+        await table.goesOn();
+      });
+    });
+  },
+);

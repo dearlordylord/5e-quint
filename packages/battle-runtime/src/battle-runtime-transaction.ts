@@ -3178,7 +3178,7 @@ type AcceptedOrdinaryOperation = Extract<
 function keepsTheActAsBefore(
   input: OperationToResolve,
   accepted: AcceptedOrdinaryOperation,
-  asked: readonly BattleHole[] | undefined,
+  asked: readonly BattleHole[],
 ): boolean {
   return input.transaction === null
     ? dropsOfferedQuestion(input, accepted, asked)
@@ -3188,11 +3188,11 @@ function keepsTheActAsBefore(
 function dropsOfferedQuestion(
   input: OperationToResolve,
   accepted: AcceptedOrdinaryOperation,
-  asked: readonly BattleHole[] | undefined,
+  asked: readonly BattleHole[],
 ): boolean {
   const kept = new Set([
     ...accepted.fills.map(({ holeId }) => holeId),
-    ...(asked ?? []).map(({ holeId }) => holeId),
+    ...asked.map(({ holeId }) => holeId),
   ]);
   return questionsOffered(input).some(
     (hole) => "spellCastReactionRequests" in hole && !kept.has(hole.holeId),
@@ -3201,10 +3201,7 @@ function dropsOfferedQuestion(
 
 function acceptedOperationBeforeInvalid(
   input: OperationToResolve,
-): Extract<
-  BattleRuntimeTransactionOperation,
-  { readonly kind: "ordinarySubject" }
-> | null {
+): AcceptedOrdinaryOperation | null {
   if (
     input.operation.kind !== "ordinarySubject" ||
     input.operation.fills.length === 0
