@@ -251,6 +251,7 @@ import {
   spellInvocationIsSpellcasting,
 } from "./spell-turn-resources.ts";
 import {
+  attackRollHitAfterMissToHitReplacement,
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
@@ -2606,14 +2607,14 @@ function resolveSpectralForceWithoutAttack({
 
 /**
  * Whether a Reaction took away every creature that the spell names, so that
- * nobody is left for it to affect. A spell attack ends by itself, after its roll.
+ * nobody is left for it to affect. A spell attack whose roll is made ends by
+ * itself after it, and a burst goes off all the same (ASSUMPTIONS.md A180).
  */
 function everyNamedTargetHasLeft(
   state: BattleState,
   invocation: BattleExecutableSpellInvocation,
   fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
 ): boolean {
-  if ("attackKind" in invocation) return false;
   const targetIds = [
     ...fromNullishOr(fillSet.targetId),
     ...(fillSet.targetList?.targetIds ?? []),
@@ -2622,11 +2623,58 @@ function everyNamedTargetHasLeft(
     ),
   ];
   return (
+    fillSet.attackRoll === undefined &&
+    invocation.procedure !== "attackBurstSaveDamage" &&
     targetIds.length > 0 &&
     targetIds.every((id) =>
       combatantIsOffBattlefield(state, state.combatants.get(id)),
     )
   );
+}
+
+/** The spell's answers, or its end: they are refused, or name nobody who is left. */
+function spellAnswers(
+  input: Omit<
+    SpellActResolutionResourceInput,
+    "spatialMeleeSpellAttackProxyPosition"
+  > & {
+    readonly fills: readonly BattleFill[];
+  },
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+    } {
+  const { errorState, invocation, actorId } = input;
+  const fillSet = spellFillSet(
+    input.fills,
+    invocation,
+    invocation.sourceProcedureRef,
+    actorId,
+    errorState,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fillSet.tag === "invalid") {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return {
+      tag: "result",
+      result: invalidResult(errorState, "invalidFill", fillSet.message),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return everyNamedTargetHasLeft(input.state, invocation, fillSet)
+    ? {
+        tag: "result",
+        result: spendSpellActResolutionResources({
+          ...input,
+          ...optionalProperty(
+            "spatialMeleeSpellAttackProxyPosition",
+            fillSet.spatialMeleeSpellAttackProxyPosition,
+          ),
+        }),
+      }
+    : { tag: "ok", fillSet };
 }
 
 function resolveSpellActInternal(
@@ -2892,34 +2940,23 @@ function resolveSpellActInternal(
     );
   }
 
-  const fillSet = spellFillSet(
-    isOrdinaryMarkedSpellDamageHost(subject, invocation)
+  const answers = spellAnswers({
+    state: castingState,
+    errorState: input.state,
+    actorId: subject.actorId,
+    invocation,
+    fills: isOrdinaryMarkedSpellDamageHost(subject, invocation)
       ? input.fills.filter((fill) => !belongsToMarkedSecondaryDamage(fill))
       : input.fills,
-    invocation,
-    invocation.sourceProcedureRef,
-    subject.actorId,
-    input.state,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", fillSet.message);
-  }
-  /* v8 ignore stop -- @preserve */
+    ...optionalProperty("actionCostOverride", options.actionCostOverride),
+    metamagicApplications: invocationAdmission.applications,
+  });
+  if (answers.tag === "result") return answers.result;
+  const { fillSet } = answers;
   const sharedInvocation = sharedSpellAttackDamageInvocationFor(
     invocation,
     options,
   );
-  if (everyNamedTargetHasLeft(castingState, invocation, fillSet))
-    return spendSpellActResolutionResources({
-      state: castingState,
-      actorId: subject.actorId,
-      invocation,
-      errorState: input.state,
-      ...optionalProperty("actionCostOverride", options.actionCostOverride),
-      metamagicApplications: invocationAdmission.applications,
-    });
   if (sharedInvocation === undefined) {
     /* v8 ignore start -- @preserve -- Registered non-shared spell profiles are admitted only from an Action subject; the Bonus Action proxy is narrowed to shared attack damage above. */
 
@@ -3160,26 +3197,6 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
 
-  // A Reaction to the casting took the target away: there is nobody to attack.
-  if (
-    fillSet.attackRoll == null &&
-    combatantIsOffBattlefield(castingState, target)
-  )
-    return spendSpellActResolutionResources({
-      state: castingState,
-      actorId: subject.actorId,
-      invocation: invocationForResolution,
-      errorState: input.state,
-      ...optionalProperty("actionCostOverride", options.actionCostOverride),
-      ...optionalProperty(
-        "metamagicApplications",
-        metamagicApplicationsForResolution,
-      ),
-      ...optionalProperty(
-        "spatialMeleeSpellAttackProxyPosition",
-        spatialMeleeSpellAttackProxyPosition,
-      ),
-    });
   if (isSupportedDamageSpellInvocation(invocationForResolution)) {
     const originalTargetHole = spellTargetHole(
       castingState,
@@ -3417,7 +3434,10 @@ function resolveSpellActInternal(
       );
     }
     /* v8 ignore stop -- @preserve */
-    const hit = ordinaryHit || missToHitReplacement !== null;
+    const hit = attackRollHitAfterMissToHitReplacement(
+      ordinaryHit,
+      missToHitReplacement,
+    );
     const potentCantripMiss =
       !hit &&
       potentCantripAppliesToMissedSpellAttack({
@@ -3539,9 +3559,6 @@ function resolveSpellActInternal(
               spatialMeleeSpellAttackProxyPosition,
             ),
           });
-    // A Reaction to the hit took its target away: the attack is over.
-    if (hit && combatantIsOffBattlefield(input.state, target))
-      return attackOverWithoutDamage(attackRolledStateBeforeHitContinuations);
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
       duplicateHitInterceptionRollIsUnasked({
@@ -3585,6 +3602,9 @@ function resolveSpellActInternal(
         ...push,
       });
     if (hit) {
+      // A Reaction to the hit took its target away: the attack is over.
+      if (combatantIsOffBattlefield(input.state, target))
+        return attackOverWithoutDamage(attackRolledStateBeforeHitContinuations);
       const duplicateInterceptionAttacker =
         attackRolledStateBeforeHitContinuations.combatants.get(subject.actorId);
       /* v8 ignore start -- @preserve -- Attack-roll state reducers preserve the admitted caster combatant; removal would require a reducer contract change. */
@@ -5038,19 +5058,17 @@ export function resolveBonusActionSpellAct(
   if (turnConstraintSomaticSpellFailure.tag !== "continue") {
     return turnConstraintSomaticSpellFailure;
   }
-  const fillSet = spellFillSet(
-    input.fills,
+  const answers = spellAnswers({
+    state: castingState,
+    errorState: input.state,
+    actorId: subject.actorId,
     invocation,
-    invocation.sourceProcedureRef,
-    subject.actorId,
-    input.state,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", fillSet.message);
-  }
-  /* v8 ignore stop -- @preserve */
+    fills: input.fills,
+    ...optionalProperty("actionCostOverride", actionCostOverride),
+    metamagicApplications: invocationAdmission.applications,
+  });
+  if (answers.tag === "result") return answers.result;
+  const { fillSet } = answers;
   if (!invocationUsesBonusActionSpellProfileResolution(invocation)) {
     return invalidResult(
       input.state,
@@ -5058,15 +5076,6 @@ export function resolveBonusActionSpellAct(
       "This spell procedure does not use the Bonus Action spell resolution lane.",
     );
   }
-  if (everyNamedTargetHasLeft(castingState, invocation, fillSet))
-    return spendSpellActResolutionResources({
-      state: castingState,
-      actorId: subject.actorId,
-      invocation,
-      errorState: input.state,
-      ...optionalProperty("actionCostOverride", actionCostOverride),
-      metamagicApplications: invocationAdmission.applications,
-    });
   return resolveRegisteredSpellProcedureExecution(
     executionRegistry,
     bonusActionSpellProcedureResolveDispatchInput(

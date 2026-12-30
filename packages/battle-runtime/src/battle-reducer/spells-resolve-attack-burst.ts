@@ -1,4 +1,4 @@
-import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
+import { hitHasTarget } from "./away-from-battlefield.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { attackBurstProgressIssue } from "./attack-burst-progress.ts";
@@ -617,9 +617,6 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const { target } = targetAdmission;
-  // Once a Reaction has taken the target away the attack does nothing, but the
-  // burst still comes from where it was (ASSUMPTIONS.md A180).
-  const targetHasLeft = combatantIsOffBattlefield(input.input.state, target);
 
   if (input.release.kind === "ordinaryCast") {
     const originalTargetHole = spellTargetHole(
@@ -938,8 +935,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const duplicateInterceptionAttacker = hit
     ? attackRolledState.combatants.get(input.actorId)
     : undefined;
+  // Once a Reaction has taken the target away the attack does nothing, but the
+  // burst still comes from where it was (ASSUMPTIONS.md A180).
+  const reachesTarget = hitHasTarget(hit, input.input.state, target);
   const duplicateInterceptionCheck =
-    hit && !targetHasLeft && duplicateInterceptionAttacker !== undefined
+    reachesTarget && duplicateInterceptionAttacker !== undefined
       ? duplicateHitInterceptionCheck({
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
@@ -979,7 +979,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hitTarget =
-    hit && !targetHasLeft && duplicateInterceptionCheck.tag !== "hitDuplicate";
+    reachesTarget && duplicateInterceptionCheck.tag !== "hitDuplicate";
   const attackResolvedState =
     duplicateInterceptionCheck.tag === "hitDuplicate"
       ? duplicateInterceptionCheck.state

@@ -78,6 +78,15 @@ export function combatantIsOffBattlefield(
   );
 }
 
+/** Whether a hit still has its target: a Reaction to it can take it away. */
+export function hitHasTarget(
+  hit: boolean,
+  state: SummonedCreaturesBattle,
+  target: BattleCreatureState,
+): boolean {
+  return hit && !combatantIsOffBattlefield(state, target);
+}
+
 /** The creature, or undefined when it isn't on the battlefield. */
 export function combatantOnBattlefield(
   state: SummonedCreaturesBattle,

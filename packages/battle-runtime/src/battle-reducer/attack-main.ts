@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
-import { combatantOnBattlefield } from "./away-from-battlefield.ts";
+import {
+  combatantIsOffBattlefield,
+  combatantOnBattlefield,
+} from "./away-from-battlefield.ts";
 import {
   attackSpellDamageRollAbilityModifiersIssue,
   stateWithAttackSpellDamageRollAbilityModifierUses,
@@ -1937,6 +1940,18 @@ function attackRollStageOfResumedHit({
   };
 }
 
+/** The roll's stage, or the attack's end if a Reaction to its hit took the target away. */
+function attackRollStageWithTarget(
+  stage: AttackRollStage | BattleResolutionResult,
+  target: BattleCreatureState,
+  lostWithItsTarget: (state: BattleState) => BattleResolutionResult,
+): AttackRollStage | BattleResolutionResult {
+  return stage.tag === "rolled" &&
+    combatantIsOffBattlefield(stage.attackRolledState, target)
+    ? lostWithItsTarget(stage.attackRolledState)
+    : stage;
+}
+
 /** Why an attack can't move to the target its attacker chose instead of a warded one. */
 function redirectedAttackTargetIssue(
   state: BattleState,
@@ -2389,7 +2404,9 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
-  const rollStage =
+  const lostWithItsTarget = (state: BattleState) =>
+    spendAttackProcedure(state, attackerId, attack, { kind: "acceptedAttack" });
+  const rollStage = attackRollStageWithTarget(
     input.attackHitOrderProgress === undefined
       ? resolveAttackRollStage({
           input,
@@ -2412,16 +2429,12 @@ function resolveSelectedAttackBeforeDamage<
           input,
           attackerId,
           settled: input.attackHitOrderProgress.hit,
-        });
+        }),
+    target,
+    lostWithItsTarget,
+  );
   if (rollStage.tag !== "rolled") return rollStage;
   const { attacker, attackRolledState, hit, settled } = rollStage;
-  // A Reaction to the hit took its target away: the attack is over.
-  if (
-    combatantOnBattlefield(attackRolledState, target.combatantId) === undefined
-  )
-    return spendAttackProcedure(attackRolledState, attackerId, attack, {
-      kind: "acceptedAttack",
-    });
   const {
     attackRoll: effectiveAttackRoll,
     criticalHit: critical,

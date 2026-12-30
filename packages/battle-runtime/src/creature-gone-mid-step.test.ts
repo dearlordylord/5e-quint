@@ -2,7 +2,7 @@
 // happened goes on. Until the step ends the creature is still listed, but it is
 // off the battlefield. Expected results, written before the repair:
 // docs/design/battle-execution/experiments/counterexamples/leaving-battle/README.md
-import { DifficultyClass, movementFeet } from "@dnd/shared/types";
+import { difficultyClass, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import {
@@ -14,6 +14,7 @@ import {
   attackExecutionSelectionForSubjectForTest,
   attackTargetFill,
   attackTargetSpatialFact,
+  battleId,
   characterAttackSubjectForTest,
   characterSeed,
   greataxeWeaponMasterySelections,
@@ -21,6 +22,7 @@ import {
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   removeBattleCombatantsRight,
+  startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
   testGreataxeAttack,
@@ -77,6 +79,7 @@ const PALADIN = combatantId("paladin");
 const STEED = combatantId("steed");
 const LEGEND = combatantId("legend");
 
+type Combatants = Parameters<typeof startBattleSessionRight>[0]["combatants"];
 type Trigger = "attackHit" | "spellCast" | "saveFailed";
 type OnWindow = NonNullable<
   NonNullable<Parameters<typeof play>[3]>["onWindow"]
@@ -195,12 +198,23 @@ describe.each(MODES)("what was aimed at the familiar, %s", (_mode, restore) => {
     isOver(session, { slots: 0 });
   });
 
-  test("G1: a Fire Bolt that is only cast asks no attack roll", () => {
-    const { session, log } = aimed("fire_bolt", {}, "spellCast");
+  test.each([
+    ["fire_bolt", 0],
+    ["guiding_bolt", 1],
+    ["chromatic_orb", 1],
+  ] as const)(
+    "G1: %s that is only cast asks no attack roll",
+    (spell, slots) => {
+      const { session, log } = aimed(
+        spell,
+        { damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "acid") },
+        "spellCast",
+      );
 
-    expect(log).not.toContain("attackRoll");
-    isOver(session, { slots: 0 });
-  });
+      expect(log).not.toContain("attackRoll");
+      isOver(session, { slots });
+    },
+  );
 
   test.each(["acid_arrow", "guiding_bolt"])(
     "G1: %s spends its slot and does nothing",
@@ -492,9 +506,9 @@ describe.each(MODES)("before the step is over, %s", (_mode, restore) => {
         {
           grapplerId: D,
           targetId: STEED,
-          escapeDc: DifficultyClass(13),
+          escapeDc: difficultyClass(13),
           reachFeet: movementFeet(5),
-          hand: "offHand",
+          hand: "left",
         },
       ],
     });
@@ -641,29 +655,29 @@ describe.each(MODES)("on its own turn, %s", (_mode, restore) => {
   test.each(["a familiar", "a goblin"])(
     "G12: Legendary Actions follow the turn on which %s goes",
     (victim) => {
-      const others = [
-        fighter(W, 20),
-        fighter(D, 7),
-        statBlockCreature({
-          combatantId: LEGEND,
-          statBlock: legendaryActionStatBlock(),
-          initiative: 2,
-        }),
-      ] as Parameters<typeof started>;
+      const fight = (...victims: Combatants) =>
+        startBattleSessionRight({
+          battleId: battleId("legend"),
+          combatants: [
+            fighter(W, 20),
+            ...victims,
+            fighter(D, 7),
+            statBlockCreature({
+              combatantId: LEGEND,
+              statBlock: legendaryActionStatBlock(),
+              initiative: 2,
+            }),
+          ],
+        });
       const party =
         victim === "a familiar"
-          ? withCat(started(...others), W, C, 15)
-          : started(
-              ...others,
-              ...([
-                statBlockCreatureInit({
-                  combatantId: C,
-                  displayName: "goblin",
-                  initiative: 15,
-                  currentHp: 1,
-                  maxHp: 10,
-                }),
-              ] as unknown as Parameters<typeof started>),
+          ? withCat(fight(), W, C, 15)
+          : fight(
+              statBlockCreatureInit({
+                combatantId: C,
+                initiative: 15,
+                currentHp: 1,
+              }),
             );
       const { session } = struckOnTheMove(
         nextTurnOf(party, C),

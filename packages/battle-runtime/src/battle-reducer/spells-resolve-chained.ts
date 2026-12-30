@@ -1,4 +1,7 @@
-import { combatantIsOffBattlefield } from "./away-from-battlefield.ts";
+import {
+  combatantIsOffBattlefield,
+  hitHasTarget,
+} from "./away-from-battlefield.ts";
 import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
@@ -306,9 +309,6 @@ function chainedSpellStepTargetRefusal(
     : "chosen-damage bouncing attack leap target must be different and within 30 feet of the previous target.";
 }
 
-const CHAIN_TARGET_IS_GONE =
-  "chosen-damage bouncing attack chain cannot continue after its target is gone.";
-
 type ChainedSpellActInput =
   | ActionSpellBattleResolutionInput
   | BonusActionSpellBattleResolutionInput;
@@ -429,6 +429,38 @@ type ChainedSpellAct = {
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 };
 
+/** A cast that attacks nobody: it is spent, and nothing follows. */
+function lostChainedSpell(
+  input: ChainedSpellAct,
+  state: BattleState,
+): BattleResolutionResult {
+  return input.spendsCastResources === false
+    ? { tag: "resolved", state, snapshot: snapshotBattle(state) }
+    : spendSpellCastResources({
+        state,
+        actorId: input.actorId,
+        invocation: input.invocation,
+        errorState: input.input.state,
+        ...optionalProperty("actionCostOverride", input.actionCostOverride),
+        ...optionalProperty(
+          "metamagicApplications",
+          input.metamagicApplications,
+        ),
+      });
+}
+
+/** Whether a Reaction to the casting took the first target away. */
+function firstTargetHasLeft(
+  { input: { state } }: ChainedSpellAct,
+  [first]: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>["steps"],
+): boolean {
+  return (
+    first?.target !== undefined &&
+    first.attackRoll === undefined &&
+    combatantIsOffBattlefield(state, state.combatants.get(first.target.value))
+  );
+}
+
 /** Where the cast starts, and its fills from there. */
 function chainedSpellOpening(input: ChainedSpellAct):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
@@ -474,6 +506,11 @@ function chainedSpellOpening(input: ChainedSpellAct):
       ),
     };
   }
+  if (firstTargetHasLeft(input, receivedFillSet.steps))
+    return {
+      tag: "result",
+      result: lostChainedSpell(input, input.input.state),
+    };
   const start = chainedSpellStart(progress);
   return {
     tag: "ok",
@@ -635,16 +672,6 @@ export function resolveChainedSpellAttackDamageAct(
     }
     /* v8 ignore stop -- @preserve */
     targeted = [...targeted, target.combatantId];
-    // A Reaction to the casting took the target away: there is nobody to attack.
-    if (
-      step.attackRoll === undefined &&
-      combatantIsOffBattlefield(replayState, target)
-    )
-      return endsAfter({
-        lastStepIndex: stepIndex,
-        issue: CHAIN_TARGET_IS_GONE,
-      });
-
     const targetHole = chainedSpellTargetHole({
       state: replayState,
       actorId: input.actorId,
@@ -681,24 +708,7 @@ export function resolveChainedSpellAttackDamageAct(
     }
     /* v8 ignore stop -- @preserve */
     if (interdictionCheck.tag === "lost") {
-      if (input.spendsCastResources === false) {
-        return {
-          tag: "resolved",
-          state: replayState,
-          snapshot: snapshotBattle(replayState),
-        };
-      }
-      return spendSpellCastResources({
-        state: replayState,
-        actorId: input.actorId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-        ...optionalProperty("actionCostOverride", input.actionCostOverride),
-        ...optionalProperty(
-          "metamagicApplications",
-          input.metamagicApplications,
-        ),
-      });
+      return lostChainedSpell(input, replayState);
     }
     if (interdictionCheck.tag === "newTarget") {
       const replacementTarget = replayState.combatants.get(
@@ -970,15 +980,11 @@ export function resolveChainedSpellAttackDamageAct(
       },
     );
     replayState = attackRolledState;
-    // A Reaction to the hit took its target away: the orb has nobody to leap from.
-    if (combatantIsOffBattlefield(replayState, target))
-      return endsAfter({
-        lastStepIndex: stepIndex,
-        issue: CHAIN_TARGET_IS_GONE,
-      });
-    const hit = attackRollHitAfterMissToHitReplacement(
-      ordinaryHit,
-      missToHitReplacement,
+    // The orb has nobody to leap from once a Reaction took its target away.
+    const hit = hitHasTarget(
+      attackRollHitAfterMissToHitReplacement(ordinaryHit, missToHitReplacement),
+      replayState,
+      target,
     );
     const critical = spellAttackRollHitIsCritical({
       battle: replayState,

@@ -1252,6 +1252,44 @@ function stateWithReactionAttackWeaponExpended(
   });
 }
 
+/**
+ * The end of a reaction attack whose hit doesn't reach its target: a Reaction to
+ * the hit took the target away, or a duplicate took the hit.
+ */
+function reactionAttackEndedAtHit(
+  { context, rollPreparation }: ReactionAttackAfterRollInput,
+  attackRolledState: BattleState,
+): BattleResolutionResult | null {
+  const { input, fillSet } = context;
+  const { subject } = input;
+  const attackOver = (state: BattleState) =>
+    resolvedResult(
+      battleStateAfterBrutalStrikeAttackCompletion(
+        state,
+        rollPreparation.ownTurnUses.brutalStrikePending,
+      ),
+    );
+  if (combatantOnBattlefield(attackRolledState, subject.targetId) === undefined)
+    return attackOver(attackRolledState);
+  const duplicateHit = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit: rollPreparation.hits,
+    roll: rollPreparation.effectiveAttackRoll,
+    criticalThreshold: rollPreparation.criticalThreshold,
+    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
+    triggeredUseFills: fillSet.triggeredUseFills,
+    targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),
+  });
+  if (duplicateHit.tag === "result") return duplicateHit.result;
+  return duplicateHit.tag === "hitDuplicate"
+    ? attackOver(duplicateHit.state)
+    : null;
+}
+
 function resolveReactionAttackRolled(
   afterRollInput: ReactionAttackAfterRollInput,
 ): BattleResolutionResult {
@@ -1295,14 +1333,6 @@ function resolveReactionAttackRolled(
       brutalStrikePending,
     ),
   );
-  // A Reaction to the hit took its target away: the attack is over.
-  if (combatantOnBattlefield(attackRolledState, subject.targetId) === undefined)
-    return resolvedResult(
-      battleStateAfterBrutalStrikeAttackCompletion(
-        attackRolledState,
-        brutalStrikePending,
-      ),
-    );
   const critical = attackRollHitIsCritical({
     battle: attackRolledState,
     roll: effectiveAttackRoll,
@@ -1313,28 +1343,11 @@ function resolveReactionAttackRolled(
     attack,
     targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
   });
-  const duplicateHit = weaponAttackDuplicateHit({
-    resolution: input,
+  const endedAtHit = reactionAttackEndedAtHit(
+    afterRollInput,
     attackRolledState,
-    attackerId: subject.reactorId,
-    targetId: subject.targetId,
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    hit,
-    roll: effectiveAttackRoll,
-    criticalThreshold,
-    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
-    triggeredUseFills: fillSet.triggeredUseFills,
-    targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),
-  });
-  if (duplicateHit.tag === "result") return duplicateHit.result;
-  if (duplicateHit.tag === "hitDuplicate") {
-    return resolvedResult(
-      battleStateAfterBrutalStrikeAttackCompletion(
-        duplicateHit.state,
-        brutalStrikePending,
-      ),
-    );
-  }
+  );
+  if (endedAtHit !== null) return endedAtHit;
   const decisions = hitDamageDecisions({
     resolution: input,
     attack,
