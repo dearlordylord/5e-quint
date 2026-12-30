@@ -3,6 +3,7 @@
 // the open questions stay as they were. Kept, it would make every later answer
 // wrong and the battle could not go on (#1476).
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -36,6 +37,7 @@ import {
   damageRollFillWithGroups,
   requireCombatant,
   requireHole,
+  rolledDiceGroup,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -407,6 +409,39 @@ describe("two saves at End Turn, asked at once", () => {
     ]);
   });
 
+  // GH-1568: a second answer to one question, or an answer to a question that
+  // was not asked, is refused when it is sent. Kept, it would make the last
+  // right answer wrong.
+  test("a save sent twice, or an answer to no open question, is refused when sent", () => {
+    const { resolve, one, other } = enfeebledAndHeld();
+    const first = failsSave(SHARED_TARGET)(one);
+    expect(resolve([first, first])).toMatchObject({
+      tag: "invalid",
+      message: "End Turn received two answers to one question.",
+    });
+    const foreigns: readonly BattleFill[] = [
+      { ...failsSave(SHARED_TARGET)(other), holeId: holeId("not-asked") },
+      // A die sent to the other save's question.
+      {
+        kind: "rolledDice",
+        holeId: other.holeId,
+        value: [rolledDiceGroup([2])],
+      },
+    ];
+    for (const foreign of foreigns) {
+      expect(resolve([first, foreign])).toMatchObject({
+        tag: "invalid",
+        message:
+          "End Turn received a fill unrelated to its current turn-boundary holes.",
+      });
+    }
+    expect(openHoles(resolve([first]))).toEqual([other]);
+    const after = requireResolved(
+      resolve([first, failsSave(SHARED_TARGET)(other)]),
+    ).state;
+    expect(currentActorId(after)).not.toBe(SHARED_TARGET);
+  });
+
   test("a save for the wrong creatures is refused when sent last", () => {
     const { resolve, one, other } = enfeebledAndHeld();
     for (const wrong of wrongTargets(other, SHARED_TARGET)) {
@@ -470,6 +505,43 @@ describe("the saves that damage at End Turn asks for", () => {
     expect(
       openHoles(resolve([...initial, failsSave(SHARED_TARGET)(one)])),
     ).toEqual([other]);
+  });
+
+  // GH-1568: the same holds for the questions that the damage asks after the
+  // first ones.
+  test("after the damage, an answer sent twice or to no open question is refused when sent", () => {
+    const { resolve, initial, repeats } = laughingAndBurning();
+    const [one, other] = repeats;
+    const [save] = initial;
+    if (one === undefined || other === undefined || save === undefined) {
+      throw new Error(`Expected two saves, got ${JSON.stringify(repeats)}.`);
+    }
+    const first = failsSave(SHARED_TARGET)(one);
+    for (const twice of [
+      [...initial, first, first],
+      [...initial, save, first],
+    ]) {
+      expect(resolve(twice)).toMatchObject({
+        tag: "invalid",
+        message: "End Turn received two answers to one question.",
+      });
+    }
+    expect(
+      resolve([
+        ...initial,
+        first,
+        { ...failsSave(SHARED_TARGET)(other), holeId: holeId("not-asked") },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "End Turn received a fill unrelated to its current turn-boundary holes.",
+    });
+    expect(openHoles(resolve([...initial, first]))).toEqual([other]);
+    const after = requireResolved(
+      resolve([...initial, first, failsSave(SHARED_TARGET)(other)]),
+    ).state;
+    expect(currentActorId(after)).not.toBe(SHARED_TARGET);
   });
 
   /**
