@@ -142,6 +142,7 @@ diagnostic only.
   | ----------------------------------------------------------------------- | --------- | ------ | ------------- |
   | The list's order instead of the answer                                  | Red       | Red    | Red           |
   | Each save worked out on the battle before the first damage, a weak form | Two tests | Green  | Green         |
+  | The same, the strong form                                               | Red       | Red    | Red           |
   | Always asks                                                             | Red       | Red    | Green         |
   | Never asks                                                              | Red       | Red    | Red           |
   | Looks only at pairs, not at what a third creature ends first            | One test  | Green  | Green         |
@@ -149,8 +150,9 @@ diagnostic only.
   | Asks a dropped creature for its save                                    | Red       | Red    | Red           |
 
   The weak form kept the current record of the damaged creature, and Bless stands on
-  that record, so only two tests saw it. The strong form, which also takes the
-  creature from the battle before, still waits for the server (`x6-mutant2`).
+  that record, so only two tests saw it. The strong form also takes the
+  creature from the battle before. No order is then asked at all, and the new test
+  file stops while it is loaded, as it does if the battle never asks.
 
 ## Existing tests that changed
 
@@ -211,26 +213,28 @@ They are listed with the expectations below. Play added these:
 ## Runs
 
 Server folders are `/srv/logs/1349-claude-deo-*`. The last commit with code or tests is
-`eab13f2b9d`. After `20b58120a3` only `damage-event-order.test.ts` changed.
+`eab13f2b9d`. After `20b58120a3` only `damage-event-order.test.ts` changed, and a list of the
+positions of known words (`authored-id-collision-sites.jsonl`, the same eight words).
 
-| What                                                                                 | Folder or place                          | Result                                                                                                                                  |
-| ------------------------------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| New bridge on the base's production code                                             | `b1-base-bridge`                         | Red: asks A's save where the model orders                                                                                               |
-| Files that were red on the branch, on the base                                       | `b1-base-fails`                          | The violation tests, `casting-reactions` and the time-outs are red there too                                                            |
-| Changed files, two breaths, Dimension Door, Ice Knife, the lab file, the public game | `x5-final`, on `20b58120a3`              | 790 pass and 21 fail: 12 violation tests and 6 time-outs that are red on the base, 2 more time-outs beside other runs, and the lab test |
-| The two more time-outs again                                                         | `heavy`, local                           | The frozen fights pass whole. The new test was split in three and passes                                                                |
-| `damage-event-order.test.ts`, types and lint of it                                   | `heavy`, on the last code commit         | 53 pass, no findings                                                                                                                    |
-| Battle suite, parts 2, 3, 4, 6 and 8 of 8                                            | `x3-rt*`                                 | Only reds of the base and the lab test                                                                                                  |
-| Battle suite, parts 1 and 7 of 8                                                     | `x1-rt*`, on the earlier `cb39cdb1ac`    | Pass                                                                                                                                    |
-| Battle suite, part 5 of 8                                                            | `x1-rt5`, on a state before `cb39cdb1ac` | Three red: two needed the order's answer and pass now, one was a time-out that is green on the base. Not run whole since                |
-| MBT, half of all 127 files                                                           | `x3-mbt1`, `x3-mbt2`, `x3-mbt4`          | 231 pass                                                                                                                                |
-| MBT files that were red on the branch                                                | `heavy`, local                           | 44 pass                                                                                                                                 |
-| MCP suite, parts 3, 4, 6 and 7 of 8                                                  | `x3-m*`                                  | 1442 pass                                                                                                                               |
-| Character packages and the opaque oracle                                             | `x3-others`                              | 926 and 791 pass. Nine tests of the oracle fail, the same as on the candidate                                                           |
-| Complexity, cycles, driver closure, imports, registry                                | local                                    | Pass. The MBT inventory and the table-facts check are red for files of the base, none of them new                                       |
+| What                                                                                 | Folder or place                                                                              | Result                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New bridge on the base's production code                                             | `b1-base-bridge`                                                                             | Red: asks A's save where the model orders                                                                                                                                                                                          |
+| Files that were red on the branch, on the base                                       | `b1-base-fails`                                                                              | The violation tests, `casting-reactions` and the time-outs are red there too                                                                                                                                                       |
+| Changed files, two breaths, Dimension Door, Ice Knife, the lab file, the public game | `x5-final`, on `20b58120a3`                                                                  | 790 pass and 21 fail: 12 violation tests and 6 time-outs that are red on the base, 2 more time-outs beside other runs, and the lab test                                                                                            |
+| The two more time-outs again                                                         | `heavy`, local                                                                               | The frozen fights pass whole. The new test was split in three and passes                                                                                                                                                           |
+| `damage-event-order.test.ts`, types and lint of it                                   | `heavy`, on the last code commit                                                             | 53 pass, no findings                                                                                                                                                                                                               |
+| Battle suite, parts 2, 3, 4, 6 and 8 of 8                                            | `x3-rt*`                                                                                     | Only reds of the base and the lab test                                                                                                                                                                                             |
+| Battle suite, parts 1 and 7 of 8                                                     | `x1-rt*`, on the earlier `cb39cdb1ac`                                                        | Pass                                                                                                                                                                                                                               |
+| Battle suite, part 5 of 8                                                            | `x3-rt5`, on `eab13f2b9d` with only this page and a list of word positions changed beside it | 1405 pass                                                                                                                                                                                                                          |
+| MBT, half of all 127 files                                                           | `x3-mbt1`, `x3-mbt2`, `x3-mbt4`                                                              | 231 pass                                                                                                                                                                                                                           |
+| MBT files that were red on the branch                                                | `heavy`, local                                                                               | 44 pass                                                                                                                                                                                                                            |
+| MCP suite, parts 3, 4, 6 and 7 of 8                                                  | `x3-m*`                                                                                      | 1442 pass                                                                                                                                                                                                                          |
+| Mutants                                                                              | `x3-mutants` on `27df716bab`, the strong form in `x6-mutant2` on `b66ee25fb9`                | See above                                                                                                                                                                                                                          |
+| Character packages and the opaque oracle                                             | `x3-others`                                                                                  | 926 and 791 pass. Nine tests of the oracle fail, the same as on the candidate                                                                                                                                                      |
+| Whole static check, beside the base                                                  | `x3-static`, on `b66ee25fb9`                                                                 | The same checks are green and red as on the base. Red there too: the table-facts check, the MBT inventory and the linter. The linter's eight findings and three unused names in the workspace's type check are in code of the base |
 
 Not run on this code: the other half of the MBT files, parts 1, 2, 5 and 8 of the MCP
-suite, and the workspace's whole static check beside the base. Of the MBT files that
+suite. Of the MBT files that
 mention Concentration, an area spell or a bond, all ran at least once on this branch
 (`x1-mbt0` to `x1-mbt3`, on `cb39cdb1ac`), and those that were red were run again.
 The Lean comparison was not run.
