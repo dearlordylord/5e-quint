@@ -2,15 +2,17 @@
 
 ## Resume the design session
 
-[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. A creature could obey Command, finish moving and then have the engine reject its end-of-turn save. Nobody had closed the game. The procedure needed to know too much about where to resume.
+
+**What must the author of the next rule know and change?** Define [what the rule supplies and what Core guarantees](procedures.md#who-writes-the-next-rule-and-who-makes-it-work-with-the-others). Core should call other procedures in play order without reconstructing payments or pauses. Runtime should return the result to the right caller without learning the rules of Reactions.
+
+**Production stays native.** The [universal rule language](procedures.md#why-stop-building-a-universal-rule-language) made some rules easy to execute but left many impossible to write. The first [shared damage ordering procedure](procedures.md#who-orders-damage-to-several-creatures) corrected three fights and failed two original criteria. Neither result decides how far shared attacks can go.
+
+**Resume with [Ray and a readied weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray).** Can both use the same hit decision across Shield without either teaching the return mechanism its spell or weapon type? Look for the first question that changes when the wrong code runs. [Move](migration.md#can-a-selected-move-silently-change-implementation) shows why correct damage can hide that mistake. [Two Rays after restart](recovery.md#what-did-two-rays-prove-about-replay) show what nested calls already preserve.
 
 Before continuing, read the [project architecture](../../../ARCHITECTURE.md) and use the [context map](../../../CONTEXT-MAP.md) to check which decisions already govern the examples below.
 
-Use the [design roadmap](ROADMAP.md) to continue the work. It tracks the next check, evidence and any decision that needs the project owner.
-
-**Leading candidate for Core.** Try [queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change). Keep the roll, read the hit again after Shield and apply each change to the current world. This sketch shows how Core interprets the rules a Unit describes. It leaves the API and the representation of changes open.
-
-**The switch to a new execution engine remains on hold.** Choose how to write Core procedures first. [Migration](migration.md#current-frontier) tests individual changes inside the existing transaction. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
+The [roadmap](ROADMAP.md) separates the current comparison from earlier experiments. [Queries, transitions and procedures](procedures.md#what-can-a-procedure-read-or-change) remain a candidate vocabulary for Core developers. The public interface can change without a compatibility path. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
 ### What we agreed to require
 
@@ -81,6 +83,8 @@ This design rationale records the investigation in [#1349](https://github.com/de
 ## What makes a good design?
 
 Use the [draft criteria in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) now. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) will check their completeness against two production migrations. The deterministic immutable reducer, named shared rules, Quint comparison against production and [play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) apply whichever design we choose.
+
+Judge the next change first by **readability, ease of writing, locality, composability and extensibility**. Can a reader predict the next question after Shield? Can a new author write a bonus from the immediate contract? Which unrelated rules must they read or edit? Can it coexist with a separately written response? Can the next source reuse it? Count changed lines as an indirect signal. Preserve any limit fixed before an experiment when reporting its result.
 
 **Does the same bonus reach every eligible attack?** Try an ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray] and each [Chromatic Orb][rule-orb] hit. An ineligible attack should ask no extra questions. Try this with all Reactions declined. The prototype exercised Orb. It did not establish coverage across all attack paths.
 

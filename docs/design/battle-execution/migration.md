@@ -4,9 +4,38 @@
 
 ## Current frontier
 
-The selected shared-Core Ray has its [own demonstration result](#shared-core-demonstration-result). Earlier cold-process and publication results below qualify the previous resolver. The next action is to combine and independently verify the [three contract checks](ROADMAP.md#before-migrating-more-families), then finish regeneration and byte stability. Production stays native.
+Production stays native. Use the following comparison to inform [phase 4](#phase-4-extend-a-shared-attack). Its original exit conditions still apply. The decision to scale in [phase 5](#phase-5-decide-whether-to-scale) remains open.
 
-Start with [how a developer writes a Core procedure](procedures.md#what-can-a-procedure-read-or-change). The migration trials below test what production would have to preserve. A workaround for an existing checkpoint has no claim on the Core interface. The [next design comparison](README.md#resume-the-design-session) concerns what survives a nested call even in uninterrupted play.
+### What can a readied weapon borrow from Ray?
+
+[Ready Ray](experiments/core-ray-ready/README.md) established that a selected shared attack could affect public play. [Shield against Ray](experiments/admitted-step-boundary/ready-shield/README.md) tests the important split. Keep the accepted roll. After the defense, compare it with current AC. In [the focused runs](experiments/admitted-step-boundary/ready-shield/README.md#qualified-defense-components-and-combined-replay), total 14 hits AC 10 if Shield is declined and misses AC 15 if accepted. Total 15 still hits after Shield. [Reusing AC 10](experiments/admitted-step-boundary/ready-shield/900-stale-ac-arm.log) made selected Ray ask for damage at 14 while native Ready still passed. An implementation that always cancels the hit on Shield would fail at 15.
+
+A different caller should supply its roll and consequences without adding a new return case to Runtime.
+
+On the readied weapon branch the native control could defend, but the selected call reached the real defense and failed to bind it. The pending hit belonged to the right caller. The check also demanded `releaseReadiedSpell`. In `0f225efba7`, `battle-core-wait.ts` recognizes the matching replay subject at an attack hit. The negative probe on `011d17572f` lost the expected refusal when only the spell restriction was removed. The new test at `0f225efba7` specifies rejection of a changed target, route, window or exchanged checkpoints. Its run failed a different assertion. A global callback counter saw speculative offers that the table helper later discarded. Counting calls could not establish whether the actual pending attack resumed. The later test drops that assertion. Constructing a matching pair of checkpoints still tests a guard, not the returned game.
+
+Why keep the attack-hit return? It carries the roll as affected by the defense and any damage reductions. A generic “resolved” reply could pass a Shield example while losing a change to the roll. Wrapping the entire old resolver in a generator would leave the old code deciding the hit. Trying another cantrip would exercise the same spell entrance. A weapon forces a different caller through the decision.
+
+A later laboratory candidate (`427a4a3c46`, `lab1349-paid-owner/candidate-readied-weapon.ts`) calls `resolveOrderedHit`. Weapon preparation and finishing still belong to the weapon code. The adapter still carries the native defense return and outstanding damage question. It passes a single weapon hit to the ordering procedure and leaves damage application native. It cannot show ordering between independently installed contributions. The first run at `427a4a3c46` failed on import. Two bindings named `hit` meant zero tests ran, including the attempted control. Its failure says nothing about whether Core decided the hit. Follow-up `11821ce99b` separates the hit verdict from the local variable for prepared settlement. The tests specify the following comparison, both directly and with saved state.
+
+| Same readied longsword roll of 14 against B at 30 HP | Expected continuation |
+| --- | --- |
+| Wrong responder, then B casts Shield | Refuse without changing the session. Accept B's correction. B keeps 30 HP and spends one slot. |
+| B declines Shield | Ask for damage. A die of 4 gives 7 damage. B keeps 23 HP and spends no slot. |
+
+Both rows require one attack roll and let B continue moving and end the turn. A source check of these tests gives expectations. To credit transfer, independently reproduce both branches, make a wrong shared hit decision visible to the comparison and check the Quint bridge and both public surfaces. Count what another caller would have to repeat. Ordinary attacks remain a separate question.
+
+### Can a selected Move silently change implementation?
+
+[Yes on 5155](experiments/admitted-step-boundary/scoped-non-hit/opportunity-attack-fallback/README.md). Start at 22 HP. Move 5 feet through Spike Growth with dice 2 and 2. Select a callee that always refuses. Without an Opportunity Attack the step refuses at 22. Decline an offered attack and the step instead leaves 18 HP and offers Ray. The selected callee never ran. Saving only the pending decision lost who must finish the step.
+
+Bind selection for the life of that step. If the implementation is unavailable, refuse instead of substituting another. The scoped repair entered research integration `d59cf9c8e3`. Later `ff4915f0d6` checks the returned checkpoint and `e1225f2bc9` registers the comparison. Corrupting only the returned value distinguishes this check from observing a private intermediate result. This evidence covers the selected path. It gives no blanket guarantee for every movement source.
+
+### What if a creature disappears while a hit waits?
+
+[Fire Bolt had already hit](experiments/counterexamples/leaving-battle/README.md). A Reaction dropped the attacker's familiar. Removing it immediately erased the pending damage and restored the action. Delaying removal preserved the hit but left some readers treating the absent familiar as present. The two obligations differ. Exclude it from new choices immediately and preserve everyone else's unfinished work. Earlier models dropped creatures only between steps, so only a comparison that removes one inside a step can expose that error. The recorded Ice Knife and Cleave limits remain separate.
+
+### How to read the earlier migration trials
 
 **Keep the current transaction in charge.** [The production rehearsal](#production-rehearsal) found that a reconstructed parent could return the right HP and still leave the Wizard unable to end the turn. Delegating the entire settlement passed but moved no rules. Keep the new execution path isolated.
 

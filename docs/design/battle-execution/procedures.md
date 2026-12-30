@@ -8,6 +8,78 @@ Suppose Core gains a new way to deal damage. The developer implementing it shoul
 
 The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to isolate those responsibilities even in uninterrupted play. A restart is a demanding [test of that separation](README.md#what-a-restart-must-preserve). Choosing a save format first left us without a way to judge the code a developer would have to write.
 
+## Who writes the next rule, and who makes it work with the others?
+
+Remove Shield. An attack still needs a roll, a chance to intervene and a comparison with current AC. Remove the attack. Shield still describes a benefit with a duration. This is the [project's placement test](../../../ARCHITECTURE.md#authored-content). Apply it twice, first to the rule and then to its interaction with other rules.
+
+| Who | Work that belongs here | Mistake the boundary should prevent |
+| --- | --- | --- |
+| Unit author, through Surface | Supply the trigger, eligible recipient, benefit, price and lifetime that distinguish this rule. Use existing data when the mechanic exists. | Adding another source of the same bonus requires editing every kind of attack. |
+| Core procedure author | Interpret those terms. Decide when a hit is provisional, which effects apply, who chooses an order and when to read the world again. Route consequences through shared rules. | A responder subtracts HP itself and skips death, or the caller knows every possible responder. |
+| Battle Runtime | Keep the accepted roll and payments with this invocation, bind the pending question to its owner, and publish one successor. | A second hit consumes the first hit's answer, or restoring the call charges twice. |
+| Table | Choose when entitled and report external facts such as sight when asked. | The engine silently uses list order as a player's choice or invents visibility. |
+
+These are responsibilities. Native TypeScript still performs much of the interpretation inside Battle Runtime. The open design question is how little a new author needs to know to use it correctly. A missing relationship in Surface may require a shared interpretation in Core. Moving the same special case behind a data field leaves the next author with the same work.
+
+A second author also needs a way to publish the rule. [Trip's new source of dice](experiments/surface-second-author/README.md) survived Dhall publication but a Unit decoder expected provenance on every member. The collection declared it once. A fixture overlay can supply the missing record without proving a character can earn that pool. [Installing the collection](experiments/surface-second-author/coinstall-c70/README.md) tests coexistence and collision refusal. At play time, make two pools eligible and check which one pays. A plausible damage total cannot identify the source.
+
+### Why did independent rules break a working attack?
+
+The [ordered attack](experiments/ordered-hit/README.md) could ask a child and continue. But a retaliation that writes HP itself can leave a dead attacker choosing Topple. And a procedure combining Sneak Attack and Trip by hand demonstrates only the combination its author anticipated. Can two authors install their contributions independently?
+
+[Three fixture series](ROADMAP.md#cheap-composition-series) fixed expectations before running 17 mastery and miss sets, 17 healing and duration sets and 16 movement and control sets on `5155aac409`. A set groups mechanics. Changing registration order can exercise a set many times. The failures pointed in different directions.
+
+- A miss needs its own opportunity to act. A hit-only interface cannot express it. The [attack trial](experiments/attack-lifecycle/README.md) gave rules places to return decisions and contributions.
+- Healing a fallen grappler can change what happens next. Observing damage alone misses the heal. The [change trial](experiments/change-lifecycle/README.md) attached rules to their bearer for a lifetime.
+- Both need an owner for order. If changing registration changes who gets to respond, deriving expected play from that same list will approve both outcomes. See [how to challenge the comparison](verification.md#could-the-wrong-implementation-pass).
+
+**How much composition did more runs buy?** Damage with Topple and damage with Holy Aura each worked. Together they hit a two-item limit. [The repair](experiments/ordered-pressure/README.md) ran all six orders of the three consequences at two registrations. Ignoring the chosen order asked for damage instead of Topple at question three. In a separate shortbow series, 93 configurations times 120 registrations produced 11,160 executions but only 133 distinct dialogues and 24 sets of behaviors actually used. Maximum attack depth was two. The [attack prototype](experiments/attack-lifecycle/README.md) later played all 17 mastery sets with eight steps. These results distinguish more permutations, more mechanics and deeper calls. None tells us how easily another author can add a fourth independent consequence.
+
+### Why stop building a universal rule language?
+
+The [joint contract](experiments/rule-contract/README.md) tried to keep the author out of the event loop altogether. A bearer has a rule for a time. It grants a fact (`give`), intervenes in a proposal (`before`), modifies a value (`change`), follows a fact (`after`) or expires (`end`). Core finds the chooser, asks, pays and applies the result. This was a research choice. The later [fourth consultation](experiments/rule-contract/consilium-4/README.md) stopped that line of implementation.
+
+**Could a new author say the rule?** The [second author](experiments/rule-contract/second-author/README.md) got two of ten difficult rules to play as specified. The [random draw](experiments/rule-contract/third-author/README.md) admitted one complete rule in twelve, Shield of Faith. Two others decoded while losing essential behavior. A small grammar concealed a growing vocabulary of predicates and operations. Successful execution of what decoded says little about what was lost.
+
+**Did five forms suffice?** A player can initiate Dash as a Bonus Action. Treating that permission as a fact kept five forms, but hid who initiates the action. The [third consultation](experiments/rule-contract/consilium-3/README.md) chose a sixth, `can`. That **failed the original stop condition**. The first examples had all been reactive. Reviewers continued under a different question for subsequent trials. Would an addition require a new moment, ordering law or way to identify a question? The distinction between a fact and a permission survived the failed prediction.
+
+**Could the existing catalog supply the vocabulary?** [Reading Surface](experiments/rule-contract/from-surface/README.md) recovered 19 of 31 descriptions without a second definition. A proposed shortcut let the host interpret effects while the kernel read eligibility, timing, cost and duration. The [opaque effect trial](experiments/rule-contract/opaque-host/README.md) reduced the hand estimate of 91 immediately usable Units to 75. Even with additions it reached 92 of 231. One false declaration escaped and produced an unnecessary question. The host still had to implement the effects. This also limits native readers when [the published description omits a distinction](experiments/counterexamples/surface-ambiguity/README.md).
+
+**Could a small kernel earn its place?** The prototype already had its own battle. Extracting [a stateless kernel](experiments/rule-contract/kernel/README.md) avoided competing owners for HP and costs. All 37 scenes passed against a simulated host. Four also passed with a silent kernel. The host knew all distances and active rules. Counting interface members gave 13 operations. Counting the different conditions and prices they interpret gave 25 and failed the stricter reading. Both halves came from the implementation that already played these scenes.
+
+In the [readied Ray trial](experiments/rule-contract/kernel-shield/README.md), Runtime supplied a real hit window. The file supplied Shield's match against a hit on its bearer and the +5 benefit. Runtime checked payment, handled Counterspell and kept the effect. If Shield stands, **17 still hits AC 15** (formerly 10). A later native attack sees the bonus too. The trial could not recognize Magic Missile from the retained spell information. Neither a tie between responders nor a new kernel question was needed. Passing the old games showed preservation where they looked. It gave little reason to add this interpreter to solve ordering errors.
+
+**What survived?** Keep native rules. Give each demonstrated shared decision a named procedure. Retain the idea of finding ties without changing the world. Set aside the compiler, parallel vocabulary and proposed Uncanny Dodge port through this kernel. The [earlier Dodge experiment](README.md#what-did-adding-uncanny-dodge-cost) still tests a different question about local edits. Reconsider a common interpreter if independent native procedures duplicate the same law and drift, and a second author can remove that duplication without describing effects twice. A native procedure can still bypass its shared owner. [Damage across creatures](#who-orders-damage-to-several-creatures) tests that risk.
+
+### Who orders damage to several creatures?
+
+[Damage Event Order (DEO)](experiments/damage-event-order/README.md) was the first trial of a named native owner. Burning Hands uses one damage roll. That does not imply every consequence sees the same world. The [simultaneous effects rule](../../../.references/srd-5.2.1/rules-glossary.md#L1297) gives the person whose turn it is the choice. The SRD leaves open how one target's loss of protection affects the next. The experiment extends the Dimension Door precedent (A172) in [branch ruling A216](https://github.com/dearlordylord/5e-quint/blob/0be7c8e7dcd704c39285afa16798ebb6dad264db/docs/assumptions/rolls-hits-and-reactions.md#L800-L829). Each creature's consequences use what the previous damage left. Asking only when the result can differ is part of that interpretation.
+
+A Cleric concentrates on Bless. An ally benefiting from Bless concentrates on another spell. Both take damage and stay up. Hold the damage and the Cleric's failed Concentration save fixed.
+
+| First damage resolved | What the ally can use | Why order matters |
+| --- | --- | --- |
+| Cleric | No Bless die | The failure ended Bless before the ally's save. |
+| Ally | Add 1d4 | Bless still applies when the ally saves. The Cleric's later failure cannot change that roll. |
+
+On `31a9d12a48` listing targets silently chose the branch. The candidate asks when order can matter, then applies each damage in the chosen order. If damage drops a concentrating creature and Incapacitated ends Concentration, skip that save. See the [rule texts, test rows and doubtful cases](experiments/damage-event-order/README.md). Whether a creature can stay up, an unrecorded protection bonus, a longer chain of lost protections or a response after the damage can change the analysis. The simple pair does not settle Fireball with all those interactions. First establish the rule sequence independently, including who may react and when.
+
+**Did the change work?** The [frozen fights](experiments/counterexamples/frozen-fights/README.md) began with 24 of 36 judged correct by the driver author. DEO corrected 5, 27 and 28 while preserving those 24. The separate inside-hit repairs corrected 9, 10 and 12 on another branch. Both results read “27”. Neither run exercised the union. Some other disagreements concern open readings. The [controls](verification.md#could-the-wrong-implementation-pass) explain which errors these fights miss.
+
+**Did it meet the agreed limits? No.** Compare `31a9d12a48..eab13f2b9d` on the DEO branch. Count additions plus deletions, excluding the experiment report.
+
+| Scope | Forecast | Observed |
+| --- | ---: | ---: |
+| Production, rulings and registry | 1,135 | 1,474 |
+| Tests and models | 780 | 1,925 |
+| Together | 1,915 | 3,399 |
+
+The total exceeded the 1.5× ceiling. Several models expected the obsolete save. The second failure was a red composed-caller test outside the allowed edit area. It answered a save after Ray had dropped the grapple holder. Diagnostic `556b4cca11` removed that stale answer and checked the return. It repairs the test in isolation. It cannot change either historical verdict. A separate Moonbeam comparison at seed `0x2e160e6593af` also expected a save after the drop. Check that model against the rule and rerun its production bridge before relying on it.
+
+**Would the next procedure be cheaper?** Direct Concentration-save call sites fell from 17 to 14. Production TypeScript shrank by 98 lines net. Neither measures the effort of the next author. In frozen fights 16 and 17, Hold Person and Flaming Sphere can both be due on **one** creature. A list of creature IDs cannot identify those two occurrences. Even the branch with the right final HP missed the choice. A test for whether order matters might transfer. The question, answer identity and return path need separate evidence. Existing turn traversal also deserves credit for work it already does. Defer that extension.
+
+A search for another caller on `556b4cca11` also found no straightforward reuse. Blocked Dimension Door always requests an order under A172. DEO ordinarily refuses an order answer when order cannot matter. Keeping both questions would duplicate ownership. Glyph had its own answer arrays and no place to return the new choice. Showing that two existing callers depend on DEO would establish reuse there. Compare an independent second implementation with its native alternative before claiming savings.
+
 ## What can a procedure read or change?
 
 **Leading candidate.** The [ordered-hit trial](experiments/ordered-hit/README.md) exercises the proposed composition in a small world. A developer can write a local query or combine operations without adding a case to an interpreter. The [comparison of ordinary calls and commands](README.md#does-every-operation-need-a-command) found no need for a command per read. Whether some proposed changes need to be inspectable as data remains open.
@@ -287,7 +359,7 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-Continue with the [two attacks](#which-choices-belong-to-this-hit). The [survey cases](#what-did-the-srd-survey-add) provide independent checks on what has to survive a call. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
+For the earlier Surface comparison, use the [two attacks](#which-choices-belong-to-this-hit). The [survey cases](#what-did-the-srd-survey-add) provide independent checks on what has to survive a call. [Production migration](migration.md#current-frontier) remains paused. For the current execution comparison, start with [Ray and a readied weapon](migration.md#what-can-a-readied-weapon-borrow-from-ray). The scratch probes described here ran outside the repository. Their results cover the examples shown here.
 
 ## What can the attack author publish today?
 

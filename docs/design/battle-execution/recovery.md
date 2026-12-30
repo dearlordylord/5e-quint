@@ -39,3 +39,29 @@ An [isolated probe](experiments/early-save/early-save.patch) used the caster's s
 In a disposable checkout containing the regression, apply the probe with `git apply --unidiff-zero docs/design/battle-execution/experiments/early-save/early-save.patch` and run `pnpm --filter @dnd/battle-runtime exec vitest run src/chromatic-orb-chained-spell.test.ts -t 'restores both Warding Bond'`. The probe expects the recorded baseline divergence and belongs outside the normal regression suite. The candidate must ask for the save before accepting the reply, or expose both questions together with separate request identities. Both-answer ordering, cross-process restore and revision-aware battle publication are still open.
 
 The [active Battle Act MCP check](../../../packages/mcp/src/recoverable-play-session-protocol.test.ts#L2194) also passed. It reopened SQLite-backed play, had two clients race to answer the same attack-roll question, observed one accepted fill and one hole-mismatch refusal, then finished the attack and executed `end_battle`. This is one regular MCP scenario with server reconstruction within a test process. The still-open sibling case and failed delivery after commit remain separate.
+
+## What did two Rays prove about replay?
+
+In the [cold public games](experiments/tactical-shift-return/public-mcp/two-rays-cold/README.md) both MCP surfaces reached this pause. The Fighter starts at 44 HP. Second Wind still owes healing.
+
+```text
+Second Wind → Tactical Shift
+  5 feet through Spike Growth                 44 → 40
+  Wizard A releases Ray                      40 → 37
+    Fighter can Rebuke A                     waiting
+    Wizard B releases Ray                    37 → 33
+      Fighter can Rebuke B                   waiting here at process death
+```
+
+Both Wizards have spent their Reactions and ended their held spells. A new process opens the SQLite session with the selected implementation installed. A fresh selection would fail. Repeating B's damage answer at the offer fails at the public input guard. Saved operations and the continuation stay unchanged. Decline B and the table sees A's original offer at 33 HP. Decline A and Second Wind heals 6 once to 39. The Fighter keeps the Reaction and free Rebuke, spends the Bonus Action and a Second Wind use, and can end the turn and battle.
+
+Accepting B would require resolving that response before returning to A. This run declined both. It also did not test an invalid answer admitted to Runtime, racing writers, power loss or recovery from answers alone. The first [public Ray](experiments/core-ray-ready/README.md) reopened SQLite in one process. This later game crosses a process boundary while retaining native frames. Neither selects a universal replay root.
+
+A second failure explains why names cannot substitute for occurrences. On `5155aac409`, renaming Spark made a restored hit deal damage again (18 → 14 HP). A fresh Ray labelled Spark could instead be refused. The [fixture repair](https://github.com/dearlordylord/5e-quint/blob/78b76034a408084880d942201c8c9d165bb329a6/docs/design/battle-execution/experiments/admitted-step-boundary/spark-admission/README.md) gave the battle owner a number per admission. This distinguishes a new call from a replay even when labels collide. It leaves public request identity and exclusive publication to Runtime.
+
+
+## Can a repeated command answer the next question?
+
+A request ID must name one asking. Answering an old offer again must fail even if a second offer has identical text. The answer-identity branch (through `9e6615fab1`) exercises replies using the latest question ID. An act that asks nothing has no such ID. A repeated command can therefore be meaningful again against a later state.
+
+The [original act key proposal](https://github.com/dearlordylord/5e-quint/blob/ff0b1248f6b9cbb8d0ba1a1307d4a55f59bc44fc/docs/research/act-key/README.md) was parked over client compatibility. The owner subsequently allowed breaking the public API. Require `actKey` on regular MCP acts without a keyless fallback. The proposal commit contains documentation only. Verify that replaying a command from an older list cannot advance the game, even when the same act is offered again. Checking the latest list and publishing a single successor remain distinct obligations.
