@@ -1,8 +1,8 @@
 [
   {
     "path": "README.md",
-    "bytes": 11119,
-    "sha256": "5fab9fe010dc4fbc186e9643b47e66d32d9608bac12b64966337e1fc6e2809f2"
+    "bytes": 11149,
+    "sha256": "f005fea0e68564efb609ec335ef609c822d92dcee086ab1c5ecfb267227138fd"
   },
   {
     "path": "move-visible/neon-review.md",
@@ -76,8 +76,8 @@
   },
   {
     "path": "readied-weapon/call-return-plan.md",
-    "bytes": 5608,
-    "sha256": "5a56df9ea619f4fcf576a61cb8d31a396b7cc7fe8063233748664a914e62e1af"
+    "bytes": 6252,
+    "sha256": "595c469a31ebbc23632e6f10270f535e49640e9532cac6a0b03d2e0966eeea71"
   },
   {
     "path": "readied-weapon/call-return-probe.sh",
@@ -88,6 +88,11 @@
     "path": "readied-weapon/call-return-probe.tar.gz",
     "bytes": 3365,
     "sha256": "8d3b1c2b0201948f6a2a18358aaafb0d425ed1f163da4a308a8fedd998e46004"
+  },
+  {
+    "path": "readied-weapon/call-return-result.json",
+    "bytes": 945,
+    "sha256": "fe2a33e4268ffe79a4dbcf8b4a8479e2153ed01a4f1314f4159c97e3694af2c8"
   },
   {
     "path": "readied-weapon/cold-public-first.tar.gz",
