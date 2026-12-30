@@ -318,7 +318,10 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
   ],
 ];
 /** Parts of the five rules whose absence no play can show. */
-const REDUNDANT: Record<string, string> = {};
+const REDUNDANT: Record<string, string> = {
+  'warding_bond without within_feet {"kind":"within_feet","from":"me","to":"source","feet":60}':
+    "beyond 60 feet the Bond itself is over",
+};
 const FIVE = [
   "shield",
   "rogue_uncanny_dodge",

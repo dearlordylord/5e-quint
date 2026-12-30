@@ -237,25 +237,63 @@ export const ownScenes: readonly OwnScene[] = [
     ],
     end: { begun: [] },
   },
+  ...["rogue", "cleric"].map(
+    (target): OwnScene => ({
+      id: `bond-cast-again-on-${target}`,
+      because:
+        "It also ends if the spell is cast again on either of the connected creatures (spells.md:5882). Only the second Bond is left.",
+      creatures: {
+        other: { ...caster, slots: { 2: 1 } },
+        cleric: caster,
+        rogue: caster,
+      },
+      rules: [
+        held("other", "warding_bond"),
+        begun("warding_bond", "rogue", "cleric", 600),
+      ],
+      steps: [cast("other", "warding_bond", target)],
+      end: { begun: ["warding_bond"] },
+    }),
+  ),
   {
-    id: "bond-cast-again",
+    id: "shield-of-a-hit-stops-magic-missile",
     because:
-      "It also ends if the spell is cast again on either of the connected creatures (spells.md:5882). The second casting is on the first Cleric. Then more than 60 feet end that one too.",
+      "Until the start of your next turn, you take no damage from Magic Missile (spells.md:4914), whatever Shield was cast for.",
     creatures: {
-      other: { ...caster, slots: { 2: 1 } },
-      cleric: caster,
-      rogue: caster,
+      fighter: swordsman,
+      sorcerer: { ...caster, slots: { 1: 1 } },
+      wizard: { ...caster, freeCastings: { shield: 1 } },
     },
-    rules: [
-      held("other", "warding_bond"),
-      begun("warding_bond", "rogue", "cleric", 600),
-    ],
+    rules: [held("sorcerer", "magic_missile"), held("wizard", "shield")],
     steps: [
-      cast("other", "warding_bond", "cleric"),
-      { kind: "move", who: "rogue", to: [500, 0] },
-      { kind: "move", who: "cleric", to: [65, 0] },
+      attack("fighter", "wizard"),
+      asks("attack roll", "fighter", [6]),
+      asks("Shield", "wizard", true),
+      endTurn,
+      cast("sorcerer", "magic_missile", "wizard"),
+      asks("damage roll", "sorcerer", [4, 4, 4]),
     ],
-    end: { begun: [] },
+    end: { "wizard.hp": 40, begun: ["shield"] },
+  },
+  {
+    id: "shield-of-magic-missile-stops-a-hit",
+    because:
+      "Until the start of your next turn, you have a +5 bonus to AC (spells.md:4914). 6 + 5 misses 10 + 5.",
+    creatures: {
+      sorcerer: { ...caster, slots: { 1: 1 } },
+      fighter: swordsman,
+      wizard: { ...caster, freeCastings: { shield: 1 } },
+    },
+    rules: [held("sorcerer", "magic_missile"), held("wizard", "shield")],
+    steps: [
+      cast("sorcerer", "magic_missile", "wizard"),
+      asks("Shield", "wizard", true),
+      asks("damage roll", "sorcerer", [1, 1, 1]),
+      endTurn,
+      attack("fighter", "wizard"),
+      asks("attack roll", "fighter", [6]),
+    ],
+    end: { "wizard.hp": 40, begun: ["shield"] },
   },
   {
     id: "warded-save",
@@ -300,7 +338,7 @@ export const ownScenes: readonly OwnScene[] = [
     steps: ["far", "ghost"]
       .map((target) => cast("cleric", "hold_person", target))
       .concat(
-        ["ghost", "cleric"].map((target) =>
+        ["cleric", "ghost"].map((target) =>
           cast("cleric", "warding_bond", target),
         ),
       )
