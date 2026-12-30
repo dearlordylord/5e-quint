@@ -1,0 +1,132 @@
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': the callee applies the damage
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': a refusal stays a refusal
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': native play is the same
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'ordinaryDamage', 'directly'
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'knockOut', 'directly'
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'ordinaryDamage', 'restored at each pause'
+ ✓ src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'knockOut', 'restored at each pause'
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'reports success and applies nothing': refused, nothing changed
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'applies the damage and reports anothe…': refused, nothing changed
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'takes the host\'s result and reports …': refused, nothing changed
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'asks the host to finish damage that i…': refused, nothing changed
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'finishes a copy with another state': refused, nothing changed
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'puts another state into the applied d…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes 0 into the receipt, so that no…': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes another target into the request': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'names another target': refused, nothing changed
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > 'applies the damage and then refuses': refused, nothing changed
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > a result rewritten in place does not reach the battle
+   → expected { hp: 22, temp: +0, spent: +0, …(3) } to deeply equal { hp: 18, temp: +0, spent: 10, …(3) }
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > the callee is shown no state of the battle
+   → expected [ 'battleId', 'initiative', …(24) ] to deeply equal []
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > a route cannot be built from another
+   → Cannot read properties of undefined (reading 'native')
+ ✓ src/move-route-matrix.test.ts > an implementation that breaks its contract > a second application of one damage is refused, the first stands
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', act and path at once: the same
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', act and path at once: the same
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > 'directly': such a path sent to a later question is a wrong answer there
+   → expected 'defect selectedMoveDamageNotCovered' to match /^refused: /
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > 'restored at each pause': such a path sent to a later question is a wrong answer there
+   → expected 'defect selectedMoveDamageNotCovered' to match /^refused: /
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > an operation that a pinned Move does not admit leaves it open
+   → expected 'defect selectedProcedureDependencyUna…' to match /^refused: /
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'defect selectedMoveDamageNotCovered' to be 'refused: This path is refused: the se…' // Object.is equality
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  23 failed | 84 passed (107)

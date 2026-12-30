@@ -1,0 +1,13 @@
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -3165,9 +3165,7 @@
+ }: Pick<OperationToResolve, "transaction" | "moveDamageRoute">):
+   | string
+   | undefined {
+-  return transaction === null
+-    ? moveDamageRoute.selected?.implementationId
+-    : undefined;
++  return undefined;
+ }
+ 
+ function appendPendingReplayOperation(

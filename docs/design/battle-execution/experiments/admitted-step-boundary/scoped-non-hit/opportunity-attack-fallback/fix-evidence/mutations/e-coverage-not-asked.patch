@@ -1,0 +1,10 @@
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1890,6 +1890,7 @@
+ ): boolean {
+   const damages = areaMovementDistanceDamageRequests(state, movement).length;
+   return (
++    damages > 0 ||
+     damages === 0 ||
+     (damages === 1 &&
+       movement.carriedCreaturePlacement === undefined &&

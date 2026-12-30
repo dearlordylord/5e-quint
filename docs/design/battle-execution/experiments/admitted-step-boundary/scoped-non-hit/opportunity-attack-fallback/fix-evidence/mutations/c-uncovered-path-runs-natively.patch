@@ -1,0 +1,26 @@
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -13,7 +13,7 @@
+   type MoveDamageCallee,
+   type MoveDamageHost,
+   type MoveDamageRequest,
+-  type MoveDamageRoute,
++  MoveDamageRoute,
+ } from "../move-damage-deployment.ts";
+ import type { AppliedNonHitDamage } from "../non-hit-damage.ts";
+ import { optionalProperty } from "../optional-property.ts";
+@@ -310,10 +310,10 @@
+     input.moveDamageRoute.selected !== undefined &&
+     !selectedMoveDamageCovers(input.state, movement, path)
+   )
+-    return invalidResult(
+-      input.state,
+-      "unsupportedActOption",
+-      "This path is refused: the selected Move damage implementation cannot take all of its damage.",
++    return resolveDeclaredMove(
++      { ...input, moveDamageRoute: MoveDamageRoute.native },
++      movement,
++      path,
+     );
+   const reactionWindow = openOpportunityAttackWindow({
+     state: input.state,

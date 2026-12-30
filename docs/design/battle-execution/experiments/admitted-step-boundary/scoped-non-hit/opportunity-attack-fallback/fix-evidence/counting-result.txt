@@ -1,0 +1,9 @@
+## callee 23 tests, 37 calls
+## uncovered 2 tests, 8 calls
+   battle-runtime-spell-damage-roll-ability-modifier-areas.test.ts > src/battle-runtime-spell-damage-roll-ability-modifier-areas.test.ts > battle runtime: the modifier on Spike Growth rolls within one move > offers it on the carrier's roll, then nothing on the carried creature's
+   battle-runtime-monk-focus-carried-spike-growth.test.ts > src/battle-runtime-monk-focus-carried-spike-growth.test.ts > reopens independently scoped Spike Growth rolls for the carrier and carried creature
+tests 2677 failed 4
+FAILED battle-runtime-monk-focus-carried-spike-growth.test.ts > reopens independently scoped Spike Growth rolls for the carrier and carried creature :: Error: Expected carrier damage first.
+FAILED battle-runtime-spell-damage-roll-ability-modifier-areas.test.ts > battle runtime: the modifier on Spike Growth rolls within one move offers it on the carrier's roll, then nothing on the carried creature's :: Error: Expected a roll.
+FAILED battle-runtime-transaction-unwind.test.ts > battle runtime transaction completion unwind preserves the owner when repeatedly asking for an unanswered movement hole :: AssertionError: expected [ { kind: 'ordinarySubject', …(3) } ] to deeply equal [ { kind: 'ordinarySubject', …(2) } ]
+FAILED reaction-attack-session.test.ts > a wrong fact about a push or a straight move is refused with the target 'as an Opportunity Attack' the Push mastery property asks where its target ends, and takes only the right fact :: Error: No open question asks for this answer.

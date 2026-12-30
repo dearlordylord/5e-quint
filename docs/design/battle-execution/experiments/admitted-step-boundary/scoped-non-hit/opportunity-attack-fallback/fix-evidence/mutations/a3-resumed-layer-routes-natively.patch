@@ -1,0 +1,20 @@
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -5683,7 +5683,7 @@
+     currentCheckpoint === null
+       ? resolveRoutedBattleRuntimeSubject({
+           session: input.resolution.session,
+-          moveDamageRoute: input.moveDamageRoute,
++          moveDamageRoute: MoveDamageRoute.native,
+           ...optionalProperty(
+             "procedureRoute",
+             pendingProcedureRoutes.get(data.transaction)?.route,
+@@ -5694,7 +5694,7 @@
+         })
+       : resolveRoutedBattleRuntimeSubjectForReplay({
+           session: input.resolution.session,
+-          moveDamageRoute: input.moveDamageRoute,
++          moveDamageRoute: MoveDamageRoute.native,
+           ...optionalProperty(
+             "procedureRoute",
+             pendingProcedureRoutes.get(data.transaction)?.route,

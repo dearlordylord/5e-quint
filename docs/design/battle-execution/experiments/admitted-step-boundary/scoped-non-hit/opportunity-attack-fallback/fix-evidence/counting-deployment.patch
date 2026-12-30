@@ -1,0 +1,234 @@
+--- a/packages/battle-runtime/src/battle-execution-composition.ts
++++ b/packages/battle-runtime/src/battle-execution-composition.ts
+@@ -1,4 +1,4 @@
+-import { MoveDamageRoute } from "./move-damage-deployment.ts";
++import { COUNTING_ROUTE, MoveDamageRoute } from "./move-damage-deployment.ts";
+ import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+ import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
+ import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+@@ -91,7 +91,7 @@
+ export function resolveAdmittedBattleSubject(
+   input: AdmittedBattleResolutionInput,
+ ): BattleResolutionResult {
+-  return resolveRoutedBattleSubject(input, MoveDamageRoute.native);
++  return resolveRoutedBattleSubject(input, COUNTING_ROUTE);
+ }
+ 
+ export function resolveRoutedBattleSubject(
+@@ -131,7 +131,7 @@
+ ): BattleResolutionResult {
+   return completeRoutedBattleSubject({
+     ...input,
+-    moveDamageRoute: MoveDamageRoute.native,
++    moveDamageRoute: COUNTING_ROUTE,
+   });
+ }
+ 
+@@ -163,7 +163,7 @@
+ }): BattleResolutionResult {
+   return resolveComposedBattleInterrupt(
+     { state, fill },
+-    MoveDamageRoute.native,
++    COUNTING_ROUTE,
+   );
+ }
+ 
+@@ -364,7 +364,7 @@
+           admitted,
+           executionRegistry,
+           BATTLE_ATTACK_ROUTE_RESOLVERS,
+-          MoveDamageRoute.native,
++          COUNTING_ROUTE,
+         ),
+       ),
+       "uncommitted",
+@@ -442,7 +442,7 @@
+         admitted,
+         boundExecutionRegistry,
+         BATTLE_ATTACK_ROUTE_RESOLVERS,
+-        MoveDamageRoute.native,
++        COUNTING_ROUTE,
+       ),
+   );
+ }
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -9,6 +9,7 @@
+   type FrightenedRouteLimit,
+ } from "./frightened-approach.ts";
+ import {
++  countMoveDamage,
+   MoveDamageAnswer,
+   type MoveDamageCallee,
+   type MoveDamageHost,
+@@ -309,12 +310,14 @@
+   if (
+     input.moveDamageRoute.selected !== undefined &&
+     !selectedMoveDamageCovers(input.state, movement, path)
+-  )
++  ) {
++    countMoveDamage("uncovered");
+     return invalidResult(
+       input.state,
+       "unsupportedActOption",
+       "This path is refused: the selected Move damage implementation cannot take all of its damage.",
+     );
++  }
+   const reactionWindow = openOpportunityAttackWindow({
+     state: input.state,
+     windowState: input.state,
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -1,5 +1,6 @@
+ import {
+   isOrdinaryMove,
++  COUNTING,
+   type MoveDamageDependencies,
+   type MoveDamageDeployment,
+   MoveDamageRoute,
+@@ -2088,7 +2089,7 @@
+   continuation: BattleRuntimeContinuation,
+   statBlockCatalog?: BattleStatBlockExecutionCatalog,
+   procedureDependencies: BattleProcedureDependencies = new Map(),
+-  moveDamageDependencies: MoveDamageDependencies = new Map(),
++  moveDamageDependencies: MoveDamageDependencies = COUNTING.dependencies,
+ ): Result.Result<
+   {
+     readonly session: BattleRuntimeSession;
+@@ -3428,7 +3429,7 @@
+   return Result.gen(function* () {
+     const moveDamageRoute = yield* MoveDamageRoute.bind(
+       moveDamageImplementationFor(input, operation),
+-      input.moveDamageDeployment?.dependencies,
++      (input.moveDamageDeployment ?? COUNTING).dependencies,
+     );
+     const interruptRoute = yield* selectInterruptProcedure(input, operation);
+     return { moveDamageRoute, interruptRoute };
+@@ -3443,7 +3444,7 @@
+   if (input.transaction !== null)
+     return pinnedMoveDamageImplementation(input.transaction);
+   return beginsOrdinaryMove(operation)
+-    ? input.moveDamageDeployment?.implementationId
++    ? (input.moveDamageDeployment ?? COUNTING).implementationId
+     : undefined;
+ }
+ 
+--- a/packages/battle-runtime/src/battle-session-execution.ts
++++ b/packages/battle-runtime/src/battle-session-execution.ts
+@@ -1,4 +1,4 @@
+-import { MoveDamageRoute } from "./move-damage-deployment.ts";
++import { COUNTING_ROUTE, MoveDamageRoute } from "./move-damage-deployment.ts";
+ // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+ import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
+ import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
+@@ -316,7 +316,7 @@
+         fills: continuation.fills,
+         ...optionalProperty("battleObserverSenses", battleObserverSenses),
+       },
+-      MoveDamageRoute.native,
++      COUNTING_ROUTE,
+     );
+     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
+       return battleHolesEnvelope(
+@@ -508,7 +508,7 @@
+ ): BattleRuntimeResolutionResult {
+   return resolveRoutedBattleRuntimeSubject({
+     ...input,
+-    moveDamageRoute: MoveDamageRoute.native,
++    moveDamageRoute: COUNTING_ROUTE,
+   });
+ }
+ 
+@@ -530,7 +530,7 @@
+ ): BattleRuntimeResolutionResult {
+   return resolveRoutedBattleRuntimeSubjectForReplay({
+     ...input,
+-    moveDamageRoute: MoveDamageRoute.native,
++    moveDamageRoute: COUNTING_ROUTE,
+   });
+ }
+ 
+@@ -835,7 +835,7 @@
+     readonly tableD20TestCircumstanceDecisions: readonly TableD20TestCircumstanceDecision[];
+   },
+ ): BattleRuntimeTableD20TestResolutionResult {
+-  const routed = { ...input, moveDamageRoute: MoveDamageRoute.native };
++  const routed = { ...input, moveDamageRoute: COUNTING_ROUTE };
+   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
+   if (issue !== null)
+     return invalidBattleRuntimeResult(routed, "invalidFill", issue);
+@@ -1006,7 +1006,7 @@
+     input.session,
+     evaluateBattleRuntimeInterrupt({
+       ...input,
+-      moveDamageRoute: MoveDamageRoute.native,
++      moveDamageRoute: COUNTING_ROUTE,
+     }),
+   );
+ }
+@@ -1049,7 +1049,7 @@
+         command: "endTurn",
+       },
+       fills: input.fills ?? [],
+-      moveDamageRoute: MoveDamageRoute.native,
++      moveDamageRoute: COUNTING_ROUTE,
+     },
+   );
+ }
+@@ -1198,7 +1198,7 @@
+     };
+   return resolveBattleSubjectWithInterruptRoute(
+     { state, subject, fills },
+-    MoveDamageRoute.native,
++    COUNTING_ROUTE,
+   );
+ }
+ 
+--- a/packages/battle-runtime/src/move-damage-deployment.ts
++++ b/packages/battle-runtime/src/move-damage-deployment.ts
+@@ -1,3 +1,5 @@
++import { appendFileSync } from "node:fs";
++import { resolveNonHitDamage } from "./non-hit-damage.ts";
+ import { Result } from "effect";
+ import type {
+   BattleDamageResult,
+@@ -95,3 +97,39 @@
+ export function isOrdinaryMove(subject: BattleSubject): boolean {
+   return subject.tag === "runtimeCommand" && subject.command === "move";
+ }
++
++export function countMoveDamage(event: string): void {
++  const file = process.env["MOVE_COUNT_LOG"];
++  if (file === undefined) return;
++  const worker = (
++    globalThis as {
++      __vitest_worker__?: {
++        filepath?: string;
++        current?: { fullName?: string; name?: string };
++      };
++    }
++  ).__vitest_worker__;
++  appendFileSync(
++    file,
++    `${JSON.stringify({
++      event,
++      file: worker?.filepath,
++      test: worker?.current?.fullName ?? worker?.current?.name,
++    })}\n`,
++  );
++}
++export const COUNTING: MoveDamageDeployment = {
++  implementationId: "experiment/counting",
++  dependencies: new Map([
++    [
++      "experiment/counting",
++      (request, host) => {
++        countMoveDamage("callee");
++        return resolveNonHitDamage(request, host);
++      },
++    ],
++  ]),
++};
++export const COUNTING_ROUTE = Result.getOrThrow(
++  MoveDamageRoute.bind(COUNTING.implementationId, COUNTING.dependencies),
++);
