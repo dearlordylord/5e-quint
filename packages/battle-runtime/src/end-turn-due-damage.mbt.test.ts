@@ -523,7 +523,11 @@ function creatureOf(session: BattleRuntimeSession) {
     hitPoints,
     deathSaves,
     prone: conditionsOf(session, burning).includes("prone"),
-    laughs: concentrates(session, jester),
+    // The jester also casts areas, so its Concentration doesn't tell.
+    laughs: creature.activeEffects.some(
+      (effect) =>
+        "sourceCombatantId" in effect && effect.sourceCombatantId === jester,
+    ),
     concentrates: concentrates(session, burning),
   };
 }
