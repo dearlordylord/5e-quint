@@ -129,7 +129,10 @@ import {
 } from "../character-execution-admission.ts";
 import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
 import { heldItemProcedureKind } from "../held-item-procedure.ts";
-import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
+import {
+  isClassicNonSrdMechanicsUnit,
+  type BattleUnitSupportProfileIssue,
+} from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
   type BattleCreatureState,
@@ -1787,8 +1790,9 @@ function characterSpellcastingInitAdmission(
       ],
     };
   }
+  // A classic-lane Unit only swaps an action's cost, so it gives no spells.
   const sourceUnits = creatureInit.characterUnitRefs.flatMap(({ unit }) =>
-    "name" in unit && "provenance" in unit ? [unit] : [],
+    isClassicNonSrdMechanicsUnit(unit) ? [] : [unit],
   );
   const spellcastingStateIssue = characterSpellcastingStateInitIssue(
     spellcasting,
