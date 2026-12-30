@@ -1,0 +1,311 @@
+{
+  "about": "Every battle Unit of levels 1 to 5 whose published record may be misread or says too little. `quote` stands in the SRD text of the Unit. `probe` must not match the record; `word` must stand in it. list.ts checks both, finds the line, and names the native reader.",
+  "sight of a target": {
+    "animal_friendship": [
+      {
+        "quote": "a Beast that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "bane": [
+      {
+        "quote": "Up to three creatures of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "charm_person": [
+      {
+        "quote": "One Humanoid you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "dissonant_whispers": [
+      {
+        "quote": "One creature of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "healing_word": [
+      {
+        "quote": "A creature of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "hex": [
+      {
+        "quote": "a creature that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "hideous_laughter": [
+      {
+        "quote": "One creature of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "hunters_mark": [
+      {
+        "quote": "one creature you can see within range as your quarry",
+        "probe": "isible|sight|seen|can_see"
+      },
+      {
+        "quote": "to a new creature you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "magic_missile": [
+      {
+        "quote": "a creature of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "sacred_flame": [
+      {
+        "quote": "a creature that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "vicious_mockery": [
+      {
+        "quote": "one creature you can see or hear within range",
+        "probe": "isible|sight|seen|can_see|hear"
+      }
+    ],
+    "blindness_deafness": [
+      {
+        "quote": "One creature that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "enthrall": [
+      {
+        "quote": "creatures of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "hold_person": [
+      {
+        "quote": "a Humanoid that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "levitate": [
+      {
+        "quote": "One creature or loose object of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "mind_spike": [
+      {
+        "quote": "one creature you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "mass_healing_word": [
+      {
+        "quote": "Up to six creatures of your choice that you can see within range",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ]
+  },
+  "sight of a point or space": {
+    "species_goliath_giant_ancestry": [
+      {
+        "quote": "to an unoccupied space you can see",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ],
+    "call_lightning": [
+      {
+        "quote": "choose a point you can see under the cloud",
+        "probe": "isible|sight|seen|can_see"
+      }
+    ]
+  },
+  "sight is recorded": {
+    "command": [
+      {
+        "quote": "a creature you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "enlarge_reduce": [
+      {
+        "quote": "a creature or an object you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "suggestion": [
+      {
+        "quote": "one creature you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "heat_metal": [
+      { "quote": "that you can see within range", "word": "caster_can_see" }
+    ],
+    "phantasmal_force": [
+      {
+        "quote": "a creature you can see within range",
+        "word": "caster_can_see"
+      }
+    ],
+    "haste": [
+      {
+        "quote": "a willing creature that you can see within range",
+        "word": "caster_can_see"
+      }
+    ]
+  },
+  "no target to see": {
+    "find_familiar": [
+      { "quote": "you can see through the familiar's eyes", "probe": "through" }
+    ],
+    "cleric_turn_undead": [
+      {
+        "quote": "at another creature you can see within 30 feet of yourself",
+        "probe": "isible",
+        "says": "The sentence belongs to Divine Spark, which stands under the same heading and records it."
+      }
+    ]
+  },
+  "whose attack": {
+    "faerie_fire": [
+      {
+        "quote": "Attack rolls against an affected creature or object have Advantage if the attacker can see it",
+        "probe": "\"affects\""
+      }
+    ],
+    "guiding_bolt": [
+      {
+        "quote": "the next attack roll made against it before the end of your next turn has Advantage",
+        "probe": "\"affects\"|\"count\"|expiresOn"
+      }
+    ],
+    "mastery_sap": [
+      {
+        "quote": "that creature has Disadvantage on its next attack roll before the start of your next turn",
+        "probe": "\"affects\""
+      }
+    ],
+    "mastery_vex": [
+      {
+        "quote": "you have Advantage on your next attack roll against that creature before the end of your next turn",
+        "probe": "\"affects\""
+      }
+    ],
+    "vicious_mockery": [
+      {
+        "quote": "have Disadvantage on the next attack roll it makes before the end of its next turn",
+        "probe": "\"affects\""
+      }
+    ],
+    "blur": [
+      {
+        "quote": "any creature has Disadvantage on attack rolls against you",
+        "probe": "\"affects\""
+      }
+    ],
+    "heat_metal": [
+      {
+        "quote": "it has Disadvantage on attack rolls and ability checks until the start of your next turn",
+        "probe": "\"affects\""
+      }
+    ],
+    "ray_of_enfeeblement": [
+      {
+        "quote": "the target has Disadvantage on the next attack roll it makes until the start of your next turn",
+        "probe": "\"affects\""
+      },
+      {
+        "quote": "the target has Disadvantage on Strength-based D20 Tests for the duration",
+        "probe": "\"affects\""
+      }
+    ]
+  },
+  "extra damage or a damage of its own": {
+    "divine_favor": [
+      {
+        "quote": "your attacks with weapons deal an extra 1d4 Radiant damage on a hit",
+        "probe": "extra"
+      }
+    ],
+    "hex": [
+      {
+        "quote": "you deal an extra 1d6 Necrotic damage to the target whenever you hit it with an attack roll",
+        "probe": "extra"
+      }
+    ],
+    "hunters_mark": [
+      {
+        "quote": "you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll",
+        "probe": "extra"
+      }
+    ]
+  },
+  "does the rest depend on the first roll": {
+    "ensnaring_strike": [
+      {
+        "quote": "On a successful save, the vines shrivel away, and the spell ends",
+        "word": "end_current_effect"
+      }
+    ],
+    "grease": [
+      {
+        "quote": "turns it into Difficult Terrain for the duration",
+        "probe": "regardless|dependsOn"
+      }
+    ],
+    "gust_of_wind": [
+      {
+        "quote": "blasts from you in a direction you choose for the duration",
+        "probe": "regardless|dependsOn"
+      }
+    ],
+    "moonbeam": [
+      {
+        "quote": "Until the spell ends, Dim Light fills the Cylinder",
+        "probe": "regardless|dependsOn"
+      }
+    ],
+    "phantasmal_force": [
+      {
+        "quote": "On a failed save, you create a phantasmal object, creature, or other phenomenon",
+        "probe": "regardless|dependsOn"
+      }
+    ],
+    "spiritual_weapon": [
+      { "quote": "lasts for the duration", "probe": "regardless|dependsOn" }
+    ],
+    "call_lightning": [
+      {
+        "quote": "Until the spell ends, you can take a Magic action to call down lightning in that way again",
+        "probe": "regardless|dependsOn"
+      }
+    ],
+    "wind_wall": [
+      {
+        "quote": "The wall lasts for the duration",
+        "probe": "regardless|dependsOn"
+      }
+    ]
+  },
+  "the effect is missing": {
+    "mind_spike": [
+      {
+        "quote": "On a failed save, you also always know the target's location until the spell ends",
+        "probe": "location|know"
+      },
+      {
+        "quote": "the target can't become hidden from you, and if it has the Invisible condition, it gains no benefit from that condition against you",
+        "probe": "isible|hidden"
+      }
+    ],
+    "remove_curse": [
+      {
+        "quote": "all curses affecting one creature or object end",
+        "probe": "curses|end_"
+      }
+    ]
+  }
+}
