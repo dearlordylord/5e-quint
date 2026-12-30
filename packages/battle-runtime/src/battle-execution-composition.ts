@@ -2,6 +2,7 @@ import { MoveDamageRoute } from "./move-damage-deployment.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+import { interruptCheckpointIdentity } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -12,6 +13,7 @@ import type {
   BattleFill,
   BattleHandledInterruptOccurrence,
   BattleHole,
+  BattleInterruptCheckpoint,
   BattleInterruptedProcedure,
   BattleResolutionInput,
   BattleResolutionResult,
@@ -643,29 +645,39 @@ function pendingSubjectResolutionPhase(
   };
 }
 
+/**
+ * Where play resumes when a report of a Ready trigger is over: at the subject
+ * it was reported in, which still waits. Play doesn't resume there when the
+ * window around the report closed with it, as it does once the Reaction leaves
+ * that window nobody to ask: its subject has then gone on to its own end.
+ */
 function completedReportedReadyResumePhase(
   inputState: BattleState,
   resultState: BattleState,
 ): BattleState["subjectResolutionPhase"] | undefined {
-  const inputFrames = inputState.interruptStack.flatMap((frame) =>
-    frame.kind === "interruptCheckpoint" &&
-    frame.frame.trigger === "reportedReadyTrigger"
-      ? [frame.frame]
-      : [],
+  const open = new Set(
+    interruptCheckpoints(resultState).map(interruptCheckpointIdentity),
   );
-  const remainingFrameCount = resultState.interruptStack.filter(
-    (frame) =>
-      frame.kind === "interruptCheckpoint" &&
-      frame.frame.trigger === "reportedReadyTrigger",
-  ).length;
-  const resumePhase =
-    inputFrames.slice(remainingFrameCount)[0]?.resumeSubjectResolutionPhase;
-  return resumePhase?.kind === "subjectContinuation" &&
+  const outermostClosed = interruptCheckpoints(inputState).find(
+    (checkpoint) => !open.has(interruptCheckpointIdentity(checkpoint)),
+  );
+  if (outermostClosed?.trigger !== "reportedReadyTrigger") return undefined;
+  const resumePhase = outermostClosed.resumeSubjectResolutionPhase;
+  return resumePhase.kind === "subjectContinuation" &&
     (!sameCombatantRoster(inputState, resultState) ||
       !resultState.combatants.has(resumePhase.subject.actorId) ||
       participantTakesNoTurns(resultState, resumePhase.subject.actorId))
     ? { kind: "subjectSelection" }
     : resumePhase;
+}
+
+/** The Reaction windows that are open, the outermost first. */
+function interruptCheckpoints(
+  state: BattleState,
+): readonly BattleInterruptCheckpoint[] {
+  return state.interruptStack.flatMap((frame) =>
+    frame.kind === "interruptCheckpoint" ? [frame.frame] : [],
+  );
 }
 
 function sameCombatantRoster(left: BattleState, right: BattleState): boolean {
