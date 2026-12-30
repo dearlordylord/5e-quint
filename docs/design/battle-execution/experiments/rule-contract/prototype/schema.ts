@@ -191,7 +191,7 @@ function pattern(event: EventKind, scope: Scope) {
   const participants = Object.fromEntries(
     roles[event].map((role) => [role, who] as const),
   );
-  const extra: Schema.Struct.Fields = {};
+  const extra: Record<string, Schema.Top> = {};
   if (isAttack(event))
     extra.weapon = Schema.Literals(
       scope.life === "held" ? ["this_item", "any"] : ["any"],
