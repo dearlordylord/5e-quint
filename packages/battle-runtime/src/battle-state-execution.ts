@@ -7769,6 +7769,8 @@ export type BattleDroppedObjectSource =
       readonly formExecutionRef: BattleStatBlockExecutionScopeRef;
     }
   | { readonly kind: "attackWeaponChange" }
+  /** SRD 5.2.1 "Unconscious": "you drop whatever you're holding". */
+  | { readonly kind: "unconscious" }
   | {
       /** SRD 5.2.1 "Thrown": the weapon left its owner's hand in an attack. */
       readonly kind: "thrownWeaponAttack";

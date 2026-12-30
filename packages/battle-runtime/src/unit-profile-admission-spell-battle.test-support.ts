@@ -106,6 +106,10 @@ export function spellBattle(input: {
   readonly defenderArmorClass?: Parameters<
     typeof characterCreature
   >[0]["armorClass"];
+  readonly extraTargetAttack?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["attack"];
   readonly extraTargetHp?: number;
   readonly extraTargetMaxHp?: number;
   readonly targetHp?: number;
@@ -317,6 +321,7 @@ export function spellBattle(input: {
           displayName: `Target ${index + 2}`,
           initiative: 9 - index,
           ...optionalProperty("armorClass", input.defenderArmorClass),
+          ...optionalProperty("attack", input.extraTargetAttack),
           ...optionalProperty("currentHp", input.extraTargetHp),
           ...optionalProperty("maxHp", input.extraTargetMaxHp),
           ...optionalProperty("spellcasting", input.extraTargetSpellcasting),

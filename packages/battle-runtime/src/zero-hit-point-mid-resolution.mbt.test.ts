@@ -35,6 +35,7 @@ import {
   openedPlay,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   concentrationSavingThrowFill,
@@ -48,8 +49,11 @@ import {
 } from "./hit-point-state.test-support.ts";
 import {
   battleReducerStartRouteEvent,
+  characterEffectiveLoadout,
   combatantId,
   type BattleHole,
+  type BattleState,
+  type CombatantId,
 } from "./index.ts";
 import {
   eldritchBlastUnitId,
@@ -61,6 +65,7 @@ import {
   attackRollFill,
   damageRollFillWithGroups,
   requireCombatant,
+  zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -93,6 +98,8 @@ const MAX_STEPS = 24;
 const HIT_POINT_MAXIMUM = 20;
 const SPELL_ATTACK_BONUS = 5;
 const SHIELD_SLOTS = 4;
+/** What the caster of the shield and the ally hold as the battle begins. */
+const WEAPON = "weapon_quarterstaff";
 const BEAMS_BY_BLASTER_LEVEL: Readonly<Record<number, number>> = {
   5: 2,
   11: 3,
@@ -110,6 +117,7 @@ const driverSchema = {
     blasterLevel: mbtPickSchemas.int,
   },
   doCastShield: {},
+  doPickUpWeapon: {},
   doAimBeams: {
     first: mbtPickSchemas.unknown,
     second: mbtPickSchemas.unknown,
@@ -135,6 +143,9 @@ function createBeamDriver() {
       },
       doCastShield: () => {
         play = afterShieldCast(current());
+      },
+      doPickUpWeapon: () => {
+        play = afterPickUp(current());
       },
       doAimBeams: ({ first, second, third }) => {
         play = afterAim(current(), [first, second, third].map(quintTarget));
@@ -183,7 +194,9 @@ function openedBattle({
           preparedSpells: [],
         }),
         targetClassLevels: [{ className: "wizard", level: blasterLevel }],
+        attack: zeroAbilityWeaponAttack(WEAPON),
         extraTargetIds: [allyId],
+        extraTargetAttack: zeroAbilityWeaponAttack(WEAPON),
         extraTargetHp: allyHitPoints,
         extraTargetMaxHp: HIT_POINT_MAXIMUM,
       }),
@@ -212,6 +225,21 @@ function afterShieldCast(play: Play): Play {
 
 const shieldAct = ({ battle: { session } }: Play) =>
   maybeBonusSpellAct({ session, spellId: shieldOfFaithUnitId });
+
+/** The acting creature takes its fallen weapon back for its free interaction. */
+function afterPickUp(play: Play): Play {
+  const act = commandAct(play.battle, "pickUpHeldWeapon");
+  if (act === undefined) throw new Error("Expected a weapon to pick up.");
+  const asked = begun(play.battle, act);
+  return {
+    ...play,
+    battle: answered(asked, {
+      kind: "objectInteractionRuling",
+      holeId: askedHole(asked, "objectInteractionRuling").holeId,
+      value: { requiresUtilize: false },
+    }),
+  };
+}
 
 /** Aims as many of the picks as the blaster has beams. */
 function afterAim(play: Play, picks: readonly Target[]): Play {
@@ -336,6 +364,8 @@ type Projection =
       readonly acting: keyof typeof ACTOR_IDS;
       readonly source: HitPointState;
       readonly ally: HitPointState;
+      readonly sourceArmed: boolean;
+      readonly allyArmed: boolean;
       readonly sourceConcentrating: boolean;
       readonly allyArmorClassBonuses: readonly number[];
       readonly shieldOffered: boolean;
@@ -369,6 +399,8 @@ function projection(play: Play): Projection {
     acting,
     source: hitPointState(requireCombatant(state, sourceId)),
     ally: hitPointState(requireCombatant(state, allyId)),
+    sourceArmed: weaponInHand(state, sourceId),
+    allyArmed: weaponInHand(state, allyId),
     sourceConcentrating:
       requireCombatant(state, sourceId).concentration !== null,
     allyArmorClassBonuses: requireCombatant(
@@ -380,6 +412,13 @@ function projection(play: Play): Projection {
     shieldOffered: shieldAct(play) !== undefined,
     turnToStart: commandAct(play.battle, "startTurn") !== undefined,
   };
+}
+
+function weaponInHand(state: BattleState, id: CombatantId): boolean {
+  const creature = requireCombatant(state, id);
+  if (!isCharacterBattleCreatureState(creature))
+    throw new Error("Expected a character.");
+  return characterEffectiveLoadout(state, creature).weapon !== undefined;
 }
 
 const quintTarget = (raw: unknown): Target =>
@@ -420,6 +459,11 @@ function quintProjection(raw: unknown): Projection {
     ),
     source: quintHitPointState(quintRecordField(beams, "source")),
     ally: quintHitPointState(quintRecordField(beams, "ally")),
+    sourceArmed: booleanField(
+      quintRecordField(beams, "source"),
+      "weaponInHand",
+    ),
+    allyArmed: booleanField(quintRecordField(beams, "ally"), "weaponInHand"),
     sourceConcentrating: booleanField(beams, "shieldUp"),
     allyArmorClassBonuses: quintList(
       state["qAllyArmorClassBonuses"],

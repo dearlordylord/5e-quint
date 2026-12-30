@@ -75,6 +75,7 @@ import {
   battleStateWithoutTerminalAttunementBenefits,
 } from "./battle-reducer/creature-death.ts";
 import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
+import { battleStateWithUnconsciousDrops } from "./battle-reducer/unconscious-drop.ts";
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
@@ -574,9 +575,15 @@ function completeBattleResolution(
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
-/** The battle without the grapples and other holds that have ended. */
+/**
+ * The battle without the grapples and other holds that have ended, and with
+ * what an Unconscious creature held on the ground. It falls at once, also while
+ * an act of the creature's own goes on (ASSUMPTIONS A190) and may wake it.
+ */
 function normalizeBattleHolds(state: BattleState): BattleState {
-  return normalizeBattleMonsterHolds(normalizeBattleGrapples(state));
+  return battleStateWithUnconsciousDrops(
+    normalizeBattleMonsterHolds(normalizeBattleGrapples(state)),
+  );
 }
 
 /**

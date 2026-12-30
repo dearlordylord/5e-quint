@@ -111,6 +111,34 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
     sameTurn,
   }
 
+  // On its own turn an awake creature takes its fallen weapon back for the free
+  // object interaction (playing-the-game.md, "Interacting with Things").
+  action doPickUpWeapon = {
+    val armed = match qActing {
+      | SourceActs => { ...qBeams, source: { ...qBeams.source, weaponInHand: true } }
+      | AllyActs => { ...qBeams, ally: { ...qBeams.ally, weaponInHand: true } }
+      | BlasterActs => qBeams
+    }
+    all {
+      qQuestion == NoQuestion,
+      not(qTurnToStart),
+      match qActing {
+        | SourceActs => isUp(qBeams.source) and not(qBeams.source.weaponInHand)
+        | AllyActs => isUp(qBeams.ally) and not(qBeams.ally.weaponInHand)
+        | BlasterActs => false
+      },
+      becomeBeams(armed),
+      qBlasterLevel' = qBlasterLevel,
+      qActing' = qActing,
+      qTurnToStart' = qTurnToStart,
+      qHasCast' = qHasCast,
+      qShieldSlots' = qShieldSlots,
+      qAimed' = qAimed,
+      qQuestion' = qQuestion,
+      qShieldOffered' = qShieldOffered,
+    }
+  }
+
   // The blaster aims every beam before the first roll, only at creatures that
   // are up, though a beam may find its target down. At the lower level the
   // third pick has no beam.
@@ -295,6 +323,7 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
 
   action step = any {
     doCastShield,
+    doPickUpWeapon,
     doAimBeams,
     doRollAttack,
     doRollDamage,
