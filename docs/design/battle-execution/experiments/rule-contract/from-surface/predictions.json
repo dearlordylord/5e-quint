@@ -1,0 +1,53 @@
+{
+  "frozen": "Before any compiler was written. I had read the 31 records, the handwritten rules, the prototype's schema and the counts of Surface words in the catalog.",
+  "definitions": {
+    "whole": "Every part of the record is said by the contract, or is on the closed list of parts that no fight reads (light, burning objects, components).",
+    "short": "The rule compiles and plays, but a part that matters in battle is dropped aloud, as the handwritten rule also drops it.",
+    "refused": "No rule comes out. The refusal names every word of the record that has no compiler.",
+    "family compiler": "One function for one value of `family`.",
+    "word compiler": "One function for one Surface word in one place: a trigger, an effect, an amount, a duration, an attachment, a cost, an early end."
+  },
+  "of the 31": {
+    "whole": [
+      "shield",
+      "hold_person",
+      "mastery_graze",
+      "mastery_push",
+      "rogue_uncanny_dodge",
+      "bane",
+      "bless",
+      "counterspell",
+      "fireball",
+      "fire_shield",
+      "feather_fall",
+      "hellish_rebuke",
+      "feat_savage_attacker",
+      "orc_relentless_endurance",
+      "shield_of_faith"
+    ],
+    "short": ["warding_bond", "sanctuary", "magic_missile", "mastery_nick"],
+    "refused": [
+      "flaming_sphere",
+      "aid",
+      "alter_self",
+      "barbarian_extra_attack",
+      "barbarian_primal_knowledge",
+      "entangle",
+      "feat_magic_initiate_cleric",
+      "fighter_second_wind",
+      "mastery_topple",
+      "monk_martial_arts",
+      "monk_unarmored_defense",
+      "rogue_second_story_work"
+    ]
+  },
+  "compilers for the 31": { "family": 8, "word": 55 },
+  "the published catalog of 231 battle Units": {
+    "covered whole or short by these compilers": 35,
+    "further word compilers until half is covered": 100
+  },
+  "differences expected in play": [
+    "Hold Person and Bane on somebody unseen. The SRD says \"that you can see\", and neither record does.",
+    "Nothing else. Every frozen scene that the handwritten rules pass should pass."
+  ]
+}
