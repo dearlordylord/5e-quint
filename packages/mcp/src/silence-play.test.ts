@@ -216,7 +216,7 @@ describe.each(SURFACES)("Silence played on the %s surface", (surface) => {
   );
 
   it(
-    "refuses each wrong answer once, then cancels Silence, or ends the battle while it lasts",
+    "refuses each wrong answer once, then cancels Silence, casts it anew under its name, or ends the battle while it lasts",
     () =>
       Table.open(surface, async (table) => {
         await openBattle(table);
@@ -266,12 +266,11 @@ describe.each(SURFACES)("Silence played on the %s surface", (surface) => {
         await table.endTurn();
         await table.endTurn();
         await table.endTurn();
-        await expect(
-          table.act(casts("Silence"), [silences([])]),
-        ).rejects.toThrow(
-          "A soundless area must have a name no other one has.",
-        );
-        await cancelsAction(table);
+        // rules-glossary.md:455: "You lose Concentration on an effect the moment you
+        // start casting a spell that requires Concentration", so the first Silence
+        // is gone, its name is free, and one area stands.
+        await table.act(casts("Silence"), [silences([])]);
+        expect(await spellActs(table, REPORT)).toHaveLength(1);
         await table.endTurn();
         const { refused, text, json } = await table.call("end_battle", {});
         expect(refused, text).toBe(false);
