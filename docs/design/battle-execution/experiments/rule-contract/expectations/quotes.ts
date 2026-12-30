@@ -61,6 +61,11 @@ export const quotes = {
     line: [104, 104],
     text: "If you hit a creature with this weapon, you can push the creature up to 10 feet straight away from yourself if it is Large or smaller.",
   },
+  gridSquares: {
+    file: "playing-the-game.md",
+    line: [921, 921],
+    text: "Each square represents 5 feet.",
+  },
   concentrationEnds: {
     file: "rules-glossary.md",
     line: [453, 453],
@@ -245,6 +250,11 @@ export const quotes = {
     file: "character-origins.md",
     line: [337, 337],
     text: "You can also cast the spell using any spell slots you have of the appropriate level.",
+  },
+  oneOrMoreTargets: {
+    file: "spells.md",
+    line: [226, 226],
+    text: "A typical spell requires the caster to pick one or more targets to be affected by the spell's magic.",
   },
   slotOfAnySize: {
     file: "spells.md",

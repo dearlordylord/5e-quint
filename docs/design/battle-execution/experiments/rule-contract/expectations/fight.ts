@@ -96,7 +96,7 @@ export const cast = {
   },
   initiative: ["attacker", "rogue", "cleric", "tough"],
   positions:
-    "All stand on one line, `x` in feet. The attacker is 5 feet from its target. Nobody else is within 5 feet of the target, so Horde Breaker has no second target.",
+    "The fight is on a grid of 5-foot squares. All stand on one line, `x` in feet. The attacker is 5 feet from its target. Nobody else is within 5 feet of the target, so Horde Breaker has no second target.",
 } as const;
 
 const base: State = {
