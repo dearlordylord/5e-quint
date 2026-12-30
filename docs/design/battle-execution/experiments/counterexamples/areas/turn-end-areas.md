@@ -40,11 +40,11 @@ moves on by one creature.
 
 The person whose turn it is. No fixed order is lawful as a rule of the engine.
 
-| What is due at one turn's end                          | Is the order asked today?                                 |
-| ------------------------------------------------------ | --------------------------------------------------------- |
-| Two areas                                              | It should be: the person picks which save to report first |
-| An area, and a repeated save such as Hold Person's     | No. The areas come first, then the creature's own saves   |
-| A repeated save and a due damage, such as Acid Arrow's | Only when a Monk's Self-Restoration is due                |
+| What is due at one turn's end                          | Is the order asked today?                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| Two areas                                              | Yes, since this repair: the person picks which save to report first |
+| An area, and a repeated save such as Hold Person's     | No. The areas come first, then the creature's own saves             |
+| A repeated save and a due damage, such as Acid Arrow's | Only when a Monk's Self-Restoration is due                          |
 
 The second row matters. A Paralyzed creature fails the Sphere's Dexterity save
 automatically. If it first shakes off Hold Person, it can roll.
@@ -97,3 +97,58 @@ must not close the way to it. That window belongs to other work.
 | 21  | The Cat, and the creature after it is dying    | The dying creature's, with its Death Saving Throw             |
 
 An effect that lasts "until the end of" the Cat's turn has ended in all of these.
+
+## What changed
+
+An area's save was itself the End Turn. Now the one place that ends a turn asks
+first whether another area could still act on the creature.
+
+```text
+A ends its turn in the Sphere and in Grease
+  report the Sphere         save, damage
+    another area is due?    yes: the turn stays A's, and is ending
+  report Grease             save, Prone
+    another area is due?    no: A's own repeated saves and due damage, then B's turn
+```
+
+The battle knows no positions. So it can't tell whether A stands in the Grease, and
+it offers the report. End Turn answers that no other area holds A. If only one area
+is on the battlefield, its save ends the turn as before.
+
+While the turn is ending, the creature has no movement and no action. An area that
+has acted isn't offered again, and neither is a second casting of the same spell.
+A creature that died or left is asked nothing. A subject that obeys Command or Turn
+Undead ends the turn at the same place, so it leaves the areas due too.
+
+For violation 2, End Turn now knows whose turn ends. It used to read that from the
+Initiative order, which a removed familiar has already moved on.
+
+## The question that is still not asked
+
+An area and the creature's own repeated save have two lawful orders, and the engine
+takes one without asking: the areas first. With the numbers of scene 7:
+
+| Order                                       | The Sphere's Dexterity save              |
+| ------------------------------------------- | ---------------------------------------- |
+| The areas, then Hold Person's save          | Fails automatically: A is Paralyzed      |
+| Hold Person's save succeeds, then the areas | A rolls it, and may take half the damage |
+
+The smallest question that would give the person this choice is the existing
+`endTurnOccurrenceOrder`. It would be asked when the first area is reported and the
+creature also has a repeated save or a due damage, and it would list both kinds. Its
+type can't hold them yet: the first occurrence must be a Monk's `selfRestoration`,
+as [the page on due damage](../concentration/turn-end-damage.md#what-asking-for-the-order-needs)
+says. This repair keeps the old order and doesn't rule that it is right.
+
+## Not covered
+
+- The damage of the Sphere and of Moonbeam opens no Reaction window. In scene 13 the
+  Warlock is never asked, so that scene shows only that both areas act.
+- Which of two castings of one spell acts. The table picks it by its report. The
+  most potent one should ([Combining Spell Effects](#rules)), and the engine doesn't
+  compare them for Grease, Flaming Sphere, Moonbeam and Gust of Wind.
+- A creature that Spirit Guardians or a similar area has acted on as its turn ends
+  can still move and act, if that area is reported first. This was so before.
+- A familiar that drops in the middle of its own turn, not at its end. The next
+  creature then becomes the current one without the start of its turn. That is in
+  `combatant-removal.ts`, and it wasn't played here.

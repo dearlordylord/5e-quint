@@ -15,6 +15,9 @@ restored. Red tests:
 Scenes that follow the rules:
 [hunt-areas-lawful.test.ts](../../../../../../packages/battle-runtime/src/hunt-areas-lawful.test.ts).
 
+Violations 1 and 2 are repaired since. [Turn end areas](turn-end-areas.md) says how,
+and which order is still not asked. The rest of this page describes `5155aac409`.
+
 **Next question for the contract.** One event with many targets needs two
 separate answers: on which state is each target's damage worked out, and what
 stays open when a target leaves the battle. The present runtime gives different
