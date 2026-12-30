@@ -3,7 +3,9 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { describe, expect, test } from "vitest";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 import { reactionReductionResourceDieLabel } from "./battle-reducer/reaction-modifiers.ts";
+import { bardicInspirationGrantTargetChoices } from "./battle-reducer/unit-feature-discovery.ts";
 import {
+  applyIsolatedHpDamageForTest,
   bardicInspirationBattle,
   bardicInspirationStaleTargetHole,
   bardicInspirationSubject,
@@ -264,6 +266,28 @@ describe("battle runtime: Bardic Inspiration", () => {
         },
       },
     ]);
+  });
+
+  test("a dead creature can't be given Bardic Inspiration", () => {
+    const { state } = bardicInspirationBattle({ charismaModifier: 3 });
+    const goblin = state.combatants.get(goblinId);
+    if (goblin === undefined || goblin.positiveHpUnconscious !== null)
+      throw new Error("Expected the goblin.");
+    const dead = applyIsolatedHpDamageForTest(goblin, Number(goblin.hp), {
+      deathFailuresAtZeroHp: 1,
+    });
+    expect(bardicInspirationGrantTargetChoices(state, fighterId)).toContain(
+      goblinId,
+    );
+    expect(
+      bardicInspirationGrantTargetChoices(
+        {
+          ...state,
+          combatants: new Map(state.combatants).set(goblinId, dead),
+        },
+        fighterId,
+      ),
+    ).not.toContain(goblinId);
   });
 
   test("Bardic Inspiration rejects missing range facts before spending resources", () => {

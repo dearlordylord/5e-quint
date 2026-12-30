@@ -11,6 +11,7 @@ import type {
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { MovementFeet } from "@dnd/shared/types";
 import { RANGED_ATTACK_ENEMY_PROXIMITY_FEET } from "./domain-constants.ts";
 
@@ -231,6 +232,7 @@ export function rangedAttackCloseCombatDisadvantage(
         entry.enemyId === enemySeeingWithBlindsight) &&
       entry.enemy !== undefined &&
       !combatantIsAwayFromBattlefield(entry.enemy) &&
+      !zeroHpLifecycleIsTerminal(entry.enemy) &&
       !isIncapacitated(combatantConditions(state, entry.enemy)),
   );
 }
