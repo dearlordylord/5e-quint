@@ -2145,6 +2145,11 @@ export function characterSpellcasting(input: {
       additionalSpellAccesses.success,
       input.statBlockCatalog,
     ),
+    ...shapeShiftStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
@@ -2196,23 +2201,66 @@ function summonableStatBlockFields(
   return summonableStatBlocks.length === 0 ? {} : { summonableStatBlocks };
 }
 
-/** The Stat Blocks that these spells name for the creatures they make. */
+/** The Stat Blocks that these spells name for the creatures they make or bring. */
 function spellSummonableStatBlocks(
   spells: readonly SpellRecord[],
   statBlockCatalog: StatBlockCatalog | undefined,
 ): readonly StatBlockRecord[] {
   if (statBlockCatalog === undefined) return [];
   const monsterIds = new Set(
-    spells.flatMap(({ mechanics }) =>
-      mechanics.family === "reanimated_creature"
-        ? mechanics.menu.flatMap(({ options }) =>
-            options.map(({ monsterId }) => monsterId),
-          )
-        : [],
-    ),
+    spells.flatMap(({ mechanics }) => spellMonsterIds(mechanics)),
   );
   return [...monsterIds].flatMap((monsterId) =>
     Option.toArray(statBlockCatalog.getStatBlock(statBlockId(monsterId))),
+  );
+}
+
+function spellMonsterIds(
+  mechanics: SpellRecord["mechanics"],
+): readonly string[] {
+  if (mechanics.family === "reanimated_creature")
+    return mechanics.menu.flatMap(({ options }) =>
+      options.map(({ monsterId }) => monsterId),
+    );
+  return mechanics.family === "spawned_creature" &&
+    mechanics.creature.kind === "catalog_ref"
+    ? [mechanics.creature.monsterId]
+    : [];
+}
+
+/** The Stat Blocks that a spell among these takes its forms from, if any does. */
+function shapeShiftStatBlockFields(
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+  additional: Pick<
+    NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+    "featurePreparedSpells"
+  > & {
+    readonly circleSpellcasting: Pick<
+      NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+      "druidCircleLandSpells"
+    >;
+  },
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly shapeShiftStatBlocks?: readonly StatBlockRecord[] } {
+  const spells: readonly SpellRecord[] = [
+    ...classes.flatMap(({ preparedSpells }) => preparedSpells),
+    ...(additional.featurePreparedSpells ?? []).map(({ spell }) => spell),
+    ...(additional.circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+  ];
+  return statBlockCatalog !== undefined && spells.some(givesFormFromCatalog)
+    ? { shapeShiftStatBlocks: statBlockCatalog.listStatBlocks() }
+    : {};
+}
+
+function givesFormFromCatalog({ mechanics }: SpellRecord): boolean {
+  return (
+    mechanics.family === "activation" &&
+    mechanics.phases.some(
+      (phase) =>
+        phase.kind === "save_gate" &&
+        phase.onFail.kind === "transform_target" &&
+        phase.onFail.newForm.kind === "catalog_ref",
+    )
   );
 }
 

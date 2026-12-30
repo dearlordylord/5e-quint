@@ -11,6 +11,7 @@ import {
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
 import { bindSelectedSpellInvocation } from "./character-execution-admission.ts";
+import { catalogStatBlocks } from "./polymorph.test-support.ts";
 import {
   NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
@@ -83,6 +84,7 @@ const CASES = {
   compelledNextTurnBehavior: { spell: "command", level: 1, avoids: [] },
   saveGatedCurse: { spell: "bestow_curse", level: 3, avoids: [] },
   saveGatedPhantasm: { spell: "phantasmal_force", level: 2, avoids: [] },
+  saveGatedShapeShift: { spell: "polymorph", level: 4, avoids: [] },
   persistentAreaSaveCondition: { spell: "grease", level: 1, avoids: ["prone"] },
   directionalPersistentArea: { spell: "gust_of_wind", level: 2, avoids: [] },
 } as const satisfies Record<SaveInvocation["procedure"], Fixture>;
@@ -117,6 +119,7 @@ describe("every admitted initial spell-save procedure", () => {
       const session = spellBattle({
         preparedSpells: [spellRecord(spell)],
         spellSlots: [{ spellLevel: level, count: 1 }],
+        casterShapeShiftStatBlocks: catalogStatBlocks,
       });
       const caster = session.state.combatants.get(spellCasterId);
       if (caster?.origin.kind !== "character")

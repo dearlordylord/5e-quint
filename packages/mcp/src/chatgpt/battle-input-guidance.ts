@@ -154,7 +154,7 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     ];
   if ("mountReachRequest" in hole)
     return [
-      "Supply exactly one spatialFacts entry matching mountReachRequest, confirming that the rider is within 5 feet of the creature it mounts. Without that it can't mount.",
+      "Supply exactly one spatialFacts entry matching mountReachRequest, confirming that the rider is within 5 feet of the creature it mounts, and that the creature in chosenBySummonerId, when the request has one, lets it ride. Without that it can't mount.",
     ];
   if ("targetRangeFactRequest" in hole)
     return [

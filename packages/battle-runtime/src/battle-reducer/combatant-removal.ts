@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { creatureOnFoot } from "./mounted-combat.ts";
 import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
@@ -36,26 +37,28 @@ import {
   fallIsSlowedBySpell,
   isTableFallResolutionFrame,
 } from "./falling-creature.ts";
+import { creaturesLeavingWithSummoners } from "./summoned-creatures.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
 function retiredExecutionScopeOwnership(
   combatant: BattleCreatureState,
 ): BattleRetiredExecutionScopeOwnership {
-  return combatant.origin.kind === "statBlock"
+  const origin = trueFormOrigin(combatant);
+  return origin.kind === "statBlock"
     ? {
         kind: "statBlock",
-        statBlockScopeRef: combatant.origin.execution.scopeRef,
+        statBlockScopeRef: origin.execution.scopeRef,
       }
     : {
         kind: "character",
-        characterScopeRef: combatant.origin.execution.scopeRef,
+        characterScopeRef: origin.execution.scopeRef,
         attackScopeRef: battleAttackExecutionScopeRefForProcedureRef(
-          combatant.origin.unarmedStrike.procedureRef,
+          origin.unarmedStrike.procedureRef,
         ),
-        formScopeRefs: (
-          combatant.origin.druidWildShapeAvailableForms ?? []
-        ).map((form) => form.execution.scopeRef),
+        formScopeRefs: (origin.druidWildShapeAvailableForms ?? []).map(
+          (form) => form.execution.scopeRef,
+        ),
       };
 }
 
@@ -92,10 +95,7 @@ export function removeCombatantsFromBattle(input: {
   readonly state: BattleState;
   readonly combatantIds: readonly CombatantId[];
 }): Result.Result<BattleState, BattleStateInitIssue> {
-  const removeIds = combatantIdsWithPresentSpawnedCompanionDependents(
-    input.state,
-    input.combatantIds,
-  );
+  const removeIds = combatantIdsWithDependents(input.state, input.combatantIds);
   if (removeIds.size === 0) return Result.succeed(input.state);
   const removalIssue = combatantRemovalIssue(input.state, removeIds);
   if (removalIssue !== null) return battleStateInitIssue(removalIssue);
@@ -330,7 +330,7 @@ function hidePrerequisiteReferencedCombatantIds(
     : [combatantId];
 }
 
-function combatantIdsWithPresentSpawnedCompanionDependents(
+function combatantIdsWithDependents(
   state: BattleState,
   combatantIds: readonly CombatantId[],
 ): ReadonlySet<CombatantId> {
@@ -339,6 +339,9 @@ function combatantIdsWithPresentSpawnedCompanionDependents(
     if (companion.status === "present" && removeIds.has(companion.ownerId)) {
       removeIds.add(companion.combatantId);
     }
+  }
+  for (const id of creaturesLeavingWithSummoners(state, removeIds)) {
+    removeIds.add(id);
   }
   return removeIds;
 }

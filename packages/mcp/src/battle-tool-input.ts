@@ -36,6 +36,7 @@ import {
 } from "./attack-target-distance-message.ts";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
+  ARRIVAL_INSTRUCTIONS,
   ATTACK_COVER_INSTRUCTION,
   ATTACK_SIGHT_INSTRUCTION,
   CARRIED_CREATURE_INSTRUCTION,
@@ -44,7 +45,6 @@ import {
   CHOSEN_TARGET_FACT_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_REACTION_INSTRUCTIONS,
-  ETHEREAL_PHASE_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTIONS,
   IMPOSSIBLE_REACTION_INSTRUCTIONS,
   NOT_TAKEN_INSTRUCTION,
@@ -142,7 +142,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       KNOWN_WILLING_INSTRUCTION,
       LINKED_EFFECT_INSTRUCTION,
       NO_TARGET_INSTRUCTION,
-      "Copy a hole's helperReachRequest, attachedMonsterReachRequest, mountReachRequest or targetRangeFactRequest (Levitate's target is still within range) into spatialFacts when the table confirms it; without it the fill is refused.",
+      "Copy a hole's helperReachRequest, attachedMonsterReachRequest, mountReachRequest (with chosenBySummonerId, that creature lets the rider ride) or targetRangeFactRequest (Levitate's target is still within range) into spatialFacts when the table confirms it; without it the fill is refused.",
       CHOSEN_TARGET_FACT_INSTRUCTION,
       ...CHOSEN_CREATURES_INSTRUCTIONS,
       CARRIED_CREATURE_INSTRUCTION,
@@ -150,7 +150,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       ...SPELL_AREA_INSTRUCTIONS,
       NOT_TAKEN_INSTRUCTION,
       ...SUMMONED_CREATURES_INSTRUCTIONS,
-      ETHEREAL_PHASE_INSTRUCTION,
+      ...ARRIVAL_INSTRUCTIONS,
     ].join(" "),
   },
 );

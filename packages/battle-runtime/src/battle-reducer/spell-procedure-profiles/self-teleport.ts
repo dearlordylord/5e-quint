@@ -31,9 +31,7 @@ import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 
 import {
   type BattleActDiscoveryCandidate,
-  type BattleFill,
   type BattleResolutionResult,
-  type BattleExecutableSpellInvocation,
   type BattleState,
   type BattleTeleportDestination,
   type BattleTeleportDestinationFact,
@@ -43,6 +41,7 @@ import { battleWithoutEnclosingBarrier } from "../enclosing-barrier-end.ts";
 import { snapshotBattle } from "../interrupt-execution.ts";
 import { type CombatantId } from "../../identity.ts";
 
+import { arrivalSpaceIssue } from "../arrival-space-issue.ts";
 import { fillsOfKind } from "../damage-lifecycle-answers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
@@ -625,22 +624,15 @@ function resolveSelfTeleport(
   }
   /* v8 ignore stop -- @preserve */
 
+  const hole = spellTeleportDestinationHole(input.invocation, input.actorId);
   const [destinationFill] = fillsOfKind(
     input.input.fills,
     "teleportDestination",
   );
-  if (destinationFill === undefined) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      spellTeleportDestinationHole(input.invocation, input.actorId),
-    ]);
-  }
+  if (destinationFill === undefined)
+    return needsHolesResult(input.input.state, input.input.subject, [hole]);
   const destination = destinationFill.value;
-  const validation = validateSelfTeleportDestination(
-    input.invocation,
-    input.actorId,
-    destinationFill,
-    destination,
-  );
+  const validation = arrivalSpaceIssue(hole, destination);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation !== null) {
     return invalidResult(input.input.state, "invalidFill", validation);
@@ -706,32 +698,6 @@ function selfTeleportOutcomeDestination(
     distanceFeet: destination.distanceFeet,
   };
 }
-
-/* v8 ignore start -- @preserve -- Malformed teleport witness: discovery binds the destination hole to this caster and spell and offers only nonzero destinations within the invocation range. */
-function validateSelfTeleportDestination(
-  invocation: BattleExecutableSpellInvocation<SelfTeleportInvocation>,
-  actorId: CombatantId,
-  fill: Extract<BattleFill, { readonly kind: "teleportDestination" }>,
-  destination: BattleTeleportDestinationFact,
-): string | null {
-  if (fill.holeId !== spellTeleportDestinationHoleId(invocation, actorId)) {
-    return "Teleport destination must use the selected spell act destination hole.";
-  }
-  if (destination.actorId !== actorId) {
-    return "Teleport destination table fact must match the caster.";
-  }
-  if (destination.sourceProcedureRef !== invocation.sourceProcedureRef) {
-    return "Teleport destination table fact must match the spell.";
-  }
-  if (destination.distanceFeet <= 0) {
-    return "Teleport destination must be more than 0 feet away.";
-  }
-  if (destination.distanceFeet > invocation.maxDistanceFeet) {
-    return `Spell destination must be within ${invocation.maxDistanceFeet} feet.`;
-  }
-  return null;
-}
-/* v8 ignore stop -- @preserve */
 
 const SelfTeleportInvocationSchema = spellProcedureExecutionSchema(
   Schema.Struct({

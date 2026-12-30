@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 305,
-    "covered": 288,
+    "total": 308,
+    "covered": 291,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 257,
+      "battle": 260,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 288,
+      "covered": 291,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 278,
+    "total": 281,
     "bySubject": {
-      "battle-hole-family": 147,
-      "battle-fill-kind": 84,
-      "battle-subject-kind": 47
+      "battle-hole-family": 148,
+      "battle-fill-kind": 85,
+      "battle-subject-kind": 48
     },
     "byClassification": {
-      "semantic-frontier": 198,
+      "semantic-frontier": 201,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 80,
       "unsupported-dead-branch": 0
@@ -2237,7 +2237,7 @@
         "packages/battle-runtime/battle-runtime-moonbeam-reposition.qnt",
         "packages/battle-runtime/battle-runtime-moonbeam-turn-end.qnt"
       ],
-      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and, with the exception below, the shape-shifting that stays closed until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The exception is a known gap: if the failed save also drops the Druid to 0 Hit Points, the battle lets them shape-shift in the Cylinder (issue #1595), and the focused MBT leaves that case out. The end of Concentration on another creature's turn waits for issue #1540.",
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and the shape-shifting that stays closed, also when the failed save drops them to 0 Hit Points, until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The end of Concentration on another creature's turn waits for issue #1540.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -10490,16 +10490,33 @@
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
-        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+        "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
@@ -10507,9 +10524,10 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/spells.md#Phantom Steed",
         ".references/srd-5.2.1/playing-the-game.md#Initiative"
       ],
-      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+      "title": "Battle spell brings a creature with a Stat Block into the battle on its caster's Initiative count or its own, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies, or at once or gradually when the spell ends"
     },
     {
       "id": "BATTLE.SPELL.CREATURE_REANIMATION",
@@ -10572,7 +10590,8 @@
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
-        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/mount-turn-limits.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -10919,6 +10938,105 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell puts something in an unoccupied space that makes one enemy within its reach save against damage at the start of each of its caster's turns; it goes once its caster is too far away, and its caster moves it with a Magic action"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
+        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mount-turn-limits.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/playing-the-game.md#Bonus Actions"
+      ],
+      "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/shared-spell-healing.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/shared-spell-healing.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
+    },
+    {
+      "id": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-save-gated-shape-shift"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+        "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+        "packages/battle-runtime/src/active-effect/assumed-form.ts",
+        "packages/battle-runtime/src/character-shape-shift-forms.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Polymorph",
+        ".references/srd-5.2.1/rules-glossary.md#Shape-Shifting",
+        ".references/srd-5.2.1/playing-the-game.md#Temporary Hit Points",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death"
     }
   ],
   "battleHoleFrontier": [
@@ -11679,6 +11797,18 @@
       "subject": "battle-hole-family"
     },
     {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "spellShapeShiftFormChoice",
+      "id": "BattleSpellShapeShiftFormChoiceHole",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-hole-family"
+    },
+    {
       "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
@@ -12207,6 +12337,18 @@
       "followUpTaskIds": [],
       "id": "spellCurseChoice",
       "reason": "The caster picks one of the curses the spell offers once the target has failed its Saving Throw. Each curse has its own reducer consequences, which the curse obligation owns. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "fillKind": "spellShapeShiftFormChoice",
+      "followUpTaskIds": [],
+      "id": "spellShapeShiftFormChoice",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
       "subject": "battle-fill-kind"
     },
     {
@@ -13172,6 +13314,15 @@
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeSavingThrow"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"],
+      "followUpTaskIds": [],
+      "id": "runtimeStatBlockBonusAction",
+      "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeStatBlockBonusAction"
     },
     {
       "classification": "semantic-frontier",
@@ -15338,7 +15489,9 @@
     {
       "obligationIds": [
         "BATTLE.SPELL.CREATURE_SUMMONING",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
+        "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+        "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+        "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"
       ],
       "profileId": "spell.invocation-creature-summoning"
     },
@@ -15357,6 +15510,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.PHANTASM"],
       "profileId": "spell.invocation-phantasm"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "profileId": "spell.invocation-save-gated-shape-shift"
     },
     {
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
@@ -20875,6 +21032,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, an ally, a foe and the caster's steed: Initiative rolls before, among and after the others', two riders that mount and dismount, blows that wound or kill the steed, dispelling, and rounds that pass until the spell and the fading are over, checked against the model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Random turns of a caster, the creatures it makes and a monster: a casting from each kind of remains and each wrong one, orders for one turn or until complete from near and too far away, hits that kill any of them, and the automatic Dodge, checked against the reanimation model through the acts that the battle offers.",
       "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
       "ownerPath": "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt",
@@ -20896,6 +21059,18 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models where a mount that a spell brings stands in the Initiative order when it appears and when it is mounted, who can mount it, and how long it lasts and fades, counted in starts of a round.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the place of a mount that rolls its Initiative, also on a tie, its place after it is mounted, who can mount it while the spell lasts and while it fades, and the ends of the hour, of the minute and by damage.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -20977,6 +21152,24 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Models which Beasts a creature can become, the Temporary Hit Points a form gives, damage that takes the last of them, what turns the creature back, and what it can do as a Beast.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the limit by Challenge Rating, level or neither, Temporary Hit Points given and kept, leftover damage, a second form, death, and the acts a Beast lacks.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a wizard, a fighter and an ogre: castings on each of them, refused and accepted forms, sword hits on Beasts and on the caster, and the end of Concentration, checked against the shape-shift model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
@@ -21052,6 +21245,39 @@
       "evidence": "Run-block evidence for bites on both outcomes of the save, prey out of reach and creatures that are no enemies, two hounds and one creature, the 300-foot separation, and the move's turn, action and length.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a caster, its steed of one of the three kinds and a foe: the steed's Bonus Action on its own turn and on its rider's, limits on what a turn has left, the condition it gives and when that ends, and healing of the caster that the steed shares or doesn't, checked against the two cores through the acts that the battle offers.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+        "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models what is left of a creature's turn for a Bonus Action of its Stat Block, its one use, the ranges of its healing, teleport and saving throw, and how long the condition of a failed save lasts.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the one use, one Bonus Action beside a move and an action, the effects that limit a turn, the three ranges, and a condition that lasts until the end of the summoner's next turn.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one summoner and its creature: how many Hit Points a level 1+ spell gives the summoner back, when the creature is owed as many, and what the distance between them settles.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the 5 feet, healing that isn't from a level 1+ spell, a summoner near its maximum, and a creature that no answer would heal.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -23153,6 +23379,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/shove-outcome-examples.qnt",
       "role": "proof-only"
     },
@@ -23389,6 +23625,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-haste-positive-effects-core-examples.qnt",
       "role": "proof-only"
     },
@@ -23570,6 +23816,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gate.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
       "role": "semantic-core"
     },
     {
@@ -23826,6 +24082,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-resolution.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
       "role": "semantic-core"
     },
     {
@@ -32991,10 +33257,12 @@
       ],
       "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -33120,6 +33388,31 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -33284,6 +33577,46 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -33637,6 +33970,7 @@
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-save-gated-shape-shift",
     "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",

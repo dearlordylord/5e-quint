@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
@@ -336,6 +337,7 @@ export function zeroHitPointReplacementDispositionHole({
 }): BattleAttackDamageDispositionHole | null {
   return zeroHitPointReplacementDispositionHoleForProjection({
     ...input,
+    target: creatureTakingDamage(input.target, damageAmount),
     projection: hpDamageProjection(input.target, damageAmount),
   });
 }
@@ -491,7 +493,7 @@ export function zeroHitPointReplacementChoices(
 ): readonly BattleAttackDamageDisposition[] {
   return zeroHitPointReplacementChoicesForProjection(
     state,
-    target,
+    creatureTakingDamage(target, damageAmount),
     hpDamageProjection(target, damageAmount),
   );
 }

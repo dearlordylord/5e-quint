@@ -1,5 +1,6 @@
 import { Option } from "effect";
 import type { ClassName, DcSource } from "@dnd/surface/surface/types";
+import { creatureInTrueForm } from "../active-effect/assumed-form.ts";
 import {
   creatureRetainedSpellProcedureExecution,
   creatureSpellProcedure,
@@ -9,7 +10,10 @@ import {
   classSpellcastingSource,
   soleClassSpellcasting,
 } from "../character-battle-resource-execution.ts";
-import type { CharacterSpellCastingSource } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  characterCastingSaveDc,
+  type CharacterSpellCastingSource,
+} from "../procedure-execution/spell-rule-facts.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { difficultyClass, type DifficultyClass } from "@dnd/shared/types";
 import type {
@@ -35,8 +39,10 @@ export function spellSaveDcForCaster(
   casterId: CombatantId,
   sourceProcedureRef?: BattleProcedureExecutionRef,
 ): DifficultyClass | null {
-  const caster = state.combatants.get(casterId);
-  if (caster === undefined) return null;
+  const current = state.combatants.get(casterId);
+  if (current === undefined) return null;
+  // The spells it cast before a spell changed its form go on as they were.
+  const caster = creatureInTrueForm(current);
   return isCharacterBattleCreatureState(caster)
     ? characterSpellSaveDc(state, caster, sourceProcedureRef)
     : statBlockSpellSaveDc(caster, sourceProcedureRef);
@@ -89,19 +95,18 @@ function characterSpellSaveDc(
   caster: CharacterBattleCreatureState,
   sourceProcedureRef: BattleProcedureExecutionRef | undefined,
 ): DifficultyClass | null {
-  const spellcasting = caster.origin.spellcasting;
   const source = characterCastingSourceForProcedure(caster, sourceProcedureRef);
-  if (source?.tag === "spellAccess" && source.printedSaveDc !== undefined)
-    return source.printedSaveDc;
-  if (spellcasting === undefined || source === undefined) return null;
-  return difficultyClass(
-    8 +
-      Number(source.abilityModifier) +
-      spellcasting.proficiencyBonus +
-      (source.tag === "classSpellcasting"
-        ? activeOngoingFeatureSpellSaveDcBonus(state, caster, source.className)
-        : 0),
+  if (source === undefined) return null;
+  const dc = characterCastingSaveDc(
+    source,
+    caster.origin.spellcasting?.proficiencyBonus,
   );
+  return dc === null || source.tag === "spellAccess"
+    ? dc
+    : difficultyClass(
+        dc +
+          activeOngoingFeatureSpellSaveDcBonus(state, caster, source.className),
+      );
 }
 
 /**

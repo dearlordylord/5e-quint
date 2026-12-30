@@ -24,11 +24,11 @@ import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { applyHpHealing, hitPointRegainPrevented } from "./damage-apply.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
+import { livingCombatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { battleAfterConditionRemoval } from "./spell-condition-effects-helpers.ts";
 import {
-  healingPoolTouchChoices,
   healingPoolTouchHole,
   healingPoolTouchHoleId,
   type MechanicalUnitFeature,
@@ -232,7 +232,7 @@ function touchedCreature(input: {
   const target = state.combatants.get(targetId);
   if (
     target === undefined ||
-    !healingPoolTouchChoices(state, actor.combatantId).includes(targetId)
+    !livingCombatantIdsReachableBy(state, actor.combatantId).includes(targetId)
   ) {
     return invalid(
       "Lay On Hands must touch a creature in this battle that isn't dead.",

@@ -172,7 +172,7 @@ function byReach(
   };
 }
 
-/** Somebody beside the creature that sleeps, whom it can shake awake. */
+/** Somebody near enough to touch: to shake awake, or to heal. */
 const byTouch = (
   question: Choice,
   request: Extract<
@@ -180,7 +180,8 @@ const byTouch = (
     {
       readonly kind:
         | "stagedConditionShakeAwakeActorWithin5Feet"
-        | "areaControlShakeAwakePhysicalReachability";
+        | "areaControlShakeAwakePhysicalReachability"
+        | "unitFeatureTargetWithinRange";
     }
   >,
 ): Targeted => ({
@@ -208,7 +209,8 @@ function targeted(question: Choice): Targeted {
     question.targetSpatialFactRequest?.kind ===
       "stagedConditionShakeAwakeActorWithin5Feet" ||
     question.targetSpatialFactRequest?.kind ===
-      "areaControlShakeAwakePhysicalReachability"
+      "areaControlShakeAwakePhysicalReachability" ||
+    question.targetSpatialFactRequest?.kind === "unitFeatureTargetWithinRange"
   )
     return byTouch(question, question.targetSpatialFactRequest);
   return byName(question);

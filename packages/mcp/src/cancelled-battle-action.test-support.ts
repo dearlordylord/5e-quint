@@ -445,7 +445,7 @@ const SeparationSchema = Schema.Struct({
     [JsonSchema],
   ),
 });
-/** How far the two creatures of a Warding Bond are apart, said when it is asked. */
+/** How far two linked creatures (Warding Bond, Life Bond) are apart, said when it is asked. */
 export const standsApart =
   (distanceFeet: number): Answer =>
   (hole) => {

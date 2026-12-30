@@ -3,6 +3,7 @@ import { EMPTY_CONDITION_STATE } from "@dnd/shared-algebras/conditions-algebra";
 import {
   initiativeEntries,
   insertAtOrderIndex,
+  insertDirectlyAfter,
 } from "@dnd/shared-algebras/initiative-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
@@ -126,14 +127,7 @@ export function addBattleStatBlockCombatant(input: {
   });
   return Result.succeed({
     ...input.state,
-    initiative: insertAtOrderIndex(
-      input.state.initiative,
-      initiativeInsertionIndex(input.state, combatant),
-      {
-        creature: combatant.combatantId,
-        initiative: combatant.initiative,
-      },
-    ),
+    initiative: initiativeWithCombatant(input.state, combatant),
     combatants: new Map(input.state.combatants).set(
       combatant.combatantId,
       creature,
@@ -142,21 +136,32 @@ export function addBattleStatBlockCombatant(input: {
   });
 }
 
-function initiativeInsertionIndex(
-  state: BattleState,
+function initiativeWithCombatant(
+  { initiative }: BattleState,
   combatant: {
+    readonly combatantId: CombatantId;
     readonly initiative: InitiativeScore;
     readonly directlyAfter?: CombatantId;
   },
+): BattleState["initiative"] {
+  const entry = {
+    creature: combatant.combatantId,
+    initiative: combatant.initiative,
+  };
+  return combatant.directlyAfter === undefined
+    ? insertAtOrderIndex(
+        initiative,
+        initiativeInsertionIndex(initiative, combatant),
+        entry,
+      )
+    : insertDirectlyAfter(initiative, combatant.directlyAfter, entry);
+}
+
+function initiativeInsertionIndex(
+  initiative: BattleState["initiative"],
+  combatant: { readonly initiative: InitiativeScore },
 ): number {
-  const entries = initiativeEntries(state.initiative);
-  if (combatant.directlyAfter !== undefined) {
-    return (
-      entries.findIndex(
-        ({ creature }) => creature === combatant.directlyAfter,
-      ) + 1
-    );
-  }
+  const entries = initiativeEntries(initiative);
   const firstLower = entries.findIndex(
     (entry) => entry.initiative < combatant.initiative,
   );

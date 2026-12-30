@@ -100,13 +100,14 @@ export function longCastingAct(
   session: BattleRuntimeSession,
   command: "startSpellCasting" | "continueSpellCasting",
   slotLevel: number,
+  spellId = animateDeadUnitId,
 ) {
   return discoverBattleActs(session).find((act) => {
     const invocation = battleActSpellPresentation(act)?.invocation;
     return (
       act.subject.tag === "runtimeCommand" &&
       act.subject.command === command &&
-      invocation?.spellId === animateDeadUnitId &&
+      invocation?.spellId === spellId &&
       invocation.tag === "spellSlot" &&
       Number(invocation.slotLevel) === slotLevel
     );
@@ -124,12 +125,13 @@ const nobodyReacts: BattleFill = {
 export function readyToComplete(
   session: BattleRuntimeSession,
   slotLevel = 3,
+  spellId = animateDeadUnitId,
 ): BattleRuntimeSession {
   const casting = (
     current: BattleRuntimeSession,
     command: Parameters<typeof longCastingAct>[1],
   ) => {
-    const act = longCastingAct(current, command, slotLevel);
+    const act = longCastingAct(current, command, slotLevel, spellId);
     if (act === undefined) throw new Error(`Expected ${command}.`);
     const cast = answered(current, act, []);
     return settled(

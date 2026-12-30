@@ -78,7 +78,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("unseen_servant"),
   unitId("arcane_lock"),
   unitId("gentle_repose"),
-  unitId("phantom_steed"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -262,6 +261,14 @@ function catalogFrontierFills(input: {
         kind: "spellCurseChoice",
         holeId: hole.holeId,
         value: hole.choices[0],
+      });
+      continue;
+    }
+    if (hole.kind === "spellShapeShiftFormChoice") {
+      fills.push({
+        kind: "spellShapeShiftFormChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0].statBlockId,
       });
       continue;
     }

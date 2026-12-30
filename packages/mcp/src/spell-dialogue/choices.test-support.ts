@@ -51,6 +51,17 @@ export const spellCurseChoice = ({
   eitherPlay(
     choices.map((value) => ({ kind: "spellCurseChoice", holeId, value })),
   );
+export const spellShapeShiftFormChoice = ({
+  holeId,
+  choices,
+}: Asked<"spellShapeShiftFormChoice">): Handling =>
+  eitherPlay(
+    choices.map(({ statBlockId }) => ({
+      kind: "spellShapeShiftFormChoice",
+      holeId,
+      value: statBlockId,
+    })),
+  );
 export const selfTransformationModeChoice = ({
   holeId,
   choices,

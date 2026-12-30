@@ -561,6 +561,7 @@ const SAVE_METAMAGIC_PROCEDURES: ReadonlySet<
   "saveGatedConditionWithRepeat",
   "compelledNextTurnBehavior",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "persistentAreaSaveCondition",
   "directionalPersistentArea",
 ]);
