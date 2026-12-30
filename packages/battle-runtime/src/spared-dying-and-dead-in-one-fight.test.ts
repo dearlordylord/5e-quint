@@ -21,11 +21,14 @@
 // takes damage, you take the same amount of damage." "Haste": "When the spell
 // ends, the target is Incapacitated and has a Speed of 0 until the end of its next
 // turn."
+import { unitId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   abilityCheckFill,
+  admittedWeaponMasteryUnitRef,
   attackDamageDispositionFill,
+  testLibraryWeaponAttack,
 } from "./battle-runtime.test-support.ts";
 import {
   breathWeaponUnit,
@@ -34,6 +37,7 @@ import {
 import {
   A,
   B,
+  C,
   battleOf,
   longsword,
   person,
@@ -62,7 +66,10 @@ import {
   type Table,
 } from "./native-healing.test-support.ts";
 import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { knownWillingSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  knownWillingSpellTargetFill,
+  linkedDefenseResistanceDamageShareSpellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const LONGSWORD = "weapon_longsword";
 const DOWN = ["incapacitated", "prone", "unconscious"];
@@ -394,5 +401,51 @@ describe.each(PLAYS)(
       expect(t.asks()).toBe("nothing");
       expect(t.feetSpent(A)).toBe(60);
     });
+
+    // C warded A. B's Club hits A for 3 + 3: 3 for A and 3 for C, which has no
+    // more. Slow (equipment.md:108) "can reduce its Speed by 10 feet", to 20.
+    test.each([
+      [30, "stays", 0],
+      [20, "goes", 20],
+    ])(
+      "Slow on a walk of %i feet, whose shared damage drops the one that warded it: A %s",
+      (feet, _what, spent) => {
+        const t = battleOf(
+          saved,
+          person(C, 50, 40, {
+            ...spells(["warding_bond"], 2),
+            ...longsword,
+            currentHp: 3,
+          }),
+          person(A, 30, 40, longsword),
+          person(B, 20, 20, {
+            attack: testLibraryWeaponAttack("weapon_club"),
+            weaponMasteries: [{ weaponUnitId: unitId("weapon_club") }],
+            characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_slow")],
+          }),
+        );
+        t.cast("warding_bond");
+        t.answer(
+          linkedDefenseResistanceDamageShareSpellTargetFill(
+            t.hole("targetChoice"),
+            "",
+            C,
+            A,
+          ),
+        );
+        t.endTurn(C);
+        t.walk(A, feet, B);
+        strikes(t, 3);
+        const { holeId } = t.hole("triggeredUseDecision");
+        t.answer({ kind: "triggeredUseDecision", holeId, value: "use" });
+
+        expect(t.asks()).toBe("nothing");
+        expect([t.hp(A), t.hp(C)]).toEqual([37, 0]);
+        expect(t.feetSpent(A)).toBe(spent);
+        expect(t.moves()).toHaveLength(spent === 0 ? 0 : 1);
+        expect(conditionsOf(t.state(), C)).toEqual(DOWN);
+        expect([dropped(t.state(), A), dropped(t.state(), C)]).toEqual([0, 1]);
+      },
+    );
   },
 );
