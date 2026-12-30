@@ -115,8 +115,10 @@ import {
   unitSource,
 } from "./hole-factories.ts";
 import { classLevelChoiceCountAtLevel } from "./class-level-scaling.ts";
+import { loadoutSlotOptions } from "./loadout-options.ts";
 import {
   INITIAL_PROGRESSION_DRAFT_PATH,
+  LOADOUT_SLOTS,
   creationChoiceOptionId,
   characterClassLevel,
   creationHoleId,
@@ -146,7 +148,6 @@ import {
   supportedBackgroundUnitIds,
   supportedEquipmentPurchaseChoiceCount,
   isSupportedProgression,
-  supportedLoadoutChoices,
   supportedPurchasableEquipmentUnitIdsForClass,
   speciesUnitIdsWithSupportedTraitChoices,
   unsupportedHoleSelectionOptionId,
@@ -1634,26 +1635,32 @@ export function discoverEquipmentHoles(input: {
     ...(hasSupportedStartingCurrencyEquipmentPath(input)
       ? unselectedPurchaseHole(input.draft, purchaseHole, input.supportProfile)
       : []),
-    ...supportedLoadoutChoices(input.supportProfile).flatMap((loadoutChoice) =>
-      loadoutEquipmentUnitIds.has(loadoutChoice.unitId)
-        ? unselectedLoadoutHole(
-            input.draft,
-            choiceHole({
-              source: loadoutSource(loadoutChoice.unitId, loadoutChoice.slot),
-              cardinality: EXACTLY_ONE_CHOICE,
-              options: [
-                {
-                  optionId: loadoutChoice.optionId,
-                  label: loadoutChoice.label,
-                  unitRef: { unitId: loadoutChoice.unitId },
-                },
-              ],
-            }),
-            true,
-          )
-        : [],
-    ),
+    ...loadoutSlotHoles({
+      ownedUnitIds: loadoutEquipmentUnitIds,
+      unitLibrary: input.unitLibrary,
+    }).flatMap((hole) => unselectedLoadoutHole(input.draft, hole, true)),
   ];
+}
+
+/** One question for each loadout slot that an owned item fits. */
+export function loadoutSlotHoles(input: {
+  readonly ownedUnitIds: Iterable<UnitRecord["id"]>;
+  readonly unitLibrary: UnitCatalog;
+}): readonly CreationHole[] {
+  const ownedUnitIds = [...input.ownedUnitIds];
+  return LOADOUT_SLOTS.flatMap((slot) => {
+    const options = loadoutSlotOptions({
+      slot,
+      ownedUnitIds,
+      unitLibrary: input.unitLibrary,
+    });
+    const hole = choiceHole({
+      source: loadoutSource(slot),
+      cardinality: EXACTLY_ONE_CHOICE,
+      options,
+    });
+    return hole === undefined ? [] : [hole];
+  });
 }
 
 function selectedStartingEquipmentUnitIdsForDraft(input: {
@@ -2044,7 +2051,7 @@ export function choiceSelectionMatchesHole(
     choiceOptionIdsFitHole(hole, optionIds, supportProfile) &&
     (selection.kind === "loadout"
       ? selection.options.every((selectedOption) =>
-          loadoutSelectionOptionMatchesHole(selection, selectedOption, hole),
+          loadoutSelectionOptionMatchesHole(selectedOption, hole),
         )
       : selection.options.every((selectedOption) =>
           selectedChoiceOptionMatchesHole(selectedOption, hole),
@@ -2096,14 +2103,11 @@ export function selectedChoiceOptionMatchesHole(
 }
 
 function loadoutSelectionOptionMatchesHole(
-  selection: Extract<CharacterChoiceSelection, { readonly kind: "loadout" }>,
   selectedOption: CharacterChoiceSelection["options"][number],
   hole: ChoiceCreationHole,
 ): boolean {
   return hole.options.some(
-    (option) =>
-      option.optionId === selectedOption.optionId &&
-      option.unitRef?.unitId === selection.source.equipmentUnitId,
+    (option) => option.optionId === selectedOption.optionId,
   );
 }
 
@@ -2134,10 +2138,7 @@ export function sameCreationHoleSource(
     ),
     Match.when(
       { tag: "loadout" },
-      (source) =>
-        right.tag === "loadout" &&
-        source.equipmentUnitId === right.equipmentUnitId &&
-        source.slot === right.slot,
+      (source) => right.tag === "loadout" && source.slot === right.slot,
     ),
     Match.exhaustive,
   );

@@ -4,7 +4,6 @@ import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   supportedBackgroundUnitIds,
   supportedProgressionsThrough,
-  supportedLoadoutChoices,
   supportedSpeciesUnitIds,
   type CharacterCreationSupportProfile,
 } from "./support-gates.ts";
@@ -224,9 +223,6 @@ function explicitWorkflowRootIds(
   supportProfile: CharacterCreationSupportProfile,
 ): ReadonlySet<UnitRecord["id"]> {
   const rootIds = new Set<UnitRecord["id"]>();
-  for (const choice of supportedLoadoutChoices(supportProfile)) {
-    rootIds.add(choice.unitId);
-  }
   for (const unitId of supportProfile.purchasableEquipmentUnitIds) {
     rootIds.add(unitId);
   }

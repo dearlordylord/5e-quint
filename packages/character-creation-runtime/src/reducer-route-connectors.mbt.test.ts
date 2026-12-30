@@ -69,7 +69,6 @@ import {
   fighterLevelGainWithFightingStyleReplacement,
   fillCreationHoles,
   finalizeCharacterDraft as finalizeRuntimeCharacterDraft,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   recordCharacterBuildSelectedReferenceRetentionWithRoute,
   sorcererMetamagicOptionId,
@@ -806,7 +805,11 @@ function createRuntimeRouteDriver() {
       },
       doRejectUnknownLoadoutArmor: () => {
         submitRejectedFillBatch(session, "unknownHole", {
-          fills: [choiceFillForKnownProtocolLoadoutArmor(["worn"])],
+          fills: [
+            choiceFillForKnownProtocolLoadoutArmor([
+              PHASE1_LOADOUT_ARMOR_OPTION_ID,
+            ]),
+          ],
           owner: "creationHoleFrontier",
         });
       },
@@ -1363,8 +1366,8 @@ function choiceHoleByLoadout(
     holes,
     (hole) =>
       hole.source.tag === "loadout" &&
-      hole.source.equipmentUnitId === equipmentUnitId &&
-      hole.source.slot === slot,
+      hole.source.slot === slot &&
+      hole.options.some((option) => option.unitRef?.unitId === equipmentUnitId),
     `${equipmentUnitId}/${slot}`,
   );
 }
@@ -1460,20 +1463,10 @@ function wrongKindAbilityScoreFill(): CreationFill {
 function choiceFillForKnownProtocolLoadoutArmor(
   optionIds: readonly string[],
 ): CreationFill {
-  const equipmentUnitId = loadoutEquipmentUnitId(
-    authoredUnitId(PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID),
-  );
-  if (Result.isFailure(equipmentUnitId)) {
-    throw new Error("Known route MBT loadout armor Unit id must parse.");
-  }
   return {
     kind: "choice",
     holeId: creationHoleId(
-      loadoutSourceHoleIdText({
-        tag: "loadout",
-        equipmentUnitId: equipmentUnitId.success,
-        slot: "armor",
-      }),
+      loadoutSourceHoleIdText({ tag: "loadout", slot: "armor" }),
     ),
     optionIds: optionIds.map(creationChoiceOptionId),
   };
@@ -1832,7 +1825,10 @@ function levelOneRogueExpertisePublicCreationReplay(): {
     "characterDraft",
   ] as const satisfies readonly CharacterCreationRouteOwner[]) {
     submitCreationFillBatch(session, {
-      fills: session.holes.map(supportedRogueExpertiseFillForHole),
+      fills: (session.holes.some((h) => h.source.tag !== "loadout")
+        ? session.holes.filter((h) => h.source.tag !== "loadout")
+        : session.holes
+      ).map(supportedRogueExpertiseFillForHole),
       owner,
     });
   }

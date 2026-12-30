@@ -27,7 +27,6 @@ import {
   discoverCreationHoles,
   fillCreationHoles,
   finalizeCharacterDraft,
-  loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   parseCreationHoleId,
   unitChoiceKey,
@@ -431,12 +430,9 @@ function finalizeLifecycleDraft(draft: CharacterDraft): CharacterBuild {
       unitLibrary,
       expectedRevision: afterPurchase.revision,
       fills: [
-        choiceFill(loadoutHoleId("armor_chain_mail", "armor"), "worn"),
-        choiceFill(loadoutHoleId("equipment_shield", "shield"), "wielded"),
-        choiceFill(
-          loadoutHoleId("weapon_longsword", "weapon"),
-          "wielded_one_handed",
-        ),
+        choiceFill(loadoutHoleId("armor"), "armor_chain_mail"),
+        choiceFill(loadoutHoleId("shield"), "equipment_shield"),
+        choiceFill(loadoutHoleId("weapon"), "weapon_longsword:one_handed"),
       ],
     }),
   );
@@ -725,14 +721,8 @@ function unitChoiceHoleId(unitId: string, choiceKey: string): string {
   });
 }
 
-function loadoutHoleId(equipmentUnitId: string, slot: LoadoutSlot): string {
-  return loadoutSourceHoleIdText({
-    tag: "loadout",
-    equipmentUnitId: requireSuccess(
-      loadoutEquipmentUnitId(authoredUnitId(equipmentUnitId)),
-    ),
-    slot,
-  });
+function loadoutHoleId(slot: LoadoutSlot): string {
+  return loadoutSourceHoleIdText({ tag: "loadout", slot });
 }
 
 function requireAcceptedBatch(

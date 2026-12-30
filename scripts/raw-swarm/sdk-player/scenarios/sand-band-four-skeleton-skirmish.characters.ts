@@ -276,7 +276,6 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
       ...plan.evocationSavantSpells,
       plan.abilityScoreIncrease,
       "Dagger",
-      "Wielded one-handed",
     ];
     const completionResult = sdk.fillCreationHoles({
       draft: buildResult.draft,
@@ -298,11 +297,17 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
             value: abilityScores.success,
           };
         }
+        // "Dagger" is also a weapon option, so the loadout is chosen by id.
         return {
           kind: "choice" as const,
           holeId: hole.holeId,
           optionIds: hole.options
-            .filter(({ label }) => completionLabels.includes(label))
+            .filter(({ optionId, label }) =>
+              hole.source.tag === "loadout"
+                ? optionId ===
+                  sdk.creationChoiceOptionId("weapon_quarterstaff:one_handed")
+                : completionLabels.includes(label),
+            )
             .map(({ optionId }) => optionId),
         };
       }),

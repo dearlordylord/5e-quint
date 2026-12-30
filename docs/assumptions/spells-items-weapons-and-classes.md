@@ -22,6 +22,8 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `equipment.md`, "Two-Handed" requires two hands only when attacking, and "Versatile" grants its alternate damage on two-handed melee attacks. The SRD does not forbid holding other weapons with both hands.
 
+**Implementation limit:** Creation's weapon question offers only the grips that change an attack: a Two-Handed weapon in the two-handed grip, a Versatile weapon in each grip, and any other weapon in the one-handed grip. A Shield beside a two-handed grip is refused. After creation, set_equipment_loadout can set any grip this ruling allows.
+
 ## A60: The free object interaction belongs to the creature's own turn
 
 **Assumption:** Battle offers one free object interaction only on a creature's own turn while it can act (not Incapacitated and not under Command's Halt), untied to a specific moment of movement or action; additional interactions—or an object the table rules requires an action—take Utilize. Off its turn a creature has no free interaction, even during Readied movement, though Ready may hold an object interaction whose release spends that Readied Utilize action regardless of table ruling. Reach to a fallen weapon and exceptional off-turn interactions remain Table Decisions.

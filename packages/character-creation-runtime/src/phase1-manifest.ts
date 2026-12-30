@@ -236,11 +236,15 @@ export const PHASE1_BACKGROUND_EQUIPMENT_OPTION_ID =
   creationChoiceOptionId("option_b");
 export const PHASE1_BACKGROUND_TOOL_OPTION_ID =
   creationChoiceOptionId("tool_dice_set");
-export const PHASE1_LOADOUT_ARMOR_OPTION_ID = creationChoiceOptionId("worn");
-export const PHASE1_LOADOUT_SHIELD_OPTION_ID =
-  creationChoiceOptionId("wielded");
-export const PHASE1_LOADOUT_WEAPON_OPTION_ID =
-  creationChoiceOptionId("wielded_one_handed");
+export const PHASE1_LOADOUT_ARMOR_OPTION_ID = creationChoiceOptionId(
+  PHASE1_ARMOR_CHAIN_MAIL_UNIT_ID,
+);
+export const PHASE1_LOADOUT_SHIELD_OPTION_ID = creationChoiceOptionId(
+  PHASE1_SHIELD_UNIT_ID,
+);
+export const PHASE1_LOADOUT_WEAPON_OPTION_ID = creationChoiceOptionId(
+  `${PHASE1_WEAPON_LONGSWORD_UNIT_ID}:one_handed`,
+);
 export const PHASE1_BACKGROUND_ABILITY_SCORE_INCREASE_SELECTION = {
   kind: "twoAndOne",
   plusTwo: "str",
