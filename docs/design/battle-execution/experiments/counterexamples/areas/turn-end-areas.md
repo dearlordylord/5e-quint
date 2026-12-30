@@ -74,13 +74,14 @@ between two saves. B is the next in Initiative.
 | 22  | A Sphere, then Spirit Guardians                                                                             | Both saves                              | 40 - 8 - 6 = 26. End Turn, then B's turn        |
 | 23  | Grease, and Moonbeam that A entered on this turn. Moonbeam: "A creature makes this save only once per turn" | Grease's only                           | 32, Prone, B's turn                             |
 | 24  | An Undead flees under Turn Undead and ends its turn beside a Sphere                                         | The Sphere's save and damage            | The next creature's turn. It doesn't flee twice |
+| 25  | As 9, and Hold Person holds A                                                                               | The Sphere's only                       | Dead, B's turn. It makes no Wisdom save         |
 
 The first version of row 12 expected Moonbeam's question only. The Runtime asks a
 Concentration save for every damage, also for one that drops the creature, where
 either answer ends the spell. The end-of-turn damage model takes that too, so the
 row now names the save.
 
-Scenes 22 to 24 were added with the repair, before they ran.
+Scenes 22 to 25 were added with the repair, before they ran.
 
 Scene 13 needs a Reaction window at this damage. If the engine opens none
 ([#1223](https://github.com/dearlordylord/5e-quint/issues/1223)), the repair

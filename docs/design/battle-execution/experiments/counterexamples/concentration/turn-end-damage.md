@@ -58,6 +58,9 @@ then 1" is two Acid Arrows whose later damage is 2 and then 1.
 | An Orc at 2 Hit Points, acid 3 and 3, and it uses the trait                                                                                          | Relentless Endurance, on the first acid only      | 0 Hit Points, dying, no failure               |
 | A creature with no such trait at 2 Hit Points, acid 3 and 3                                                                                          | None                                              | 0 Hit Points, dying, one failure              |
 | The first acid kills outright: 1 of 10 Hit Points, acid 12, then 2                                                                                   | None                                              | Dead. The second acid changes nothing         |
+| The first acid kills a creature that the Cleric has warded, and the Cleric holds Bless                                                               | One Concentration save, by the Cleric             | The Cleric shares the first acid only         |
+| The first acid kills a creature under Hideous Laughter                                                                                               | None                                              | Dead. It makes no save for the second acid    |
+| A Monk orders the acid first, and the acid kills it                                                                                                  | Concentration, if it holds any                    | Dead. It chooses and saves nothing more       |
 | Violation 9: a Cleric that holds Bless, the first save fails                                                                                         | One Concentration save                            | Bless ended                                   |
 | The same, and the first save succeeds                                                                                                                | Two Concentration saves                           | Bless goes on                                 |
 | The Cleric has warded the burning creature and holds Bless. Its first save fails                                                                     | One Concentration save, by the Cleric             | Bless ended, the bond goes on                 |
@@ -78,7 +81,9 @@ given, with one exception:
 
 - The dice of a failed save's damage are asked beside the question that an
   earlier damage raises. If that damage ends the effect, dice already given stay
-  accepted and deal nothing. If they weren't given, they are no longer asked.
+  accepted and deal nothing: they answered a question that was open. If they
+  weren't given, they are no longer asked, also not beside the question of a later
+  damage.
 
 An answer to a question that was never asked is refused, as before. For example,
 a second Concentration save sent along with a failed first one is an
@@ -123,3 +128,28 @@ The same boundary offers no Reaction to the damage (#1223). So a readied shot at
 Hold Person's caster, due after the acid and before the save, is lost. Settling one
 damage at a time leaves a place for that window, but opening it belongs to the
 code that suspends a turn for a Reaction.
+
+## What an outside review changed
+
+A review of the first version found that it went on with a creature that an earlier
+damage had already killed. `rules-glossary.md:672`: "A dead creature has no Hit
+Points". A73: it "makes no rolls, saves, or choices".
+
+```text
+A Cleric (36 Hit Points, Bless) has warded a creature with 1 Hit Point of 5
+  acid 12, halved to 6     the creature dies. The Cleric takes 6 and saves
+  acid 8, halved to 4      before: the Cleric took 4 more and saved again
+                           now: nothing, and the Cleric has 30
+```
+
+The same check now covers the Monk's ordered path and a creature that an area killed
+just before. The review also found that the dice of a spell that had ended were still
+asked beside a later acid's question. Both have scenes that fail without the repair.
+
+Two of its points stay as they are:
+
+- A Concentration save is asked also for a damage that drops the creature, where
+  either answer ends the spell (`rules-glossary.md:459`). Every damage in Battle does
+  this. The question comes from `damage-apply.ts`, so it isn't changed here.
+- A Hydra's heads grow back after the due damage, without asking for an order. A157
+  decides that: "other end-of-turn damage settles before regrowth."
