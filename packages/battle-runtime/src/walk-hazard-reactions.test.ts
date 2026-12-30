@@ -120,6 +120,12 @@ const answersBlindness = (t: HuntTable) => {
         A,
       ]),
     );
+  if (t.asks() === "conditionChoice")
+    return t.answer({
+      kind: "conditionChoice",
+      holeId: t.hole("conditionChoice").holeId,
+      value: "blinded",
+    });
   if (t.asks() === "savingThrowOutcome") return t.save(A);
   throw new Error(`Blindness asks ${t.asks()}.`);
 };
