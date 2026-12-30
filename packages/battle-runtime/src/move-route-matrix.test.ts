@@ -6,14 +6,17 @@ import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
+import * as spellDamage from "./battle-reducer/spells-damage-fills.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
+  settleCreatureFallsRuntimeTransaction,
+  type BattlePendingTransaction,
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
@@ -56,7 +59,12 @@ import {
   type CombatantId,
 } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
-import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+import {
+  MoveDamageRoute,
+  type MoveDamageAnswer,
+  type MoveDamageCallee,
+  type MoveDamageHost,
+} from "./move-damage-deployment.ts";
 import { resolveNonHitDamage } from "./non-hit-damage.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
@@ -224,6 +232,11 @@ function battle(scene: Scene): BattleRuntimeSession {
 /** One host at the table: its deployment, and whether every pause is saved and opened again. */
 class Table {
   private last: BattleRuntimeTransactionResult | null = null;
+  /** The transaction that the runtime left open, also after a refusal. */
+  private open: {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction;
+  } | null = null;
   readonly questions: string[] = [];
 
   constructor(
@@ -250,30 +263,43 @@ class Table {
 
   private submit(operation: BattleRuntimeTransactionOperation): void {
     const pending = this.pending();
-    const result = settleBattleRuntimeTransaction({
-      session: pending?.session ?? this.session,
-      transaction: pending?.transaction ?? null,
-      operation,
-      ...(this.callee === undefined
-        ? {}
-        : {
-            moveDamageDeployment: {
-              implementationId,
-              dependencies: this.dependencies,
-            },
-          }),
-    });
+    this.settle(
+      settleBattleRuntimeTransaction({
+        session: pending?.session ?? this.session,
+        transaction: pending?.transaction ?? null,
+        operation,
+        ...(this.callee === undefined
+          ? {}
+          : {
+              moveDamageDeployment: {
+                implementationId,
+                dependencies: this.dependencies,
+              },
+            }),
+      }),
+    );
+  }
+
+  private settle(result: BattleRuntimeTransactionResult): void {
     this.last = result;
     if (result.tag === "settled") this.session = result.session;
+    // A defect hands nothing back, so its host keeps what it had.
+    if (result.tag !== "defect")
+      this.open =
+        result.tag === "settled" || result.transaction === null
+          ? null
+          : {
+              session: result.resolution.session,
+              transaction: result.transaction,
+            };
     this.questions.push(this.question());
   }
 
   private pending() {
-    if (this.last?.tag !== "needsHoles") return null;
-    const { transaction, resolution } = this.last;
-    if (!this.reopens) return { session: resolution.session, transaction };
+    if (this.open === null || !this.reopens) return this.open;
+    const { session, transaction } = this.open;
     const saved = Result.getOrThrow(
-      retainBattleRuntimeContinuation(resolution.session, transaction),
+      retainBattleRuntimeContinuation(session, transaction),
     );
     const root = saved.pendingReplay?.operations[0];
     const rootIsMove =
@@ -308,20 +334,27 @@ class Table {
     );
     if (restored.transaction === null)
       throw new Error("Expected the restored question.");
-    expect(restored.session.state).toEqual(resolution.session.state);
+    expect(restored.session.state).toEqual(session.state);
     expect(
       battlePendingTransactionEnvelopeForSession(
         restored.transaction,
         restored.session,
       ),
-    ).toEqual({ tag: "valid", envelope: resolution.envelope });
+    ).toEqual(battlePendingTransactionEnvelopeForSession(transaction, session));
     return { session: restored.session, transaction: restored.transaction };
   }
 
   private frontier() {
-    if (this.last?.tag !== "needsHoles")
+    if (this.open === null)
       throw new Error(`Expected a question, got ${this.describe()}.`);
-    return this.last.resolution.envelope.frontier;
+    const { session, transaction } = this.open;
+    const pending = battlePendingTransactionEnvelopeForSession(
+      transaction,
+      session,
+    );
+    if (pending.tag !== "valid" || pending.envelope.frontier.kind === "acts")
+      throw new Error("Expected the pending transaction's own question.");
+    return pending.envelope.frontier;
   }
 
   private describe(): string {
@@ -333,9 +366,13 @@ class Table {
       : last.tag;
   }
 
-  /** Whose answer is awaited, or how the operation ended. */
+  /** Whose answer is awaited, or how the last operation ended. */
   question(): string {
-    if (this.last?.tag !== "needsHoles") return this.describe();
+    return this.last?.tag === "needsHoles" ? this.awaits() : this.describe();
+  }
+
+  /** The open question, which a refusal must leave open. */
+  awaits(): string {
     const frontier = this.frontier();
     if (frontier.kind === "interruptDecision")
       return `${frontier.trigger}: ${frontier.decisionHole.eligibleResponders.join()}`;
@@ -456,6 +493,37 @@ class Table {
 
   walk(path: Path): void {
     this.reply(pathFill(this.beginMove(), path, this.state));
+  }
+
+  /** Answers the movement question that is still open. */
+  walkInstead(path: Path): void {
+    this.reply(pathFill(this.hole("movement"), path, this.state));
+  }
+
+  /** The act and its path in one answer, with no question asked before. */
+  walkAtOnce(path: Path): void {
+    const { subject, initialHoles } = findAct(this.session, {
+      tag: "runtimeCommand",
+      command: "move",
+      actorId: mover,
+    });
+    this.start(
+      subject,
+      pathFill(findHole(initialHoles, "movement"), path, this.state),
+    );
+  }
+
+  /** A fall reported while something else may be open. */
+  reportFall(): void {
+    const pending = this.pending();
+    this.settle(
+      settleCreatureFallsRuntimeTransaction({
+        session: pending?.session ?? this.session,
+        transaction: pending?.transaction ?? null,
+        fallingCreatureId: mover,
+        reactionSpellTargetFacts: [],
+      }),
+    );
   }
 
   endTurn(actorId: CombatantId): void {
@@ -626,6 +694,15 @@ function seat(
   return table;
 }
 
+const writer = vi.spyOn(spellDamage, "applyPreparedSlotSpellDamageWithResult");
+beforeEach(() => {
+  writer.mockClear();
+});
+const spikeWrites = () =>
+  writer.mock.calls.filter(([, , , { damageSourceId }]) =>
+    [druid, secondDruid].some((caster) => caster === damageSourceId),
+  ).length;
+
 const RAY = `afterDamage: ${wizard}`;
 const OGRE = `opportunityAttack: ${ogre}`;
 const spikesOn = (target: CombatantId, areaId = firstArea) =>
@@ -674,8 +751,9 @@ const spentOgre = (table: Table) => {
   table.walk({ leavesOgre: "greatclub" });
   // A194: the question names no spent reactor, so this path is not a movement.
   expect(table.question()).toMatch(/^refused: /);
+  expect(table.awaits()).toBe("movement");
   expect(table.view()).toEqual({ ...untouched, ogre: false, spent: 10 });
-  table.walk({});
+  table.walkInstead({});
 };
 
 const COVERED: readonly Row[] = [
@@ -775,10 +853,21 @@ const COVERED: readonly Row[] = [
   {
     row: "7B. two castings on one ground, the later counts",
     scene: { twoAreas: true },
-    toSpikes: (table) =>
+    toSpikes: (table) => {
+      // Both castings have the same centre. One foot of ground is in one area.
       table.walk({
-        spikes: [{ areaId: secondArea, feet: 5 }],
-      }),
+        spikes: [
+          { areaId: firstArea, feet: 5 },
+          { areaId: secondArea, feet: 5 },
+        ],
+      });
+      expect(table.question()).toMatch(
+        /^refused: .*distances cannot exceed the path's/,
+      );
+      expect(table.awaits()).toBe("movement");
+      expect(table.view()).toEqual(untouched);
+      table.walkInstead({ spikes: [{ areaId: secondArea, feet: 5 }] });
+    },
     before: {},
     after: { hp: 18, spent: 10 },
     offersAfterSpikes: 1,
@@ -808,6 +897,7 @@ describe("a Move given to a selected implementation", () => {
     const table = seat(row.scene ?? {}, callee, row.reopens);
     rollSpikes(table, row);
     expect(callee).toHaveBeenCalled();
+    expect(spikeWrites()).toBe(callee.mock.calls.length);
     expect(table.view()).toEqual({ ...untouched, ...row.after });
     expect(table.question()).toBe(row.offersAfterSpikes ? RAY : "settled");
     if (row.offersAfterSpikes) table.decline(wizard);
@@ -825,6 +915,12 @@ describe("a Move given to a selected implementation", () => {
       ...row.before,
     });
     expect(callee).toHaveBeenCalled();
+    expect(table.awaits()).toBe(
+      row.scene?.twoAreas ? spikesOn(mover, secondArea) : SPIKES,
+    );
+    // Every write of Spike damage would be this runtime's own: none may exist,
+    // in the game or in any restore of it, whatever entry the writer is behind.
+    expect(spikeWrites()).toBe(0);
   });
 
   test.for(each)("$row, $pauses: native play is the same", (row) => {
@@ -859,79 +955,167 @@ describe("a Move given to a selected implementation", () => {
   });
 });
 
-/** What a defective implementation does with the host's prepared damage. */
-const DEFECTIVE: readonly {
-  readonly fault: string;
-  readonly callee: (state: () => BattleState) => MoveDamageCallee;
-}[] = [
-  {
-    fault: "reports success and applies nothing",
-    callee: (state) => () => ({ tag: "resolved", result: settled(state()) }),
-  },
-  {
-    fault: "applies the damage and reports another result",
-    callee: (state) => (request, host) => {
-      host.applyOnce(request);
-      return { tag: "resolved", result: settled(state()) };
-    },
-  },
-  {
-    fault: "takes the host's result and reports another",
-    callee: (state) => (request, host) => {
-      const applied = host.applyOnce(request);
-      if (applied !== undefined) host.respondToDamage(applied);
-      return { tag: "resolved", result: settled(state()) };
-    },
-  },
-  {
-    fault: "asks the host to finish damage that it never applied",
-    callee: (state) => (request, host) => ({
-      tag: "resolved",
-      result: host.respondToDamage({
-        state: state(),
-        receipt: { ...request, hpLoss: request.amount },
-      }),
-    }),
-  },
-  {
-    fault: "finishes an altered copy of the applied damage",
-    callee: (state) => (request, host) => {
-      const applied = host.applyOnce(request);
-      if (applied === undefined) return { tag: "rejected" };
-      return {
-        tag: "resolved",
-        result: host.withoutResponse({ ...applied, state: state() }),
-      };
-    },
-  },
-  {
-    fault: "names another target",
-    callee: () => (request, host) =>
-      resolveNonHitDamage({ ...request, targetId: ogre }, host),
-  },
-  {
-    fault: "applies the damage and then refuses",
-    callee: () => (request, host) => {
-      host.applyOnce(request);
-      return { tag: "rejected" };
-    },
-  },
-];
+type HostedDamage = Parameters<MoveDamageHost["respondToDamage"]>[0];
 
-function settled(state: BattleState) {
-  return { tag: "resolved" as const, state, snapshot: snapshotBattle(state) };
+/** What an implementation could pass off as the host's own. */
+function forgedResult(state: BattleState): MoveDamageAnswer {
+  // Cast justification: the type refuses a forged answer. The test needs one to
+  // see that the host refuses it as well.
+  return {
+    tag: "resolved",
+    state,
+    snapshot: snapshotBattle(state),
+  } as unknown as MoveDamageAnswer;
 }
+function forgedState(state: BattleState): HostedDamage["state"] {
+  // Cast justification: as above, for the state of an application.
+  return state as unknown as HostedDamage["state"];
+}
+
+type Fault = (
+  request: Parameters<MoveDamageCallee>[0],
+  host: MoveDamageHost,
+  state: BattleState,
+) => ReturnType<MoveDamageCallee>;
+
+/** Applies the damage, then lets the fault finish it. */
+const afterApplying =
+  (
+    finish: (
+      applied: HostedDamage,
+      host: MoveDamageHost,
+      state: BattleState,
+    ) => MoveDamageAnswer,
+  ): Fault =>
+  (request, host, state) => {
+    const applied = host.applyOnce(request);
+    return applied === undefined
+      ? { tag: "rejected" }
+      : { tag: "resolved", result: finish(applied, host, state) };
+  };
+
+/** What a defective implementation does with the host's prepared damage. */
+const DEFECTIVE: readonly { readonly fault: string; readonly callee: Fault }[] =
+  [
+    {
+      fault: "reports success and applies nothing",
+      callee: (_request, _host, state) => ({
+        tag: "resolved",
+        result: forgedResult(state),
+      }),
+    },
+    {
+      fault: "applies the damage and reports another result",
+      callee: afterApplying((_applied, _host, state) => forgedResult(state)),
+    },
+    {
+      fault: "takes the host's result and reports another",
+      callee: afterApplying((applied, host, state) => {
+        host.respondToDamage(applied);
+        return forgedResult(state);
+      }),
+    },
+    {
+      fault: "asks the host to finish damage that it never applied",
+      callee: (request, host, state) => ({
+        tag: "resolved",
+        result: host.respondToDamage({
+          state: forgedState(state),
+          receipt: { ...request, hpLoss: request.amount },
+        }),
+      }),
+    },
+    {
+      fault: "finishes a copy with another state",
+      callee: afterApplying((applied, host, state) =>
+        host.withoutResponse({ ...applied, state: forgedState(state) }),
+      ),
+    },
+    {
+      fault: "puts another state into the applied damage",
+      callee: afterApplying((applied, host, state) =>
+        host.respondToDamage(
+          Object.assign(applied, { state: forgedState(state) }),
+        ),
+      ),
+    },
+    {
+      fault: "writes 0 into the receipt, so that nobody is offered a Reaction",
+      callee: afterApplying((applied, host) => {
+        Object.assign(applied.receipt, { amount: 0, hpLoss: 0 });
+        return host.withoutResponse(applied);
+      }),
+    },
+    {
+      fault: "writes another target into the request",
+      callee: (request, host) => {
+        Object.assign(request, { targetId: ogre });
+        return resolveNonHitDamage(request, host);
+      },
+    },
+    {
+      fault: "names another target",
+      callee: (request, host) =>
+        resolveNonHitDamage({ ...request, targetId: ogre }, host),
+    },
+    {
+      fault: "applies the damage and then refuses",
+      callee: (request, host) => {
+        host.applyOnce(request);
+        return { tag: "rejected" };
+      },
+    },
+  ];
 
 describe("an implementation that breaks its contract", () => {
   test.for(DEFECTIVE)("$fault: refused, nothing changed", ({ callee }) => {
     const table = seat({}, (request, host) =>
-      callee(() => table.state)(request, host),
+      callee(request, host, table.state),
     );
     table.walk({});
     expect(table.question()).toBe(SPIKES);
     table.roll(2, 2);
     expect(table.question()).toBe(`refused: ${REFUSED}`);
     expect(table.view()).toEqual(untouched);
+    expect(table.awaits()).toBe(SPIKES);
+  });
+
+  test("a result rewritten in place does not reach the battle", () => {
+    const table = seat({}, (request, host) =>
+      afterApplying((applied, given, state) =>
+        Object.assign(given.respondToDamage(applied), forgedResult(state)),
+      )(request, host, table.state),
+    );
+    table.walk({});
+    table.roll(2, 2);
+    expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+    expect(table.question()).toBe(RAY);
+  });
+
+  test("the callee is shown no state of the battle", () => {
+    const shown: PropertyKey[][] = [];
+    const table = seat({}, (request, host) =>
+      resolveNonHitDamage(request, {
+        ...host,
+        respondToDamage: (applied) => {
+          const result = host.respondToDamage(applied);
+          shown.push(Reflect.ownKeys(applied.state), Reflect.ownKeys(result));
+          return result;
+        },
+      }),
+    );
+    table.walk({});
+    table.roll(2, 2);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.flat()).toEqual([]);
+  });
+
+  test("a route cannot be built from another", () => {
+    const spread = { ...MoveDamageRoute.native };
+    // @ts-expect-error -- Only the binding function builds a route.
+    const route: MoveDamageRoute = spread;
+    expect(route).not.toBeInstanceOf(MoveDamageRoute);
+    expect(route.selected).toBeUndefined();
   });
 
   test("a second application of one damage is refused, the first stands", () => {
@@ -955,7 +1139,8 @@ describe("an implementation that breaks its contract", () => {
   });
 });
 
-const NOT_COVERED = "defect selectedMoveDamageNotCovered";
+const NOT_COVERED =
+  "refused: This path is refused: the selected Move damage implementation cannot take all of its damage.";
 
 const UNCOVERED: readonly {
   readonly row: string;
@@ -1002,15 +1187,69 @@ describe("a Move that the selected implementation cannot take", () => {
         ...(leavesOgre ? { leavesOgre: "greatclub" as const } : {}),
       });
       expect(table.question()).toBe(NOT_COVERED);
+      expect(table.awaits()).toBe("movement");
       expect(table.view()).toEqual(untouched);
       if (scene.passenger) expect(table.passengerHp()).toBe(12);
       expect(table.questions).not.toContain(OGRE);
       expect(callee).not.toHaveBeenCalled();
-      table.walk({ spikes: [] });
+      table.walkInstead({});
+      expect(table.question()).toBe(SPIKES);
+      table.roll(2, 2);
+      expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+      table.decline(wizard);
       expect(table.question()).toBe("settled");
-      expect(table.view()).toEqual({ ...untouched, spent: 5 });
     },
   );
+
+  test.for(UNCOVERED)("$row, act and path at once: the same", (row) => {
+    const table = seat(row.scene, resolveNonHitDamage);
+    table.walkAtOnce(row.path);
+    expect(table.question()).toBe(NOT_COVERED);
+    expect(table.awaits()).toBe("movement");
+    expect(table.view()).toEqual(untouched);
+    table.walkInstead({ spikes: [] });
+    expect(table.question()).toBe("settled");
+    expect(table.view()).toEqual({ ...untouched, spent: 5 });
+  });
+
+  test.for(pauses)(
+    "$pauses: such a path sent to a later question is a wrong answer there",
+    ({ reopens }) => {
+      const table = seat({ twoAreas: true }, resolveNonHitDamage, reopens);
+      const hole = table.beginMove();
+      const twoAreas = pathFill(
+        hole,
+        {
+          feet: 10,
+          spikes: [
+            { areaId: firstArea, feet: 5 },
+            { areaId: secondArea, feet: 5 },
+          ],
+        },
+        table.state,
+      );
+      table.walkInstead({ leavesOgre: "greatclub" });
+      table.decline(ogre);
+      expect(table.awaits()).toBe(SPIKES);
+      table.reply(twoAreas);
+      expect(table.question()).toMatch(/^refused: /);
+      expect(table.question()).not.toBe(NOT_COVERED);
+      expect(table.awaits()).toBe(SPIKES);
+      expect(table.view()).toEqual(untouched);
+      table.roll(2, 2);
+      expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+    },
+  );
+
+  test("an operation that a pinned Move does not admit leaves it open", () => {
+    const table = seat({}, resolveNonHitDamage);
+    table.walk({ leavesOgre: "greatclub" });
+    table.reportFall();
+    expect(table.question()).toMatch(/^refused: /);
+    expect(table.awaits()).toBe(OGRE);
+    table.decline(ogre);
+    expect(table.awaits()).toBe(SPIKES);
+  });
 });
 
 describe("a Monk that carries a creature", () => {
@@ -1077,10 +1316,11 @@ describe("a Monk that carries a creature", () => {
         ),
       );
       expect(table.question()).toBe(NOT_COVERED);
+      expect(table.awaits()).toBe("movement");
       expect(table.view()).toMatchObject({ hp: 22, spent: 0 });
       expect(table.passengerHp()).toBe(12);
       expect(callee).not.toHaveBeenCalled();
-      table.walk({
+      table.walkInstead({
         spikes: [],
         carries: { ...placement, areaCrossing: "none" },
       });
