@@ -2,7 +2,7 @@
 // fact and the rules in force, this says who may answer, at what price, with
 // which operations and in what order, and it names every question by its cause.
 // It keeps nothing between two calls and knows no rule by name.
-import { text } from "../prototype/identity";
+import { byId, text } from "../prototype/identity";
 import type { Path } from "../prototype/identity";
 import type {
   Operation,
@@ -29,6 +29,13 @@ import type {
   Procedure,
   Work,
 } from "./host";
+
+/** The name of an amount that one work reads and another can change. */
+export const amountName = (
+  amount: "damage_taken" | "damage_dice",
+  happening: string,
+  creature: Id,
+) => text([amount, happening, creature]);
 
 /** On whose behalf something is done, and what the rule calls everybody. */
 type Doing = Cause &
@@ -172,6 +179,8 @@ export function kernelOf<Step>(
             path: doing.path,
             label: `${ruleOf(instance).name} (${instance.on})`,
             waits: statement.wait !== undefined,
+            isReaction: !!may && may.pay.includes("reaction"),
+            changes: amountsChanged(operations, who, event.happening),
             isIdle: () =>
               (may !== undefined &&
                 (!host.canPay(named(doing, may.by), may, instance) ||
@@ -422,6 +431,24 @@ export function kernelOf<Step>(
       });
   }
 
+  /** The next thing to do. What the order laws leave open is a true tie. */
+  function* firstOf(path: Path, due: readonly Due[]): Procedure<Step, Due> {
+    const free = due
+      .filter((work) => !due.some((one) => comesFirst(one, work)))
+      .map((work) => ({ id: text(work.path), label: work.label, work }))
+      .toSorted(byId);
+    if (free.length === 1) return free[0].work;
+    // "The person whose turn it is decides the order" (rules-glossary.md:1297).
+    const chosen = yield* host.ask({
+      kind: "choose",
+      cause: [...path, "what is next"],
+      decider: "whose turn it is",
+      about: "what happens next",
+      among: free.map(({ id, label }) => ({ id, label })),
+    });
+    return free.find(({ id }) => id === chosen)!.work;
+  }
+
   /** What a rule ends by an event, and not by its own conditions. */
   const endedBy = (event: Event): readonly Id[] =>
     host
@@ -442,27 +469,33 @@ export function kernelOf<Step>(
     over,
     *before(standing, own = []) {
       let instead: Instead;
-      const event = standing();
-      if (event)
-        for (const one of [
+      const done = new Set<string>();
+      for (;;) {
+        const event = instead ? undefined : standing();
+        if (!event) return instead;
+        const left = [
           ...own,
           ...responses("before", event, (what) => (instead = what)),
-        ])
-          if (standing() && !instead && !one.isIdle?.()) yield* one.run();
-      standing();
-      return instead;
+        ].filter(({ path, isIdle }) => !done.has(text(path)) && !isIdle?.());
+        if (left.length === 0) return undefined;
+        const next = yield* firstOf(event.path, left);
+        done.add(text(next.path));
+        yield* next.run();
+      }
     },
-    *happened(_path, events, own = []) {
+    *happened(path, events, own = []) {
       const all = events.flatMap(alsoHappened);
       const due = all.flatMap((event) => responses("after", event));
       // Whatever ends here was still there when its work became due.
       host.end(all.flatMap(endedBy));
-      for (const { isIdle, run } of [
-        ...due.filter(({ waits }) => !waits),
-        ...own,
-      ])
-        if (!isIdle?.()) yield* run();
-      return due.filter(({ waits }) => waits);
+      let left = [...own, ...due.filter(({ waits }) => !waits)];
+      for (;;) {
+        left = left.filter(({ isIdle }) => !isIdle?.());
+        if (left.length === 0) return due.filter(({ waits }) => waits);
+        const next = yield* firstOf(path, left);
+        left = left.filter((other) => other !== next);
+        yield* next.run();
+      }
     },
     options: () => [],
     *use() {},
@@ -531,3 +564,42 @@ const onlyEndsItself = (operations: readonly Operation[]): boolean =>
   everyOperation(operations).every(
     ({ kind }) => kind === "end_this" || kind === "save",
   );
+
+/**
+ * The amounts of this attack that these operations can change. What lasts
+ * longer than the attack is no change to this attack in particular.
+ */
+const amountsChanged = (
+  operations: readonly Operation[],
+  who: People,
+  happening: string | undefined,
+): readonly string[] =>
+  everyOperation(operations).flatMap((one) => {
+    if (one.kind !== "begin" || one.lasts.kind !== "this_attack") return [];
+    const { on, statements } = one;
+    const creatures = who[typeof on === "string" ? on : on.some] ?? [];
+    return statements.flatMap((statement) => {
+      const amount =
+        statement.kind === "change"
+          ? statement.amount
+          : statement.kind === "give" && statement.effect.kind === "resistance"
+            ? "damage_taken"
+            : undefined;
+      return amount
+        ? creatures.map((id) => amountName(amount, happening!, id))
+        : [];
+    });
+  });
+
+/** The order that follows from what the work is. All else is a true tie. */
+function comesFirst<Step>(one: Work<Step>, other: Work<Step>): boolean {
+  // What changes an amount comes before whatever is made from that amount.
+  if (one.changes?.some((amount) => other.reads?.includes(amount))) return true;
+  if (other.changes?.some((amount) => one.reads?.includes(amount)))
+    return false;
+  // A ruling of the owner places its own work before or after a Reaction.
+  if (one.ruled && other.isReaction) return one.ruled === "before_reactions";
+  if (other.ruled && one.isReaction) return other.ruled === "after_reactions";
+  // "Immediately after its trigger" (playing-the-game.md:697).
+  return one.isReaction === true && !other.isReaction;
+}
