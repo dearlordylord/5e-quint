@@ -542,6 +542,8 @@ A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "
 
 **Implementation limit:** A Battle offers Storm's Thunder only where it knows that the creature is within 60 feet: from an attack's or a spell's reported distance, or from the table's answer where the question about the damage asks it. Weapon and stat block attacks (an Opportunity Attack included), spell attacks, spells that target creatures, Hellish Rebuke and Fire Shield ask it. It isn't offered on the damage of an area that stays, damage at the start or end of a turn, a fall, a glyph, a granted area action or Deflect Attacks's redirected attack. Where a creature within 60 feet damages the Goliath and the Battle offers no Reaction, the table applies the benefit; the creation question and the inspection of the Character Sheet say so.
 
+When one act damages two Goliaths and the first one's Storm's Thunder kills the creature, the second is still offered the Reaction. Its player declines it, or the use is spent for nothing.
+
 The creature that the 1d8 damages can take a Reaction to it only where the Battle already knows what that Reaction needs, such as its own Storm's Thunder after an attack that reported the distance. The roll's question asks the table nothing more, so a Reaction that needs sight, such as Hellish Rebuke, isn't offered to it.
 
 ### Stat Block Attacks and On-Hit Effects

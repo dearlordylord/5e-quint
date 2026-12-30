@@ -798,7 +798,8 @@ function thunderAfterHit(
   before: BattleRuntimeSession,
   roll: (offered: Thunder) => readonly number[] | null,
   striker: Striker = OGRE,
-  firstAnswersHole?: BattleHoleId,
+  /** What is sent at first instead of the right roll, which follows once that is refused. */
+  firstFills?: (right: BattleFill) => readonly BattleFill[],
 ): {
   readonly offered: readonly Thunder[];
   readonly refusals: readonly string[];
@@ -814,7 +815,8 @@ function thunderAfterHit(
   >[0]["operation"] = { kind: "ordinarySubject", subject, fills: [] };
   const offered: Thunder[] = [];
   const refusals: string[] = [];
-  let strayHole = firstAnswersHole;
+  let wrongFills = firstFills;
+  let rightFill: BattleFill | undefined;
   for (;;) {
     const result = settleBattleRuntimeTransaction({
       session: current,
@@ -830,12 +832,11 @@ function thunderAfterHit(
         operation.kind === "interruptDecision" &&
         operation.fill.value.kind === "resolve" &&
         operation.fill.value.choice.kind === "retaliationDamage" &&
-        firstAnswersHole !== undefined &&
+        firstFills !== undefined &&
+        rightFill !== undefined &&
         refusals.length === 1
       ) {
         const { choice } = operation.fill.value;
-        const [rollHole] = offered[0]?.initialHoles ?? [];
-        if (rollHole === undefined) throw new Error("No roll is asked.");
         operation = {
           kind: "interruptDecision",
           fill: {
@@ -844,10 +845,7 @@ function thunderAfterHit(
               ...operation.fill.value,
               choice: {
                 ...choice,
-                fills: choice.fills.map((fill) => ({
-                  ...fill,
-                  holeId: rollHole.holeId,
-                })),
+                fills: [rightFill],
               },
             },
           },
@@ -874,9 +872,14 @@ function thunderAfterHit(
       offered.push(choice);
       const results = roll(choice);
       const [rollHole] = choice.initialHoles;
+      if (results !== null && rollHole !== undefined)
+        rightFill = {
+          kind: "rolledDice",
+          holeId: rollHole.holeId,
+          value: [{ results: results.map((r) => DieRollResult(r)) }],
+        };
       const value: BattleInterruptDecision =
-        results === null ||
-        rollHole === undefined ||
+        rightFill === undefined ||
         choice.subject.command !== "retaliationDamage"
           ? { kind: "decline", responderId: goliathId }
           : {
@@ -885,16 +888,10 @@ function thunderAfterHit(
               choice: {
                 kind: "retaliationDamage",
                 procedureRef: choice.subject.procedureRef,
-                fills: [
-                  {
-                    kind: "rolledDice",
-                    holeId: strayHole ?? rollHole.holeId,
-                    value: [{ results: results.map((r) => DieRollResult(r)) }],
-                  },
-                ],
+                fills: wrongFills?.(rightFill) ?? [rightFill],
               },
             };
-      strayHole = undefined;
+      wrongFills = undefined;
       operation = {
         kind: "interruptDecision",
         fill: {
@@ -945,7 +942,8 @@ function stormBattle(opponent = "stat_block_ogre") {
   };
 }
 
-const STRAY_ANSWER = "Fills sent with this Reaction must answer its questions.";
+const STRAY_ANSWER =
+  "Fills must answer the questions of Storm's Thunder's damage.";
 
 const ogreHp = (session: BattleRuntimeSession) =>
   Number(requireCombatant(session.state, opponentId).hp);
@@ -1014,17 +1012,31 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
     ]);
   });
 
-  test("a roll that answers no question is refused, and the Reaction stays answerable", () => {
-    const { session } = stormBattle();
-    const thundered = thunderAfterHit(
-      session,
-      () => [5],
-      OGRE,
-      BattleHoleIdSchema.make("no-such-question"),
-    );
-    expect(thundered.refusals).toEqual([STRAY_ANSWER]);
-    expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
-  });
+  const holeId = BattleHoleIdSchema.make("no-such-question");
+  const straySave: BattleFill = {
+    kind: "concentrationSavingThrow",
+    holeId,
+    value: { total: 20, naturalD20: 15 },
+  };
+  test.each<[string, (right: BattleFill) => readonly BattleFill[]]>([
+    [
+      "a roll",
+      (right) => (right.kind === "rolledDice" ? [{ ...right, holeId }] : []),
+    ],
+    ["a Concentration save", () => [straySave]],
+    [
+      "a Concentration save beside the right roll",
+      (right) => [right, straySave],
+    ],
+  ])(
+    "%s that answers no question is refused, and the Reaction stays answerable",
+    (_name, firstFills) => {
+      const { session } = stormBattle();
+      const thundered = thunderAfterHit(session, () => [5], OGRE, firstFills);
+      expect(thundered.refusals).toEqual([STRAY_ANSWER]);
+      expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
+    },
+  );
 
   // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
   test("an Enclosing barrier between the two leaves nothing to react to", () => {
