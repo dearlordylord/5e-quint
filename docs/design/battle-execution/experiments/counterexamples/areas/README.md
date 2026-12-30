@@ -166,12 +166,16 @@ passes. All but the last two were played on the repaired Runtime.
 | 3           | An Orc at 5 Hit Points ends its turn in Moonbeam or beside Flaming Sphere, and fails for 8                 | The choice at 0 Hit Points (#1184)                     |
 | 3           | A Warlock with Hellish Rebuke ends its turn in either, and fails for 8                                     | The Reaction                                           |
 | 3           | Dragon's Breath deals 8 to a Warlock with Hellish Rebuke                                                   | The Reaction. The choice at 0 Hit Points is offered    |
-| 3           | An Orc Cleric at 11 Hit Points warded a Fighter. Burning Hands deals 8 to the Fighter and then the Cleric  | The choice, when its own 8 follows the shared 4        |
 | 3           | A Monk redirects an attack (Deflect Attacks) at an Orc at 5 Hit Points, or at a creature that concentrates | The choice, and the save to keep Concentration (#1427) |
 | 3           | Aid ends on an Orc at 5 Hit Points                                                                         | The choice. This is a loss of Hit Points, not damage   |
 
 The last two come from reading the callers. #1427 has a run of the redirect
 without the Concentration save.
+
+A sixth row stood here: an Orc Cleric at 11 Hit Points warded a Fighter, and
+Burning Hands dealt 8 to the Fighter and then to the Cleric. The Cleric's own 8
+followed the shared 4 without the choice. The repair of
+[one roll's damage to several creatures](one-roll-several-creatures.md) asks it.
 
 ## Seen, and not counted
 
@@ -240,7 +244,9 @@ In `packages/battle-runtime`:
 
 - `pnpm exec vitest run src/hunt-areas-violations.test.ts` is red on purpose. 28
   failed when the search ended, with 20 control runs passing. Since the repair of
-  violation 7, 26 fail and 22 pass.
+  violation 7, 26 fail and 22 pass. With the repairs of the dropped familiar and of
+  one roll's damage too, 12 fail and 36 pass: a turn that ends in two areas, the
+  push through Spike Growth, and the second Rebuke at a dead caster.
 - `pnpm exec vitest run src/hunt-areas-lawful.test.ts`: 58 runs pass.
 
 ## Not covered
