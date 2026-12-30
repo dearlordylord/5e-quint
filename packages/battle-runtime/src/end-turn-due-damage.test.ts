@@ -6,6 +6,15 @@ import {
   battleActSpellPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
+import {
+  answered,
+  askedHole,
+  begun,
+  commandAct,
+  openedPlay,
+  submitToBattle,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   attackDamageDispositionFill,
@@ -33,7 +42,6 @@ import {
   type Ask,
 } from "./hunt-concentration-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
-import { endTurn as resolveEndTurn } from "./index.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   linkedDefenseResistanceDamageShareSpellTargetFill,
@@ -207,6 +215,18 @@ const hauntedAndBurned = () => {
   return session;
 };
 
+const blessedAndBurned = () => {
+  const opened = started(
+    caster(burning, 30, "cleric", ["bless"]),
+    ...wizards(),
+  );
+  const blessed = play(opened, cast(opened, "bless"), {
+    spellTargetList: (hole) =>
+      spellTargetListFill(hole, burning, "bless", [burning]),
+  }).session;
+  return twiceBurned(endTurn(blessed).session);
+};
+
 describe.each([
   ["live", false],
   ["restored", true],
@@ -298,18 +318,6 @@ describe.each([
     });
   });
 
-  const blessedAndBurned = () => {
-    const opened = started(
-      caster(burning, 30, "cleric", ["bless"]),
-      ...wizards(),
-    );
-    const blessed = play(opened, cast(opened, "bless"), {
-      spellTargetList: (hole) =>
-        spellTargetListFill(hole, burning, "bless", [burning]),
-    }).session;
-    return twiceBurned(endTurn(blessed).session);
-  };
-
   test("control: Concentration that the first acid didn't break is saved for again", () => {
     const ended = ends(blessedAndBurned(), {
       rolledDice: later([1, 1]),
@@ -384,83 +392,66 @@ describe.each([
 });
 
 describe("answers at the end of a turn", () => {
-  const end = (session: BattleRuntimeSession, fills: readonly BattleFill[]) =>
-    resolveEndTurn({ state: session.state, actorId: burning, fills });
+  const ending = (session: BattleRuntimeSession) => {
+    const opened = openedPlay(session);
+    const act = commandAct(opened, "endTurn");
+    if (act === undefined) throw new Error("Expected End Turn to be offered.");
+    return begun(opened, act);
+  };
+  const saveFails = (table: BattlePlay) =>
+    answered(
+      table,
+      saves(askedHole(table, "savingThrowOutcome"), [
+        { targetId: burning, succeeded: false },
+      ]),
+    );
+  const rolls = (table: BattlePlay) =>
+    answered(table, dice(askedHole(table, "rolledDice"), [1, 1]));
+  const kinds = ({ pending }: BattlePlay) =>
+    pending?.holes.map(({ kind }) => kind) ?? [];
 
   test("the save and the dice may come in either order", () => {
-    const session = laughingAndBurning(1);
-    const { asked } = endTurn(session, {
-      savingThrowOutcome: wisdom(true),
-      rolledDice: later([1, 1]),
-    });
-    const [save, roll] = asked;
-    if (save?.kind !== "savingThrowOutcome" || roll?.kind !== "rolledDice")
-      throw new Error("Expected the save and the dice.");
-    const answers = [
-      saves(save, [{ targetId: burning, succeeded: true }]),
-      dice(roll, [1, 1]),
-    ];
-    const settled = (fills: readonly BattleFill[]) => {
-      const result = end(session, fills);
-      if (result.tag !== "resolved") throw new Error(`Got ${result.tag}.`);
-      return result.state;
-    };
-    expect(settled([...answers].reverse())).toEqual(settled(answers));
+    const table = ending(laughingAndBurning(1));
+    const saveFirst = rolls(saveFails(table));
+    const diceFirst = saveFails(rolls(table));
+    // The save failed, so the acid asks for another one.
+    expect(kinds(saveFirst)).toEqual(["savingThrowOutcome"]);
+    expect(diceFirst.pending?.holes).toEqual(saveFirst.pending?.holes);
+    expect(saveFails(diceFirst).session.state).toEqual(
+      saveFails(saveFirst).session.state,
+    );
   });
 
   test("the dice of a spell that the acid ended are no longer asked", () => {
-    const session = hauntedAndBurned();
-    const { asked } = endTurn(session, {
-      savingThrowOutcome: wisdom(false),
-      rolledDice: later([1, 1], [1, 1, 1, 1]),
-      concentrationSavingThrow: loses,
-    });
-    const [save, acid, nightmare, concentration] = asked;
-    if (
-      save?.kind !== "savingThrowOutcome" ||
-      acid === undefined ||
-      nightmare === undefined ||
-      concentration?.kind !== "concentrationSavingThrow"
-    )
-      throw new Error("Expected the save, both rolls and Concentration.");
-    const answers = [
-      saves(save, [{ targetId: burning, succeeded: false }]),
-      dice(acid, [1, 1]),
-    ];
-    const both = end(session, answers);
-    if (both.tag !== "needsHoles" || both.frontier.kind !== "holes")
-      throw new Error(`Got ${both.tag}.`);
-    expect(both.frontier.holes).toEqual([nightmare, concentration]);
-    expect(end(session, [...answers, loses(concentration)]).tag).toBe(
-      "resolved",
+    const both = rolls(saveFails(ending(hauntedAndBurned())));
+    expect(kinds(both)).toEqual(["rolledDice", "concentrationSavingThrow"]);
+    const broken = answered(
+      both,
+      loses(askedHole(both, "concentrationSavingThrow")),
     );
+    expect(kinds(broken)).toEqual([]);
+    expect(hp(broken.session, burning)).toBe(35);
   });
 
   test("a save for Concentration that is already lost is refused", () => {
-    const opened = started(
-      caster(burning, 30, "cleric", ["bless"]),
-      ...wizards(),
+    const first = rolls(rolls(ending(blessedAndBurned())));
+    const asked = askedHole(first, "concentrationSavingThrow");
+    const second = askedHole(
+      answered(first, keeps(asked)),
+      "concentrationSavingThrow",
     );
-    const blessed = play(opened, cast(opened, "bless"), {
-      spellTargetList: (hole) =>
-        spellTargetListFill(hole, burning, "bless", [burning]),
-    }).session;
-    const session = twiceBurned(endTurn(blessed).session);
-    const { asked } = endTurn(session, {
-      rolledDice: later([1, 1]),
-      concentrationSavingThrow: keeps,
+    if (first.pending === null) throw new Error("Expected an open question.");
+    const { transaction, subject } = first.pending;
+    const sent = (fills: readonly BattleFill[]) =>
+      submitToBattle(first.session, transaction, {
+        kind: "ordinarySubject",
+        subject,
+        fills,
+      });
+    expect(sent([loses(asked)]).tag).toBe("settled");
+    expect(sent([loses(asked), keeps(second)])).toMatchObject({
+      tag: "invalid",
+      resolution: { reason: "invalidFill" },
     });
-    const rolls = asked.flatMap((hole) =>
-      hole.kind === "rolledDice" ? [dice(hole, [1, 1])] : [],
-    );
-    const [first, second] = asked.filter(
-      ({ kind }) => kind === "concentrationSavingThrow",
-    );
-    if (first === undefined || second === undefined)
-      throw new Error("Expected a save for each acid.");
-    expect(end(session, [...rolls, loses(first)]).tag).toBe("resolved");
-    expect(end(session, [...rolls, loses(first), keeps(second)])).toMatchObject(
-      { tag: "invalid", reason: "invalidFill" },
-    );
   });
 });
