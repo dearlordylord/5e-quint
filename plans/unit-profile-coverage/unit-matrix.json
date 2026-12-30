@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 602,
-      "numerator": 511,
+      "denominator": 603,
+      "numerator": 512,
       "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 690,
-      "numerator": 598,
+      "denominator": 691,
+      "numerator": 599,
       "percent": "86.7%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 599
+      "value": 600
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,29 +143,29 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 599,
-      "numerator": 599,
+      "denominator": 600,
+      "numerator": 600,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 261,
-      "numerator": 256,
+      "denominator": 263,
+      "numerator": 258,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 261,
-      "numerator": 250,
+      "denominator": 263,
+      "numerator": 252,
       "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 307,
-      "numerator": 293,
-      "percent": "95.4%"
+      "denominator": 309,
+      "numerator": 295,
+      "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 307,
-      "numerator": 305,
-      "percent": "99.3%"
+      "denominator": 309,
+      "numerator": 307,
+      "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 308,
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 261,
-      "numerator": 256,
+      "denominator": 263,
+      "numerator": 258,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 261,
-      "numerator": 256,
+      "denominator": 263,
+      "numerator": 258,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 512,
+      "denominator": 513,
       "numerator": 319,
-      "percent": "62.3%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -10406,7 +10406,7 @@
         "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
         "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts"
       ],
-      "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A130). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+      "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A130). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Remove Curse and lost Concentration end a curse early. The table says who is within reach.",
       "taskRefs": [
         "SPELLS-L3-BESTOW-CURSE"
       ],
@@ -10427,6 +10427,37 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/bestow-curse-damage.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-curse-removal",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A220). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
+      "taskRefs": [
+        "SPELLS-L3-REMOVE-CURSE-QNT",
+        "SPELLS-L3-REMOVE-CURSE"
+      ],
+      "title": "Spell invocation ends every curse on a touched creature",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
         }
       ]
     },
@@ -11809,19 +11840,50 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-source-turn-strike-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-strike-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/source-turn-strike.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: an action spell without Concentration that puts something in an unoccupied space its caster can see, which makes one enemy within its reach save against damage at the start of each of the caster's turns, stays until the caster is too far away, and moves with the caster's Magic action on a later turn. The runtime owns the cast, whether the caster sees the space, the question at the start of the turn, the save, the damage, the move's action and length, and the end of the spell. The table places it, says which enemy it strikes, and says when the caster is too far away (ASSUMPTIONS A219).",
+      "taskRefs": [
+        "SPELLS-L4-FAITHFUL-HOUND-QNT",
+        "SPELLS-L4-FAITHFUL-HOUND"
+      ],
+      "title": "Spell invocation puts something in an unoccupied space that strikes one enemy near it at the start of each of its caster's turns, and that its caster moves with a Magic action",
+      "verificationOwners": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/source-turn-strike.mbt.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 307,
-        "numerator": 293,
-        "percent": "95.4%"
+        "denominator": 309,
+        "numerator": 295,
+        "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 307,
-        "numerator": 305,
-        "percent": "99.3%"
+        "denominator": 309,
+        "numerator": 307,
+        "percent": "99.4%"
       }
     },
     "profileKinds": [
@@ -16477,6 +16539,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.CURSE_REMOVAL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell ends every curse on the creature it touches, with the Concentration that kept the curse up, and no other spell"
+          }
+        ],
+        "profileId": "spell.invocation-curse-removal",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.SPELL.DOMINATION",
             "runtime": "battle",
             "status": "covered",
@@ -17145,6 +17223,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell puts something in an unoccupied space that makes one enemy within its reach save against damage at the start of each of its caster's turns; it goes once its caster is too far away, and its caster moves it with a Magic action"
+          }
+        ],
+        "profileId": "spell.invocation-source-turn-strike-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
         ]
       }
     ],
@@ -33028,6 +33122,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The model ends every curse on the touched creature, leaves its other spells and the curses on other creatures, and ends the Concentration of a caster whose curse it kept up.",
+      "profileIds": [
+        "spell.invocation-curse-removal"
+      ],
+      "taskId": "SPELLS-L3-REMOVE-CURSE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Remove Curse from its Surface record and end Bestow Curse, with and without Concentration, and Hex, also one waiting to move from a creature at 0 Hit Points. They keep Hunter's Mark and the curses on other creatures, cast at an object and at a creature without a curse, refuse a target that isn't touched, and open Counterspell's window before the curses end. The focused MBT replays two casters who lay and remove curses in turns.",
+      "profileIds": [
+        "spell.invocation-curse-removal"
+      ],
+      "taskId": "SPELLS-L3-REMOVE-CURSE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Worn item rule-core examples cover a cloak's bonuses with and without armor and a Shield, the bracers' condition, an unattuned wearer, an item that asks for no Attunement, and an item merged with a form or on the ground.",
       "profileIds": [
         "magic-item.worn-armor-class-bonus",
@@ -33822,6 +33932,22 @@
         "spell.invocation-movement-cost-area"
       ],
       "taskId": "SPELLS-L3-PLANT-GROWTH"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model bites one enemy within 5 feet for the rolled damage on a failed save and none on a success, keeps two hounds of one caster off one creature on the same turn, removes the hound past 300 feet, and moves it up to 30 feet with the action of a turn after the casting.",
+      "profileIds": [
+        "spell.invocation-source-turn-strike-save-damage"
+      ],
+      "taskId": "SPELLS-L4-FAITHFUL-HOUND-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Faithful Hound from its Surface record and refuse records of another shape. They cast it in a space the caster sees, answer each start of the caster's turn with a bite, with nobody near or with the caster too far away, resolve the save and the 4d8 Force damage, order it with other effects of the turn's start, keep two hounds off one creature, move the hound, and end the spell after 8 hours or past 300 feet. The focused MBT replays a caster with up to two hounds among two enemies.",
+      "profileIds": [
+        "spell.invocation-source-turn-strike-save-damage"
+      ],
+      "taskId": "SPELLS-L4-FAITHFUL-HOUND"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33868,18 +33994,18 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 257,
-        "installedUnitDenominator": 257,
+        "executableUnitDenominator": 258,
+        "installedUnitDenominator": 258,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 257,
-        "profileSubsetSupportedUnits": 95,
+        "profileFactDenominator": 259,
+        "profileSubsetSupportedUnits": 97,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 155,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 154,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 60
+        "unsupportedOrOtherUnits": 59
       },
       {
         "executableUnitDenominator": 157,
@@ -59823,9 +59949,9 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future curse and spell effect removal owner",
-              "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+              "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse."
             },
-            "mechanic": "ending the curse early with Remove Curse, Dispel Magic or another effect that ends curses"
+            "mechanic": "ending the curse early with Dispel Magic"
           }
         ],
         "profileIds": [
@@ -59843,7 +59969,8 @@
           "a Wisdom Saving Throw at the start of each of the target's turns, whose failure makes it take the Dodge action",
           "1d8 extra Necrotic damage when the caster damages the target with an attack roll or a spell",
           "Concentration up to 1 minute, or 10 minutes with a level 4 slot, and no Concentration for 8 hours, 24 hours or until dispelled with a level 5, 7 or 9 slot",
-          "only the most recent casting's curse applies to a creature cursed twice"
+          "only the most recent casting's curse applies to a creature cursed twice",
+          "Remove Curse ends the curse"
         ],
         "tag": "profile-subset-supported"
       },
@@ -59875,7 +60002,7 @@
             "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
             "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts"
           ],
-          "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A130). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+          "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A130). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Remove Curse and lost Concentration end a curse early. The table says who is within reach.",
           "taskRefs": [
             "SPELLS-L3-BESTOW-CURSE"
           ],
@@ -59903,14 +60030,11 @@
       "sourceRecordPath": "packages/surface/content/bestow_curse.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-bestow-curse"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "bestow_curse"
     },
@@ -61684,7 +61808,7 @@
             "battleReadinessClosure": {
               "kind": "table-spatial-derivation",
               "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range."
+              "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied."
             },
             "mechanic": "automatic derivation of the pack's Large space, the area within 10 feet of it, which creatures it comes near and whether its caster is within 5 feet of it"
           },
@@ -62311,14 +62435,11 @@
       "sourceRecordPath": "packages/surface/content/cure_wounds.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.hit-point-restoration"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "cure_wounds"
     },
@@ -64690,14 +64811,11 @@
       "sourceRecordPath": "packages/surface/content/fireball.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "fireball"
     },
@@ -66556,14 +66674,11 @@
       "sourceRecordPath": "packages/surface/content/hex.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-marked-damage-rider"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "hex"
     },
@@ -70620,19 +70735,123 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime curse removal owner plus table target-fact owner",
+          "reason": "The runtime owns spell admission, resource spend and the end of the curses it keeps. What the caster touches is a caller-supplied target fact."
         },
-        "reason": "Remove Curse is authored and installed as an SRD Surface Spell Definition with Magic Action Spell Slot casting, Touch range, V/S components, Instantaneous duration, one creature-or-object target, all-curse ending source facts, and cursed magic item Attunement-breaking source facts. No promoted battle-runtime profile is claimed because promoted runtime still lacks an all-curses-ending cleanup owner for shared curse occurrences, and cursed magic item Attunement mutation belongs to a future curse or magic-item owner rather than this catalog admission task.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory magic-item Attunement owner",
+              "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does."
+            },
+            "mechanic": "ending a curse on an object, and breaking the owner's Attunement to a cursed magic item"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character sheet Geas and Modify Memory owners",
+              "reason": "Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them."
+            },
+            "mechanic": "ending Geas and restoring the memory that Modify Memory changed"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Stat Block curse owner",
+              "reason": "The catalog keeps these curses as text and the battle records none of them, so the table ends them."
+            },
+            "mechanic": "ending a curse that a Stat Block confers, such as a Mummy's Rotting Fist"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future familiar object touch owner",
+              "reason": "A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object."
+            },
+            "mechanic": "touching an object through a familiar"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future readied curse removal owner",
+              "reason": "The Ready action offers only the spell procedures it can release, and curse removal isn't among them."
+            },
+            "mechanic": "casting the spell as a Readied spell"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-curse-removal"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Remove Curse admission owner",
+          "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting from the authored SRD Remove Curse Unit, spending a level-3-or-higher Spell Slot",
+          "one touched creature, the caster included, or one touched object, through caller-supplied target facts",
+          "every curse of Bestow Curse and Hex on the creature ends, and its caster's Concentration with it (ASSUMPTIONS A220)",
+          "spells on the creature that aren't curses, and curses on other creatures, go on"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-REMOVE-CURSE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-curse-removal",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase ends all curses on one creature or object. The runtime owns the casting and ends the curses it keeps on the touched creature, those of Bestow Curse and Hex, with the Concentration that kept them up (ASSUMPTIONS A220). It keeps no curse on an object and can't end one item's Attunement, so what the touch does to a cursed magic item stays with the table.",
+          "taskRefs": [
+            "SPELLS-L3-REMOVE-CURSE-QNT",
+            "SPELLS-L3-REMOVE-CURSE"
+          ],
+          "title": "Spell invocation ends every curse on a touched creature",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/remove_curse.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
+      },
       "unitId": "remove_curse"
     },
     {
@@ -73940,11 +74159,13 @@
           "packages/mcp/src/animate-dead-played.test.ts",
           "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/daylight-and-darkness.test.ts",
+          "packages/mcp/src/faithful-hound-played.test.ts",
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
+          "packages/mcp/src/magic-item-tools-play.test.ts",
           "packages/mcp/src/major-image-played.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/named-hit-uses-play.test.ts",
@@ -73953,6 +74174,7 @@
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/remove-curse-played.test.ts",
           "packages/mcp/src/resilient-sphere-played.test.ts",
           "packages/mcp/src/silence-play.test.ts",
           "packages/mcp/src/suggestion-played.test.ts"
@@ -76280,14 +76502,11 @@
       "sourceRecordPath": "packages/surface/content/eldritch_blast.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-independent-attack-sequence"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/remove-curse-played.test.ts"
+        ]
       },
       "unitId": "eldritch_blast"
     },
@@ -78704,6 +78923,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts",
           "packages/mcp/src/potion-of-healing-created-play.test.ts"
         ]
       },
@@ -78764,14 +78984,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.weapon-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_weapon_1_2_or_3"
     },
@@ -78897,14 +79114,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.armor-class-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_armor_1_2_or_3"
     },
@@ -78963,14 +79177,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.armor-class-bonus-template"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_shield_1_2_or_3"
     },
@@ -79336,15 +79547,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.worn-armor-class-bonus"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.worn-saving-throw-bonus"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_ring_of_protection"
     },
@@ -79487,14 +79696,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.worn-damage-defense"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_ring_of_resistance"
     },
@@ -81868,15 +82074,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.held-charge-spellcasting"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.held-last-charge-destruction"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_wand_of_fireballs"
     },
@@ -82214,15 +82418,13 @@
         "missing": [
           {
             "place": "battle",
-            "profileId": "magic-item.held-charge-spellcasting"
-          },
-          {
-            "place": "battle",
             "profileId": "magic-item.held-last-charge-destruction"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/magic-item-tools-play.test.ts"
+        ]
       },
       "unitId": "magic_item_staff_of_healing"
     },
@@ -83542,7 +83744,7 @@
             "battleReadinessClosure": {
               "kind": "table-spatial-derivation",
               "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range."
+              "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied."
             },
             "mechanic": "automatic derivation of the guardian's Large occupied space, the area within 10 feet of it and which enemies enter it or start their turns there"
           },
@@ -84004,6 +84206,135 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/fabricate.json",
       "unitId": "fabricate"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime source-turn strike owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the caster's sight of the space, the question at the start of each of the caster's turns, the save, the damage, the move and the end of the spell. The hound's space, which creatures are enemies within 5 feet of it, and how far the caster is from it are caller-supplied facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near."
+            },
+            "mechanic": "the hound's bark at a Small or larger creature that comes within 30 feet without the password, and its Truesight"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "No battle act can target the hound or be stopped by it, so its nature is what the table tells the players."
+            },
+            "mechanic": "that only the caster sees the hound, and that it is intangible and invulnerable"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "broader ongoing Spell Effect occurrence model",
+              "reason": "Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach."
+            },
+            "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
+            "mechanic": "ending or suppressing the hound with Dispel Magic or Antimagic Field"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future owner of lasting spells without Concentration",
+              "reason": "No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle."
+            },
+            "mechanic": "dismissing the spell before its 8 hours are up"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table spatial owner",
+              "reason": "The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out."
+            },
+            "mechanic": "moving a hound that is inside an Antimagic Field's aura while its caster isn't"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-source-turn-strike-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Faithful Hound admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic action casting with a level-4-or-higher Spell Slot from the authored SRD Faithful Hound Unit for 8 hours without Concentration, in a space within 30 feet that the caster sees",
+          "at the start of each of the caster's turns, a Dexterity save for one enemy that the table says is within 5 feet of the hound, for 4d8 Force damage on a failed save and none on a success",
+          "the end of the spell once the table says at the start of the caster's turn that they are or were more than 300 feet apart, or after 8 hours",
+          "a Magic action on a later turn that moves the hound up to 30 feet",
+          "two hounds of one caster don't bite the same creature on one turn (ASSUMPTIONS A219)"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-FAITHFUL-HOUND"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-source-turn-strike-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-strike-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/source-turn-strike.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: an action spell without Concentration that puts something in an unoccupied space its caster can see, which makes one enemy within its reach save against damage at the start of each of the caster's turns, stays until the caster is too far away, and moves with the caster's Magic action on a later turn. The runtime owns the cast, whether the caster sees the space, the question at the start of the turn, the save, the damage, the move's action and length, and the end of the spell. The table places it, says which enemy it strikes, and says when the caster is too far away (ASSUMPTIONS A219).",
+          "taskRefs": [
+            "SPELLS-L4-FAITHFUL-HOUND-QNT",
+            "SPELLS-L4-FAITHFUL-HOUND"
+          ],
+          "title": "Spell invocation puts something in an unoccupied space that strikes one enemy near it at the start of each of its caster's turns, and that its caster moves with a Magic action",
+          "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/source-turn-strike.mbt.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/faithful-hound-played.test.ts"
+        ]
+      },
+      "unitId": "faithful_hound"
     },
     {
       "catalogAdmission": {
