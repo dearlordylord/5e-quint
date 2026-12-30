@@ -3,11 +3,12 @@
 // the rules text:
 // docs/design/battle-execution/experiments/damage-event-order/README.md
 import { Result } from "effect";
+import { classLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
-  characterCreature,
+  battleId,
   resolveBattleSubject,
   targetFill,
 } from "./battle-runtime.test-support.ts";
@@ -45,8 +46,10 @@ import {
   type Played,
   type Seed,
 } from "./hunt-areas-table.test-support.ts";
-import { battleId, combatantId, type CombatantId } from "./identity.ts";
-import { classLevel, discoverBattleActs, startBattle } from "./index.ts";
+import { combatantId, type CombatantId } from "./identity.ts";
+import { discoverBattleActs } from "./index.ts";
+import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { startBattle } from "./unit-profile-admission.test-support.ts";
 import {
   damageTypeChoiceFill,
   knownWillingSpellTargetFill,

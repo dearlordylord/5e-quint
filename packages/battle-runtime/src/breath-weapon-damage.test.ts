@@ -57,6 +57,7 @@ import {
   firstEndures,
   hp,
   inArea,
+  inOrder,
   keeps,
   lifeOf,
   loses,
@@ -366,6 +367,7 @@ describe.each(MODES)("a Breath Weapon and Warding Bond, %s", (_, restore) => {
       bonded(warded({ currentHp: 4 }), A, B),
       restore,
       allFail(W, ...caught),
+      { simultaneousDamageOrder: inOrder(...caught) },
     );
 
     expect([lifeOf(session, A), hp(session, B)]).toEqual([caster, ward]);

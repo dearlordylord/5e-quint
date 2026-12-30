@@ -25,7 +25,10 @@ import {
   fillsAnswerDistinctHoles,
   fillsOfKind,
 } from "./damage-lifecycle-answers.ts";
-import type { UnansweredDamage } from "./damage-relationship-decisions.ts";
+import {
+  isDamageRelationshipAnswer,
+  type UnansweredDamage,
+} from "./damage-relationship-decisions.ts";
 import { listsEachOnce } from "./lists-each-once.ts";
 
 /** One creature's damage, with everything that it and those who share it owe. */
@@ -81,12 +84,17 @@ export function dealDamageEvent<Creature extends Damaged, Result>(
     results.push(dealt.result);
     asked.push(...dealt.holeIds);
   }
-  return fillsAnswerDistinctHoles(event.fills, asked)
-    ? { tag: "ok", state, results }
-    : {
-        tag: "invalid",
-        message: "Each answer to damage must match a question that it asks.",
-      };
+  if (fillsAnswerDistinctHoles(event.fills, asked))
+    return { tag: "ok", state, results };
+  return {
+    tag: "invalid",
+    message: event.fills.some(
+      (fill) =>
+        isDamageRelationshipAnswer(fill) && !asked.includes(fill.holeId),
+    )
+      ? "Damage relationship answers require their completed damage occurrence."
+      : "Each answer to damage must match a question that it asks.",
+  };
 }
 
 /** The creatures in the order that the turn's owner gives those it matters for. */
