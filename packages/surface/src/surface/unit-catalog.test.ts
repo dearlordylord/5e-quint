@@ -4568,6 +4568,7 @@ describe("SRD Unit catalog boundary", () => {
           selection: {
             mode: "one",
             targetKinds: ["creature"],
+            visibility: "caster_can_see",
           },
           transfer: {
             onEvent: { kind: "target_drops_to_0_hp" },
@@ -5148,6 +5149,7 @@ describe("SRD Unit catalog boundary", () => {
               selection: {
                 mode: "any_number",
                 targetKinds: ["creature"],
+                visibility: "caster_can_see",
               },
             },
           },
