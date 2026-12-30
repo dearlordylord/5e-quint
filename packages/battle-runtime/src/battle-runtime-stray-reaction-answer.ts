@@ -14,8 +14,8 @@ import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 export const STRAY_REACTION_ANSWER_MESSAGE =
   "Fills sent with this Reaction must answer its questions.";
 
-export const ANSWER_AHEAD_OF_REACTION_MESSAGE =
-  "Another Reaction can be taken before this one goes on, and an answer sent now isn't asked before it. Send only the answers to the listed questions, and the others after the other Reaction, when they are asked.";
+const ANSWER_AHEAD_OF_REACTION_MESSAGE =
+  "Another Reaction comes before the rest of this one. Send the answers up to it now, and the later ones when they are asked.";
 
 /**
  * Why one of these answers is refused, or null if none is stray: without it, the Reaction would stop at

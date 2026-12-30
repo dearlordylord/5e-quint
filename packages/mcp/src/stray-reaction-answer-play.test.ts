@@ -245,19 +245,35 @@ const STRAY_FACTS: Json = {
   spatialFacts: [],
 };
 
-const STRAYS = [
+type Stray = {
+  readonly stray: string;
+  readonly fill: Json;
+  readonly refused: string;
+  /** What every spell says to it, before the Reaction's own check. */
+  readonly spellRefusal?: string;
+};
+const STRAYS: readonly Stray[] = [
   { stray: "a roll", fill: STRAY_ROLL, refused: NOT_ASKED },
   { stray: "a save", fill: STRAY_SAVE, refused: NO_CONCENTRATION_SAVE },
-  { stray: "an empty report", fill: STRAY_FACTS, refused: NOT_ASKED },
+  {
+    stray: "an empty report",
+    fill: STRAY_FACTS,
+    refused: NOT_ASKED,
+    spellRefusal:
+      "Fill targetSpatialFacts does not match the spell replay holes.",
+  },
 ];
 
 describe("a stray answer sent with a Reaction's choice", () => {
   it.each(
     REACTIONS.flatMap((reaction) =>
-      STRAYS.map(({ refused, ...stray }) => ({
+      STRAYS.map(({ refused, spellRefusal, ...stray }) => ({
         ...reaction,
         ...stray,
-        refusal: reaction.ownRefusal ?? refused,
+        refusal:
+          reaction.decision === RETALIATION
+            ? refused
+            : (spellRefusal ?? reaction.ownRefusal ?? refused),
       })),
     ),
   )(
