@@ -22,7 +22,7 @@ const revision = cwd => {
 const frozen = JSON.parse(fs.readFileSync(fixture));
 assert.equal(hash(fixture), '40d7ced8dfa3c566da7955b98e2bee0ccd054aae49b12d789e2d31517f2e520e');
 assert.equal(frozen.inputs.length, 18);
-const expectation = process.env.STABLE_EXPECTATION ?? 'gap';
+const expectation = process.env.STABLE_EXPECTATION ?? 'repaired';
 assert.ok(['gap', 'repaired'].includes(expectation), 'STABLE_EXPECTATION must be gap or repaired');
 const expectedNativeSha256 = expectation === 'repaired' ? process.env.STABLE_NATIVE_SHA256
   : 'cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061';
