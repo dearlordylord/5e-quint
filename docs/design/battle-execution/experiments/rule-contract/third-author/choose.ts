@@ -43,11 +43,15 @@ for (let i = order.length - 1; i > 0; i -= 1) {
 }
 
 /**
- * Fixed before the order was printed: a Unit is skipped only when its text has
- * none of these, so nothing in it can touch a creature in a fight.
+ * A Unit is skipped only when its text has none of these, so nothing in it can
+ * touch a creature in a fight. The first version (5f2f902061) knew neither
+ * "check" nor "cast" and read nothing of a text that is one line long, as a
+ * mastery property is. It skipped Magic Initiate, Primal Knowledge and Topple,
+ * which all matter in a fight. The correction skips nobody, so these are simply
+ * the first twelve of the shuffle.
  */
 const inBattle =
-  /attack|damage|hit points?|saving throw|\bsave\b|armor class|\bAC\b|\bspeed\b|difficult terrain|initiative|advantage|condition|invisible|reaction|bonus action|obscured|dispel|resistance|immunity/i;
+  /attack|damage|hit points?|saving throw|\bsave\b|armor class|\bAC\b|\bspeed\b|difficult terrain|initiative|advantage|condition|invisible|reaction|bonus action|obscured|dispel|resistance|immunity|ability check|\bcast\b/i;
 const units = new Map<string, { at: string; level: number }>(
   json("../vocabulary/inventory.json").units.map((unit: any) => [
     unit.id,
@@ -62,10 +66,13 @@ const text = (id: string) => {
     .slice(from - 1, to);
 };
 
+const withoutHeading = (lines: readonly string[]) =>
+  lines.filter((line) => !line.startsWith("#")).join("\n");
+
 const chosen: string[] = [];
 for (const id of order) {
   if (chosen.length === 12) break;
-  const word = inBattle.exec(text(id).slice(1).join("\n"))?.[0];
+  const word = inBattle.exec(withoutHeading(text(id)))?.[0];
   const { at, level } = units.get(id)!;
   if (word) chosen.push(id);
   console.log(
