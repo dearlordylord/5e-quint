@@ -147,6 +147,8 @@ export type Scene = Readonly<{
   rulings?: readonly RulingId[];
   /** Two scenes that differ only in one open reading or one lawful order. */
   variantOf?: Readonly<{ group: string; label: string }>;
+  /** What must be true at the start and no key of `start` can say. */
+  setUp?: string;
   start: State;
   steps: readonly Step[];
   /** Exactly the keys whose value differs from `start`. */

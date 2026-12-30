@@ -548,8 +548,21 @@ export const furtherScenes: readonly Scene[] = [
     id: "nick-keeps-the-bonus-action",
     title:
       "The Rogue's Dagger attack joins the Attack action, and the Bonus Action is still free",
-    cites: ["light", "nick", "cunningAction"],
+    cites: [
+      "light",
+      "lightExtraAttack",
+      "nick",
+      "cunningAction",
+      "fastHands",
+      "sleightOfHand",
+      "useAnObject",
+      "steadyAim",
+      "hide",
+      "bonusActionTiming",
+    ],
     rulings: ["A105"],
+    setUp:
+      "The Rogue stands in the open, 5 feet from the goblin, which sees it. It has not moved this turn. The goblin has a pouch on its belt. The Rogue carries a Bell, which takes the Utilize action to ring (`equipment.md:1324`), and no magic item.",
     start: {
       "goblinBoss.hp": 21,
       "rogue.bonusAction": "ready",
@@ -640,7 +653,14 @@ export const furtherScenes: readonly Scene[] = [
         id: "turn.bonusAction",
         decider: "rogue",
         question: "Take a Bonus Action?",
-        legal: ["dash", "disengage", "hide", "steadyAim", "decline"],
+        legal: [
+          "dash",
+          "disengage",
+          "sleightOfHand",
+          "useAnObject",
+          "steadyAim",
+          "decline",
+        ],
         answer: "disengage",
         then: { "rogue.bonusAction": "spent" },
       },

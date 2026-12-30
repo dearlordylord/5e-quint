@@ -306,6 +306,41 @@ export const quotes = {
     line: [7057, 7057],
     text: "On your turn, you can take one of the following actions as a Bonus Action: Dash, Disengage, or Hide.",
   },
+  lightExtraAttack: {
+    file: "equipment.md",
+    line: [76, 76],
+    text: "When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn.",
+  },
+  bonusActionTiming: {
+    file: "playing-the-game.md",
+    line: [689, 689],
+    text: "You choose when to take a Bonus Action during your turn unless the Bonus Action's timing is specified.",
+  },
+  sleightOfHand: {
+    file: "classes.md",
+    line: [7139, 7139],
+    text: "Make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves' Tools or to pick a pocket.",
+  },
+  useAnObject: {
+    file: "classes.md",
+    line: [7141, 7141],
+    text: "Take the Utilize action, or take the Magic action to use a magic item that requires that action.",
+  },
+  fastHands: {
+    file: "classes.md",
+    line: [7137, 7137],
+    text: "As a Bonus Action, you can do one of the following.",
+  },
+  steadyAim: {
+    file: "classes.md",
+    line: [7065, 7065],
+    text: "You can use this feature only if you haven't moved during this turn",
+  },
+  hide: {
+    file: "rules-glossary.md",
+    line: [873, 873],
+    text: "you must succeed on a DC 15 Dexterity (Stealth) check while you're Heavily Obscured or behind Three-Quarters Cover or Total Cover, and you must be out of any enemy's line of sight",
+  },
   greatWeaponFighting: {
     file: "feats.md",
     line: [101, 101],
