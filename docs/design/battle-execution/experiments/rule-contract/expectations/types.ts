@@ -159,6 +159,14 @@ export type Scene = Readonly<{
   restart: readonly Readonly<{ at: string; keep: string }>[];
 }>;
 
+/** Why an option is offered, or why one that a reader may expect is not. */
+export type Reason = Readonly<{ by: QuoteId | RulingId; so: string }>;
+/** For one choice. `offered` has exactly the options in `legal`. */
+export type OptionReasons = Readonly<{
+  offered: Readonly<Record<string, Reason>>;
+  absent: Readonly<Record<string, Reason>>;
+}>;
+
 export type WrongAnswer = Readonly<{
   scene: string;
   at: string;
