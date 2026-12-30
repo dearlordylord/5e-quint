@@ -136,6 +136,7 @@ export async function cannotCancel(
   reason:
     | "acceptedOutcome"
     | "checkpointProgress"
+    | "nestedProcedure"
     | "runtimeProcedure" = "acceptedOutcome",
 ) {
   const { json } = await table.call("read_battle_state", {});
