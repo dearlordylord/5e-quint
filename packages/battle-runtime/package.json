@@ -46,6 +46,7 @@
     "test:mbt:blur-attack-roll-defense-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/blur-attack-roll-defense-lifecycle.mbt.test.ts",
     "test:mbt:chained-attack-sequence": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/chained-attack-sequence.mbt.test.ts",
     "test:mbt:breath-weapon-damage": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/breath-weapon-damage.mbt.test.ts",
+    "test:mbt:walk-no-longer-fits": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/walk-no-longer-fits.mbt.test.ts",
     "test:mbt:touch-ray-touch": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/touch-ray-touch.mbt.test.ts",
     "test:mbt:suspended-grease-shield": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/suspended-grease-shield.mbt.test.ts",
     "test:mbt:trip-ray-rebuke": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/trip-ray-rebuke.mbt.test.ts",
