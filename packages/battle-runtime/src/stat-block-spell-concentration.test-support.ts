@@ -19,6 +19,7 @@ export const statBlockConcentrationCasterId = combatantId(
 
 export function statBlockConcentrationCasterRecord(
   spellReference = unitId("blur"),
+  ...otherSpellReferences: readonly (typeof spellReference)[]
 ): StatBlockRecord {
   const base = statBlockRecord();
   const entry = syntheticSpellcastingProcedureEntry();
@@ -45,7 +46,10 @@ export function statBlockConcentrationCasterRecord(
               {
                 kind: "at_will",
                 resourceRefs: { kind: "none" },
-                spells: [{ spellId: spellReference }],
+                spells: [
+                  { spellId: spellReference },
+                  ...otherSpellReferences.map((spellId) => ({ spellId })),
+                ],
               },
             ],
           },

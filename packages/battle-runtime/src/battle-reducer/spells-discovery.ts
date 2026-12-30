@@ -11,6 +11,8 @@ import {
 } from "../creature-spell-procedure.ts";
 import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
+import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
+import { broughtIntoReach } from "./spell-cast-declaration.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -343,6 +345,25 @@ function naturalSpellActTurnResourceAvailable(
   );
 }
 
+/**
+ * The offer names the questions that the casting will ask, and only the targets
+ * that its caster reaches before the old spell ends.
+ */
+function battleThatCastingAsksOf(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): BattleState {
+  const started = stateAfterConcentrationCastingStarts(
+    state,
+    actorId,
+    invocation,
+  );
+  return broughtIntoReach(state, started, actorId).length === 0
+    ? started
+    : state;
+}
+
 export function discoverSupportedSpellInvocations(
   state: BattleState,
   actorId: CombatantId,
@@ -405,7 +426,7 @@ export function discoverSupportedSpellInvocations(
       }
       return discoverRegisteredSpellProcedureCastAct(
         executionRegistry,
-        state,
+        battleThatCastingAsksOf(state, actorId, executionInvocation),
         actorId,
         executionInvocation,
       );

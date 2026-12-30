@@ -395,9 +395,8 @@
       "module/binding:rollModifierSpellEffectSelection": 14
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
-      "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 25,
-      "module/binding:resolveSpellActInternal": 151,
+      "module/binding:resolveBonusActionSpellAct": 24,
+      "module/binding:resolveSpellActInternal": 149,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {

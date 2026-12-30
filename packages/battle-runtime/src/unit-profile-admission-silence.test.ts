@@ -23,8 +23,10 @@ import {
   silenceBattle,
   silenceFill,
   silenceSpellId,
+  silencedBy,
   withSilence,
 } from "./soundless-area.test-support.ts";
+import { withState } from "./confusion.test-support.ts";
 import { soundlessAreas } from "./battle-reducer/soundless-area.ts";
 import { resolveBattleConcentrationDamage } from "./battle-reducer/damage-apply.ts";
 import {
@@ -270,12 +272,27 @@ describe("casting a soundless area", () => {
   });
 
   test("refuses the name of an area that still stands", () => {
-    expect(castSilence(withSilence(silenceBattle(), []))).toMatchObject({
+    const session = silenceBattle();
+    const standing = withState(
+      session,
+      silencedBy(session.state, spellTargetId, []),
+    );
+    expect(castSilence(standing)).toMatchObject({
       tag: "invalid",
       resolution: {
         message: "A soundless area must have a name no other one has.",
       },
     });
+  });
+
+  // rules-glossary.md:455: the old area ends as the new casting starts.
+  test("lets the caster use its own earlier area's name again", () => {
+    const { session } = requireSettled(
+      castSilence(withSilence(silenceBattle(), [spellTargetId])),
+    );
+    expect(soundlessAreas(session.state)).toMatchObject([
+      { areaId: silenceAreaId, insideIds: [] },
+    ]);
   });
 
   test("refuses an area of another kind", () => {

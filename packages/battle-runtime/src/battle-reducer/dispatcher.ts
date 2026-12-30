@@ -194,7 +194,7 @@ import {
   resolveBonusActionDashSpellAct,
   resolveBonusActionSpellAct,
   resolveSpellAct,
-} from "./spells-resolve.ts";
+} from "./spell-act-questions.ts";
 import { resolveReleaseSpellCreatedHeldObjectCommand } from "./spells-resolve-release.ts";
 import { resolveGrantedAreaSaveDamageActionCommand } from "./granted-area-save-damage.ts";
 import { resolveCompleteSuggestedActivity } from "./suggested-activity.ts";
