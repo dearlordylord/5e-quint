@@ -11,9 +11,9 @@ import {
   misses,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
+import { walksAwayFrom } from "./damage-reaction-battle.test-support.ts";
 import { ActSchema } from "./damage-reaction-played.test-support.ts";
 import {
-  type Answer,
   SURFACES,
   Table,
   casts,
@@ -21,62 +21,14 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import {
-  createsSanctuaryCleric,
   losesTheAttack,
   openQuestion,
   sanctuaryQuestion,
+  startsClericAndOgreBattle,
   wards,
 } from "./sanctuary-answers.test-support.ts";
 
 const CLERIC = "cleric";
-const OGRE = "ogre";
-
-async function startsBattle(table: Table) {
-  const cleric = await createsSanctuaryCleric(table, CLERIC);
-  const { refused, text } = await table.call("start_battle", {
-    battleId: "battle:sanctuary-warded-opportunity-attack",
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      {
-        kind: "characterSession",
-        characterId: cleric,
-        combatantId: CLERIC,
-        initiative: 20,
-        ammunitionStocks: [],
-      },
-      {
-        kind: "statBlock",
-        statBlockId: "stat_block_ogre",
-        combatantId: OGRE,
-        initiative: 10,
-        ammunitionStocks: [],
-        admissionSource: { kind: "encounterParticipant" },
-      },
-    ],
-  });
-  if (refused) throw new Error(text);
-}
-
-/** The Ogre walks 10 feet straight away, out of the Cleric's 5-foot reach. */
-const walksAwayFromCleric: Answer = (hole) =>
-  hole.kind === "movement"
-    ? {
-        value: {
-          speedKind: "walk",
-          path: [
-            {
-              distanceFeet: 10,
-              activity: "ordinary",
-              difficultTerrain: "none",
-              movesCloserThroughDirectionalArea: false,
-              draggedGrappledTargetIds: [],
-            },
-          ],
-          provokedOpportunityAttacks: [{ reactorId: CLERIC, distanceFeet: 5 }],
-        },
-      }
-    : undefined;
 
 const throwsJavelin = ({ summary }: typeof ActSchema.Type) =>
   summary ===
@@ -84,10 +36,13 @@ const throwsJavelin = ({ summary }: typeof ActSchema.Type) =>
 
 /** The Cleric wards itself, and the Ogre walks away from it. */
 async function ogreWalksAwayFromWardedCleric(table: Table) {
-  await startsBattle(table);
+  await startsClericAndOgreBattle(
+    table,
+    "battle:sanctuary-warded-opportunity-attack",
+  );
   await table.act(casts("Sanctuary"), [wards(CLERIC)]);
   await table.endTurn();
-  return table.act(({ label }) => label === "Move", [walksAwayFromCleric]);
+  return table.act(({ label }) => label === "Move", [walksAwayFrom(CLERIC)]);
 }
 
 describe.each(SURFACES)(

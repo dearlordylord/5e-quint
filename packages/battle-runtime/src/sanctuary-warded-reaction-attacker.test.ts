@@ -12,7 +12,6 @@ import {
   resolveBattleSubject,
   triggeredUseDecisionFill,
 } from "./battle-runtime.test-support.ts";
-import type { BattleState } from "./index.ts";
 import {
   beginReaction,
   grazeSeed,
@@ -21,8 +20,10 @@ import {
 } from "./reaction-attack.test-support.ts";
 import {
   sanctuaryCleric,
+  wardSaveFill,
   withSanctuaryOn,
 } from "./sanctuary-reaction-attacks.test-support.ts";
+import { sanctuaryWard } from "./sanctuary-ward.test-support.ts";
 
 const KINDS = [
   "opportunityAttack",
@@ -30,15 +31,12 @@ const KINDS = [
   "retaliationAttack",
 ] as const;
 
-const warded = (state: BattleState) =>
-  state.combatants
-    .get(fighterId)
-    ?.activeEffects.some(({ kind }) => kind === "targetingSaveInterdiction");
+const warded = (state: Parameters<typeof sanctuaryWard>[0]) =>
+  sanctuaryWard(state, fighterId) !== undefined;
 
 /**
  * The Fighter's Reaction attack up to its roll. A Retaliation answers the
- * Goblin's hit, which first had to pass the Fighter's ward; the ward is put
- * on the Fighter once that hit is done.
+ * Goblin's hit, so the ward is put on the Fighter after that hit.
  */
 function wardedFighterReaction(kind: (typeof KINDS)[number]) {
   if (kind === "retaliationAttack") {
@@ -80,10 +78,14 @@ describe("a warded creature's Reaction attack", () => {
         facts,
         attackRollFill(requireHole(started, "attackRoll"), MISS),
       ];
-      const graze = requireHole(
-        resolveBattleSubject({ state: started.state, subject, fills }),
-        "triggeredUseDecision",
-      );
+      const rolled = resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills,
+      });
+      const graze = requireHole(rolled, "triggeredUseDecision");
+      // The roll is made only once its questions are answered.
+      expect(rolled.tag === "needsHoles" && warded(rolled.state)).toBe(true);
       // Graze is declined, so the miss deals no damage.
       const done = requireResolved(
         resolveBattleSubject({
@@ -98,4 +100,32 @@ describe("a warded creature's Reaction attack", () => {
       expect(warded(done.state)).toBe(false);
     },
   );
+
+  test("that its target's ward makes it lose keeps the attacker's Sanctuary", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      undefined,
+      false,
+      undefined,
+      withSanctuaryOn(
+        withSanctuaryOn(
+          fighterVsGoblinBattle({ ...grazeSeed, others: [sanctuaryCleric()] }),
+        ),
+        fighterId,
+      ),
+    );
+    const ward = requireHole(started, "targetingSaveInterdictionOutcome");
+    const lost = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, wardSaveFill(ward, "losesTheAttack")],
+      }),
+    );
+    expect(warded(lost.state)).toBe(true);
+    expect(
+      lost.snapshot.combatants.find((c) => c.combatantId === fighterId)
+        ?.reactionAvailable,
+    ).toBe(false);
+  });
 });

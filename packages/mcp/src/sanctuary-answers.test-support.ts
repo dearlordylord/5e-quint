@@ -256,6 +256,37 @@ export const createsSanctuaryCleric = (table: Table, name: string) =>
     ],
   });
 
+/** Starts a battle of a Sanctuary Cleric ("cleric") and an Ogre ("ogre"). */
+export async function startsClericAndOgreBattle(
+  table: Table,
+  battleId: string,
+): Promise<void> {
+  const cleric = await createsSanctuaryCleric(table, "cleric");
+  const { refused, text } = await table.call("start_battle", {
+    battleId,
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId: cleric,
+        combatantId: "cleric",
+        initiative: 20,
+        ammunitionStocks: [],
+      },
+      {
+        kind: "statBlock",
+        statBlockId: "stat_block_ogre",
+        combatantId: "ogre",
+        initiative: 10,
+        ammunitionStocks: [],
+        admissionSource: { kind: "encounterParticipant" },
+      },
+    ],
+  });
+  if (refused) throw new Error(text);
+}
+
 const ReadyHoleSchema = Schema.Struct({
   kind: Schema.Literal("readyDeclaration"),
   responseChoices: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
