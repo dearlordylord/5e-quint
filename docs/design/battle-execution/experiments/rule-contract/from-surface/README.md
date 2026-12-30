@@ -153,7 +153,7 @@ The [third consilium](https://github.com/dearlordylord/5e-quint/blob/docs/1349-c
 
 1. **Drop handwritten rule files for the first slice.** Shield and Uncanny Dodge, its two rules, compile whole from their records to the same statements. A second description of them buys nothing.
 2. **Don't plan a full compiler.** It would grow by 2.8 pieces for each remaining Unit.
-3. **Let the kernel read laws and hand the rest on.** This fits the boundary that the consilium drew. It also shows the price: 218 law pieces for the whole catalog, 13 for half of it.
+3. **Let the kernel read laws and hand the rest on.** This fits the boundary that the consilium drew. It also shows the price: 13 further pieces for half of the catalog and 218 for all of it, which are the 212 laws and the 6 words that Surface has to repair.
 4. **Repair the words with two meanings in Surface first.** A kernel that reads word by word is wrong wherever only the shape decides. Three repairs concern 19 records: say whose attack a roll mode concerns, tell extra damage from damage, and say whether what lasts depends on the first save.
 5. **Treat missing sight as a Surface gap** and not as something for a compiler to guess.
 
