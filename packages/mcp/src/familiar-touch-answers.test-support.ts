@@ -2,6 +2,9 @@
 import { Schema } from "effect";
 import type { Answer } from "./damage-reaction-table.test-support.ts";
 
+export const TOUCH_REFUSAL =
+  "Companion touch delivery requires a table fact that the familiar can deliver the Touch spell to the selected target.";
+
 const FamiliarTouchHoleSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Struct({
     kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
@@ -47,3 +50,14 @@ export const touchesThroughFamiliar =
       ],
     };
   };
+
+/** The familiar is within the range that lets it deliver the touch. */
+export const connects: Answer = (hole) =>
+  hole.kind === "spawnedCompanionConnection"
+    ? { value: { withinRange: true } }
+    : undefined;
+
+/** What the question asks the familiar's fact to name. */
+export const familiarTouchRequestOf = (hole: unknown) =>
+  Schema.decodeUnknownSync(FamiliarTouchHoleSchema)(hole)
+    .targetSpatialFactRequest;
