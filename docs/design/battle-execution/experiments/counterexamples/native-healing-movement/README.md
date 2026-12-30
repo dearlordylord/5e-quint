@@ -78,8 +78,8 @@ Chill Touch says "make a melee spell attack" and the SRD says "A few spells also
 involve melee attacks" [ptg:1088][ptg]. Shocking Grasp does the same. The choice
 is offered only by `attackDamageDispositionHole` in
 [attack-damage-apply.ts](../../../../../../packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts),
-which weapon and Unarmed Strike attacks reach. Spell attacks ask only about a
-replacement such as Relentless Endurance. I found no ruling or issue on this.
+which weapon and Unarmed Strike attacks reach. In these runs a spell attack
+asked only about a replacement such as Relentless Endurance. I found no ruling or issue on this.
 A Mace does offer the choice (hs, "knocked-out creature"), and Fire Bolt, a
 ranged attack, rightly doesn't.
 
@@ -163,8 +163,8 @@ played, which is how violation 2 was found. A Mace now does the knocking out.
   trigger". Under the other reading it is another order that nobody is asked for.
 - **Aid ending.** No battle of levels 1 to 5 lasts 8 hours, and Dispel Magic on
   Aid wasn't played. In the source the Runtime takes 5 from the current HP too,
-  so they can't exceed the maximum. The SRD doesn't say. A183 states the same
-  reading.
+  so they can't exceed the maximum, and a creature with 5 or fewer falls to 0.
+  The SRD doesn't say. A183 states the same reading.
 - **Falls** are reported by the table. Thunderwave off a ledge is two reports,
   so only the landing was played.
 - **Readied healing.** The two fixture sets that need it (Cure Wounds between two
@@ -183,8 +183,8 @@ pnpm exec vitest run src/native-healing-scenes.test.ts src/native-movement-scene
 pnpm exec vitest run src/native-healing-violations.test.ts src/native-movement-violations.test.ts
 ```
 
-The first command passes. The second fails on purpose: NRED tests are red and
-their NCTL controls pass.
+The first command passes all 40 tests. The second fails on purpose: 9 tests are
+red and their 5 controls pass.
 
 [hs]: ../../../../../../packages/battle-runtime/src/native-healing-scenes.test.ts
 [hv]: ../../../../../../packages/battle-runtime/src/native-healing-violations.test.ts

@@ -484,7 +484,14 @@ describe("Hold Person when its caster drops before the target's save", () => {
   };
   test("the spell is over, so no save is asked", () => {
     const at = held();
-    at.attack("Mace", aim(wizard), roll(15), dice([3]), drop("ordinaryDamage"));
+    at.attack(
+      "Mace",
+      aim(wizard),
+      roll(15),
+      dice([3]),
+      drop("ordinaryDamage"),
+      concentrates(true),
+    );
     expect(at.conditions(orc)).toEqual([]);
     at.endTurn();
     at.asked();

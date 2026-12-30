@@ -53,7 +53,6 @@ import {
 import type { BattleCreatureState } from "./battle-state-execution.ts";
 import {
   knownWillingSpellTargetFill,
-  knownWillingSpellTargetListFill,
   linkedDefenseResistanceDamageShareSpellTargetFill,
   spellTargetFill,
   spellTargetListFill,
@@ -133,25 +132,23 @@ export const aim = (targetId: CombatantId, distanceFeet = 5): Answer =>
 /** A friend's own target, willing where the spell asks. */
 export const aimWilling = (targetId: CombatantId): Answer =>
   answer("targetChoice", (hole) => {
-    const fill = asksWillingness(hole)
-      ? knownWillingSpellTargetFill
-      : spellTargetFill;
+    const fill =
+      hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget === true
+        ? knownWillingSpellTargetFill
+        : spellTargetFill;
     return fill(hole, "", spellCaster(hole), targetId);
   });
 
-/** The creatures a spell names, willing where the spell asks. */
+/** The creatures a spell names. */
 export const aimAt = (...targetIds: readonly CombatantId[]): Answer =>
-  answer("spellTargetList", (hole, state) => {
-    const fill = asksWillingness(hole)
-      ? knownWillingSpellTargetListFill
-      : spellTargetListFill;
-    return fill(
+  answer("spellTargetList", (hole, state) =>
+    spellTargetListFill(
       hole,
       snapshotBattle(state).currentActorId,
-      "native-healing",
+      "native-scene",
       targetIds,
-    );
-  });
+    ),
+  );
 
 /** Warding Bond's touch: willing, both wearing the rings. */
 export const bonds = (targetId: CombatantId): Answer =>
@@ -163,12 +160,6 @@ export const bonds = (targetId: CombatantId): Answer =>
       targetId,
     ),
   );
-
-const asksWillingness = (hole: {
-  readonly spellTargetSpatialFactRequest?: {
-    readonly requiresKnownWillingTarget?: true;
-  };
-}) => hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget === true;
 
 function spellCaster(hole: HoleOf<"targetChoice">): CombatantId {
   const casterId = hole.spellTargetSpatialFactRequest?.casterId;
