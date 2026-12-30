@@ -32,6 +32,7 @@ import {
   supportedBattleUnitRef,
   testMovementPath,
   unitLibrary,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   A,
@@ -48,12 +49,18 @@ import {
 } from "./hunt-reactions-table.test-support.ts";
 import {
   battleAreaId,
+  battleLineDirectionId,
   battleTablePositionId,
   combatantId,
   type CombatantId,
 } from "./identity.ts";
 import { optionalProperty } from "./optional-property.ts";
-import { spikeGrowthAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  directedMoveDirectionChoiceFill,
+  spellTargetListFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const E = combatantId("E");
 const rayOfFrost = spells([], 1, ["ray_of_frost"]);
@@ -583,4 +590,123 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       expect(t.feetSpent(B)).toBe(0);
     },
   );
+
+  // The other walks let nobody react to the spikes, but they end the same way: the
+  // table is told the feet that the creature really went. Each is 15 feet, for 30.
+  describe("a walk of 15 feet that ends after 5, with its creature at 0", () => {
+    const dropsAfter5Feet = (t: HuntTable) => {
+      hurts(t, [2, 2]);
+      if (t.asks() === "savingThrowOutcome") t.save(A, false);
+      expect(t.asks()).toBe("nothing");
+      expect(t.hp(A)).toBe(0);
+      isDying(t);
+      expect(t.moves()).toEqual([{ moverId: A, feet: 10 }]);
+    };
+    const commandOffered = (t: HuntTable, command: string) => {
+      const act = t
+        .acts()
+        .find(
+          ({ subject }) =>
+            subject.tag === "runtimeCommand" && subject.command === command,
+        );
+      if (act === undefined) throw new Error(`Expected ${command}.`);
+      return act.subject;
+    };
+    const casterOf = (spellId: string, spellLevel: 3 | 4): Traits => ({
+      spellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord(spellId)],
+        spellSlots: [{ spellLevel, count: 1 }],
+      }),
+    });
+
+    test("a readied step", () => {
+      const t = among(
+        saved,
+        druid(D, 50),
+        person(A, 30, 8, { currentHp: 3 }),
+        person(B, 20, 40),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      t.ready(A, ({ kind }) => kind === "movement");
+      t.endTurn(A);
+      t.trigger(B, A);
+      t.take(A, "releaseReadiedMovement");
+      t.answer(pathThrough(t, [[D, 15]], [inside(15)]));
+      dropsAfter5Feet(t);
+      expect(t.feetSpent(A)).toBe(0);
+    });
+
+    test("the flight from Fear", () => {
+      const t = among(
+        saved,
+        druid(D, 50),
+        person(E, 40, 40, casterOf("fear", 3)),
+        person(A, 30, 8, { currentHp: 3 }),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      t.cast("fear");
+      t.save(A, false, E);
+      t.endTurn(E);
+      t.begin(commandOffered(t, "executeCompelledFlee"));
+      const fill = pathThrough(t, [[D, 15]], [inside(15)]);
+      if (fill.value.brutalStrikeForcefulBlow !== undefined)
+        throw new Error("Expected an ordinary route.");
+      t.answer({
+        ...fill,
+        value: {
+          ...fill.value,
+          compelledFlee: {
+            kind: "compelledFleeFastestAvailableRouteAwayFromSource",
+            canGoNoFarther: true,
+          },
+        },
+      });
+      dropsAfter5Feet(t);
+      expect(t.feetSpent(A)).toBe(10);
+    });
+
+    test("the way that Compulsion names", () => {
+      const north = battleLineDirectionId("north");
+      const t = among(
+        saved,
+        druid(D, 50),
+        person(E, 40, 40, casterOf("compulsion", 4)),
+        person(A, 30, 8, { currentHp: 3 }),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      t.cast("compulsion");
+      t.answer(
+        spellTargetListFill(t.hole("spellTargetList"), E, "compulsion", [A]),
+      );
+      t.save(A);
+      t.begin(commandOffered(t, "designateDirectedMove"));
+      t.answer(
+        directedMoveDirectionChoiceFill(
+          t.hole("directedMoveDirectionChoice"),
+          north,
+        ),
+      );
+      t.endTurn(E);
+      t.begin(commandOffered(t, "executeDirectedMove"));
+      const fill = pathThrough(t, [[D, 15]], [inside(15)]);
+      if (fill.value.brutalStrikeForcefulBlow !== undefined)
+        throw new Error("Expected an ordinary route.");
+      t.answer({
+        ...fill,
+        value: {
+          ...fill.value,
+          directedMove: {
+            kind: "directedMoveSafestRouteInDirection",
+            directionId: north,
+          },
+        },
+      });
+      dropsAfter5Feet(t);
+      expect(t.feetSpent(A)).toBe(10);
+    });
+  });
 });
