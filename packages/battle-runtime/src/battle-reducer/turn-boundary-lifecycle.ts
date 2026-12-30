@@ -113,7 +113,12 @@ import {
   holeInstanceKey,
   type HoleInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { Hp, movementFeet, type Round as RoundType } from "@dnd/shared/types";
+import {
+  Hp,
+  movementFeet,
+  type ReadonlyNonEmptyArray,
+  type Round as RoundType,
+} from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { Match } from "effect";
 import * as Result from "effect/Result";
@@ -354,7 +359,6 @@ import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 import {
   collectTurnBoundaryHoleFills,
   firstMissingEndTurnSaveHoleFrontier,
-  firstMissingTurnBoundaryDamageHoleFrontier,
   type BattleTurnBoundaryStartTurnOccurrence,
   turnBoundaryNeedsHolesResult,
 } from "./turn-boundary-hole-frontier.ts";
@@ -1365,7 +1369,7 @@ function resetStartingTurnCombatants(
   );
 }
 
-type OutgoingTurnFills = {
+type OutgoingTurnSaves = {
   readonly state: BattleState;
   readonly hitPointBudgetConditionRepeatSaves: readonly Extract<
     BattleFill,
@@ -1387,36 +1391,18 @@ type OutgoingTurnFills = {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >[];
-  readonly spellTurnEndDamageRolls: readonly Extract<
-    BattleFill,
-    { readonly kind: "rolledDice" }
-  >[];
-  readonly spellDamageReductionRolls: readonly BattleRolledDiceFill[];
-  readonly endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[];
-  readonly concentrationSavingThrows: readonly Extract<
-    BattleFill,
-    { readonly kind: "concentrationSavingThrow" }
-  >[];
-  readonly damageDispositions: readonly Extract<
-    BattleFill,
-    { readonly kind: "attackDamageDisposition" }
-  >[];
 };
 
 /**
- * End Turn's outgoing work, for the actor ending its turn: a long casting that
- * must fail, end-of-turn repeat saves and damage, what expires at the end of
- * that turn, and suffocating. The next participant isn't chosen yet.
+ * End Turn's outgoing work up to its damage, for the actor ending its turn: a
+ * long casting that must fail, and the end-of-turn repeat saves.
  */
-function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
-  const actorId = currentActorId(fills.state);
-  const round = fills.state.initiative.round;
-  const state = outgoingLongCastMustFail(fills.state, { actorId, round })
-    ? breakBattleConcentration(fills.state, actorId)
-    : fills.state;
+function battleAfterOutgoingTurnSaves(saves: OutgoingTurnSaves): BattleState {
+  const actorId = currentActorId(saves.state);
+  const round = saves.state.initiative.round;
+  const state = outgoingLongCastMustFail(saves.state, { actorId, round })
+    ? breakBattleConcentration(saves.state, actorId)
+    : saves.state;
   const stateAfterHitPointBudgetConditionRepeatSaves =
     applyHitPointBudgetConditionRepeatSaveFills(
       {
@@ -1429,53 +1415,47 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
       },
       actorId,
       round,
-      fills.hitPointBudgetConditionRepeatSaves,
+      saves.hitPointBudgetConditionRepeatSaves,
     );
   const combatantsAfterConditionEndTurnSaves = applyConditionEndTurnSaveFills(
     stateAfterHitPointBudgetConditionRepeatSaves.combatants,
     actorId,
-    fills.conditionEndTurnSaves,
+    saves.conditionEndTurnSaves,
   );
   const combatantsAfterConditionCountedEndTurnSaves =
     applyConditionCountedEndTurnSaveFills(
       combatantsAfterConditionEndTurnSaves,
       actorId,
-      fills.conditionCountedEndTurnSaves,
+      saves.conditionCountedEndTurnSaves,
     );
   const combatantsAfterSaveGatedTurnConstraintRepeatSaves =
     applyTurnConstraintEndTurnSaveFills(
       { ...state, combatants: combatantsAfterConditionCountedEndTurnSaves },
       combatantsAfterConditionCountedEndTurnSaves,
       actorId,
-      fills.turnConstraintEndTurnSaves,
+      saves.turnConstraintEndTurnSaves,
     );
-  const combatantsAfterAbilityD20TestRepeatSaves =
-    applyD20RollModeEndTurnSaveFills(
+  return {
+    ...stateAfterHitPointBudgetConditionRepeatSaves,
+    combatants: applyD20RollModeEndTurnSaveFills(
       combatantsAfterSaveGatedTurnConstraintRepeatSaves,
       actorId,
-      fills.abilityD20TestRollModeEndTurnSaves,
-    );
-  const combatantsAfterSpellTurnEndDamage = applyEndTurnSpellDamageFills(
-    {
-      ...state,
-      combatants: combatantsAfterAbilityD20TestRepeatSaves,
-    },
-    actorId,
-    round,
-    fills,
-  ).combatants;
-  return battleAfterTurnSuffocating(
-    expireEndOfTurnTimings(
-      battleAfterHeadsGrow(
-        {
-          ...stateAfterHitPointBudgetConditionRepeatSaves,
-          combatants: combatantsAfterSpellTurnEndDamage,
-        },
-        actorId,
-      ),
-      { actorId, round },
+      saves.abilityD20TestRollModeEndTurnSaves,
     ),
-    actorId,
+  };
+}
+
+/**
+ * The end of the turn once its saves and damage are settled: what expires with
+ * it, and suffocating. The next participant isn't chosen yet.
+ */
+function finishOutgoingTurn(
+  state: BattleState,
+  turn: ParticipantTurn,
+): BattleState {
+  return battleAfterTurnSuffocating(
+    expireEndOfTurnTimings(battleAfterHeadsGrow(state, turn.actorId), turn),
+    turn.actorId,
   );
 }
 
@@ -2096,95 +2076,6 @@ function spellTurnEndDamage(
     fill: roll,
     reductionRolls,
   });
-}
-
-/**
- * The Resistance spell's die for each damage at the end of a turn whose dice
- * are right. The spell helps once per turn (spells.md:4632), so a die that an
- * earlier damage already asks for or uses isn't asked again.
- */
-function endTurnDamageReductions<
-  Request extends {
-    readonly effect: SpellTurnEndDamageEffect;
-    readonly roll: Extract<BattleFill, { readonly kind: "rolledDice" }>;
-  },
->(
-  state: BattleState,
-  actor: BattleCreatureState,
-  requests: readonly Request[],
-  fills: readonly BattleFill[],
-) {
-  const seen = new Set<BattleHoleId>();
-  return requests.map((request) => {
-    const damageRoll = spellTurnEndDamageRoll(
-      request.effect,
-      actor.combatantId,
-    );
-    const step =
-      laterSpellDamageRollIssue(state, damageRoll, request.roll) === null
-        ? laterSpellDamageReductionStep({
-            state,
-            target: actor,
-            damageRoll,
-            fill: request.roll,
-            fills,
-          })
-        : ({ tag: "none", holes: [] } as const);
-    if (step.tag === "none") return { ...request, step };
-    const id =
-      step.tag === "answered" ? step.holes[0].holeId : step.hole.holeId;
-    if (seen.has(id))
-      return { ...request, step: { tag: "none" as const, holes: [] as const } };
-    seen.add(id);
-    return { ...request, step };
-  });
-}
-
-/**
- * The end-of-turn damages to the creature ending its turn, with the
- * Resistance dice still to ask and the dice answered.
- */
-function endTurnDamageOccurrences<
-  Request extends {
-    readonly effect: SpellTurnEndDamageEffect;
-    readonly roll: Extract<BattleFill, { readonly kind: "rolledDice" }>;
-  },
->(
-  state: BattleState,
-  actor: BattleCreatureState | undefined,
-  requests: readonly Request[],
-  fills: readonly BattleFill[],
-) {
-  if (actor === undefined)
-    return {
-      occurrences: [],
-      missingReductionHoles: [],
-      reductionHoleIds: [],
-      reductionIssue: null,
-    };
-  const reductions = endTurnDamageReductions(state, actor, requests, fills);
-  const reductionRolls = spellDamageReductionRolls(fills);
-  return {
-    occurrences: reductions.map(({ effect, roll, step }) =>
-      projectEndTurnSpellDamageOccurrence(
-        state,
-        actor,
-        effect,
-        roll,
-        step.tag === "answered" ? reductionRolls : [],
-      ),
-    ),
-    missingReductionHoles: reductions.flatMap(({ step }) =>
-      step.tag === "needsHole" ? [step.hole] : [],
-    ),
-    reductionHoleIds: reductions.flatMap(({ step }) =>
-      step.tag === "answered" ? [step.holes[0].holeId] : [],
-    ),
-    reductionIssue:
-      reductions.flatMap(({ step }) =>
-        step.tag === "invalid" ? [step.issue] : [],
-      )[0] ?? null,
-  };
 }
 
 function spellTurnEndDamageDownstreamHoles<
@@ -4199,51 +4090,26 @@ function startTurnDamageEffectForResolution(
   );
 }
 
-type EndTurnDamageFills = Pick<
-  OutgoingTurnFills,
-  | "spellTurnEndDamageRolls"
-  | "spellDamageReductionRolls"
-  | "concentrationSavingThrows"
-  | "damageDispositions"
-  | "endTurnSaveGatedConditionWithRepeatDamageRepeatSaves"
->;
-
-function applyEndTurnSpellDamageFills(
-  state: BattleState,
-  actorId: CombatantId,
-  round: RoundType,
-  fills: EndTurnDamageFills,
-): BattleState {
-  const actor = state.combatants.get(actorId);
-  const effects: readonly SpellTurnEndDamageEffect[] = [
-    ...spellTurnEndDamageEffects(actor, actorId, round),
-    ...endTurnSaveOrDamageEffects(actor),
-  ];
-  return effects.reduce((nextState, effect) => {
-    const hole = spellTurnEndDamageRollHole(nextState, actorId, effect);
-    const roll = spellTurnEndDamageRollFor(fills.spellTurnEndDamageRolls, hole);
-    const target = nextState.combatants.get(actorId);
-    return roll === undefined || target === undefined
-      ? nextState
-      : applyEndTurnSpellDamageOccurrence(
-          actorId,
-          projectEndTurnSpellDamageOccurrence(
-            nextState,
-            target,
-            effect,
-            roll,
-            fills.spellDamageReductionRolls,
-          ),
-          fills,
-        );
-  }, state);
-}
+type EndTurnDamageFills = {
+  readonly concentrationSavingThrows: readonly Extract<
+    BattleFill,
+    { readonly kind: "concentrationSavingThrow" }
+  >[];
+  readonly damageDispositions: readonly Extract<
+    BattleFill,
+    { readonly kind: "attackDamageDisposition" }
+  >[];
+  readonly endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: readonly Extract<
+    BattleFill,
+    { readonly kind: "savingThrowOutcome" }
+  >[];
+};
 
 function projectEndTurnSpellDamageOccurrence(
   state: BattleState,
   target: BattleCreatureState,
   effect: SpellTurnEndDamageEffect,
-  roll: EndTurnDamageFills["spellTurnEndDamageRolls"][number],
+  roll: BattleRolledDiceFill,
   reductionRolls: readonly BattleRolledDiceFill[],
 ) {
   const damage = spellTurnEndDamage(
@@ -6439,7 +6305,7 @@ function resolveSeededSelfRestorationEndTurn(
     accepted,
   });
   if (traversal.kind === "invalid") return reject();
-  if (traversal.kind === "needsHole") return request(traversal.hole);
+  if (traversal.kind === "needsHoles") return request(traversal.holes[0]);
   const result = resolveStartTurnAfterEndTurn(
     resolution,
     input.parent,
@@ -6478,7 +6344,7 @@ function traverseSeededOutgoingOccurrences(input: {
           );
     if (step.kind === "invalid") return step;
     accepted.push(...step.accepted);
-    if (step.kind === "needsHole") return step;
+    if (step.kind === "needsHoles") return step;
     settledRoutes.push(...(step.routeEvents ?? []));
     state = step.state;
   }
@@ -6721,8 +6587,8 @@ function resolveSeededSelfRestorationChoice(
   const [fill] = fills;
   if (fill === undefined)
     return {
-      kind: "needsHole",
-      hole: { ...choice, conditions: current },
+      kind: "needsHoles",
+      holes: [{ ...choice, conditions: current }],
       accepted: [],
     };
   if (fills.length !== 1 || fill.holeId !== choice.holeId)
@@ -6805,10 +6671,10 @@ function seededOutgoingEffectOccurrenceOption({
 }
 
 type SeededOutgoingEffectStep =
-  | { readonly kind: "invalid" }
+  | { readonly kind: "invalid"; readonly message?: string }
   | {
-      readonly kind: "needsHole";
-      readonly hole: BattleOrdinaryHole;
+      readonly kind: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
       readonly accepted: readonly EndTurnFillIdentity[];
     }
   | {
@@ -7042,7 +6908,7 @@ function admitOrderedRepeatSave(
     readonly effectRef: BattleEffectExecutionRef;
   }>["validate"],
 ):
-  | Extract<SeededOutgoingEffectStep, { kind: "invalid" | "needsHole" }>
+  | Extract<SeededOutgoingEffectStep, { kind: "invalid" | "needsHoles" }>
   | {
       readonly kind: "admitted";
       readonly fill: Extract<BattleFill, { kind: "savingThrowOutcome" }>;
@@ -7054,7 +6920,8 @@ function admitOrderedRepeatSave(
     (fill) => fill.kind === "savingThrowOutcome",
   );
   const fill = savingThrowOutcomeFillThatStandsFor(savingThrows, hole);
-  if (fill === undefined) return { kind: "needsHole", hole, accepted: [] };
+  if (fill === undefined)
+    return { kind: "needsHoles", holes: [hole], accepted: [] };
   if (
     matching.length !== 1 ||
     fill.relationshipFacts !== undefined ||
@@ -7139,7 +7006,11 @@ function admitSeededOutgoingDamageRoll(
     .filter((fill) => fill.holeId === rollHole.holeId);
   const [roll] = rollFills;
   if (roll === undefined)
-    return { kind: "needsHole" as const, hole: rollHole, accepted: [] };
+    return {
+      kind: "needsHoles" as const,
+      holes: [rollHole] as const,
+      accepted: [],
+    };
   if (
     rollFills.length !== 1 ||
     laterSpellDamageRollIssue(
@@ -7180,11 +7051,12 @@ function admitSeededOutgoingDamageReduction(
         });
   if (step.tag === "needsHole")
     return {
-      kind: "needsHole" as const,
-      hole: step.hole,
+      kind: "needsHoles" as const,
+      holes: [step.hole] as const,
       accepted: [roll],
     };
-  if (step.tag === "invalid") return { kind: "invalid" as const };
+  if (step.tag === "invalid")
+    return { kind: "invalid" as const, message: step.issue };
   return { kind: "admitted" as const, roll, accepted: step.holes };
 }
 
@@ -7218,7 +7090,7 @@ function settleSeededOutgoingDamage(
   );
   if (repeatSave.kind === "invalid") return repeatSave;
   accepted.push(...repeatSave.accepted);
-  if (repeatSave.kind === "needsHole") return { ...repeatSave, accepted };
+  if (repeatSave.kind === "needsHoles") return { ...repeatSave, accepted };
   const concentration = admitSeededOutgoingDamageConcentration(
     effect,
     occurrence,
@@ -7226,7 +7098,8 @@ function settleSeededOutgoingDamage(
   );
   if (concentration.kind === "invalid") return concentration;
   accepted.push(...concentration.accepted);
-  if (concentration.kind === "needsHole") return { ...concentration, accepted };
+  if (concentration.kind === "needsHoles")
+    return { ...concentration, accepted };
 
   const disposition = admitSeededOutgoingDamageDisposition(
     effect,
@@ -7235,11 +7108,9 @@ function settleSeededOutgoingDamage(
   );
   if (disposition.kind === "invalid") return disposition;
   accepted.push(...disposition.accepted);
-  if (disposition.kind === "needsHole") return { ...disposition, accepted };
+  if (disposition.kind === "needsHoles") return { ...disposition, accepted };
 
   const settled = applyEndTurnSpellDamageOccurrence(actorId, occurrence, {
-    spellTurnEndDamageRolls: [roll],
-    spellDamageReductionRolls: reductionRolls,
     concentrationSavingThrows: concentration.accepted,
     damageDispositions: disposition.accepted,
     endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: repeatSave.accepted,
@@ -7255,6 +7126,53 @@ function settleSeededOutgoingDamage(
         accepted,
       )
     : { kind: "resolved", state: settled, accepted };
+}
+
+type DueEndTurnDamage = {
+  readonly effect: SpellTurnEndDamageEffect;
+  readonly hole: BattleSpellTurnEndDamageRollHole;
+};
+
+/**
+ * The due damages one after another, each on the battle that the turn's saves
+ * and the damage before it left. An effect that ended meanwhile deals nothing.
+ */
+function settleDueEndTurnDamages(
+  afterSaves: BattleState,
+  turn: ParticipantTurn,
+  due: readonly DueEndTurnDamage[],
+  fills: readonly BattleFill[],
+): SeededOutgoingEffectStep {
+  const accepted: EndTurnFillIdentity[] = [];
+  let state = afterSaves;
+  for (const { effect, hole } of due) {
+    const target = state.combatants.get(turn.actorId);
+    if (
+      target === undefined ||
+      !target.activeEffects.some(
+        ({ effectRef }) => effectRef === effect.effectRef,
+      )
+    )
+      continue;
+    const roll = spellTurnEndDamageRollFor(fills, hole);
+    if (roll === undefined)
+      return { kind: "needsHoles", holes: [hole], accepted };
+    const play = admitSeededOutgoingDamageReduction(
+      state,
+      turn.actorId,
+      effect,
+      roll,
+      fills,
+    );
+    const step =
+      play.kind === "admitted"
+        ? settleSeededOutgoingDamage(state, turn, target, effect, play, fills)
+        : play;
+    if (step.kind !== "resolved") return step;
+    accepted.push(...step.accepted);
+    state = step.state;
+  }
+  return { kind: "resolved", state, accepted };
 }
 
 function admitSeededOutgoingDamageRepeatSave(
@@ -7283,19 +7201,13 @@ function admitSeededOutgoingDamageRepeatSave(
       savingThrows,
     ),
   });
-  if (repeatCheck.tag === "invalid") return { kind: "invalid" as const };
+  if (repeatCheck.tag === "invalid")
+    return { kind: "invalid" as const, message: repeatCheck.message };
   if (repeatCheck.tag === "needsHoles") {
-    const [missingHole] = spellTurnEndDamageDownstreamHoles(
-      effect,
-      repeatCheck.holes,
-    );
-    return missingHole === undefined
-      ? { kind: "invalid" as const }
-      : {
-          kind: "needsHole" as const,
-          hole: missingHole,
-          accepted: repeatFills,
-        };
+    const holes = spellTurnEndDamageDownstreamHoles(effect, repeatCheck.holes);
+    return isReadonlyArrayNonEmpty(holes)
+      ? { kind: "needsHoles" as const, holes, accepted: repeatFills }
+      : { kind: "invalid" as const };
   }
 
   return { kind: "admitted" as const, accepted: repeatFills };
@@ -7316,15 +7228,15 @@ function admitSeededOutgoingDamageConcentration(
   );
   if (!distinctEndTurnFillIds(concentrationSavingThrows))
     return { kind: "invalid" as const };
-  const missingConcentration = concentrationHoles.find(
+  const missingConcentration = concentrationHoles.filter(
     (hole) =>
       concentrationSavingThrowFillFor(concentrationSavingThrows, hole) ===
       undefined,
   );
-  if (missingConcentration !== undefined)
+  if (isReadonlyArrayNonEmpty(missingConcentration))
     return {
-      kind: "needsHole" as const,
-      hole: missingConcentration,
+      kind: "needsHoles" as const,
+      holes: missingConcentration,
       accepted: concentrationSavingThrows,
     };
   if (concentrationSavingThrows.length !== concentrationHoles.length)
@@ -7346,20 +7258,18 @@ function admitSeededOutgoingDamageDisposition(
     fills.filter((fill) => fill.kind === "attackDamageDisposition"),
     dispositionHoles,
   );
-  if (
-    damageDispositionFillsValidation({
-      holes: dispositionHoles,
-      fills: damageDispositions,
-    }) !== null
-  )
-    return { kind: "invalid" as const };
-  const missingDisposition = dispositionHoles.find(
+  const message = damageDispositionFillsValidation({
+    holes: dispositionHoles,
+    fills: damageDispositions,
+  });
+  if (message !== null) return { kind: "invalid" as const, message };
+  const missingDisposition = dispositionHoles.filter(
     (hole) => damageDispositionFillFor(damageDispositions, hole) === undefined,
   );
-  if (missingDisposition !== undefined)
+  if (isReadonlyArrayNonEmpty(missingDisposition))
     return {
-      kind: "needsHole" as const,
-      hole: missingDisposition,
+      kind: "needsHoles" as const,
+      holes: missingDisposition,
       accepted: damageDispositions,
     };
 
@@ -8039,7 +7949,6 @@ function resolveEndTurnCommandForParent(
       collectTurnBoundaryHoleFills(endTurnDamageRequests, (hole) =>
         spellTurnEndDamageRollFor(input.fills, hole),
       ).resolved.map(({ request, fill: roll }) => ({ ...request, roll })),
-      null,
     );
   if (sentAnswerIssue !== null) {
     return invalidResult(input.state, "invalidFill", sentAnswerIssue);
@@ -8063,22 +7972,6 @@ function resolveEndTurnCommandForParent(
   );
   const rechargeRollFill = input.fills.find(
     (fill) => fill.kind === "statBlockRechargeRoll",
-  );
-  const concentrationSavingThrowFills = input.fills.filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "concentrationSavingThrow" }
-    > => fill.kind === "concentrationSavingThrow",
-  );
-  const damageDispositionFills = input.fills.filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "attackDamageDisposition" }
-    > => fill.kind === "attackDamageDisposition",
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
@@ -8123,46 +8016,18 @@ function resolveEndTurnCommandForParent(
     dueEndTurnDamageRequests,
     (hole) => spellTurnEndDamageRollFor(input.fills, hole),
   );
-  const endTurnDamageRolls = endTurnDamageRollCollection.resolved.map(
-    ({ fill }) => fill,
-  );
-  const endTurnDamageRollRequests = endTurnDamageRollCollection.resolved.map(
-    ({ request, fill: roll }) => ({ ...request, roll }),
-  );
-  const endTurnDamage = endTurnDamageOccurrences(
-    input.state,
-    actor,
-    endTurnDamageRollRequests,
-    input.fills,
-  );
   // A wrong die is refused while other dice are still to ask: kept, it would
   // make every later answer wrong.
   const endTurnDamageRollIssue = endTurnDamageRollsIssue(
     input.state,
     actorId,
-    endTurnDamageRollRequests,
-    endTurnDamage.reductionIssue,
+    endTurnDamageRollCollection.resolved.map(({ request, fill: roll }) => ({
+      ...request,
+      roll,
+    })),
   );
   if (endTurnDamageRollIssue !== null) {
     return invalidResult(input.state, "invalidFill", endTurnDamageRollIssue);
-  }
-  const missingTurnBoundaryDamageHoles =
-    firstMissingTurnBoundaryDamageHoleFrontier({
-      endTurn: [
-        ...endTurnDamageRollCollection.missingHoles,
-        ...endTurnDamage.missingReductionHoles,
-      ],
-      startTurn: [],
-    });
-  if (isReadonlyArrayNonEmpty(missingTurnBoundaryDamageHoles)) {
-    return turnBoundaryNeedsHolesResult({
-      kind: "outgoingEndTurn",
-      state: input.state,
-      subject: input.subject,
-      endingActorId: actorId,
-      sourceTurn: outgoingFrontierSource,
-      holes: missingTurnBoundaryDamageHoles,
-    });
   }
   const turnBoundaryDamageHoleIds = new Set<BattleHoleId>(
     dueEndTurnDamageRequests.map(({ hole }) => hole.holeId),
@@ -8173,7 +8038,7 @@ function resolveEndTurnCommandForParent(
       (fill) =>
         fill.kind === "rolledDice" &&
         turnBoundaryDamageHoleIds.has(fill.holeId),
-    ).length !== endTurnDamageRolls.length
+    ).length !== endTurnDamageRollCollection.resolved.length
   ) {
     return invalidResult(
       input.state,
@@ -8182,76 +8047,6 @@ function resolveEndTurnCommandForParent(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const damageOccurrences = endTurnDamage.occurrences;
-  const endTurnSaveGatedConditionWithRepeatDamageRepeatSaveChecks =
-    damageOccurrences.map((occurrence) => {
-      const { state, target, effect, damage, damageOccurrenceKey } = occurrence;
-      const { damageAmount } = damage;
-      const check =
-        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-          state,
-          target,
-          damageAmount,
-          fills: spellTurnEndDamageDownstreamFillsForRawHoles(
-            effect,
-            occurrence.repeatSaveHoles,
-            savingThrowOutcomeFills,
-          ),
-          damageOccurrenceKey,
-        });
-      return check.tag === "invalid"
-        ? check
-        : {
-            ...check,
-            holes: spellTurnEndDamageDownstreamHoles(effect, check.holes),
-          };
-    });
-  const invalidEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveCheck =
-    endTurnSaveGatedConditionWithRepeatDamageRepeatSaveChecks.find(
-      (check) => check.tag === "invalid",
-    );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    invalidEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveCheck?.tag ===
-    "invalid"
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      invalidEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const endTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles =
-    endTurnSaveGatedConditionWithRepeatDamageRepeatSaveChecks.flatMap(
-      (check) =>
-        check.tag === "needsHoles" || check.tag === "ok"
-          ? [...check.holes]
-          : [],
-    );
-  const missingEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles =
-    endTurnSaveGatedConditionWithRepeatDamageRepeatSaveChecks.flatMap(
-      (check) => (check.tag === "needsHoles" ? [...check.holes] : []),
-    );
-  if (
-    isReadonlyArrayNonEmpty(
-      missingEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-    )
-  ) {
-    return turnBoundaryNeedsHolesResult({
-      kind: "outgoingEndTurn",
-      state: input.state,
-      subject: input.subject,
-      endingActorId: actorId,
-      sourceTurn: outgoingFrontierSource,
-      holes: missingEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-    });
-  }
-  const endTurnSaveGatedConditionWithRepeatDamageRepeatSaves =
-    fillsMatchingHoleIds(
-      savingThrowOutcomeFills,
-      endTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
-    );
   const savingThrowOutcomeHoleIds = new Set<BattleHoleId>(
     [
       ...hitPointBudgetConditionRepeatSaveHoles,
@@ -8259,7 +8054,6 @@ function resolveEndTurnCommandForParent(
       ...conditionCountedEndTurnSaveRequests.map((request) => request.hole),
       ...turnConstraintEndTurnSaveHoles,
       ...abilityD20TestEndTurnSaveHoles,
-      ...endTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
     ].map((hole) => hole.holeId),
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -8271,8 +8065,7 @@ function resolveEndTurnCommandForParent(
       conditionEndTurnSaves.length +
       conditionCountedEndTurnSaves.length +
       turnConstraintEndTurnSaves.length +
-      abilityD20TestEndTurnSaves.length +
-      endTurnSaveGatedConditionWithRepeatDamageRepeatSaves.length
+      abilityD20TestEndTurnSaves.length
   ) {
     return invalidResult(
       input.state,
@@ -8281,84 +8074,45 @@ function resolveEndTurnCommandForParent(
     );
   }
   /* v8 ignore stop -- @preserve */
-  for (const fill of endTurnSaveGatedConditionWithRepeatDamageRepeatSaves) {
-    const hole = endTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles.find(
-      (candidate) => candidate.holeId === fill.holeId,
+  const endingTurn = { actorId, round: input.state.initiative.round };
+  const damage = settleDueEndTurnDamages(
+    battleAfterOutgoingTurnSaves({
+      state: input.state,
+      hitPointBudgetConditionRepeatSaves,
+      conditionEndTurnSaves,
+      conditionCountedEndTurnSaves,
+      turnConstraintEndTurnSaves,
+      abilityD20TestRollModeEndTurnSaves: abilityD20TestEndTurnSaves,
+    }),
+    endingTurn,
+    dueEndTurnDamageRequests,
+    input.fills,
+  );
+  if (damage.kind === "invalid") {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      damage.message ??
+        "End Turn fill does not match the damage it answers for.",
     );
-    const validation = validateSingleTargetSavingThrowOutcome(
-      fill.value,
-      hole?.saveGatedConditionRepeatSave.targetId ?? actorId,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
   }
-  const turnBoundaryConcentrationHoles = damageOccurrences.flatMap(
-    ({ effect, concentrationHoles }) =>
-      spellTurnEndDamageDownstreamHoles(effect, concentrationHoles),
-  );
-  const missingConcentrationHoles = turnBoundaryConcentrationHoles.filter(
-    (hole) =>
-      concentrationSavingThrowFillFor(concentrationSavingThrowFills, hole) ===
-      undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingConcentrationHoles)) {
+  if (damage.kind === "needsHoles") {
+    // The dice still to roll are asked beside what the damage before them asks.
+    const [firstRoll, ...otherRolls] =
+      endTurnDamageRollCollection.missingHoles.filter(
+        ({ holeId }) => !damage.holes.some((hole) => hole.holeId === holeId),
+      );
+    const holes: ReadonlyNonEmptyArray<BattleOrdinaryHole> =
+      firstRoll === undefined
+        ? damage.holes
+        : [firstRoll, ...otherRolls, ...damage.holes];
     return turnBoundaryNeedsHolesResult({
       kind: "outgoingEndTurn",
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
       sourceTurn: outgoingFrontierSource,
-      holes: missingConcentrationHoles,
-    });
-  }
-  const concentrationHoleIds = new Set<BattleHoleId>(
-    turnBoundaryConcentrationHoles.map((hole) => hole.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    concentrationSavingThrowFills.filter((fill) =>
-      concentrationHoleIds.has(fill.holeId),
-    ).length !== turnBoundaryConcentrationHoles.length
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "End Turn received duplicate Concentration Saving Throw fills for turn-boundary damage.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const damageDispositionHoles = damageOccurrences.flatMap(
-    ({ effect, dispositionHoles }) =>
-      spellTurnEndDamageDownstreamHoles(effect, dispositionHoles),
-  );
-  const damageDispositionValidation = damageDispositionFillsValidation({
-    holes: damageDispositionHoles,
-    fills: fillsMatchingHoleIds(damageDispositionFills, damageDispositionHoles),
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageDispositionValidation !== null) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      damageDispositionValidation,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const missingDamageDispositionHoles = damageDispositionHoles.filter(
-    (hole) =>
-      damageDispositionFillFor(damageDispositionFills, hole) === undefined,
-  );
-  if (isReadonlyArrayNonEmpty(missingDamageDispositionHoles)) {
-    return turnBoundaryNeedsHolesResult({
-      kind: "outgoingEndTurn",
-      state: input.state,
-      subject: input.subject,
-      endingActorId: actorId,
-      sourceTurn: outgoingFrontierSource,
-      holes: missingDamageDispositionHoles,
+      holes,
     });
   }
   const incomingFillIssue = validateEndTurnFixedIncomingFillIdentities(
@@ -8367,32 +8121,16 @@ function resolveEndTurnCommandForParent(
     rechargeRollFill,
   );
   if (incomingFillIssue !== undefined) return incomingFillIssue;
-  const outgoing = finishOutgoingTurn({
-    state: input.state,
-    hitPointBudgetConditionRepeatSaves,
-    conditionEndTurnSaves,
-    conditionCountedEndTurnSaves,
-    turnConstraintEndTurnSaves,
-    abilityD20TestRollModeEndTurnSaves: abilityD20TestEndTurnSaves,
-    spellTurnEndDamageRolls: endTurnDamageRolls,
-    spellDamageReductionRolls: spellDamageReductionRolls(input.fills),
-    endTurnSaveGatedConditionWithRepeatDamageRepeatSaves,
-    concentrationSavingThrows: concentrationSavingThrowFills.filter((fill) =>
-      concentrationHoleIds.has(fill.holeId),
-    ),
-    damageDispositions: damageDispositionFills,
-  });
-  const outgoingFills: EndTurnFillIdentity[] = [
-    ...endTurnFillIdentities("savingThrowOutcome", savingThrowOutcomeHoleIds),
-    ...endTurnFillIdentities("rolledDice", turnBoundaryDamageHoleIds),
-    ...endTurnFillIdentities("rolledDice", endTurnDamage.reductionHoleIds),
-    ...endTurnFillIdentities("concentrationSavingThrow", concentrationHoleIds),
-    ...endTurnFillIdentities(
-      "attackDamageDisposition",
-      damageDispositionHoles.map((hole) => hole.holeId),
-    ),
-  ];
-  return resolveStartTurnAfterEndTurn(input, parent, outgoing, outgoingFills);
+  return resolveStartTurnAfterEndTurn(
+    input,
+    parent,
+    finishOutgoingTurn(damage.state, endingTurn),
+    [
+      ...endTurnFillIdentities("savingThrowOutcome", savingThrowOutcomeHoleIds),
+      ...endTurnFillIdentities("rolledDice", turnBoundaryDamageHoleIds),
+      ...damage.accepted,
+    ],
+  );
 }
 
 type ResolvedEndTurnSave = {
@@ -8434,24 +8172,21 @@ function endTurnSaveAnswersIssue(input: {
   return issues.find((issue) => issue !== null) ?? null;
 }
 
-/** Why the end-of-turn damage dice, or a Resistance die against them, are wrong. */
+/** Why the end-of-turn damage dice are wrong. */
 function endTurnDamageRollsIssue(
   state: BattleState,
   actorId: CombatantId,
   requests: readonly {
     readonly effect: SpellTurnEndDamageEffect;
-    readonly roll: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+    readonly roll: BattleRolledDiceFill;
   }[],
-  reductionIssue: string | null,
 ): string | null {
-  return (
-    laterSpellDamageRollsIssue(
-      state,
-      requests.map(({ effect, roll }) => ({
-        damageRoll: spellTurnEndDamageRoll(effect, actorId),
-        fill: roll,
-      })),
-    ) ?? reductionIssue
+  return laterSpellDamageRollsIssue(
+    state,
+    requests.map(({ effect, roll }) => ({
+      damageRoll: spellTurnEndDamageRoll(effect, actorId),
+      fill: roll,
+    })),
   );
 }
 

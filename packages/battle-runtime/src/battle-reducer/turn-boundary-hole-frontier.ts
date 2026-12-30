@@ -179,17 +179,6 @@ export function firstMissingEndTurnSaveHoleFrontier(
   ]);
 }
 
-type TurnBoundaryDamageHoleFrontiers = {
-  readonly endTurn: readonly BattleOrdinaryHole[];
-  readonly startTurn: readonly BattleOrdinaryHole[];
-};
-
-export function firstMissingTurnBoundaryDamageHoleFrontier(
-  frontiers: TurnBoundaryDamageHoleFrontiers,
-): readonly BattleOrdinaryHole[] {
-  return firstNonEmptyFrontier([frontiers.endTurn, frontiers.startTurn]);
-}
-
 function firstNonEmptyFrontier(
   frontiers: readonly (readonly BattleOrdinaryHole[])[],
 ): readonly BattleOrdinaryHole[] {

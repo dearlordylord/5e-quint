@@ -458,18 +458,31 @@ describe("the saves that damage at End Turn asks for", () => {
     return { ...answers, initial, repeats };
   }
 
-  test("a save for the wrong creatures is refused when sent first, and the other stays open", () => {
+  // "On a successful save, the spell ends", so the second damage asks for its
+  // save only once the first one's has failed.
+  test("a save for the wrong creatures is refused, and a failed one leaves the next damage's save", () => {
     const { resolve, initial, repeats } = laughingAndBurning();
-    const [one, other] = repeats;
-    if (one === undefined || other === undefined || repeats.length !== 2) {
-      throw new Error(`Expected two saves, got ${JSON.stringify(repeats)}.`);
+    const [one, ...more] = repeats;
+    if (
+      one === undefined ||
+      !("saveGatedConditionRepeatSave" in one) ||
+      more.length > 0
+    ) {
+      throw new Error(`Expected one save, got ${JSON.stringify(repeats)}.`);
     }
     for (const wrong of wrongTargets(one, SHARED_TARGET)) {
       expect(resolve([...initial, wrong])).toMatchObject({ tag: "invalid" });
     }
-    expect(
-      openHoles(resolve([...initial, failsSave(SHARED_TARGET)(one)])),
-    ).toEqual([other]);
+    const next = openHoles(
+      resolve([...initial, failsSave(SHARED_TARGET)(one)]),
+    );
+    expect(next).toEqual([
+      expect.objectContaining({
+        kind: "savingThrowOutcome",
+        saveGatedConditionRepeatSave: one.saveGatedConditionRepeatSave,
+      }),
+    ]);
+    expect(next[0]?.holeId).not.toBe(one.holeId);
   });
 
   /**
