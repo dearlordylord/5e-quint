@@ -4376,6 +4376,10 @@ type SubmittedOperation = Omit<
 export const ANSWER_AHEAD_OF_ROLL_MESSAGE =
   "A roll is asked again, and an answer after it answers no open question. Answer the roll first.";
 
+/** Why an answer that lies behind a Reaction window is refused. */
+export const ANSWER_AHEAD_OF_QUESTION_MESSAGE =
+  "An answer comes before its question: a creature may react first, or the act is over. Send the answers one question at a time.";
+
 function resolveOperation(
   input: OperationToResolve,
 ): BattleOperationEvaluation {
@@ -4414,8 +4418,14 @@ function unaskedReplyRefusal(
 ): InvalidResolution | null {
   for (const [index, fill] of answersOf(input.operation).entries()) {
     const asked = questionsForAnswer(input, index);
-    // After a Reaction window that the answers before it open, nobody has asked yet.
     if (asked === null) return null;
+    // A Reaction window, or the act's end, comes first: nobody has asked yet.
+    if (asked === "notAskedYet")
+      return invalidTransactionRetryResolution(
+        input.session,
+        input.transaction,
+        { reason: "invalidFill", message: ANSWER_AHEAD_OF_QUESTION_MESSAGE },
+      );
     if (
       evaluated.kind === "battleResult" &&
       evaluated.resolution.tag === "invalid" &&
@@ -4484,7 +4494,7 @@ type QuestionsForAnswer = {
 function questionsForAnswer(
   input: OperationToResolve,
   index: number,
-): QuestionsForAnswer | null {
+): QuestionsForAnswer | "notAskedYet" | null {
   const { pendingData, operation } = input;
   if (
     index === 0 &&
@@ -4499,7 +4509,7 @@ function questionsForAnswer(
 function questionsAfterAnswers(
   input: OperationToResolve,
   index: number,
-): QuestionsForAnswer | null {
+): QuestionsForAnswer | "notAskedYet" | null {
   const { operation } = input;
   const evaluated = resolveOperationAnswers({
     ...input,
@@ -4508,8 +4518,15 @@ function questionsAfterAnswers(
   const before =
     evaluated.kind === "deferredCoreReturn" ? undefined : evaluated.resolution;
   // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
-  if (before?.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
-    return index === 0 ? { holes: questionsOffered(input) } : null;
+  if (
+    before?.tag !== "needsHoles" ||
+    before.envelope.frontier.kind !== "holes"
+  ) {
+    if (index === 0) return { holes: questionsOffered(input) };
+    return before === undefined || before.tag === "invalid"
+      ? null
+      : "notAskedYet";
+  }
   const { session, envelope } = before;
   const { holes } = before.envelope.frontier;
   const answered = answersOf(operation)[index]?.holeId;
