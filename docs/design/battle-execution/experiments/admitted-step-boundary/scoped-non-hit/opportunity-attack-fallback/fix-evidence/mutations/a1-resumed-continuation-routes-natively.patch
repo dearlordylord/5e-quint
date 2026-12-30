@@ -1,0 +1,20 @@
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts
+@@ -88,7 +88,7 @@
+   resumeMarkedSecondaryAfterPrimary,
+ } from "./interrupt-execution.ts";
+ import { resolveMoveAfterMovement } from "./movement-procedures.ts";
+-import type { MoveDamageRoute } from "../move-damage-deployment.ts";
++import { MoveDamageRoute } from "../move-damage-deployment.ts";
+ import { needsHolesResult } from "./needs-holes-result.ts";
+ import { distanceAfterPushField } from "./distance-after-push.ts";
+ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
+@@ -599,7 +599,7 @@
+     movement: continuation.movement,
+     remainingFills: [],
+     // The Reaction left no answers, so this only asks for the damage roll.
+-    moveDamageRoute: input.moveDamageRoute.of(continuation.subject),
++    moveDamageRoute: MoveDamageRoute.native,
+   });
+   return result.tag !== "needsHoles" || result.frontier.kind !== "holes"
+     ? result

@@ -1,0 +1,14 @@
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1976,7 +1976,10 @@
+     },
+   );
+   return (
+-    (answer.tag === "resolved" ? results.get(answer.result) : undefined) ??
++    (answer.tag === "resolved"
++      ? (results.get(answer.result) ??
++        (answer.result as unknown as BattleResolutionResult))
++      : undefined) ??
+     refusedMoveDamage(initial)
+   );
+ }

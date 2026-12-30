@@ -1,7 +1,8 @@
-import type {
-  MoveDamageCallee,
-  MoveDamageDependencies,
-  MoveDamageDeployment,
+import {
+  isOrdinaryMove,
+  type MoveDamageDependencies,
+  type MoveDamageDeployment,
+  MoveDamageRoute,
 } from "./move-damage-deployment.ts";
 import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-healing.ts";
 import { randomUUID } from "node:crypto";
@@ -97,9 +98,9 @@ import {
   evaluateBattleRuntimeSubjectForReplay,
   evaluateCompletedSelectedCoreCall,
   openCreatureFallsRuntimeInterruptWindow,
-  resolveBattleSubject,
-  resolveBattleRuntimeSubject,
-  resolveBattleRuntimeSubjectForReplay,
+  firstQuestionOfBattleSubject,
+  resolveRoutedBattleRuntimeSubject,
+  resolveRoutedBattleRuntimeSubjectForReplay,
   currentBattleCheckpointFrontierEnvelope,
   type BattleCheckpointFrontierEnvelope,
   type BattleRuntimeResolutionResult,
@@ -1220,13 +1221,12 @@ function retainedMarkedSecondaryHasOutstandingAnswer(
   index: number,
 ): boolean {
   if (continuation.events.length !== 0) return false;
-  const pending = resolveBattleSubject({
+  const pending = firstQuestionOfBattleSubject({
     state: {
       ...state,
       interruptStack: state.interruptStack.slice(0, index + 1),
     },
     subject: continuation.subject,
-    fills: [],
   });
   return (
     pending.tag === "needsHoles" &&
@@ -1908,10 +1908,9 @@ function validateRetainedDamageConsequenceCheckpoints(
       ...state,
       interruptStack: state.interruptStack.slice(0, index + 1),
     };
-    const pending = resolveBattleSubject({
+    const pending = firstQuestionOfBattleSubject({
       state: checkpoint,
       subject: frame.continuation.participant,
-      fills: [],
     });
     if (!retainedDamageConsequenceFrontierMatches(pending, event))
       return Result.fail(
@@ -2014,7 +2013,7 @@ function retainedOriginalMoveMatchesDebit(
 }
 
 function retainedDamageConsequenceFrontierMatches(
-  pending: ReturnType<typeof resolveBattleSubject>,
+  pending: ReturnType<typeof firstQuestionOfBattleSubject>,
   event: Parameters<typeof damageRelationshipFillBelongsToEvent>[1],
 ): boolean {
   return (
@@ -2098,8 +2097,11 @@ export function restoreBattleRuntimeContinuation(
   string
 > {
   return Result.gen(function* () {
-    const { moveDamageDeployment, moveDamageCallee } =
-      yield* restoreMoveDamageDependency(continuation, moveDamageDependencies);
+    // The Move names its implementation, so its absence refuses every replay.
+    const moveDamageRoute = yield* MoveDamageRoute.bind(
+      yield* savedMoveDamageImplementation(continuation),
+      moveDamageDependencies,
+    );
     for (const retained of continuation.sessions) {
       yield* validateRetainedSession(retained);
     }
@@ -2220,7 +2222,7 @@ export function restoreBattleRuntimeContinuation(
       }
       const evaluated = resolvePendingTransactionSubject({
         transaction: { baseSession, currentSession },
-        ...optionalProperty("moveDamageCallee", moveDamageCallee),
+        moveDamageRoute,
         ...optionalProperty("procedureRoute", procedureRoute),
         subject: retained.subject,
         acceptedFills: retained.fills,
@@ -2344,7 +2346,7 @@ export function restoreBattleRuntimeContinuation(
         rootSession,
         operations,
         procedureDependencies,
-        ...optionalProperty("moveDamageDeployment", moveDamageDeployment),
+        ...optionalProperty("moveDamageDeployment", moveDamageRoute.deployment),
         ...optionalProperty("statBlockCatalog", statBlockCatalog),
       });
     }
@@ -2358,21 +2360,29 @@ export function restoreBattleRuntimeContinuation(
   });
 }
 
-function restoreMoveDamageDependency(
-  continuation: BattleRuntimeContinuation,
-  dependencies: MoveDamageDependencies,
-) {
-  const implementationId =
-    continuation.pendingReplay?.operations[0]?.moveDamageImplementationId;
-  const moveDamageDeployment =
-    implementationId === undefined
-      ? undefined
-      : { implementationId, dependencies };
-  return Result.map(
-    boundMoveDamageCallee(implementationId, dependencies),
-    (moveDamageCallee) => ({ moveDamageDeployment, moveDamageCallee }),
-  );
+/** The implementation that the saved Move began with. Nothing else can name one. */
+function savedMoveDamageImplementation({
+  pendingReplay,
+}: BattleRuntimeContinuation): Result.Result<string | undefined, string> {
+  const [root, ...later] = pendingReplay?.operations ?? [];
+  const misplaced =
+    later.some(namesMoveDamageImplementation) ||
+    (root !== undefined &&
+      namesMoveDamageImplementation(root) &&
+      !beginsOrdinaryMove(root));
+  return misplaced
+    ? Result.fail(
+        "Only the operation that begins a Move can name its damage implementation.",
+      )
+    : Result.succeed(root?.moveDamageImplementationId);
 }
+
+const namesMoveDamageImplementation = (
+  operation: PendingTransactionOperation,
+): boolean => operation.moveDamageImplementationId !== undefined;
+
+const beginsOrdinaryMove = (operation: PendingTransactionOperation): boolean =>
+  operation.kind === "ordinarySubject" && isOrdinaryMove(operation.subject);
 
 function restoredProcedureRoute(
   session: BattleRuntimeSession,
@@ -2500,7 +2510,7 @@ function replayPendingTransaction(input: {
 }
 
 function replaySelectedProcedureOperation(
-  input: Omit<OperationToResolve, "pendingData"> & {
+  input: SubmittedOperation & {
     readonly operation: PendingTransactionOperation;
   },
   dependencies: BattleProcedureDependencies,
@@ -3119,7 +3129,7 @@ function rememberPendingTransactionStep(
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
     readonly procedureSelection?: BattleProcedureSelection;
-    readonly moveDamageImplementationId?: string;
+    readonly moveDamageRoute: MoveDamageRoute;
   },
   operation: PendingTransactionOperation,
   result: BattleRuntimeTransactionResult,
@@ -3140,14 +3150,24 @@ function rememberPendingTransactionStep(
       ...optionalProperty("procedureSelection", input.procedureSelection),
       ...optionalProperty(
         "moveDamageImplementationId",
-        input.transaction === null
-          ? input.moveDamageImplementationId
-          : undefined,
+        moveDamageImplementationToSave(input),
       ),
     },
   );
   if (replay !== undefined) pendingTransactionReplay.set(next, replay);
   return result;
+}
+
+/** Only the operation that begins the Move names its implementation. */
+function moveDamageImplementationToSave({
+  transaction,
+  moveDamageRoute,
+}: Pick<OperationToResolve, "transaction" | "moveDamageRoute">):
+  | string
+  | undefined {
+  return transaction === null
+    ? moveDamageRoute.selected?.implementationId
+    : undefined;
 }
 
 function appendPendingReplayOperation(
@@ -3209,7 +3229,7 @@ export function settleBattleRuntimeTransactionWithProcedure(
 }
 
 function settleSelectedProcedureOperation(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   selected: BattleProcedureSelection & Pick<BattleProcedureRoute, "resolve">,
 ): BattleRuntimeTransactionResult {
   const checkpoint = currentInterruptCheckpoint(input.session.state);
@@ -3351,14 +3371,14 @@ type InvocationReturnOwner = {
   readonly invocation: BattleRuntimeInvocation;
 };
 function settleTransactionOperation(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
 ): BattleRuntimeTransactionResult;
 function settleTransactionOperation(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   invocation: InvocationReturnOwner,
 ): BattleRuntimeInvocationResult;
 function settleTransactionOperation(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   invocation?: InvocationReturnOwner,
 ): BattleRuntimeInvocationResult {
   const pendingRoute =
@@ -3375,8 +3395,7 @@ function settleTransactionOperation(
       invalidTransactionResolution(input.session, selected.failure),
       { tag: "selectedProcedureDependencyUnavailable" },
     );
-  const { moveDamageImplementationId, moveDamageCallee, interruptRoute } =
-    selected.success;
+  const { moveDamageRoute, interruptRoute } = selected.success;
   if (
     !selectedCoreChildCanBegin(coreWait, input.procedureRoute ?? interruptRoute)
   ) {
@@ -3394,11 +3413,7 @@ function settleTransactionOperation(
     {
       ...routedInput,
       pendingData,
-      ...optionalProperty(
-        "moveDamageImplementationId",
-        moveDamageImplementationId,
-      ),
-      ...optionalProperty("moveDamageCallee", moveDamageCallee),
+      moveDamageRoute,
     },
     operation,
     invocation,
@@ -3407,47 +3422,38 @@ function settleTransactionOperation(
 }
 
 function settlementProcedureDependencies(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   operation: BattleRuntimeTransactionOperation,
 ) {
   return Result.gen(function* () {
-    const moveDamageImplementationId = moveDamageImplementationForOperation(
-      input,
-      operation,
-    );
-    const moveDamageCallee = yield* boundMoveDamageCallee(
-      moveDamageImplementationId,
+    const moveDamageRoute = yield* MoveDamageRoute.bind(
+      moveDamageImplementationFor(input, operation),
       input.moveDamageDeployment?.dependencies,
     );
     const interruptRoute = yield* selectInterruptProcedure(input, operation);
-    return { moveDamageImplementationId, moveDamageCallee, interruptRoute };
+    return { moveDamageRoute, interruptRoute };
   });
 }
 
-function moveDamageImplementationForOperation(
-  input: Omit<OperationToResolve, "pendingData">,
+/** Chosen as a Move begins, and from then on read from what began the transaction. */
+function moveDamageImplementationFor(
+  input: SubmittedOperation,
   operation: BattleRuntimeTransactionOperation,
 ): string | undefined {
-  if (input.transaction !== null) {
-    return pendingTransactionReplay.get(input.transaction)?.operations[0]
-      .moveDamageImplementationId;
-  }
-  return operation.kind === "ordinarySubject" &&
-    operation.subject.tag === "runtimeCommand" &&
-    operation.subject.command === "move"
+  if (input.transaction !== null)
+    return pinnedMoveDamageImplementation(input.transaction);
+  return beginsOrdinaryMove(operation)
     ? input.moveDamageDeployment?.implementationId
     : undefined;
 }
 
-function boundMoveDamageCallee(
-  id: string | undefined,
-  dependencies: MoveDamageDependencies | undefined,
-): Result.Result<MoveDamageCallee | undefined, string> {
-  if (id === undefined) return Result.succeed(undefined);
-  const callee = dependencies?.get(id);
-  return callee === undefined
-    ? Result.fail("The selected Move damage dependency is unavailable.")
-    : Result.succeed(callee);
+function pinnedMoveDamageImplementation(
+  transaction: BattlePendingTransaction | null,
+): string | undefined {
+  return transaction === null
+    ? undefined
+    : pendingTransactionReplay.get(transaction)?.operations[0]
+        .moveDamageImplementationId;
 }
 
 type DeferredCoreReturn = Extract<
@@ -3528,7 +3534,7 @@ function settleDeferredCoreReturn(
   const { retry, authority, top } = claim.success;
   try {
     const { completed, last } = resumeSelectedCoreCalls(
-      session,
+      input,
       operation.kind,
       top,
       evaluated,
@@ -3608,7 +3614,10 @@ function coreReturnMatchesActivation(
 }
 
 function resumeSelectedCoreCalls(
-  session: BattleRuntimeSession,
+  {
+    session,
+    moveDamageRoute,
+  }: Pick<OperationToResolve, "session" | "moveDamageRoute">,
   kind: BattleRuntimeTransactionOperation["kind"],
   activation: CoreActivation,
   returned: DeferredCoreReturn,
@@ -3623,6 +3632,7 @@ function resumeSelectedCoreCalls(
       session,
       result: last.control.pause.resume(next.nativeResult, next.attackHit),
       route: procedureRouteWithCoreWait(last.route, last.parent),
+      moveDamageRoute,
       checkpointMode: kind === "interruptDecision" ? "interrupt" : "ordinary",
     });
     if (completed.kind !== "deferredCoreReturn") return { completed, last };
@@ -3677,7 +3687,7 @@ function selectedCoreWaitDefect(
 }
 
 function admitTransactionOperationForSettlement(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
 ): Result.Result<
   Pick<OperationToResolve, "operation" | "pendingData">,
   BattleRuntimeTransactionResult
@@ -3733,10 +3743,10 @@ function admitTransactionOperationForSettlement(
 }
 
 function transactionOperationWithProcedureRoute(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   pending: PendingProcedureRoute | undefined,
   selected: BattleProcedureRoute | undefined,
-): Omit<OperationToResolve, "pendingData"> {
+): SubmittedOperation {
   const chosen = selected ?? input.procedureRoute ?? pending?.route;
   const top = pending?.coreWait?.top;
   const route =
@@ -4015,7 +4025,7 @@ function rememberUnboundProcedureRoute(
 }
 
 function selectInterruptProcedure(
-  input: Omit<OperationToResolve, "pendingData">,
+  input: SubmittedOperation,
   operation: BattleRuntimeTransactionOperation,
 ): Result.Result<BattleProcedureRoute | undefined, string> {
   const deployment = input.interruptProcedureDeployment;
@@ -4069,7 +4079,7 @@ export function settleCreatureFallsRuntimeTransaction(
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
   return rememberPendingTransactionStep(
-    input,
+    { ...input, moveDamageRoute: MoveDamageRoute.native },
     {
       kind: "creatureFalls",
       fallingCreatureId: input.fallingCreatureId,
@@ -4094,10 +4104,37 @@ export function settleBoundBattleRuntimeResolution(input: {
       transactionValidation.failure,
     );
   }
+  const rejected = rejectedOperationResult(input);
+  if (rejected !== null) return rejected;
+  const moveDamageRoute = MoveDamageRoute.bind(
+    pinnedMoveDamageImplementation(input.transaction),
+    undefined,
+  );
+  if (Result.isFailure(moveDamageRoute))
+    return transactionDefectResult(input.resolution, {
+      tag: "selectedProcedureDependencyUnavailable",
+    });
   return settleValidatedBattleRuntimeResolution({
     ...input,
     pendingData: transactionValidation.success,
+    moveDamageRoute: moveDamageRoute.success,
   });
+}
+
+/** The refusal of an operation that the open question does not admit. */
+function rejectedOperationResult(
+  input: Pick<OperationToResolve, "session" | "transaction" | "operation">,
+): BattleRuntimeTransactionResult | null {
+  const admission = admitBattleRuntimeTransactionOperation(input);
+  return admission.tag === "admitted"
+    ? null
+    : transactionInvalidResult(
+        invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "staleSubject",
+          message: transactionOperationAdmissionMessage(admission.issue),
+        }),
+        input.transaction,
+      );
 }
 
 function settleValidatedBattleRuntimeResolution(input: {
@@ -4108,18 +4145,11 @@ function settleValidatedBattleRuntimeResolution(input: {
   readonly pendingData: BattlePendingTransactionData | null;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   readonly procedureRoute?: BattleProcedureRoute;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly coreActivation?: CoreActivation;
 }): BattleRuntimeTransactionResult {
-  const operationAdmission = admitBattleRuntimeTransactionOperation(input);
-  if (operationAdmission.tag === "rejected") {
-    return transactionInvalidResult(
-      invalidTransactionRetryResolution(input.session, input.transaction, {
-        reason: "staleSubject",
-        message: transactionOperationAdmissionMessage(operationAdmission.issue),
-      }),
-      input.transaction,
-    );
-  }
+  const rejected = rejectedOperationResult(input);
+  if (rejected !== null) return rejected;
   const { resolution } = input;
   return Match.value(resolution).pipe(
     Match.when({ tag: "invalid" }, (invalid) =>
@@ -4144,6 +4174,7 @@ function settleValidatedBattleRuntimeResolution(input: {
         transaction: input.transaction,
         operation: input.operation,
         pendingData: input.pendingData,
+        moveDamageRoute: input.moveDamageRoute,
         ...optionalProperty("coreActivation", input.coreActivation),
         ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
       }),
@@ -4160,6 +4191,7 @@ function invalidTransactionWithRetryOwner(
     readonly operation: BattleRuntimeTransactionOperation;
     readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
     readonly procedureRoute?: BattleProcedureRoute;
+    readonly moveDamageRoute: MoveDamageRoute;
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
@@ -4299,8 +4331,7 @@ function acceptedOperationBeforeInvalid(input: OperationToResolve): {
 
 type OperationToResolve = {
   readonly moveDamageDeployment?: MoveDamageDeployment;
-  readonly moveDamageImplementationId?: string;
-  readonly moveDamageCallee?: MoveDamageCallee;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
   readonly procedureSelection?: BattleProcedureSelection;
   readonly procedureRoute?: BattleProcedureRoute;
@@ -4312,6 +4343,12 @@ type OperationToResolve = {
   /** The operation was taken before, and a saved game is opened with it. */
   readonly isReplay?: true;
 };
+
+/** An operation as a host gives it, before its owner and its routes are known. */
+type SubmittedOperation = Omit<
+  OperationToResolve,
+  "pendingData" | "moveDamageRoute"
+>;
 
 export const ANSWER_AHEAD_OF_ROLL_MESSAGE =
   "A roll is asked again, and an answer after it answers no open question. Answer the roll first.";
@@ -4578,6 +4615,7 @@ function resolveOperationAnswers(
       evaluateBattleRuntimeInterrupt({
         session: input.session,
         fill,
+        moveDamageRoute: input.moveDamageRoute,
         ...optionalProperty("procedureRoute", input.procedureRoute),
       }),
     ),
@@ -4585,11 +4623,11 @@ function resolveOperationAnswers(
       if (input.transaction === null) {
         return {
           kind: "battleResult" as const,
-          resolution: resolveBattleRuntimeSubject({
+          resolution: resolveRoutedBattleRuntimeSubject({
             session: input.session,
             subject,
             fills,
-            ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+            moveDamageRoute: input.moveDamageRoute,
             ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
           }),
         };
@@ -4624,7 +4662,7 @@ function resolveOperationAnswers(
             }
             return resolvePendingTransactionSubject({
               transaction: pending,
-              ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+              moveDamageRoute: input.moveDamageRoute,
               ...optionalProperty("procedureRoute", input.procedureRoute),
               subject: pending.subject,
               acceptedFills: pending.fills,
@@ -4637,10 +4675,11 @@ function resolveOperationAnswers(
           // rejected before reaching this resolver.
           return {
             kind: "battleResult" as const,
-            resolution: resolveBattleRuntimeSubject({
+            resolution: resolveRoutedBattleRuntimeSubject({
               session: input.session,
               subject,
               fills,
+              moveDamageRoute: input.moveDamageRoute,
               ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
             }),
           };
@@ -4652,7 +4691,7 @@ function resolveOperationAnswers(
 }
 
 function resolvePendingTransactionSubject(input: {
-  readonly moveDamageCallee?: MoveDamageCallee;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly transaction: Pick<
     BattlePendingTransactionData,
@@ -4678,7 +4717,7 @@ function resolvePendingTransactionSubject(input: {
         );
   return evaluateBattleRuntimeSubjectForReplay({
     session,
-    ...optionalProperty("moveDamageCallee", input.moveDamageCallee),
+    moveDamageRoute: input.moveDamageRoute,
     ...optionalProperty("procedureRoute", input.procedureRoute),
     subject: input.subject,
     fills: preparePendingSubjectFills({
@@ -5171,6 +5210,7 @@ type CompletionCursorStep =
 function settleCompletionCursor(input: {
   readonly resolution: ResolvedResolution;
   readonly data: BattlePendingTransactionData;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   readonly coreActivation?: CoreActivation;
 }): CompletionCursorStep {
@@ -5301,6 +5341,7 @@ function resumeCompletionCursor(input: {
   readonly resolution: ResolvedResolution;
   readonly data: BattlePendingTransactionData;
   readonly parent: BattlePendingTransactionData | null;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   readonly coreActivation?: CoreActivation;
 }): CompletionCursorStep {
@@ -5315,6 +5356,7 @@ function resumeCompletionCursor(input: {
   const resumedOutcome = resumePendingLayer({
     resolution: input.resolution,
     data: input.data,
+    moveDamageRoute: input.moveDamageRoute,
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
   return resumedOutcome.tag === "resolved"
@@ -5372,6 +5414,7 @@ function settleResolvedTransaction(input: {
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly operation: BattleRuntimeTransactionOperation;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
   readonly coreActivation?: CoreActivation;
 }): BattleRuntimeTransactionResult {
@@ -5390,6 +5433,7 @@ function settleResolvedTransaction(input: {
     const step = settleCompletionCursor({
       resolution,
       data: completionCursor,
+      moveDamageRoute: input.moveDamageRoute,
       ...optionalProperty("coreActivation", input.coreActivation),
       ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
     });
@@ -5623,6 +5667,7 @@ type ResumePendingLayerResult =
 function resumePendingLayer(input: {
   readonly resolution: ResolvedResolution;
   readonly data: BattlePendingTransactionData;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): ResumePendingLayerResult {
   const data = input.data;
@@ -5636,8 +5681,9 @@ function resumePendingLayer(input: {
   );
   const resumed =
     currentCheckpoint === null
-      ? resolveBattleRuntimeSubject({
+      ? resolveRoutedBattleRuntimeSubject({
           session: input.resolution.session,
+          moveDamageRoute: input.moveDamageRoute,
           ...optionalProperty(
             "procedureRoute",
             pendingProcedureRoutes.get(data.transaction)?.route,
@@ -5646,8 +5692,9 @@ function resumePendingLayer(input: {
           fills,
           ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
         })
-      : resolveBattleRuntimeSubjectForReplay({
+      : resolveRoutedBattleRuntimeSubjectForReplay({
           session: input.resolution.session,
+          moveDamageRoute: input.moveDamageRoute,
           ...optionalProperty(
             "procedureRoute",
             pendingProcedureRoutes.get(data.transaction)?.route,

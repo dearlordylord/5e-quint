@@ -1,0 +1,11 @@
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1948,7 +1948,7 @@
+         asked = true;
+         applied = appliedMoveDamage(prepared, request);
+         if (applied === undefined) return undefined;
+-        shown = structuredClone(applied.state);
++        shown = applied.state;
+         return { state: shown, receipt: { ...applied.receipt } };
+       },
+       withoutResponse: finish(({ state }) =>

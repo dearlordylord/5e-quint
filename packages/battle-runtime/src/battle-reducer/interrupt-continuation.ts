@@ -88,6 +88,7 @@ import {
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import { resolveMoveAfterMovement } from "./movement-procedures.ts";
+import type { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
@@ -100,11 +101,16 @@ import {
 import { mergeObjectOutcomeResult } from "./object-outcome-accumulation.ts";
 import { saveGatedConditionDamageOccurrenceKeyForAttackResume } from "./staged-condition-repeat-save.ts";
 
+type MovementContinuation = Extract<
+  BattleInterruptedProcedure,
+  { readonly kind: "movement" }
+>;
+
 export function resumeInterruptedProcedure(
   stateBeforeResume: BattleState,
   continuation: Exclude<
     BattleInterruptedProcedure,
-    { readonly kind: "replay" }
+    { readonly kind: "replay" | "movement" }
   >,
   handledInterruptTrigger: BattleInterruptTrigger,
   attackExecution: BattleAttackExecution,
@@ -222,13 +228,6 @@ export function resumeInterruptedProcedure(
         ),
         handledInterruptTrigger: handledBeforeNextDamage,
       },
-    );
-  }
-  if (continuation.kind === "movement") {
-    return resumeMovementContinuation(
-      state,
-      continuation,
-      handledInterruptTrigger,
     );
   }
   if (continuation.kind === "movementThenAfterDamageSequence") {
@@ -587,19 +586,20 @@ function stateAfterResumedVexDamage(
   );
 }
 
-function resumeMovementContinuation(
-  state: BattleState,
-  continuation: Extract<
-    BattleInterruptedProcedure,
-    { readonly kind: "movement" }
-  >,
-  handledInterruptTrigger: BattleInterruptTrigger,
-): BattleResolutionResult {
+function resumeMovementContinuation(input: {
+  readonly state: BattleState;
+  readonly continuation: MovementContinuation;
+  readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
+  readonly moveDamageRoute: MoveDamageRoute;
+}): BattleResolutionResult {
+  const { continuation } = input;
   const result = resolveMoveAfterMovement({
-    state,
+    state: stateForSubjectContinuation(input.state, continuation),
     subject: continuation.subject,
     movement: continuation.movement,
     remainingFills: [],
+    // The Reaction left no answers, so this only asks for the damage roll.
+    moveDamageRoute: input.moveDamageRoute.of(continuation.subject),
   });
   return result.tag !== "needsHoles" || result.frontier.kind !== "holes"
     ? result
@@ -610,7 +610,7 @@ function resumeMovementContinuation(
           subjectResolutionPhase: {
             kind: "subjectContinuation",
             subject: result.frontier.replaySubject,
-            handledInterruptTrigger,
+            handledInterruptTrigger: input.handledInterruptOccurrence.trigger,
             // The movement was checked before the Reaction. Checked again, a
             // walk could fail for what the Reaction changed or the jump spent.
             admittedMovement: continuation.movement,
@@ -634,7 +634,10 @@ export class InterruptContinuationExecution {
 
   execute(input: {
     readonly state: BattleState;
-    readonly continuation: BattleInterruptedProcedure;
+    readonly continuation: Exclude<
+      BattleInterruptedProcedure,
+      MovementContinuation
+    >;
     readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   }): BattleResolutionResult {
     if (
@@ -1063,8 +1066,12 @@ export function resolveInterruptContinuation(input: {
   readonly continuation: BattleInterruptedProcedure;
   readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   readonly execution: InterruptContinuationExecution;
+  readonly moveDamageRoute: MoveDamageRoute;
 }): BattleResolutionResult {
-  return input.execution.execute(input);
+  const { continuation } = input;
+  return continuation.kind === "movement"
+    ? resumeMovementContinuation({ ...input, continuation })
+    : input.execution.execute({ ...input, continuation });
 }
 
 function resolveAttackDamageContinuationCunningStrike(input: {

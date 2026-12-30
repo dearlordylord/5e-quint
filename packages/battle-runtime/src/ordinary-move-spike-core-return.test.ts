@@ -884,7 +884,7 @@ test("refuses a retained Spike Growth whose casting is missing", () => {
 
 test("retains the scoped Move damage callee through Ready and a fresh crossing", () => {
   const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
-  const applications: { hp: number; tempHp: number }[] = [];
+  const applications: { amount: number; hpLoss: number }[] = [];
   let poison = false;
   let checkDuplicate = true;
   const implementationId = "lab1349/non-hit-move-damage";
@@ -895,8 +895,8 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       applyOnce(accepted) {
         const applied = host.applyOnce(accepted);
         if (applied !== undefined) {
-          const mover = requireCombatant(applied.state, moverId);
-          applications.push({ hp: mover.hp, tempHp: mover.tempHp });
+          const { amount, hpLoss } = applied.receipt;
+          applications.push({ amount, hpLoss });
         }
         if (checkDuplicate) expect(host.applyOnce(accepted)).toBeUndefined();
         return applied;
@@ -957,7 +957,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       hpLoss: 0,
     },
   });
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   const saved = Result.getOrThrow(
     retainBattleRuntimeContinuation(firstPause.session, firstPause.transaction),
   );
@@ -991,7 +991,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
   })();
   if (restored.transaction === null)
     throw new Error("Expected the restored Ready decision.");
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   expect(restored.session.state).toEqual(firstPause.session.state);
   expect(
     battlePendingTransactionEnvelopeForSession(
@@ -1040,7 +1040,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       },
     }),
   );
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   expectMover(returned.session.state, 22, 10, 30);
   expect(returned.resolution.movements).toEqual([
     expect.objectContaining({
@@ -1062,7 +1062,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
     "The prepared Move damage application was refused.",
   );
   expectMover(poisoned.resolution.session.state, 22, 10, 30);
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   poison = false;
 
   const second = beginMove(returned.session);
@@ -1114,8 +1114,8 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
   expectCastingCosts(finished.session.state);
   expect(finished.resolution.movements).toEqual(returned.resolution.movements);
   expect(applications).toEqual([
-    { hp: 22, tempHp: 0 },
-    { hp: 18, tempHp: 0 },
+    { amount: 4, hpLoss: 0 },
+    { amount: 4, hpLoss: 4 },
   ]);
   expect(
     snapshotBattle(endTurn(finished.session, moverId).state).currentActorId,
@@ -1188,6 +1188,83 @@ test.for([
     } else {
       rayOffer(result);
     }
+  },
+);
+
+test.for([
+  { label: "no Opportunity Attack", leavesOgreReach: false },
+  { label: "a declined Opportunity Attack", leavesOgreReach: true },
+])(
+  "never answers for the selected Move callee after $label",
+  ({ leavesOgreReach }) => {
+    const { session, areaId } = setUpMove(true);
+    const implementationId = "lab1349/refusing-move-damage";
+    const callee = vi.fn<MoveDamageCallee>(() => ({ tag: "rejected" }));
+    const moveDamageDeployment = {
+      implementationId,
+      dependencies: new Map([[implementationId, callee]]),
+    };
+    const move = findAct(session, {
+      tag: "runtimeCommand",
+      command: "move",
+      actorId: moverId,
+    });
+    const fill = moveThroughSpikeFill(
+      findHole(move.initialHoles, "movement"),
+      areaId,
+    );
+    const moved = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: ordinary(move.subject, {
+        ...fill,
+        value: {
+          ...fill.value,
+          provokedOpportunityAttacks: leavesOgreReach
+            ? [ogreThreat(session.state)]
+            : [],
+        },
+      }),
+      moveDamageDeployment,
+    });
+    const opportunity = leavesOgreReach
+      ? decision(moved, "opportunityAttack")
+      : undefined;
+    const asked =
+      opportunity === undefined
+        ? moved
+        : settleBattleRuntimeTransaction({
+            ...transactionNextAnswerForTest(moved),
+            operation: {
+              kind: "interruptDecision",
+              fill: interruptDecisionFill(opportunity.decisionHole, {
+                kind: "decline",
+                responderId: ogreId,
+              }),
+            },
+            moveDamageDeployment,
+          });
+    const dice = spikeDamageFill(asked, areaId);
+    const pause = transactionNextAnswerForTest(asked);
+    const saved = Result.getOrThrow(
+      retainBattleRuntimeContinuation(pause.session, pause.transaction),
+    );
+    expect(saved.pendingReplay?.operations[0]).toMatchObject({
+      moveDamageImplementationId: implementationId,
+    });
+    const frontier = asked.resolution.envelope.frontier;
+    if (frontier.kind !== "holes")
+      throw new Error("Expected the Spike damage question.");
+    const settled = settleBattleRuntimeTransaction({
+      ...pause,
+      operation: ordinary(frontier.replaySubject, dice),
+      moveDamageDeployment,
+    });
+    expect({
+      calleeAsked: callee.mock.calls.length > 0,
+      result: settled.tag,
+      moverHp: requireCombatant(settled.resolution.session.state, moverId).hp,
+    }).toEqual({ calleeAsked: true, result: "invalid", moverHp: 22 });
   },
 );
 

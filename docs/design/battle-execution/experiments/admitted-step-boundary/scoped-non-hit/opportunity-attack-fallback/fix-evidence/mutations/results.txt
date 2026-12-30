@@ -1,0 +1,404 @@
+=== a1-resumed-continuation-routes-natively exit 0
+      Tests  152 passed (152)
+=== a2-answered-continuation-routes-natively exit 1
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': a refusal stays a refusal
+   → expected { question: 'settled', hp: 7, …(5) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': a refusal stays a refusal
+   → expected { question: 'settled', hp: 7, …(5) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': the refused roll is taken later
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': the refused roll is taken later
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/ordinary-move-spike-core-return.test.ts > never answers for the selected Move callee after 'a declined Opportunity Attack'
+   → expected { calleeAsked: false, …(2) } to deeply equal { calleeAsked: true, …(2) }
+      Tests  43 failed | 109 passed (152)
+=== a3-resumed-layer-routes-natively exit 1
+ × src/move-route-imports.test.ts > the transaction chooses native only for a fall, which begins no Move
+   → expected [ …(2) ] to deeply equal [ Array(1) ]
+      Tests  1 failed | 151 passed (152)
+=== b1-foreign-result-accepted exit 1
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'reports success and applies nothing': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'applies the damage and reports anothe…': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'takes the host\'s result and reports …': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'asks the host to finish damage that i…': refused, nothing changed
+   → Cannot read properties of undefined (reading 'kind')
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'finishes a copy with another state': refused, nothing changed
+   → Cannot read properties of undefined (reading 'kind')
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'puts another state into the applied d…': refused, nothing changed
+   → Cannot read properties of undefined (reading 'kind')
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes 0 into the receipt, so that no…': refused, nothing changed
+   → Cannot read properties of undefined (reading 'kind')
+      Tests  7 failed | 145 passed (152)
+=== b2-altered-damage-finished exit 1
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'finishes a copy with another state': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'puts another state into the applied d…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes 0 into the receipt, so that no…': refused, nothing changed
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+      Tests  3 failed | 149 passed (152)
+=== b3-callee-shares-the-state exit 1
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > a state rewritten in place does not reach the battle
+   → Expected combatant route-mover.
+      Tests  1 failed | 151 passed (152)
+=== c-uncovered-path-runs-natively exit 1
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', act and path at once: the same
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', act and path at once: the same
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+      Tests  14 failed | 138 passed (152)
+=== d-root-pin-not-saved exit 1
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': the callee applies the damage
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': the callee applies the damage
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': a refusal stays a refusal
+   → expected { question: 'settled', hp: 7, …(5) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': a refusal stays a refusal
+   → expected { question: 'settled', hp: 22, …(5) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': a refusal stays a refusal
+   → expected { …(7) } to deeply equal { …(7) }
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': a refusal stays a refusal
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 'no attack', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '1. the Ogre declines', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '2. the Ogre misses', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray is ignored', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'directly': the refused roll is taken later
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the Ogre hits, the Ray answers it', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '3. the spikes drop the mover to 0', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre has no Reaction left when…', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '4. the Ogre is listed twice and spend…', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8a. Temporary HP absorb it all', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '8b. Temporary HP absorb a part', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'directly': the refused roll is taken later
+   → expected 'settled' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '9. the mover is immune', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'directly': the refused roll is taken later
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > '7B. two castings on one ground, the l…', 'restored at each pause': the refused roll is taken later
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'ordinaryDamage', 'restored at each pause'
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move given to a selected implementation > 5. the Ogre drops the mover, 'knockOut', 'restored at each pause'
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'reports success and applies nothing': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'applies the damage and reports anothe…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'takes the host\'s result and reports …': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'asks the host to finish damage that i…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'finishes a copy with another state': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'puts another state into the applied d…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes 0 into the receipt, so that no…': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'writes another target into the request': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'names another target': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > 'applies the damage and then refuses': refused, nothing changed
+   → expected 'afterDamage: route-wizard' to be 'refused: The prepared Move damage app…' // Object.is equality
+ × src/move-route-matrix.test.ts > an implementation that breaks its contract > a second application of one damage is refused, the first stands
+   → expected "vi.fn()" to be called at least once
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > 'restored at each pause': such a path sent to a later question is a wrong answer there
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected [ undefined ] to deeply equal [ 'route/move-damage' ]
+ × src/ordinary-move-spike-core-return.test.ts > retains the scoped Move damage callee through Ready and a fresh crossing
+   → expected [] to deeply equal [ { amount: 4, hpLoss: +0 } ]
+ × src/ordinary-move-spike-core-return.test.ts > shares the non-hit decision for 'positive HP loss'
+   → expected [] to deeply equal [ 4 ]
+ × src/ordinary-move-spike-core-return.test.ts > shares the non-hit decision for 'zero damage from immunity'
+   → expected [] to deeply equal [ +0 ]
+ × src/ordinary-move-spike-core-return.test.ts > never answers for the selected Move callee after 'no Opportunity Attack'
+   → expected { kind: 'ordinarySubject', …(2) } to match object { Object (moveDamageImplementationId) }
+ × src/ordinary-move-spike-core-return.test.ts > never answers for the selected Move callee after 'a declined Opportunity Attack'
+   → expected { kind: 'ordinarySubject', …(2) } to match object { Object (moveDamageImplementationId) }
+      Tests  103 failed | 49 passed (152)
+=== e-coverage-not-asked exit 1
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'directly': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'directly': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'alone', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', 'leaving the Ogre', 'restored at each pause': refused at the path, then another path is taken
+   → expected 'opportunityAttack: route-ogre' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '6. drags a creature through the spikes', act and path at once: the same
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Move that the selected implementation cannot take > '7A. crosses two areas in turn', act and path at once: the same
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'directly', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'through the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+ × src/move-route-matrix.test.ts > a Monk that carries a creature > 'restored at each pause', the carried creature 'beside the spikes': refused, then carried on clear ground
+   → expected 'spikes: unit-profile-spike-growth-are…' to be 'refused: This path is refused: the se…' // Object.is equality
+      Tests  14 failed | 138 passed (152)
+=== f-transaction-uses-a-native-entry exit 1
+ × src/move-route-imports.test.ts > the transaction names none of them
+   → expected [ 'resolveBattleRuntimeSubject' ] to deeply equal []
+      Tests  1 failed | 151 passed (152)
+=== g-misplaced-name-replayed exit 1
+ × src/move-route-matrix.test.ts > a saved Move whose implementation is named in the wrong place > 'a later operation only': refused before anything is replayed
+   → expected { Object (success) } to deeply equal { Object (failure) }
+ × src/move-route-matrix.test.ts > a saved Move whose implementation is named in the wrong place > 'the root and a later one': refused before anything is replayed
+   → expected { Object (success) } to deeply equal { Object (failure) }
+ × src/move-route-matrix.test.ts > a saved Move whose implementation is named in the wrong place > a root that is no Move: refused before anything is replayed
+   → expected { Object (success) } to deeply equal { Object (failure) }
+      Tests  3 failed | 149 passed (152)
+source restored
+done

@@ -1,0 +1,12 @@
+--- a/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
++++ b/packages/battle-runtime/src/battle-reducer/movement-procedures.ts
+@@ -1934,8 +1934,7 @@
+       const answer = new MoveDamageAnswer();
+       if (
+         applied !== undefined &&
+-        state === shown &&
+-        sameMoveDamageReceipt(receipt, applied.receipt)
++        (state === shown || receipt !== undefined)
+       )
+         results.set(answer, complete(applied));
+       return answer;

@@ -1,0 +1,11 @@
+--- a/packages/battle-runtime/src/battle-session-execution.ts
++++ b/packages/battle-runtime/src/battle-session-execution.ts
+@@ -1325,7 +1325,7 @@
+       subject: phase.subject,
+       movement,
+       remainingFills: admitted.fills,
+-      moveDamageRoute: input.moveDamageRoute.of(phase.subject),
++      moveDamageRoute: MoveDamageRoute.native,
+     });
+     // Keep the admitted path while asking for its remaining answers.
+     // A Reaction to the completed movement owns its own next question.
