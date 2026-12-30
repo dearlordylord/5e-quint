@@ -26,6 +26,7 @@ import {
 import {
   dice,
   isOrdinaryDamage,
+  rollsDeathSave,
   walks,
 } from "./hunt-play-table.test-support.ts";
 
@@ -281,6 +282,34 @@ describe.each(SURFACES)("public play on the %s surface", (surface) => {
           rollsTwos,
         ]);
         expect(smites).toHaveLength(1);
+      });
+    },
+    TIMEOUT,
+  );
+
+  // playing-the-game.md:1245 (Stabilizing a Character): "You can take the Help
+  // action to try to stabilize a creature with 0 Hit Points, which requires a
+  // successful DC 10 Wisdom (Medicine) check."
+  it(
+    "a Fighter beside a dying ally can try to stabilize it",
+    async () => {
+      await Table.open(surface, async (table) => {
+        await starts(table, [{ monster: OGRE }, CLERIC_ONE, FIGHTER_ONE]);
+        // 2d8 + 4 = 15 on 9 Hit Points, with 6 left over.
+        const down = await table.act(greatclub, [
+          attacksFrom(CLERIC, 5),
+          hits,
+          dice([6, 5]),
+          isOrdinaryDamage,
+        ]);
+        expect(hitPointsOf(down, CLERIC)).toBe(0);
+        await table.act(casts("End Turn"), [rollsDeathSave(12)]);
+        await table.endTurn();
+        expect(
+          (await table.acts())
+            .map(({ label, summary }) => `${label} ${summary}`)
+            .filter((act) => /stabili[sz]/i.test(act)),
+        ).not.toEqual([]);
       });
     },
     TIMEOUT,

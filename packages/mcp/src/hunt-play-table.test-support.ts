@@ -331,9 +331,13 @@ type Leaves = {
   readonly reactorId: string;
   readonly distanceFeet: number;
 };
-/** Walks this far in a line, out of these reaches. */
-export const walks = (
-  distanceFeet: number,
+type Steps = {
+  readonly distanceFeet: number;
+  readonly difficultTerrain?: "tableTerrain";
+};
+/** Walks these stretches, out of these reaches. */
+export const walksAlong = (
+  steps: readonly Steps[],
   {
     leaves = [],
     drags = [],
@@ -345,18 +349,21 @@ export const walks = (
   answersKind("movement", {
     value: {
       speedKind: "walk",
-      path: [
-        {
-          distanceFeet,
-          activity: "ordinary",
-          difficultTerrain: "none",
-          movesCloserThroughDirectionalArea: false,
-          draggedGrappledTargetIds: drags,
-        },
-      ],
+      path: steps.map((step) => ({
+        activity: "ordinary",
+        difficultTerrain: "none",
+        movesCloserThroughDirectionalArea: false,
+        draggedGrappledTargetIds: drags,
+        ...step,
+      })),
       provokedOpportunityAttacks: leaves,
     },
   });
+/** Walks this far over open ground, out of these reaches. */
+export const walks = (
+  distanceFeet: number,
+  options?: Parameters<typeof walksAlong>[1],
+): Answer => walksAlong([{ distanceFeet }], options);
 
 const SheetSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -366,6 +373,11 @@ const SheetSchema = Schema.Struct({
           currentHp: Schema.Number,
           spellSlots: Schema.optionalKey(
             Schema.Array(
+              Schema.Struct({ count: Schema.Number, expended: Schema.Number }),
+            ),
+          ),
+          pactSlots: Schema.optionalKey(
+            Schema.NullOr(
               Schema.Struct({ count: Schema.Number, expended: Schema.Number }),
             ),
           ),
@@ -392,7 +404,9 @@ export async function endsBattle(
     expect(sheet.currentHp, name).toBe(hp);
     if (slots !== undefined)
       expect(
-        sheet.spellSlots?.map(({ count, expended }) => count - expended),
+        [...(sheet.spellSlots ?? []), sheet.pactSlots ?? []]
+          .flat()
+          .map(({ count, expended }) => count - expended),
         name,
       ).toEqual(slots);
   }

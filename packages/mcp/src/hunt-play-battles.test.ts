@@ -8,6 +8,7 @@ import {
   attacksFrom,
   castsAt,
   failsSave,
+  inTurn,
   keepsConcentration,
   losesConcentration,
   reportsAsAsked,
@@ -16,11 +17,13 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
+  type Json,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import { castsAtOnly } from "./spell-target-answers.test-support.ts";
+import { movesBy } from "./movement-answers.test-support.ts";
 import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 import {
   WHOLE_BATTLE_TIMEOUT,
@@ -38,6 +41,7 @@ import {
   stands,
   takes,
   walks,
+  walksAlong,
 } from "./hunt-play-table.test-support.ts";
 
 const levels = (classId: string, level: number) =>
@@ -126,6 +130,31 @@ const rogue = {
   ],
 } as const satisfies CharacterWishes;
 
+const druid = {
+  name: "druid",
+  classPath: levels("class_druid", 5),
+  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 15, cha: 12 },
+  options: [
+    "background_sage",
+    "species_human",
+    "two_and_one:con:wis",
+    "entangle",
+    "moonbeam",
+    "spike_growth",
+  ],
+  finalize: {
+    druidCircleLand: { land: "polar" },
+    druidWildShapeKnownFormStatBlockIds: [
+      "stat_block_wolf",
+      "stat_block_cat",
+      "stat_block_rat",
+      "stat_block_spider",
+      "stat_block_riding_horse",
+      "stat_block_lizard",
+    ],
+  },
+} as const satisfies CharacterWishes;
+
 const DOWN = ["incapacitated", "prone", "unconscious"];
 const SCIMITAR =
   "Take the Attack action with Scimitar (roll damage, roll damage).";
@@ -133,6 +162,8 @@ const SHORTBOW =
   "Take the Attack action with Shortbow (roll damage, roll damage).";
 const GREATCLUB = "Take the Attack action with Greatclub (roll damage).";
 const FLAIL = "Take the Attack action with Flail.";
+const OUT_OF_REACH =
+  "outside the selected attack's supported target constraint";
 const savageAttacker = decides("Savage Attacker", "decline");
 
 /** Nobody takes the Reaction, and the act goes on with these answers. */
@@ -193,6 +224,63 @@ const readies =
           },
         }
       : undefined;
+
+/** Only two of Magic Missile's three darts are sent. */
+const twoDartsAt =
+  (targetId: string): Answer =>
+  (hole) => {
+    const fill = sendsDartsAt(targetId)(hole);
+    return fill === undefined
+      ? undefined
+      : { ...fill, value: { allocations: [{ targetId, count: 2 }] } };
+  };
+/** Entangle's square holds both Wolves, whose saves come out like this. */
+const bothSave =
+  (saves: Readonly<Record<string, boolean>>): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            area: {
+              originAnchorId: "druid",
+              affectedTargetIds: Object.keys(saves),
+            },
+            outcomes: Object.entries(saves).map(([targetId, succeeded]) => ({
+              targetId,
+              succeeded,
+              d20TestRoll: { tag: "single", naturalD20: succeeded ? 18 : 3 },
+            })),
+          },
+        }
+      : undefined;
+const checks =
+  (naturalD20: number, total: number): Answer =>
+  (hole) =>
+    hole.kind === "abilityCheck"
+      ? { value: { total, d20TestRoll: { tag: "single", naturalD20 } } }
+      : undefined;
+const places =
+  (kind: string, areaId: string): Answer =>
+  (hole) =>
+    hole.kind === "spellAreaChoice"
+      ? {
+          value: { kind, areaId, originAnchor: { kind: "tableSelectedPoint" } },
+        }
+      : undefined;
+const throughSpikes = (distanceFeet: number): Answer =>
+  movesBy(
+    "areaDifficultTerrain",
+    { distanceFeet, difficultTerrain: "areaDifficultTerrain" },
+    ({ kind, sources }) => ({
+      kind,
+      sources: Array.isArray(sources)
+        ? sources.map((source: Json) => ({
+            ...source,
+            damageDistanceFeet: distanceFeet,
+          }))
+        : [],
+    }),
+  );
 
 describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
   const plays = (game: (table: Table) => Promise<void>) =>
@@ -294,6 +382,23 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
           cleric: { slots: [0] },
         });
         await table.endTurn();
+        // A Prone creature can still make an Opportunity Attack.
+        const leaving = await takes(
+          table,
+          "Move",
+          walks(10, { leaves: [{ reactorId: "barbarian", distanceFeet: 5 }] }),
+        );
+        await stands(table, {
+          turn: "ogre",
+          next: "barbarian on opportunityAttack",
+        });
+        await reopensAt(table);
+        await declined(table, leaving, "barbarian");
+        await stands(table, {
+          next: "acts",
+          ogre: { spentFeet: 10 },
+          barbarian: { reaction: true },
+        });
         await table.endTurn();
         await takes(table, "Use Stand.");
         await stands(table, {
@@ -370,12 +475,11 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
           turn: "wizard",
           wizard: { ac: 12, reaction: true },
         });
-        await takes(
-          table,
-          "Use Magic Missile. Level 1 Spell Slot.",
-          sendsDartsAt("bugbear"),
-          dice([3, 2, 2]),
-        );
+        await corrects(table, "Use Magic Missile. Level 1 Spell Slot.", {
+          wrong: twoDartsAt("bugbear"),
+          why: "must assign exactly 3",
+          after: [sendsDartsAt("bugbear"), dice([3, 2, 2])],
+        });
         await stands(table, {
           bugbear: { hp: 11 },
           wizard: { slots: [2, 2] },
@@ -466,14 +570,11 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
         await stands(table, { fighter: { hp: 6, conditions: ["prone"] } });
         await table.endTurn();
         await takes(table, "Use Stand.");
-        await takes(
-          table,
-          FLAIL,
-          attacksFrom("wolf", 5),
-          d20(15),
-          savageAttacker,
-          dice([6]),
-        );
+        await corrects(table, FLAIL, {
+          wrong: attacksFrom("wolf", 10),
+          why: OUT_OF_REACH,
+          after: [attacksFrom("wolf", 5), d20(15), savageAttacker, dice([6])],
+        });
         await takes(table, "Use Second Wind.", dice([4]));
         await stands(table, { wolf: { hp: 2 }, fighter: { hp: 11 } });
         await table.endTurn();
@@ -684,11 +785,13 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
           hobgoblin: { hp: 11 },
         });
         await table.react(hit, "releaseReadiedSpell", [
-          castsAt("hobgoblin", undefined, { distanceFeet: 15 }),
-          d20(15),
-          dice([3]),
-          savageAttacker,
-          dice([3]),
+          inTurn(
+            castsAt("hobgoblin", undefined, { distanceFeet: 15 }),
+            d20(15),
+            dice([3]),
+            savageAttacker,
+            dice([3]),
+          ),
         ]);
         await stands(table, {
           turn: "hobgoblin",
@@ -698,20 +801,15 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
         });
         await table.endTurn();
         // The Wizard has no Reaction left for Shield.
-        await takes(
-          table,
-          SHORTBOW,
-          attacksFrom("wizard", 40),
-          d20(10),
-          dice([2]),
-        );
+        await corrects(table, SHORTBOW, {
+          wrong: attacksFrom("wizard", 325),
+          why: OUT_OF_REACH,
+          after: [attacksFrom("wizard", 40), d20(10), dice([2])],
+        });
         await stands(table, { next: "acts", wizard: { hp: 10 } });
         await table.endTurn();
         // Round 2: a readied Magic Missile and a readied move.
-        await takes(
-          table,
-          "Ready Magic Missile for damage. Level 1 Spell Slot.",
-        );
+        await takes(table, "Ready Magic Missile for damage.");
         await stands(table, {
           round: 2,
           wizard: { slots: [2], concentrating: true, reaction: true },
@@ -798,7 +896,7 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
         });
         await corrects(table, SCIMITAR, {
           wrong: attacksFrom("fighter", 10),
-          why: "outside the selected attack's supported target constraint",
+          why: OUT_OF_REACH,
           after: [attacksFrom("fighter", 5), d20(12), dice([4])],
         });
         await stands(table, { next: "acts", fighter: { hp: 22 } });
@@ -846,6 +944,7 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
           d20(12),
           savageAttacker,
           dice([5]),
+          isOrdinaryDamage,
         );
         await stands(table, { fighter: { hp: 27 }, second: { hp: 0 } });
         await table.endTurn();
@@ -872,6 +971,140 @@ describe.each(SURFACES)("a whole battle on the %s surface", (surface) => {
         await endsBattle(table, {
           cleric: { hp: 13, slots: [3, 2] },
           fighter: { hp: 27 },
+        });
+      });
+    },
+    WHOLE_BATTLE_TIMEOUT,
+  );
+
+  // spells.md:2125 (Entangle), :5136 (Spike Growth), :3966 (Moonbeam);
+  // rules-glossary.md:455 ("You lose Concentration on an effect the moment you
+  // start casting a spell that requires Concentration").
+  it(
+    "a Druid's areas come and go while two Wolves cross them",
+    async () => {
+      await plays(async (table) => {
+        await sitsDown(table, [
+          { initiative: 20, hero: druid },
+          { initiative: 15, monster: { id: "near", statBlock: "wolf" } },
+          { initiative: 12, hero: fighter(2) },
+          { initiative: 10, monster: { id: "far", statBlock: "wolf" } },
+        ]);
+        const bite = "Take the Attack action with Bite (roll damage).";
+        await stands(table, { druid: { hp: 43, ac: 11, slots: [4, 3, 2] } });
+        await takes(
+          table,
+          "Use Entangle. Level 1 Spell Slot.",
+          bothSave({ near: false, far: true }),
+        );
+        await stands(table, {
+          near: { conditions: ["restrained"], speedFeet: 0 },
+          far: { conditions: [] },
+          druid: { concentrating: true, slots: [3, 3, 2] },
+        });
+        await table.endTurn();
+        await isNotOffered(table, "Use Move.");
+        // 12 against the spell save DC of 14.
+        await takes(
+          table,
+          "Use an action to attempt to end Entangle.",
+          checks(9, 12),
+        );
+        await isNotOffered(table, "Take the Attack action");
+        await table.endTurn();
+        await table.endTurn();
+        // 10 feet of vines cost 20, then 20 feet of open ground.
+        await takes(
+          table,
+          "Move",
+          walksAlong([
+            { distanceFeet: 10, difficultTerrain: "tableTerrain" },
+            { distanceFeet: 20 },
+          ]),
+        );
+        await stands(table, { turn: "far", far: { spentFeet: 40 } });
+        await takes(
+          table,
+          bite,
+          attacksFrom("druid", 5),
+          d20(12),
+          dice([4]),
+          losesConcentration,
+        );
+        // Entangle ends with the Concentration and frees the other Wolf.
+        await stands(table, {
+          next: "acts",
+          druid: { hp: 37, conditions: ["prone"], concentrating: false },
+          near: { conditions: [], speedFeet: 40 },
+        });
+        await table.endTurn();
+        await takes(table, "Use Stand.");
+        await takes(
+          table,
+          "Use Spike Growth. Level 2 Spell Slot.",
+          places("anchoredPointOriginSphereArea", "spikes"),
+        );
+        await stands(table, {
+          round: 2,
+          druid: { concentrating: true, slots: [3, 2, 2], spentFeet: 15 },
+        });
+        await table.endTurn();
+        // 2d4 for every 5 feet, and the ground is Difficult Terrain.
+        await corrects(table, "Move", {
+          before: [throughSpikes(10)],
+          wrong: dice([2]),
+          why: "dice count",
+          after: [dice([2, 2, 2, 2])],
+        });
+        await stands(table, {
+          turn: "near",
+          next: "acts",
+          near: { hp: 3, spentFeet: 20 },
+        });
+        await takes(table, "Move", throughSpikes(5), dice([1, 2]));
+        // A dead creature's turn passes (ASSUMPTIONS A73).
+        await stands(table, { turn: "fighter", near: { hp: 0 } });
+        await takes(table, "Use Start Turn.");
+        await table.endTurn();
+        const leaves = await takes(
+          table,
+          "Move",
+          walks(10, { leaves: [{ reactorId: "druid", distanceFeet: 5 }] }),
+        );
+        await stands(table, {
+          turn: "far",
+          next: "druid on opportunityAttack",
+        });
+        await reopensAt(table);
+        await declined(table, leaves, "druid");
+        await stands(table, {
+          next: "acts",
+          far: { spentFeet: 10 },
+          druid: { reaction: true },
+        });
+        await table.endTurn();
+        await takes(
+          table,
+          "Use Moonbeam. Level 2 Spell Slot.",
+          places("anchoredPointOriginCylinderArea", "beam"),
+        );
+        await stands(table, {
+          round: 3,
+          druid: { concentrating: true, slots: [3, 1, 2] },
+        });
+        await table.endTurn();
+        await table.endTurn();
+        // The far Wolf stays in the beam: a save as its turn ends.
+        await takes(
+          table,
+          "Use Moonbeam Saving Throw.",
+          failsSave("far"),
+          dice([5, 5]),
+        );
+        await stands(table, { round: 4, turn: "druid", far: { hp: 1 } });
+        await endsBattle(table, {
+          druid: { hp: 37, slots: [3, 1, 2] },
+          fighter: { hp: 20 },
         });
       });
     },
