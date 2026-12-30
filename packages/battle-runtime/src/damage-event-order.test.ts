@@ -3,6 +3,7 @@
 // the rules text:
 // docs/design/battle-execution/experiments/damage-event-order/README.md
 import { Result } from "effect";
+import { unitId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
@@ -54,7 +55,11 @@ import {
 } from "./hunt-areas-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { discoverBattleActs } from "./index.ts";
-import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { statBlockConcentrationCasterRecord } from "./stat-block-spell-concentration.test-support.ts";
+import {
+  characterCreature,
+  statBlockCreature,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { startBattle } from "./unit-profile-admission.test-support.ts";
 import {
   damageTypeChoiceFill,
@@ -579,6 +584,47 @@ describe.each(MODES)(
     });
   },
 );
+
+// Live only: a saved battle refuses the made-up Stat Block at its first question.
+test("a monster's area is ordered by the monster, whom the GM plays", () => {
+  const opening = Result.getOrThrow(
+    startBattle({
+      battleId: battleId("order"),
+      combatants: [
+        who(A, 30, "cleric", ["bless"]),
+        who(B, 25, "cleric", ["bless"]),
+        who(C, 22, "cleric", ["bless"]),
+        {
+          unitCatalog: unitLibrary,
+          ...statBlockCreature({
+            combatantId: W,
+            statBlock: statBlockConcentrationCasterRecord(
+              unitId("burning_hands"),
+            ),
+            initiative: 20,
+          }),
+        },
+      ],
+    }),
+  );
+  const session = holding(opening, { a: [B], b: [C] });
+  const act = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "actionSpell" && subject.mode.tag === "cast",
+  );
+  if (act === undefined) throw new Error("Expected Burning Hands.");
+  const played = play(
+    session,
+    act.subject,
+    burnt([B, A], {
+      simultaneousDamageOrder: inOrder(A, B),
+      concentrationSavingThrow: lost(A),
+    }),
+  );
+
+  expect(ordersOf(played)).toEqual([{ actorId: W, damagedIds: [B, A] }]);
+  expect(savesOf(played)).toEqual(["a 10", "b 10"]);
+});
 
 describe("an answer that isn't an order of these creatures is refused", () => {
   const session = holding(opened(), { a: [B], b: [C] });
