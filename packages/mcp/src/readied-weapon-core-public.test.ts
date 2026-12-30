@@ -1,12 +1,16 @@
 import { expect, test } from "vitest";
+import { combatantId } from "@dnd/battle-runtime";
+import { unitId } from "@dnd/shared/game-facts";
+import {
+  characterSheet,
+  levelFiveWizardBuild,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   battleOf,
-  A,
-  B,
-  longsword,
-  person,
-  spells,
-} from "../../battle-runtime/src/hunt-reactions-table.test-support.ts";
+  longswordFighterScenario,
+} from "./damage-reaction-battle.test-support.ts";
 import { readiedWeaponDeployment } from "../../battle-runtime/src/lab1349-paid-owner/readied-weapon-deployment.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { attacksFrom } from "./damage-reaction-answers.test-support.ts";
@@ -23,12 +27,14 @@ import {
 } from "./sanctuary-answers.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 
+const A = "fighter";
+const B = "wizard";
 const roll: Answer = (hole) =>
   hole.kind === "attackRoll"
     ? {
         value: {
           total: 14,
-          d20TestRoll: { tag: "single", naturalD20: 9 },
+          d20TestRoll: { tag: "single", naturalD20: 8 },
         },
       }
     : undefined;
@@ -38,6 +44,20 @@ const hp = (played: Played) =>
   played.operation.result.envelope.checkpoint.combatants.find(
     ({ combatantId }) => combatantId === B,
   )?.hp;
+
+async function declineAndDamage(
+  table: Table,
+  restored: Played,
+): Promise<Played> {
+  await expect(table.passesOnce(restored, [])).rejects.toThrow(
+    "Nobody answers",
+  );
+  await table.reopen();
+  const question = await openQuestion(table);
+  expect(question.kind).toBe("rolledDice");
+  expect(await refusal(table, { value: [{ results: [9] }] })).not.toBe("");
+  return table.settle(await table.played("read_battle_state", {}), [damage]);
+}
 
 test.each(SURFACES)(
   "selected readied weapon returns through Shield and decline on %s",
@@ -57,12 +77,38 @@ test.each(SURFACES)(
         Table.open(
           surface,
           async (table) => {
-            const initial = battleOf(
-              false,
-              person(A, 40, 30, longsword),
-              person(B, 30, 30, spells(["shield"], 1)),
-            );
-            await table.deal({ session: initial.session(), sheets: [] });
+            const initial = battleOf({
+              battleIdText: "battle:readied-weapon-core",
+              characters: [
+                characterSheet({
+                  characterIdText: "character:weapon",
+                  combatantId: combatantId(A),
+                  initiative: 20,
+                  build: createClassLevelPathBuild(
+                    longswordFighterScenario,
+                    unitLibrary,
+                    8,
+                  ),
+                  unitLibrary,
+                }),
+                characterSheet({
+                  characterIdText: "character:shield",
+                  combatantId: combatantId(B),
+                  initiative: 10,
+                  build: levelFiveWizardBuild({
+                    preparedSpells: [unitId("shield")],
+                  }),
+                  unitLibrary,
+                }),
+              ],
+              monsters: [],
+            });
+            const originalHp = initial.session.state.combatants.get(
+              combatantId(B),
+            )?.hp;
+            if (originalHp === undefined)
+              throw new Error("Expected the Wizard's HP.");
+            await table.deal(initial);
             await table.act(({ label }) => label === "Ready", [readiesAttack]);
             await table.endTurn();
             const offered = await table.act(
@@ -82,29 +128,10 @@ test.each(SURFACES)(
             expect(
               restored.operation.result.envelope.frontier.decisionHole?.trigger,
             ).toBe("attackHit");
-            let finished: Played;
-            if (shield) {
-              finished = await table.react(
-                restored,
-                "castTriggeredReactionSpell",
-                [],
-              );
-            } else {
-              await expect(table.passesOnce(restored, [])).rejects.toThrow(
-                "Nobody answers",
-              );
-              await table.reopen();
-              const question = await openQuestion(table);
-              expect(question.kind).toBe("rolledDice");
-              expect(
-                await refusal(table, { value: [{ results: [9] }] }),
-              ).not.toBe("");
-              finished = await table.settle(
-                await table.played("read_battle_state", {}),
-                [damage],
-              );
-            }
-            expect(hp(finished)).toBe(shield ? 30 : 23);
+            const finished = shield
+              ? await table.react(restored, "castTriggeredReactionSpell", [])
+              : await declineAndDamage(table, restored);
+            expect(hp(finished)).toBe(shield ? originalHp : originalHp - 7);
             expect(
               finished.operation.result.envelope.frontier.holes ?? [],
             ).toEqual([]);
