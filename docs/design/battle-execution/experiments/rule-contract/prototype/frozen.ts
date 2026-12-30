@@ -4,7 +4,15 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import type { Answer, Creature, Instance, Question, Save, World } from "./core";
+import type {
+  Answer,
+  Creature,
+  Fact,
+  Instance,
+  Question,
+  Save,
+  World,
+} from "./core";
 import { documents, saved, take } from "./table";
 import type { Core, Input } from "./table";
 
@@ -24,6 +32,23 @@ type Step = Readonly<{
   dice: string;
   values: readonly number[];
   add?: readonly Readonly<{ from: string; amount: number; die?: string }>[];
+  total: number;
+  mode?: "advantage";
+  ac: number;
+  dc: number;
+  dcFrom?: string;
+  against: string;
+  outcome: string;
+  roll: string;
+  to: string;
+  from: string;
+  type: string;
+  work: readonly (
+    | Readonly<{ start: number }>
+    | Readonly<{ halvedBy: string; to: number }>
+  )[];
+  sameAs?: string;
+  taken: number;
   then?: State;
 }>;
 export type Scene = Readonly<{
@@ -78,8 +103,15 @@ const SHOWN: Record<string, string> = {
   damage: "the attack's damage",
 };
 const NO = ["decline", "reduce to 0"];
-/** What the frozen events ask the table to do, by their exact text. */
-const EVENTS: Record<string, readonly Input[]> = {
+/** Frozen causes in our names. The others are the name of a rule. */
+const CAUSE: Record<string, string> = {
+  "losing Concentration": "Concentration",
+};
+const WEAPONS = ["greatsword", "warhammer"];
+const TYPE: Record<string, string> = { "the same damage": "untyped" };
+const KIND = { attack: "attack", save: "save", dice: "damage" } as const;
+/** What the table does at a frozen event, or what it is told, by exact text. */
+const EVENTS: Record<string, readonly Input[] | Fact> = {
   "The attacker holds the Warhammer in one hand.": [],
   "The attacker ends its turn without the second attack. The Rogue's turn starts.":
     [{ action: { kind: "end_turn" } }],
@@ -95,8 +127,11 @@ const EVENTS: Record<string, readonly Input[]> = {
     [{ turn: "tough" }, { action: { kind: "end_turn" } }],
   "The Wizard's Flaming Sphere stands within 5 feet of the Tough. The Tough's turn ends.":
     [{ turn: "tough" }, { action: { kind: "end_turn" } }],
-  "The Tough fails the Dexterity save against Flaming Sphere without a roll.":
-    [],
+  "The Tough fails the Dexterity save against Flaming Sphere without a roll.": {
+    kind: "failed_without_a_roll",
+    by: "tough",
+    against: "Flaming Sphere",
+  },
   "The attacker failed its save against the Tiefling's Bane earlier.": [],
 };
 
@@ -254,12 +289,19 @@ function worldOf({ start }: Scene): World {
 }
 
 /** The interpreter's world in the frozen words, for the keys of `start`. */
-function viewOf(core: Core, save: Save, world: World, keys: readonly string[]) {
+function viewOf(
+  core: Core,
+  save: Save,
+  world: World,
+  keys: readonly string[],
+  hasBegun: ReadonlySet<string>,
+) {
   const seen = (key: string): unknown => {
     const [id, field] = key.split(".");
     if (id === "effect") {
       const begun = (one: Instance) => one.rule === EFFECT[field] && one.at;
-      return world.rules.some(begun) ? "active" : "over";
+      if (world.rules.some(begun)) return "active";
+      return hasBegun.has(field) ? "ended" : "none";
     }
     const now = world.creatures[id];
     const look = core.look({ world, rules: save.rules }, id);
@@ -296,15 +338,6 @@ function viewOf(core: Core, save: Save, world: World, keys: readonly string[]) {
   };
   return Object.fromEntries(keys.map((key) => [key, seen(key)]));
 }
-/** A spell that never began and one that ended are the same to a world. */
-const plain = (state: State) =>
-  Object.fromEntries(
-    Object.entries(state).map(([key, value]) => [
-      key,
-      key.startsWith("effect.") && value !== "active" ? "over" : value,
-    ]),
-  );
-
 // ---- Playing one scene ----
 
 export type Asked = Readonly<{
@@ -366,6 +399,17 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
   const asked: Asked[] = [];
   const keys = Object.keys(scene.start);
   let now: State = { ...scene.start };
+  /** Effects that were there once, so that a missing one is over. */
+  const hasBegun = new Set(
+    Object.keys(EFFECT).filter((name) =>
+      ["active", "ended"].includes(String(scene.start[`effect.${name}`])),
+    ),
+  );
+  /** What the table was told and no frozen step has claimed yet. */
+  let told: { fact: Fact; world: World }[] = [];
+  let toldInAction = 0;
+  /** Our names of the frozen rolls and damages, for what refers to them. */
+  const named = new Map<string, string>();
   let at = "start";
   const fail = (what: string): never => {
     throw new Problem(`${scene.id} at ${at}: ${what}`);
@@ -377,18 +421,49 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
       );
   };
   const give = (input: Input) => {
+    if ("action" in input || "turn" in input || "sight" in input)
+      toldInAction = 0;
     save = saved(take(core, save, input));
     inputs.push(input);
   };
+  /** Opens the save and hears what is new since the last time. */
+  const hear = () => {
+    const all: typeof told = [];
+    const opened = core.open(save, (fact, world) => {
+      all.push({ fact, world: structuredClone(world) });
+    });
+    for (const { fact, world } of all.slice(toldInAction)) {
+      if (fact.kind === "began") {
+        const [name] = Object.entries(EFFECT).find(
+          ([, rule]) => rule === fact.rule,
+        ) ?? [""];
+        hasBegun.add(name);
+      } else told.push({ fact, world });
+    }
+    toldInAction = all.length;
+    return opened;
+  };
   const stateIsRight = (world: World) => {
-    const seen = viewOf(core, save, world, keys);
-    const expected = plain(now);
-    for (const key of keys) same(key, seen[key], expected[key]);
+    const seen = viewOf(core, save, world, keys, hasBegun);
+    for (const key of keys) same(key, seen[key], now[key]);
+  };
+  /** The next thing the table was told, in the state the frozen file declares. */
+  const nextFact = <K extends Fact["kind"]>(kind: K) => {
+    if (told.length === 0) hear();
+    const next = told.shift() ?? fail(`no ${kind} is told`);
+    if (next.fact.kind !== kind)
+      fail(`it tells ${JSON.stringify(next.fact)}, not a ${kind}`);
+    stateIsRight(next.world);
+    return next.fact as Extract<Fact, { kind: K }>;
+  };
+  const nothingMore = () => {
+    if (told.length > 0) fail(`undeclared: ${JSON.stringify(told[0].fact)}`);
   };
   /** Plays on to the next question, if the inputs so far lead to one. */
   const next = (): Question | undefined => {
     for (;;) {
-      const opened = core.open(save);
+      const opened = hear();
+      nothingMore();
       if (opened.state === "asks") {
         stateIsRight(opened.world);
         return opened.question;
@@ -419,21 +494,78 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
       open = next();
     }
     if (!open) return fail("nothing is asked");
-    const about = { attack: /^attack roll$/, save: / save$/, dice: /^damage/ };
-    if (!about[step.kind].test(open.about)) fail(`it asks ${open.id}`);
     same("the roller", open.decider, step.by);
     // Advantage is a mode of a frozen "1d20" with two values.
-    const sides = Number(step.dice.split("d")[1]);
-    const count = step.values.length;
+    const [count, sides] = step.dice.split("d").map(Number);
     if (open.kind !== "roll") return fail(`it asks ${open.id}`);
-    same("the dice", [open.count, open.sides], [count, sides]);
+    same(
+      "the dice",
+      [open.count, open.sides],
+      [step.mode ? count + 1 : count, sides],
+    );
     reply(open, step.values);
     for (const { die, from, amount } of step.add ?? []) {
       if (!die) continue;
       const extra = question();
       same("the added die", [extra.about, extra.decider], [from, step.by]);
+      if (extra.kind !== "roll") return fail(`it asks ${extra.id}`);
+      same("its size", `${extra.count}d${extra.sides}`, die);
       reply(extra, [Math.abs(amount)]);
     }
+    const rolled = nextFact("rolled");
+    named.set(step.id, rolled.id);
+    same("the roll", rolled.what, KIND[step.kind]);
+    same("who rolled", rolled.by, step.by);
+    same("the values", rolled.dice, step.values);
+    // Two fixed modifiers may be one number in either place, so only dice and
+    // the sum of the rest are compared. A zero says that nothing was added.
+    const dice = (add: Step["add"] = []) =>
+      add.flatMap(({ die, from, amount }) =>
+        die ? [{ from, amount, die: String(die).replace("1d", "") }] : [],
+      );
+    const fixed = (add: Step["add"] = []) =>
+      add.reduce((sum, { die, amount }) => (die ? sum : sum + amount), 0);
+    const add = rolled.add.map(({ die, ...one }) => ({
+      ...one,
+      ...(die ? { die: String(die) } : {}),
+    }));
+    same("the added dice", dice(add), dice(step.add));
+    same("the fixed modifier", fixed(add), fixed(step.add));
+    same("the total", rolled.total, step.total);
+    if (step.kind === "attack") {
+      same("the target", rolled.target, step.target);
+      same("the mode", rolled.mode, step.mode ?? "normal");
+      same("the Armor Class", rolled.ac, step.ac);
+    }
+    if (step.kind === "save") {
+      const cause = CAUSE[step.against] ?? step.against;
+      same("what the save is against", rolled.against, cause);
+      same("the DC", rolled.dc, step.dc);
+      const dcFrom = step.dcFrom && (named.get(step.dcFrom) ?? step.dcFrom);
+      same("what sets the DC", rolled.dcFrom, dcFrom);
+    }
+    same("the outcome", rolled.outcome, step.outcome);
+  }
+
+  function recheck(step: Step) {
+    const { roll, ac, outcome } = nextFact("compared");
+    same("the roll compared", roll, named.get(step.roll));
+    same("the new Armor Class", ac, step.ac);
+    same("the new outcome", outcome, step.outcome);
+  }
+
+  function damage(step: Step) {
+    const { id, to, from, type, start, work, taken, sameAs } =
+      nextFact("damage");
+    named.set(step.id, id);
+    same("who takes the damage", to, step.to);
+    const cause = WEAPONS.includes(from) ? "The attack" : from;
+    same("the cause", cause, step.from);
+    same("the type", type, TYPE[step.type] ?? step.type.toLowerCase());
+    same("the work", [{ start }, ...work], step.work);
+    same("the damage taken", taken, step.taken);
+    const repeats = step.sameAs && (named.get(step.sameAs) ?? step.sameAs);
+    same("the damage it repeats", sameAs, repeats);
   }
 
   function choice(step: Step) {
@@ -450,6 +582,8 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
       return;
     }
     if (open.kind !== "yes_no") return fail(`it asks ${open.id}`);
+    if (!step.legal.some((name) => NO.includes(name)))
+      fail("it can be refused");
     // One offer after another. Together they must be the frozen options.
     const shown = (name: string) => SHOWN[name] ?? name;
     const expected = step.legal.filter((name) => !NO.includes(name)).map(shown);
@@ -482,8 +616,11 @@ export function play(core: Core, scene: Scene, setup: Setup = {}): Played {
     for (const step of scene.steps) {
       if (step.step === "event") {
         const todo = EVENTS[step.text] ?? fail(`unknown event: ${step.text}`);
-        waiting.push(...todo);
-      } else if (step.step === "roll" || step.step === "choice") {
+        if ("kind" in todo) same("the fact", nextFact(todo.kind), todo);
+        else waiting.push(...todo);
+      } else if (step.step === "recheck") recheck(step);
+      else if (step.step === "damage") damage(step);
+      else if (step.step === "roll" || step.step === "choice") {
         at = step.id;
         if (step.step === "roll") roll(step);
         else choice(step);

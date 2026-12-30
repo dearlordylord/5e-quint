@@ -125,16 +125,71 @@ export type Save = Readonly<{
   action: Action;
   answers: Readonly<Record<string, Answer>>;
 }>;
-export type Opened =
-  | Readonly<{ state: "asks"; question: Question; world: World }>
-  | Readonly<{ state: "settled"; world: World }>;
+/** What the table is told, in order. A judge can hold every number to account. */
+export type Added = Readonly<{ from: string; amount: number; die?: number }>;
+export type Halving = Readonly<{ halvedBy: string; to: number }>;
+export type Fact =
+  | Readonly<{
+      kind: "rolled";
+      id: string;
+      what: "attack" | "save" | "damage";
+      by: Id;
+      dice: readonly number[];
+      add: readonly Added[];
+      total: number;
+      /** An attack: its target, the Armor Class and how the dice were read. */
+      target?: Id;
+      mode?: RollMode;
+      ac?: number;
+      /** A save: what it is against, the DC and the damage that set the DC. */
+      against?: string;
+      dc?: number;
+      dcFrom?: string;
+      outcome?: Outcome;
+    }>
+  /** The same roll against another Armor Class. */
+  | Readonly<{
+      kind: "compared";
+      roll: string;
+      ac: number;
+      outcome: Outcome;
+    }>
+  | Readonly<{ kind: "failed_without_a_roll"; by: Id; against: string }>
+  | Readonly<{
+      kind: "damage";
+      id: string;
+      to: Id;
+      from: string;
+      type: DamageType | "untyped";
+      start: number;
+      work: readonly (Halving | Readonly<{ preventedBy: string }>)[];
+      taken: number;
+      /** The damage whose amount this one repeats. */
+      sameAs?: string;
+    }>
+  | Readonly<{ kind: "began"; rule: string; on: Id; source: Id }>;
+type RollMode = "normal" | "advantage" | "disadvantage";
+type Outcome = "hit" | "miss" | "critical hit" | "success" | "failure";
+/** Sees every fact at the moment it is told, before the world changes. */
+export type Watch = (fact: Fact, world: World) => void;
+export type Opened = Readonly<{ world: World; facts: readonly Fact[] }> &
+  (
+    | Readonly<{ state: "asks"; question: Question }>
+    | Readonly<{ state: "settled" }>
+  );
 export class Refused extends Error {}
 
 /** Replays the action from the settled world up to the first open question. */
-export function open(save: Save): Opened {
+export function open(save: Save, watch?: Watch): Opened {
   const world = structuredClone(save.world);
+  const facts: Fact[] = [];
+  const tell = (fact: Fact) => {
+    facts.push(fact);
+    watch?.(fact, world);
+  };
+  const rules = decodeAll(save.rules);
   const play = act(
-    { world, rules: decodeAll(save.rules), reading: save.concentration },
+    { world, rules, reading: save.concentration, tell },
     save.action,
   );
   const unused = new Set(Object.keys(save.answers));
@@ -154,8 +209,8 @@ export function open(save: Save): Opened {
   if (unused.size > 0)
     throw new Refused(`No question for ${[...unused].join(", ")}`);
   return step.done
-    ? { state: "settled", world }
-    : { state: "asks", question: step.value, world };
+    ? { state: "settled", world, facts }
+    : { state: "asks", question: step.value, world, facts };
 }
 
 /** Accepts one answer to the open question, or refuses and changes nothing. */
@@ -196,6 +251,7 @@ export function look({ world, rules }: Pick<Save, "world" | "rules">, id: Id) {
     world,
     rules: decodeAll(rules),
     reading: "turn_owner_orders",
+    tell: () => undefined,
   };
   const paralyzed = given(table, id).some(({ kind }) => kind === "condition");
   const unconscious = isUnconscious(table, id);
@@ -223,6 +279,7 @@ type Table = Readonly<{
   world: World;
   rules: ReadonlyMap<string, Rule>;
   reading: ConcentrationReading;
+  tell: (fact: Fact) => void;
 }>;
 type Event = Readonly<{
   id: string;
@@ -231,6 +288,7 @@ type Event = Readonly<{
   attack?: Readonly<{ id: Id; weapon: string }>;
   spell?: string;
   amount?: number;
+  damage?: string;
 }>;
 /** Something that a real event has made due. */
 type Work = Readonly<{
@@ -282,12 +340,24 @@ function* attack(
   });
   const natural =
     mode === "disadvantage" ? Math.min(...dice) : Math.max(...dice);
-  const total =
-    natural +
-    weapon.attackBonus +
-    (yield* diceFromRules(table, id, attacker, "attack_roll"));
+  const add = [
+    { from: "attack bonus", amount: weapon.attackBonus },
+    ...(yield* diceFromRules(table, id, attacker, "attack_roll")),
+  ];
+  const total = natural + sum(add.map(({ amount }) => amount));
+  const critical =
+    natural === 20 ||
+    (isHelpless(table, target) && distance(table, attacker, target) <= 5);
   const hits = () =>
     natural === 20 || (natural !== 1 && total >= armorClass(table, target, id));
+  let ac = armorClass(table, target, id);
+  const reached = () => (!hits() ? "miss" : critical ? "critical hit" : "hit");
+  table.tell({
+    kind: "rolled",
+    what: "attack",
+    ...{ id, by: attacker, target, mode, dice, add, total, ac },
+    outcome: reached(),
+  });
   const outcome = (kind: "attack_hit" | "attack_missed"): Event => ({
     id: `${id} > ${kind}`,
     kind,
@@ -295,14 +365,15 @@ function* attack(
     attack: { id, weapon: action.weapon },
   });
 
-  yield* beforeItIsFinal(table, () =>
-    hits() ? outcome("attack_hit") : undefined,
-  );
+  yield* beforeItIsFinal(table, () => {
+    const now = armorClass(table, target, id);
+    if (now !== ac)
+      table.tell({ kind: "compared", roll: id, ac: now, outcome: reached() });
+    ac = now;
+    return hits() ? outcome("attack_hit") : undefined;
+  });
   if (hits()) {
     const hit = outcome("attack_hit");
-    const critical =
-      natural === 20 ||
-      (isHelpless(table, target) && distance(table, attacker, target) <= 5);
     yield* itHappened(table, hit, [
       {
         id: `${hit.id} > damage`,
@@ -317,12 +388,18 @@ function* attack(
             count: critical ? count * 2 : count,
             sides,
           });
+          const add = [
+            { from: "ability modifier", amount: weapon.abilityModifier },
+          ];
+          const amount = sum(rolled) + weapon.abilityModifier;
+          tellDamageRoll(table, hit.id, attacker, rolled, add, amount);
           yield* dealDamage(table, {
             id: `${hit.id} > damage`,
             from: { attack: id },
+            named: action.weapon,
             dealer: attacker,
             target,
-            amount: sum(rolled) + weapon.abilityModifier,
+            amount: { start: amount, work: [], now: amount },
             type: weapon.type,
             critical,
             canKnockOut: weapon.melee,
@@ -645,6 +722,10 @@ function* perform(
       yield* dealDamage(table, {
         id,
         from: { spell: cause.instance.rule },
+        named: ruleOf(table, cause.instance).name,
+        ...(operation.amount.kind === "same_as_damage_taken"
+          ? { sameAs: event.damage! }
+          : {}),
         dealer: dealer === "nobody" ? undefined : named(cause, dealer),
         target: named(cause, operation.to),
         amount: yield* amountOf(table, cause, id, operation.amount),
@@ -659,9 +740,12 @@ function* perform(
       const dc = world.creatures[named(cause, operation.dc.of)].spellSaveDc;
       if (dc === undefined) throw new Error(`${id} has no spell save DC`);
       const who = named(cause, operation.who);
-      const branch = (yield* saves(table, id, who, operation.ability, dc))
-        ? "onSuccess"
-        : "onFail";
+      const against = ruleOf(table, cause.instance).name;
+      const made = yield* saves(table, id, who, operation.ability, {
+        dc,
+        against,
+      });
+      const branch = made ? "onSuccess" : "onFail";
       yield* perform(table, cause, operation[branch], `${here}/${branch}`);
     } else if (operation.kind === "begin") {
       const on = named(cause, operation.on);
@@ -674,6 +758,8 @@ function* perform(
         source: cause.instance.on,
         ...lifetime(table, cause, operation.lasts),
       });
+      const { rule, on: source } = cause.instance;
+      table.tell({ kind: "began", rule, on, source });
       endWhatIsOver(table);
     } else {
       world.rules = world.rules.filter((other) => other !== cause.instance);
@@ -739,23 +825,50 @@ function* amountOf(
   cause: Cause,
   id: string,
   amount: Amount,
-): Asking<number> {
+): Asking<Worked> {
+  const plain = (start: number): Worked => ({ start, work: [], now: start });
   switch (amount.kind) {
     case "attack_ability_modifier":
-      return weaponOf(table, cause.event).abilityModifier;
+      return plain(weaponOf(table, cause.event).abilityModifier);
     case "same_as_damage_taken":
-      return cause.event.amount!;
+      return plain(cause.event.amount!);
     case "half_of":
-      return roundDown((yield* amountOf(table, cause, id, amount.amount)) / 2);
+      return halve(
+        yield* amountOf(table, cause, id, amount.amount),
+        "Successful save",
+      );
     case "dice": {
       // Whoever cast the spell rolls, also for what the spell put elsewhere.
       const { source, on } = cause.instance;
-      return (
-        sum(yield* roll(id, source ?? on, "damage roll", amount)) + amount.plus
-      );
+      const by = source ?? on;
+      const rolled = yield* roll(id, by, "damage roll", amount);
+      const total = sum(rolled) + amount.plus;
+      const add = amount.plus
+        ? [{ from: "the spell", amount: amount.plus }]
+        : [];
+      tellDamageRoll(table, id, by, rolled, add, total);
+      return plain(total);
     }
   }
 }
+/** An amount and everything that has been done to it. */
+type Worked = Readonly<{
+  start: number;
+  work: Extract<Fact, { kind: "damage" }>["work"];
+  now: number;
+}>;
+function halve({ start, work, now }: Worked, halvedBy: string): Worked {
+  const to = roundDown(now / 2);
+  return { start, work: [...work, { halvedBy, to }], now: to };
+}
+const tellDamageRoll = (
+  { tell }: Table,
+  id: string,
+  by: Id,
+  dice: readonly number[],
+  add: readonly Added[],
+  total: number,
+) => tell({ kind: "rolled", what: "damage", id, by, dice, add, total });
 const weaponOf = ({ world }: Table, { who, attack }: Event) =>
   world.creatures[who.attacker!].weapons[attack!.weapon];
 
@@ -780,17 +893,30 @@ function* saves(
   cause: string,
   who: Id,
   ability: Ability,
-  dc: number,
+  test: Readonly<{ dc: number; against: string; dcFrom?: string }>,
 ): Asking<boolean> {
-  if ((ability === "str" || ability === "dex") && isHelpless(table, who))
+  if ((ability === "str" || ability === "dex") && isHelpless(table, who)) {
+    const { against } = test;
+    table.tell({ kind: "failed_without_a_roll", by: who, against });
     return false;
+  }
   const purpose = `${ability} save`;
-  const [die] = yield* roll(cause, who, purpose, { count: 1, sides: 20 });
-  const bonus =
-    (table.world.creatures[who].saves[ability] ?? 0) +
-    bonusFrom(table, who, "modify_saving_throws") +
-    (yield* diceFromRules(table, cause, who, "saving_throw"));
-  return die + bonus >= dc;
+  const dice = yield* roll(cause, who, purpose, { count: 1, sides: 20 });
+  const fromRules = bonusFrom(table, who, "modify_saving_throws");
+  const add = [
+    { from: ability, amount: table.world.creatures[who].saves[ability] ?? 0 },
+    ...(fromRules ? [{ from: "rules", amount: fromRules }] : []),
+    ...(yield* diceFromRules(table, cause, who, "saving_throw")),
+  ];
+  const total = sum(dice) + sum(add.map(({ amount }) => amount));
+  const made = total >= test.dc;
+  table.tell({
+    kind: "rolled",
+    what: "save",
+    ...{ id: cause, by: who, dice, add, total, ...test },
+    outcome: made ? "success" : "failure",
+  });
+  return made;
 }
 
 /** Dice that rules add to or subtract from this roll, each with its own name. */
@@ -799,8 +925,8 @@ function* diceFromRules(
   cause: string,
   who: Id,
   on: "attack_roll" | "saving_throw",
-): Asking<number> {
-  let total = 0;
+): Asking<readonly Added[]> {
+  const added: Added[] = [];
   const given = statementsOn(table, who).flatMap(({ instance, statement }) =>
     statement.kind === "give" &&
     statement.effect.kind === "roll_with_die" &&
@@ -812,9 +938,10 @@ function* diceFromRules(
     const { name } = ruleOf(table, instance);
     const dice = { count: 1, sides: effect.sides };
     const [die] = yield* roll(`${cause} > ${on} > ${id}`, who, name, dice);
-    total += effect.sign === "+" ? die : -die;
+    const amount = effect.sign === "+" ? die : -die;
+    added.push({ from: name, amount, die: effect.sides });
   }
-  return total;
+  return added;
 }
 
 // ---- Damage ----
@@ -824,9 +951,12 @@ function* dealDamage(
   damage: Readonly<{
     id: string;
     from: Readonly<{ attack: Id }> | Readonly<{ spell: string }>;
+    /** The weapon or the rule, in the words of the table. */
+    named: string;
+    sameAs?: string;
     dealer: Id | undefined;
     target: Id;
-    amount: number;
+    amount: Worked;
     type: DamageType | "untyped";
     critical: boolean;
     canKnockOut: boolean;
@@ -837,7 +967,10 @@ function* dealDamage(
   const creature = world.creatures[target];
   if (creature.dead) return;
   // Adjustments come first and Resistance second (playing-the-game.md:1191).
-  let amount = Math.max(0, damage.amount);
+  let worked: Worked = {
+    ...damage.amount,
+    now: Math.max(0, damage.amount.now),
+  };
   for (const { instance, statement } of statementsOn(table, target)) {
     if (statement.kind !== "change") continue;
     const applies =
@@ -848,15 +981,28 @@ function* dealDamage(
           instance.until.attack === from.attack
         : "spell" in from && spells(statement.from.spell, from.spell, instance);
     if (!applies) continue;
-    amount = statement.by === "no_damage" ? 0 : roundDown(amount / 2);
+    const { name } = ruleOf(table, instance);
+    worked =
+      statement.by === "half_damage"
+        ? halve(worked, name)
+        : { ...worked, work: [...worked.work, { preventedBy: name }], now: 0 };
   }
   const resists = given(table, target).some(
     (effect) =>
       effect.kind === "resistance" &&
       (effect.to === "all" || effect.to === type),
   );
-  if (resists) amount = roundDown(amount / 2);
-  if (amount === 0) return;
+  if (resists) worked = halve(worked, "Resistance");
+  const amount = worked.now;
+  const { named, sameAs } = damage;
+  const tellIt = () =>
+    table.tell({
+      kind: "damage",
+      ...{ id, to: target, from: named, type, taken: amount },
+      ...{ start: worked.start, work: worked.work },
+      ...(sameAs ? { sameAs } : {}),
+    });
+  if (amount === 0) return tellIt();
 
   const held = world.rules.filter(
     ({ source, concentration }) => source === target && concentration,
@@ -864,17 +1010,21 @@ function* dealDamage(
   const absorbed = Math.min(creature.temporaryHp, amount);
   const rest = amount - absorbed;
   if (creature.hp === 0) {
+    tellIt();
     creature.deathSaveFailures += damage.critical ? 2 : 1;
     creature.dead = amount >= creature.maxHp || creature.deathSaveFailures >= 3;
   } else {
     const beyond = rest - creature.hp;
+    let knockedOut = creature.knockedOut;
     if (beyond >= 0 && damage.canKnockOut)
-      creature.knockedOut = (yield {
+      knockedOut = (yield {
         kind: "yes_no",
         id: `${id} > knock out @${damage.dealer}`,
         decider: damage.dealer!,
         about: "knock out",
       }) as boolean;
+    tellIt();
+    creature.knockedOut = knockedOut;
     creature.hp = creature.knockedOut ? 1 : Math.max(0, creature.hp - rest);
     creature.dead =
       creature.hp === 0 &&
@@ -888,6 +1038,7 @@ function* dealDamage(
     kind: "damage_taken",
     who: { target, dealer: damage.dealer },
     amount,
+    damage: id,
   };
   const save: Work = {
     id: `${taken.id} > concentration`,
@@ -899,7 +1050,11 @@ function* dealDamage(
     *run() {
       const dc = Math.min(30, Math.max(10, roundDown(amount / 2)));
       if (
-        !(yield* saves(table, `${taken.id} > concentration`, target, "con", dc))
+        !(yield* saves(table, `${taken.id} > concentration`, target, "con", {
+          dc,
+          against: "Concentration",
+          dcFrom: id,
+        }))
       )
         endConcentration(table, target);
     },

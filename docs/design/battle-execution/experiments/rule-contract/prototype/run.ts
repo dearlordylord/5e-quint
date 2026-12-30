@@ -3,6 +3,7 @@
 //   run.ts orders [scene]    the same under every order of installation
 //   run.ts restarts [scene]  a new process at every question
 //   run.ts controls          broken Cores and missing rules must be noticed
+//   run.ts judge [scene]     every declared value of a frozen scene is read
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,6 +13,7 @@ import * as realCore from "./core";
 import type { Answer, Question } from "./core";
 import { play, rulesIn, scenes, wrongAnswers } from "./frozen";
 import type { Setup } from "./frozen";
+import { mutations } from "./mutations";
 import { ownScenes, playOwn } from "./own-scenes";
 import { documents, inputs, saved } from "./table";
 import type { Core } from "./table";
@@ -82,6 +84,19 @@ function checkOrders() {
     );
     report(problems[0], `${scene.id} in ${orders.length} arrangements`);
   }
+}
+
+/** A frozen scene with one value changed must fail. */
+function checkJudge() {
+  let changed = 0;
+  const unread: string[] = [];
+  for (const scene of chosen)
+    for (const { what, scene: wrong } of mutations(scene)) {
+      changed += 1;
+      if (!play(realCore, wrong).problem) unread.push(`${scene.id}: ${what}`);
+    }
+  for (const line of unread) report(line, line);
+  console.log(`${changed} changed values, ${unread.length} not read`);
 }
 
 // ---- Restarts ----
@@ -444,6 +459,7 @@ if (what === "scenes") {
 } else if (what === "orders") checkOrders();
 else if (what === "restarts") void checkRestarts().then(finish);
 else if (what === "controls") checkControls();
+else if (what === "judge") checkJudge();
 else throw new Error(`Unknown check: ${what}`);
 function finish() {
   process.exitCode = failed ? 1 : 0;

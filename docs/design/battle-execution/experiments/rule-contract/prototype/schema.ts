@@ -421,6 +421,13 @@ export const RuleSchema = Schema.Union([
 ]);
 
 const decode = Schema.decodeUnknownSync(RuleSchema);
+const decoded = new Map<string, Rule>();
+/** Decodes a rule. The same text is decoded once. */
 export function decodeRule(json: unknown): Rule {
-  return decode(json, { onExcessProperty: "error" });
+  const text = JSON.stringify(json);
+  const known = decoded.get(text);
+  if (known) return known;
+  const rule: Rule = decode(json, { onExcessProperty: "error" });
+  decoded.set(text, rule);
+  return rule;
 }
