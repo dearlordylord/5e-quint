@@ -193,7 +193,6 @@ import {
 import { d20TestRollReplacementKeepsModifier } from "./d20-test-roll-reroll.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import {
-  castingQuestionAskedOf,
   stateAfterCastingStarts,
   stateAfterVerbalComponent,
 } from "./spell-cast-declaration.ts";
@@ -2230,12 +2229,9 @@ export function resolveSpellAct(
   input: AdmittedActionSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
-  return castingQuestionAskedOf(
-    input.state,
-    resolveSpellActInternal(input, executionRegistry, {
-      kind: "registeredProcedure",
-    }),
-  );
+  return resolveSpellActInternal(input, executionRegistry, {
+    kind: "registeredProcedure",
+  });
 }
 
 export function resolveSpellAttackDamageAct(
@@ -4834,16 +4830,6 @@ export function resolveBonusActionSpellAct(
   input: AdmittedBonusActionSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
-  return castingQuestionAskedOf(
-    input.state,
-    resolveBonusActionSpellActInternal(input, executionRegistry),
-  );
-}
-
-function resolveBonusActionSpellActInternal(
-  input: AdmittedBonusActionSpellBattleResolutionInput,
-  executionRegistry: SpellProcedureExecutionRegistry,
-): BattleResolutionResult {
   const subject = input.subject;
   const actor = input.state.combatants.get(subject.actorId);
   if (actor === undefined) {
@@ -5169,10 +5155,7 @@ export function resolveBonusActionDashSpellAct(
       fills: input.fills,
     });
   if (turnConstraintSomaticSpellFailure.tag !== "continue") {
-    return castingQuestionAskedOf(
-      input.state,
-      turnConstraintSomaticSpellFailure,
-    );
+    return turnConstraintSomaticSpellFailure;
   }
   const fillSet = spellFillSet(
     input.fills,

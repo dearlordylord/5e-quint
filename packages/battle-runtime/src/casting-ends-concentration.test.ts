@@ -11,7 +11,6 @@
 //
 // The model battle-runtime-concentration-break-teardown.mbt.qnt replays the
 // same rule for Bless and Hold Person over whole battles.
-import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   battleActSpellPresentation,
@@ -22,19 +21,13 @@ import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts"
 import {
   battleId,
   characterSeed,
-  requireCharacterSpellProcedureRefForTest,
   simultaneousEffectOrderFill,
   startBattleSessionRight,
   targetFill,
   triggeredUseDecisionFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import { spellSlotInvocationRef } from "./battle-subjects.ts";
-import type {
-  BattleFill,
-  BattleHole,
-  BattleState,
-} from "./battle-state-execution.ts";
+import type { BattleHole, BattleState } from "./battle-state-execution.ts";
 import {
   askedOf,
   attack,
@@ -46,7 +39,8 @@ import {
   type Ask,
 } from "./hunt-concentration-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
-import { snapshotBattle, SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./index.ts";
+import { snapshotBattle } from "./index.ts";
+import { reactorSeesCastingFill } from "./reaction-spell-battle.test-support.ts";
 import {
   attackTargetFill,
   requireCombatant,
@@ -481,38 +475,22 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     const against = (spellId: string, counters: boolean) => {
       const opened = table(["bless", spellId], ["counterspell"]);
       const turn = nextTurnOf(holds(opened, casterId, "bless"), casterId);
-      const facts: BattleFill = {
-        kind: "targetSpatialFacts",
-        holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-        spatialFacts: [
-          {
-            kind: "spellCasterWithinReactionRange",
-            reactorId: otherId,
-            casterId,
-            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-              turn,
-              otherId,
-              spellSlotInvocationRef(
-                "counterspell",
-                3,
-                "spellCastInterruptionReaction",
-              ),
-            ),
-            rangeFeet: movementFeet(60),
-            reactorCanSeeCaster: true,
-          },
-        ],
-      };
+      const act = castAct(turn, spellId);
+      const facts = act.initialHoles.flatMap((hole) =>
+        "spellCastReactionRequests" in hole
+          ? [reactorSeesCastingFill(hole)]
+          : [],
+      );
       return play(
         turn,
-        castAct(turn, spellId).subject,
+        act.subject,
         {
           ...targetsAndFails(spellId),
           targetChoice: (hole) => targetFill(hole, targetId),
         },
         {
           restore,
-          opening: [facts],
+          opening: facts,
           onWindow: ({ choices }) => {
             const choice = choices.find(
               (candidate) =>

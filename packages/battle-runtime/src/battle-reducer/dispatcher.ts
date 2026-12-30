@@ -191,6 +191,7 @@ import {
   subjectAllowedDuringStatBlockMultiattackDispatch,
   isStatBlockBattleCreatureState,
 } from "./battle-discovery.ts";
+import { castingQuestionAskedOf } from "./spell-cast-declaration.ts";
 import {
   resolveBonusActionDashSpellAct,
   resolveBonusActionSpellAct,
@@ -1955,42 +1956,51 @@ function resolveBattleSubjectAfterD20TestRerolls(
     }
     if (subject.tag === "actionSpell") {
       return castResultWithSpellDamageRollAbilityModifierUses(
-        resolveSpellAct(
-          {
-            ...input,
-            subject,
-            ...interruptConsumerOptions,
-          },
-          options.executionRegistry,
+        castingQuestionAskedOf(
+          input.state,
+          resolveSpellAct(
+            {
+              ...input,
+              subject,
+              ...interruptConsumerOptions,
+            },
+            options.executionRegistry,
+          ),
         ),
         { subject, fills: spellOwnDamageRollFills(input.fills) },
       );
     }
     if (subject.tag === "bonusActionSpell") {
       return castResultWithSpellDamageRollAbilityModifierUses(
-        resolveBonusActionSpellAct(
-          {
-            ...input,
-            subject,
-            ...interruptConsumerOptions,
-          },
-          options.executionRegistry,
+        castingQuestionAskedOf(
+          input.state,
+          resolveBonusActionSpellAct(
+            {
+              ...input,
+              subject,
+              ...interruptConsumerOptions,
+            },
+            options.executionRegistry,
+          ),
         ),
         { subject, fills: spellOwnDamageRollFills(input.fills) },
       );
     }
     if (subject.tag === "bonusActionDashSpell") {
-      return resolveBonusActionDashSpellAct(
-        {
-          ...input,
-          subject,
-          ...(handledInterruptTrigger === undefined
-            ? {}
-            : {
-                handledInterruptTrigger,
-              }),
-        },
-        options.executionRegistry,
+      return castingQuestionAskedOf(
+        input.state,
+        resolveBonusActionDashSpellAct(
+          {
+            ...input,
+            subject,
+            ...(handledInterruptTrigger === undefined
+              ? {}
+              : {
+                  handledInterruptTrigger,
+                }),
+          },
+          options.executionRegistry,
+        ),
       );
     }
     if (subject.tag === "unitFeatureHeldWeaponActivation") {
