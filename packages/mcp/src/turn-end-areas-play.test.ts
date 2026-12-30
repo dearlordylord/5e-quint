@@ -97,28 +97,22 @@ describe.each(SURFACES)(
           const before = await checkpoint();
           expect(before).toMatchObject({ acting: HELD, prone: false });
           const hitPoints = before.hitPoints ?? 0;
+          // Grease also has an act for a creature that enters it, with the same
+          // label and summary, and this one comes after it.
           const endsTurnIn = async (area: string) =>
-            (await table.acts()).filter(
-              ({ label, summary }) =>
-                `${label} ${summary}`.includes(area) &&
-                /ends? (its|the|this) turn/i.test(`${label} ${summary}`),
+            (await table.acts()).findLast(
+              ({ label }) => label === `${area} Saving Throw`,
             );
+          const fails = async (area: string) => {
+            const save = await endsTurnIn(area);
+            if (save === undefined) throw new Error(`${area} asks no save.`);
+            await table.act(
+              (act) => JSON.stringify(act) === JSON.stringify(save),
+              [failsSave(HELD), rollsOnes],
+            );
+          };
           const second = first === "Grease" ? "Flaming Sphere" : "Grease";
-          const [firstSave] = await endsTurnIn(first);
-          if (firstSave === undefined)
-            throw new Error(
-              `No ${first} in ${JSON.stringify(
-                (await table.acts()).map(({ label, summary }) => [
-                  label,
-                  summary,
-                ]),
-              )}`,
-            );
-          await table.act(
-            ({ label, summary }) =>
-              label === firstSave.label && summary === firstSave.summary,
-            [failsSave(HELD), rollsOnes],
-          );
+          await fails(first);
 
           const burned = hitPoints - 2;
           const between = {
@@ -130,18 +124,13 @@ describe.each(SURFACES)(
           await table.reopen();
           expect(await checkpoint()).toEqual(between);
 
-          expect(await endsTurnIn(first)).toEqual([]);
+          expect(await endsTurnIn(first)).toBeUndefined();
           const left = (await table.acts()).map(({ label }) => label);
           expect(left).toContain("End Turn");
           expect(
             left.filter((label) => /^(Move|Dash|Dodge)/.test(label)),
           ).toEqual([]);
-          const [secondSave] = await endsTurnIn(second);
-          await table.act(
-            ({ label, summary }) =>
-              label === secondSave?.label && summary === secondSave.summary,
-            [failsSave(HELD), rollsOnes],
-          );
+          await fails(second);
 
           expect(await checkpoint()).toEqual({
             acting: NEXT,
