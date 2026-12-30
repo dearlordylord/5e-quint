@@ -15,7 +15,7 @@ export type MoveDamageRequest = NonHitDamageRequest<CombatantId, Amount>;
 
 /** Stands for a result that the host keeps: a callee passes it on, unread. */
 export class MoveDamageAnswer {
-  readonly #keptByHost = true;
+  protected readonly keptByHost = true;
 }
 export type MoveDamageHost = NonHitDamageHost<
   CombatantId,

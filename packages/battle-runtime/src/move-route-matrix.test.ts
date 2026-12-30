@@ -1027,11 +1027,12 @@ type HostedDamage = Parameters<MoveDamageHost["respondToDamage"]>[0];
 function forgedResult(state: BattleState): MoveDamageAnswer {
   // Cast justification: the type refuses a forged answer. The test needs one to
   // see that the host refuses it as well.
-  return {
+  const forged: unknown = {
     tag: "resolved",
     state,
     snapshot: snapshotBattle(state),
-  } as unknown as MoveDamageAnswer;
+  };
+  return forged as MoveDamageAnswer;
 }
 
 type Fault = (
@@ -1158,10 +1159,11 @@ describe("a saved Move whose implementation is named in the wrong place", () => 
         : operation;
     // Cast justification: only the place of the name changes. The spread loses
     // which kind of operation carries it.
-    const operations = [
+    const misnamed: unknown = [
       place(root, 0),
       ...later.map((operation, index) => place(operation, index + 1)),
-    ] as unknown as typeof saved.pendingReplay.operations;
+    ];
+    const operations = misnamed as typeof saved.pendingReplay.operations;
     return { ...saved, pendingReplay: { ...saved.pendingReplay, operations } };
   };
   const restore = (saved: Saved) => {

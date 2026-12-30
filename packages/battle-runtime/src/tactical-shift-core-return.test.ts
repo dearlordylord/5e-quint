@@ -2107,197 +2107,200 @@ test.for(["decline", "rebuke", "throw"] as const)(
 
     const retry = { session: retrySession, transaction: refused.transaction };
     stage = "response";
-    let finished: ReturnType<typeof requireSettled>;
-    if (reply === "rebuke") {
-      const rebuke = response.choices.find(
-        (choice) =>
-          choice.kind === "nestedProcedure" &&
-          choice.subject.command === "castTriggeredReactionSpell",
-      );
-      if (
-        rebuke?.kind !== "nestedProcedure" ||
-        rebuke.subject.command !== "castTriggeredReactionSpell"
-      )
-        throw new Error("Expected the Fighter's offered Hellish Rebuke.");
-      const selection = {
-        kind: "interruptDecision" as const,
-        fill: interruptDecisionFill(response.decisionHole, {
-          kind: "resolve",
-          responderId: fighterId,
-          choice: {
-            kind: "castTriggeredReactionSpell",
-            procedureRef: rebuke.subject.procedureRef,
-            fills: [],
-          },
-        }),
-      };
-      const secondSelected = vi.fn<BattleProcedureRoute["resolve"]>(() => {
-        throw new Error("The second selected procedure must not execute.");
-      });
-      const unsupported = settleBattleRuntimeTransaction({
-        ...retry,
-        operation: selection,
-        interruptProcedureDeployment: {
-          selectOfferedInterruptProcedure: () => "lab1349/second-selected",
-          dependencies: new Map([["lab1349/second-selected", secondSelected]]),
-        },
-      });
-      expect(unsupported).toMatchObject({
-        tag: "defect",
-        resolution: {
-          message: expect.stringContaining(
-            "A second selected procedure cannot begin",
-          ),
-        },
-      });
-      expect(unsupported.resolution.session).toBe(retrySession);
-      expect(secondSelected).not.toHaveBeenCalled();
-      const rebukePending = settleBattleRuntimeTransaction({
-        ...retry,
-        operation: selection,
-      });
-      const rebukeOwner = transactionNextAnswerForTest(rebukePending);
-      expect(rebukeOwner.transaction).not.toBe(retry.transaction);
-      expect(parentSteps).toEqual([]);
-      const stale = settleBattleRuntimeTransaction({
-        ...retry,
-        operation: selection,
-      });
-      expect(stale).toMatchObject({
-        tag: "defect",
-        issue: { tag: "foreignTransaction" },
-      });
-      expect(stale.resolution.session).toBe(retrySession);
-      expect(attempts).toEqual([]);
-      const savingThrow = transactionHoleForTest(
-        rebukePending,
-        "savingThrowOutcome",
-      );
-      const save = savingThrowOutcomeFill(savingThrow, [
-        { targetId: wizardId, succeeded: true, withoutRoll: true },
-      ]);
-      const fire = findHole(rebuke.initialHoles, "rolledDice");
-      const refusedFire = answer(
-        rebukePending,
-        rebuke.subject,
-        save,
-        damageRollFillWithGroups(fire, [[4, 11]]),
-      );
-      if (refusedFire.tag !== "invalid" || refusedFire.transaction === null)
-        throw new Error(
-          `Expected invalid Rebuke damage with a retry, got ${refusedFire.tag}`,
+    const finished = ((): ReturnType<typeof requireSettled> => {
+      if (reply === "rebuke") {
+        const rebuke = response.choices.find(
+          (choice) =>
+            choice.kind === "nestedProcedure" &&
+            choice.subject.command === "castTriggeredReactionSpell",
         );
-      const retryFire = {
-        session: refusedFire.resolution.session,
-        transaction: refusedFire.transaction,
-      };
-      expect(retryFire.transaction).not.toBe(rebukeOwner.transaction);
-      const staleSave = answer(rebukePending, rebuke.subject, save);
-      expect(staleSave).toMatchObject({
-        tag: "defect",
-        issue: { tag: "foreignTransaction" },
-      });
-      expect(attempts).toEqual([]);
-      expect(
-        Number(requireCombatant(retryFire.session.state, wizardId).hp),
-      ).toBe(wizardBefore);
-      const retainedFire = Result.getOrThrow(
-        retainBattleRuntimeContinuation(
-          retryFire.session,
-          retryFire.transaction,
-        ),
-      );
-      stage = "restore";
-      const restoredFire = Result.getOrThrow(
-        restoreBattleRuntimeContinuation(
-          structuredClone(retainedFire),
-          undefined,
-          new Map([[rayImplementationId, coreRay]]),
-        ),
-      );
-      if (restoredFire.transaction === null)
-        throw new Error("Expected the restored Rebuke roll.");
-      const offeredFire = battlePendingTransactionEnvelopeForSession(
-        restoredFire.transaction,
-        restoredFire.session,
-      );
-      if (
-        offeredFire.tag !== "valid" ||
-        offeredFire.envelope.frontier.kind !== "holes"
-      )
-        throw new Error("Expected only the rest of Hellish Rebuke.");
-      expect(offeredFire.envelope.frontier.replaySubject).toEqual(
-        rebuke.subject,
-      );
-      expect(
-        offeredFire.envelope.frontier.holes.map(({ kind }) => kind),
-      ).toEqual(["rolledDice"]);
-      expect(attempts).toEqual([]);
-      stage = "response";
-      finished = requireSettled(
-        settleBattleRuntimeTransaction({
-          ...restoredFire,
-          operation: ordinary(
-            rebuke.subject,
-            damageRollFillWithGroups(
-              findHole(offeredFire.envelope.frontier.holes, "rolledDice"),
-              [[4, 6]],
-            ),
-          ),
-        }),
-      );
-    } else {
-      if (reply === "throw") {
-        const beforeFailure = Result.getOrThrow(
-          retainBattleRuntimeContinuation(retry.session, retry.transaction),
-        );
-        throwOnRead = true;
-        const failure = settleBattleRuntimeTransaction({
-          ...retry,
-          operation: declineRayOperation(response),
+        if (
+          rebuke?.kind !== "nestedProcedure" ||
+          rebuke.subject.command !== "castTriggeredReactionSpell"
+        )
+          throw new Error("Expected the Fighter's offered Hellish Rebuke.");
+        const selection = {
+          kind: "interruptDecision" as const,
+          fill: interruptDecisionFill(response.decisionHole, {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: rebuke.subject.procedureRef,
+              fills: [],
+            },
+          }),
+        };
+        const secondSelected = vi.fn<BattleProcedureRoute["resolve"]>(() => {
+          throw new Error("The second selected procedure must not execute.");
         });
-        expect(failure).toMatchObject({
+        const unsupported = settleBattleRuntimeTransaction({
+          ...retry,
+          operation: selection,
+          interruptProcedureDeployment: {
+            selectOfferedInterruptProcedure: () => "lab1349/second-selected",
+            dependencies: new Map([
+              ["lab1349/second-selected", secondSelected],
+            ]),
+          },
+        });
+        expect(unsupported).toMatchObject({
           tag: "defect",
           resolution: {
-            message: expect.stringContaining("Injected Core read failure"),
+            message: expect.stringContaining(
+              "A second selected procedure cannot begin",
+            ),
           },
         });
-        expect(failure.resolution.session).toBe(retrySession);
-        expect(parentSteps).toEqual([]);
-        expect(attempts).toEqual(["response"]);
-        const used = settleBattleRuntimeTransaction({
+        expect(unsupported.resolution.session).toBe(retrySession);
+        expect(secondSelected).not.toHaveBeenCalled();
+        const rebukePending = settleBattleRuntimeTransaction({
           ...retry,
-          operation: declineRayOperation(response),
+          operation: selection,
         });
-        expect(used).toMatchObject({
+        const rebukeOwner = transactionNextAnswerForTest(rebukePending);
+        expect(rebukeOwner.transaction).not.toBe(retry.transaction);
+        expect(parentSteps).toEqual([]);
+        const stale = settleBattleRuntimeTransaction({
+          ...retry,
+          operation: selection,
+        });
+        expect(stale).toMatchObject({
           tag: "defect",
           issue: { tag: "foreignTransaction" },
         });
-        expect(used.resolution.session).toBe(retrySession);
-        expect(attempts).toEqual(["response"]);
+        expect(stale.resolution.session).toBe(retrySession);
+        expect(attempts).toEqual([]);
+        const savingThrow = transactionHoleForTest(
+          rebukePending,
+          "savingThrowOutcome",
+        );
+        const save = savingThrowOutcomeFill(savingThrow, [
+          { targetId: wizardId, succeeded: true, withoutRoll: true },
+        ]);
+        const fire = findHole(rebuke.initialHoles, "rolledDice");
+        const refusedFire = answer(
+          rebukePending,
+          rebuke.subject,
+          save,
+          damageRollFillWithGroups(fire, [[4, 11]]),
+        );
+        if (refusedFire.tag !== "invalid" || refusedFire.transaction === null)
+          throw new Error(
+            `Expected invalid Rebuke damage with a retry, got ${refusedFire.tag}`,
+          );
+        const retryFire = {
+          session: refusedFire.resolution.session,
+          transaction: refusedFire.transaction,
+        };
+        expect(retryFire.transaction).not.toBe(rebukeOwner.transaction);
+        const staleSave = answer(rebukePending, rebuke.subject, save);
+        expect(staleSave).toMatchObject({
+          tag: "defect",
+          issue: { tag: "foreignTransaction" },
+        });
+        expect(attempts).toEqual([]);
+        expect(
+          Number(requireCombatant(retryFire.session.state, wizardId).hp),
+        ).toBe(wizardBefore);
+        const retainedFire = Result.getOrThrow(
+          retainBattleRuntimeContinuation(
+            retryFire.session,
+            retryFire.transaction,
+          ),
+        );
         stage = "restore";
-        const recovered = Result.getOrThrow(
+        const restoredFire = Result.getOrThrow(
           restoreBattleRuntimeContinuation(
-            structuredClone(beforeFailure),
+            structuredClone(retainedFire),
             undefined,
             new Map([[rayImplementationId, coreRay]]),
           ),
         );
-        if (recovered.transaction === null)
-          throw new Error("Expected a fresh native-response owner.");
-        expect(readyRayResponse(recovered.session)).toEqual(response);
-        expect(parentSteps).toEqual([]);
-        expect(attempts).toEqual(["response"]);
+        if (restoredFire.transaction === null)
+          throw new Error("Expected the restored Rebuke roll.");
+        const offeredFire = battlePendingTransactionEnvelopeForSession(
+          restoredFire.transaction,
+          restoredFire.session,
+        );
+        if (
+          offeredFire.tag !== "valid" ||
+          offeredFire.envelope.frontier.kind !== "holes"
+        )
+          throw new Error("Expected only the rest of Hellish Rebuke.");
+        expect(offeredFire.envelope.frontier.replaySubject).toEqual(
+          rebuke.subject,
+        );
+        expect(
+          offeredFire.envelope.frontier.holes.map(({ kind }) => kind),
+        ).toEqual(["rolledDice"]);
+        expect(attempts).toEqual([]);
         stage = "response";
-        throwOnRead = false;
-        finished = declineRayResponse(
-          { session: recovered.session, transaction: recovered.transaction },
-          response,
+        return requireSettled(
+          settleBattleRuntimeTransaction({
+            ...restoredFire,
+            operation: ordinary(
+              rebuke.subject,
+              damageRollFillWithGroups(
+                findHole(offeredFire.envelope.frontier.holes, "rolledDice"),
+                [[4, 6]],
+              ),
+            ),
+          }),
         );
       } else {
-        finished = declineRayResponse(retry, response);
+        if (reply === "throw") {
+          const beforeFailure = Result.getOrThrow(
+            retainBattleRuntimeContinuation(retry.session, retry.transaction),
+          );
+          throwOnRead = true;
+          const failure = settleBattleRuntimeTransaction({
+            ...retry,
+            operation: declineRayOperation(response),
+          });
+          expect(failure).toMatchObject({
+            tag: "defect",
+            resolution: {
+              message: expect.stringContaining("Injected Core read failure"),
+            },
+          });
+          expect(failure.resolution.session).toBe(retrySession);
+          expect(parentSteps).toEqual([]);
+          expect(attempts).toEqual(["response"]);
+          const used = settleBattleRuntimeTransaction({
+            ...retry,
+            operation: declineRayOperation(response),
+          });
+          expect(used).toMatchObject({
+            tag: "defect",
+            issue: { tag: "foreignTransaction" },
+          });
+          expect(used.resolution.session).toBe(retrySession);
+          expect(attempts).toEqual(["response"]);
+          stage = "restore";
+          const recovered = Result.getOrThrow(
+            restoreBattleRuntimeContinuation(
+              structuredClone(beforeFailure),
+              undefined,
+              new Map([[rayImplementationId, coreRay]]),
+            ),
+          );
+          if (recovered.transaction === null)
+            throw new Error("Expected a fresh native-response owner.");
+          expect(readyRayResponse(recovered.session)).toEqual(response);
+          expect(parentSteps).toEqual([]);
+          expect(attempts).toEqual(["response"]);
+          stage = "response";
+          throwOnRead = false;
+          return declineRayResponse(
+            { session: recovered.session, transaction: recovered.transaction },
+            response,
+          );
+        } else {
+          return declineRayResponse(retry, response);
+        }
       }
-    }
+    })();
     expect(parentSteps).toEqual([
       {
         stage: "response",

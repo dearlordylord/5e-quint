@@ -26,6 +26,11 @@ import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
 import { PlayObserver, type Difference } from "./table-plays.test-support.ts";
 import {
+  REDUCTION_TOOLS,
+  reducesFill,
+  takesFill,
+} from "./damage-reaction-fills.test-support.ts";
+import {
   PreparedAnswers,
   type Answer,
   type Json,
@@ -55,14 +60,6 @@ export type Battle = {
   readonly session: BattleRuntimeSession;
   readonly sheets: readonly CharacterSheet[];
 };
-
-/** The tool with which a ChatGPT host takes a Reaction that lowers this. */
-const REDUCTION_TOOLS = {
-  attackDamageReduction: "reduce_attack_damage",
-  attackRollReduction: "reduce_attack_roll",
-  damageRollReduction: "reduce_damage_roll",
-  fallDamageReduction: "reduce_fall_damage",
-} as const;
 
 type LocalConnection = Awaited<ReturnType<typeof connected>>;
 type ClientConnection = Pick<LocalConnection, "client" | "plays" | "close">;
@@ -398,40 +395,7 @@ export class Table {
     if (decisionHole === undefined || subject === undefined) {
       throw new Error(`${command} isn't offered.`);
     }
-    const {
-      tag: _tag,
-      actorId: _actorId,
-      reactorId,
-      readiedSpellCasterId,
-      readiedMovementActorId,
-      targetId,
-      distanceFeet: _distanceFeet,
-      command: kind,
-      ...selection
-    } = subject;
-    const fill = {
-      kind: "interruptDecision",
-      holeId: decisionHole.holeId,
-      value: {
-        kind: "resolve",
-        responderId:
-          reactorId ?? readiedSpellCasterId ?? readiedMovementActorId,
-        choice:
-          kind === "castTriggeredReactionSpell" ||
-          kind === "releaseReadiedSpell"
-            ? { kind, procedureRef: selection.procedureRef, fills: [] }
-            : kind === "releaseReadiedMovement"
-              ? { kind, fills: [] }
-              : kind === "releaseReadiedAttack"
-                ? {
-                    kind,
-                    targetId,
-                    procedureRef: selection.procedureRef,
-                    fills: [],
-                  }
-                : { kind, selection, fills: [] },
-      },
-    };
+    const fill = takesFill(decisionHole.holeId, subject);
     const ready = offered.chatGptBattleOperations?.readyCalls?.find((call) =>
       Schema.is(TakesReactionSchema)(call.arguments)
         ? call.arguments.fill.value.choice.kind === command
@@ -463,24 +427,12 @@ export class Table {
       .find((candidate) => candidate?.modifier?.kind === modifierKind);
     if (decisionHole === undefined || choice?.modifier === undefined)
       throw new Error(`No ${modifierKind} is offered.`);
-    const fill = {
-      kind: "interruptDecision",
-      holeId: decisionHole.holeId,
-      value: {
-        kind: "resolve",
-        responderId,
-        choice: {
-          kind: "reactionRollOrDamageReduction",
-          procedureRef: choice.modifier.procedureRef,
-          modifierKind,
-          fills: (choice.initialHoles ?? []).map(({ kind, holeId }) => ({
-            kind,
-            holeId,
-            value: [{ results }],
-          })),
-        },
-      },
-    };
+    const fill = reducesFill(decisionHole.holeId, responderId, {
+      modifierKind,
+      procedureRef: choice.modifier.procedureRef,
+      initialHoles: choice.initialHoles ?? [],
+      results,
+    });
     return this.settle(
       this.#surface === "chatgpt"
         ? await this.played(REDUCTION_TOOLS[modifierKind], { fill })

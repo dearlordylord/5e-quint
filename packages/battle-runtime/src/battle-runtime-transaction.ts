@@ -3288,7 +3288,7 @@ export function settleBattleRuntimeTransaction(input: {
 
 // Isolated #1349 trial. This owner carries protocol identity, never spell payment.
 export class BattleRuntimeInvocation {
-  private readonly invocationBrand = true;
+  protected readonly invocationBrand = true;
   private constructor() {}
   static create(): BattleRuntimeInvocation {
     return new BattleRuntimeInvocation();
@@ -3528,7 +3528,6 @@ function settleDeferredCoreReturn(
   coreWait: CoreWaitOwner | undefined,
   evaluated: DeferredCoreReturn,
 ): BattleRuntimeInvocationResult {
-  const { session } = input;
   const claim = claimDeferredCoreReturn(input, coreWait, evaluated);
   if (Result.isFailure(claim)) return claim.failure;
   const { retry, authority, top } = claim.success;
