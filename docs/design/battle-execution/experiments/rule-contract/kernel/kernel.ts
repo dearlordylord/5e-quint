@@ -422,6 +422,21 @@ export function kernelOf<Step>(
       });
   }
 
+  /** What a rule ends by an event, and not by its own conditions. */
+  const endedBy = (event: Event): readonly Id[] =>
+    host
+      .rulesInForce()
+      .filter((instance) =>
+        statementsOf(instance).some(
+          ({ kind, ...statement }) =>
+            kind === "end" &&
+            "when" in statement &&
+            "kind" in statement.when &&
+            concerned(statement.when, event, instance),
+        ),
+      )
+      .map(({ id }) => id);
+
   return {
     inForce,
     over,
@@ -438,13 +453,16 @@ export function kernelOf<Step>(
       return instead;
     },
     *happened(_path, events, own = []) {
+      const all = events.flatMap(alsoHappened);
+      const due = all.flatMap((event) => responses("after", event));
+      // Whatever ends here was still there when its work became due.
+      host.end(all.flatMap(endedBy));
       for (const { isIdle, run } of [
-        ...events.flatMap((event) => responses("after", event)),
+        ...due.filter(({ waits }) => !waits),
         ...own,
       ])
         if (!isIdle?.()) yield* run();
-      host.end([]);
-      return [];
+      return due.filter(({ waits }) => waits);
     },
     options: () => [],
     *use() {},
@@ -465,6 +483,11 @@ function named(doing: Doing, ref: Ref): Id {
   return id;
 }
 
+/** Damage that a creature dealt was also taken. */
+const alsoHappened = (event: Event): readonly Event[] =>
+  event.kind === "damage_taken" && event.who.dealer
+    ? [event, { ...event, kind: "damage_dealt" }]
+    : [event];
 /** The event with one creature in every place, once for each it concerns. */
 const oneByOne = ({ who, many }: Event): readonly People[] => {
   const all = many ? (who[many] ?? []) : [];
