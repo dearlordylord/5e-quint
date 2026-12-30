@@ -191,6 +191,9 @@ function table(saved: boolean, core = false) {
     });
   };
   return {
+    published() {
+      return latest;
+    },
     invalid() {
       const before = current.state;
       const result = settleBattleRuntimeTransaction({
@@ -435,3 +438,46 @@ test.each(
     expect(hitCheck).not.toHaveBeenCalled();
   },
 );
+
+test("D1 client copy cannot corrupt the original Core continuation", () => {
+  const battle = table(false, true);
+  battle.invalid();
+  battle.roll(15);
+  const original = battle.published();
+  const clientCopy = { ...original, resolution: { ...original.resolution } };
+  const sabotage = () => {
+    throw new Error("Client replaced the canonical continuation");
+  };
+  for (const symbol of Object.getOwnPropertySymbols(clientCopy.resolution)) {
+    const candidate: unknown = Reflect.get(clientCopy.resolution, symbol);
+    if (
+      candidate !== null &&
+      typeof candidate === "object" &&
+      "answer" in candidate
+    )
+      Reflect.set(candidate, "returnFromInterrupt", sabotage);
+  }
+  // A client may add its own similarly named field; it cannot replace the owner's behavior.
+  Object.defineProperty(
+    clientCopy.resolution,
+    Symbol("ordinaryAttackExecution"),
+    {
+      value: { answer: sabotage, returnFromInterrupt: sabotage },
+    },
+  );
+  battle.shield();
+  battle.damage();
+  expect(battle.project()).toMatchObject({
+    phase: "done",
+    hp: 191,
+    slot: 1,
+    reaction: false,
+    brutal: "spent",
+    actionSpent: true,
+  });
+  expect(
+    Object.getOwnPropertySymbols(original.resolution).map(
+      (symbol) => symbol.description,
+    ),
+  ).not.toContain("ordinaryAttackExecution");
+});

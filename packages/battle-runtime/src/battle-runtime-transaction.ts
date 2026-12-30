@@ -1,6 +1,7 @@
 import { battleResolutionWithExecutionSnapshot } from "./battle-execution-composition.ts";
 import {
   ordinaryAttackExecutionOf,
+  withoutOrdinaryAttackExecution,
   startOrdinaryAttackCore,
   type OrdinaryAttackExecution,
 } from "./ordinary-attack-core.ts";
@@ -3896,7 +3897,7 @@ function projectPendingTransactionFrontier(
       })
     : {
         tag: "needsHoles" as const,
-        resolution,
+        resolution: withoutOrdinaryAttackExecution(resolution),
         transaction,
         frontier: projected.success,
       };
@@ -4726,7 +4727,7 @@ function transactionDefectResult(
 ): BattleRuntimeTransactionResult {
   return {
     tag: "defect",
-    resolution,
+    resolution: withoutOrdinaryAttackExecution(resolution),
     issue,
   };
 }

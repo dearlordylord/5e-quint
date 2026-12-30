@@ -33,12 +33,22 @@ export function carryOrdinaryAttackExecution<T extends object>(
   return owned === undefined ? target : { ...target, [execution]: owned };
 }
 
+export function withoutOrdinaryAttackExecution<T extends object>(result: T): T {
+  if (!(execution in result)) return result;
+  const published = { ...result };
+  Reflect.deleteProperty(published, execution);
+  return published;
+}
+
 function questions(
   result: BattleResolutionResult,
   owned: OrdinaryAttackExecution,
 ): BattleResolutionResult {
   if (result.tag !== "needsHoles") return result;
-  const pending: ExecutedResult = { ...result, [execution]: owned };
+  const pending: ExecutedResult = {
+    ...result,
+    [execution]: Object.freeze(owned),
+  };
   return pending;
 }
 
