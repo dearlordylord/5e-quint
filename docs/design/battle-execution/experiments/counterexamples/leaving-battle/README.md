@@ -92,6 +92,78 @@ random turns in which two familiars drop after a hit, in a move, and at a turn's
 end. The older models for steeds and for Find Familiar let a creature drop only
 between steps, so they couldn't see this.
 
+## Second round: between the drop and the end of the step
+
+An outside review blocked the fix. Until the step ends the creature is still in
+the battle's list, and some readers treat it as if it were there. The probes below
+ran on `73f2f48a8b` before any repair.
+
+| Probe                                                                          | What happened                                                                                                         |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| W's Fire Bolt hits C, the Cat. A's readied cone drops C before the damage      | The step is stuck. The answer to the cone is refused: "Spell target must be a combatant within ... range"             |
+| The same with Guiding Bolt, Ice Knife, Chromatic Orb, Acid Arrow               | Stuck in the same way. Scorching Ray goes on with its next ray                                                        |
+| The same with a Longsword, and with an Opportunity Attack                      | The weapon's damage dice are asked for a Cat that is gone                                                             |
+| A second readied cone goes off after C is gone                                 | The cone may name C, and asks its save                                                                                |
+| A steed hits a creature with Fire Shield. The hit's Reaction kills the Paladin | Fire Shield asks its damage against the steed, which is gone with 25 Hit Points                                       |
+| On C's own turn a cone drops C and breaks W's Concentration on C's Fly         | The table is asked whether C, which is gone, can stop its fall                                                        |
+| The same, with the Fly on B                                                    | B's fall is asked, which is right. C waits for it at 0 Hit Points, and a Character Sheet can't take the battle back   |
+| C drops on its own turn beside a creature with Legendary Actions               | No Legendary Action is offered. The same after a goblin that dies on its own turn, so this is older than the familiar |
+
+### One question
+
+The engine had two names. _Away_ meant that a spell took the creature off the
+battlefield and that it can come back (Banishment, Blink). _Off_ meant away, or
+gone because its spell ended its stay. Everything that asks "can this be reached,
+does it take up space, does its aura work" wants _off_, and a reader that asked
+_away_ was wrong only while a step was open. So the difference shouldn't exist as
+two questions. There is one, _where is the creature_, and "disappeared" is one of
+the places. `combatantIsAwayFromBattlefield` goes. The places still differ in two
+rules: only the Ethereal Plane can be seen into, and a creature that is dead,
+disappeared or on another plane for good takes no more turns.
+
+What a creature had begun is a different matter (A190). An answer that was
+accepted while its creature was there isn't checked again when the step goes on.
+
+### Keep it, or take it out at once
+
+| Alternative                                                | What it needs                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep it until the step ends, with the place _disappeared_  | One place more. Every rule that Banishment and Blink already have (areas, auras, grapples, holds, sight, light) then holds for it without a change                                                                                                                                                                      |
+| Take it out at once, and give the open step its last facts | Each open frame, list of answers, damage event and turn has to work with a creature that isn't in the list. Five places in the engine answer that with a refusal ("has left the Battle"). A step replays from its saved answers, so its last facts would have to be saved with it, and the order would move in mid-turn |
+
+The first is chosen. The second makes "the creature isn't listed" a second way to
+be gone, which is the same trouble again.
+
+### Expected results, written before the repair
+
+Rules: `spells.md:2297` ("When the familiar drops to 0 Hit Points, it
+disappears."), `spells.md:2316` ("The steed disappears if it drops to 0 Hit
+Points or if you die."), A73, A119, A180, A190, and for Legendary Actions
+`monsters-A-Z.md:100` ("Immediately after another creature's turn"). Each scene
+runs straight through and saved and restored at each pause.
+
+| #   | Scene                                                                                                 | Expected                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| G1  | W's Fire Bolt hits C. A's cone (3) drops C                                                            | No damage dice for the bolt. The action is spent, W 37, C gone                                                              |
+| G2  | G1 with Ice Knife, with B beside C                                                                    | No dice for the shard's hit. It still explodes: B saves, and nobody else (A180). The slot is spent                          |
+| G3  | G1 with Scorching Ray, the second and third ray at B                                                  | The two rays strike B                                                                                                       |
+| G4  | G1 with a Longsword                                                                                   | No damage dice. The attack is spent                                                                                         |
+| G5  | C moves on its own turn. D's Opportunity Attack hits it, and A's cone drops it first                  | No damage dice for the attack. D's Reaction is spent. The next creature starts its turn                                     |
+| G6  | W's save spell on C and B. B fails, and A's cone, readied for a failed save, drops C                  | B takes the damage. C is gone, W's slot is spent                                                                            |
+| G7  | Two readied cones for one hit. The first drops C, the second names C                                  | The second cone is refused with C in it, and accepted without                                                               |
+| G8  | A Paladin's steed hits B, who has Fire Shield. A's cone kills the Paladin                             | The hit deals its damage (A190). Fire Shield asks nothing. The steed is gone, and the next creature starts its turn         |
+| G9  | B holds the steed in a grapple. A's cone kills the Paladin after W's Fire Bolt has hit                | At the next pause, before the bolt's damage, B holds nothing                                                                |
+| G10 | C has Fly from W. On C's own turn a cone drops C and breaks W's Concentration                         | Nobody is asked about C's fall. C is gone                                                                                   |
+| G11 | G10 with the Fly on B                                                                                 | C is gone and recorded as dropped, and B's fall is asked. After the landing the next creature starts its turn               |
+| G12 | C drops on its own turn beside a creature with Legendary Actions. Also: a goblin dies on its own turn | The next creature starts its turn, and Legendary Actions are offered as after an ordinary turn                              |
+| G13 | What the snapshot says of C at a pause after the drop                                                 | It isn't on the battlefield: it has disappeared                                                                             |
+| G14 | A steed is the only creature left, and drops                                                          | It stays listed as disappeared, since a battle has at least one creature. Nothing is offered, and the table ends the battle |
+| G15 | W's Fire Bolt hits B, and a Reaction takes B to Banishment's demiplane                                | As in G1: the bolt is lost, the action is spent                                                                             |
+| G16 | L1 to L13                                                                                             | Unchanged                                                                                                                   |
+
+The controls take one part of the repair away each, and must fail the scene named
+for it.
+
 ## Not covered
 
 - MCP play of these scenes.
