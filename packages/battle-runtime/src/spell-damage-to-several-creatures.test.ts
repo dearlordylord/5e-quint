@@ -25,6 +25,7 @@ import {
   failsAlone,
   hp,
   inArea,
+  inOrder,
   keeps,
   lifeOf,
   loses,
@@ -215,10 +216,15 @@ describe.each(MODES)(
       rest?: Answers,
       onWindow?: NonNullable<Parameters<typeof play>[3]>["onWindow"],
     ) =>
-      strike(session, order, rest, {
-        restore,
-        ...(onWindow === undefined ? {} : { onWindow }),
-      });
+      strike(
+        session,
+        order,
+        { simultaneousDamageOrder: inOrder(...order), ...rest },
+        {
+          restore,
+          ...(onWindow === undefined ? {} : { onWindow }),
+        },
+      );
 
     describe.each(STRIKES)("%s", (_name, strike) => {
       test("a bond that the first damage ends protects nobody", () => {
@@ -384,11 +390,13 @@ describe.each(MODES)(
       expect(burned(A_FIRST)).toEqual([
         "savingThrowOutcome",
         "rolledDice",
+        "simultaneousDamageOrder",
         "concentrationSavingThrow",
       ]);
       expect(burned(B_FIRST)).toEqual([
         "savingThrowOutcome",
         "rolledDice",
+        "simultaneousDamageOrder",
         "savingThrowOutcome",
         "concentrationSavingThrow",
       ]);

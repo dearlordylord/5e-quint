@@ -90,8 +90,11 @@ module battleRuntimeDamageToSeveralCreaturesMbt {
   pure def asksEndurance(pair: Pair, hit: Hit): bool =
     pair.canEndure and warderDrops(pair, hit)
 
+  // No save can keep a Concentration that the drop itself ends.
   pure def asksSave(pair: Pair, hit: Hit): bool =
-    pair.concentrates and warderTakes(pair, hit) > 0
+    pair.concentrates
+      and warderTakes(pair, hit) > 0
+      and (not(warderDrops(pair, hit)) or pair.canEndure)
 
   // One damage and everything it causes.
   pure def afterHit(pair: Pair, hit: Hit, endures: bool, keepsSpell: bool): Pair = {

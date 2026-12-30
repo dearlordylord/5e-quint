@@ -327,6 +327,19 @@ export const allFail = (
   ...ids: readonly CombatantId[]
 ) => inArea(originId, ...ids.map((id) => [id, "fails"] as const));
 
+/** Whoever's turn it is names these in the order that the damage takes them. */
+export const inOrder =
+  (...[first, second, ...rest]: readonly CombatantId[]) =>
+  (hole: Ask<"simultaneousDamageOrder">): BattleFill => {
+    if (first === undefined || second === undefined)
+      throw new Error("Expected at least two creatures to order.");
+    return {
+      kind: hole.kind,
+      holeId: hole.holeId,
+      value: { damagedIds: [first, second, ...rest] },
+    };
+  };
+
 /** W casts the area; A and B stand in it; the others as the scene says. */
 export const W = combatantId("wizard");
 export const A = combatantId("a");

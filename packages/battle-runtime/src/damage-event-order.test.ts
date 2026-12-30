@@ -30,6 +30,7 @@ import {
   dice,
   endTurn,
   hp,
+  inOrder,
   keeps,
   lifeOf,
   loses,
@@ -61,19 +62,6 @@ const MODES = [
   ["live", false],
   ["restored", true],
 ] as const;
-
-const chooses =
-  (...ids: Ids) =>
-  (hole: Ask<"simultaneousDamageOrder">): BattleFill => {
-    const [first, second, ...rest] = ids;
-    if (first === undefined || second === undefined)
-      throw new Error("Expected at least two creatures to order.");
-    return {
-      kind: hole.kind,
-      holeId: hole.holeId,
-      value: { damagedIds: [first, second, ...rest] },
-    };
-  };
 
 /** The caster blesses these on its turn and ends it. */
 const blessing = (
@@ -175,7 +163,7 @@ describe.each(MODES)(
         (_name, listed) => {
           const strike = (first: Ids, ...failing: Ids) =>
             burn(blessed(), listed, {
-              simultaneousDamageOrder: chooses(...first),
+              simultaneousDamageOrder: inOrder(...first),
               concentrationSavingThrow: lost(...failing),
             });
 
@@ -212,7 +200,7 @@ describe.each(MODES)(
         [A, C, B],
       ]) {
         const played = burn(session, listed, {
-          simultaneousDamageOrder: chooses(A, B),
+          simultaneousDamageOrder: inOrder(A, B),
           concentrationSavingThrow: lost(A),
         });
 
@@ -232,7 +220,7 @@ describe.each(MODES)(
       const strike = (...first: Ids) =>
         savesOf(
           burn(session, [A, B, C], {
-            simultaneousDamageOrder: chooses(...first),
+            simultaneousDamageOrder: inOrder(...first),
             concentrationSavingThrow: lost(A),
           }),
         );
@@ -289,7 +277,7 @@ describe.each(MODES)(
       const session = holding(opened({ currentHp: 5 }), { a: [B], b: [W] });
       const strike = (...first: Ids) =>
         burn(session, [A, B], {
-          simultaneousDamageOrder: chooses(...first),
+          simultaneousDamageOrder: inOrder(...first),
           concentrationSavingThrow: keeps,
         });
 
@@ -310,7 +298,7 @@ describe.each(MODES)(
         b: [W],
       });
       const played = burn(session, [A, B], {
-        simultaneousDamageOrder: chooses(A, B),
+        simultaneousDamageOrder: inOrder(A, B),
         concentrationSavingThrow: keeps,
         attackDamageDisposition: (hole) => ({
           kind: hole.kind,
@@ -329,7 +317,7 @@ describe.each(MODES)(
       test("the order decides whether the bond still protects", () => {
         const strike = (...first: Ids) =>
           burn(warded({ currentHp: 4 }), [B, A], {
-            simultaneousDamageOrder: chooses(...first),
+            simultaneousDamageOrder: inOrder(...first),
           });
 
         expect(ordersOf(strike(A, B))).toEqual([
@@ -360,7 +348,7 @@ describe.each(MODES)(
       test("the shared damage can end the Bless too", () => {
         const session = holding(nextTurnOf(warded(), A), { a: [B], b: [W] });
         const played = burn(session, [A, B], {
-          simultaneousDamageOrder: chooses(A, B),
+          simultaneousDamageOrder: inOrder(A, B),
           concentrationSavingThrow: (hole) =>
             (hole.holeId.includes("shared") ? loses : keeps)(hole),
         });
@@ -386,7 +374,7 @@ describe.each(MODES)(
       );
       const strike = (...first: Ids) =>
         burn(session, [A, B], {
-          simultaneousDamageOrder: chooses(...first),
+          simultaneousDamageOrder: inOrder(...first),
           concentrationSavingThrow: loses,
         });
 
@@ -416,7 +404,7 @@ describe.each(MODES)(
           targetChoice: (hole) => targetFill(hole, C),
           attackRoll: (hole) => attack(hole, 15),
           savingThrowOutcome: allFail(W, A, B),
-          simultaneousDamageOrder: chooses(A, B),
+          simultaneousDamageOrder: inOrder(A, B),
           concentrationSavingThrow: lost(A),
           rolledDice: (hole, nth) => dice(hole, nth === 0 ? [3, 3, 2] : [1, 1]),
         },
@@ -449,7 +437,7 @@ describe.each(MODES)(
           ready,
           exhale.subject,
           burnt([B, A], {
-            simultaneousDamageOrder: chooses(...first),
+            simultaneousDamageOrder: inOrder(...first),
             concentrationSavingThrow: lost(A),
           }),
           { restore },
@@ -504,11 +492,11 @@ describe.each(MODES)(
       };
       const both = { a: [B], b: [C] };
 
-      const aFirst = strike(both, { simultaneousDamageOrder: chooses(A, B) });
+      const aFirst = strike(both, { simultaneousDamageOrder: inOrder(A, B) });
       expect(ordersOf(aFirst)).toEqual([{ actorId: W, damagedIds: [B, A] }]);
       expect(savesOf(aFirst)).toEqual(["a 10", "b 10"]);
       expect(
-        savesOf(strike(both, { simultaneousDamageOrder: chooses(B, A) })),
+        savesOf(strike(both, { simultaneousDamageOrder: inOrder(B, A) })),
       ).toEqual(["b 10 +1d4", "a 10"]);
       expect(ordersOf(strike({ a: [B] }, {}))).toEqual([]);
     });
@@ -522,7 +510,7 @@ describe("an answer that isn't an order of these creatures is refused", () => {
     session,
     cast(session, "burning_hands"),
     burnt([A, B], {
-      simultaneousDamageOrder: chooses(A, B),
+      simultaneousDamageOrder: inOrder(A, B),
       concentrationSavingThrow: keeps,
     }),
   );
@@ -547,7 +535,7 @@ describe("an answer that isn't an order of these creatures is refused", () => {
     ["names a stranger", [A, C]],
     ["names one too many", [A, B, C]],
   ])("%s", (_name, ids) => {
-    expect(answered([A, B], chooses(...ids)(order))).toMatchObject({
+    expect(answered([A, B], inOrder(...ids)(order))).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
     });
@@ -561,7 +549,7 @@ describe("an answer that isn't an order of these creatures is refused", () => {
   });
 
   test("comes twice, or when nothing is to be ordered", () => {
-    const fill = chooses(A, B)(order);
+    const fill = inOrder(A, B)(order);
     expect(answered([A, B], fill, fill).tag).toBe("invalid");
     expect(answered([A], fill).tag).toBe("invalid");
   });

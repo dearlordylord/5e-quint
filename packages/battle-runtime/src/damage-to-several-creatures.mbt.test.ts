@@ -51,6 +51,7 @@ import {
   effectKinds,
   endTurn,
   inArea,
+  inOrder,
   keeps,
   loses,
   nextTurnOf,
@@ -125,6 +126,7 @@ const asksOfDamage = ({ pending }: BattlePlay) =>
 function castAt(
   opened: BattlePlay,
   spellId: "burning_hands" | "ice_knife" | "magic_missile",
+  warderFirst: boolean,
   answer: (hole: BattleHole) => BattleFill,
 ): BattlePlay {
   let current = begun(
@@ -134,7 +136,12 @@ function castAt(
   while (current.pending !== null && !asksOfDamage(current)) {
     const [hole] = current.pending.holes;
     if (hole === undefined) throw new Error("Expected a question.");
-    current = answered(current, answer(hole));
+    current = answered(
+      current,
+      hole.kind === "simultaneousDamageOrder"
+        ? inOrder(...order(warderFirst))(hole)
+        : answer(hole),
+    );
   }
   return current;
 }
@@ -220,14 +227,18 @@ const createDriver = () =>
       initProtected: opens(false),
       doNextScene: (scene) => opens(startsBonded)(scene),
       doBurningHands: (picks) => {
-        current = castAt(battle(), "burning_hands", (hole) =>
-          hole.kind === "rolledDice"
-            ? dice(hole, diceTo(picks.roll, 3, 6))
-            : areaSaves(hole, caster, picks),
+        current = castAt(
+          battle(),
+          "burning_hands",
+          picks.warderFirst,
+          (hole) =>
+            hole.kind === "rolledDice"
+              ? dice(hole, diceTo(picks.roll, 3, 6))
+              : areaSaves(hole, caster, picks),
         );
       },
       doIceKnife: (picks) => {
-        current = castAt(battle(), "ice_knife", (hole) => {
+        current = castAt(battle(), "ice_knife", picks.warderFirst, (hole) => {
           if (hole.kind === "targetChoice") return targetFill(hole, ward);
           if (hole.kind === "attackRoll") return attack(hole, 1);
           return hole.kind === "rolledDice"
@@ -245,7 +256,7 @@ const createDriver = () =>
           targetId,
           rolled: darts.get(targetId) ?? [],
         }));
-        current = castAt(battle(), "magic_missile", (hole) => {
+        current = castAt(battle(), "magic_missile", warderFirst, (hole) => {
           if (hole.kind === "rolledDice")
             return dice(hole, ...struck.map(({ rolled }) => rolled));
           if (hole.kind !== "spellTargetAllocation")
