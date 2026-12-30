@@ -17,6 +17,7 @@ import { interruptCheckpointIdentity } from "./battle-reducer/interrupt-checkpoi
 import {
   executeCandidateAttack,
   type CandidateAttackRequest,
+  type CandidateAttackDefenseReturn,
 } from "./lab1349-paid-owner/candidate-attack-execution.ts";
 import {
   A,
@@ -66,6 +67,7 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
   const settleNative = transactions.settleBattleRuntimeTransaction;
   const observations: string[] = [];
   let nativeWindow: BattleResolutionResult | undefined;
+  let completedWindow: BattleResolutionResult | undefined;
   const resolve: BattleProcedureRoute["resolve"] = ({
     input,
     interruptRouteOptions,
@@ -111,7 +113,11 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
       },
       *defend() {
         observations.push("Core waits");
-        yield { kind: "awaitNativeWindow", result: native };
+        const returned = (yield {
+          kind: "awaitNativeWindow",
+          result: native,
+        }) as CandidateAttackDefenseReturn;
+        completedWindow = returned.native;
         observations.push("Core resumed");
       },
       *miss() {
@@ -124,7 +130,9 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
         throw new Error("The boundary probe has no hit items.");
       },
       *finish() {
-        return native;
+        if (completedWindow === undefined)
+          throw new Error("Expected the actual native return.");
+        return completedWindow;
       },
     });
     return executeCandidateAttack(program, input.state, () => {
