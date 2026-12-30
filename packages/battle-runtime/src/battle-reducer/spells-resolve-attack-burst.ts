@@ -102,7 +102,7 @@ import {
   damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
-  spellDamageReductionRollCheck,
+  spellDamageAfterLoweringDice,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
@@ -578,33 +578,19 @@ function attackBurstHitDamage(stage: {
   if (damageByType === undefined || damageRoll === undefined)
     return { tag: "ok", damageAmount: 0, reductionRoll: undefined };
   const source = stage.state.combatants.get(stage.actorId);
-  const penalty = applyAvailableSourceDamageRollPenalty(
-    source,
-    damageByType,
-    damageRoll.holeId,
-    sourceDamageRollPenaltyRollForDamageRoll(
+  const reduction = spellDamageAfterLoweringDice({
+    damageSource: source,
+    target: stage.target,
+    spellDamageByType: damageByType,
+    damageRollHoleId: damageRoll.holeId,
+    sourceDamageRollPenaltyRoll: sourceDamageRollPenaltyRollForDamageRoll(
       stage.fillSet.sourceDamageRollPenaltyRolls,
       source,
       damageByType,
       damageRoll.holeId,
     ),
-  );
-  const reduction =
-    penalty.tag === "ok"
-      ? spellDamageReductionRollCheck(
-          stage.target,
-          penalty.damageByType,
-          stage.fillSet.spellDamageReductionRolls,
-        )
-      : penalty.tag === "needsHoles"
-        ? penalty
-        : {
-            tag: "invalid" as const,
-            message: damageRollAdjustmentRefusal(
-              penalty,
-              "Source damage roll penalty does not match an active source-side damage penalty.",
-            ),
-          };
+    spellDamageReductionRolls: stage.fillSet.spellDamageReductionRolls,
+  });
   if (reduction.tag === "needsHoles")
     return {
       tag: "result",

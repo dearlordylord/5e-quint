@@ -2570,6 +2570,8 @@ export function applySpellDamage(
     critical,
     context,
   );
+  if (application.tag === "needsHoles" || application.tag === "invalid")
+    throw new Error(`Spell damage is not ready: ${application.tag}.`);
   return application.tag === "ok"
     ? applyBattleHitPointDamage(application.application)
     : state;

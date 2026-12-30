@@ -1447,3 +1447,60 @@ function characterExecutionGrantsPassiveDamageResistance(
     })
   );
 }
+
+/**
+ * A spell's damage after its caster's Ray of Enfeeblement 1d8 (spells.md:4499)
+ * and the target's Resistance die (spells.md:4632), with `afterPenalty` (a
+ * save's halving, curses) between them. The penalized roll comes back too.
+ */
+export function spellDamageAfterLoweringDice(stage: {
+  readonly damageSource: BattleCreatureState | undefined;
+  readonly target: BattleCreatureState;
+  readonly spellDamageByType: ReadonlyMap<DamageType, number>;
+  readonly damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"];
+  readonly sourceDamageRollPenaltyRoll:
+    | Extract<BattleFill, { readonly kind: "rolledDice" }>
+    | undefined;
+  readonly spellDamageReductionRolls: readonly Extract<
+    BattleFill,
+    { readonly kind: "rolledDice" }
+  >[];
+  readonly afterPenalty?: (
+    damageByType: ReadonlyMap<DamageType, number>,
+  ) => ReadonlyMap<DamageType, number>;
+}):
+  | (Extract<
+      ReturnType<typeof spellDamageReductionRollCheck>,
+      { readonly tag: "ok" }
+    > & {
+      readonly sourcePenaltyDamageByType: ReadonlyMap<DamageType, number>;
+    })
+  | Exclude<
+      ReturnType<typeof spellDamageReductionRollCheck>,
+      { readonly tag: "ok" }
+    > {
+  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+    stage.damageSource,
+    stage.spellDamageByType,
+    stage.damageRollHoleId,
+    stage.sourceDamageRollPenaltyRoll,
+  );
+  if (sourcePenalty.tag === "needsHoles") return sourcePenalty;
+  if (sourcePenalty.tag === "invalid")
+    return {
+      tag: "invalid",
+      message: damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
+    };
+  const reduction = spellDamageReductionRollCheck(
+    stage.target,
+    stage.afterPenalty?.(sourcePenalty.damageByType) ??
+      sourcePenalty.damageByType,
+    stage.spellDamageReductionRolls,
+  );
+  return reduction.tag === "ok"
+    ? { ...reduction, sourcePenaltyDamageByType: sourcePenalty.damageByType }
+    : reduction;
+}

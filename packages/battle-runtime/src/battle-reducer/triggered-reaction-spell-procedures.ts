@@ -13,15 +13,12 @@ import {
   type BattleSpellProcedureExecution,
 } from "../character-execution-queries.ts";
 import type {
-  BattleCreatureState,
   BattleFill,
-  BattleHoleId,
   BattleInterruptCheckpoint,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { DamageType } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import type { TriggeredReactionSaveGatedDamageExecution } from "./spell-procedure-profiles/resolution-contract.ts";
 import {
@@ -39,14 +36,12 @@ import {
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import {
-  damageRollAdjustmentRefusal,
-  applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollForDamageRoll,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
-  spellDamageReductionRollCheck,
+  spellDamageAfterLoweringDice,
 } from "./damage-helpers.ts";
 import { resolveSpellDamageApplication } from "./damage-relationship-decisions.ts";
 import {
@@ -592,7 +587,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
     spellDamageByType,
     fillSet.damageRoll.holeId,
   );
-  const reduction = reactionDamageAfterLoweringDice({
+  const reduction = spellDamageAfterLoweringDice({
     damageSource,
     target,
     spellDamageByType,
@@ -744,6 +739,8 @@ export function resolveTriggeredReactionSaveGatedDamage(
       saveDamageResult,
       damageDisposition,
       sourceDamageRollPenaltyRoll,
+      // The 1d8 came off the roll before the save halves it (spells.md:4499).
+      sourcePenaltyDamageByType: reduction.sourcePenaltyDamageByType,
       spellDamageReductionRoll: reduction.roll,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
@@ -817,46 +814,4 @@ function payForSaveGatedDamageReaction(
         casterId: reactorId,
         slot: resource,
       });
-}
-
-/**
- * A reaction spell's damage after its caster's Ray of Enfeeblement 1d8
- * (spells.md:4499) and the target's Resistance die (spells.md:4632).
- */
-function reactionDamageAfterLoweringDice(stage: {
-  readonly damageSource: BattleCreatureState | undefined;
-  readonly target: BattleCreatureState;
-  readonly spellDamageByType: ReadonlyMap<DamageType, number>;
-  readonly damageRollHoleId: BattleHoleId;
-  readonly sourceDamageRollPenaltyRoll:
-    | Extract<BattleFill, { readonly kind: "rolledDice" }>
-    | undefined;
-  readonly spellDamageReductionRolls: readonly Extract<
-    BattleFill,
-    { readonly kind: "rolledDice" }
-  >[];
-  readonly afterPenalty: (
-    damageByType: ReadonlyMap<DamageType, number>,
-  ) => ReadonlyMap<DamageType, number>;
-}): ReturnType<typeof spellDamageReductionRollCheck> {
-  const sourcePenalty = applyAvailableSourceDamageRollPenalty(
-    stage.damageSource,
-    stage.spellDamageByType,
-    stage.damageRollHoleId,
-    stage.sourceDamageRollPenaltyRoll,
-  );
-  if (sourcePenalty.tag === "needsHoles") return sourcePenalty;
-  if (sourcePenalty.tag === "invalid")
-    return {
-      tag: "invalid",
-      message: damageRollAdjustmentRefusal(
-        sourcePenalty,
-        "Source damage roll penalty does not match an active source-side damage penalty.",
-      ),
-    };
-  return spellDamageReductionRollCheck(
-    stage.target,
-    stage.afterPenalty(sourcePenalty.damageByType),
-    stage.spellDamageReductionRolls,
-  );
 }

@@ -122,6 +122,8 @@ describe("a readied spell's damage and the Resistance die", () => {
     ).toBe(TARGET_HP - 4);
     expect(hit(damageRollFillWithGroups(die, [[1]]))).toMatchObject({
       tag: "invalid",
+      message:
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
     });
   });
 });
