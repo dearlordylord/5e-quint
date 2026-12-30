@@ -4144,9 +4144,21 @@ describe("battle runtime: Weapon Mastery", () => {
     );
 
     test.each([
-      { reactionAttack: "opportunityAttack", concentratingGoblin: false },
-      { reactionAttack: "opportunityAttack", concentratingGoblin: true },
-      { reactionAttack: "releaseReadiedAttack", concentratingGoblin: false },
+      {
+        reactionAttack: "opportunityAttack",
+        concentratingGoblin: false,
+        firstHitReaction: false,
+      },
+      {
+        reactionAttack: "opportunityAttack",
+        concentratingGoblin: true,
+        firstHitReaction: false,
+      },
+      {
+        reactionAttack: "releaseReadiedAttack",
+        concentratingGoblin: false,
+        firstHitReaction: false,
+      },
       {
         reactionAttack: "opportunityAttack",
         concentratingGoblin: false,
@@ -4159,9 +4171,9 @@ describe("battle runtime: Weapon Mastery", () => {
       },
     ] as const)(
       "comes before Cleave after a Reaction attack, which opens its own windows ($reactionAttack, concentrating Goblin: $concentratingGoblin, Reaction to the first hit: $firstHitReaction)",
-      ({ reactionAttack, concentratingGoblin, ...first }) => {
-        // A Rogue in the Goblin's place can answer the first hit.
-        const firstHitReaction = "firstHitReaction" in first;
+      ({ reactionAttack, concentratingGoblin, firstHitReaction }) => {
+        // With firstHitReaction, a Rogue in the Goblin's place can answer the
+        // first hit.
         const table = readiedWizardTable(
           `battle-${reactionAttack}-cleave-${String(concentratingGoblin)}`,
           {
