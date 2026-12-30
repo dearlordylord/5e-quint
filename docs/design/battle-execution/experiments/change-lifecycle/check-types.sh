@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 output=$(pnpm exec tsc --noEmit --strict --types node --skipLibCheck \
-  --target ES2022 --module NodeNext --moduleResolution NodeNext \
+  --target ES2022 --lib ES2023 --module NodeNext --moduleResolution NodeNext \
   --allowImportingTsExtensions --pretty false \
   docs/design/battle-execution/experiments/change-lifecycle/*.ts || true)
 if grep '^docs/' <<<"$output"; then exit 1; fi
