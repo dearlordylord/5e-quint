@@ -752,7 +752,7 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
     180_000,
   );
 
-  // The Reactions to a cast's damage come after its last beam.
+  // The Reactions to a beam's damage come before the next beam.
   it("Retaliation sees where the first beam's push left the Berserker, though a wall stops the second", async () => {
     await Table.play(
       surface,

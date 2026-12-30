@@ -138,7 +138,7 @@ import {
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
   spellAttackQuestionFrom,
-  spellAttackSequenceHitReplay,
+  spellAttackSequenceReplay,
   spellAttackSequenceProgressDoesNotMatch,
   spellAttackSequenceRedirectedInput,
   spellAttackSequencePartHitWindowIsHandled,
@@ -387,10 +387,12 @@ function chainedSpellHitWindow(step: {
   readonly beforeStep: BattleSpellAttackSequenceProgress;
   readonly hitReactionsAreDone: boolean;
 }) {
-  const continuation = spellAttackSequenceHitReplay(
+  const continuation = spellAttackSequenceReplay(
     spellReplayContinuation(step.input),
-    step.beforeStep.sourceProcedureRef,
-    step.beforeStep,
+    {
+      ...step.beforeStep,
+      hitWindowHandled: true,
+    },
   );
   // A replay without progress deals the earlier steps' damage again, so its
   // window opens on the battle from before them.

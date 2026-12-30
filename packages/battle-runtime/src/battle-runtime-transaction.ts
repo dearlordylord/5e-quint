@@ -142,7 +142,9 @@ import { optionalProperty } from "./optional-property.ts";
 import {
   chainedSpellAttackRollHoleId,
   spellAttackSequencePartAttackRollHoleId,
+  spellAttackSequencePartDamageHoleId,
 } from "./battle-reducer/spells-damage-fills.ts";
+import { spellAttackSequencePartTargetHoleId } from "./battle-reducer/spells-targeting.ts";
 import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-level.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
@@ -172,6 +174,7 @@ import {
   sameBattleSubject,
 } from "./battle-subjects.ts";
 import type {
+  BattleAfterDamageEvent,
   BattleCreatureState,
   BattleFill,
   BattleMovementOutcome,
@@ -1534,6 +1537,8 @@ function retainedSpellAttackSequenceProgressIssue(
     subject.actorId,
     progress,
     attackRollHoleId,
+    retainedRays(state, subject.actorId, progress),
+    continuation.fills,
   );
   if (windowIssue !== null) return windowIssue;
 
@@ -1575,24 +1580,116 @@ function retainedSpellAttackSequenceRollHoleIds(
   return [];
 }
 
+type RetainedRays = Extract<
+  NonNullable<ReturnType<typeof creatureSpellProcedure>>,
+  { readonly procedure: "spellAttackSequence" }
+>;
+
+/** The spell of the progress when it stops between its attacks, as Scorching Ray does. */
+function retainedRays(
+  state: BattleRuntimeSessionContinuation["state"],
+  actorId: CombatantId,
+  progress: BattleSpellAttackSequenceProgress,
+): RetainedRays | undefined {
+  const actor = state.combatants.get(actorId);
+  const invocation =
+    actor === undefined
+      ? undefined
+      : creatureSpellProcedure(actor, progress.sourceProcedureRef);
+  return invocation?.procedure === "spellAttackSequence"
+    ? invocation
+    : undefined;
+}
+
+/**
+ * The damage of the attack just before the one the progress resumes at. Null
+ * when that attack dealt none, or when the progress doesn't hold exactly the
+ * damage of the attacks that it says have dealt some.
+ */
+function retainedSettledRayHit(
+  rays: RetainedRays,
+  actorId: CombatantId,
+  fills: readonly BattleFill[],
+  progress: BattleSpellAttackSequenceProgress,
+): BattleAfterDamageEvent | null {
+  const { afterDamageEvents, completedDamageLifecycleFillHoleIds } = progress;
+  const damagingParts = Array.from(
+    { length: progress.partIndex },
+    (_, part) => part,
+  ).filter((part) =>
+    [false, true].some((critical) =>
+      completedDamageLifecycleFillHoleIds.includes(
+        spellAttackSequencePartDamageHoleId(rays, part, critical),
+      ),
+    ),
+  );
+  const isHitOf = (hit: BattleAfterDamageEvent, part: number | undefined) =>
+    part !== undefined &&
+    hit.damageSourceId === actorId &&
+    fills.some(
+      (fill) =>
+        fill.kind === "targetChoice" &&
+        fill.holeId === spellAttackSequencePartTargetHoleId(rays, part) &&
+        fill.value === hit.damagedId,
+    );
+  return damagingParts.at(-1) === Number(progress.partIndex) - 1 &&
+    damagingParts.length === afterDamageEvents.length &&
+    afterDamageEvents.every((hit, index) => isHitOf(hit, damagingParts[index]))
+    ? (afterDamageEvents.at(-1) ?? null)
+    : null;
+}
+
 function retainedSpellAttackSequenceWindowIssue(
   entry: RetainedSequenceWindow,
   actorId: CombatantId,
   progress: BattleSpellAttackSequenceProgress,
   attackRollHoleId: BattleHoleId,
+  rays: RetainedRays | undefined,
+  fills: readonly BattleFill[],
 ): string | null {
-  if (entry.kind === "replayContinuation")
-    return entry.handledInterruptOccurrence.trigger === "attackHit"
+  if (entry.kind === "replayContinuation") {
+    const { trigger } = entry.handledInterruptOccurrence;
+    return trigger === "attackHit" ||
+      (trigger === "afterDamage" &&
+        rays !== undefined &&
+        !progress.hitWindowHandled &&
+        progress.afterDamageEvents.length > 0)
       ? null
-      : "Saved spell attack sequence replay does not resume an attack-hit window.";
+      : "Saved spell attack sequence replay does not resume a matching window.";
+  }
 
   const frame = entry.frame;
+  if (frame.trigger === "afterDamage")
+    return retainedSpellAttackDamageWindowIssue(
+      frame,
+      progress,
+      rays === undefined
+        ? null
+        : retainedSettledRayHit(rays, actorId, fills, progress),
+    );
   return frame.trigger === "attackHit" &&
     frame.attackerId === actorId &&
     progress.hitWindowHandled &&
     frame.attackRollHoleId === attackRollHoleId
     ? null
     : "Saved spell attack sequence progress does not match its attack-hit window.";
+}
+
+/** The one damage window a sequence stops at: that of the attack just settled. */
+function retainedSpellAttackDamageWindowIssue(
+  frame: Extract<BattleInterruptCheckpoint, { trigger: "afterDamage" }>,
+  progress: BattleSpellAttackSequenceProgress,
+  hit: BattleAfterDamageEvent | null,
+): string | null {
+  return hit !== null &&
+    !progress.hitWindowHandled &&
+    frame.damageSourceId === hit.damageSourceId &&
+    frame.damagedId === hit.damagedId &&
+    frame.damageAmount === hit.damageAmount &&
+    canonicalStructuralKey(frame.reactionSpellTargetFacts) ===
+      canonicalStructuralKey(hit.reactionSpellTargetFacts)
+    ? null
+    : "Saved damage Reaction does not match the attack just settled.";
 }
 
 function validateRetainedSiphoningAttackHitCheckpoints(

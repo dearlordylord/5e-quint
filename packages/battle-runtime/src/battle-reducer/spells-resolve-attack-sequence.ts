@@ -55,6 +55,7 @@ import {
 import {
   maybeOpenSpellCastInterruptWindow,
   maybeOpenAttackHitReactionWindow,
+  maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -260,6 +261,8 @@ export function resolveSpellAttackSequenceAct(input: {
   let state = input.input.state;
   const objectDamages = [...(progress?.objectDamages ?? [])];
   const afterDamageEvents = [...(progress?.afterDamageEvents ?? [])];
+  // Damage whose Reactions are still to come once the cast is settled.
+  let unansweredDamage: readonly BattleAfterDamageEvent[] = [];
   const shovePushes = [...shovePushesOf(progress)];
   const usedExtraFillHoleIds = new Set(
     progress?.completedDamageLifecycleFillHoleIds,
@@ -309,7 +312,26 @@ export function resolveSpellAttackSequenceAct(input: {
     for (const holeId of resolved.usedExtraFillHoleIds) {
       usedExtraFillHoleIds.add(holeId);
     }
+    unansweredDamage = [...unansweredDamage, ...resolved.afterDamageEvents];
     if (resolved.sequenceStopped) break;
+    if (partIndex + 1 < input.fillSet.attackSequencePartFills.length) {
+      const reaction = openSpellAttackSequencePartDamageWindow(
+        input,
+        state,
+        resolved.afterDamageEvents,
+        {
+          sourceProcedureRef: input.invocation.sourceProcedureRef,
+          partIndex: Index(partIndex + 1),
+          hitWindowHandled: false,
+          objectDamages,
+          afterDamageEvents,
+          completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
+          ...nonEmptyArrayProperty("shovePushes", [...shovePushes]),
+        },
+      );
+      if (reaction.tag === "opened") return reaction.result;
+      if (reaction.tag === "nobodyReacts") unansweredDamage = [];
+    }
   }
   const unusedExtraFill = [
     ...input.input.fills.filter(isDamageRelationshipAnswer),
@@ -332,10 +354,51 @@ export function resolveSpellAttackSequenceAct(input: {
   return settleSpellAttackSequenceCast(
     input,
     state,
-    afterDamageEvents,
+    { all: afterDamageEvents, unanswered: unansweredDamage },
     objectDamages,
     shovePushes,
   );
+}
+
+/**
+ * The Reactions to one attack's damage, before the next attack is rolled. Each
+ * attack is a trigger of its own, and the attacks that are left resume from
+ * `progress` on the battle as the Reactions leave it (ASSUMPTIONS.md A190). A
+ * replay that can't hold the progress starts from the first attack again, so its
+ * Reactions wait for the last. No spell of this kind is Readied or stored today.
+ */
+function openSpellAttackSequencePartDamageWindow(
+  input: SpellAttackSequenceActInput,
+  state: SpellAttackSequenceActInput["input"]["state"],
+  events: readonly BattleAfterDamageEvent[],
+  progress: BattleSpellAttackSequenceProgress,
+):
+  | {
+      readonly tag: "opened";
+      readonly result: Extract<BattleResolutionResult, { tag: "needsHoles" }>;
+    }
+  | { readonly tag: "nobodyReacts" | "waitsForLastAttack" } {
+  const continuation = spellAttackSequenceReplay(
+    spellReplayContinuation(input.input),
+    progress,
+  );
+  if (continuation.spellAttackSequenceProgress === undefined)
+    return { tag: "waitsForLastAttack" };
+  // An attack damages one target at most.
+  const [hit] = withDistancesAfterPushes(
+    input,
+    events,
+    shovePushesOf(progress),
+  );
+  const result =
+    hit === undefined
+      ? null
+      : maybeOpenInterruptWindow(
+          state,
+          { trigger: "afterDamage", ...hit, continuation },
+          undefined,
+        );
+  return result === null ? { tag: "nobodyReacts" } : { tag: "opened", result };
 }
 
 /**
@@ -399,7 +462,11 @@ export function spellAttackSequenceProgressDoesNotMatch(
 function settleSpellAttackSequenceCast(
   input: SpellAttackSequenceActInput,
   state: SpellAttackSequenceActInput["input"]["state"],
-  afterDamageEvents: readonly BattleAfterDamageEvent[],
+  damage: {
+    readonly all: readonly BattleAfterDamageEvent[];
+    /** The damage that no Reaction has had its turn at. */
+    readonly unanswered: readonly BattleAfterDamageEvent[];
+  },
   objectDamages: readonly BattleObjectDamageOutcome[],
   shovePushes: readonly BattleShovePushOutcome[],
 ): BattleResolutionResult {
@@ -422,7 +489,7 @@ function settleSpellAttackSequenceCast(
     procedure: input.invocation.procedure,
     spellRuleFacts: input.invocation.spellRuleFacts,
     damagedCreatureIds: creaturesDealtDamage(
-      afterDamageEvents.map(({ damagedId, damageAmount }) => ({
+      damage.all.map(({ damagedId, damageAmount }) => ({
         targetId: damagedId,
         damageAmount,
       })),
@@ -438,11 +505,15 @@ function settleSpellAttackSequenceCast(
   const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
     state: granted.state,
     subject: input.input.subject,
-    events: withDistancesAfterPushes(input, afterDamageEvents, shovePushes),
+    events: withDistancesAfterPushes(input, damage.unanswered, shovePushes),
     objectDamages,
     objectIgnitions: [],
     droppedObjects: [],
-    handledInterruptTrigger: input.input.handledInterruptTrigger,
+    // With progress, the window that was handled is an earlier attack's.
+    handledInterruptTrigger:
+      input.input.spellAttackSequenceProgress === undefined
+        ? input.input.handledInterruptTrigger
+        : undefined,
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
   });
   if (afterDamageReactionWindow.tag !== "resolved") {
@@ -460,10 +531,7 @@ function settleSpellAttackSequenceCast(
   };
 }
 
-/**
- * The damage events with where every beam's push left each creature: the
- * Reactions to them come after the last beam.
- */
+/** The damage events with where the pushes so far left each creature. */
 function withDistancesAfterPushes(
   input: SpellAttackSequenceActInput,
   events: readonly BattleAfterDamageEvent[],
@@ -798,21 +866,19 @@ function openSpellAttackSequencePartHitWindow(input: {
           ...spellTargetDamageRiders.map((rider) => rider.damage.damageType),
         ]),
       ],
-      continuation: spellAttackSequenceHitReplay(
-        continuation,
-        part.invocation.sourceProcedureRef,
-        part.beforePart,
-      ),
+      continuation: spellAttackSequenceReplay(continuation, {
+        ...part.beforePart,
+        hitWindowHandled: true,
+      }),
     },
     handledInterruptTrigger: undefined,
     battleObserverSenses: part.input.battleObserverSenses,
   });
 }
 
-export function spellAttackSequenceHitReplay(
+export function spellAttackSequenceReplay(
   replay: ReturnType<typeof spellReplayContinuation>,
-  procedureRef: SpellAttackSequenceActInput["invocation"]["sourceProcedureRef"],
-  beforePart: BattleSpellAttackSequenceProgress,
+  progress: BattleSpellAttackSequenceProgress,
 ): ReturnType<typeof spellReplayContinuation> {
   const { subject } = replay;
   if (
@@ -820,12 +886,12 @@ export function spellAttackSequenceHitReplay(
     replay.parentPosition !== undefined ||
     (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
     subject.mode.tag !== "cast" ||
-    subject.procedureRef !== procedureRef
+    subject.procedureRef !== progress.sourceProcedureRef
   )
     return replay;
   return {
     ...replay,
-    spellAttackSequenceProgress: { ...beforePart, hitWindowHandled: true },
+    spellAttackSequenceProgress: progress,
   };
 }
 
@@ -1585,6 +1651,8 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     input.partFill.damageRoll,
   );
   const usedExtraFillHoleIds = [
+    // Saved progress shows by this roll which attacks have dealt damage.
+    ...(spellDamageAmount <= 0 ? [] : [input.partFill.damageRoll.holeId]),
     ...damage.consumedFills.map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
       ? []
