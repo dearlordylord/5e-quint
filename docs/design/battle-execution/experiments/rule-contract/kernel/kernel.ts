@@ -115,15 +115,334 @@ export function kernelOf<Step>(
       )
       .map(({ id }) => id);
 
+  // ---- Whom an event concerns ----
+
+  /** Whom the event concerns in the sense of this pattern, or nobody. */
+  function concerned(
+    pattern: Pattern,
+    event: Event,
+    instance: Instance,
+    { if: conditions = [] }: Pick<Response, "if"> = {},
+  ): People | undefined {
+    if (pattern.kind !== event.kind || !isSameThing(pattern, event, instance))
+      return undefined;
+    const accepts = (who: Who, id: Id | undefined) =>
+      who === "anyone" ||
+      (id !== undefined &&
+        (who === "another"
+          ? id !== instance.on
+          : id === (who === "me" ? instance.on : instance.source)));
+    const own = peopleOf(instance);
+    const left = oneByOne(event)
+      .filter((who) =>
+        Object.entries(pattern)
+          .filter(([role]) => role in event.who)
+          .every(([role, one]) => accepts(one as Who, who[role as Ref]?.[0])),
+      )
+      .map((who) => ({ ...who, ...own }))
+      .filter((who) => conditions.every((one) => host.holds(one, who)));
+    const { many } = event;
+    if (left.length === 0 || !many) return left[0];
+    const those = left.flatMap((who) => who[many] ?? []);
+    return { ...event.who, ...own, [many]: those };
+  }
+
+  /** Everything the rules say about this event. It asks and changes nothing. */
+  function responses(
+    kind: Response["kind"],
+    event: Event,
+    instead?: Doing["instead"],
+  ): readonly Due[] {
+    return host.rulesInForce().flatMap((instance) =>
+      statementsOf(instance).flatMap((statement, index): Due[] => {
+        if (statement.kind !== kind) return [];
+        const { may, do: operations } = statement;
+        // A repeated save ends its own casting. It gives nobody anything twice.
+        if (isOutdone(instance) && !onlyEndsItself(operations)) return [];
+        const who = concerned(statement.event, event, instance, statement);
+        if (!who) return [];
+        const doing: Doing = {
+          ...{ event, instance, who, instead },
+          path: [...event.path, ["rule", instance.id, instance.at, index]],
+          at: `${instance.at}/statements/${index}`,
+          ...(event.spell === instance.rule ? { level: event.level } : {}),
+        };
+        return [
+          {
+            path: doing.path,
+            label: `${ruleOf(instance).name} (${instance.on})`,
+            waits: statement.wait !== undefined,
+            isIdle: () =>
+              (may !== undefined &&
+                (!host.canPay(named(doing, may.by), may, instance) ||
+                  !canDo(doing, operations))) ||
+              (isOver(instance) && onlyEndsItself(operations)),
+            run: () =>
+              may
+                ? offer(doing, may.by, may, operations)
+                : perform(doing, operations),
+          },
+        ];
+      }),
+    );
+  }
+
+  // ---- "You can", its price, and what is done for it ----
+
+  const causeOf = ({ instance, event, level }: Doing, path: Path): Cause => ({
+    path,
+    instance,
+    event,
+    level,
+  });
+
+  function* offer(
+    doing: Doing,
+    by: Ref,
+    price: Price,
+    operations: readonly Operation[],
+  ): Play {
+    const decider = named(doing, by);
+    const yes = yield* host.ask({
+      kind: "yes_no",
+      cause: [...doing.path, "use it"],
+      decider,
+      about: ruleOf(doing.instance).name,
+    });
+    if (yes) yield* payAndDo(doing, decider, price, operations);
+  }
+  const payAndDo = (
+    doing: Doing,
+    payer: Id,
+    price: Price,
+    operations: readonly Operation[],
+  ): Play =>
+    host.pay(causeOf(doing, doing.path), payer, price, (level) =>
+      perform(level === undefined ? doing : { ...doing, level }, operations),
+    );
+
+  function* perform(
+    doing: Doing,
+    operations: readonly Operation[],
+    at = `${doing.at}/do`,
+  ): Play {
+    for (const [index, operation] of operations.entries())
+      yield* performOne(doing, operation, `${at}/${index}`);
+  }
+  function* performOne(
+    doing: Doing,
+    operation: Operation,
+    /** Where this operation is written in the rule. */
+    here: string,
+  ): Play {
+    const path: Path = [...doing.path, ["do", here.slice(doing.at.length)]];
+    const cause = causeOf(doing, path);
+    const { instance } = doing;
+    switch (operation.kind) {
+      case "damage": {
+        const whole = everybody(doing, operation.to);
+        yield* host.damage(cause, [damageOf(doing, operation, path, whole)]);
+        break;
+      }
+      case "save":
+        yield* save(doing, path, operation, here);
+        break;
+      case "begin": {
+        const { on, lasts } = operation;
+        const those =
+          typeof on === "string"
+            ? everybody(doing, on)
+            : yield* some(doing, path, on);
+        yield* host.begin(cause, {
+          ...{ on: those, at: here },
+          lasts: (lasts.kind === "until_start_of_next_turn"
+            ? { ...lasts, of: named(doing, lasts.of) }
+            : lasts) as Lifetime,
+        });
+        break;
+      }
+      case "push":
+        for (const who of everybody(doing, operation.who))
+          yield* host.push(cause, {
+            ...{ who, upTo: operation.upTo },
+            awayFrom: named(doing, operation.awayFrom),
+            by: named(doing, operation.by),
+          });
+        break;
+      case "choose": {
+        const chosen = Number(
+          yield* host.ask({
+            kind: "choose",
+            cause: [...path, "which one"],
+            decider: named(doing, operation.by),
+            about: `choose for ${ruleOf(instance).name}`,
+            among: operation.options.map(({ name }, id) => ({
+              id: String(id),
+              label: name,
+            })),
+          }),
+        );
+        const inside = `${here}/options/${chosen}/do`;
+        yield* perform(doing, operation.options[chosen].do, inside);
+        break;
+      }
+      case "attack":
+        yield* attackAnew(doing, path, operation);
+        break;
+      case "take":
+        for (const who of everybody(doing, operation.who))
+          host.take(who, operation.action);
+        break;
+      case "cancel":
+        doing.instead!("cancelled");
+        break;
+      case "stay_at_1":
+        doing.instead!("stays_at_1");
+        break;
+      case "end_this":
+        host.end([instance.id]);
+    }
+  }
+
+  /** Up to so many of those whom the event concerns. */
+  function* some(
+    doing: Doing,
+    path: Path,
+    on: Exclude<OperationOf<"begin">["on"], Ref>,
+  ): Procedure<Step, readonly Id[]> {
+    const those = everybody(doing, on.some);
+    if (those.length < 2) return those;
+    return (yield* host.ask({
+      kind: "choose_some",
+      cause: [...path, "whom"],
+      decider: named(doing, on.by),
+      about: `choose for ${ruleOf(doing.instance).name}`,
+      among: those.map((id) => ({ id, label: id })),
+      upTo: on.upTo,
+    })) as readonly Id[];
+  }
+
+  const damageOf = (
+    doing: Doing,
+    { amount, type, dealer }: OperationOf<"damage">,
+    path: Path,
+    whole: readonly Id[],
+    halved: readonly Id[] = [],
+  ): Damage => ({
+    ...{ path, amount, type, whole, halved },
+    dealer: dealer === "nobody" ? undefined : named(doing, dealer),
+  });
+
+  /** Everybody saves, then all the damage is one fact, then the rest follows. */
+  function* save(
+    doing: Doing,
+    path: Path,
+    { who, ability, dc, onFail, onSuccess }: OperationOf<"save">,
+    here: string,
+  ): Play {
+    const failed: Id[] = [];
+    const made: Id[] = [];
+    for (const id of everybody(doing, who)) {
+      const saved = yield* host.savingThrow(
+        causeOf(doing, [...path, ["saves", id]]),
+        { who: id, ability, dcOf: named(doing, dc.of) },
+      );
+      if (saved !== undefined) (saved ? made : failed).push(id);
+    }
+    const half = onSuccess === "half_damage";
+    const branches = [
+      ["onFail", onFail, failed, half ? made : []],
+      ["onSuccess", half ? [] : onSuccess, made, []],
+    ] as const;
+    const damages = branches.flatMap(([name, operations, whole, halved]) =>
+      operations.flatMap((one, index) => {
+        if (one.kind !== "damage") return [];
+        const hurt = (ids: readonly Id[]) =>
+          one.to === who || ids.length === 0 ? ids : everybody(doing, one.to);
+        const at: Path = [...path, [name, index]];
+        return [damageOf(doing, one, at, hurt(whole), hurt(halved))];
+      }),
+    );
+    if (damages.length > 0) yield* host.damage(causeOf(doing, path), damages);
+    for (const [name, operations, ids] of branches) {
+      if (ids.length === 0) continue;
+      const those = { ...doing, who: { ...doing.who, [who]: ids } };
+      for (const [index, one] of operations.entries())
+        if (one.kind !== "damage")
+          yield* performOne(those, one, `${here}/${name}/${index}`);
+    }
+  }
+
+  /** With which weapon, and whom it could be made against now. */
+  function attackFrom(
+    { who, event, instance }: Doing,
+    { by, weapon: which, at }: OperationOf<"attack">,
+  ) {
+    const attacker = who[by]![0];
+    const weapon = which === "this_item" ? instance.item! : event!.weapon!.name;
+    const possible = host
+      .attackable(attacker, weapon)
+      .filter((id) => at === "anyone" || id !== instance.on)
+      .toSorted();
+    return { attacker, weapon, possible };
+  }
+  /** Nobody is offered something that could do nothing at all. */
+  const canDo = (doing: Doing, operations: readonly Operation[]) =>
+    operations.some(
+      (one) =>
+        one.kind !== "attack" || attackFrom(doing, one).possible.length > 0,
+    );
+  function* attackAnew(
+    doing: Doing,
+    path: Path,
+    operation: OperationOf<"attack">,
+  ): Play {
+    const { attacker, weapon, possible } = attackFrom(doing, operation);
+    if (possible.length === 0) return;
+    const { orNobody, withoutModifier = false } = operation;
+    const among = possible.map((id) => ({
+      id: text(["creature", id]),
+      label: id,
+    }));
+    if (orNobody) among.push({ id: text(["nobody"]), label: "nobody" });
+    const chosen =
+      among.length === 1
+        ? among[0].id
+        : yield* host.ask({
+            kind: "choose",
+            cause: [...path, "whom to attack"],
+            decider: attacker,
+            about: "choose a target",
+            among,
+          });
+    const target = possible.find((id) => text(["creature", id]) === chosen);
+    if (target !== undefined)
+      yield* host.attack(causeOf(doing, path), {
+        ...{ attacker, target, weapon, withoutModifier },
+      });
+  }
+
   return {
     inForce,
     over,
     *before(standing, own = []) {
-      if (standing()) for (const { run } of own) yield* run();
-      return undefined;
+      let instead: Instead;
+      const event = standing();
+      if (event)
+        for (const one of [
+          ...own,
+          ...responses("before", event, (what) => (instead = what)),
+        ])
+          if (standing() && !instead && !one.isIdle?.()) yield* one.run();
+      standing();
+      return instead;
     },
-    *happened(_path, _events, own = []) {
-      for (const { isIdle, run } of own) if (!isIdle?.()) yield* run();
+    *happened(_path, events, own = []) {
+      for (const { isIdle, run } of [
+        ...events.flatMap((event) => responses("after", event)),
+        ...own,
+      ])
+        if (!isIdle?.()) yield* run();
       host.end([]);
       return [];
     },
@@ -131,3 +450,61 @@ export function kernelOf<Step>(
     *use() {},
   };
 }
+
+// ---- Reading a rule, without anybody who has it ----
+
+const everybody = ({ who, path }: Doing, ref: Ref): readonly Id[] => {
+  const ids = who[ref];
+  if (!ids) throw new Error(`${text(path)} has no ${ref}`);
+  return ids;
+};
+function named(doing: Doing, ref: Ref): Id {
+  const [id, ...others] = everybody(doing, ref);
+  if (id === undefined || others.length > 0)
+    throw new Error(`${text(doing.path)} has not one ${ref}`);
+  return id;
+}
+
+/** The event with one creature in every place, once for each it concerns. */
+const oneByOne = ({ who, many }: Event): readonly People[] => {
+  const all = many ? (who[many] ?? []) : [];
+  return many && all.length > 0
+    ? all.map((id) => ({ ...who, [many]: [id] }))
+    : [who];
+};
+/** The weapon and the spell of a pattern. */
+function isSameThing(
+  pattern: Pattern,
+  { spell, weapon }: Event,
+  { rule, item }: Instance,
+): boolean {
+  if (pattern.kind === "spell_cast")
+    return (
+      pattern.spell === "any" ||
+      spell === (pattern.spell === "this_spell" ? rule : pattern.spell.id)
+    );
+  if (!("weapon" in pattern) || pattern.weapon === "any") return true;
+  const { weapon: wanted } = pattern;
+  if (wanted === "this_item") return weapon!.name === item;
+  return !(wanted.but && weapon!.name === item) && weapon![wanted.is];
+}
+
+/** Every operation in these, also inside a save or a choice. */
+const everyOperation = (
+  operations: readonly Operation[],
+): readonly Operation[] =>
+  operations.flatMap((one) => [
+    one,
+    ...(one.kind === "save"
+      ? everyOperation([
+          ...one.onFail,
+          ...(one.onSuccess === "half_damage" ? [] : one.onSuccess),
+        ])
+      : one.kind === "choose"
+        ? everyOperation(one.options.flatMap((option) => option.do))
+        : []),
+  ]);
+const onlyEndsItself = (operations: readonly Operation[]): boolean =>
+  everyOperation(operations).every(
+    ({ kind }) => kind === "end_this" || kind === "save",
+  );
