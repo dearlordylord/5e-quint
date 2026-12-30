@@ -246,6 +246,15 @@ export const attackPredictions = {
       striker: { slot: false, bonusAction: false },
     },
   },
+  // Written after a scratch run had shown the outcome. The rule is synthetic.
+  "An ally's Reaction imposes Disadvantage": {
+    questions: [
+      ["Imposed Disadvantage?", true],
+      ["attack", [18, 14]],
+      ["damage Longsword", [4]],
+    ],
+    after: { target: { hp: 15 }, ally: { reaction: false } },
+  },
   "Mirror Image, Bardic Inspiration": {
     questions: [
       ["attack", [12]],

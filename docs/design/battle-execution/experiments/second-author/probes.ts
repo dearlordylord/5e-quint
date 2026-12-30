@@ -1,35 +1,26 @@
 // Which wrong versions does the compiler stop? A line under @ts-expect-error is
 // refused. Everything else here compiles and breaks its own text.
 import * as change from "../change-lifecycle/core";
-import { set } from "../attack-lifecycle/attack";
+import { resolveAttack, set } from "../attack-lifecycle/attack";
 import type * as attack from "../attack-lifecycle/attack";
 import { protectionFromEnergy } from "./change-side";
 
-// ---- Attack side, refused ----
+// ---- Attack side, refused. The error stands at the step, not at the word ----
 
 export const halvesTheDamage: attack.Rules = {
+  // @ts-expect-error No answer halves a hit.
   hit: () => () => ({
     name: "Uncanny Dodge",
     may: "rogue",
     cost: ["reaction"],
-    // @ts-expect-error No answer halves a hit.
     damage: { halves: true },
   }),
 };
 export const radiant: attack.Rules = {
+  // @ts-expect-error Radiant is not in the closed list of damage types.
   hit: () => () => ({
     name: "Divine Smite",
-    // @ts-expect-error Radiant is not in the closed list of damage types.
     damage: { adds: { count: 2, sides: 8 }, type: "Radiant" },
-  }),
-};
-export const imposedByAnother: attack.Rules = {
-  // @ts-expect-error A modifier cannot be somebody's choice, and cannot cost a Reaction.
-  modifier: () => () => ({
-    name: "Protection",
-    may: "ally",
-    cost: ["reaction"],
-    mode: "disadvantage",
   }),
 };
 export const speed = () =>
@@ -37,6 +28,16 @@ export const speed = () =>
   set("target", { speed: 20 });
 
 // ---- Attack side, compiled ----
+
+// run.ts plays this one. No SRD 5.2.1 rule in this set needs it.
+export const imposedByAnAlly: attack.Rules = {
+  modifier: () => () => ({
+    name: "Imposed Disadvantage",
+    may: "ally",
+    cost: ["reaction"],
+    mode: "disadvantage",
+  }),
+};
 
 export const smiteForNothing: attack.Rules = {
   hit: () => () => ({
@@ -165,14 +166,27 @@ export const guardiansEveryTime: change.Rule = {
   },
 };
 
-// ---- Both at once ----
+// ---- Both at once, compiled ----
 
-export function* bothContracts(swing: attack.Damage): attack.Procedure<void> {
-  // @ts-expect-error Neither Core can run a step of the other.
-  yield* change.damage({
-    label: swing.id,
-    source: swing.source,
-    target: swing.target,
-    dealt: { slashing: swing.amount },
-  });
+// The attack side's steps include an empty class, so any step will do.
+export const damageFromTheOtherCore: attack.Rules = {
+  hit:
+    ({ attack: { id, attacker, target } }) =>
+    () => ({
+      name: "Damage from the other Core",
+      *effect() {
+        yield* change.damage({
+          label: id,
+          source: attacker,
+          target,
+          dealt: { slashing: 5 },
+        });
+      },
+    }),
+};
+export function* attackFromTheOtherCore(
+  swing: attack.Attack,
+): change.Procedure<void> {
+  // @ts-expect-error The change side does refuse the attack side's steps.
+  yield* resolveAttack(swing);
 }

@@ -116,3 +116,24 @@ attack.ts ended inside `canTake`, so I saw how a use is judged affordable.
 - **C17 Spirit Guardians.** At a turn's start the table was asked to order Burning and
   "Spirit Guardians", which only clears a list. My memory of who has saved is
   visible to the table as an event. I found no quiet way to do it.
+- **A12, answered while reading for A14.** Core asks each rule once per outcome. If
+  a duplicate turns the hit into a miss and another die turns it back into a hit, my
+  d6s are rolled again. The types do not say so.
+- **C16, more than I needed.** To rule out an ended effect I also read `settle`, `candidate`,
+  `begin` and `isOver` in core.ts. The cause was in my scene, not there.
+- **A17 Divine Smite.** A scene in which Shield made the attack miss passed and
+  proved nothing, because removing Divine Smite changed nothing. The control in run.ts
+  caught it. Replaced by a Shield that is too weak.
+
+## After the first full typecheck
+
+- **A18 Protection fighting style, had it been there.** Can a Reaction of another
+  creature impose Disadvantage before the roll? I expected the compiler to refuse `may` and
+  `cost` on a modifier. It accepts them, and Core gives the Disadvantage without asking
+  the ally or spending the Reaction.
+- **A19 Error messages.** A wrong word deep in an answer is reported at the step's
+  name, as a page of type text. I had to find the word myself.
+- **X1 Both contracts.** I expected `yield* change.damage(...)` inside an attack rule to be
+  refused. It compiles, because the attack side's step type includes an empty class
+  (`TableRules` in attack.ts, read now). The play stops with a TypeError after the weapon's
+  damage. The other direction is refused.

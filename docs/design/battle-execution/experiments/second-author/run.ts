@@ -8,7 +8,7 @@ import { attackObservations, changeObservations } from "./observations";
 import type { Observation } from "./observations";
 import { attackPredictions, changePredictions } from "./predictions";
 import type { Prediction } from "./predictions";
-import { attackScenes, changeScenes, swings } from "./scenes";
+import { attackScenes, bothCores, changeScenes, swings } from "./scenes";
 import type { AttackScene, ChangeScene } from "./scenes";
 
 type Seen = Readonly<{
@@ -195,6 +195,10 @@ for (const [name, scene] of Object.entries(changeScenes))
     true,
     (answers, leaveOut) => playChange(scene, answers, leaveOut),
   );
+console.log("\nOne contract's damage inside the other");
+const stopped = playAttack(bothCores, [[14], true, [4]]).error;
+console.log(`compiles and stops: ${stopped}`);
+if (!stopped?.startsWith("TypeError")) unexplained += 1;
 if (unexplained > 0) {
   console.log(`\n${unexplained} scenes are not as recorded`);
   process.exitCode = 1;

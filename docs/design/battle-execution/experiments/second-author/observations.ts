@@ -145,6 +145,15 @@ export const attackObservations: Partial<
     ],
     after: { target: { hp: 12 } },
   },
+  "An ally's Reaction imposes Disadvantage": {
+    fault: "contract",
+    why: "A modifier with `may` and `cost` compiles, and Core ignores both",
+    questions: [
+      ["attack", [18, 14]],
+      ["damage Longsword", [4]],
+    ],
+    after: { target: { hp: 15 }, ally: { reaction: true } },
+  },
   "Mirror Image, Bardic Inspiration": {
     fault: "rule",
     why: "The attack did not fail, and my miss offers the die that cannot help",

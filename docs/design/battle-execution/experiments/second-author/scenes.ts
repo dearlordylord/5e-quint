@@ -6,6 +6,7 @@ import type * as attack from "../attack-lifecycle/attack";
 import * as attackRules from "../attack-lifecycle/rules";
 import * as mine from "./attack-side";
 import * as own from "./change-side";
+import { damageFromTheOtherCore, imposedByAnAlly } from "./probes";
 import type { attackPredictions, changePredictions } from "./predictions";
 
 type Facts = Readonly<Record<string, unknown>>;
@@ -188,11 +189,21 @@ export const attackScenes: Record<
     mine: [mine.uncannyDodgeWrong("target")],
     attacks: twice,
   }),
+  "An ally's Reaction imposes Disadvantage": () => ({
+    creatures: { ally: { reaction: true } },
+    mine: [imposedByAnAlly],
+  }),
   "Mirror Image, Bardic Inspiration": () => ({
     creatures: { striker: { bardicDie: true }, target: { duplicates: 3 } },
     mine: [mine.mirrorImageWrong],
     others: [mine.bardicInspiration],
   }),
+};
+
+// It compiles, and the attack side stops at a step it does not know.
+export const bothCores: AttackScene = {
+  creatures: {},
+  mine: [damageFromTheOtherCore],
 };
 
 // ---- Change side ----
