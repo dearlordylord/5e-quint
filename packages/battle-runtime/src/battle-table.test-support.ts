@@ -31,11 +31,25 @@ export function battleTable(initial: BattleRuntimeSession) {
     transaction = result.transaction;
     return result.resolution.envelope.frontier;
   };
+  const end = (operation: Operation) => {
+    const result = attempt(operation);
+    if (result.tag !== "settled")
+      throw new Error(`Expected the act to end, got ${result.tag}.`);
+    session = result.session;
+    transaction = null;
+  };
   type Frontier = ReturnType<typeof settle>;
   return {
     state: () => session.state,
     answer: (subject: BattleSubject, ...fills: readonly BattleFill[]) =>
       settle({ kind: "ordinarySubject", subject, fills }),
+    /** The answer that ends the act: the battle asks nothing more. */
+    finish: (subject: BattleSubject, ...fills: readonly BattleFill[]) =>
+      end({ kind: "ordinarySubject", subject, fills }),
+    /** The decision that ends the act. */
+    finishDecision: (
+      fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+    ) => end({ kind: "interruptDecision", fill }),
     decide: (
       fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
     ) => settle({ kind: "interruptDecision", fill }),

@@ -84,6 +84,7 @@ import {
   applyLinkedSpellSelfHealing,
   resolvedSpellDamageApplication,
   spellDamageApplication,
+  type SpellDamageApplicationResult,
 } from "./spells-damage-fills.ts";
 import {
   cantripDamageTemporaryHitPointsFillsReceived,
@@ -4239,7 +4240,7 @@ function resolveSpellActInternal(
     options.kind === "sharedSpellAttackDamage"
       ? options.settleMarkedDamage
       : undefined;
-  const application =
+  const result: SpellDamageApplicationResult =
     linkedDamage === undefined
       ? spellDamageApplication(
           spellDamageBaseState,
@@ -4249,27 +4250,31 @@ function resolveSpellActInternal(
           spellAttackHit && critical,
           damageContext,
         )
-      : resolvedSpellDamageApplication(
-          spellDamageBaseState,
-          {
-            targetId: target.combatantId,
-            ...linkedDamage.taken,
-            spellDamageReductionConsumption: spellReduction.consumption,
-          },
-          critical,
-          damageContext,
-        );
+      : {
+          tag: "ok",
+          application: resolvedSpellDamageApplication(
+            spellDamageBaseState,
+            {
+              targetId: target.combatantId,
+              ...linkedDamage.taken,
+              spellDamageReductionConsumption: spellReduction.consumption,
+            },
+            critical,
+            damageContext,
+          ),
+        };
   const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
-    if (settleMarkedDamage !== undefined && application !== undefined) {
+    if (result.tag === "needsHoles" || result.tag === "invalid") return result;
+    if (result.tag === "noTarget") {
+      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
+    } else if (settleMarkedDamage !== undefined) {
       return settleMarkedDamage(
-        { ...application, damageSourceId: subject.actorId },
+        { ...result.application, damageSourceId: subject.actorId },
         damageRoll.holeId,
       );
-    } else if (application === undefined) {
-      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
     } else {
       const damage = resolveDamageRelationshipApplication({
-        application,
+        application: result.application,
         damageEventHoleId: damageRoll.holeId,
         fills: input.fills,
       });

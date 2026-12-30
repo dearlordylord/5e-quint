@@ -1174,9 +1174,13 @@ function antimagicFieldBattle(input?: {
       `Expected admitted spells: ${JSON.stringify(admitted.issues)}`,
     );
   }
+  // Typed on its own line, as in the Flaming Sphere admission test.
+  const invocations: Parameters<
+    typeof characterExecutionWithSpellInvocations
+  >[1] = admitted.invocations;
   const execution = characterExecutionWithSpellInvocations(
     executionWithRepeats,
-    admitted.invocations,
+    invocations,
   );
   return battleRuntimeSessionForTest({
     ...base,

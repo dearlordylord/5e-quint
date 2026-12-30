@@ -10,13 +10,18 @@ import {
   type BoundSupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
+import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
-import { reactionAttackWardResult } from "./reaction-attack-ward.ts";
+import {
+  type ReactionAttackAtNewTarget,
+  reactionAttackAtAcceptedNewTarget,
+  reactionAttackWardResult,
+} from "./reaction-attack-ward.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -228,7 +233,28 @@ type OpportunityAttackResolutionInput =
   BattleResolutionInputForSubject<ReactionAttackSubject> & {
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
     readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
+    /**
+     * The attack the table answered, when a ward moved this one to a new
+     * target. What resumes the attack names it, with the new target kept beside
+     * it (`acceptedNewTarget`).
+     */
+    readonly replay?: Pick<
+      BattleResolutionInputForSubject<ReactionAttackSubject>,
+      "subject" | "fills"
+    >;
   };
+
+const reactionAttackReplaySubject = (
+  input: OpportunityAttackResolutionInput,
+): ReactionAttackSubject => input.replay?.subject ?? input.subject;
+
+/** What replays the reaction attack once a Reaction to its hit is done. */
+const reactionAttackHitReplay = (input: OpportunityAttackResolutionInput) =>
+  ({
+    kind: "replay",
+    subject: reactionAttackReplaySubject(input),
+    fills: attackFillsForAttackHitReplay(input.replay?.fills ?? input.fills),
+  }) as const;
 
 type ResolvedAttackFillSet = Extract<AttackFillSet, { readonly tag: "ok" }>;
 
@@ -713,6 +739,19 @@ function reactionAttackUnsettledRollModeResult(
 function resolveReactionAttackCommand(
   input: OpportunityAttackResolutionInput,
 ): BattleResolutionResult {
+  return (
+    reactionAttackAtAcceptedNewTarget({
+      state: input.state,
+      subject: input.subject,
+      fills: input.fills,
+      atNewTarget: reactionAttackAtNewTarget(input),
+    }) ?? resolveReactionAttackAtItsTarget(input)
+  );
+}
+
+function resolveReactionAttackAtItsTarget(
+  input: OpportunityAttackResolutionInput,
+): BattleResolutionResult {
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
   const subject = input.subject;
@@ -778,6 +817,16 @@ function resolveReactionAttackCommand(
     rollPreparation,
   });
 }
+
+/** Makes the attack at a new target, still replayed as the first ward's attack. */
+const reactionAttackAtNewTarget =
+  (input: OpportunityAttackResolutionInput): ReactionAttackAtNewTarget =>
+  (moved) =>
+    resolveReactionAttackCommand({
+      ...input,
+      ...moved,
+      replay: input.replay ?? { subject: input.subject, fills: input.fills },
+    });
 
 /** The answers to the Reaction attack's questions, or why they are refused. */
 function reactionAttackFillSet(
@@ -865,6 +914,7 @@ function reactionAttackBeforeRoll({
     subject,
     fills: input.fills,
     targetHole: fixedReactionAttackTargetHole(state, subject, attack),
+    atNewTarget: reactionAttackAtNewTarget(input),
   });
   if (ward !== null) return { tag: "result", result: ward };
   const grantedBy = attackGrantForHostSubject(subject);
@@ -1304,7 +1354,12 @@ function resolveReactionAttackRolled(
         recordAttackRollOngoingFeatures(
           revealHidden(
             battleStateAfterAttackRollAfterRollUses(
-              input.state,
+              // spells.md, Sanctuary: "The spell ends if the warded creature
+              // makes an attack roll", a miss included.
+              battleStateAfterTargetActionEarlyEndForActor(
+                input.state,
+                subject.reactorId,
+              ),
               afterRollInput.rollPreparation.afterRollUses,
             ),
             subject.reactorId,
@@ -1414,11 +1469,7 @@ function resolveReactionAttackRolled(
           spellWeaponDamageRiders,
           spellTargetDamageRiders,
         ),
-        continuation: {
-          kind: "replay",
-          subject: input.subject,
-          fills: attackFillsForAttackHitReplay(input.fills),
-        },
+        continuation: reactionAttackHitReplay(input),
       },
       handledInterruptTrigger: input.handledInterruptTrigger,
       battleObserverSenses: input.battleObserverSenses,
@@ -2262,7 +2313,7 @@ function resolveReactionAttackDamageTransaction(input: {
     {
       trigger: "attackDamage",
       continuation: attackDamageInterruptionFrame({
-        participant: resolutionInput.subject,
+        participant: reactionAttackReplaySubject(resolutionInput),
         targetId: subject.targetId,
         targetSpatialFacts,
         attackResult: effectiveAttackRoll,
@@ -2595,7 +2646,7 @@ function reactionAttackReactionThenDamageDealtUses(
           {
             ...input.afterDamageEvent,
             continuation: primaryAttackAfterDamageWork({
-              subject,
+              subject: reactionAttackReplaySubject(resolutionInput),
               firstTargetId: subject.targetId,
               attack: input.attack,
               fills: attackFollowUpFillsAfterPrimaryDamage(
@@ -2635,7 +2686,7 @@ function reactionAttackAfterDamageReactionWindowWithoutHitUses(input: {
           ...input.afterDamageEvent,
           continuation: {
             kind: "afterDamageSequence",
-            subject: input.resolutionInput.subject,
+            subject: reactionAttackReplaySubject(input.resolutionInput),
             ...nonEmptyArrayProperty(
               "shovePushesBeforeDamage",
               input.shovePushes,
@@ -2720,7 +2771,7 @@ function reactionAttackDamageDealtUses(
     },
     // equipment.md, Cleave: the extra attack can follow a Reaction attack's hit.
     followUp: {
-      subject,
+      subject: reactionAttackReplaySubject(resolutionInput),
       firstTargetId: subject.targetId,
       attack: input.attack,
       fills: attackFollowUpFillsAfterPrimaryDamage(

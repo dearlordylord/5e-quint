@@ -5334,6 +5334,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    giantAncestryTeleport: account(
+      "operation",
+      "giantAncestryTeleport",
+      at(
+        "packages/battle-runtime/src/battle-reducer/clouds-jaunt.ts",
+        "resolveGiantAncestryTeleportUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     spellSlotHealingModifier: account(
       "internal",
       "spellSlotHealingModifier",

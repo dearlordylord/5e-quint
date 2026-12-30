@@ -6644,6 +6644,14 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedOrdinaryObjectAttackRoll?: BattleAcceptedOrdinaryObjectAttackRoll;
   readonly acceptedAttackAmmunitionSpend?: BattleAcceptedAttackAmmunitionSpend;
   readonly acceptedThrownWeaponRelease?: BattleAcceptedThrownWeaponRelease;
+  /**
+   * The answer for the creature that wards turned a reaction attack to, once
+   * the attack is rolled. The ward that turned it may have ended since.
+   */
+  readonly acceptedNewTarget?: Extract<
+    BattleFill,
+    { readonly kind: "targetChoice" }
+  >;
 };
 
 export type BattleSubjectResolutionPhase =

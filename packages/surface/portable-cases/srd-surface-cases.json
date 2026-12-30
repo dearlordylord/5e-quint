@@ -16312,7 +16312,12 @@
               "options": [
                 {
                   "id": "clouds_jaunt",
-                  "displayName": "Cloud's Jaunt"
+                  "displayName": "Cloud's Jaunt",
+                  "teleport": {
+                    "activation": "bonus_action",
+                    "rangeFeet": 30,
+                    "destination": "unoccupied_space_you_can_see"
+                  }
                 },
                 {
                   "id": "fires_burn",

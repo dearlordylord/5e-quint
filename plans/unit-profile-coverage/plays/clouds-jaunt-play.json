@@ -1,0 +1,41 @@
+{
+  "testPath": "packages/mcp/src/clouds-jaunt-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "battle",
+      "profileIds": [
+        "unit-feature.giant-ancestry-teleport"
+      ],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "sheet",
+      "profileIds": [
+        "character-sheet.class-feature-use-count-resource"
+      ],
+      "withRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 1
+      },
+      "withoutRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_goliath_giant_ancestry",
+        "count": 2,
+        "expended": 0
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

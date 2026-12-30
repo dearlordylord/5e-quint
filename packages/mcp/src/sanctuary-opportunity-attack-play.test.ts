@@ -21,7 +21,6 @@ import {
 import {
   FAILS_WITHOUT_OUTCOME,
   cannotCancel,
-  createsSanctuaryCleric,
   losesTheAttack,
   offersNoNewTarget,
   newTarget,
@@ -29,38 +28,12 @@ import {
   passesTheSave,
   refusal,
   sanctuaryQuestion,
+  startsClericAndOgreBattle,
   wards,
 } from "./sanctuary-answers.test-support.ts";
 
 const CLERIC = "cleric";
 const OGRE = "ogre";
-
-async function startsBattle(table: Table) {
-  const cleric = await createsSanctuaryCleric(table, CLERIC);
-  const { refused, text } = await table.call("start_battle", {
-    battleId: "battle:sanctuary-opportunity-attack",
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      {
-        kind: "characterSession",
-        characterId: cleric,
-        combatantId: CLERIC,
-        initiative: 20,
-        ammunitionStocks: [],
-      },
-      {
-        kind: "statBlock",
-        statBlockId: "stat_block_ogre",
-        combatantId: OGRE,
-        initiative: 10,
-        ammunitionStocks: [],
-        admissionSource: { kind: "encounterParticipant" },
-      },
-    ],
-  });
-  if (refused) throw new Error(text);
-}
 
 const moves = ({ label }: typeof ActSchema.Type) => label === "Move";
 
@@ -89,7 +62,7 @@ const walksAwayFromOgre: Answer = (hole) =>
  * tools ask the Ogre's save, and offer it no other target.
  */
 async function wardedWalkAway(table: Table) {
-  await startsBattle(table);
+  await startsClericAndOgreBattle(table, "battle:sanctuary-opportunity-attack");
   await table.act(casts("Sanctuary"), [wards(CLERIC)]);
   const provoked = await table.act(moves, [walksAwayFromOgre]);
   await expect(table.react(provoked, "opportunityAttack", [])).rejects.toThrow(

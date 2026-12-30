@@ -345,11 +345,11 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 78
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 74
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
-      "module/binding:resolveSpellAttackSequenceCreaturePart": 55,
+      "module/binding:resolveSpellAttackSequenceCreaturePart": 54,
       "module/binding:resolveSpellAttackSequenceObjectPart": 18
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
@@ -416,7 +416,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts": {
       "module/binding:resolveCastTriggeredReactionSpellCommand": 26,
-      "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
+      "module/binding:resolveTriggeredReactionSaveGatedDamage": 30
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
       "module/binding:resolveEndTurnCommandForParent": 26
@@ -527,7 +527,7 @@
       "module/binding:parseExtraActionGrantUnitFeatureProfile": 16,
       "module/binding:parseOngoingFeatureEffects": 40,
       "module/binding:parseSelfBonusActionHealingUnitFeatureProfile": 27,
-      "module/binding:parseSupportedUnitFeatureProfile": 42,
+      "module/binding:parseSupportedUnitFeatureProfile": 40,
       "module/binding:passiveAbilityCheckRollModeProfileForUnit": 25,
       "module/binding:passiveRangedAttackRollBonusProfileForUnit": 11,
       "module/binding:passiveSavingThrowRollModeProfileForUnit": 37,

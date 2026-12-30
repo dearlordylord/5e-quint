@@ -23,38 +23,35 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import {
-  classUnitId,
-  creationChoiceOptionId,
-  finalizeCharacterDraft,
-  GIANT_ANCESTRY_CHOICE_KEY,
-} from "@dnd/character-creation-runtime";
-import {
-  completeSupportedProgressionDraft,
-  testUnitChoiceSourceKey,
-} from "@dnd/character-creation-runtime/test-support";
-import {
-  characterSheetResources,
   completeLongRest,
   finishLongRest,
   startLongRest,
 } from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { statBlockId } from "@dnd/shared/game-facts";
 import { damageAmount, DieRollResult } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { describe, expect, test } from "vitest";
 
 import { openAfterDamageSequenceInterruptWindow } from "../../battle-runtime/src/battle-reducer/interrupt-execution.ts";
 import { withEnclosingBarrier } from "../../battle-runtime/src/resilient-sphere.test-support.ts";
+import { battleTable } from "../../battle-runtime/src/battle-table.test-support.ts";
 import { withMistCloudForm } from "../../battle-runtime/src/gaseous-form.test-support.ts";
+import { withSyntheticConcentration } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 
+import {
+  GIANT_ANCESTRY,
+  giantAncestryUses,
+  goliath,
+  goliathId,
+  opponentId,
+} from "./goliath.test-support.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
   attackRollFill,
   attackTargetFill,
   battleSessionFromSheets,
-  characterSheet,
   damageRollFillWithGroups,
   monsterBattleInput,
   requireCombatant,
@@ -63,99 +60,11 @@ import {
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
-const goliathId = combatantId("combatant:goliath");
-const opponentId = combatantId("opponent");
-const GIANT_ANCESTRY = unitId("species_goliath_giant_ancestry");
-
-/** A real-catalog Goliath Fighter of `level` with the benefit, Cloud's Jaunt by default. */
-function goliath(
-  level: number,
-  benefit = "clouds_jaunt",
-  id = goliathId,
-  className = "class_fighter",
-) {
-  const fighter = classUnitId(unitId(className));
-  const result = finalizeCharacterDraft({
-    draft: completeSupportedProgressionDraft({
-      draftId: `draft:goliath-giant-ancestry-${benefit}-${className}-${level}`,
-      unitLibrary,
-      speciesUnitId: unitId("species_goliath"),
-      preferredOptionIdsBySource: {
-        [testUnitChoiceSourceKey(GIANT_ANCESTRY, GIANT_ANCESTRY_CHOICE_KEY)]: [
-          creationChoiceOptionId(benefit),
-        ],
-      },
-      progression: {
-        startingClass: fighter,
-        advancements: Array.from({ length: level - 1 }, () => ({
-          classUnitId: fighter,
-          hitPointRule: { tag: "fixedHigherLevelGain" as const },
-        })),
-      },
-      // The package's Javelins are in hand, not its Flail.
-      loadoutOptionIds: {
-        weapon: creationChoiceOptionId("weapon_javelin:one_handed"),
-      },
-    }),
-    unitLibrary,
-  });
-  if (result.tag !== "ready")
-    throw new Error(`Goliath creation: ${result.tag}`);
-  return characterSheet({
-    characterIdText: `character:goliath-giant-ancestry-${benefit}-${String(id)}`,
-    combatantId: id,
-    build: result.build,
-    initiative: 20,
-  });
-}
-
-function giantAncestryUses(sheet: ReturnType<typeof goliath>["sheet"]) {
-  return requireResultSuccess(characterSheetResources(sheet, unitLibrary)).find(
-    (resource) =>
-      resource.tag === "useCountResource" && resource.unitId === GIANT_ANCESTRY,
-  );
-}
-
 describe("Giant Ancestry (SRD 5.2.1 character-origins.md:261)", () => {
   test("the build keeps the chosen benefit", () => {
     expect(goliath(1).sheet.build.speciesChoiceFacts).toEqual({
       giantAncestry: { kind: "giantAncestry", benefitId: "clouds_jaunt" },
     });
-  });
-
-  // No battle runs Cloud's Jaunt yet, so a battle offers no act
-  // that spends a use, and the sheet counts none.
-  test("neither the sheet nor a battle has uses of a benefit that nothing runs", () => {
-    const hero = goliath(5);
-    expect(giantAncestryUses(hero.sheet)).toBeUndefined();
-    const session = battleSessionFromSheets({
-      battleIdText: "battle:goliath-giant-ancestry",
-      characters: [hero],
-      monsters: [
-        monsterBattleInput(
-          opponentId,
-          10,
-          srdStatBlock(statBlockId("stat_block_skeleton")),
-        ),
-      ],
-    });
-    const ownership = session.context.characters.get(goliathId);
-    expect(
-      ownership?.unitProcedureOwnership.some(
-        (entry) => entry.unitId === GIANT_ANCESTRY,
-      ),
-    ).toBe(false);
-    expect(discoverBattleActs(session).length).toBeGreaterThan(0);
-
-    const settled = requireResultSuccess(
-      settleCharacterSheetFromBattle({
-        sheet: hero.sheet,
-        battleSession: session,
-        combatantId: goliathId,
-        unitLibrary,
-      }),
-    );
-    expect(giantAncestryUses(settled)).toBeUndefined();
   });
 });
 
@@ -324,7 +233,6 @@ describe("Giant Ancestry after a hit (SRD 5.2.1 character-origins.md:262-268)", 
           (entry) => entry.unitId === GIANT_ANCESTRY,
         ),
     ).toBe(true);
-    expect(giantAncestryUses(goliath(5, "clouds_jaunt").sheet)).toBeUndefined();
   });
 
   test("Fire's Burn joins the damage while a use is left, and the sheet keeps the uses spent", () => {
@@ -1028,7 +936,7 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
     [
       "a roll",
       (right) => (right.kind === "rolledDice" ? [{ ...right, holeId }] : []),
-      STRAY_ANSWER,
+      "Fills sent with this Reaction must answer its questions.",
     ],
     [
       "a Concentration save",
@@ -1049,6 +957,75 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
       expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
     },
   );
+
+  test("a stray roll that comes after the Reaction was taken is refused, alone or with the right roll", () => {
+    const { session: storm } = stormBattle();
+    const start = battleRuntimeSessionForTest({
+      ...storm,
+      state: withSyntheticConcentration(storm.state, opponentId),
+    });
+    const session = strikerTurn(start, OGRE);
+    const strike = attackOf(session, OGRE);
+    if (strike === undefined) throw new Error("No Greatclub attack.");
+    const table = battleTable(session);
+    const target = attackTargetFill(
+      table.hole(table.answer(strike), "targetChoice"),
+      opponentId,
+      goliathId,
+      OGRE.attack,
+    );
+    const hit = attackRollFill(
+      table.hole(table.answer(strike, target), "attackRoll"),
+      { total: 25, naturalD20: 15 },
+    );
+    const clubbed = damageRollFillWithGroups(
+      table.hole(table.answer(strike, hit), "rolledDice"),
+      [[OGRE.face, OGRE.face]],
+    );
+    const window = table.answer(strike, clubbed);
+    const choice =
+      window.kind === "interruptDecision" ? window.choices[0] : undefined;
+    if (
+      window.kind !== "interruptDecision" ||
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "retaliationDamage"
+    )
+      throw new Error("No Reaction for the Goliath.");
+    const asked = table.decide({
+      kind: "interruptDecision",
+      holeId: window.decisionHole.holeId,
+      value: {
+        kind: "resolve",
+        responderId: goliathId,
+        choice: {
+          kind: "retaliationDamage",
+          procedureRef: choice.subject.procedureRef,
+          fills: [],
+        },
+      },
+    });
+    const right: BattleFill = {
+      kind: "rolledDice",
+      holeId: table.hole(asked, "rolledDice").holeId,
+      value: [{ results: [DieRollResult(5)] }],
+    };
+    const stray = { ...right, holeId };
+    for (const fills of [[stray], [right, stray]])
+      expect(table.tryAnswer(choice.subject, ...fills)).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          message: "Fills sent with this Reaction must answer its questions.",
+        },
+      });
+    const save = table.hole(
+      table.answer(choice.subject, right),
+      "concentrationSavingThrow",
+    );
+    expect(save).toMatchObject({ combatantId: opponentId, damageAmount: 5 });
+    expect(
+      table.tryAnswer(choice.subject, { ...straySave, holeId: save.holeId }),
+    ).toMatchObject({ tag: "settled" });
+  });
 
   // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
   test("an Enclosing barrier between the two leaves nothing to react to", () => {

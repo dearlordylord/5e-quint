@@ -435,7 +435,7 @@ describe.each(SURFACES)("Storm's Thunder on the %s surface", (surface) => {
           surface === "chatgpt" ? "INVALID_ARGUMENTS" : WRONG_ROLL,
           surface === "chatgpt"
             ? "INVALID_ARGUMENTS"
-            : "Fills must answer the questions of Storm's Thunder's damage.",
+            : "Fills sent with this Reaction must answer its questions.",
           "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
           "INVALID_ARGUMENTS",
           "Interrupt choice is not admitted for the pending interrupt checkpoint.",
