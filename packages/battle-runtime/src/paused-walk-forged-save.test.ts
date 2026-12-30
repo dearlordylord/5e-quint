@@ -125,16 +125,19 @@ const throughSpikes = (t: HuntTable, feet: number) => {
 };
 
 type Order = "moveFirst" | "healFirst";
-const WALKS = {
+type Walk = "an ordinary Move" | "Tactical Shift";
+const WALKS: Readonly<
+  Record<Walk, (feet?: number, order?: Order) => HuntTable>
+> = {
   /** 15 feet for 30. */
-  "an ordinary Move": (feet = 15, order: Order = "moveFirst") => {
+  "an ordinary Move": (feet = 15) => {
     const t = spikesUnderD();
     t.begin({ tag: "runtimeCommand", actorId: D, command: "move" });
     throughSpikes(t, feet);
     return t;
   },
   /** 10 feet for 20, then the healing of 3 + 5. */
-  "Tactical Shift": (feet = 10, order: Order = "moveFirst") => {
+  "Tactical Shift": (feet = 10, order = "moveFirst") => {
     const t = spikesUnderD(shifter);
     const wind = t
       .acts()
@@ -148,7 +151,6 @@ const WALKS = {
     return t;
   },
 };
-type Walk = keyof typeof WALKS;
 
 /**
  * What can still be due after a walk, and the walk that owes it. A new kind
@@ -188,7 +190,7 @@ const PAUSES = {
   "at the next Concentration save": (walk: Walk) => {
     const t = atReaction(walk);
     t.pass(C);
-    t.damage([2, 2]);
+    t.damage([3, 1]);
     expect(t.asks()).toBe("concentrationSavingThrow");
     return t;
   },
@@ -269,6 +271,17 @@ const restored = (saved: SavedCast): string | Pending => {
   if (transaction === null) throw new Error("The save lost its act.");
   return { session, transaction };
 };
+
+/** The replay plays another battle than the one that the save tells. */
+const DIFFERS =
+  "Saved pending Battle transaction differs from its replayed predecessor.";
+/** The replay is refused an answer, or ends the act. */
+const NO_REPLAY =
+  "Saved pending Battle transaction does not replay to an input frontier.";
+/** Before the replay: the stored battle doesn't even ask what it waits for. */
+const NO_QUESTION =
+  "The saved transaction no longer has a derivable input frontier; deployment investigation is required.";
+const REFUSALS = [DIFFERS, NO_QUESTION];
 
 describe.each(SCENES)("%s saved %s", (walk, pause) => {
   test("the honest save plays on like the battle that was never saved", () => {
@@ -432,7 +445,7 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
     const honest = structuredClone(saved);
     forge(savedWalk(saved), saved);
     expect(saved).not.toEqual(honest);
-    expect(restored(saved)).toMatch(/saved/iu);
+    expect(REFUSALS).toContain(restored(saved));
   });
 
   test("refused: the act's answers are gone, so that nothing is owed", () => {
@@ -440,6 +453,181 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
     expect(restored({ ...saved, pending: null, pendingReplay: null })).toMatch(
       /requires its pending transaction/,
     );
+  });
+});
+
+// What a save is trusted for, and what is computed again.
+//
+// Trusted: the settled battle before the act (the root), and the operations: the
+// answers accepted since. A lie there is another battle that could have been
+// played, so nobody can tell. Computed again and compared: all the rest, which is
+// every later battle, the answers' second copy in the pending layers, what is
+// waited for and who may react.
+describe("the line between what a save says and what follows from it", () => {
+  type Operations = NonNullable<SavedCast["pendingReplay"]>["operations"];
+  const operationsOf = (saved: SavedCast): Operations => {
+    if (saved.pendingReplay === null) throw new Error("Nothing waits.");
+    return saved.pendingReplay.operations;
+  };
+  const withOperations = (
+    saved: SavedCast,
+    change: (operations: Operations) => readonly Operations[number][],
+  ): SavedCast => {
+    if (saved.pendingReplay === null) throw new Error("Nothing waits.");
+    const [first, ...others] = change(operationsOf(saved));
+    if (first === undefined) throw new Error("No operation is left.");
+    return {
+      ...saved,
+      pendingReplay: {
+        ...saved.pendingReplay,
+        operations: [first, ...others],
+      },
+    };
+  };
+  /** The first question of the walk: nothing has happened to the battle yet. */
+  const atFirstDice = () => {
+    const t = WALKS["an ordinary Move"]();
+    expect(t.asks()).toBe("rolledDice");
+    return t;
+  };
+  const rolledFirst = (dice: readonly [number, number]) => {
+    const t = atFirstDice();
+    t.damage(dice);
+    expect(t.asks()).toBe("concentrationSavingThrow");
+    return t;
+  };
+  /** The dice of the first 5 feet, wherever the save keeps them. */
+  const withFirstDice = <T>(value: T, dice: readonly [number, number]): T =>
+    JSON.parse(
+      JSON.stringify(value).replaceAll(
+        '"results":[2,2]',
+        `"results":${JSON.stringify(dice)}`,
+      ),
+    ) as T;
+  const reopened = (saved: SavedCast) => {
+    const verdict = restored(saved);
+    if (typeof verdict === "string") throw new Error(verdict);
+    return playedToTheEnd(verdict);
+  };
+
+  test("trusted: the settled battle before the act", () => {
+    const saved = savedCast(atFirstDice().pending());
+    // It is the only battle that this save holds.
+    expect(saved.sessions).toHaveLength(1);
+    const { state } = reopened(saved);
+    const mover = savedCreature(saved, D);
+    mover.hp = (Number(mover.hp) + 7) as typeof mover.hp;
+    const other = reopened(saved);
+    expect(Number(other.state.combatants.get(D)?.hp)).toBe(
+      Number(state.combatants.get(D)?.hp) + 7,
+    );
+  });
+
+  test("not trusted: the same battle once the save holds what followed", () => {
+    const saved = savedCast(
+      PAUSES["at the next dice"]("an ordinary Move").pending(),
+    );
+    const root = saved.sessions[saved.pendingReplay?.rootSession ?? -1];
+    const mover = root?.state.combatants.get(D);
+    if (mover === undefined) throw new Error("Expected the mover.");
+    (mover as Writable<typeof mover>).hp = 57 as typeof mover.hp;
+    expect(restored(saved)).toBe(DIFFERS);
+  });
+
+  test("trusted: a lawful die of an answer that only the answers tell", () => {
+    const saved = savedCast(rolledFirst([2, 2]).pending());
+    const changed: SavedCast = {
+      ...saved,
+      pending: withFirstDice(saved.pending, [4, 3]),
+      pendingReplay: withFirstDice(saved.pendingReplay, [4, 3]),
+    } as SavedCast;
+    expect(changed).not.toEqual(saved);
+    expect(reopened(changed)).toEqual(
+      playedToTheEnd(rolledFirst([4, 3]).pending()),
+    );
+  });
+
+  test("not trusted: a die changed in one of its two copies", () => {
+    const saved = savedCast(rolledFirst([2, 2]).pending());
+    expect(
+      restored({
+        ...saved,
+        pendingReplay: withFirstDice(saved.pendingReplay, [4, 3]),
+      } as SavedCast),
+    ).toBe(DIFFERS);
+  });
+
+  test("not trusted: a die that its size doesn't have", () => {
+    const saved = savedCast(rolledFirst([2, 2]).pending());
+    expect(
+      restored({
+        ...saved,
+        pending: withFirstDice(saved.pending, [4, 5]),
+        pendingReplay: withFirstDice(saved.pendingReplay, [4, 5]),
+      } as SavedCast),
+    ).toBe(NO_QUESTION);
+  });
+
+  describe.each(SCENES)("%s saved %s", (walk, pause) => {
+    const saved = () => savedCast(PAUSES[pause](walk).pending());
+
+    test("a lawful die changed in every copy no longer fits what it did", () => {
+      const honest = saved();
+      const changed = {
+        ...honest,
+        pending: withFirstDice(honest.pending, [4, 3]),
+        pendingReplay: withFirstDice(honest.pendingReplay, [4, 3]),
+      } as SavedCast;
+      expect(changed).not.toEqual(honest);
+      expect(restored(changed)).toBe(DIFFERS);
+    });
+
+    test("no answer can be removed", () => {
+      const honest = saved();
+      const without = (removed: Operations[number]) =>
+        restored(
+          withOperations(honest, (operations) =>
+            operations.filter((operation) => operation !== removed),
+          ),
+        );
+      const [begins, ...answers] = operationsOf(honest);
+      expect(answers.length).toBeGreaterThan(2);
+      for (const answer of answers)
+        expect([DIFFERS, NO_REPLAY]).toContain(without(answer));
+      // The first one only begins the act. Its first answer begins it as well,
+      // so the save without it is the same battle, a question fewer.
+      expect(begins).toMatchObject({ kind: "ordinarySubject", fills: [] });
+      const same = without(begins);
+      if (typeof same === "string") throw new Error(same);
+      expect(playedToTheEnd(same)).toEqual(reopened(honest));
+    });
+
+    test("no two answers can change places", () => {
+      const honest = saved();
+      for (let index = 1; index < operationsOf(honest).length; index += 1)
+        expect([DIFFERS, NO_REPLAY]).toContain(
+          restored(
+            withOperations(honest, (operations) =>
+              operations.map(
+                (operation, at) =>
+                  operations[
+                    at === index ? index - 1 : at === index - 1 ? index : at
+                  ] ?? operation,
+              ),
+            ),
+          ),
+        );
+    });
+
+    test("no spent answer can be given again", () => {
+      const honest = saved();
+      for (const spent of operationsOf(honest))
+        expect([DIFFERS, NO_REPLAY]).toContain(
+          restored(
+            withOperations(honest, (operations) => [...operations, spent]),
+          ),
+        );
+    });
   });
 });
 
@@ -452,28 +640,31 @@ const entriesOf = (
   if (value instanceof Set) return [...value].map((entry) => [entry, entry]);
   return Object.entries(value);
 };
-/** Every place in the value, each under the ones that hold it. */
+/** Every place in the value that can hold another one. */
 const placesIn = (value: unknown, at: Place = []): readonly Place[] =>
   entriesOf(value).flatMap(([key, entry]) => [
-    [...at, key],
+    ...(otherValue(entry, 0) === entry ? [] : [[...at, key]]),
     ...placesIn(entry, [...at, key]),
   ]);
 
 const PEOPLE = [A, C, D];
-/** Another value of the same kind. */
+/**
+ * Another value of the same type, or this one. The words that tell one kind from
+ * another stay: the codec of a save refuses the ones it doesn't know.
+ */
 const otherValue = (value: unknown, pick: number): unknown => {
   if (typeof value === "number")
     return value + ([-10, -5, -1, 1, 5, 10][pick % 6] ?? 1);
   if (typeof value === "boolean") return !value;
   if (typeof value === "string") {
     const others = PEOPLE.filter((id) => id !== value);
-    return others.length < PEOPLE.length
-      ? others[pick % others.length]
-      : `${value}x`;
+    if (others.length < PEOPLE.length) return others[pick % others.length];
+    return value.includes(":") ? `${value}x` : value;
   }
-  if (Array.isArray(value))
+  if (Array.isArray(value) && value.length > 0)
     return pick % 2 === 0 ? [...value, ...value.slice(-1)] : value.slice(1);
-  if (value instanceof Map) return new Map([...value].slice(1));
+  if (value instanceof Map && value.size > 0)
+    return new Map([...value].slice(1));
   return value;
 };
 /** A copy of the value with the one place changed. */
@@ -510,6 +701,9 @@ const placeOf = (value: unknown, sought: unknown): Place => {
 };
 const sameValue = (one: unknown, other: unknown) =>
   isDeepStrictEqual(one, other);
+/** Whether the place is in the battle before the act. */
+const inRoot = (saved: SavedCast, [part, index]: Place) =>
+  part === "sessions" && Number(index) === saved.pendingReplay?.rootSession;
 const nameOf = (place: Place) =>
   place
     .map((key) => (/^\d+$/u.test(String(key)) ? "*" : String(key)))
@@ -522,7 +716,8 @@ test.each([
   "one place changed at random in %s",
   (where, seed) => {
     const refused = new Map<string, number>();
-    const harmless: string[] = [];
+    const accepted: string[] = [];
+    let slowest = { milliseconds: 0, operations: 0 };
     fc.assert(
       fc.property(
         fc.record({
@@ -540,12 +735,19 @@ test.each([
           for (; t.asks() !== "nothing"; answerNext(t, next)) {
             const live = t.pending();
             const saved = savedCast(live);
+            const started = performance.now();
             const honest = restored(saved);
+            const milliseconds = Math.round(performance.now() - started);
+            if (milliseconds > slowest.milliseconds)
+              slowest = {
+                milliseconds,
+                operations: saved.pendingReplay?.operations.length ?? 0,
+              };
             if (typeof honest === "string") throw new Error(honest);
             const end = playedToTheEnd(live, later);
             expect(playedToTheEnd(honest, later)).toEqual(end);
             const paused = walkIn(currentState(saved));
-            if (paused === undefined) continue;
+            if (where === "the paused walk" && paused === undefined) continue;
             const root =
               where === "the paused walk" ? placeOf(saved, paused) : [];
             const places = placesIn(
@@ -566,8 +768,15 @@ test.each([
             if (typeof verdict === "string") {
               refused.set(verdict, (refused.get(verdict) ?? 0) + 1);
             } else {
-              harmless.push(nameOf(place));
-              expect(playedToTheEnd(verdict, later)).toEqual(end);
+              const same = isDeepStrictEqual(
+                playedToTheEnd(verdict, later),
+                end,
+              );
+              accepted.push(
+                `${same ? "same" : "another"} end: ${nameOf(place)}`,
+              );
+              // Another battle follows only from another battle before the act.
+              expect(same || inRoot(saved, place)).toBe(true);
             }
           }
         },
@@ -576,10 +785,11 @@ test.each([
     );
     console.info(`${where}, one change each:`, {
       refused: Object.fromEntries(refused),
-      harmless,
+      accepted,
+      slowest,
     });
     expect(refused.size).toBeGreaterThan(0);
-    if (where === "the paused walk") expect(harmless).toEqual([]);
+    if (where === "the paused walk") expect(accepted).toEqual([]);
   },
-  60_000,
+  240_000,
 );

@@ -207,7 +207,8 @@ const frontierOf = (
   session: BattleRuntimeSession,
 ): Frontier => {
   const view = battlePendingTransactionEnvelopeForSession(transaction, session);
-  if (view.tag !== "valid") throw new Error(view.tag);
+  if (view.tag !== "valid" || view.envelope.frontier.kind === "acts")
+    throw new Error("The battle doesn't wait for this act.");
   return view.envelope.frontier;
 };
 
