@@ -543,6 +543,9 @@ describe("what a misty creature can't do", () => {
       "dodge",
       "helpAttack",
       "endMistCloudForm",
+      // Help is none of what the form forbids, and can be readied before anybody
+      // has fallen (ASSUMPTIONS A221).
+      "tendFallenCreature",
     ]);
   });
 
