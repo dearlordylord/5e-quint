@@ -20,6 +20,7 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import {
+  damageRollFillWithGroups,
   statBlockCatalog,
   supportedBattleUnitRef,
   rageResource,
@@ -45,6 +46,7 @@ import {
   removeBattleRuntimeCombatants,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
+  type BattleRuntimeCommand,
   type BattleRuntimeSession,
   type BattleState,
   type CombatantId,
@@ -56,7 +58,9 @@ import {
   hitWith,
   polymorphBattle,
   polymorphBystanderId,
+  polymorphCast,
   polymorphed,
+  polymorphSave,
   settled,
   untilTurnOf,
 } from "./polymorph.test-support.ts";
@@ -70,6 +74,8 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   knownWillingSpellTargetFill,
+  moonbeamAreaFill,
+  savingThrowOutcomeFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -96,7 +102,14 @@ const withCombatants = (
   change: (state: BattleState) => BattleState,
 ) => sessionWithState(session, change(session.state));
 
-const polymorphCaster = (combatantId: CombatantId, initiative: number) =>
+const polymorphCaster = (
+  combatantId: CombatantId,
+  initiative: number,
+  spell: { readonly id: string; readonly level: 2 | 4 } = {
+    id: "polymorph",
+    level: 4,
+  },
+) =>
   characterCreature({
     combatantId,
     displayName: "Second Wizard",
@@ -105,8 +118,8 @@ const polymorphCaster = (combatantId: CombatantId, initiative: number) =>
     spellcasting: {
       ...wizardSpellcasting({
         cantrips: [],
-        preparedSpells: [spellRecord("polymorph")],
-        spellSlots: [{ spellLevel: 4, count: 1 }],
+        preparedSpells: [spellRecord(spell.id)],
+        spellSlots: [{ spellLevel: spell.level, count: 1 }],
       }),
       shapeShiftStatBlocks: catalogStatBlocks,
     },
@@ -264,6 +277,69 @@ describe("a spell from before", () => {
     expect(dark.state.lightEmitters).toEqual([]);
     expect(formOf(dark)).toBe(DIRE_WOLF);
   });
+});
+
+function command(
+  session: BattleRuntimeSession,
+  name: BattleRuntimeCommand,
+): BattlePlay {
+  const act = commandAct(openedPlay(session), name);
+  if (act === undefined) throw new Error(`Expected to be offered ${name}.`);
+  return begun(openedPlay(session), act);
+}
+
+/** The acting creature has cast Moonbeam at a point. */
+function withMoonbeam(session: BattleRuntimeSession): BattleRuntimeSession {
+  const asked = begun(
+    openedPlay(session),
+    spellAct({ session, spellId: "moonbeam", slotLevel: 2 }),
+  );
+  return settled(
+    answered(asked, moonbeamAreaFill(askedHole(asked, "spellAreaChoice"))),
+  );
+}
+
+// spells.md, "Moonbeam": "it reverts to its true form and can't shape-shift
+// until it leaves the Cylinder".
+test("a creature whose form a Moonbeam's own damage ended can't take another until it leaves", () => {
+  const lit = withMoonbeam(
+    untilTurnOf(
+      joined(
+        polymorphBattle(),
+        polymorphCaster(polymorphBystanderId, 15, { id: "moonbeam", level: 2 }),
+      ),
+      polymorphBystanderId,
+    ),
+  );
+  const rat = untilTurnOf(
+    polymorphed(untilTurnOf(lit, spellCasterId), RAT),
+    spellTargetId,
+  );
+  const save = command(rat, "movableZoneSave");
+  const failed = answered(
+    save,
+    savingThrowOutcomeFill(askedHole(save, "savingThrowOutcome"), [
+      { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+    ]),
+  );
+  const struck = settled(
+    answered(
+      failed,
+      damageRollFillWithGroups(askedHole(failed, "rolledDice"), [[4, 5]]),
+    ),
+  );
+  expect(formOf(struck)).toBeNull();
+  // The Rat's one Temporary Hit Point takes 1 of the 9.
+  expect(creatureOf(struck)).toMatchObject({ hp: 32, tempHp: 0 });
+
+  const turn = untilTurnOf(struck, spellCasterId);
+  const cast = polymorphCast(turn);
+  const held = settled(answered(cast, polymorphSave(cast, false)));
+  expect(formOf(held)).toBeNull();
+
+  const back = untilTurnOf(held, spellTargetId);
+  const left = settled(command(back, "persistentAreaSaveDamageExit"));
+  expect(formOf(polymorphed(untilTurnOf(left, spellCasterId), RAT))).toBe(RAT);
 });
 
 test("an effect of the creature's own class features ends for good", () => {
