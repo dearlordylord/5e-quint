@@ -50,14 +50,10 @@ import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import { D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { speciesHalflingLuckUnitId } from "./unit-profile-admission-catalog.test-support.ts";
-
-function readiedSpellProcedureRef(state: BattleState) {
-  const readied = state.readiedSpells.get(wizardId);
-  if (readied === undefined) {
-    throw new Error("Expected the Wizard to hold a readied spell.");
-  }
-  return readied.procedureRef;
-}
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 function startFighterOpportunityAttackAfterMovement(
   state: BattleState,
@@ -439,7 +435,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
         wizardId,
         spellSlotInvocationRef("guiding_bolt", 1, "spellAttackDamage"),
       ),
-      mode: { tag: "ready", trigger: "attackHit" },
+      mode: { tag: "ready", trigger: FAILED_SAVE },
     };
     const ready = requireResolved(
       resolveBattleSubject({
@@ -451,16 +447,13 @@ describe("battle runtime complexity extraction route boundaries", () => {
     const nextTurn = requireResolved(
       endTurn({ state: ready, actorId: wizardId }),
     ).state;
-    const releaseSubject: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: goblinId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(nextTurn),
-    };
+    const { state: releasing, subject: releaseSubject } = releasedAtFailedSave(
+      nextTurn,
+      wizardId,
+    );
     const target = requireHole(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [],
       }),
@@ -468,14 +461,14 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     const roll = requireHole(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [targetFill(target, goblinId)],
       }),
       "attackRoll",
     );
     const invalidMode = resolveBattleSubject({
-      state: nextTurn,
+      state: releasing,
       subject: releaseSubject,
       fills: [
         targetFill(target, goblinId),
@@ -496,9 +489,10 @@ describe("battle runtime complexity extraction route boundaries", () => {
       }),
     ).state;
     expect(dodged.combatants.get(goblinId)?.dodging).toBe(true);
+    const { state: releasingAtDodger } = releasedAtFailedSave(dodged, wizardId);
     const dodgedTarget = requireHole(
       resolveBattleSubject({
-        state: dodged,
+        state: releasingAtDodger,
         subject: releaseSubject,
         fills: [],
       }),
@@ -506,14 +500,14 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     const dodgedRoll = requireHole(
       resolveBattleSubject({
-        state: dodged,
+        state: releasingAtDodger,
         subject: releaseSubject,
         fills: [targetFill(dodgedTarget, goblinId)],
       }),
       "attackRoll",
     );
     const wrongRollMode = resolveBattleSubject({
-      state: dodged,
+      state: releasingAtDodger,
       subject: releaseSubject,
       fills: [
         targetFill(dodgedTarget, goblinId),
@@ -532,7 +526,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
 
     const miss = requireResolved(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [
           targetFill(target, goblinId),
@@ -569,7 +563,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
         wizardId,
         spellSlotInvocationRef("guiding_bolt", 1, "spellAttackDamage"),
       ),
-      mode: { tag: "ready", trigger: "attackHit" },
+      mode: { tag: "ready", trigger: FAILED_SAVE },
     };
     const readyAgain = requireResolved(
       resolveBattleSubject({
@@ -581,13 +575,11 @@ describe("battle runtime complexity extraction route boundaries", () => {
     const secondTurn = requireResolved(
       endTurn({ state: readyAgain, actorId: wizardId }),
     ).state;
-    const secondRelease: BattleSubject = {
-      ...releaseSubject,
-      procedureRef: readiedSpellProcedureRef(secondTurn),
-    };
+    const { state: secondReleasing, subject: secondRelease } =
+      releasedAtFailedSave(secondTurn, wizardId);
     const secondTarget = requireHole(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [],
       }),
@@ -595,7 +587,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     const secondRoll = requireHole(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [targetFill(secondTarget, goblinId)],
       }),
@@ -603,7 +595,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     const damage = requireHole(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [
           targetFill(secondTarget, goblinId),
@@ -617,7 +609,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     const allocatedSourcePenalty =
       battleStateWithAllocatedEffectOccurrencesForTest({
-        state: secondTurn,
+        state: secondReleasing,
         occurrences: [
           {
             kind: "activeEffect",
@@ -649,7 +641,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     });
     expect(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [
           targetFill(secondTarget, goblinId),
@@ -660,7 +652,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     ).toMatchObject({ tag: "invalid" });
     expect(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [
           targetFill(secondTarget, goblinId),
@@ -675,7 +667,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     ).toMatchObject({ tag: "invalid" });
     expect(
       resolveBattleSubject({
-        state: secondTurn,
+        state: secondReleasing,
         subject: secondRelease,
         fills: [
           targetFill(secondTarget, goblinId),
@@ -707,7 +699,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
         wizardId,
         spellSlotInvocationRef("magic_missile", 1, "repeatedDamageAllocation"),
       ),
-      mode: { tag: "ready", trigger: "attackHit" },
+      mode: { tag: "ready", trigger: FAILED_SAVE },
     };
     const ready = requireResolved(
       resolveBattleSubject({
@@ -719,16 +711,13 @@ describe("battle runtime complexity extraction route boundaries", () => {
     const nextTurn = requireResolved(
       endTurn({ state: ready.state, actorId: wizardId }),
     ).state;
-    const releaseSubject: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: goblinId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(nextTurn),
-    };
+    const { state: releasing, subject: releaseSubject } = releasedAtFailedSave(
+      nextTurn,
+      wizardId,
+    );
     const allocation = requireHole(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [],
       }),
@@ -739,7 +728,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     ]);
     const damage = requireHole(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [allocationFill],
       }),
@@ -747,7 +736,7 @@ describe("battle runtime complexity extraction route boundaries", () => {
     );
     expect(
       resolveBattleSubject({
-        state: nextTurn,
+        state: releasing,
         subject: releaseSubject,
         fills: [allocationFill, damageRollFillWithGroups(damage, [[1, 1, 1]])],
       }),

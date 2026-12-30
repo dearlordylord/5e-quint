@@ -31,11 +31,8 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
-  spendReaction,
-  stateWithUnspentReaction,
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import { combatantCanTakeReactions } from "./creature-state-leaves.ts";
 import type {
   BattleInterruptCheckpoint,
   BattleInterruptConsumerOptions,
@@ -62,24 +59,22 @@ import {
   resolveReadiedReleaseWithWeaponChange,
 } from "./readied-attack-weapon-change.ts";
 
-function readiedActionCheckpointMatches(
-  input: BattleResolutionInputForSubject<
-    Extract<
-      BattleSubject,
-      {
-        readonly tag: "runtimeCommand";
-        readonly command: "releaseReadiedAction";
-      }
-    >
-  >,
+/**
+ * Whether the responder chose this release in the Reaction window that its
+ * trigger opened. Nothing readied is released before then (SRD 5.2.1 Ready:
+ * "When the trigger occurs, you can either take your Reaction right after the
+ * trigger finishes or ignore the trigger").
+ */
+function releaseAnswersItsTrigger(
+  state: BattleState,
+  responderId: CombatantId,
+  release: BattleSubject,
 ): boolean {
-  const activeInterrupt = currentInterruptCheckpoint(
-    input.state,
-  )?.activeInterrupt;
+  const active = currentInterruptCheckpoint(state)?.activeInterrupt;
   return (
-    activeInterrupt !== undefined &&
-    activeInterrupt.responderId === input.subject.reactorId &&
-    sameBattleSubject(activeInterrupt.subject, input.subject)
+    active !== undefined &&
+    active.responderId === responderId &&
+    sameBattleSubject(active.subject, release)
   );
 }
 
@@ -106,7 +101,13 @@ export function resolveReleaseReadiedActionCommand(
   >,
   resolveAction: (input: BattleResolutionInput) => BattleResolutionResult,
 ): BattleResolutionResult {
-  if (!readiedActionCheckpointMatches(input)) {
+  if (
+    !releaseAnswersItsTrigger(
+      input.state,
+      input.subject.reactorId,
+      input.subject,
+    )
+  ) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -197,6 +198,16 @@ export function resolveReleaseReadiedSpellCommand(
 ): BattleResolutionResult {
   const subject = input.subject;
   const casterId = subject.readiedSpellCasterId;
+  if (
+    options.replayingInterruptedProcedure !== true &&
+    !releaseAnswersItsTrigger(input.state, casterId, subject)
+  ) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "A readied spell is released only when its trigger occurs.",
+    );
+  }
   const readied = input.state.readiedSpells.get(casterId);
   if (readied === undefined || readied.procedureRef !== subject.procedureRef) {
     return invalidResult(
@@ -231,18 +242,6 @@ export function resolveReleaseReadiedSpellCommand(
       reactionCannotReachTarget: true,
     };
 
-  const paidState = statePayingReadiedSpellRelease(
-    input.state,
-    subject,
-    options,
-  );
-  if (paidState === undefined) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "The readied spell's caster cannot take the Reaction to release it.",
-    );
-  }
   const releaseSubject: Extract<
     BattleSubject,
     { readonly tag: "actionSpell" }
@@ -252,9 +251,9 @@ export function resolveReleaseReadiedSpellCommand(
     procedureRef: readied.procedureRef,
     mode: { tag: "cast" },
   };
-  const attempted = resolveSpellRelease(
+  const released = resolveSpellRelease(
     {
-      state: paidState,
+      state: input.state,
       subject: releaseSubject,
       fills: input.fills,
       ...options,
@@ -265,12 +264,6 @@ export function resolveReleaseReadiedSpellCommand(
       },
     },
     { kind: "readiedSpell", invocation },
-  );
-  const released = refundUncommittedReadiedReleaseReaction(
-    attempted,
-    input.state,
-    paidState,
-    casterId,
   );
   const releasedHoles = replayReadiedSpellHoles(
     withReleaseAsInterruptedWork(
@@ -298,46 +291,6 @@ export function resolveReleaseReadiedSpellCommand(
     snapshot: snapshotBattle(withoutReadied),
     ...releasedReports(released),
   };
-}
-
-/** A selected interrupt or its replay already paid for the release. */
-function statePayingReadiedSpellRelease(
-  state: BattleState,
-  subject: Extract<
-    BattleSubject,
-    { readonly tag: "runtimeCommand"; readonly command: "releaseReadiedSpell" }
-  >,
-  options: BattleInterruptConsumerOptions,
-): BattleState | undefined {
-  const active = currentInterruptCheckpoint(state)?.activeInterrupt;
-  if (
-    options.replayingInterruptedProcedure === true ||
-    (active !== undefined && sameBattleSubject(active.subject, subject))
-  ) {
-    return state;
-  }
-  const casterId = subject.readiedSpellCasterId;
-  return combatantCanTakeReactions(state, state.combatants.get(casterId))
-    ? spendReaction(state, casterId)
-    : undefined;
-}
-
-/** A direct release pays when it settles or opens a durable interruption. */
-function refundUncommittedReadiedReleaseReaction(
-  result: BattleResolutionResult,
-  before: BattleState,
-  paid: BattleState,
-  casterId: CombatantId,
-): BattleResolutionResult {
-  if (paid === before) return result;
-  if (result.tag === "invalid") {
-    return { ...result, snapshot: snapshotBattle(before) };
-  }
-  if (result.tag === "needsHoles" && result.checkpointBoundary === undefined) {
-    const state = stateWithUnspentReaction(result.state, casterId);
-    return { ...result, state, snapshot: snapshotBattle(state) };
-  }
-  return result;
 }
 
 /**
@@ -456,13 +409,12 @@ export function resolveReleaseReadiedMovementCommand(
   >,
 ): BattleResolutionResult {
   const readiedMovementActorId = input.subject.readiedMovementActorId;
-  const activeInterrupt = currentInterruptCheckpoint(
-    input.state,
-  )?.activeInterrupt;
   if (
-    activeInterrupt === undefined ||
-    activeInterrupt.responderId !== readiedMovementActorId ||
-    !sameBattleSubject(activeInterrupt.subject, input.subject)
+    !releaseAnswersItsTrigger(
+      input.state,
+      readiedMovementActorId,
+      input.subject,
+    )
   ) {
     return invalidResult(
       input.state,

@@ -235,8 +235,6 @@ import {
   rollEnclosingBarrierMovementHole,
   withCarriedCreature,
 } from "./movement-holes.ts";
-import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
-import { characterSpellProcedure } from "../character-execution-queries.ts";
 import {
   canSpendEscapeGrappleActionResource,
   hasStatBlockMultiattackContinuationResource,
@@ -602,7 +600,6 @@ function compelledHaltActs(input: {
     input.acts.push(...spellSlotFeatureUseExchangeActs(input.state, actor));
   }
   input.acts.push(endTurnAct(input.actorId));
-  input.acts.push(...readiedSpellReleaseActs(input.state, input.actorId));
   input.acts.push(...discoverLegendaryActionActs(input.state));
   return input.acts;
 }
@@ -1139,7 +1136,6 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   acts.push(endTurnAct(actorId));
-  acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
   return actsWithPendingDirectedMove(
@@ -1704,42 +1700,6 @@ function reportReadyTriggerActs(
           },
         ]
       : [];
-  });
-}
-
-function readiedSpellReleaseActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return [...state.readiedSpells].flatMap(([casterId, readiedSpell]) => {
-    const caster = state.combatants.get(casterId);
-    if (!combatantCanTakeReactions(state, caster)) return [];
-    const invocation =
-      caster?.origin.kind === "character"
-        ? characterSpellProcedure(
-            caster.origin.execution,
-            readiedSpell.procedureRef,
-            caster,
-          )
-        : undefined;
-    return invocation === undefined
-      ? []
-      : [
-          {
-            subject: {
-              tag: "runtimeCommand" as const,
-              actorId,
-              command: "releaseReadiedSpell" as const,
-              readiedSpellCasterId: casterId,
-              procedureRef: readiedSpell.procedureRef,
-            },
-            initialHoles: readiedSpellInitialHoles(
-              state,
-              casterId,
-              readiedSpell,
-            ),
-          },
-        ];
   });
 }
 

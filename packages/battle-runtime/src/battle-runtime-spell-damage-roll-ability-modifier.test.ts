@@ -91,6 +91,10 @@ import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equal
 import type { BattleSubject } from "./battle-subjects.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
 import { SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE } from "./unit-feature-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
 const CLASS_LEVELS = ELEMENTAL_AFFINITY_CLASS_LEVELS;
@@ -596,21 +600,16 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
         state: session.state,
         subject: {
           ...fireBolt.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
     ).state;
-    const targetTurn = requireResolved(
-      endTurn({ state: readied, actorId: spellCasterId }),
-    ).state;
-    const release: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: spellTargetId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: spellCasterId,
-      procedureRef: fireBolt.subject.procedureRef,
-    };
+    const { state: targetTurn, subject: release } = releasedAtFailedSave(
+      requireResolved(endTurn({ state: readied, actorId: spellCasterId }))
+        .state,
+      spellCasterId,
+    );
     const targetFill = spellTargetFill(
       requireResultHole(
         resolveBattleSubject({
@@ -689,21 +688,16 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
         state: session.state,
         subject: {
           ...acidArrow.subject,
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
     ).state;
-    const targetTurn = requireResolved(
-      endTurn({ state: readied, actorId: spellCasterId }),
-    ).state;
-    const release: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: spellTargetId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: spellCasterId,
-      procedureRef: acidArrow.subject.procedureRef,
-    };
+    const { state: targetTurn, subject: release } = releasedAtFailedSave(
+      requireResolved(endTurn({ state: readied, actorId: spellCasterId }))
+        .state,
+      spellCasterId,
+    );
     const targetFill = spellTargetFill(
       requireResultHole(
         resolveBattleSubject({
@@ -1831,20 +1825,14 @@ function readiedMagicMissileDamageRoll() {
   const readied = requireResolved(
     resolveBattleSubject({
       state: session.state,
-      subject: { ...act.subject, mode: { tag: "ready", trigger: "attackHit" } },
+      subject: { ...act.subject, mode: { tag: "ready", trigger: FAILED_SAVE } },
       fills: [],
     }),
   ).state;
-  const targetTurn = requireResolved(
-    endTurn({ state: readied, actorId: spellCasterId }),
-  ).state;
-  const release: BattleSubject = {
-    tag: "runtimeCommand",
-    actorId: spellTargetId,
-    command: "releaseReadiedSpell",
-    readiedSpellCasterId: spellCasterId,
-    procedureRef: act.subject.procedureRef,
-  };
+  const { state: targetTurn, subject: release } = releasedAtFailedSave(
+    requireResolved(endTurn({ state: readied, actorId: spellCasterId })).state,
+    spellCasterId,
+  );
   const allocationHole = requireResultHole(
     resolveBattleSubject({ state: targetTurn, subject: release, fills: [] }),
     "spellTargetAllocation",

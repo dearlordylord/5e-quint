@@ -1262,19 +1262,11 @@ describe("Chromatic Orb chained spell attack", () => {
     const state = chromaticOrbBattle({ spellLevel: 1 });
     const readyAct = chromaticOrbReadyAct(state);
     const readied = resolveResolved(state, readyAct.subject, []);
-    const releaseAct = discoverBattleActCandidates(readied.state).find(
-      (candidate) =>
-        candidate.subject.tag === "runtimeCommand" &&
-        candidate.subject.command === "releaseReadiedSpell" &&
-        candidate.subject.readiedSpellCasterId === spellCasterId,
-    );
-    if (releaseAct?.subject.tag !== "runtimeCommand") {
-      throw new Error("Expected release readied spell act.");
-    }
+    const releaseAct = releasedAtFailedSave(readied.state, spellCasterId);
     expect(
       requireHole(
         battleResolutionHolesForTest(
-          resolveNeedsHoles(readied.state, releaseAct.subject, []),
+          resolveNeedsHoles(releaseAct.state, releaseAct.subject, []),
         ),
         "damageTypeChoice",
       ),
@@ -1285,7 +1277,7 @@ describe("Chromatic Orb chained spell attack", () => {
     );
     const typeFill = damageTypeFill(damageTypeHole, "fire");
     const awaitingTarget = resolveNeedsHoles(
-      readied.state,
+      releaseAct.state,
       releaseAct.subject,
       [typeFill],
     );
@@ -1295,7 +1287,7 @@ describe("Chromatic Orb chained spell attack", () => {
     );
     const targetFill = spellTargetFill(targetHole, firstTargetId);
     const awaitingAttack = resolveNeedsHoles(
-      readied.state,
+      releaseAct.state,
       releaseAct.subject,
       [typeFill, targetFill],
     );
@@ -1305,7 +1297,7 @@ describe("Chromatic Orb chained spell attack", () => {
     );
     const attackFill = attackRollFill(attackHole, 18, 12);
     const awaitingDamage = resolveNeedsHoles(
-      readied.state,
+      releaseAct.state,
       releaseAct.subject,
       [typeFill, targetFill, attackFill],
     );
@@ -1313,7 +1305,7 @@ describe("Chromatic Orb chained spell attack", () => {
       battleResolutionHolesForTest(awaitingDamage),
       "rolledDice",
     );
-    const released = resolveResolved(readied.state, releaseAct.subject, [
+    const released = resolveResolved(releaseAct.state, releaseAct.subject, [
       typeFill,
       targetFill,
       attackFill,
@@ -1647,7 +1639,7 @@ function chromaticOrbReadyAct(state: BattleState): ActionSpellAct {
     (candidate): candidate is ActionSpellAct =>
       candidate.subject.tag === "actionSpell" &&
       candidate.subject.mode.tag === "ready" &&
-      candidate.subject.mode.trigger === "spellCast",
+      candidate.subject.mode.trigger === FAILED_SAVE,
   );
   if (act?.subject.tag !== "actionSpell") {
     throw new Error("Expected Chromatic Orb ready spell act.");
@@ -2357,3 +2349,7 @@ function characterCreature(input: {
 }
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";

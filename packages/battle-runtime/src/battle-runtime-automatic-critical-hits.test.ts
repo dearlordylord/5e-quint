@@ -12,7 +12,6 @@ import {
   goblinTurnBattle,
   requireHole,
   wizardId,
-  type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
@@ -32,6 +31,10 @@ import {
   requireCombatant,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 // RAW: .references/srd-5.2.1/rules-glossary.md, Paralyzed and Unconscious,
 // "Automatic Critical Hits.": "Any attack roll that hits you is a Critical Hit
@@ -118,21 +121,14 @@ describe("Automatic Critical Hits on Paralyzed and Unconscious creatures", () =>
   });
 
   test("a readied spell released at an adjacent Paralyzed target takes the critical damage dice", () => {
-    const state = withCondition(
-      fighterTurnWithReadiedRay("attackHit"),
-      goblinId,
-      "paralyzed",
+    const { state, subject } = releasedAtFailedSave(
+      withCondition(
+        fighterTurnWithReadiedRay(FAILED_SAVE),
+        goblinId,
+        "paralyzed",
+      ),
+      wizardId,
     );
-    const readied = state.readiedSpells.get(wizardId);
-    if (readied === undefined)
-      throw new Error("Expected the Wizard to hold a readied spell.");
-    const subject: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: fighterId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: wizardId,
-      procedureRef: readied.procedureRef,
-    };
     const { hole, fills } = damageHoleAfterHit({
       state,
       subject,
