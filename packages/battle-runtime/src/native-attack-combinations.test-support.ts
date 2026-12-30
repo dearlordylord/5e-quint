@@ -252,40 +252,34 @@ function describeTerms(
 /** The question in table words, with the facts these scenes turn on. */
 function describeHole(hole: BattleHole): string {
   const { kind, label } = hole;
-  switch (hole.kind) {
-    case "targetChoice":
-      return "pushRequest" in hole && hole.pushRequest !== undefined
-        ? "where the push ends"
-        : "target";
-    case "attackRoll": {
-      const asksAgain =
-        "heroicInspirationRerolls" in hole &&
-        hole.heroicInspirationRerolls !== undefined;
-      return `attack roll ${hole.rollMode ?? "normal"}${describeTerms(
-        hole.d20RollModifiers,
-      )}${asksAgain ? " or Heroic Inspiration" : ""}`;
-    }
-    case "rolledDice":
-      // A spell's damage question names its dice only in its label.
-      return "damageDice" in hole && hole.damageDice !== undefined
-        ? `damage ${hole.damageDice.groups
-            .map(({ dice, dieSize }) => `${dice}d${dieSize}`)
-            .join("+")}`
-        : hole.label;
-    case "concentrationSavingThrow":
-      return `Concentration DC ${hole.dc}`;
-    case "targetingSaveInterdictionOutcome":
-      return "Sanctuary save";
-    case "triggeredUseDecision":
-    case "unitFeatureDecision":
-      return hole.label;
-    case "simultaneousEffectOrder":
-      return `order ${hole.effects.map(({ label }) => label).join(", ")}`;
-    case "savingThrowOutcome":
-      return `save ${hole.ability}`;
-    default:
-      return `${kind}: ${label}`;
+  if (hole.kind === "targetChoice")
+    return "pushRequest" in hole && hole.pushRequest !== undefined
+      ? "where the push ends"
+      : "target";
+  if (hole.kind === "attackRoll") {
+    const asksAgain =
+      "heroicInspirationRerolls" in hole &&
+      hole.heroicInspirationRerolls !== undefined;
+    return `attack roll ${hole.rollMode ?? "normal"}${describeTerms(
+      hole.d20RollModifiers,
+    )}${asksAgain ? " or Heroic Inspiration" : ""}`;
   }
+  // A spell's damage question names its dice only in its label.
+  if (hole.kind === "rolledDice")
+    return "damageDice" in hole && hole.damageDice !== undefined
+      ? `damage ${hole.damageDice.groups
+          .map(({ dice, dieSize }) => `${dice}d${dieSize}`)
+          .join("+")}`
+      : label;
+  if (hole.kind === "concentrationSavingThrow")
+    return `Concentration DC ${hole.dc}`;
+  if (hole.kind === "targetingSaveInterdictionOutcome") return "Sanctuary save";
+  if (hole.kind === "simultaneousEffectOrder")
+    return `order ${hole.effects.map((effect) => effect.label).join(", ")}`;
+  if (hole.kind === "savingThrowOutcome") return `save ${hole.ability}`;
+  if (kind === "triggeredUseDecision" || kind === "unitFeatureDecision")
+    return label;
+  return `${kind}: ${label}`;
 }
 
 export function playTable(initial: BattleRuntimeSession) {

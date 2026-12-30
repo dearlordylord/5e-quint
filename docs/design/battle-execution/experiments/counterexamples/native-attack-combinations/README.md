@@ -19,9 +19,21 @@ state. Each question must be the only one open when its answer comes. This is
 evidence about Battle Runtime, not about Quint MBT or public MCP play.
 
 The expected questions, Hit Points and costs were committed as `6bb1d41c57`
-before the first combined run. The first run showed the battle's own words for
-some questions, which the tests then took over. Four expectations changed for
-another reason. All four were my set-up mistakes, listed at the end.
+before the first combined run. That run showed the battle's own words for some
+questions, which the tests then took over. Four expectations changed for another
+reason, and all four were my set-up mistakes, listed at the end. The readied
+greatsword, the shorter mark scene and the refused order were added later, each
+written before it first ran. The Shove and drag scenes were added after the push
+had failed, to see how far that failure reaches.
+
+```sh
+cd packages/battle-runtime
+pnpm exec vitest run src/native-attack-combinations.test.ts
+```
+
+It reports 35 passes and 4 expected failures. With `test.fails` replaced by
+`test`, exactly those 4 fail. The author of the tests also judged the results.
+Nobody else has reviewed them.
 
 ## Results
 
