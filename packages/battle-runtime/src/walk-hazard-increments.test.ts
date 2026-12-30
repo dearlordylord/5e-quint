@@ -1,0 +1,586 @@
+// A walk through an area that hurts for every 5 feet.
+//
+// "When a creature moves into or within the area, it takes 2d4 Piercing damage
+// for every 5 feet it travels" (SRD 5.2.1 spells.md:5145). No project ruling joins
+// the rolls of one walk, so the numbers here, written before the repair, follow
+// the text:
+//
+// - Each 5 feet in the area is its own 2d4, dealt when those feet are travelled
+//   and before the next ones. Each is its own damage: it meets Temporary Hit
+//   Points, a Concentration save, a drop to 0 and a Reaction "immediately after
+//   its trigger" (playing-the-game.md:697) by itself.
+// - "you deduct the distance of each part of your move from it until it is used up
+//   or until you are done moving" (playing-the-game.md:943). The feet travelled
+//   are paid; feet that are never travelled cost nothing.
+// - The rest of the walk is made only if it still fits, as after an Opportunity
+//   Attack (ASSUMPTIONS A160, A190). A creature that dropped, or whose Speed no
+//   longer pays for all the rest, stops where it is.
+// - "The area becomes Difficult Terrain for the duration" (spells.md:5145). When
+//   the spell ends on the way, the rest hurts nobody and is ordinary ground.
+// - The table says how far the path goes in each area, and not where. Damage
+//   counts from the path's first feet in an area's Difficult Terrain, area by area
+//   in the order it lists them. Fewer than 5 feet deal none.
+import { movementFeet } from "@dnd/shared/types";
+import { describe, expect, test } from "vitest";
+import {
+  attackDamageDispositionFill,
+  battleId,
+  heightenedStepOfTheWindCarryFillsForTest,
+  monksFocusResource,
+  movementFill,
+  startBattleSessionRight,
+  supportedBattleUnitRef,
+  testMovementPath,
+  unitLibrary,
+} from "./battle-runtime.test-support.ts";
+import {
+  A,
+  B,
+  C,
+  D,
+  huntTable,
+  longsword,
+  person,
+  PLAYS,
+  spells,
+  type HuntTable,
+  type Traits,
+} from "./hunt-reactions-table.test-support.ts";
+import {
+  battleAreaId,
+  battleTablePositionId,
+  combatantId,
+  type CombatantId,
+} from "./identity.ts";
+import { optionalProperty } from "./optional-property.ts";
+import { spikeGrowthAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+
+const E = combatantId("E");
+const rayOfFrost = spells([], 1, ["ray_of_frost"]);
+const moveOf = (actorId: CombatantId) =>
+  ({ tag: "runtimeCommand", actorId, command: "move" }) as const;
+
+/** The feet of the path in the spikes of each of these casters, in order. */
+type InSpikesOf = readonly (readonly [CombatantId, number])[];
+type Segment = Parameters<typeof testMovementPath>[0];
+const outside = (distanceFeet: number): Segment => ({ distanceFeet });
+const inside = (distanceFeet: number): Segment => ({
+  distanceFeet,
+  difficultTerrain: "areaDifficultTerrain",
+});
+
+/** The spikes of each caster, up before anybody's walk. */
+const spikesOf = (t: HuntTable, ...casters: readonly CombatantId[]) => {
+  for (const caster of casters) {
+    t.cast("spike_growth");
+    t.answer(
+      spikeGrowthAreaFill(
+        t.hole("spellAreaChoice"),
+        battleAreaId(`spikes of ${caster}`),
+      ),
+    );
+  }
+};
+const druid = (id: CombatantId, initiative: number, more: Traits = {}) =>
+  person(id, initiative, 40, { ...spells(["spike_growth"], 2), ...more });
+
+const areaSources = (t: HuntTable, inSpikes: InSpikesOf) => {
+  const request = t
+    .hole("movement")
+    .factRequests.find(({ kind }) => kind === "areaDifficultTerrain");
+  if (request?.kind !== "areaDifficultTerrain")
+    throw new Error("Expected the question about the spikes.");
+  return inSpikes.map(([caster, feet]) => {
+    const source = request.sources.find(
+      ({ sourceCombatantId }) => sourceCombatantId === caster,
+    );
+    if (source?.kind !== "areaMovementDistanceDamage")
+      throw new Error(`Expected the spikes of ${caster}.`);
+    return {
+      ...source,
+      kind: source.kind,
+      damageDistanceFeet: movementFeet(feet),
+    };
+  });
+};
+
+const pathThrough = (
+  t: HuntTable,
+  inSpikes: InSpikesOf,
+  path: readonly [Segment, ...Segment[]],
+  leaves: readonly CombatantId[] = [],
+) =>
+  movementFill(t.hole("movement"), {
+    path: testMovementPath(...path),
+    provokedOpportunityAttacks: leaves.map((reactorId) => ({
+      reactorId,
+      distanceFeet: movementFeet(5),
+    })),
+    areaDifficultTerrain: {
+      kind: "areaDifficultTerrain",
+      sources: areaSources(t, inSpikes),
+    },
+  });
+
+/** Walks this path, `feet` of it all in D's spikes if nothing else is said. */
+const walks = (
+  t: HuntTable,
+  actorId: CombatantId,
+  feet: number,
+  options: {
+    readonly inSpikes?: InSpikesOf;
+    readonly path?: readonly [Segment, ...Segment[]];
+    readonly leaves?: readonly CombatantId[];
+  } = {},
+) => {
+  t.begin(moveOf(actorId));
+  t.answer(
+    pathThrough(
+      t,
+      options.inSpikes ?? [[D, feet]],
+      options.path ?? [inside(feet)],
+      options.leaves,
+    ),
+  );
+};
+
+/** The roll that is asked: whom it hurts, whose spikes, and what is rolled. */
+const roll = (t: HuntTable) => {
+  const hole = t.hole("rolledDice");
+  if (!("areaMovementDistanceDamage" in hole))
+    throw new Error("Expected the spikes' dice.");
+  const { targetId, sourceCombatantId, distanceFeet, damage } =
+    hole.areaMovementDistanceDamage;
+  return {
+    hurts: targetId,
+    from: sourceCombatantId,
+    feet: Number(distanceFeet),
+    dice: `${damage.expr.dice}d${damage.expr.dieSize}`,
+  };
+};
+const fiveFeet = (hurts: CombatantId = A, from: CombatantId = D) => ({
+  hurts,
+  from,
+  feet: 5,
+  dice: "2d4",
+});
+
+/** Asked for the 2d4 of the next 5 feet, and nothing else. */
+const hurts = (
+  t: HuntTable,
+  dice: readonly [number, number],
+  expected = fiveFeet(),
+) => {
+  expect(t.asks()).toBe("rolledDice");
+  expect(roll(t)).toEqual(expected);
+  t.damage(dice);
+};
+
+/** Nobody is asked any more: Hit Points, feet paid, movements told. */
+const over = (t: HuntTable, id: CombatantId = A) => {
+  expect(t.asks()).toBe("nothing");
+  return {
+    hp: t.hp(id),
+    spent: t.feetSpent(id),
+    moved: t.moves().map(({ feet }) => feet),
+  };
+};
+const isDying = (t: HuntTable, id: CombatantId = A) =>
+  expect(t.creature(id).zeroHpLifecycle).toMatchObject({
+    deathSaves: { tag: "dying" },
+  });
+
+const among = (
+  saved: boolean,
+  ...combatants: Parameters<typeof startBattleSessionRight>[0]["combatants"]
+) =>
+  huntTable(
+    startBattleSessionRight({ battleId: battleId("walk-hazard"), combatants }),
+    saved,
+  );
+
+/** D's spikes stand and it is A's turn. */
+const spiked = (
+  saved: boolean,
+  hitPoints = 40,
+  more: Traits = {},
+  ...others: Parameters<typeof startBattleSessionRight>[0]["combatants"]
+) => {
+  const t = among(
+    saved,
+    druid(D, 50),
+    person(A, 30, hitPoints, more),
+    ...others,
+  );
+  spikesOf(t, D);
+  t.endTurn(D);
+  return t;
+};
+
+/** C holds a Ray of Frost for the next damage, then it is A's turn. */
+const rayHeld = (
+  saved: boolean,
+  hitPoints = 40,
+  more: Traits = {},
+  ...others: Parameters<typeof startBattleSessionRight>[0]["combatants"]
+) => {
+  const t = among(
+    saved,
+    druid(D, 50),
+    person(C, 40, 20, rayOfFrost),
+    person(A, 30, hitPoints, more),
+    ...others,
+  );
+  spikesOf(t, D);
+  t.endTurn(D);
+  t.cast("ray_of_frost", "ready", "afterDamage");
+  t.endTurn(C);
+  return t;
+};
+const RAY_OFFER = `afterDamage? ${C}:releaseReadiedSpell`;
+/** C's Ray hits A for 5 and takes 10 feet of its Speed. */
+const frosted = (t: HuntTable) => {
+  expect(t.asks()).toBe(RAY_OFFER);
+  t.take(C, "releaseReadiedSpell");
+  t.spellTarget(C, A);
+  t.roll(18);
+  t.damage([5]);
+};
+
+describe.each(PLAYS)("%s", (_play, saved) => {
+  test.each([
+    [5, [[1, 2]], { hp: 37, spent: 10, moved: [10] }],
+    [
+      10,
+      [
+        [1, 2],
+        [2, 2],
+      ],
+      { hp: 33, spent: 20, moved: [20] },
+    ],
+    [
+      15,
+      [
+        [1, 2],
+        [2, 2],
+        [3, 4],
+      ],
+      { hp: 26, spent: 30, moved: [30] },
+    ],
+    // The last 2 feet are no 5 feet.
+    [
+      12,
+      [
+        [1, 2],
+        [2, 2],
+      ],
+      { hp: 33, spent: 24, moved: [24] },
+    ],
+    [4, [], { hp: 40, spent: 8, moved: [8] }],
+  ] as const)("%i feet roll 2d4 for each 5 of them", (feet, dice, expected) => {
+    const t = spiked(saved);
+    walks(t, A, feet);
+    for (const each of dice) hurts(t, each);
+    expect(over(t)).toEqual(expected);
+  });
+
+  test("a creature that drops after 5 feet stops there, dying and not dead", () => {
+    const t = spiked(saved, 8, { currentHp: 3 });
+    walks(t, A, 15);
+    hurts(t, [2, 2]);
+    expect(over(t)).toEqual({ hp: 0, spent: 10, moved: [10] });
+    isDying(t);
+  });
+
+  test("what 5 feet deal can still kill outright", () => {
+    // playing-the-game.md, "Instant Death": the 7 left over reach the maximum of 7.
+    const t = spiked(saved, 7, { currentHp: 1 });
+    walks(t, A, 15);
+    hurts(t, [4, 4]);
+    expect(over(t)).toEqual({ hp: 0, spent: 10, moved: [10] });
+    expect(t.creature(A).zeroHpLifecycle).toMatchObject({
+      deathSaves: { tag: "dead" },
+    });
+  });
+
+  test("feet outside the spikes are paid where the path has them", () => {
+    const t = spiked(saved, 8, { currentHp: 5 });
+    walks(t, A, 15, {
+      inSpikes: [[D, 10]],
+      path: [outside(5), inside(10), outside(5)],
+    });
+    hurts(t, [2, 2]);
+    hurts(t, [2, 2]);
+    // 5, then 2 x 10; the last 5 feet are never walked.
+    expect(over(t)).toEqual({ hp: 0, spent: 25, moved: [25] });
+    isDying(t);
+  });
+
+  test("Temporary Hit Points go with the first 5 feet", () => {
+    const t = spiked(saved, 40, { tempHp: 5 });
+    walks(t, A, 10);
+    hurts(t, [2, 2]);
+    hurts(t, [2, 2]);
+    expect(Number(t.creature(A).tempHp)).toBe(0);
+    expect(over(t)).toEqual({ hp: 37, spent: 20, moved: [20] });
+  });
+
+  test("a druid that loses its spikes after 5 feet walks on unhurt over plain ground", () => {
+    const t = among(saved, druid(D, 50), person(A, 30, 40));
+    spikesOf(t, D);
+    walks(t, D, 15);
+    hurts(t, [2, 2], fiveFeet(D));
+    expect(t.asks()).toBe("concentrationSavingThrow");
+    t.keepsConcentration(false);
+    expect(over(t, D)).toEqual({ hp: 36, spent: 20, moved: [20] });
+  });
+
+  test("a druid that keeps its spikes once and then loses them", () => {
+    const t = among(saved, druid(D, 50), person(A, 30, 40));
+    spikesOf(t, D);
+    walks(t, D, 15);
+    hurts(t, [4, 4], fiveFeet(D));
+    // rules-glossary.md:457: 10 or half the damage. Half of 8 + 8 + 8 would be 12.
+    expect(t.hole("concentrationSavingThrow")).toMatchObject({ dc: 10 });
+    t.keepsConcentration(true);
+    hurts(t, [2, 2], fiveFeet(D));
+    t.keepsConcentration(false);
+    expect(over(t, D)).toEqual({ hp: 28, spent: 25, moved: [25] });
+  });
+
+  test("Relentless Endurance answers the 5 feet that drop the Orc", () => {
+    const unit = unitLibrary.requireUnit("orc_relentless_endurance");
+    const t = spiked(saved, 8, {
+      currentHp: 5,
+      resources: [{ unit }],
+      characterUnitRefs: [supportedBattleUnitRef(unit)],
+    });
+    walks(t, A, 15);
+    hurts(t, [2, 2]);
+    hurts(t, [2, 2]);
+    const asked = t.hole("attackDamageDisposition");
+    const endures = asked.choices.find(
+      ({ kind }) => kind === "zeroHitPointReplacement",
+    );
+    if (endures === undefined) throw new Error("Expected the Orc's trait.");
+    t.answer(attackDamageDispositionFill(asked, endures));
+    // It has 1 Hit Point and walks on. The trait is used.
+    hurts(t, [2, 2]);
+    expect(over(t)).toEqual({ hp: 0, spent: 30, moved: [30] });
+    isDying(t);
+  });
+
+  test("a Reaction is offered after each 5 feet", () => {
+    const t = rayHeld(saved);
+    walks(t, A, 10);
+    hurts(t, [2, 2]);
+    expect(t.asks()).toBe(RAY_OFFER);
+    expect({ hp: t.hp(A), spent: t.feetSpent(A) }).toEqual({
+      hp: 36,
+      spent: 10,
+    });
+    t.pass(C);
+    hurts(t, [2, 2]);
+    expect(t.asks()).toBe(RAY_OFFER);
+    expect({ hp: t.hp(A), spent: t.feetSpent(A) }).toEqual({
+      hp: 32,
+      spent: 20,
+    });
+    t.pass(C);
+    expect(over(t)).toEqual({ hp: 32, spent: 20, moved: [20] });
+  });
+
+  test("a readied Ray after the first 5 feet makes the rest impossible", () => {
+    const t = rayHeld(saved);
+    walks(t, A, 15);
+    hurts(t, [2, 2]);
+    frosted(t);
+    // Speed 20, 10 spent: the other 10 feet cost 20.
+    expect(over(t)).toEqual({ hp: 31, spent: 10, moved: [10] });
+    // What is left is A's to walk.
+    walks(t, A, 5);
+    hurts(t, [1, 1]);
+    expect(over(t)).toEqual({ hp: 29, spent: 20, moved: [10] });
+  });
+
+  test("a readied Ray leaves just enough for the rest", () => {
+    const t = rayHeld(saved);
+    walks(t, A, 10);
+    hurts(t, [2, 2]);
+    frosted(t);
+    hurts(t, [2, 2]);
+    expect(over(t)).toEqual({ hp: 27, spent: 20, moved: [20] });
+  });
+
+  test("a readied Ray that drops the mover between two rolls ends the walk", () => {
+    const t = rayHeld(saved, 8);
+    walks(t, A, 10);
+    hurts(t, [2, 2]);
+    frosted(t);
+    expect(over(t)).toEqual({ hp: 0, spent: 10, moved: [10] });
+    isDying(t);
+  });
+
+  test("a Reaction comes before the feet outside the spikes", () => {
+    const t = rayHeld(saved);
+    walks(t, A, 5, { path: [inside(5), outside(20)] });
+    hurts(t, [2, 2]);
+    expect(t.feetSpent(A)).toBe(10);
+    frosted(t);
+    expect(over(t)).toEqual({ hp: 31, spent: 10, moved: [10] });
+  });
+
+  test("two areas in one walk hurt one after the other, with a Reaction between", () => {
+    const t = among(
+      saved,
+      druid(D, 60),
+      druid(E, 50),
+      person(C, 40, 20, rayOfFrost),
+      person(A, 30, 40),
+    );
+    spikesOf(t, D);
+    t.endTurn(D);
+    spikesOf(t, E);
+    t.endTurn(E);
+    t.cast("ray_of_frost", "ready", "afterDamage");
+    t.endTurn(C);
+    walks(t, A, 10, {
+      inSpikes: [
+        [E, 5],
+        [D, 5],
+      ],
+      path: [inside(5), inside(5)],
+    });
+    hurts(t, [2, 2], fiveFeet(A, E));
+    frosted(t);
+    hurts(t, [1, 2], fiveFeet(A, D));
+    expect(over(t)).toEqual({ hp: 28, spent: 20, moved: [20] });
+  });
+
+  test("the same 5 feet in two areas hurt once", () => {
+    // spells.md:254: "the effects of the same spell cast multiple times don't
+    // combine".
+    const t = among(saved, druid(D, 60), druid(E, 50), person(A, 30, 40));
+    spikesOf(t, D);
+    t.endTurn(D);
+    spikesOf(t, E);
+    t.endTurn(E);
+    t.begin(moveOf(A));
+    const both = pathThrough(
+      t,
+      [
+        [D, 5],
+        [E, 5],
+      ],
+      [inside(5)],
+    );
+    expect(
+      t.refusal({
+        kind: "ordinarySubject",
+        subject: t.holes().replaySubject,
+        fills: [both],
+      }),
+    ).toMatch(/cannot exceed/);
+    t.answer(pathThrough(t, [[E, 5]], [inside(5)]));
+    hurts(t, [2, 2], fiveFeet(A, E));
+    expect(over(t)).toEqual({ hp: 36, spent: 10, moved: [10] });
+  });
+
+  test("an Opportunity Attack comes before the first 5 feet", () => {
+    const t = spiked(saved, 40, {}, person(B, 20, 20, longsword));
+    walks(t, A, 10, { leaves: [B] });
+    t.take(B, "opportunityAttack");
+    t.roll(18);
+    t.damage([5]);
+    expect({ hp: t.hp(A), spent: t.feetSpent(A) }).toEqual({
+      hp: 32,
+      spent: 0,
+    });
+    hurts(t, [2, 2]);
+    hurts(t, [2, 2]);
+    expect(over(t)).toEqual({ hp: 24, spent: 20, moved: [20] });
+  });
+
+  // classes.md:5228: a Monk of level 10 moves a willing creature with it. Each of
+  // the two takes its own damage for the same 5 feet, the Monk first.
+  test.each([
+    [
+      40,
+      [
+        [A, 2],
+        [B, 1],
+        [A, 2],
+        [B, 1],
+      ],
+      { monk: 32, carried: 36, spent: 20, moved: [20] },
+    ],
+    // B travelled the 5 feet that dropped A, and no more.
+    [
+      4,
+      [
+        [A, 2],
+        [B, 1],
+      ],
+      { monk: 0, carried: 38, spent: 10, moved: [10] },
+    ],
+  ] as const)(
+    "a Monk with %i Hit Points and the creature it takes along",
+    (hitPoints, rolls, expected) => {
+      const focus = monksFocusResource({ usesRemaining: 10 });
+      const t = spiked(
+        saved,
+        40,
+        {
+          currentHp: hitPoints,
+          classLevels: [{ className: "monk", level: 10 }],
+          resources: [focus],
+          characterUnitRefs: [supportedBattleUnitRef(focus.unit)],
+        },
+        person(B, 20, 40),
+      );
+      const wind = t
+        .acts()
+        .find(
+          ({ subject }) =>
+            subject.tag === "monkFocusOption" &&
+            subject.option === "stepOfTheWind" &&
+            subject.mode === "focusDisengageDash" &&
+            subject.speedKind === "walk",
+        )?.subject;
+      if (wind?.tag !== "monkFocusOption")
+        throw new Error("Expected the Step of the Wind.");
+      t.begin(
+        wind,
+        ...heightenedStepOfTheWindCarryFillsForTest(
+          { state: t.state(), subject: wind },
+          B,
+        ),
+      );
+      t.begin(moveOf(A));
+      const [source] = areaSources(t, [[D, 10]]);
+      if (source === undefined) throw new Error("Expected the spikes.");
+      const fill = pathThrough(t, [[D, 10]], [inside(10)]);
+      if (fill.value.brutalStrikeForcefulBlow !== undefined)
+        throw new Error("Expected an ordinary Move.");
+      t.answer({
+        ...fill,
+        value: {
+          ...fill.value,
+          ...optionalProperty("carriedCreaturePlacement", {
+            combatantId: B,
+            sourceProcedureRef: wind.procedureRef,
+            destinationId: battleTablePositionId("beside the Monk"),
+            areaCrossing: {
+              kind: "movementDistanceDamage",
+              sources: [source],
+            },
+          }),
+        },
+      });
+      for (const [id, die] of rolls) hurts(t, [die, die], fiveFeet(id));
+      const { hp: monk, ...paid } = over(t);
+      expect({ monk, carried: t.hp(B), ...paid }).toEqual(expected);
+      expect(t.feetSpent(B)).toBe(0);
+    },
+  );
+});
