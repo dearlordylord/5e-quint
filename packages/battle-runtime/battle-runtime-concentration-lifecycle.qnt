@@ -21,6 +21,9 @@
 // - spells.md:4926: Shield of Faith adds 2 to the AC of one creature.
 // - spells.md:3216: Hold Person paralyzes a creature that fails its save. It
 //   repeats the save at the end of its turns, and a success ends the spell on it.
+// - spells.md:5171, 5173: Spiritual Weapon needs Concentration, too, and its
+//   caster attacks as the force appears. The force is the caster's own effect.
+// - rules-glossary.md:1133: attacks against a Paralyzed creature have Advantage.
 // - spells.md:254: two castings of the same spell don't add up.
 //
 // Damage and Death Saving Throws come from their own cores.
@@ -41,6 +44,7 @@ module battleRuntimeConcentrationLifecycle {
     | Bless
     | ShieldOfFaith
     | HoldPerson
+    | SpiritualWeapon
 
   type Concentration =
     | NoConcentration

@@ -2,9 +2,14 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN
 
 // Replays the Concentration core against production battles. The first caster
-// has Bless and Shield of Faith, the second has Hold Person and Shield of
-// Faith, and the blaster hurts the casters with Cone of Cold. The three take
-// turns. One step is one cast, one answer or the end of a turn.
+// has Bless and Shield of Faith. The second has those two, Hold Person and
+// Spiritual Weapon. The blaster hurts the casters with Cone of Cold. The three
+// take turns. One step is one cast, one answer or the end of a turn.
+//
+// The old spell ends when the casting starts. So the second caster's own Bless
+// adds nothing to the save against its Hold Person or to the attack of its
+// Spiritual Weapon, its own Hold Person gives that attack no Advantage, and the
+// Bless of the first caster still counts.
 //
 // Every outcome comes from the imported cores. This module adds only the turn
 // order, the slots that are left and what the battle asks.
@@ -12,10 +17,6 @@
 // Left out, because the engine is known to differ from the SRD:
 // - #1540: a caster can end Concentration on another creature's turn, too. Here
 //   it ends only on the caster's own turn.
-// - #1454: an old Bless or Bane still changes the save against the caster's
-//   next Concentration spell. Here the caster of Bless has no spell with a save.
-//   The old spell ends when the casting starts, but the battle shows that only
-//   after the save, so the replay sees it only then.
 // - #1427: three features deal damage and ask for no save. None is used here.
 // - #1593: two creatures save their Concentration at the same time. The one
 //   whose turn it is orders the saves (rules-glossary.md:1297), so if the caster
@@ -24,7 +25,10 @@
 //
 // Also not compared:
 // - #1241: how long a spell lasts. No walk reaches its end.
-// - The creatures, slots and offers while a question is open.
+// - The creatures, slots and offers while a question is open. The battle keeps
+//   the old spell until the casting's last answer, because the table can take a
+//   casting back while it is only a question.
+// - The later attacks and moves of Spiritual Weapon's force.
 // - The DC of a save against a spell. The battle names the caster's DC without a
 //   number.
 module battleRuntimeConcentrationBreakTeardownMbt {
@@ -49,6 +53,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   type Question =
     | NoQuestion
     | HoldPersonSave({ target: Creature, blessed: Set[Creature] })
+    | SpiritualWeaponAttack({ blessed: bool, advantage: bool })
     | HoldPersonRepeatSave({ creature: Creature, caster: Creature, blessed: Set[Creature] })
     | ConeOfColdSave({ dice: int, blessed: Set[Creature] })
     | ConcentrationSaves({ damage: Damage, saves: Set[ConcentrationSave] })
@@ -124,7 +129,8 @@ module battleRuntimeConcentrationBreakTeardownMbt {
           else Set()
       | SecondCaster =>
           if (slots.second > 0)
-            Set(OffersConcentrationSpell(HoldPerson), OffersConcentrationSpell(ShieldOfFaith))
+            Set(Bless, ShieldOfFaith, HoldPerson, SpiritualWeapon)
+              .map(spell => OffersConcentrationSpell(spell))
           else Set()
       | Blaster =>
           (if (slots.blasterLevel5 > 0) Set(OffersConeOfCold(5)) else Set())
@@ -269,6 +275,36 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   action doFailHoldPersonSave = answerHoldPerson(false)
 
   action doResistHoldPerson = answerHoldPerson(true)
+
+  // Scenario bound: the force appears next to another creature that stands, and
+  // the attack is a natural 1.
+  action doCastSpiritualWeapon = {
+    nondet target = creatures.oneOf()
+    val casting = afterCastingStarts(qBattle, qActing)
+    all {
+      qOfferedSpells.contains(OffersConcentrationSpell(SpiritualWeapon)),
+      target != qActing,
+      stateOf(qBattle, target).vitals.hitPoints > 0,
+      afterCast(
+        casting,
+        casterSlotSpent(qSlots, qActing),
+        SpiritualWeaponAttack({
+          blessed: isUnder(casting, qActing, Bless),
+          advantage: isParalyzed(casting, target),
+        }),
+      ),
+    }
+  }
+
+  action doMissSpiritualWeapon =
+    match qQuestion {
+      | SpiritualWeaponAttack(_) =>
+          sameTurn(
+            afterSpellTakesHold(qBattle, qActing, SpiritualWeapon, Set(qActing)),
+            NoQuestion,
+          )
+      | _ => all { false, sameTurn(qBattle, NoQuestion) }
+    }
 
   action doCastConeOfCold = {
     nondet slotLevel = Set(5, 9).oneOf()
@@ -460,6 +496,8 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     doFailHoldPersonSave,
     doFailHoldPersonSave,
     doResistHoldPerson,
+    doCastSpiritualWeapon,
+    doMissSpiritualWeapon,
     doCastConeOfCold,
     doAnswerConeOfCold,
     doSaveConcentration,

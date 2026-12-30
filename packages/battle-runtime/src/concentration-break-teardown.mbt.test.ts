@@ -66,8 +66,10 @@ import {
   shieldOfFaithUnitId,
   spellCasterId,
   spellTargetId,
+  spiritualWeaponUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
+  attackRollFill,
   damageRollFillWithGroups,
   requireCombatant,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -76,6 +78,8 @@ import {
   maybeBonusSpellAct,
   maybeSpellAct,
   singleTargetSavingThrowOutcomeFill,
+  spatialMeleeSpellAttackProxyPositionFill,
+  spatialMeleeSpellAttackProxyTargetFill,
   spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -96,16 +100,22 @@ const CREATURE_BY_QUINT_TAG = {
   Blaster: "blaster",
 } as const satisfies Readonly<Record<string, Creature>>;
 
-type ConcentrationSpell = "bless" | "shieldOfFaith" | "holdPerson";
+type ConcentrationSpell =
+  | "bless"
+  | "shieldOfFaith"
+  | "holdPerson"
+  | "spiritualWeapon";
 const SPELL_BY_QUINT_TAG = {
   Bless: "bless",
   ShieldOfFaith: "shieldOfFaith",
   HoldPerson: "holdPerson",
+  SpiritualWeapon: "spiritualWeapon",
 } as const satisfies Readonly<Record<string, ConcentrationSpell>>;
 const SPELL_BY_UNIT_ID: Readonly<Record<string, ConcentrationSpell>> = {
   [blessUnitId]: "bless",
   [shieldOfFaithUnitId]: "shieldOfFaith",
   [holdPersonUnitId]: "holdPerson",
+  [spiritualWeaponUnitId]: "spiritualWeapon",
 };
 
 const MAX_STEPS = 28;
@@ -125,6 +135,8 @@ const driverSchema = {
   doCastHoldPerson: { target: mbtPickSchemas.unknown },
   doFailHoldPersonSave: {},
   doResistHoldPerson: {},
+  doCastSpiritualWeapon: { target: mbtPickSchemas.unknown },
+  doMissSpiritualWeapon: {},
   doCastConeOfCold: { slotLevel: mbtPickSchemas.int },
   doAnswerConeOfCold: {
     inCone: mbtPickSchemas.unknown,
@@ -180,6 +192,12 @@ function createConcentrationDriver() {
       },
       doResistHoldPerson: () => {
         play = afterWisdomSave(current(), heldTarget, true);
+      },
+      doCastSpiritualWeapon: ({ target }) => {
+        play = afterSpiritualWeaponCast(current(), quintCreature(target));
+      },
+      doMissSpiritualWeapon: () => {
+        play = afterSpiritualWeaponMiss(current());
       },
       doCastConeOfCold: ({ slotLevel }) => {
         coneSlotLevel = slotLevel;
@@ -251,8 +269,10 @@ function openedBattle(first: HitPoints, second: HitPoints): BattlePlay {
       targetSpellcasting: wizardSpellcasting({
         cantrips: [],
         preparedSpells: [
+          spellRecord(blessUnitId),
           spellRecord(holdPersonUnitId),
           spellRecord(shieldOfFaithUnitId),
+          spellRecord(spiritualWeaponUnitId),
         ],
         spellSlots: [{ spellLevel: SECOND_CASTER_SLOT_LEVEL, count: SLOTS }],
       }),
@@ -342,6 +362,49 @@ function afterHoldPersonCast(play: BattlePlay, target: Creature): BattlePlay {
       holdPersonUnitId,
       [CREATURE_IDS[target]],
     ),
+  );
+}
+
+function afterSpiritualWeaponCast(
+  play: BattlePlay,
+  target: Creature,
+): BattlePlay {
+  const asked = begun(
+    play,
+    offered(
+      maybeBonusSpellAct({
+        session: play.session,
+        spellId: spiritualWeaponUnitId,
+      }),
+      "Spiritual Weapon",
+    ),
+  );
+  const placed = answered(
+    asked,
+    spatialMeleeSpellAttackProxyPositionFill({
+      hole: askedHole(asked, "spatialMeleeSpellAttackProxyPosition"),
+    }),
+  );
+  return answered(
+    placed,
+    spatialMeleeSpellAttackProxyTargetFill(
+      askedHole(placed, "targetChoice"),
+      spiritualWeaponUnitId,
+      actingId(play),
+      CREATURE_IDS[target],
+    ),
+  );
+}
+
+function afterSpiritualWeaponMiss(play: BattlePlay): BattlePlay {
+  const hole = askedHole(play, "attackRoll");
+  return answered(
+    play,
+    attackRollFill(hole, {
+      total: 1,
+      naturalD20: 1,
+      ...(hole.rollMode === undefined ? {} : { rollMode: hole.rollMode }),
+    }),
   );
 }
 
@@ -438,7 +501,7 @@ function afterDeathSave(
   blessDie: number,
 ): BattlePlay {
   const hole = askedHole(play, "deathSavingThrow");
-  const [bless, ...others] = deathSaveBlessings(hole);
+  const [bless, ...others] = blessings(hole);
   if (others.length > 0) throw new Error("Expected one Bless at most.");
   return answered(play, {
     kind: hole.kind,
@@ -489,6 +552,11 @@ type Projection =
       readonly blessed: readonly Creature[];
       /** Advantage, Disadvantage, and saves that need no roll. */
       readonly otherChanges: readonly unknown[];
+    }
+  | {
+      readonly question: "attackRoll";
+      readonly blessed: boolean;
+      readonly rollMode: RollMode;
     }
   | {
       readonly question: "concentrationSavingThrows";
@@ -573,7 +641,14 @@ function askedProjection(play: BattlePlay): Projection {
     return {
       question: hole.kind,
       creature,
-      blessed: deathSaveBlessings(hole).map(() => creature),
+      blessed: blessings(hole).map(() => creature),
+      rollMode: hole.rollMode ?? "normal",
+    };
+  }
+  if (hole.kind === "attackRoll") {
+    return {
+      question: hole.kind,
+      blessed: blessings(hole).length > 0,
       rollMode: hole.rollMode ?? "normal",
     };
   }
@@ -644,9 +719,10 @@ function creatureProjection(
   };
 }
 
-/** Throws for an effect that none of the three spells leaves. */
+/** Throws for an effect that none of the four spells leaves. */
 function spellOfEffect(effect: BattleActiveEffect): ConcentrationSpell {
   if (effect.kind === "spellArmorClassBonus") return "shieldOfFaith";
+  if (effect.kind === "spatialMeleeSpellAttackProxy") return "spiritualWeapon";
   if (effect.kind === "d20RollModifier" && isBlessDie(effect.delta))
     return "bless";
   if (
@@ -671,9 +747,9 @@ type SavingThrowHole = Extract<
   BattleHole,
   { readonly kind: "savingThrowOutcome" }
 >;
-type DeathSavingThrowHole = Extract<
+type BlessedRollHole = Extract<
   BattleHole,
-  { readonly kind: "deathSavingThrow" }
+  { readonly kind: "deathSavingThrow" | "attackRoll" }
 >;
 type RollModifierDelta = Extract<
   BattleActiveEffect,
@@ -687,7 +763,7 @@ const isBlessDie = (delta: RollModifierDelta) =>
   delta.dice === 1 &&
   delta.dieSize === 4;
 
-const deathSaveBlessings = ({ d20RollModifiers }: DeathSavingThrowHole) =>
+const blessings = ({ d20RollModifiers }: BlessedRollHole) =>
   (d20RollModifiers ?? []).map((term) => {
     if (term.source !== "rollModifierEffect" || !isBlessDie(term.delta))
       throw new Error(`Unexpected modifier: ${JSON.stringify(term)}.`);
@@ -697,6 +773,8 @@ const deathSaveBlessings = ({ d20RollModifiers }: DeathSavingThrowHole) =>
 function offeredSpell(act: AvailableBattleAct): readonly string[] {
   const invocation = battleActSpellPresentation(act)?.invocation;
   if (invocation === undefined) return [];
+  // The later turns of Spiritual Weapon's force cast nothing.
+  if (invocation.tag === "spellEffect") return [];
   if (invocation.tag !== "spellSlot")
     throw new Error(`Unexpected spell ${invocation.spellId}.`);
   return [
@@ -810,6 +888,12 @@ function quintQuestion(
             },
           ]),
       ),
+    };
+  if (tag === "SpiritualWeaponAttack")
+    return {
+      question: "attackRoll",
+      blessed: booleanField(asked, "blessed"),
+      rollMode: booleanField(asked, "advantage") ? "advantage" : "normal",
     };
   const blessed = quintCreatures(asked["blessed"]);
   if (tag === "DeathSave")
