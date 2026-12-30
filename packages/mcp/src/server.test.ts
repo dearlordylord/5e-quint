@@ -1,3 +1,4 @@
+import { asSent, shownId } from "./shown-question.test-support.ts";
 import { finalizedFixtureBuild } from "../test-support/character-builds.ts";
 import {
   newClassChoices,
@@ -2761,7 +2762,7 @@ describe("MCP server route", () => {
           },
           fill: {
             kind: "targetChoice",
-            holeId: "battle:missing",
+            holeId: shownId(root, "battle:missing"),
             value: "missing",
           },
         }),
@@ -3142,7 +3143,7 @@ describe("MCP server route", () => {
           subject,
           fill: {
             kind: "targetChoice",
-            holeId: "battle:attack:target",
+            holeId: shownId(root, "battle:attack:target"),
             value: "fighter",
             spatialFacts: [
               {
@@ -3302,7 +3303,7 @@ describe("MCP server route", () => {
         subject: { tag: "runtimeCommand", actorId: "fighter", command: "move" },
         fill: {
           kind: "movement",
-          holeId: "battle:movement",
+          holeId: shownId(root, "battle:movement"),
           value: {
             speedKind: "walk",
             path: [
@@ -3725,7 +3726,7 @@ describe("MCP server route", () => {
         subject: fighterAttackSubject,
         fill: {
           kind: "targetChoice",
-          holeId: "battle:attack:target",
+          holeId: shownId(root, "battle:attack:target"),
           value: "goblin",
           spatialFacts: [
             {
@@ -3768,7 +3769,7 @@ describe("MCP server route", () => {
         subject: fighterAttackSubject,
         fill: {
           kind: "attackRoll",
-          holeId: "battle:attack:roll",
+          holeId: shownId(root, "battle:attack:roll"),
           value: { total: 16, d20TestRoll: mcpD20TestRoll(14) },
         },
       }),
@@ -3818,7 +3819,7 @@ describe("MCP server route", () => {
         subject: fighterAttackSubject,
         fill: {
           kind: "rolledDice",
-          holeId: "battle:attack:damage-result:1d8+3-slashing",
+          holeId: shownId(root, "battle:attack:damage-result:1d8+3-slashing"),
           value: [{ results: [5] }],
         },
       }),
@@ -8360,7 +8361,7 @@ describe("MCP server route", () => {
           },
           fill: {
             kind: "targetChoice",
-            holeId: "battle:attack:target",
+            holeId: shownId(root, "battle:attack:target"),
             value: "goblin",
           },
         }),
@@ -8405,7 +8406,7 @@ describe("MCP server route", () => {
           subject: unavailableSubject,
           fill: {
             kind: "targetChoice",
-            holeId: "battle:synthetic-unavailable-target",
+            holeId: shownId(root, "battle:synthetic-unavailable-target"),
             value: "fighter",
           },
         }),
@@ -8437,7 +8438,7 @@ describe("MCP server route", () => {
           subject: validAttackSubject,
           fill: {
             kind: "targetChoice",
-            holeId: "battle:synthetic-stale-hole",
+            holeId: shownId(root, "battle:synthetic-stale-hole"),
             value: "goblin",
           },
         }),
@@ -8479,7 +8480,7 @@ describe("MCP server route", () => {
           subject: unavailableSubject,
           fill: {
             kind: "targetChoice",
-            holeId: "battle:synthetic-mismatched-target",
+            holeId: shownId(root, "battle:synthetic-mismatched-target"),
             value: "fighter",
           },
         }),
@@ -9190,7 +9191,7 @@ describe("MCP server route", () => {
         subject: shove.subject,
         fill: {
           kind: "targetChoice",
-          holeId: "battle:shove:target",
+          holeId: shownId(root, "battle:shove:target"),
           value: "goblin",
           spatialFacts: [
             {
@@ -9427,7 +9428,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "targetChoice",
-          holeId: "battle:attack:target",
+          holeId: shownId(root, "battle:attack:target"),
           value: vicId,
           spatialFacts: [
             {
@@ -9565,7 +9566,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "targetChoice",
-          holeId: "battle:attack:target",
+          holeId: shownId(root, "battle:attack:target"),
           value: "fighter",
           spatialFacts: [
             {
@@ -9584,7 +9585,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "attackRoll",
-          holeId: "battle:attack:roll",
+          holeId: shownId(root, "battle:attack:roll"),
           value: { total: 20, d20TestRoll: mcpD20TestRoll(18) },
         },
       }),
@@ -9594,7 +9595,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "rolledDice",
-          holeId: "battle:attack:damage-result:1d6+2-slashing",
+          holeId: shownId(root, "battle:attack:damage-result:1d6+2-slashing"),
           value: [{ results: [5] }],
         },
       }),
@@ -9617,7 +9618,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "rolledDice",
-          holeId: "battle:attack:damage-result:1d6+2-slashing",
+          holeId: shownId(root, "battle:attack:damage-result:1d6+2-slashing"),
           value: [{ results: [5] }],
         },
       }),
@@ -9643,7 +9644,7 @@ describe("MCP server route", () => {
         subject: goblinScimitar,
         fill: {
           kind: "attackDamageDisposition",
-          holeId: "battle:attack:damage-disposition",
+          holeId: shownId(root, "battle:attack:damage-disposition"),
           value: { kind: "knockOut" },
         },
       }),
@@ -11655,7 +11656,7 @@ describe("MCP server route", () => {
         subject: goblinAttack,
         fill: {
           kind: "targetChoice",
-          holeId: "battle:attack:target",
+          holeId: shownId(root, "battle:attack:target"),
           value: "fighter",
           spatialFacts: [
             {
@@ -11675,7 +11676,7 @@ describe("MCP server route", () => {
         subject: goblinAttack,
         fill: {
           kind: "attackRoll",
-          holeId: "battle:attack:roll",
+          holeId: shownId(root, "battle:attack:roll"),
           value: { total: 20, d20TestRoll: mcpD20TestRoll(18) },
         },
       }),
@@ -11735,7 +11736,7 @@ describe("MCP server route", () => {
         subject: goblinAttack,
         fill: {
           kind: "interruptDecision",
-          holeId: "battle:interrupt:decision",
+          holeId: shownId(root, "battle:interrupt:decision"),
           value: {
             kind: "resolve",
             responderId: "fighter",
@@ -12710,7 +12711,7 @@ function fillBattleHoleThroughTool(
   const payload = readPayload(
     handleToolCall(root, "fill_battle_hole", {
       subject: selectedSubject,
-      fill: battleFill,
+      fill: asSent(root, battleFill),
     }),
   );
   if ("error" in payload) {

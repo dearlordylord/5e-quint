@@ -1,3 +1,4 @@
+import { asSent, shownId } from "../shown-question.test-support.ts";
 import {
   expectToolContext,
   captureToolList,
@@ -251,7 +252,7 @@ describe("ChatGPT tool surface", () => {
           CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
             fill: {
               kind: hole.kind,
-              holeId: hole.holeId,
+              holeId: shownId(root, hole.holeId),
               value: witness,
             },
           }),
@@ -329,7 +330,7 @@ describe("ChatGPT tool surface", () => {
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
           fill: {
             kind: flightHole.kind,
-            holeId: flightHole.holeId,
+            holeId: shownId(root, flightHole.holeId),
             value: { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
           },
         }),
@@ -352,7 +353,7 @@ describe("ChatGPT tool surface", () => {
         CHATGPT_EXECUTION_TOOLS.reduce_fall_damage.handle(root, {
           fill: {
             kind: "interruptDecision",
-            holeId: frontier.decisionHole.holeId,
+            holeId: shownId(root, frontier.decisionHole.holeId),
             value: {
               kind: "resolve",
               responderId: fighterId,
@@ -404,7 +405,7 @@ describe("ChatGPT tool surface", () => {
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
           fill: {
             kind: landingHole.kind,
-            holeId: landingHole.holeId,
+            holeId: shownId(root, landingHole.holeId),
             value: { kind: "rawFallDamage", amount: 28 },
           },
         }),
@@ -541,10 +542,13 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: readyDeclarationFillForTest(
-            declaration,
-            "the goblin moves",
-            response,
+          fill: asSent(
+            root,
+            readyDeclarationFillForTest(
+              declaration,
+              "the goblin moves",
+              response,
+            ),
           ),
         }),
       ),
@@ -627,10 +631,13 @@ describe("ChatGPT tool surface", () => {
     expect(
       jsonContentPayload(
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-          fill: readyDeclarationFillForTest(
-            declaration,
-            "the goblin moves",
-            response,
+          fill: asSent(
+            root,
+            readyDeclarationFillForTest(
+              declaration,
+              "the goblin moves",
+              response,
+            ),
           ),
         }),
       ),
@@ -663,7 +670,7 @@ describe("ChatGPT tool surface", () => {
       throw new Error("Expected the readied Reaction offer.");
     const reactionFill = {
       kind: "interruptDecision",
-      holeId: reported.envelope.frontier.decisionHole.holeId,
+      holeId: shownId(root, reported.envelope.frontier.decisionHole.holeId),
       value: {
         kind: "resolve",
         responderId: fighterId,
@@ -708,7 +715,10 @@ describe("ChatGPT tool surface", () => {
         CHATGPT_EXECUTION_TOOLS.move.handle(root, {
           fill: {
             kind: "interruptDecision",
-            holeId: reported.envelope.frontier.decisionHole.holeId,
+            holeId: shownId(
+              root,
+              reported.envelope.frontier.decisionHole.holeId,
+            ),
             value: {
               kind: "resolve",
               responderId: fighterId,
@@ -1141,7 +1151,7 @@ describe("ChatGPT tool surface", () => {
         CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
           fill: {
             kind: "attackRoll",
-            holeId: fill.holeId,
+            holeId: shownId(root, fill.holeId),
             value: {
               total: 12,
               d20TestRoll: { tag: "single", naturalD20: 10 },
@@ -1152,7 +1162,7 @@ describe("ChatGPT tool surface", () => {
     ).toContain("BATTLE_FILL_KIND_MISMATCH");
     expect(root.sessionStore.snapshot()).toEqual(selected);
     const correct = CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
-      fill,
+      fill: asSent(root, fill),
     });
     expect(JSON.stringify(correct)).toContain("needsHoles");
     expect(root.sessionStore.getPendingBattleTransaction()).not.toBeNull();

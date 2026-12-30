@@ -258,7 +258,11 @@ export function createMcpSessionStore(input: {
         expectedSelectionId,
       );
     },
-    storeBattleTransactionResult(expectedSession, result) {
+    storeBattleTransactionResult(
+      expectedSession,
+      result,
+      { answersQuestion } = { answersQuestion: false },
+    ) {
       return Match.value(result).pipe(
         Match.when({ tag: "invalid" }, ({ resolution, transaction }) =>
           transaction === null
@@ -277,9 +281,10 @@ export function createMcpSessionStore(input: {
             session,
           );
           if (Result.isFailure(lineage)) return lineage;
-          return actionSelection.settle(() =>
-            storeActiveBattleSession(session),
-          );
+          const commit = () => storeActiveBattleSession(session);
+          return answersQuestion
+            ? actionSelection.settleWithAnswer(commit)
+            : commit();
         }),
         Match.when({ tag: "needsHoles" }, ({ resolution, transaction }) =>
           storePending(expectedSession, resolution.session, transaction),

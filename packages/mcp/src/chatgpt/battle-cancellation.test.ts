@@ -1,3 +1,4 @@
+import { asSent } from "../shown-question.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { Result, Schema } from "effect";
 import {
@@ -156,7 +157,9 @@ describe("Battle action selection cancellation", () => {
       root.sessionStore.getPendingBattleTransaction();
     const target = attackInitialTargetHole(session.state, subject);
     const provide = (fill: BattleFill) =>
-      CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, { fill });
+      CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
+        fill: asSent(root, fill),
+      });
     provide(targetFill(target, goblinId));
 
     const stale = root.sessionStore.cancelPendingBattleAction(

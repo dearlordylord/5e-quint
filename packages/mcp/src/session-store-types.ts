@@ -195,6 +195,8 @@ export type McpSessionStore = {
   storeBattleTransactionResult(
     expectedSession: BattleRuntimeSession,
     result: BattleRuntimeTransactionResult,
+    /** Whether the call answered a question, so that its id is never shown again. */
+    call?: { readonly answersQuestion: boolean },
   ): Result.Result<
     void,
     McpBattleStateTransitionIssue | McpBattleTransactionStorageIssue

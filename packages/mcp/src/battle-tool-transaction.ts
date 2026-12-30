@@ -25,6 +25,7 @@ import {
   battleMechanicsEnvelopeForSession,
   battlePresentationIssueContent,
   battleResolutionPayload,
+  battleSessionPayload,
   noStoredBattleContent,
   pendingBattleFillsContent,
 } from "./battle-tool-payloads.ts";
@@ -34,7 +35,11 @@ import {
   currentAttackTargetHoleForFill,
   pendingFillFrontierIssue,
 } from "./battle-tool-frontier.ts";
-import { fillAsAsked, frontierAsShown } from "./battle-question-instance.ts";
+import {
+  fillAsAsked,
+  frontierAsShown,
+  questionIsOver,
+} from "./battle-question-instance.ts";
 import { schemaJsonContent, type ToolError } from "./schema-codec.ts";
 import { errorContent } from "./tool-content.ts";
 import type { BattleToolResult } from "./battle-tool-types.ts";
@@ -49,6 +54,8 @@ export function handleFillBattleHoleToolCall(
   root: McpPlaySessionRoot,
   input: FillBattleHoleToolInput,
 ): BattleToolResult {
+  const answered = alreadyAnsweredContent(root, input.fill);
+  if (answered !== undefined) return answered;
   const admitted = admitBattleFillToolInput(root, input);
   if (Result.isFailure(admitted)) return admitted.failure;
 
@@ -84,6 +91,33 @@ export function handleFillBattleHoleToolCall(
     root,
     session,
     attackTargetGuidedInvalidResult(result, subject, fill),
+    { answersQuestion: true },
+  );
+}
+
+/**
+ * A host sends an answer again when the reply to it was lost. The refusal has the
+ * battle as every reply has it, so the host goes on from there.
+ */
+export function alreadyAnsweredContent(
+  root: McpPlaySessionRoot,
+  fill: BattleFill,
+): ToolError | undefined {
+  const { sessionStore } = root;
+  const { battleState } = sessionStore;
+  if (
+    battleState.tag !== "activeBattle" ||
+    !questionIsOver(sessionStore, fill.holeId)
+  )
+    return undefined;
+  const payload = battleSessionPayload(root, battleState.session);
+  if (Result.isFailure(payload))
+    return battlePresentationIssueContent(payload.failure);
+  return errorContent(
+    sessionStore.getPendingBattleTransaction() === null
+      ? "This question was already answered, and this answer changed nothing. No question is open: go on with an act from envelope.frontier."
+      : "This question was already answered, and this answer changed nothing. Go on with the open question in envelope.frontier.",
+    { code: "BATTLE_QUESTION_ALREADY_ANSWERED", ...payload.success },
   );
 }
 
@@ -384,10 +418,12 @@ export function storedBattleTransactionContent(
   root: McpPlaySessionRoot,
   expectedSession: BattleRuntimeSession,
   result: BattleRuntimeTransactionResult,
+  call: { readonly answersQuestion: boolean },
 ): BattleToolResult {
   const stored = root.sessionStore.storeBattleTransactionResult(
     expectedSession,
     result,
+    call,
   );
   if (Result.isFailure(stored)) {
     return battleStateTransitionErrorContent(stored.failure);

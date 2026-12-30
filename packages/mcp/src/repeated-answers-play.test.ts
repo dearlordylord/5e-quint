@@ -1,17 +1,7 @@
 // A host can send a call twice: it retries after a lost connection, has a second
 // tab open, or is a model that repeats itself. The call must never answer a later
 // question, which nobody has asked the player yet.
-import { combatantId } from "@dnd/battle-runtime";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
-import {
-  characterSheet,
-  legalFighterBuild,
-  levelFiveWizardBuild,
-  monsterBattleInput,
-  srdStatBlock,
-  unitLibrary,
-} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
   castsAt,
@@ -22,12 +12,11 @@ import {
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
+import { ogre } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
   type Battle,
   CASTER,
-  FIGHTER,
   OGRE,
   SECOND_OGRE,
   SURFACES,
@@ -35,47 +24,16 @@ import {
   casts,
   ifAsked,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  battle,
+  fighter,
+  wizard,
+  wizardAndApe,
+} from "./repeated-answers-battle.test-support.ts";
 import { repeatsTaken, sameQuestion } from "./repeated-answers.test-support.ts";
 
 const OTHER_WIZARD = "other-wizard";
 const EVOKER = "evoker";
-const APE = "ape";
-
-/** A Wizard 5 with Shield for each hit and Haste to concentrate on. */
-const wizard = (id: string, initiative: number) =>
-  characterSheet({
-    characterIdText: `character:${id}`,
-    combatantId: combatantId(id),
-    build: levelFiveWizardBuild({
-      preparedSpells: ["shield", "haste", "scorching_ray", "fireball"].map(
-        unitId,
-      ),
-    }),
-    initiative,
-    unitLibrary,
-  });
-
-const fighter = (initiative: number) =>
-  characterSheet({
-    characterIdText: "character:fighter",
-    combatantId: combatantId(FIGHTER),
-    build: legalFighterBuild(5),
-    initiative,
-    unitLibrary,
-  });
-
-const ape = (initiative: number) =>
-  monsterBattleInput(
-    combatantId(APE),
-    initiative,
-    srdStatBlock(statBlockId("stat_block_ape")),
-  );
-
-const battle = (
-  characters: Parameters<typeof battleOf>[0]["characters"],
-  monsters: Parameters<typeof battleOf>[0]["monsters"] = [],
-): Battle =>
-  battleOf({ battleIdText: "battle:repeated-answers", characters, monsters });
 
 /** The hit, its damage and the saves that follow it, as far as they are asked. */
 const FOLLOWS = [
@@ -178,7 +136,7 @@ const GAMES: Readonly<Record<string, Game>> = {
     },
   },
   "the two Fists of an Ape's Multiattack": {
-    battle: () => battle([wizard(CASTER, 20)], [ape(10)]),
+    battle: wizardAndApe,
     async play(table) {
       await concentratesOnHaste(table, CASTER);
       await table.act(({ label }) => label === "Multiattack", []);

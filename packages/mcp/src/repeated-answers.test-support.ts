@@ -101,7 +101,13 @@ export async function repeatsTaken(
             const place = `${index} at ${sent.length}`;
             if (name === ACT_WITHOUT_QUESTION || taken.has(place)) continue;
             if (!tries(question, open)) continue;
-            if (!wasTaken(await call(name, args))) continue;
+            const reply = await call(name, args).catch((cause: unknown) => {
+              throw new Error(
+                `${name} for ${question} crashed when sent again at ${open}: ${JSON.stringify(args)}`,
+                { cause },
+              );
+            });
+            if (!wasTaken(reply)) continue;
             taken.set(place, {
               call: name,
               answered: question,

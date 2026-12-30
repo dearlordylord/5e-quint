@@ -1,3 +1,4 @@
+import { shownId } from "./shown-question.test-support.ts";
 import {
   battleCharacterExecutionScopeRef,
   battleExecutionScopeOrdinal,
@@ -468,7 +469,7 @@ describe("battle tool payload boundaries", () => {
         subject: attack.subject,
         fill: {
           kind: "targetChoice",
-          holeId: targetHole.holeId,
+          holeId: shownId(root, targetHole.holeId),
           value: "skeleton",
         },
       }),
@@ -619,7 +620,7 @@ describe("battle tool payload boundaries", () => {
         subject: attack.subject,
         fill: {
           kind: "targetChoice",
-          holeId: targetHole.holeId,
+          holeId: shownId(root, targetHole.holeId),
           value: "skeleton",
           spatialFacts: [
             {
@@ -652,7 +653,7 @@ describe("battle tool payload boundaries", () => {
           subject: attack.subject,
           fill: {
             kind: "targetChoice",
-            holeId: targetHole.holeId,
+            holeId: shownId(root, targetHole.holeId),
             value: "skeleton",
             ...(spatialFacts === undefined ? {} : { spatialFacts }),
           },

@@ -71,8 +71,8 @@ export function createBattleActionSelectionStore(
     clear(): void {
       selection = null;
     },
-    /** An act that its first call finished counts too, so the next has another id. */
-    settle(
+    /** An act that the answer to its first question finished has a number too. */
+    settleWithAnswer(
       commitSession: () => Result.Result<void, McpBattleStateTransitionIssue>,
     ): Result.Result<void, McpBattleStateTransitionIssue> {
       const begun = selection !== null;

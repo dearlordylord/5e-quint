@@ -26,14 +26,40 @@ type Store = Pick<
 
 const INSTANCE_MARK = "@";
 
-function shownHoleId(store: Store, asked: HoleId): HoleId {
-  const pending = store.getPendingBattleSelection();
-  const act = selectionNumber(
-    pending?.selectionId ?? store.nextBattleActionSelectionId,
+/** The number of the act in progress, or of the next one. */
+const actNumber = (store: Store): number =>
+  Number(
+    selectionNumber(
+      store.getPendingBattleSelection()?.selectionId ??
+        store.nextBattleActionSelectionId,
+    ),
   );
-  const answers =
-    pending === null ? 0 : battlePendingAnswerCount(pending.transaction, asked);
-  return holeId(`${asked}${INSTANCE_MARK}${act}.${answers + 1}`);
+
+function answersGiven(store: Store, asked: HoleId): number {
+  const pending = store.getPendingBattleSelection();
+  return pending === null
+    ? 0
+    : battlePendingAnswerCount(pending.transaction, asked);
+}
+
+/** The id under which the tools show this question now. */
+export const shownHoleId = (store: Store, asked: HoleId): HoleId =>
+  holeId(
+    `${asked}${INSTANCE_MARK}${actNumber(store)}.${answersGiven(store, asked) + 1}`,
+  );
+
+const SHOWN_HOLE_ID = /^(?<asked>.+)@(?<act>[1-9]\d*)\.(?<nth>[1-9]\d*)$/su;
+
+/** Whether the tools showed this id earlier and its question isn't open any more. */
+export function questionIsOver(store: Store, shown: HoleId): boolean {
+  const { asked, act, nth } = SHOWN_HOLE_ID.exec(shown)?.groups ?? {};
+  if (asked === undefined) return false;
+  const current = actNumber(store);
+  return (
+    Number(act) < current ||
+    (Number(act) === current &&
+      Number(nth) <= answersGiven(store, holeId(asked)))
+  );
 }
 
 const shownHole =

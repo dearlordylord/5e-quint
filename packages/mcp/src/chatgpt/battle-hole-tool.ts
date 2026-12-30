@@ -1,6 +1,9 @@
 import { battlePendingTransactionViewForSession } from "@dnd/battle-runtime";
 import { Result } from "effect";
-import { handleFillBattleHoleToolCall } from "../battle-tool-transaction.ts";
+import {
+  alreadyAnsweredContent,
+  handleFillBattleHoleToolCall,
+} from "../battle-tool-transaction.ts";
 import { decodeToolArgs } from "../schema-codec.ts";
 import { errorContent } from "../tool-content.ts";
 import { DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS } from "../tool-definition-contract.ts";
@@ -31,6 +34,8 @@ export const chatGptBattleHoleTool = {
       return errorContent("This operation requires an active Battle.", {
         code: "NO_ACTIVE_BATTLE",
       });
+    const answered = alreadyAnsweredContent(root, decoded.success.fill);
+    if (answered !== undefined) return answered;
     const transaction = root.sessionStore.getPendingBattleTransaction();
     if (transaction === null)
       return errorContent(

@@ -113,7 +113,9 @@ export function handleBattleToolCall(
         operation: battleRuntimeTransactionOperationForSubject(subject),
         statBlockCatalog: root.battleStatBlockExecutionCatalog,
       });
-      return storedBattleTransactionContent(root, state.success, result);
+      return storedBattleTransactionContent(root, state.success, result, {
+        answersQuestion: false,
+      });
     }),
     Match.when({ name: battleToolNames.cancelBattleAction }, (matched) => {
       const state = root.sessionStore.battleState;
@@ -234,7 +236,9 @@ export function handleResolveBattleActToolCall(
       reactionSpellTargetFacts: input.reactionSpellTargetFacts,
       statBlockCatalog: root.battleStatBlockExecutionCatalog,
     });
-    return storedBattleTransactionContent(root, state.success, result);
+    return storedBattleTransactionContent(root, state.success, result, {
+      answersQuestion: false,
+    });
   }
   return resolveAvailableBattleAct(root, state.success, input, surface);
 }
@@ -280,5 +284,7 @@ function resolveAvailableBattleAct(
       ? {}
       : { moveDamageDeployment: root.moveDamageDeployment }),
   });
-  return storedBattleTransactionContent(root, session, result);
+  return storedBattleTransactionContent(root, session, result, {
+    answersQuestion: false,
+  });
 }
