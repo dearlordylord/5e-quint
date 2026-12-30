@@ -435,6 +435,7 @@ function runCoreAttack(entry: TargetedRelease): BattleResolutionResult {
       const { native, attackHit } = (yield {
         kind: "awaitNativeWindow",
         result: defense,
+        returns: "attackDefense",
       }) as CandidateAttackDefenseReturn;
       if (attackHit.damageReductions !== undefined) {
         yield* attackValue(

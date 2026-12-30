@@ -14,13 +14,13 @@ import {
 import { selected } from "./readied-weapon.test-support.ts";
 
 afterEach(() => vi.restoreAllMocks());
-function readiedAgainstRebuke() {
+function readiedAgainstRebuke(saved = false) {
   const initial = battleOf(
     false,
     person(A, 40, 30, longsword),
     person(B, 30, 30, spells(["hellish_rebuke"])),
   );
-  const table = huntTable(initial.session(), false, false);
+  const table = huntTable(initial.session(), saved, false);
   table.ready(A, ({ kind }) => kind === "attack");
   table.endTurn(A);
   table.walk(B, 10);
@@ -55,13 +55,16 @@ test("native readied weapon offers the existing Hellish Rebuke after damage", ()
   table.endTurn(B);
 });
 
-// Records the experiment's current limit, not support for this composition.
-// Drop this observation when a general call boundary actually admits it.
-test("selected weapon currently refuses the independent damage Reaction", () => {
-  selected();
-  const table = readiedAgainstRebuke();
-  expect(() => table.damage([5])).toThrow(
-    "The selected Core call did not open its native response window.",
-  );
-  expect(table.hp(B)).toBe(30);
-});
+test.each([false, true])(
+  "selected weapon completes the independent damage Reaction (saved=%s)",
+  (saved) => {
+    selected();
+    const table = readiedAgainstRebuke(saved);
+    table.damage([5]);
+    expect(table.window().decisionHole.trigger).toBe("afterDamage");
+    expect(table.hp(B)).toBe(22);
+    table.pass(B);
+    expect([table.asks(), table.hp(B)]).toEqual(["nothing", 22]);
+    table.endTurn(B);
+  },
+);

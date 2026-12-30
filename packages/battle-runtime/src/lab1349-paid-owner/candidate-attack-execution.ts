@@ -32,6 +32,7 @@ export type CandidateAttackRequest =
       readonly kind: "awaitNativeWindow";
       readonly result: BattleResolutionResult;
       readonly question?: CoreQuestionResolver;
+      readonly returns?: "attackDefense";
     }
   | DamageApplicationRequest;
 
@@ -60,6 +61,9 @@ export function executeCandidateAttack(
           return withCoreControl(result, {
             kind: "corePause",
             pause: {
+              ...(request.returns === undefined
+                ? {}
+                : { returns: request.returns }),
               ...(request.question === undefined
                 ? {}
                 : { question: request.question }),

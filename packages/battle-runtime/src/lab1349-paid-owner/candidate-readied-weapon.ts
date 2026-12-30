@@ -91,6 +91,7 @@ function run(input: Input): BattleResolutionResult {
       defended = (yield {
         kind: "awaitNativeWindow",
         result,
+        returns: "attackDefense",
       }) as CandidateAttackDefenseReturn;
     },
     *miss(roll) {
