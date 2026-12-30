@@ -1,33 +1,8 @@
 [
   {
-    "path": "README.md",
-    "bytes": 17587,
-    "sha256": "b7b3b556a46f23ddc82c05936f30b6b8466adcc2b06f90ba2ec9f47147fc57fc"
-  },
-  {
-    "path": "move-visible/neon-review.md",
-    "bytes": 4836,
-    "sha256": "cd7c3e5cf21aaf534eeafa432e026c697b1c3f628ac34e148a1a0dc08ac9d9c3"
-  },
-  {
-    "path": "move-visible/registration-check.json",
-    "bytes": 508,
-    "sha256": "719ffdd886268976a53abeb32fd66a1537b50e6ee1604558da14c0edc9ebd3f9"
-  },
-  {
     "path": "move-visible/returned-checkpoint-control.tar.gz",
     "bytes": 25405,
     "sha256": "2502f5c2486f198ab863de6a44835bd509f9780e8efddc28db4b43fa026cfd5f"
-  },
-  {
-    "path": "move-visible/sol-review-e122.md",
-    "bytes": 1514,
-    "sha256": "60ad5f16290fa068e72e47f4b2b21ddf6dd9577f2677a9aceef5000c7917d6c3"
-  },
-  {
-    "path": "move-visible/sol-review-ff491.md",
-    "bytes": 2150,
-    "sha256": "41f1fc865c37306ef4ef6b409c091e5bcdafbbbe91e475d09125e68a0792b187"
   },
   {
     "path": "move-visible/static.tar.gz",
@@ -35,19 +10,9 @@
     "sha256": "1892aa9ef73d8d572f74956f8487a2ab64b36ba34b51f80c653ad0ccc917f067"
   },
   {
-    "path": "move-visible/trail-audit.md",
-    "bytes": 1913,
-    "sha256": "de275534eab51f491f23f2cbf83f86e68a5c9bc5ed0cd9646bf1232b4a097292"
-  },
-  {
     "path": "move-visible/validation.tar.gz",
     "bytes": 46303,
     "sha256": "b8a46b786fdd01fb6cef3c1e10cd828595cfde4c1dc29ff4e04b65890ff1fac3"
-  },
-  {
-    "path": "readied-weapon/boundary-assessment.md",
-    "bytes": 13218,
-    "sha256": "21a93ac2e8fea9df48cbf4d1c52c9416cc46a715df3b2ee15aea3c6243fb1285"
   },
   {
     "path": "readied-weapon/boundary-attempts.tar.gz",
@@ -80,11 +45,6 @@
     "sha256": "c6be769b8ad18f8301e62f7519a2443d9c166be7ef14bb786100595b2b6a546a"
   },
   {
-    "path": "readied-weapon/call-return-plan.md",
-    "bytes": 6252,
-    "sha256": "595c469a31ebbc23632e6f10270f535e49640e9532cac6a0b03d2e0966eeea71"
-  },
-  {
     "path": "readied-weapon/call-return-probe.sh",
     "bytes": 1070,
     "sha256": "bf1ce307172a96965e847da8167c63fa5e8b65f428c6b1b39a908d4d0eb2bfa5"
@@ -93,11 +53,6 @@
     "path": "readied-weapon/call-return-probe.tar.gz",
     "bytes": 3365,
     "sha256": "8d3b1c2b0201948f6a2a18358aaafb0d425ed1f163da4a308a8fedd998e46004"
-  },
-  {
-    "path": "readied-weapon/call-return-result.json",
-    "bytes": 945,
-    "sha256": "fe2a33e4268ffe79a4dbcf8b4a8479e2153ed01a4f1314f4159c97e3694af2c8"
   },
   {
     "path": "readied-weapon/call-scope-controls.sh",
@@ -130,21 +85,6 @@
     "sha256": "2b254ff169fb0787fc507696ff1ccc750e040924396355eaae5290c01b42d516"
   },
   {
-    "path": "readied-weapon/call-scope-outcome.md",
-    "bytes": 2878,
-    "sha256": "03e97d6741e68f5340e902c870087231a21080dc8e3c42bef53797eff7e4269e"
-  },
-  {
-    "path": "readied-weapon/call-scope-plan.md",
-    "bytes": 6257,
-    "sha256": "1ea0586524b6adaa3fb89dbeacf8d10c7217702df558c45ac39afccf69a8f7d7"
-  },
-  {
-    "path": "readied-weapon/call-scope-result.json",
-    "bytes": 555,
-    "sha256": "10c783a48b488827146e1048dce9439e6ed5abebfd3ed25b7c2d9d2d5d97e189"
-  },
-  {
     "path": "readied-weapon/call-scope-verify.sh",
     "bytes": 2083,
     "sha256": "a0e70c42e0eda32b4aa4f094a6ce4b83280604d88312713858293bb2f310e89d"
@@ -158,11 +98,6 @@
     "path": "readied-weapon/cold-public-first.tar.gz",
     "bytes": 5104,
     "sha256": "51d2c3ed777573f2bdc590f1db84dc47f5749d8bdb869c54112f2dcbc2606de2"
-  },
-  {
-    "path": "readied-weapon/final-status.json",
-    "bytes": 1291,
-    "sha256": "a79866c7f5329e86659b14646dbe0c4352d332250d9026c300b4c46bee6e62e7"
   },
   {
     "path": "readied-weapon/first-model-receipts.tar.gz",
@@ -200,16 +135,6 @@
     "sha256": "bd9e563de4e170fe63693b2913a549e8bb36c754e6ecda3d6b5fc9003dd2c3e3"
   },
   {
-    "path": "readied-weapon/later-child-plan.md",
-    "bytes": 4276,
-    "sha256": "18d07efac57bbcb6beb47937e9dc2f319c075c536ad388860b3b8ca269d5a76a"
-  },
-  {
-    "path": "readied-weapon/later-child-result.json",
-    "bytes": 1419,
-    "sha256": "fa0bc53ede2d10d15d3f210986cd7c434730bfdebaa722da941b519ab5860fab"
-  },
-  {
     "path": "readied-weapon/later-child-second.tar.gz",
     "bytes": 3038,
     "sha256": "ba566da1d08a282df7b2c6b0215e51380481b57dbfb486634c1d3c0fcd9e1bd9"
@@ -230,16 +155,6 @@
     "sha256": "9eb4dba33272f4ce1d9473a12bbc4d1768ef6e5eecb39917492104f4d1cd6b9e"
   },
   {
-    "path": "readied-weapon/next-boundary-question.md",
-    "bytes": 4310,
-    "sha256": "985223bef4434ea747f356ab7e8102c8e129a054c8ea615eccf178742d6fecaa"
-  },
-  {
-    "path": "readied-weapon/next-question-plan.md",
-    "bytes": 2756,
-    "sha256": "790e59bf394c4b2fd93eeb57e8e2f78b98c8abb64c0d01b1b81c2adc121eef22"
-  },
-  {
     "path": "readied-weapon/next-question-probe.sh",
     "bytes": 668,
     "sha256": "9214e4b6d49161bb7f2624b3564749cf582801643145ec450d78e9e7cdef4824"
@@ -255,48 +170,8 @@
     "sha256": "e9d466b40c001b649d923384e10798108ae6587d6cdce70a4b5a492ec2efdd03"
   },
   {
-    "path": "readied-weapon/receipt-index.json",
-    "bytes": 5867,
-    "sha256": "e36199e54e43a4449e3a8ab30c5b197db9bd992dff05a545525f060d663a72ff"
-  },
-  {
     "path": "readied-weapon/requested-after-damage-limit.tar.gz",
     "bytes": 1880,
     "sha256": "fb832d749631c611071961d76bcd27ccbcfa151072aa37c9cda3ea23b1ca7fea"
-  },
-  {
-    "path": "readied-weapon/runtime-boundary-comparison.md",
-    "bytes": 10910,
-    "sha256": "6e79663c982cd80607be56b2e8d266b1bd1b349100ee643604f75e80d2adadba"
-  },
-  {
-    "path": "readied-weapon/sol-review-8ae.md",
-    "bytes": 1694,
-    "sha256": "f8ec68fbf16b696fab048671c9b4fc66156871516f8879a6757adacf05fb9ffe"
-  },
-  {
-    "path": "readied-weapon/sol-review-c794.md",
-    "bytes": 2870,
-    "sha256": "916b8435d633bc04f19fc5c1cc6f10d015b7ca785a4447cfb6686ad06d031a51"
-  },
-  {
-    "path": "readied-weapon/sol-review-call-scope.md",
-    "bytes": 2194,
-    "sha256": "ab4b4f1504dec3fd358255a3041917a7cf967eebf3e5ddf97d6a51c6452b0d43"
-  },
-  {
-    "path": "readied-weapon/sol-review-f45.md",
-    "bytes": 1803,
-    "sha256": "a88614e12c6f50f70300a4789aab6b03e3165d7e05961f76b1eeaec244f21fb0"
-  },
-  {
-    "path": "readied-weapon/state.md",
-    "bytes": 22233,
-    "sha256": "f8866b32f07dfcf3502e124bc7dec2847769a74094deb73a94cfb7d7a0256476"
-  },
-  {
-    "path": "readied-weapon/wave-b-checkpoint.md",
-    "bytes": 8350,
-    "sha256": "10b103f8ede7f0b80d7e1283f9857f0d295063eabd347cc126b8856ce0f3bf87"
   }
 ]
