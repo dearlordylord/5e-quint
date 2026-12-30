@@ -11,7 +11,7 @@
 // Picking a fallen weapon up is the turn's one free object interaction, and
 // another takes the Utilize action (playing-the-game.md, "Interacting with
 // Things"; ASSUMPTIONS A60).
-import { Result } from "effect";
+import { Match, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -118,28 +118,29 @@ const strikes =
     disposition: Disposition,
     { striker, victim }: Fight = { striker: strikerId, victim: victimId },
   ) =>
-  (hole: BattleHole): BattleFill => {
-    switch (hole.kind) {
-      case "targetChoice":
-        return attackTargetFill(hole, striker, victim);
-      case "attackRoll":
-        return attackRollFill(hole, { total: 25, naturalD20: 15 });
-      case "rolledDice":
-        return damageRollFill(hole, 8);
-      case "attackDamageDisposition":
-        return attackDamageDispositionFill(
-          hole,
-          required(
-            hole.choices.find(({ kind }) => kind === disposition),
-            disposition,
+  (question: BattleHole): BattleFill =>
+    Match.value(question).pipe(
+      Match.discriminators("kind")({
+        targetChoice: (hole): BattleFill =>
+          attackTargetFill(hole, striker, victim),
+        attackRoll: (hole) =>
+          attackRollFill(hole, { total: 25, naturalD20: 15 }),
+        rolledDice: (hole) => damageRollFill(hole, 8),
+        attackDamageDisposition: (hole) =>
+          attackDamageDispositionFill(
+            hole,
+            required(
+              hole.choices.find(({ kind }) => kind === disposition),
+              disposition,
+            ),
           ),
-        );
-      case "concentrationSavingThrow":
-        return concentrationSavingThrowFill(hole, true);
-      default:
-        throw new Error(`Unexpected question ${hole.kind}.`);
-    }
-  };
+        concentrationSavingThrow: (hole) =>
+          concentrationSavingThrowFill(hole, true),
+      }),
+      Match.orElse(({ kind }) => {
+        throw new Error(`Unexpected question ${kind}.`);
+      }),
+    );
 
 function required<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new Error(`Expected ${what}.`);
