@@ -25,6 +25,7 @@ import {
   type MbtWitnessLastResult,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
+  abilityCheckFill,
   characterSeed,
   deathSavingThrowFill,
   fighterId,
@@ -36,6 +37,8 @@ import {
   characterId,
   combatantId,
   currentBattleCheckpointFrontierEnvelope,
+  discoverBattleActs,
+  KNOCKED_OUT_UNCONSCIOUS,
   resolveBattleRuntimeSubject,
   endBattleRuntimeTurn,
   type CharacterBattleCombatantInit,
@@ -113,11 +116,18 @@ const deathSavingThrowDriverSchema = {
   doRetryDiscover: {},
   doRetryReject: {},
   doRetryAccept: {},
+  doKnockOutTargetInstead: {},
+  doGiveFirstAid: {
+    total: mbtPickSchemas.int,
+  },
+  doEndTurnBeforeDyingTarget: {},
+  doEndTurnWithoutDeathSavingThrow: {},
+  doStartNextFirstAidBattle: {},
 } as const;
 
 function createDeathSavingThrowDriver() {
   return defineDriver(deathSavingThrowDriverSchema, () => {
-    const initialSession = deathSavingThrowBattle();
+    const initialSession = deathSavingThrowBattle(DYING_TARGET);
     const subject = endTurnSubject();
     let session = initialSession;
     let envelope = currentBattleCheckpointFrontierEnvelope(session);
@@ -126,8 +136,8 @@ function createDeathSavingThrowDriver() {
     let lastInvalidReason: DeathSavingThrowMbtLastInvalidReason =
       DEATH_SAVING_THROW_NO_INVALID_REASON;
 
-    function reset(): void {
-      session = deathSavingThrowBattle();
+    function reset(target = DYING_TARGET): void {
+      session = deathSavingThrowBattle(target);
       envelope = currentBattleCheckpointFrontierEnvelope(session);
       fills = [];
       lastResult = "init";
@@ -166,7 +176,7 @@ function createDeathSavingThrowDriver() {
     }
 
     return {
-      init: reset,
+      init: () => reset(),
       doDiscoverEndTurnDeathSavingThrow: () => {
         submit([]);
       },
@@ -200,7 +210,7 @@ function createDeathSavingThrowDriver() {
       doFillNextFace: ({ roll }) => {
         fillDeathSavingThrow(roll);
       },
-      doStartNextBattle: reset,
+      doStartNextBattle: () => reset(),
       doRetryDiscover: () => submit([]),
       doRetryReject: () => {
         const hole = findHole(battleRuntimeHoles(envelope), "deathSavingThrow");
@@ -212,6 +222,11 @@ function createDeathSavingThrowDriver() {
         ]);
       },
       doRetryAccept: () => fillDeathSavingThrow(5),
+      doKnockOutTargetInstead: () => reset(KNOCKED_OUT_TARGET),
+      doGiveFirstAid: ({ total }) => record(firstAid(session, total)),
+      doEndTurnBeforeDyingTarget: () => submit([]),
+      doEndTurnWithoutDeathSavingThrow: () => submit([]),
+      doStartNextFirstAidBattle: () => reset(),
       getState: () =>
         projectDeathSavingThrowMbtState({
           session,
@@ -220,6 +235,30 @@ function createDeathSavingThrowDriver() {
           lastInvalidReason,
         }),
     };
+  });
+}
+
+/** The actor takes the offered act of first aid on the target, with this check. */
+function firstAid(session: BattleRuntimeSession, total: number) {
+  const act = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "action" &&
+      subject.action === "tendFallenCreature" &&
+      subject.targetId === deathSavingThrowTargetId,
+  );
+  if (act === undefined) throw new Error("Expected an offer of first aid.");
+  const hole = findHole(act.initialHoles, "abilityCheck");
+  if (hole.helperReachRequest === undefined)
+    throw new Error("Expected the check to ask how near the actor is.");
+  return resolveBattleRuntimeSubject({
+    session,
+    subject: act.subject,
+    fills: [
+      {
+        ...abilityCheckFill(hole, total),
+        spatialFacts: [hole.helperReachRequest],
+      },
+    ],
   });
 }
 
@@ -249,6 +288,27 @@ describe("Death Saving Throw MBT parity", () => {
         // Discover and fill for each of six faces, a new battle between two, and
         // the two steps after the target's death.
         maxSteps: 19,
+        needsAllSteps: true,
+        stateCheck: deathSavingThrowStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "makes a dying target Stable, or wakes a knocked-out one, by first aid",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-death-saving-throw.mbt.qnt",
+        ),
+        init: "init",
+        step: "firstAidStep",
+        driver: createDeathSavingThrowDriver(),
+        // First aid and End Turn for each of four targets and totals, a knock-out
+        // before two of them, and a new battle between two.
+        maxSteps: 13,
         needsAllSteps: true,
         stateCheck: deathSavingThrowStateCheck,
       });
@@ -480,7 +540,30 @@ function battleRuntimeHoles(
   return envelope.frontier.kind === "holes" ? envelope.frontier.holes : [];
 }
 
-function deathSavingThrowBattle(): BattleRuntimeSession {
+type TargetCondition = Pick<
+  Parameters<typeof deathSavingThrowCharacterSeed>[0],
+  "currentHp" | "zeroHpLifecycle" | "conditions" | "positiveHpUnconscious"
+>;
+const DYING_TARGET: TargetCondition = {
+  currentHp: 0,
+  zeroHpLifecycle: {
+    policy: "usesDeathSavingThrows",
+    deathSaves: {
+      tag: "dying",
+      deathSaves: {
+        successes: deathSaveCount(2),
+        failures: deathSaveCount(1),
+      },
+    },
+  },
+};
+const KNOCKED_OUT_TARGET: TargetCondition = {
+  currentHp: 1,
+  conditions: ["unconscious"],
+  positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
+};
+
+function deathSavingThrowBattle(target: TargetCondition): BattleRuntimeSession {
   return startBattleSessionRight({
     battleId: battleId("battle-runtime-mbt-death-saving-throw"),
     combatants: [
@@ -496,17 +579,7 @@ function deathSavingThrowBattle(): BattleRuntimeSession {
         characterId: "death-saving-throw-target-character",
         displayName: "Target",
         initiative: 10,
-        currentHp: 0,
-        zeroHpLifecycle: {
-          policy: "usesDeathSavingThrows",
-          deathSaves: {
-            tag: "dying",
-            deathSaves: {
-              successes: deathSaveCount(2),
-              failures: deathSaveCount(1),
-            },
-          },
-        },
+        ...target,
       }),
     ],
   });
@@ -522,6 +595,14 @@ function deathSavingThrowCharacterSeed(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["zeroHpLifecycle"];
+  readonly conditions?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["conditions"];
+  readonly positiveHpUnconscious?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["positiveHpUnconscious"];
 }): ReturnType<typeof characterSeed> {
   const seed = characterSeed({
     combatantId: input.combatantId,
@@ -529,6 +610,8 @@ function deathSavingThrowCharacterSeed(input: {
     initiative: input.initiative,
     currentHp: input.currentHp,
     zeroHpLifecycle: input.zeroHpLifecycle,
+    conditions: input.conditions,
+    positiveHpUnconscious: input.positiveHpUnconscious,
     selectedLoadout: {},
     attack: null,
   });
