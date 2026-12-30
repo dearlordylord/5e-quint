@@ -1,0 +1,84 @@
+{
+  "id": "counterspell",
+  "name": "Counterspell, faked as a target that Fireball cannot hurt",
+  "srd": [
+    {
+      "at": "spells.md:1492",
+      "quote": "Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components"
+    },
+    {
+      "at": "spells.md:1497",
+      "quote": "The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn't expended."
+    }
+  ],
+  "omits": [
+    "The spell is not stopped. Its target takes no damage from any Fireball until the start of the caster's next turn."
+  ],
+  "spell": {
+    "level": 3
+  },
+  "statements": [
+    {
+      "kind": "before",
+      "event": {
+        "kind": "spell_cast",
+        "spell": {
+          "id": "fireball"
+        },
+        "caster": "another",
+        "target": "anyone"
+      },
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "caster"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "caster",
+          "feet": 60
+        }
+      ],
+      "may": {
+        "by": "me",
+        "pay": ["reaction", "casting"]
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "caster",
+          "ability": "con",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onFail": [
+            {
+              "kind": "begin",
+              "on": "target",
+              "lasts": {
+                "kind": "until_start_of_next_turn",
+                "of": "caster"
+              },
+              "statements": [
+                {
+                  "kind": "change",
+                  "amount": "damage_taken",
+                  "from": {
+                    "spell": {
+                      "id": "fireball"
+                    }
+                  },
+                  "by": "no_damage"
+                }
+              ]
+            }
+          ],
+          "onSuccess": []
+        }
+      ]
+    }
+  ]
+}
