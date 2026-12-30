@@ -42,14 +42,14 @@ The prediction was committed at `4a6161e715`, before any code. Lines are added p
 | `battle-core-wait.ts`                                                                                | 5         | 19      |
 | `battle-reducer/spell-attack-hit-window.ts`                                                          | 3         | 4       |
 | `battle-reducer/interrupt-execution.ts`                                                              | 20        | 21      |
-| `battle-reducer/reaction-triggered-spells.ts`                                                        | 45        | 42      |
+| `battle-reducer/reaction-triggered-spells.ts`                                                        | 45        | 35      |
 | `battle-reducer/interrupt-lifecycle.ts`                                                              | 5         | 2       |
 | `battle-reducer/dispatcher.ts`                                                                       | 5         | 13      |
 | `battle-reducer/triggered-reaction-spell-procedures.ts`                                              | 30        | 43      |
 | `battle-reducer/reaction-spell-resolution.ts`, `spell-procedure-profiles/triggered-armor-defense.ts` | 80        | 128     |
 | Transaction, save format, Armor Class collector                                                      | 0         | 0       |
-| **Existing files**                                                                                   | **217**   | **340** |
-| **Everything but the kernel, its words and the rule**                                                | **367**   | **488** |
+| **Existing files**                                                                                   | **217**   | **333** |
+| **Everything but the kernel, its words and the rule**                                                | **367**   | **481** |
 
 I named every file that had to change. I was wrong about the size of three, and my own sum of "about 320" was wrong too: the rows add up to 367. The largest item only moves code: 128 lines take the payment of a Reaction spell out of Shield's profile. Much of `candidate-ray.ts` is indentation. The largest edit foretold in step 1, `interruptChoices`, took 21 lines, because the pause carries the rules and the transaction need not know them.
 
@@ -96,7 +96,7 @@ Two fears did not come true. No condition was needed, so `holds` was not tested 
 
 ## What ran?
 
-**This section is not finished.** Later commits change only this page, so `packages/` is the same in every run at `30e0f1d8e0` or after it.
+**The full set ran at `30e0f1d8e0`. It is being repeated at the last commit of the code, `d4b7c8930d`.** Between the two one local name in `reaction-triggered-spells.ts` came back, because the complexity check knows a function by it, and one fingerprint changed. Nothing else in `packages/` differs.
 
 | Check                                                                                                                                                                                       | Result                                                                                                                                                 | Where                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
@@ -116,11 +116,11 @@ Two fears did not come true. No condition was needed, so `holds` was not tested 
 
 The older judges contain no miss, so they stay green when Shield is offered on one. That mutant is made in `ordered-hit.ts`. The kernel is never asked about a miss, so it can't offer one by itself. The last two rows show what Quint and the public games can't see here: native Shield does the same as the published one, so only a changed rule file tells them apart.
 
-**Still unproven:**
+**A new process for every question.** On both surfaces the public game was played with ten processes, one for each input. After each of them a server without the implementation tried to open the save. It is refused from the release of the Ray until the turn's own act ends, and opens before and after. 2 of 2 alone, in this container, at `4ee4e6d95e`. A first form with 19 processes ran out of its 600 seconds under load, so that run is no result.
 
-- Every question answered in a new process. In its first form the test ran out of its 600 seconds under load. It is shorter now and has not passed yet.
-- The complexity check. It was red because of my edits, and I split the two functions that it named.
-- The remaining tests of the readied Ray and `move-route-*` on this code.
+**Static checks.** Both typechecks with the save codec, `circular`, the authored-ID check, test support, Quint inventory and driver closure pass at `30e0f1d8e0`. Complexity was red there through the lost name and passes at `d4b7c8930d`. Table facts, import ownership and the script inventory are red exactly as on the base, on the same lines and files.
+
+**Not yet seen:** the 13 public test files of the readied Ray together, on this code. On the base they pass.
 
 ## What will the next rule cost?
 
