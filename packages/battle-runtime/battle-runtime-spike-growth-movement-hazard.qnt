@@ -64,22 +64,14 @@ module battleRuntimeSpikeGrowthMovementHazard {
       }, Fighter)
     }
 
-  pure def spikeGrowthMovementDamageAmount(rolledDamage: int, movementFeet: int): int =
-    persistentAreaMovementDamageAmount(
-      rolledDamage,
-      movementFeet,
-      spikeGrowthDamageIntervalFeet,
-    )
-
-  pure def combatantWithSpikeGrowthDamage(
-    target: Combatant,
-    rolledDamage: int,
-    movementFeet: int,
-  ): Combatant =
+  // What the thorns deal to a creature for the next 5 feet it travels there.
+  pure def combatantWithSpikeGrowthDamage(target: Combatant, rolledDamage: int): Combatant =
     applyDamageFromSource(
       target,
       damageAfterAdjustments(
-        spikeGrowthMovementDamageAmount(rolledDamage, movementFeet),
+        persistentAreaMovementDamageAmount(
+          rolledDamage, spikeGrowthDamageIntervalFeet, spikeGrowthDamageIntervalFeet
+        ),
         Piercing,
         Set(),
         Set(),
@@ -91,20 +83,32 @@ module battleRuntimeSpikeGrowthMovementHazard {
       Fighter,
     )
 
+  // SRD 5.2.1 spells.md:5145: "it takes 2d4 Piercing damage for every 5 feet it
+  // travels." Each 5 feet have their own roll and their own damage, in order. A
+  // creature at 0 Hit Points travels no farther, so the rolls after that never come.
   pure def resolveSpikeGrowthMovementDamage(
     state: BattleState,
     targetActor: Actor,
     areaId: int,
-    rolledDamage: int,
+    rolledDamages: List[int],
     movementFeet: int,
   ): BattleState =
-    if (not(spikeGrowthMovementHazardActive(state, areaId)) or movementFeet <= 0)
+    if (not(spikeGrowthMovementHazardActive(state, areaId)))
       state
-    else {
-      match targetActor {
-        | Fighter => { ...state, fighter: combatantWithSpikeGrowthDamage(state.fighter, rolledDamage, movementFeet) }
-        | Goblin => { ...state, goblin: combatantWithSpikeGrowthDamage(state.goblin, rolledDamage, movementFeet) }
-      }
-    }
+    else
+      rolledDamages.slice(0, travelledIntervals(rolledDamages.length(), movementFeet))
+        .foldl(state, (now, rolled) => match targetActor {
+          | Fighter =>
+            if (now.fighter.hp > 0) { ...now, fighter: combatantWithSpikeGrowthDamage(now.fighter, rolled) }
+            else now
+          | Goblin =>
+            if (now.goblin.hp > 0) { ...now, goblin: combatantWithSpikeGrowthDamage(now.goblin, rolled) }
+            else now
+        })
+
+  pure def travelledIntervals(rolls: int, movementFeet: int): int = {
+    val intervals = if (movementFeet <= 0) 0 else movementFeet / spikeGrowthDamageIntervalFeet
+    if (intervals < rolls) intervals else rolls
+  }
 
 }

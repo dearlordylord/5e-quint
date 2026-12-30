@@ -36,11 +36,24 @@ module battleRuntimeSpikeGrowthMovementHazardTests {
 
   run test_spike_growth_movement_damage_scales_per_five_feet = {
     val resolved = resolveSpikeGrowth(initialState, spikeGrowthAreaId, 2)
-    val damaged = resolveSpikeGrowthMovementDamage(resolved, Goblin, spikeGrowthAreaId, 4, 10)
-    val unchanged = resolveSpikeGrowthMovementDamage(resolved, Goblin, spikeGrowthAreaId, 4, 0)
+    val damaged = resolveSpikeGrowthMovementDamage(resolved, Goblin, spikeGrowthAreaId, [4, 3], 10)
+    val shorter = resolveSpikeGrowthMovementDamage(resolved, Goblin, spikeGrowthAreaId, [4, 3], 9)
+    val unchanged = resolveSpikeGrowthMovementDamage(resolved, Goblin, spikeGrowthAreaId, [4], 0)
     all {
-      assert(damaged.goblin.hp == initialState.goblin.hp - 8),
+      assert(damaged.goblin.hp == initialState.goblin.hp - 7),
+      assert(shorter.goblin.hp == initialState.goblin.hp - 4),
       assert(unchanged.goblin.hp == initialState.goblin.hp),
+    }
+  }
+
+  run test_spike_growth_stops_hurting_a_creature_that_dropped = {
+    val resolved = resolveSpikeGrowth(initialState, spikeGrowthAreaId, 2)
+    val wounded = { ...resolved, fighter: { ...resolved.fighter, hp: 3, tempHp: 0 } }
+    val after5Feet = resolveSpikeGrowthMovementDamage(wounded, Fighter, spikeGrowthAreaId, [4], 5)
+    val after15Feet = resolveSpikeGrowthMovementDamage(wounded, Fighter, spikeGrowthAreaId, [4, 4, 4], 15)
+    all {
+      assert(after5Feet.fighter.hp == 0),
+      assert(after15Feet == after5Feet),
     }
   }
 

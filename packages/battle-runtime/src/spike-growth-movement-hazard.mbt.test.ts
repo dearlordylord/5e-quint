@@ -60,14 +60,14 @@ const damageIncrementFeet = 5;
 const damageDistanceFeet = 10;
 const damageIncrements = damageDistanceFeet / damageIncrementFeet;
 const rolledDamagePerIncrement = 2;
-const scaledDamageDice = rolledDamagePerIncrement * damageIncrements;
-const scaledDamageTotal = scaledDamageDice;
+const scaledDamageTotal = rolledDamagePerIncrement * damageIncrements;
 const targetDamagedHp = targetFullHp - scaledDamageTotal;
 const movementTotalFeet = 10;
 const difficultTerrainDistanceFeet = damageDistanceFeet;
 const movementCostFeet = movementTotalFeet + difficultTerrainDistanceFeet;
+/** The 2d4 of each 5 feet. */
 const spikeGrowthDamageRoll = [
-  Array.from({ length: scaledDamageDice }, () => 1),
+  Array.from({ length: rolledDamagePerIncrement }, () => 1),
 ];
 
 type SpikeGrowthTurnRole = "caster" | "target";
@@ -362,9 +362,9 @@ function discoverMovementDamage(
   expect(holes).toEqual([expect.objectContaining({ kind: "rolledDice" })]);
   expect(requireHole(holes, "rolledDice")).toMatchObject({
     areaMovementDistanceDamage: {
-      distanceFeet: movementFeet(damageDistanceFeet),
+      distanceFeet: movementFeet(damageIncrementFeet),
       damage: {
-        expr: { dice: scaledDamageDice, dieSize: 4 },
+        expr: { dice: rolledDamagePerIncrement, dieSize: 4 },
         damageType: "piercing",
       },
     },
@@ -383,16 +383,20 @@ function resolveMovementDamage(
   if (state.pendingMovement === null) {
     throw new Error("Expected pending Spike Growth movement.");
   }
-  const damage = requireHole(state.holes, "rolledDice");
-  const result = requireResolved(
+  const { subject, fill } = state.pendingMovement;
+  const answer = (...fills: readonly BattleFill[]) =>
     resolveBattleSubject({
       state: state.battle,
-      subject: state.pendingMovement.subject,
-      fills: [
-        state.pendingMovement.fill,
-        damageRollFillWithGroups(damage, spikeGrowthDamageRoll),
-      ],
-    }),
+      subject,
+      fills: [fill, ...fills],
+    });
+  const damageFills: BattleFill[] = [];
+  while (damageFills.length < damageIncrements) {
+    const damage = requireResultHole(answer(...damageFills), "rolledDice");
+    damageFills.push(damageRollFillWithGroups(damage, spikeGrowthDamageRoll));
+  }
+  const result = requireResolved(
+    answer(...damageFills),
     "Expected Spike Growth movement damage to resolve.",
   );
   return {
