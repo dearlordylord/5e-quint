@@ -428,6 +428,7 @@ async function declinesReaction(
   surface: (typeof SURFACES)[number],
   offered: Played,
   responderId: string,
+  answers: Parameters<Table["settle"]>[1] = [],
 ): Promise<Played> {
   const { decisionHole, replaySubject } =
     offered.operation.result.envelope.frontier;
@@ -443,9 +444,12 @@ async function declinesReaction(
   if (surface === "chatgpt") {
     if (ready === undefined) throw new Error("decline_reaction isn't ready.");
     expect(ready.arguments).toEqual({ fill });
-    return table.settle(await table.played(ready.tool, ready.arguments), []);
+    return table.settle(
+      await table.played(ready.tool, ready.arguments),
+      answers,
+    );
   }
-  return table.settle(await table.answer(replaySubject, fill), []);
+  return table.settle(await table.answer(replaySubject, fill), answers);
 }
 
 describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
@@ -662,9 +666,20 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
                 }
               : undefined,
         ]);
-        const released = await table.react(offered, "releaseReadiedSpell", [
+        const hit = await table.react(offered, "releaseReadiedSpell", [
           castsAt(CURSER, undefined, { distanceFeet: 30 }),
           attackRolls(19),
+        ]);
+        // The second Wizard's released Ray hits, which offers its target Shield.
+        expect(hit.operation.result.envelope.frontier.decisionHole).toEqual(
+          expect.objectContaining({
+            trigger: "attackHit",
+            eligibleResponders: [CURSER],
+          }),
+        );
+        expect(reactionIsAvailable(hit, SECOND_WIZARD)).toBe(false);
+        expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
+        const released = await declinesReaction(table, surface, hit, CURSER, [
           (hole) =>
             hole.kind === "rolledDice"
               ? { value: [{ results: [8, 8] }] }

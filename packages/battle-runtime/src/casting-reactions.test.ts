@@ -303,19 +303,37 @@ describe("Reactions to a casting and to what the spell does", () => {
   });
 
   test("each open once when a spell released at the casting hits first", () => {
+    const hits: { attackerId: CombatantId; shieldOffered: boolean }[] = [];
     expect(
       castSpell({
         spell: "fire_bolt",
         readied: new Map([
           [releaserId, { cantrip: "ray_of_frost", trigger: "spellCast" }],
         ]),
-        decide: releaseReadied,
+        decide: (window, state) => {
+          const open = state.interruptStack.at(-1);
+          if (
+            open?.kind === "interruptCheckpoint" &&
+            open.frame.trigger === "attackHit"
+          ) {
+            hits.push({
+              attackerId: open.frame.attackerId,
+              shieldOffered: window.eligibleResponders.includes(defenderId),
+            });
+          }
+          return releaseReadied(window, state);
+        },
       }),
     ).toEqual({
       outcome: "settled",
-      windows: ["spellCast", "attackHit"],
+      // The released Ray hits, then the Fire Bolt: each hit asks about Shield.
+      windows: ["spellCast", "attackHit", "attackHit"],
       damage: DIE + DIE,
     });
+    expect(hits).toEqual([
+      { attackerId: releaserId, shieldOffered: true },
+      { attackerId: casterId, shieldOffered: true },
+    ]);
   });
 
   test("releasing a Readied spell is no casting, so only its failed save opens a window", () => {
