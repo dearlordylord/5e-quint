@@ -738,16 +738,22 @@ function reactionAttackUnsettledRollModeResult(
 function resolveReactionAttackCommand(
   input: OpportunityAttackResolutionInput,
 ): BattleResolutionResult {
+  return (
+    reactionAttackAtAcceptedNewTarget({
+      state: input.state,
+      subject: input.subject,
+      fills: input.fills,
+      atNewTarget: reactionAttackAtNewTarget(input),
+    }) ?? resolveReactionAttackAtItsTarget(input)
+  );
+}
+
+function resolveReactionAttackAtItsTarget(
+  input: OpportunityAttackResolutionInput,
+): BattleResolutionResult {
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
   const subject = input.subject;
-  const turned = reactionAttackAtAcceptedNewTarget({
-    state: input.state,
-    subject,
-    fills: input.fills,
-    atNewTarget: reactionAttackAtNewTarget(input),
-  });
-  if (turned !== null) return turned;
   const commandLabel = Match.value(subject.command).pipe(
     Match.when("retaliationAttack", () => "Retaliation" as const),
     Match.when("opportunityAttack", () => "Opportunity Attack" as const),
