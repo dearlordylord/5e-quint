@@ -2,9 +2,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.MIST_CLOUD_FORM BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
 
 module battleRuntimeMistCloudFormMbt {
-  import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"
-  import ownedPotionEffectsCore.* from "../shared-algebras/proofs/rule-core/owned-potion-effects-core"
-  import ownedPotionUseCore.* from "../shared-algebras/proofs/rule-core/owned-potion-use-core"
+  import ownedPotionRecipientCore.* from "../shared-algebras/proofs/rule-core/owned-potion-recipient-core"
   import speedCollectorCore.* from "../shared-algebras/proofs/rule-core/speed-collector-core"
   import spellMistCloudForm.* from "../shared-algebras/proofs/rule-core/spell-mist-cloud-form"
 
@@ -26,10 +24,6 @@ module battleRuntimeMistCloudFormMbt {
   pure val INITIATIVE = [CASTER, DISPELLER, ALLY]
   pure val CREATURES = Set(CASTER, DISPELLER, ALLY)
   pure val DISPEL_SLOT_LEVEL = 3
-  pure val VIAL = "potion of gaseous form"
-  pure val POTION: LastingPotion =
-    { temporaryHitPoints: 0, effects: [MistForm], rounds: 600 }
-  pure val WITHOUT_POTION: PotionRecipient = { temporaryHitPoints: 0, effects: [] }
 
   pure val WALKING: SpeedCircumstances = {
     ordinarySpeed: 30,
@@ -46,9 +40,10 @@ module battleRuntimeMistCloudFormMbt {
   type MistWitnessState = {
     qTurnOf: int,
     qActed: bool,
-    // The Bonus Action is all this model reads of the turn.
-    qPotion: OwnedPotionState[str],
-    qPotionRecipients: str -> PotionRecipient,
+    qBonusActionSpent: bool,
+    qHoldsPotion: bool,
+    // The creatures that are misty from the potion.
+    qPotionMisty: Set[str],
     qCasting: Casting,
     qSlotLevel: int,
     qRefused: bool,
@@ -57,8 +52,6 @@ module battleRuntimeMistCloudFormMbt {
     qOffersOwnEnd: bool,
     qOffersPotion: bool,
     qOffersPotionEnd: bool,
-    qPotionMisty: Set[str],
-    qBonusActionSpent: bool,
     qSpeeds: List[int],
   }
 
@@ -69,7 +62,7 @@ module battleRuntimeMistCloudFormMbt {
   pure def isMisty(state: MistWitnessState, creature: str): bool =
     or {
       state.qCasting.misty.contains(creature),
-      hasLastingEffect(state.qPotionRecipients.get(creature), MistForm),
+      state.qPotionMisty.contains(creature),
     }
 
   pure def speedOf(state: MistWitnessState, creature: str): int =
@@ -78,19 +71,6 @@ module battleRuntimeMistCloudFormMbt {
   // Whether the creature whose turn it is can still use its action for this.
   pure def canAct(state: MistWitnessState, activity: Activity): bool =
     not(state.qActed) and canDo(isMisty(state, actor(state)), activity)
-
-  // The holder uses the potion on this creature, and says how far away it is.
-  pure def potionUse(recipient: str, distanceFeet: int): PotionUseFacts[str, str] = {
-    offer: { occurrence: 0, vial: VIAL, recipient: recipient },
-    administrator: CASTER,
-    vialAccessible: true,
-    recipientDistanceFeet: distanceFeet,
-    recipientSwallowsPotion: true,
-    recipientDead: false,
-  }
-
-  pure def potionFormEnd(state: MistWitnessState): OwnFormEnd =
-    endOwnMistForm(state.qPotion.turn, state.qPotionRecipients.get(actor(state)))
 
   pure def observed(state: MistWitnessState): MistWitnessState = {
     ...state,
@@ -101,20 +81,20 @@ module battleRuntimeMistCloudFormMbt {
     qOffersPotion: and {
       actor(state) == CASTER,
       canDo(isMisty(state, CASTER), HandleObject),
-      canUseOwnedPotion(state.qPotion, potionUse(CASTER, 0)),
+      state.qHoldsPotion,
+      not(state.qBonusActionSpent),
     },
-    qOffersPotionEnd: potionFormEnd(state) != NoOwnFormEnd,
-    qPotionMisty: CREATURES.filter(creature =>
-      hasLastingEffect(state.qPotionRecipients.get(creature), MistForm)),
-    qBonusActionSpent: not(state.qPotion.turn.bonusActionAvailable),
+    qOffersPotionEnd:
+      canEndPotionForm(not(state.qBonusActionSpent), state.qPotionMisty.contains(actor(state))),
     qSpeeds: [speedOf(state, CASTER), speedOf(state, DISPELLER), speedOf(state, ALLY)],
   }
 
   action init = qState' = observed({
     qTurnOf: 0,
     qActed: false,
-    qPotion: { turn: initialTurnProcedureState, ownedVials: Set(VIAL) },
-    qPotionRecipients: CREATURES.mapBy(_ => WITHOUT_POTION),
+    qBonusActionSpent: false,
+    qHoldsPotion: true,
+    qPotionMisty: Set(),
     qCasting: castingOn(Set()),
     qSlotLevel: 3,
     qRefused: false,
@@ -123,8 +103,6 @@ module battleRuntimeMistCloudFormMbt {
     qOffersOwnEnd: false,
     qOffersPotion: false,
     qOffersPotionEnd: false,
-    qPotionMisty: Set(),
-    qBonusActionSpent: false,
     qSpeeds: [],
   })
 
@@ -163,25 +141,24 @@ module battleRuntimeMistCloudFormMbt {
     nondet recipient = CREATURES.oneOf()
     // Drinking it asks for no distance.
     nondet distanceFeet = (if (recipient == CASTER) Set(0) else Set(5, 10)).oneOf()
-    val works = canUseOwnedPotion(qState.qPotion, potionUse(recipient, distanceFeet))
+    val works = potionReaches(recipient == CASTER, distanceFeet)
     qState' = observed({
       ...qState,
       qRefused: not(works),
-      qPotion: if (works) afterOwnedPotionUse(qState.qPotion, VIAL) else qState.qPotion,
-      qPotionRecipients:
-        if (works) qState.qPotionRecipients.setBy(recipient, old => afterSwallowing(old, POTION))
-        else qState.qPotionRecipients,
+      qBonusActionSpent: works,
+      qHoldsPotion: not(works),
+      qPotionMisty: if (works) Set(recipient) else qState.qPotionMisty,
     }),
   }
 
-  action doEndPotionForm = match potionFormEnd(qState) {
-    | NoOwnFormEnd => all { false, qState' = qState }
-    | EndedOwnForm(ended) => qState' = observed({
-        ...qState,
-        qRefused: false,
-        qPotion: { ...qState.qPotion, turn: ended.turn },
-        qPotionRecipients: qState.qPotionRecipients.set(actor(qState), ended.recipient),
-      })
+  action doEndPotionForm = all {
+    qState.qOffersPotionEnd,
+    qState' = observed({
+      ...qState,
+      qRefused: false,
+      qBonusActionSpent: true,
+      qPotionMisty: qState.qPotionMisty.exclude(Set(actor(qState))),
+    }),
   }
 
   action doDispel = all {
@@ -213,7 +190,7 @@ module battleRuntimeMistCloudFormMbt {
       ...qState,
       qTurnOf: (qState.qTurnOf + 1) % 3,
       qActed: false,
-      qPotion: { ...qState.qPotion, turn: initialTurnProcedureState },
+      qBonusActionSpent: false,
       qRefused: false,
     })
 

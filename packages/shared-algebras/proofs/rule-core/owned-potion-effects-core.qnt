@@ -46,6 +46,7 @@
 module ownedPotionEffectsCore {
   import combiningSpellEffectsCore.* from "./combining-spell-effects-core"
   import actionTurnProcedures.* from "./action-turn-procedures"
+  import ownedPotionRecipientCore.* from "./owned-potion-recipient-core"
   import ownedPotionUseCore.* from "./owned-potion-use-core"
 
   type LastingEffect =
@@ -142,7 +143,7 @@ module ownedPotionEffectsCore {
     val latest = recipient.effects.indices().filter(index =>
       recipient.effects[index].effect == MistForm)
       .fold(-1, (highest, index) => if (index > highest) index else highest)
-    if (not(spent.admitted) or latest < 0) NoOwnFormEnd
+    if (not(canEndPotionForm(spent.admitted, latest >= 0))) NoOwnFormEnd
     else EndedOwnForm({
       turn: spent.turn,
       recipient: {

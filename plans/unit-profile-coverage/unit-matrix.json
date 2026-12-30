@@ -9501,6 +9501,7 @@
       "profileKind": "persistent-effect",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
       ],
@@ -16098,6 +16099,7 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
         ]
       },
@@ -21522,6 +21524,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21546,6 +21549,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21570,6 +21574,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21594,6 +21599,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21618,6 +21624,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21642,6 +21649,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21666,6 +21674,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21690,6 +21699,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21714,6 +21724,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21738,6 +21749,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21834,6 +21846,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21858,6 +21871,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21882,6 +21896,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21930,6 +21945,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21954,6 +21970,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -80433,6 +80450,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80527,6 +80545,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80621,6 +80640,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80715,6 +80735,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80809,6 +80830,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80903,6 +80925,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80997,6 +81020,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81091,6 +81115,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81185,6 +81210,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81279,6 +81305,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81373,6 +81400,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81885,6 +81913,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81979,6 +82008,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -82073,6 +82103,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -82167,6 +82198,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],

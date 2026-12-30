@@ -8883,6 +8883,7 @@
       "profiles": ["magic-item.owned-consumable-effects"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
         "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt"
@@ -19947,6 +19948,12 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns whom a held potion reaches, drunk or administered, and when a creature can end the form a potion gave it.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "Owns whether an owned potion can be drunk or administered now, and the Bonus Action and vial its use costs.",
       "obligationIds": [
         "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
@@ -23077,6 +23084,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -31401,6 +31413,7 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt"
       ],
       "status": "semantic-core-candidate"
