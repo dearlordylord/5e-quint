@@ -40,6 +40,33 @@ const ward = {
   ],
 };
 
+/** Damage that a hit causes and that is not the attack's. */
+const spite = {
+  ...ward,
+  id: "synthetic_spite",
+  name: "Spite",
+  statements: [
+    {
+      kind: "after",
+      event: {
+        kind: "attack_hit",
+        attacker: "me",
+        target: "anyone",
+        weapon: "any",
+      },
+      do: [
+        {
+          kind: "damage",
+          dealer: "me",
+          to: "target",
+          amount: { kind: "dice", count: 1, sides: 6, plus: 0 },
+          type: "fire",
+        },
+      ],
+    },
+  ],
+};
+
 export const criticalScenes: readonly OwnScene[] = [
   {
     id: "a-miss-offers-nothing",
@@ -129,6 +156,26 @@ export const criticalScenes: readonly OwnScene[] = [
       asks("Shield", "rogue", true),
     ],
     end: { "rogue.hp": 40, begun: ["shield"] },
+  },
+  {
+    id: "a-dodge-halves-only-the-attack",
+    because:
+      "Synthetic. Uncanny Dodge halves the attack's damage (classes.md:7087), so 4 Fire from elsewhere is taken whole while the attack is still going on, and 4 + 3 becomes 3.",
+    creatures: { fighter: swordsman, rogue: both },
+    rules: [dodge, held("fighter", spite.id)],
+    documents: [spite],
+    steps: [
+      attack("fighter", "rogue"),
+      asks("attack roll", "fighter", [7]),
+      asks("Uncanny Dodge", "rogue", true),
+      asks("what happens next", "fighter", "Spite (fighter)", [
+        "Spite (fighter)",
+        "the attack's damage",
+      ]),
+      asks("damage roll", "fighter", [4]),
+      asks("damage roll", "fighter", [4]),
+    ],
+    end: { "rogue.hp": 33, begun: [] },
   },
   {
     id: "a-fireball-hits-nobody",

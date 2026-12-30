@@ -131,7 +131,7 @@ const laws: readonly Control[] = [
   ]),
   kernel(
     "no ruling between a save and a Reaction",
-    "reaction-first-bane",
+    "save-first-bane",
     [
       'if (one.ruled && other.isReaction) return one.ruled === "before_reactions";',
       "",
@@ -149,10 +149,11 @@ const laws: readonly Control[] = [
     'if (instance.at === "" || !ruleOf(instance).spell) return false;',
     "return false;",
   ]),
-  kernel("what ends is gone before its work is collected", "owed-share", [
-    COLLECT,
-    `host.end(all.flatMap(endedBy));\n      ${COLLECT}`,
-  ]),
+  kernel(
+    "what ends is gone before its work is collected",
+    "fireball-on-a-bonded-pair",
+    [COLLECT, `host.end(all.flatMap(endedBy));\n      ${COLLECT}`],
+  ),
   kernel(
     "nobody asks again whether the event stands",
     "one-defence-is-enough",
@@ -175,10 +176,11 @@ const laws: readonly Control[] = [
     "feather-fall-chooses-two",
     ["left.flatMap((who) => who[many] ?? [])", "left[0][many]!"],
   ),
-  kernel("a change for one attack holds for all", "reaction-already-spent", [
-    "onlyFor !== happening ||",
-    "",
-  ]),
+  kernel(
+    "a change for one attack holds for all",
+    "a-dodge-halves-only-the-attack",
+    ["onlyFor !== happening ||", ""],
+  ),
   kernel("a repeated save outlives its spell", "repeated-save-dropped", [
     "(isOver(instance) && onlyEndsItself(operations))",
     "false",
@@ -217,16 +219,25 @@ export function checkControls(
 ) {
   const none = noticing(asCore(kernelOf));
   report(none[0], "the kernel itself: nothing notices");
-  for (const { what, noticedBy, core } of [...asked, ...laws]) {
+  const isLawScene = new Set(groups.laws.map(({ id }) => id));
+  const needed = new Set<string>();
+  for (const control of [...asked, ...laws]) {
+    const { what, noticedBy, core } = control;
     const seen = noticing(core());
-    const inLaws = groups.laws.filter(({ id }) =>
-      seen.some((one) => one.split(" ")[0] === id),
-    ).length;
+    const ids = seen
+      .map((one) => one.split(" installed ")[0])
+      .filter((id) => isLawScene.has(id));
+    if (laws.includes(control)) for (const id of ids) needed.add(id);
     report(
       seen.includes(noticedBy)
         ? undefined
         : `${what}: ${noticedBy} does not notice, but ${seen.join(", ") || "nothing"}`,
-      `${what}. Noticed by ${noticedBy} and ${seen.length - 1} more, ${inLaws} of them law scenes`,
+      `${what}. Noticed by ${noticedBy} and ${seen.length - 1} more, ${ids.length} of them law scenes`,
     );
   }
+  const scenes = [...needed].toSorted();
+  report(
+    undefined,
+    `${scenes.length} law scenes notice that one law is gone: ${scenes.join(", ")}`,
+  );
 }
