@@ -3721,70 +3721,6 @@ describe("Find Familiar lifecycle", () => {
     expect(Number(completed.state.combatants.get(enemyId)?.hp)).toBe(1);
   });
 
-  // .references/srd-5.2.1/playing-the-game.md, "Knocking Out a Creature": "When
-  // you would reduce a creature to 0 Hit Points with a melee attack, you can
-  // instead reduce the creature to 1 Hit Point".
-  test("a familiar's Shocking Grasp can knock its target out", () => {
-    const session = startSpellcasterFixtureBattle({
-      casterSpellProfile: "wizardShockingGrasp",
-    });
-    const cast = castCatFamiliar(session);
-    if (cast.tag !== "resolved") throw new Error("Expected the familiar.");
-    const { state } = cast;
-    const act = discoverBattleActs(
-      battleRuntimeSessionForTest({ ...session, state }),
-    ).find(
-      (candidate) =>
-        candidate.subject.tag === "spawnedCompanionTouchSpellProxy" &&
-        battleActSpellPresentation(candidate)?.invocation.spellId ===
-          "shocking_grasp",
-    );
-    if (act?.subject.tag !== "spawnedCompanionTouchSpellProxy")
-      throw new Error("Expected the familiar's Shocking Grasp.");
-    const { subject } = act;
-    const fills: BattleFill[] = [
-      spawnedCompanionConnectionFill(
-        requireHole(act.initialHoles, "spawnedCompanionConnection"),
-      ),
-      {
-        kind: "targetChoice",
-        holeId: requireHole(act.initialHoles, "targetChoice").holeId,
-        value: enemyId,
-        spatialFacts: [
-          {
-            kind: "spawnedCompanionTouchSpellTarget",
-            ownerId: casterId,
-            familiarId,
-            targetId: enemyId,
-            sourceProcedureRef: subject.procedureRef,
-          },
-        ],
-      },
-    ];
-    const asked = <K extends BattleHole["kind"]>(kind: K) => {
-      const pending = resolveBattleSubject({ state, subject, fills });
-      if (pending.tag !== "needsHoles")
-        throw new Error(`Expected ${kind}, got ${pending.tag}.`);
-      return requireHole(battleResolutionHolesForTest(pending), kind);
-    };
-    fills.push(
-      attackRollFill(asked("attackRoll"), { total: 15, naturalD20: 10 }),
-    );
-    fills.push(damageRollFill(asked("rolledDice"), [8]));
-    const drop = asked("attackDamageDisposition");
-    expect(drop.choices).toContainEqual({ kind: "knockOut" });
-    fills.push({
-      kind: "attackDamageDisposition",
-      holeId: drop.holeId,
-      value: { kind: "knockOut" },
-    });
-    const spared = resolveBattleSubject({ state, subject, fills });
-    if (spared.tag !== "resolved") throw new Error("Expected the touch.");
-    const target = spared.state.combatants.get(enemyId);
-    expect(Number(target?.hp)).toBe(1);
-    expect(target?.positiveHpUnconscious).not.toBeNull();
-  });
-
   // .references/srd-5.2.1/rules-glossary.md, "Cover": "Half Cover (+2 bonus to
   // AC and Dexterity saving throws)".
   test.each([
@@ -3931,6 +3867,7 @@ describe("Find Familiar lifecycle", () => {
         }
         // The touch drops the enemy, and is a melee attack: it could spare it.
         if (hole.kind === "attackDamageDisposition") {
+          expect(hole.choices).toContainEqual({ kind: "knockOut" });
           return {
             kind: "attackDamageDisposition",
             holeId: hole.holeId,
