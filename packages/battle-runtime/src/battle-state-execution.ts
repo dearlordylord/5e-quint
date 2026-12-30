@@ -1377,17 +1377,17 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "movement";
         readonly subject: BattleSubject;
-        readonly movement: BattleResolvedMovement | BattleHealingMovement;
+        readonly movement:
+          | BattleResolvedMovement
+          | BattleHealingMovement
+          | BattleApproachMovement
+          | BattleMovementBeforeAfterDamage;
       }
-    | {
+    | (BattleDamageBeforeMovement & {
         readonly kind: "movementThenAfterDamageSequence";
         readonly subject: BattleSubject;
         readonly movement: BattleResolvedMovement;
-        readonly events: readonly BattleAfterDamageEvent[];
-        readonly objectDamages: readonly BattleObjectDamageOutcome[];
-        readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
-        readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
-      }
+      })
     | BattleAttackDamageInterruptionFrame
   );
 export type BattleAttackHitContinuation = Extract<
@@ -3318,6 +3318,32 @@ export type BattleResolvedMovement = {
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
+};
+/**
+ * The walk of Command's Approach, with the table's word on whether the whole
+ * route comes within 5 feet of the caster, which ends the turn there.
+ */
+export type BattleApproachMovement = BattleResolvedMovement & {
+  readonly completion: {
+    readonly kind: "compelledApproach";
+    readonly movedWithinFiveFeetOfSource: boolean;
+  };
+};
+/** What a spell did before it made its target move, still open to Reactions. */
+export type BattleDamageBeforeMovement = {
+  readonly events: readonly BattleAfterDamageEvent[];
+  readonly objectDamages: readonly BattleObjectDamageOutcome[];
+  readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
+  readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
+};
+/**
+ * The walk that a spell sends its target on, with the Reactions to the spell's
+ * own damage still to come after it.
+ */
+export type BattleMovementBeforeAfterDamage = BattleResolvedMovement & {
+  readonly completion: BattleDamageBeforeMovement & {
+    readonly kind: "afterDamageSequence";
+  };
 };
 /** The walk of a Bonus Action that heals, with what is still to come after it. */
 export type BattleHealingMovement = BattleResolvedMovement & {

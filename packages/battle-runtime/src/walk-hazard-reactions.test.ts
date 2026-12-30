@@ -48,6 +48,7 @@ import {
   jumpSpellTargetListFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   among,
   carriesB,
@@ -88,10 +89,7 @@ const frosts = (t: HuntTable, target: CombatantId = A) => {
   t.roll(18);
   t.damage([5]);
 };
-const turnOf = (t: HuntTable) => {
-  const { turnOrder, currentTurnIndex } = t.state();
-  return turnOrder[currentTurnIndex];
-};
+const turnOf = (t: HuntTable) => currentActorId(t.state());
 const offers = (t: HuntTable, command: string) =>
   t
     .acts()

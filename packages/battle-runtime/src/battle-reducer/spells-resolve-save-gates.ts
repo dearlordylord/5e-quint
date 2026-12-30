@@ -94,7 +94,8 @@ import {
 import { deduplicateBattleHolesById } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { applyBattleMovement } from "./battle-movement.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
+import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   fillsWithMovedTarget,
@@ -160,7 +161,11 @@ import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
-import { parseBattleMovement } from "./movement-procedures.ts";
+import {
+  asksOfPausedWalk,
+  parseBattleMovement,
+  resolveMoveAfterMovement,
+} from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
@@ -2841,6 +2846,12 @@ function resolveFailedSaveForcedReactionMovement(input: {
   }
   /* v8 ignore stop -- @preserve */
   const stateAfterReactionSpend = spendReaction(input.state, targetId);
+  const damageBefore = {
+    events: input.afterDamageEvents,
+    objectDamages: input.objectDamages,
+    objectIgnitions: input.objectIgnitions,
+    droppedObjects: [],
+  };
   const reactionWindow = openOpportunityAttackWindow({
     state: input.state,
     windowState: stateAfterReactionSpend,
@@ -2849,27 +2860,42 @@ function resolveFailedSaveForcedReactionMovement(input: {
       kind: "movementThenAfterDamageSequence",
       subject: input.subject,
       movement: parsedMovement.movement,
-      events: input.afterDamageEvents,
-      objectDamages: input.objectDamages,
-      objectIgnitions: input.objectIgnitions,
-      droppedObjects: [],
+      ...damageBefore,
     },
     battleObserverSenses: input.battleObserverSenses,
     handledInterruptTrigger: input.handledInterruptTrigger,
   });
   if (reactionWindow !== null) return reactionWindow;
-  return openAfterDamageSequenceInterruptWindow({
-    state: applyBattleMovement(
-      stateAfterReactionSpend,
-      parsedMovement.movement,
-    ),
+  const admittedMovement = {
+    ...parsedMovement.movement,
+    completion: { kind: "afterDamageSequence" as const, ...damageBefore },
+  };
+  const walked = resolveMoveAfterMovement({
+    state: stateAfterReactionSpend,
     subject: input.subject,
-    events: input.afterDamageEvents,
-    objectDamages: input.objectDamages,
-    objectIgnitions: input.objectIgnitions,
-    droppedObjects: [],
-    handledInterruptTrigger: input.handledInterruptTrigger,
+    movement: admittedMovement,
+    remainingFills: [],
+    moveDamageRoute: MoveDamageRoute.native,
   });
+  // The spell is cast by now, so the walk asks its questions by itself.
+  return asksOfPausedWalk(walked)
+    ? {
+        ...walked,
+        state: {
+          ...walked.state,
+          subjectResolutionPhase: {
+            kind: "subjectContinuation",
+            subject: walked.frontier.replaySubject,
+            ...optionalProperty(
+              "handledInterruptTrigger",
+              input.handledInterruptTrigger,
+            ),
+            admittedMovement,
+          },
+        },
+        checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+      }
+    : walked;
 }
 
 export function resolveSaveGateConditionSpellAct(input: {

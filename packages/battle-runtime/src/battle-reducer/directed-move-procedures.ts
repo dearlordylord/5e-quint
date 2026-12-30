@@ -17,11 +17,11 @@ import type {
   BattleFill,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
-  BattleResolvedMovement,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { compelledMovementOpportunityReactionWindow } from "./compelled-behavior-procedures.ts";
@@ -35,10 +35,12 @@ import {
 } from "./directed-move-discovery.ts";
 import { directedMovementHole } from "./movement-holes.ts";
 import {
+  type AfterWalk,
   parseBattleMovement,
-  resolveMovementEffectsAfterMovement,
+  resolveMoveAfterMovement,
   settledMoveResult,
 } from "./movement-procedures.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { removeConditionEffectFromTarget } from "./spell-condition-effects-helpers.ts";
@@ -191,11 +193,13 @@ function resolveDirectedMoveExecution(
   }
   return (
     compelledMovementOpportunityReactionWindow(input, parsed.movement) ??
-    resolveDirectedMoveAfterMovement({
+    resolveMoveAfterMovement({
       state,
       subject,
       movement: parsed.movement,
-      extraFills: otherFills,
+      remainingFills: otherFills,
+      moveDamageRoute: MoveDamageRoute.native,
+      afterWalk: afterDirectedMove(subject),
     })
   );
 }
@@ -253,36 +257,44 @@ function movementFillsFirst(
   ];
 }
 
-function resolveDirectedMoveAfterMovement(input: {
-  readonly state: BattleState;
-  readonly subject: ExecuteDirectedMoveSubject;
-  readonly movement: BattleResolvedMovement;
-  readonly extraFills: readonly BattleFill[];
-}): BattleResolutionResult {
-  const { state, subject } = input;
-  const movementEffects = resolveMovementEffectsAfterMovement(input);
-  if (movementEffects.tag !== "resolved") return movementEffects;
-  const moved = stateAfterDirectedMove(movementEffects.state, subject);
-  const save = resolveSaveAfterDirectedMove(
-    moved,
-    subject,
-    movementEffects.remainingFills,
-  );
-  return Match.value(save).pipe(
-    Match.when({ tag: "needsHoles" }, ({ hole }) =>
-      needsHolesResult(state, subject, [hole]),
-    ),
-    Match.when({ tag: "invalid" }, ({ message }) =>
-      invalidResult(state, "invalidFill", message),
-    ),
-    Match.when({ tag: "resolved" }, (settled) =>
-      settledMoveResult({
-        state,
-        movementEffects: { ...settled, movement: movementEffects.movement },
-      }),
-    ),
-    Match.exhaustive,
-  );
+/**
+ * What follows a directed move: the save. A creature that a Reaction stopped on
+ * the way has not finished it yet, and goes on from there if it still can.
+ */
+export function afterDirectedMove(
+  subject: ExecuteDirectedMoveSubject,
+): AfterWalk {
+  return ({ before, state, movement, remainingFills }) => {
+    if (
+      movement.legs.length > 0 &&
+      directedMoveIsDue(state, subject) &&
+      combatantCanMoveInState(state, subject.actorId)
+    )
+      return settledMoveResult({
+        state: before,
+        movementEffects: { state, movement, remainingFills },
+      });
+    const save = resolveSaveAfterDirectedMove(
+      stateAfterDirectedMove(state, subject),
+      subject,
+      remainingFills,
+    );
+    return Match.value(save).pipe(
+      Match.when({ tag: "needsHoles" }, ({ hole }) =>
+        needsHolesResult(before, subject, [hole]),
+      ),
+      Match.when({ tag: "invalid" }, ({ message }) =>
+        invalidResult(before, "invalidFill", message),
+      ),
+      Match.when({ tag: "resolved" }, (settled) =>
+        settledMoveResult({
+          state: before,
+          movementEffects: { ...settled, movement },
+        }),
+      ),
+      Match.exhaustive,
+    );
+  };
 }
 
 type DirectedMoveSaveResolution =

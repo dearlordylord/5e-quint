@@ -19,8 +19,7 @@ import { resolveSpellRelease } from "./spells-resolve-release.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import {
   parseBattleMovement,
-  resolveMovementEffectsAfterMovement,
-  settledMoveOutcomes,
+  resolveMoveAfterMovement,
 } from "./movement-procedures.ts";
 import {
   readiedMovementBudgetForActor,
@@ -48,6 +47,7 @@ import type {
   BattleTurnResources,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { INITIAL_TURN_RESOURCES } from "./battle-runtime-protocol.ts";
 import { heldReadiedSpellInvocation } from "./readied-initial-holes.ts";
@@ -355,6 +355,22 @@ function withReleaseAsInterruptedWork(
 ): BattleResolutionResult {
   if (result.tag !== "needsHoles") return result;
   const stack = result.state.interruptStack;
+  // The spell's target walks by now, and the walk asks its own questions.
+  const { subjectResolutionPhase: phase } = result.state;
+  if (
+    phase.kind === "subjectContinuation" &&
+    phase.admittedMovement !== undefined &&
+    sameBattleSubject(phase.subject, spellSubject)
+  ) {
+    const state = stateAfterReadiedSpellRelease(
+      {
+        ...result.state,
+        subjectResolutionPhase: { ...phase, subject: release },
+      },
+      casterId,
+    );
+    return { ...result, state, snapshot: snapshotBattle(state) };
+  }
   const top = stack.at(-1);
   if (top?.kind !== "interruptCheckpoint") return result;
   const frame = releaseWindow(top.frame, spellSubject, release);
@@ -393,6 +409,7 @@ function releaseWork(
   if (
     continuation.kind !== "afterDamageSequence" &&
     continuation.kind !== "movementThenAfterDamageSequence" &&
+    continuation.kind !== "movement" &&
     continuation.kind !== "resolved"
   )
     return undefined;
@@ -550,38 +567,14 @@ export function resolveReleaseReadiedMovementCommand(
     handledInterruptTrigger: undefined,
   });
   if (reactionWindow !== null) return reactionWindow;
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    state: input.state,
+  return resolveMoveAfterMovement({
+    before: input.state,
+    state: withoutReadiedResponse(input.state, readiedMovementActorId),
     subject: input.subject,
     movement: movement.movement,
-    extraFills: input.fills.slice(1),
+    remainingFills: input.fills.slice(1),
+    moveDamageRoute: MoveDamageRoute.native,
   });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (movementEffects.remainingFills.length > 0) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Release Readied Movement only accepts Movement, ground-piercing movement effect damage, Concentration, and damage disposition fills.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const movements = settledMoveOutcomes(
-    movementEffects.state,
-    movementEffects.movement,
-  );
-  const stateWithoutReadied = withoutReadiedResponse(
-    movementEffects.state,
-    readiedMovementActorId,
-  );
-  return {
-    tag: "resolved",
-    state: stateWithoutReadied,
-    snapshot: snapshotBattle(stateWithoutReadied),
-    ...optionalProperty("movements", movements),
-  };
 }
 
 function withoutReadiedResponse(

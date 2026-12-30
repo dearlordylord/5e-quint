@@ -59,8 +59,8 @@ import {
 } from "./battle-fill-equality.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import {
-  applyBattleMovement,
   battleMovementCanStillBeMade,
+  movementOwesTravelledFeet,
   walkedMovementCostFeet,
 } from "./battle-movement.ts";
 import {
@@ -92,10 +92,12 @@ import {
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import {
+  asksOfPausedWalk,
   resolveMoveAfterMovement,
   resolveMoveCutShort,
   stateAfterCanceledMovement,
 } from "./movement-procedures.ts";
+import { afterWalkOf } from "./after-walk.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import type { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -119,7 +121,9 @@ export function resumeInterruptedProcedure(
   stateBeforeResume: BattleState,
   continuation: Exclude<
     BattleInterruptedProcedure,
-    { readonly kind: "replay" | "movement" }
+    {
+      readonly kind: "replay" | "movement" | "movementThenAfterDamageSequence";
+    }
   >,
   handledInterruptTrigger: BattleInterruptTrigger,
   attackExecution: BattleAttackExecution,
@@ -238,17 +242,6 @@ export function resumeInterruptedProcedure(
         handledInterruptTrigger: handledBeforeNextDamage,
       },
     );
-  }
-  if (continuation.kind === "movementThenAfterDamageSequence") {
-    return openAfterDamageSequenceInterruptWindow({
-      state: applyBattleMovement(state, continuation.movement),
-      subject: continuation.subject,
-      events: continuation.events,
-      objectDamages: continuation.objectDamages,
-      objectIgnitions: continuation.objectIgnitions,
-      droppedObjects: continuation.droppedObjects,
-      handledInterruptTrigger: handledBeforeNextDamage,
-    });
   }
   if (continuation.kind === "attackDamage") {
     return resumeAttackDamageInterruptedProcedure({
@@ -623,11 +616,18 @@ function resumeMovementContinuation(input: {
 }): BattleResolutionResult {
   const { continuation } = input;
   const state = stateForSubjectContinuation(input.state, continuation);
-  if (!declaredMovementStillFits(state, continuation)) {
-    const { subject, movement } = continuation;
+  const { subject, movement } = continuation;
+  const afterWalk = afterWalkOf(subject);
+  if (
+    !movementOwesTravelledFeet(movement) &&
+    !declaredMovementStillFits(state, continuation)
+  ) {
     // A walk that has begun ends where a Reaction leaves it, and tells how far.
-    return Number(walkedMovementCostFeet(movement)) > 0
-      ? resolveMoveCutShort({ state, subject, movement })
+    // The damage before a walk that a spell compels is still to be answered.
+    return Number(walkedMovementCostFeet(movement)) > 0 ||
+      ("completion" in movement &&
+        movement.completion.kind === "afterDamageSequence")
+      ? resolveMoveCutShort({ state, subject, movement, afterWalk })
       : resolvedResult(stateAfterCanceledMovement(state, subject));
   }
   const result = resolveMoveAfterMovement({
@@ -637,8 +637,9 @@ function resumeMovementContinuation(input: {
     remainingFills: [],
     // The Reaction left no answers, so this only asks for the damage roll.
     moveDamageRoute: input.moveDamageRoute.of(continuation.subject),
+    afterWalk,
   });
-  return result.tag !== "needsHoles" || result.frontier.kind !== "holes"
+  return !asksOfPausedWalk(result)
     ? result
     : {
         ...result,
@@ -673,7 +674,8 @@ export class InterruptContinuationExecution {
     readonly state: BattleState;
     readonly continuation: Exclude<
       BattleInterruptedProcedure,
-      MovementContinuation
+      | MovementContinuation
+      | { readonly kind: "movementThenAfterDamageSequence" }
     >;
     readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   }): BattleResolutionResult {
@@ -1098,6 +1100,34 @@ function notActiveContinuation(
   return { tag: "notActiveContinuation", frame };
 }
 
+/** The walk with the damage before it as what is still to come after it. */
+function movementBeforeAfterDamage({
+  events,
+  objectDamages,
+  objectIgnitions,
+  droppedObjects,
+  movement,
+  ...continuation
+}: Extract<
+  BattleInterruptedProcedure,
+  { readonly kind: "movementThenAfterDamageSequence" }
+>): MovementContinuation {
+  return {
+    ...continuation,
+    kind: "movement",
+    movement: {
+      ...movement,
+      completion: {
+        kind: "afterDamageSequence",
+        events,
+        objectDamages,
+        objectIgnitions,
+        droppedObjects,
+      },
+    },
+  };
+}
+
 export function resolveInterruptContinuation(input: {
   readonly state: BattleState;
   readonly continuation: BattleInterruptedProcedure;
@@ -1106,8 +1136,13 @@ export function resolveInterruptContinuation(input: {
   readonly moveDamageRoute: MoveDamageRoute;
 }): BattleResolutionResult {
   const { continuation } = input;
-  return continuation.kind === "movement"
-    ? resumeMovementContinuation({ ...input, continuation })
+  if (continuation.kind === "movement")
+    return resumeMovementContinuation({ ...input, continuation });
+  return continuation.kind === "movementThenAfterDamageSequence"
+    ? resumeMovementContinuation({
+        ...input,
+        continuation: movementBeforeAfterDamage(continuation),
+      })
     : input.execution.execute({ ...input, continuation });
 }
 

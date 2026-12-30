@@ -91,6 +91,22 @@ function remainingMovementCostFeet(
   );
 }
 
+/**
+ * Whether the movement's next leg is already travelled: it costs nothing and
+ * hurts only the creature taken along, by feet that the mover has just walked.
+ */
+export function movementOwesTravelledFeet({
+  moverId,
+  legs: [leg],
+}: BattleResolvedMovement): boolean {
+  return (
+    leg !== undefined &&
+    Number(leg.costFeet) === 0 &&
+    leg.hurts.length > 0 &&
+    leg.hurts.every(({ targetId }) => targetId !== moverId)
+  );
+}
+
 /** Walks the next leg, or null when the creature stays where it is. */
 export function walkNextMovementLeg(
   state: BattleState,
@@ -106,7 +122,10 @@ export function walkNextMovementLeg(
   if (
     leg === undefined ||
     mover === undefined ||
-    !moverCanStillMove(state, mover, movement)
+    !(
+      movementOwesTravelledFeet(movement) ||
+      moverCanStillMove(state, mover, movement)
+    )
   )
     return null;
   const costFeet = legCostFeet(state, movement, leg);
@@ -135,9 +154,17 @@ function moverCanStillMove(
 ): boolean {
   const { moverId, speedKind, spendsTurnMovement, crawled } = movement;
   const costFeet = remainingMovementCostFeet(state, movement);
+  // Movement that the turn pays for has the walked feet deducted already. Any
+  // other walk goes "up to your Speed" in all, so its walked feet count too.
   const budgetFeet = spendsTurnMovement
     ? battleMovementBudgetForActor(state, moverId, speedKind).remainingFeet
-    : readiedMovementBudgetForActor(state, moverId, speedKind);
+    : movementFeet(
+        Math.max(
+          0,
+          Number(readiedMovementBudgetForActor(state, moverId, speedKind)) -
+            Number(walkedMovementCostFeet(movement)),
+        ),
+      );
   return (
     // A jump of the Jump spell is paid with its first feet, so the rest is free.
     (Number(costFeet) === 0

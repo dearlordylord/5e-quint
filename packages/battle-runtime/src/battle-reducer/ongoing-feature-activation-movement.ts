@@ -258,19 +258,14 @@ function resolveActivationMovementEffects(
         )
       : interrupt;
   const result = resolveMoveAfterMovement({
+    before: request.state,
     state: input.activatedState,
     subject: request.subject,
     movement,
     remainingFills: effectFills,
     moveDamageRoute: MoveDamageRoute.native,
   });
-  return result.tag === "needsHoles"
-    ? {
-        ...result,
-        state: request.state,
-        snapshot: snapshotBattle(request.state),
-      }
-    : result.tag === "invalid"
-      ? invalidActivationMovement(request, result.message)
-      : result;
+  return result.tag === "invalid"
+    ? invalidActivationMovement(request, result.message)
+    : result;
 }

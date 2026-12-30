@@ -29,19 +29,26 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import { CombatantId } from "../identity.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isActiveInterruptSubject, snapshotBattle } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { isMovementNotTaken } from "./movement-holes.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
+import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import {
+  type AfterWalk,
+  type EndedWalk,
   parseBattleMovement,
-  resolveMovementEffectsAfterMovement,
+  resolveMoveAfterMovement,
+  settledMoveOutcomes,
   settledMoveResult,
 } from "./movement-procedures.ts";
 import {
   isEndTurnFillKind,
   resolveDelegatedEndTurnCommand,
+  resolveStagedDelegatedEndTurnCommand,
 } from "./turn-boundary-lifecycle.ts";
 import { battleMovementBudgetForActor } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -1002,94 +1009,78 @@ function resolveCompelledApproachCommand(
     movementAdmission.movement,
   );
   if (reactionWindow !== null) return reactionWindow;
-  return resolveCompelledApproachAfterMovement({
+  return resolveMoveAfterMovement({
     state: input.state,
     subject: input.subject,
-    movement: movementAdmission.movement,
-    movedWithinFiveFeetOfSource: movementAdmission.movedWithinFiveFeetOfSource,
-    parentFills: input.fills,
-    endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    movement: {
+      ...movementAdmission.movement,
+      completion: {
+        kind: "compelledApproach",
+        movedWithinFiveFeetOfSource:
+          movementAdmission.movedWithinFiveFeetOfSource,
+      },
+    },
+    remainingFills: extraFills,
+    moveDamageRoute: MoveDamageRoute.native,
+    afterWalk: afterCompelledApproach(input.subject),
   });
 }
 
-function resolveCompelledApproachAfterMovement(input: {
-  readonly state: BattleState;
-  readonly subject: Extract<
-    BattleSubject,
-    {
-      readonly tag: "runtimeCommand";
-      readonly command: "executeCompelledApproach";
-    }
-  >;
-  readonly movement: BattleResolvedMovement;
-  readonly movedWithinFiveFeetOfSource: boolean;
-  readonly parentFills: readonly BattleFill[];
-  readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
-}): BattleResolutionResult {
-  const effect = compelledNextTurnBehaviorEffectForSubject(
-    input.state,
-    input.subject,
-    "approach",
-  );
-  /* v8 ignore start -- @preserve -- Malformed continuation: an interrupted compelled approach behavior continuation retains the pending effect from the state that opened its interrupt window. */
-  if (effect === null) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "compelled approach behavior is no longer pending for this actor.",
+/**
+ * What follows an Approach. SRD 5.2.1 spells.md, "Command": "The target moves
+ * toward you by the shortest and most direct route, ending its turn if it moves
+ * within 5 feet of you." A creature stopped on the way hasn't come that far: it
+ * approaches on if it still can, and otherwise the rest of its turn is its own.
+ */
+export function afterCompelledApproach(
+  subject: CompelledApproachSubject,
+): AfterWalk {
+  return ({ before, state, movement, completion, remainingFills }) => {
+    const effect = compelledNextTurnBehaviorEffectForSubject(
+      state,
+      subject,
+      "approach",
     );
-  }
-  /* v8 ignore stop -- @preserve */
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    state: input.state,
-    subject: input.subject,
-    movement: input.movement,
-    extraFills: input.endTurnFills,
-  });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
-  }
-  const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
-    movementEffects.state,
-    input.subject.actorId,
-    effect,
-  );
-  if (!input.movedWithinFiveFeetOfSource) {
-    /* v8 ignore start -- @preserve -- Malformed continuation fills: compelled approach behavior delegates End Turn holes only when the admitted route reached within five feet of the caster. */
-    if (movementEffects.remainingFills.length > 0) {
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "compelled approach behavior did not end the turn, so End Turn fills do not apply.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return {
-      tag: "resolved",
-      state: withoutPending,
-      snapshot: snapshotBattle(withoutPending),
-    };
-  }
-  return resolveDelegatedEndTurnCommand(
-    {
-      state: input.state,
-      subject: input.subject,
-      fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
-    },
-    {
-      state: withoutPending,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
+    const stopped = movement.legs.length > 0;
+    const goesOn = stopped && combatantCanMoveInState(state, subject.actorId);
+    const withoutPending =
+      effect === null || goesOn
+        ? state
+        : stateWithoutCompelledNextTurnBehaviorEffect(
+            state,
+            subject.actorId,
+            effect,
+          );
+    const walk = { state: withoutPending, movement, remainingFills };
+    return !stopped &&
+      completion?.kind === "compelledApproach" &&
+      completion.movedWithinFiveFeetOfSource
+      ? endTurnAfterCompelledWalk(before, subject, walk)
+      : settledMoveResult({ state: before, movementEffects: walk });
+  };
+}
+
+/** Ends the turn of a creature that has made its walk, and tells the walk. */
+function endTurnAfterCompelledWalk(
+  before: BattleState,
+  subject: CompelledApproachSubject | CompelledFleeSubject,
+  { state, movement, remainingFills }: Omit<EndedWalk, "before" | "completion">,
+): BattleResolutionResult {
+  const movements = settledMoveOutcomes(state, movement);
+  return continueWithObjectOutcomes(
+    resolveStagedDelegatedEndTurnCommand(
+      { state: before, subject, fills: remainingFills },
+      {
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: subject.actorId,
+          command: "endTurn",
+        },
+        fills: remainingFills,
       },
-      fills: movementEffects.remainingFills,
-    },
+    ),
+    movements === undefined ? undefined : { movements },
   );
 }
 
@@ -1169,13 +1160,13 @@ function resolveCompelledFleeCommand(
     movementAdmission.movement,
   );
   if (reactionWindow !== null) return reactionWindow;
-  return resolveCompelledFleeAfterMovement({
+  return resolveMoveAfterMovement({
     state: fleeing.state,
     subject: input.subject,
     movement: movementAdmission.movement,
-    parentFills: input.fills,
-    endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    remainingFills: extraFills,
+    moveDamageRoute: MoveDamageRoute.native,
+    afterWalk: afterCompelledFlee(input.subject),
   });
 }
 
@@ -1267,74 +1258,33 @@ function resolveDashAwayWithoutRoute(
       );
 }
 
-function resolveCompelledFleeAfterMovement(input: {
-  readonly state: BattleState;
-  readonly subject: Extract<
-    BattleSubject,
-    { readonly tag: "runtimeCommand"; readonly command: "executeCompelledFlee" }
-  >;
-  readonly movement: BattleResolvedMovement;
-  readonly parentFills: readonly BattleFill[];
-  readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
-}): BattleResolutionResult {
-  const movementEffects = resolveMovementEffectsAfterMovement({
-    state: input.state,
-    subject: input.subject,
-    movement: input.movement,
-    extraFills: input.endTurnFills,
-  });
-  if (movementEffects.tag !== "resolved") {
-    return movementEffects;
-  }
-  if (subjectAnswersDashAwayCondition(input.state, input.subject)) {
-    return settledMoveResult({
-      state: input.state,
-      movementEffects: {
-        ...movementEffects,
-        state: stateWithFlightStage(
-          movementEffects.state,
-          input.subject.actorId,
-          "done",
-        ),
-      },
+/**
+ * What follows a flight. A creature that is stopped on the way and is still
+ * compelled flees on if it can. Damage can end a move-away condition before or
+ * during the route: the creature finishes its move and, no longer compelled,
+ * keeps the rest of its turn (ASSUMPTIONS.md A96).
+ */
+export function afterCompelledFlee(subject: CompelledFleeSubject): AfterWalk {
+  return ({ before, state, movement, remainingFills }) => {
+    const { actorId } = subject;
+    const walk = { state, movement, remainingFills };
+    const stopped = movement.legs.length > 0;
+    if (subjectAnswersDashAwayCondition(state, subject))
+      return settledMoveResult({
+        state: before,
+        movementEffects: stopped
+          ? walk
+          : { ...walk, state: stateWithFlightStage(state, actorId, "done") },
+      });
+    const fleeEffect = compelledFleeEffectForSubject(state, subject);
+    if (
+      fleeEffect === null ||
+      (stopped && combatantCanMoveInState(state, actorId))
+    )
+      return settledMoveResult({ state: before, movementEffects: walk });
+    return endTurnAfterCompelledWalk(before, subject, {
+      ...walk,
+      state: stateAfterCompelledFlee(state, actorId, fleeEffect),
     });
-  }
-  const fleeEffect = compelledFleeEffectForSubject(
-    movementEffects.state,
-    input.subject,
-  );
-  // Damage can end a move-away condition before or during the route (an
-  // Opportunity Attack, a damaging area): the creature finishes its move and,
-  // no longer compelled, keeps the rest of its turn.
-  if (fleeEffect === null) {
-    return settledMoveResult({
-      state: input.state,
-      movementEffects,
-    });
-  }
-  const withoutPending = stateAfterCompelledFlee(
-    movementEffects.state,
-    input.subject.actorId,
-    fleeEffect,
-  );
-  return resolveDelegatedEndTurnCommand(
-    {
-      state: input.state,
-      subject: input.subject,
-      fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
-    },
-    {
-      state: withoutPending,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: movementEffects.remainingFills,
-    },
-  );
+  };
 }

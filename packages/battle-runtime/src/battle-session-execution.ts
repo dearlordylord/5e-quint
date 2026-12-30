@@ -17,7 +17,11 @@ import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
-import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
+import { afterWalkOf } from "./battle-reducer/after-walk.ts";
+import {
+  asksOfPausedWalk,
+  resolveMoveAfterMovement,
+} from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
 import { isD20TestOutcome } from "./battle-reducer/d20-test-rolls-that-stand.ts";
 import { retainAcceptedHeroicInspirationDamageReroll } from "./battle-reducer/heroic-inspiration-weapon-damage.ts";
@@ -1333,10 +1337,11 @@ function resolveSubjectMechanicalContinuation(input: {
       movement,
       remainingFills: admitted.fills,
       moveDamageRoute: input.moveDamageRoute.of(phase.subject),
+      afterWalk: afterWalkOf(phase.subject),
     });
     // Keep the admitted path while asking for its remaining answers.
     // A Reaction to the completed movement owns its own next question.
-    return result.tag === "needsHoles" && result.frontier.kind === "holes"
+    return asksOfPausedWalk(result)
       ? mechanicalResultWithPreservedSubjectPhase(
           result,
           admitted.state.subjectResolutionPhase,

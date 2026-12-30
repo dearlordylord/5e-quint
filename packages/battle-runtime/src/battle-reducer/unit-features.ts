@@ -3877,22 +3877,20 @@ function finishSelfBonusActionHealingUnitFeature(
   const healingRemains =
     movement.tag === "ok" || movement.order === "moveFirst";
   if (movement.tag === "moved")
-    return healingMovementResult(
-      input,
-      resolveMoveAfterMovement({
-        state: activated,
-        subject: input.subject,
-        movement: {
-          ...movement.movement,
-          completion: {
-            kind: "bonusActionHealingMovement",
-            ...(healingRemains ? { healingRoll } : {}),
-          },
+    return resolveMoveAfterMovement({
+      before: input.state,
+      state: activated,
+      subject: input.subject,
+      movement: {
+        ...movement.movement,
+        completion: {
+          kind: "bonusActionHealingMovement",
+          ...(healingRemains ? { healingRoll } : {}),
         },
-        remainingFills: movement.effectFills,
-        moveDamageRoute: MoveDamageRoute.native,
-      }),
-    );
+      },
+      remainingFills: movement.effectFills,
+      moveDamageRoute: MoveDamageRoute.native,
+    });
   const nextState = applySelfBonusActionHealing(
     activated,
     resourcedActor,
@@ -3904,18 +3902,6 @@ function finishSelfBonusActionHealingUnitFeature(
     state: nextState,
     snapshot: snapshotBattle(nextState),
   };
-}
-
-/** Nothing is spent yet while the walk only asks for its next answer. */
-function healingMovementResult(
-  { state }: UnitFeatureBattleResolutionInput,
-  result: BattleResolutionResult,
-): BattleResolutionResult {
-  if (result.tag === "invalid")
-    return invalidResult(state, result.reason, result.message);
-  return result.tag === "needsHoles" && result.frontier.kind === "holes"
-    ? { ...result, state, snapshot: snapshotBattle(state) }
-    : result;
 }
 
 function spendSelfHealingResources(
