@@ -12717,6 +12717,16 @@ export type EndMistCloudFormBattleResolutionInput =
       { readonly tag: "action"; readonly action: "endMistCloudForm" }
     >
   >;
+export type EndMistCloudFormWithBonusActionBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      {
+        readonly tag: "runtimeCommand";
+        readonly command: "endMistCloudFormWithBonusAction";
+      }
+    >
+  >;
 export type RollEnclosingBarrierBattleResolutionInput =
   BattleResolutionInputForSubject<
     Extract<

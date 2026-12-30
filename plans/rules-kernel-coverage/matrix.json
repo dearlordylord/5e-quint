@@ -8854,6 +8854,12 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
         },
@@ -8864,15 +8870,25 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
         }
       ],
       "profiles": ["magic-item.owned-consumable-effects"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+        "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt"
       ],
-      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. A Climb or Fly Speed follows the creature's Speed, and the table says whether a creature falls when its flight ends. Advantage on Athletics checks reaches only a check made to climb. The highest score a potion sets counts, and does nothing for a stronger creature. A size change from a potion ends a casting of Enlarge/Reduce that was there first, a later casting or potion applies over it, and it applies again if it outlasts the later one. A rolled duration is asked for as the potion is swallowed. The effect of Haste comes without the lethargy after it, and with a casting of Haste it still doubles Speed once, adds 2 to Armor Class and gives one additional action a turn. What two potions mixed together do is left to the table.",
+      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. A Climb or Fly Speed follows the creature's Speed, and the table says whether a creature falls when its flight ends. Advantage on Athletics checks reaches only a check made to climb. The highest score a potion sets counts, and does nothing for a stronger creature. A size change from a potion ends a casting of Enlarge/Reduce that was there first, a later casting or potion applies over it, and it applies again if it outlasts the later one. A rolled duration is asked for as the potion is swallowed. The effect of Haste comes without the lethargy after it, and with a casting of Haste it still doubles Speed once, adds 2 to Armor Class and gives one additional action a turn. The form of a misty cloud ends after its hour, at 0 Hit Points, or when the creature spends a Bonus Action, which leaves the form of a casting as it is, and Dispel Magic leaves the potion's form; a creature kept from shape-shifting cannot swallow the potion. What two potions mixed together do is left to the table.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
@@ -8882,7 +8898,9 @@
         "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
         "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8890,6 +8908,7 @@
         ".references/srd-5.2.1/magic-items.md#Potion of Climbing",
         ".references/srd-5.2.1/magic-items.md#Potion of Diminution",
         ".references/srd-5.2.1/magic-items.md#Potion of Flying",
+        ".references/srd-5.2.1/magic-items.md#Potion of Gaseous Form",
         ".references/srd-5.2.1/magic-items.md#Potion of Giant Strength",
         ".references/srd-5.2.1/magic-items.md#Potion of Growth",
         ".references/srd-5.2.1/magic-items.md#Potion of Heroism",
@@ -8901,9 +8920,10 @@
         ".references/srd-5.2.1/rules-glossary.md#Temporary Hit Points",
         ".references/srd-5.2.1/spells.md#Combining Spell Effects",
         ".references/srd-5.2.1/spells.md#Enlarge/Reduce",
+        ".references/srd-5.2.1/spells.md#Gaseous Form",
         ".references/srd-5.2.1/spells.md#Haste"
       ],
-      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
     },
     {
       "id": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
@@ -9739,6 +9759,7 @@
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
         "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
         "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
         "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
@@ -20084,6 +20105,12 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns whom a held potion reaches, drunk or administered, that a potion giving a form isn't for a creature kept from shape-shifting, and when a creature can end the form a potion gave it.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "Owns whether an owned potion can be drunk or administered now, and the Bonus Action and vial its use costs.",
       "obligationIds": [
         "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
@@ -20462,8 +20489,11 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, each creature's own end of its form, Dispel Magic with and without the check, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
-      "obligationIds": ["BATTLE.SPELL.MIST_CLOUD_FORM"],
+      "evidence": "Random turns of a caster, a dispeller and an ally: castings with each Spell Slot level on willing and unwilling creatures, a Potion of Gaseous Form drunk or administered, each creature's own end of its form with the action that its form asks for, Dispel Magic with and without the check, a creature that Moonbeam keeps in its true form, drops to 0 Hit Points, and the end of Concentration, checked against the mist cloud form model through the acts that the battle offers and each creature's Speed.",
+      "obligationIds": [
+        "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+        "BATTLE.SPELL.MIST_CLOUD_FORM"
+      ],
       "ownerPath": "packages/battle-runtime/battle-runtime-mist-cloud-form.mbt.qnt",
       "role": "mbt-fixture"
     },
@@ -23280,6 +23310,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -31644,6 +31679,7 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt"
       ],
       "status": "semantic-core-candidate"

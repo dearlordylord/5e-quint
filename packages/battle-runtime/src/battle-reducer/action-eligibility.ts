@@ -192,7 +192,13 @@ function actionEligibilityFacts(
       () => ({ tag: "magicAction" }) as const,
     ),
     Match.when(
-      { tag: "runtimeCommand", command: "consumeHeldPotion" },
+      {
+        tag: "runtimeCommand",
+        command: Match.is(
+          "consumeHeldPotion",
+          "endMistCloudFormWithBonusAction",
+        ),
+      },
       () => ({ tag: "bonusAction" }) as const,
     ),
     byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),

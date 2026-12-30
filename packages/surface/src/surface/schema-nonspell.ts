@@ -6624,10 +6624,19 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
     Schema.Struct({
       ...ItemTimedDurationSchema.fields,
       earlyEnd: exactOptional(
-        Schema.Tuple([
-          Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
-          Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
-          Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+        Schema.Union([
+          Schema.Tuple([
+            Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+            Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+            Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+          ]),
+          // "or until you end the effect as a Bonus Action"
+          Schema.Tuple([
+            Schema.Struct({
+              kind: Schema.Literal("dismissed_by_target"),
+              action: Schema.Literal("bonus_action"),
+            }),
+          ]),
         ]),
       ),
     }),

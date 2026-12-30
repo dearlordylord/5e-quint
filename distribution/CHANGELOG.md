@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Potion of Gaseous Form runs in battle. A character that owns it can drink it or
+  administer it with a Bonus Action. The creature has the effect of the Gaseous
+  Form spell for an hour without Concentration, and ends it with a Bonus Action:
+  the new `runtimeCommand` command `endMistCloudFormWithBonusAction`, offered next
+  to the `endMistCloudForm` Magic action, which ends only a casting's form.
+  `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
+  potion's recipients, and Dispel Magic doesn't end what the potion gave.
 - The GM can give a character a magic item over MCP: the operation
   `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
   `give_magic_item`. It takes every published magic item except ammunition,

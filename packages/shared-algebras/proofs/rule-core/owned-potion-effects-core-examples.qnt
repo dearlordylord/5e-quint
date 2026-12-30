@@ -61,6 +61,10 @@ module ownedPotionEffectsCoreExamples {
     temporaryHitPoints: 0, effects: hasteEffects, rounds: roundsPerMinute,
   }
 
+  pure val gaseousForm: LastingPotion = {
+    temporaryHitPoints: 0, effects: [MistForm], rounds: roundsPerHour,
+  }
+
   pure val potionHolder: OwnedPotionState[str] = {
     turn: initialTurnProcedureState,
     ownedVials: Set("first vial", "second vial"),
@@ -252,6 +256,45 @@ module ownedPotionEffectsCoreExamples {
       assert(additionalActions(afterRounds(quick, roundsPerMinute - 1)) == 1),
       // Nothing is left behind: no lethargy follows.
       assert(afterRounds(quick, roundsPerMinute) == untouched),
+    }
+  }
+
+  run test_gaseous_form_lasts_an_hour_or_until_0_hit_points = {
+    val misty = afterSwallowing(untouched, gaseousForm)
+    all {
+      assert(hasLastingEffect(afterRounds(misty, roundsPerHour - 1), MistForm)),
+      assert(afterRounds(misty, roundsPerHour) == untouched),
+      assert(afterDroppingToZeroHitPoints(misty) == untouched),
+      assert(afterDroppingToZeroHitPoints(afterSwallowing(misty, flying))
+        == afterSwallowing(untouched, flying)),
+      // Attacks and spells end only the Invisible condition.
+      assert(afterRecipientActs(misty) == misty),
+    }
+  }
+
+  run test_a_creature_ends_gaseous_form_as_a_bonus_action = {
+    val misty = afterSwallowing(untouched, gaseousForm)
+    val turn = potionHolder.turn
+    val spentTurn = { ...turn, bonusActionAvailable: false }
+    val twice = afterSwallowing(afterSwallowing(afterRound(misty), flying), gaseousForm)
+    all {
+      assert(endOwnMistForm(turn, misty)
+        == EndedOwnForm({ turn: spentTurn, recipient: untouched })),
+      // Not on the turn whose Bonus Action drank the potion.
+      assert(endOwnMistForm(spentTurn, misty) == NoOwnFormEnd),
+      assert(endOwnMistForm(turn, afterSwallowing(untouched, flying)) == NoOwnFormEnd),
+      // Of two potions, the later form ends.
+      assert(endOwnMistForm(turn, twice) == EndedOwnForm({
+        turn: spentTurn, recipient: afterSwallowing(afterRound(misty), flying),
+      })),
+    }
+  }
+
+  run test_gaseous_form_is_not_for_a_creature_held_in_its_true_form = {
+    all {
+      assert(potionIsFor(gaseousForm, false)),
+      assert(not(potionIsFor(gaseousForm, true))),
+      assert(potionIsFor(flying, true)),
     }
   }
 

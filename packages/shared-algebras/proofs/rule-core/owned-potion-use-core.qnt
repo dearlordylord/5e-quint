@@ -15,6 +15,7 @@
 // (the Potion Miscibility table) is left to the table.
 module ownedPotionUseCore {
   import actionTurnProcedures.* from "./action-turn-procedures"
+  import ownedPotionRecipientCore.* from "./owned-potion-recipient-core"
 
   // The holder's turn and the potions the holder still owns.
   type OwnedPotionState[v] = {
@@ -38,12 +39,8 @@ module ownedPotionUseCore {
     recipientDead: bool,
   }
 
-  // The holder drinks the potion, or gives it to a creature within 5 feet.
   pure def potionReachesRecipient(facts: PotionUseFacts[v, t]): bool =
-    if (facts.administrator == facts.offer.recipient)
-      facts.recipientDistanceFeet == 0
-    else
-      facts.recipientDistanceFeet >= 0 and facts.recipientDistanceFeet <= 5
+    potionReaches(facts.administrator == facts.offer.recipient, facts.recipientDistanceFeet)
 
   pure def canUseOwnedPotion(state: OwnedPotionState[v], facts: PotionUseFacts[v, t]): bool = all {
     spendActionCost(state.turn, BonusActionCost).admitted,

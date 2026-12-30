@@ -1,4 +1,5 @@
-import type { MistCloudFormEffect } from "./active-effect/types.ts";
+import type { MistCloudFormOfCasting } from "./active-effect/types.ts";
+import { addMovablePersistentAreaShapeShiftSuppression } from "./battle-reducer/spells-active-effects.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { BattleSpellEffectLevel } from "./battle-reducer/spells-effective-level.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -13,6 +14,7 @@ import {
   commandAct,
   onlyHole,
   openedPlay,
+  playedThrough,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
@@ -25,6 +27,7 @@ import type {
   CombatantId,
 } from "./index.ts";
 import {
+  moonbeamUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -33,6 +36,7 @@ import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.
 import {
   knownWillingSpellTargetFill,
   knownWillingSpellTargetListFill,
+  moonbeamAreaFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -127,6 +131,7 @@ export function formTargetsFill(
   hole: BattleHole,
   targetIds: readonly CombatantId[],
   willingIds: readonly CombatantId[] = targetIds,
+  casterId: CombatantId = spellCasterId,
 ): BattleFill {
   const [onlyTarget] = targetIds;
   if (onlyTarget === undefined) throw new Error("Expected a target.");
@@ -137,7 +142,7 @@ export function formTargetsFill(
   if (hole.kind === "spellTargetList") {
     const fill = knownWillingSpellTargetListFill(
       hole,
-      spellCasterId,
+      casterId,
       gaseousFormUnitId,
       targetIds,
     );
@@ -153,7 +158,7 @@ export function formTargetsFill(
   const fill = knownWillingSpellTargetFill(
     hole,
     gaseousFormUnitId,
-    spellCasterId,
+    casterId,
     onlyTarget,
   );
   return {
@@ -209,9 +214,10 @@ export function withMistCloudForm(
       durationTicks: elapsedTimeTicks(600),
     },
   };
-  const form: Omit<MistCloudFormEffect, "effectRef"> = {
+  const form: Omit<MistCloudFormOfCasting, "effectRef"> = {
     ...source,
     kind: "mistCloudForm",
+    dismissal: "magicAction",
     sourceSpellLevel: BattleSpellEffectLevel.make(3),
   };
   const flySpeed: Omit<FlySpeedEffect, "effectRef"> = {
@@ -230,4 +236,40 @@ export function withMistCloudForm(
     ownerId: creatureId,
     effect: flySpeed,
   });
+}
+
+/**
+ * The caster casts Moonbeam on its own turn, and the beam keeps the target from
+ * shape-shifting.
+ */
+export function moonbeamOn(
+  casterTurn: BattleRuntimeSession,
+  casterId: CombatantId,
+  targetId: CombatantId,
+): BattleRuntimeSession {
+  const lit = settledSession(
+    playedThrough(
+      openedPlay(casterTurn),
+      spellAct({ session: casterTurn, spellId: moonbeamUnitId, slotLevel: 2 }),
+      (hole) => {
+        if (hole.kind !== "spellAreaChoice")
+          throw new Error(`Unexpected question: ${hole.kind}.`);
+        return moonbeamAreaFill(hole);
+      },
+    ),
+  );
+  const beam = requireCombatant(lit.state, casterId).activeEffects.find(
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.lifecycle === "directedReposition",
+  );
+  if (
+    beam?.kind !== "persistentAreaSaveDamage" ||
+    beam.lifecycle !== "directedReposition"
+  )
+    throw new Error("Expected Moonbeam's area.");
+  return sessionWithState(
+    lit,
+    addMovablePersistentAreaShapeShiftSuppression(lit.state, targetId, beam),
+  );
 }

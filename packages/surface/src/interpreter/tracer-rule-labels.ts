@@ -31,6 +31,7 @@ import type {
   DiceExpr,
   DiceExprDelta,
   DurationEndTrigger,
+  ShapeShiftRevertTrigger,
   EffectAtom,
   GrantedSpellDurationOverride,
   GrantedSpellTargetRestriction,
@@ -1022,11 +1023,16 @@ export function describeOngoingPredicate(
   /* v8 ignore stop -- @preserve */
 }
 
+/** What ends an effect early: a spell's own triggers, or its bearer's choice. */
+type EarlyEndTrigger =
+  | DurationEndTrigger
+  | Extract<ShapeShiftRevertTrigger, { readonly kind: "dismissed_by_target" }>;
+
 export function describeEarlyEnd(
-  triggers: ReadonlyArray<DurationEndTrigger> | undefined,
+  triggers: ReadonlyArray<EarlyEndTrigger> | undefined,
 ): string {
   if (triggers === undefined || triggers.length === 0) return "";
-  const names = triggers.map(describeDurationEndTrigger).join(", ");
+  const names = triggers.map(describeEarlyEndTrigger).join(", ");
   return `\nor early on: ${names}`;
 }
 
@@ -1068,7 +1074,9 @@ const DURATION_END_TRIGGER_LABELS = {
   string
 >;
 
-function describeDurationEndTrigger(trigger: DurationEndTrigger): string {
+function describeEarlyEndTrigger(trigger: EarlyEndTrigger): string {
+  if (trigger.kind === "dismissed_by_target")
+    return `dismissed_by_target:${trigger.action}`;
   if (trigger.kind === "spell_has_dealt_total_damage") {
     return `spell has dealt ${trigger.amount} damage`;
   }

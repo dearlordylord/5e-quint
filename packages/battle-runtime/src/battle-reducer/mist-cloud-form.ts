@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MIST_CLOUD_FORM
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-mist-cloud-form
 //
-// What a creature that a spell turned into a misty cloud can't do.
+// What a creature that a spell or a potion turned into a misty cloud can't do.
 // RAW: .references/srd-5.2.1/spells.md, "Gaseous Form" ("The target can't talk
 // or manipulate objects, and any objects it was carrying or holding can't be
 // dropped, used, or otherwise interacted with. Finally, the target can't attack
@@ -248,6 +248,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   endTurn: null,
   endConcentration: null,
   endOngoingFeature: null,
+  endMistCloudFormWithBonusAction: null,
   startSpellCasting: "castSpell",
   continueSpellCasting: "castSpell",
   move: null,

@@ -160,10 +160,17 @@ export type UnhinderedMovementEffect = BattleSpellEffectBase & {
 /**
  * A spell's shape-shift into a misty cloud (Gaseous Form). It can't attack,
  * cast spells or handle objects, and moves only by the Fly Speed that the same
- * casting grants. Talking, narrow openings and liquids are the table's.
+ * source grants. Talking, narrow openings and liquids are the table's.
  */
-export type MistCloudFormEffect = BattleSpellEffectBase & {
+export type MistCloudFormEffect =
+  | MistCloudFormOfCasting
+  | MistCloudFormOfPotion;
+type MistCloudFormEffectBase = BattleSpellEffectBase & {
   readonly kind: "mistCloudForm";
+};
+export type MistCloudFormOfCasting = MistCloudFormEffectBase & {
+  /** What it costs the creature to end the form on itself. */
+  readonly dismissal: "magicAction";
   /** The level it was cast at, which Dispel Magic reads. */
   readonly sourceSpellLevel: BattleSpellEffectLevel;
   readonly expiresAt: Extract<
@@ -171,6 +178,15 @@ export type MistCloudFormEffect = BattleSpellEffectBase & {
     { readonly kind: "concentration" }
   >;
 };
+/** A potion gives the spell's effect without a spell, so the form has no level. */
+type MistCloudFormOfPotion = MistCloudFormEffectBase & {
+  readonly dismissal: "bonusAction";
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+};
+export type MistCloudFormDismissal = MistCloudFormEffect["dismissal"];
 /**
  * The spell that keeps a creature it brought into the battle there, on that
  * creature. Once this effect is gone the creature disappears, at once or after it
