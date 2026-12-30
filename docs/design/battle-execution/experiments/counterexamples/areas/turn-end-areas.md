@@ -1,0 +1,89 @@
+# Several things act as one creature's turn ends
+
+A creature ends its turn in two or more standing areas, or drops there and
+leaves the battle. What is still asked, who puts it in order, and whose turn
+comes next?
+
+This page answers violations 1 and 2 of the [record](README.md). The layer is
+the Battle Runtime, then Quint, then a game through MCP. The tables of expected
+results were written from the rules before any code changed.
+
+## Rules
+
+- `spells.md:2902`, Grease: "A creature that enters the area or ends its turn
+  there must also succeed on that save or fall Prone."
+- `spells.md:2526`, Flaming Sphere: "Any creature that ends its turn within 5
+  feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a
+  failed save or half as much damage on a successful one."
+- `spells.md:3976`, Moonbeam, asks its save of a creature that "ends its turn
+  there".
+- `rules-glossary.md:1297`, Simultaneous Effects: "If two or more things happen at
+  the same time on a turn, the person at the game table—player or GM—whose turn it
+  is decides the order in which those things happen."
+- `spells.md:254`, Combining Spell Effects: "the effects of the same spell cast
+  multiple times don't combine. Instead, the most potent effect [...] applies while
+  their durations overlap." A107 already reads this for areas: castings of one
+  spell that hold a creature at once share one save, and "Different spells still
+  apply independently."
+- `spells.md:2297`, Find Familiar: "When the familiar drops to 0 Hit Points, it
+  disappears."
+- `playing-the-game.md:889`: "Each participant in the battle takes a turn in
+  Initiative order."
+- A73: a dead creature "makes no rolls, saves, or choices", and "the remainder of
+  that turn passes to the next living participant".
+
+The first three sentences each ask their own save, and the fourth orders them. It
+drops none. So the turn is over once each of them is settled, and Initiative then
+moves on by one creature.
+
+## Who puts them in order
+
+The person whose turn it is. No fixed order is lawful as a rule of the engine.
+
+| What is due at one turn's end                          | Is the order asked today?                                 |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| Two areas                                              | It should be: the person picks which save to report first |
+| An area, and a repeated save such as Hold Person's     | No. The areas come first, then the creature's own saves   |
+| A repeated save and a due damage, such as Acid Arrow's | Only when a Monk's Self-Restoration is due                |
+
+The second row matters. A Paralyzed creature fails the Sphere's Dexterity save
+automatically. If it first shakes off Hold Person, it can roll.
+
+## Expected results
+
+A Fighter A has 40 Hit Points. Each failed save against the Sphere or Moonbeam
+deals 8. A row holds in one run and with a save and restore at each question and
+between two saves. B is the next in Initiative.
+
+| #   | Scene at A's turn end                                                   | Questions                               | Result                                  |
+| --- | ----------------------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
+| 1   | One Wizard's Grease and Sphere, either first                            | Both saves, one damage                  | 32, Prone, B's turn                     |
+| 2   | A Wizard's Sphere and a Druid's Moonbeam, either first                  | Both saves, both damages                | 24, B's turn                            |
+| 3   | Spheres of two Wizards                                                  | One save, one damage                    | 32, B's turn                            |
+| 4   | Grease, Sphere and Moonbeam, in any order                               | Three saves, two damages                | 24, Prone, B's turn                     |
+| 5   | A stands in the Sphere's reach only, and Grease lies elsewhere          | The Sphere's, then End Turn             | 32, not Prone, B's turn                 |
+| 6   | Between the two saves                                                   | No Move, attack, action or Bonus Action | A's turn is still the current one       |
+| 7   | Hold Person on A, Sphere and Grease; the Wisdom save succeeds           | Both areas, then one Wisdom save        | 32, Prone, not Paralyzed                |
+| 8   | A has 8 Hit Points. Sphere, then Moonbeam                               | Both saves, both damages                | 0, dying, one failure                   |
+| 9   | A has 1 of 7 Hit Points. Sphere, then Moonbeam                          | The Sphere's only                       | Dead, B's turn                          |
+| 10  | A's own Sphere and a Druid's Moonbeam. Moonbeam first, A loses the save | Moonbeam's, then Concentration          | 32. The Sphere is gone and asks nothing |
+| 11  | The same, Sphere first, and A loses its Concentration to it             | The Sphere's, Concentration, Moonbeam's | 24                                      |
+| 12  | As 10, and A has 8 Hit Points                                           | Moonbeam's only                         | Dying, no failure. The Sphere is gone   |
+| 13  | A Warlock may answer the first damage with Hellish Rebuke               | The Reaction, then the second save      | Both damages, whatever the Rebuke did   |
+| 14  | Command's Grovel makes A end its turn beside the Sphere                 | The Sphere's save and damage            | 32, Prone, B's turn                     |
+
+Scene 13 needs a Reaction window at this damage. If the engine opens none
+([#1223](https://github.com/dearlordylord/5e-quint/issues/1223)), the repair
+must not close the way to it. That window belongs to other work.
+
+| #   | Who drops at its own turn's end                | Next turn                                                     |
+| --- | ---------------------------------------------- | ------------------------------------------------------------- |
+| 15  | A Cat (familiar), by the Sphere or by Moonbeam | B's                                                           |
+| 16  | The Cat, with another area on the battlefield  | B's. The Cat is gone, so nothing more is asked                |
+| 17  | A monster that dies                            | B's                                                           |
+| 18  | A character that falls Unconscious             | B's                                                           |
+| 19  | The Cat, last in the round                     | The first creature's, one round later. Durations go down by 1 |
+| 20  | The Cat, and the creature after it is dead     | The one after the dead creature                               |
+| 21  | The Cat, and the creature after it is dying    | The dying creature's, with its Death Saving Throw             |
+
+An effect that lasts "until the end of" the Cat's turn has ended in all of these.
