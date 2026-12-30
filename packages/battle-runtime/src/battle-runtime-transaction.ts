@@ -2084,8 +2084,18 @@ function restoreContinuationCheckpoints(
   return Result.succeed({ identities, identity });
 }
 
-export function restoreBattleRuntimeContinuation(
+function copySavedContinuation(
   continuation: BattleRuntimeContinuation,
+): Result.Result<BattleRuntimeContinuation, string> {
+  try {
+    return Result.succeed(ownedFrozenClone(continuation));
+  } catch {
+    return Result.fail("The saved Battle continuation cannot be copied.");
+  }
+}
+
+export function restoreBattleRuntimeContinuation(
+  unownedContinuation: BattleRuntimeContinuation,
   statBlockCatalog?: BattleStatBlockExecutionCatalog,
   procedureDependencies: BattleProcedureDependencies = new Map(),
   moveDamageDependencies: MoveDamageDependencies = new Map(),
@@ -2097,6 +2107,7 @@ export function restoreBattleRuntimeContinuation(
   string
 > {
   return Result.gen(function* () {
+    const continuation = yield* copySavedContinuation(unownedContinuation);
     // The Move names its implementation, so its absence refuses every replay.
     const moveDamageRoute = yield* MoveDamageRoute.bind(
       yield* savedMoveDamageImplementation(continuation),
