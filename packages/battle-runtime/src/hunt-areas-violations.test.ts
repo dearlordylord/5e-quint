@@ -44,6 +44,7 @@ import {
   firstEndures,
   hp,
   inArea,
+  inOrder,
   keeps,
   lifeOf,
   nextTurnOf,
@@ -355,6 +356,7 @@ describe.each(MODES)(
           cast(session, "burning_hands"),
           {
             savingThrowOutcome: allFail(W, ...ORDERS[order]),
+            simultaneousDamageOrder: inOrder(...ORDERS[order]),
             rolledDice: (hole) => dice(hole, [3, 3, 2]),
           },
           { restore },
@@ -385,6 +387,7 @@ describe.each(MODES)(
               ],
               W,
             ),
+          simultaneousDamageOrder: inOrder(A, B),
           rolledDice: (hole) => dice(hole, [3], [3, 3]),
         },
         { restore },
@@ -413,6 +416,7 @@ describe.each(MODES)(
           exhale.subject,
           {
             savingThrowOutcome: allFail(W, ...ORDERS[order]),
+            simultaneousDamageOrder: inOrder(...ORDERS[order]),
             rolledDice: (hole) => dice(hole, [3, 3, 2]),
           },
           { restore },

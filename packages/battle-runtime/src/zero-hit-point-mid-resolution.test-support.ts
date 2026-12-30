@@ -5,7 +5,6 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
@@ -20,7 +19,6 @@ import {
   resolveBattleSubject,
   attackRollFill,
   characterSeed,
-  concentrationSavingThrowFill,
   damageRollFillWithGroups,
   defaultArmorClassState,
   requireHole,
@@ -37,7 +35,6 @@ import {
   battleReducerStartRouteEvent,
   discoverBattleActCandidates,
   spellId,
-  type BattleHole,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
   type BattleState,
@@ -197,36 +194,14 @@ export function observeZeroHitPointMidResolutionPublicRoute(
   const firstDamageFill = damageRollFillWithGroups(firstDamage, [
     [firstBeamDamage],
   ]);
-  const pendingConcentration = resolveBattleSubject({
+  // The beam drops the concentrating source, so no save is asked.
+  const secondAttackResult = resolveBattleSubject({
     state: battle,
     subject,
     fills: [...targetFills, firstAttackFill, firstDamageFill],
   });
   route.push(
-    ...requireRouteEvents(pendingConcentration.routeEvents, "first damage"),
-  );
-  expect(pendingConcentration).toMatchObject({ tag: "needsHoles" });
-  if (pendingConcentration.tag !== "needsHoles") {
-    throw new Error("Expected Eldritch Blast to request Concentration saves.");
-  }
-  const concentrationFills = concentrationSavingThrowHoles(
-    battleResolutionHolesForTest(pendingConcentration),
-  ).map((hole) => concentrationSavingThrowFill(hole, true));
-  const secondAttackResult = resolveBattleSubject({
-    state: battle,
-    subject,
-    fills: [
-      ...targetFills,
-      firstAttackFill,
-      firstDamageFill,
-      ...concentrationFills,
-    ],
-  });
-  route.push(
-    ...requireRouteEvents(
-      secondAttackResult.routeEvents,
-      "concentration saving throw",
-    ),
+    ...requireRouteEvents(secondAttackResult.routeEvents, "first damage"),
   );
   const secondAttack = requireHole(secondAttackResult, "attackRoll");
   const secondAttackFill = attackRollFill(secondAttack, {
@@ -236,13 +211,7 @@ export function observeZeroHitPointMidResolutionPublicRoute(
   const secondDamageResult = resolveBattleSubject({
     state: battle,
     subject,
-    fills: [
-      ...targetFills,
-      firstAttackFill,
-      firstDamageFill,
-      ...concentrationFills,
-      secondAttackFill,
-    ],
+    fills: [...targetFills, firstAttackFill, firstDamageFill, secondAttackFill],
   });
   route.push(
     ...requireRouteEvents(secondDamageResult.routeEvents, "second attack"),
@@ -259,7 +228,6 @@ export function observeZeroHitPointMidResolutionPublicRoute(
         ...targetFills,
         firstAttackFill,
         firstDamageFill,
-        ...concentrationFills,
         secondAttackFill,
         secondDamageFill,
       ],
@@ -319,29 +287,11 @@ export function resolveEldritchBlast(
   const firstDamageFill = damageRollFillWithGroups(firstDamage, [
     [firstBeamDamage],
   ]);
-  const pendingConcentration = resolveBattleSubject({
-    state: state.battle,
-    subject,
-    fills: [...targetFills, firstAttackFill, firstDamageFill],
-  });
-  expect(pendingConcentration).toMatchObject({ tag: "needsHoles" });
-  if (pendingConcentration.tag !== "needsHoles") {
-    throw new Error("Expected Eldritch Blast to request Concentration saves.");
-  }
-  const concentrationFills = concentrationSavingThrowHoles(
-    battleResolutionHolesForTest(pendingConcentration),
-  ).map((hole) => concentrationSavingThrowFill(hole, true));
-  expect(concentrationFills).toHaveLength(1);
   const secondAttack = requireHole(
     resolveBattleSubject({
       state: state.battle,
       subject,
-      fills: [
-        ...targetFills,
-        firstAttackFill,
-        firstDamageFill,
-        ...concentrationFills,
-      ],
+      fills: [...targetFills, firstAttackFill, firstDamageFill],
     }),
     "attackRoll",
   );
@@ -357,7 +307,6 @@ export function resolveEldritchBlast(
         ...targetFills,
         firstAttackFill,
         firstDamageFill,
-        ...concentrationFills,
         secondAttackFill,
       ],
     }),
@@ -374,7 +323,6 @@ export function resolveEldritchBlast(
         ...targetFills,
         firstAttackFill,
         firstDamageFill,
-        ...concentrationFills,
         secondAttackFill,
         secondDamageFill,
       ],
@@ -473,25 +421,6 @@ export function battleWithConcentratingShieldOfFaithSource(): BattleState {
     ownerId: secondSkeletonId,
     effect: shieldOfFaithEffect,
   });
-}
-
-export function concentrationSavingThrowHoles(
-  holes: readonly BattleHole[],
-): readonly Extract<
-  BattleHole,
-  { readonly kind: "concentrationSavingThrow" }
->[] {
-  const concentrationHoles = holes.filter(
-    (
-      hole,
-    ): hole is Extract<
-      BattleHole,
-      { readonly kind: "concentrationSavingThrow" }
-    > => hole.kind === "concentrationSavingThrow",
-  );
-  return [
-    ...new Map(concentrationHoles.map((hole) => [hole.holeId, hole])).values(),
-  ];
 }
 
 export function zeroHitPointMidResolutionProjection(

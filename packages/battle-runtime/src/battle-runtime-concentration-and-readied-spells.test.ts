@@ -811,7 +811,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     });
   });
 
-  test("attack damage disposition replay accepts the following Concentration save", () => {
+  test("a knocked out creature loses its Concentration without a save", () => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-knock-out-concentration-damage"),
       combatants: [
@@ -875,21 +875,6 @@ describe("battle runtime: Concentration and readied spells", () => {
       }),
       "attackDamageDisposition",
     );
-    const needsConcentration = resolveBattleSubject({
-      state: goblinTurn.state,
-      subject,
-      fills: [
-        targetFill(target, wizardId),
-        attackRollFill(roll, { total: 14, naturalD20: 10 }),
-        damageRollFill(damage, 3),
-        attackDamageDispositionFill(disposition, { kind: "knockOut" }),
-      ],
-    });
-    const concentration = requireHole(
-      needsConcentration,
-      "concentrationSavingThrow",
-    );
-
     const completed = resolveBattleSubject({
       state: goblinTurn.state,
       subject,
@@ -898,7 +883,6 @@ describe("battle runtime: Concentration and readied spells", () => {
         attackRollFill(roll, { total: 14, naturalD20: 10 }),
         damageRollFill(damage, 3),
         attackDamageDispositionFill(disposition, { kind: "knockOut" }),
-        concentrationSavingThrowFill(concentration, true),
       ],
     });
 

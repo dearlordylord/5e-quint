@@ -44,8 +44,8 @@ module battleRuntimeZeroHitPointMidResolutionTests {
   run test_damage_to_the_ally_asks_for_no_save_and_leaves_the_shield = {
     val struck = resolveBeamDamage(shielded, ShieldedAlly, 5, false, false)
     all {
-      assert(beamNeedsConcentrationSave(shielded, ShieldSource)),
-      assert(not(beamNeedsConcentrationSave(shielded, ShieldedAlly))),
+      assert(beamNeedsConcentrationSave(shielded, ShieldSource, 1)),
+      assert(not(beamNeedsConcentrationSave(shielded, ShieldedAlly, 1))),
       assert(struck.ally.vitals.hitPoints == 7),
       assert(struck.shieldUp),
     }
@@ -57,7 +57,7 @@ module battleRuntimeZeroHitPointMidResolutionTests {
     val dead = resolveBeamDamage(struck, ShieldSource, 6, true, true)
     all {
       assert(deathSavingThrowFailures(dropped.source.deathSavingThrows) == 0),
-      assert(not(beamNeedsConcentrationSave(dropped, ShieldSource))),
+      assert(not(beamNeedsConcentrationSave(dropped, ShieldSource, 6))),
       assert(deathSavingThrowFailures(struck.source.deathSavingThrows) == 1),
       assert(dead.source.vitals.dead),
     }

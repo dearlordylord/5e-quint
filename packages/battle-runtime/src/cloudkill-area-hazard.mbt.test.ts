@@ -718,11 +718,12 @@ describe("Cloudkill area-hazard MBT parity", () => {
   });
 
   it.each([
-    ["a failed Concentration save", 40, false, 35],
-    ["the caster's fall to 0 Hit Points", 5, true, 0],
+    ["a failed Concentration save", 40, 35],
+    // rules-glossary.md:459: no save can keep the Concentration then.
+    ["the caster's fall to 0 Hit Points", 5, 0],
   ])(
     "ends with %s before it reaches the next creature",
-    (_reason, hitPoints, succeeded, left) => {
+    (_reason, hitPoints, left) => {
       const asked = afterDamageRoll(
         afterSavingThrow(
           cloudMovingOnto(["caster", "secondary"], { caster: hitPoints }),
@@ -731,12 +732,11 @@ describe("Cloudkill area-hazard MBT parity", () => {
         2,
         2,
       );
-      expect(projection(asked).question).toEqual({
-        kind: "concentration",
-        dc: 10,
-      });
+      expect(projection(asked).question).toEqual(
+        left === 0 ? null : { kind: "concentration", dc: 10 },
+      );
       expect(
-        projection(afterConcentrationSave(asked, succeeded)),
+        projection(left === 0 ? asked : afterConcentrationSave(asked, false)),
       ).toMatchObject({
         question: null,
         casterConcentrating: false,

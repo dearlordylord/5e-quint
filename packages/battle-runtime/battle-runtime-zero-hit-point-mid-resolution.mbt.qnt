@@ -212,7 +212,7 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
     match qQuestion {
       | BeamDamageRoll(hit) => {
           val damage = if (hit.critical) 2 * face else face
-          if (beamNeedsConcentrationSave(qBeams, qAimed.head()))
+          if (beamNeedsConcentrationSave(qBeams, qAimed.head(), damage))
             ask(SourceConcentrationSave({
               critical: hit.critical,
               damage: damage,

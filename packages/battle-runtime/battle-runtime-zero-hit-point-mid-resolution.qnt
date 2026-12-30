@@ -120,8 +120,14 @@ module battleRuntimeZeroHitPointMidResolution {
       criticalThreshold: beamCriticalThreshold,
     })
 
-  pure def beamNeedsConcentrationSave(state: BeamSequenceState, target: BeamTarget): bool =
-    target == ShieldSource and state.shieldUp
+  // A source that drops is Incapacitated, so no save can keep the shield.
+  pure def beamNeedsConcentrationSave(
+    state: BeamSequenceState,
+    target: BeamTarget,
+    damage: int,
+  ): bool =
+    target == ShieldSource and state.shieldUp and
+    damage < state.source.vitals.hitPoints
 
   pure def beamCreatureAfterDamage(
     creature: BeamCreature,

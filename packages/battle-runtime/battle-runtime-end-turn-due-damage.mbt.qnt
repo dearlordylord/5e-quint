@@ -71,7 +71,10 @@ module battleRuntimeEndTurnDueDamageMbt {
       [LaughterSave, ConcentrationSave, Endurance].select(question =>
         match question {
           | LaughterSave => creature.affliction == Laughing
-          | ConcentrationSave => creature.affliction == Concentrating
+          // No save can keep a Concentration that the drop itself ends.
+          | ConcentrationSave =>
+              creature.affliction == Concentrating
+                and (creature.canEndure or not(dropsToZero(creature, creature.due[0])))
           | Endurance => creature.canEndure and dropsToZero(creature, creature.due[0])
           | _ => false
         }

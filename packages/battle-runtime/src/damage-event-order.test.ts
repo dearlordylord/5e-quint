@@ -9,6 +9,7 @@ import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
   battleId,
+  battleResolutionHolesForTest,
   resolveBattleSubject,
   targetFill,
 } from "./battle-runtime.test-support.ts";
@@ -195,13 +196,14 @@ describe.each(MODES)(
       );
     });
 
-    test("a third creature that nothing links to the others isn't named", () => {
-      const session = holding(opened(), { a: [B], b: [W], c: [C] });
-      for (const listed of [
-        [A, B, C],
-        [C, B, A],
-        [A, C, B],
-      ]) {
+    test.each([
+      ["A, B, C", [A, B, C]],
+      ["C, B, A", [C, B, A]],
+      ["A, C, B", [A, C, B]],
+    ] as const)(
+      "a third creature that nothing links to the others isn't named, listed %s",
+      (_name, listed) => {
+        const session = holding(opened(), { a: [B], b: [W], c: [C] });
         const played = burn(session, listed, {
           simultaneousDamageOrder: inOrder(A, B),
           concentrationSavingThrow: lost(A),
@@ -214,8 +216,8 @@ describe.each(MODES)(
           "c 10 +1d4",
         ]);
         expect(lives(played, A, B, C)).toEqual([32, 32, 32]);
-      }
-    });
+      },
+    );
 
     test("three that are linked are ordered together", () => {
       // B and C concentrate on Bless for somebody outside the area.
@@ -545,10 +547,12 @@ describe("an answer that isn't an order of these creatures is refused", () => {
     expect(session.state).toBe(before);
     expect(hp(session, A)).toBe(40);
     // The same question stands.
-    expect(answered([A, B])).toMatchObject({
-      tag: "needsHoles",
-      holes: [{ holeId: order.holeId }],
-    });
+    const again = answered([A, B]);
+    expect(
+      again.tag === "needsHoles"
+        ? battleResolutionHolesForTest(again).map(({ holeId }) => holeId)
+        : again.tag,
+    ).toEqual([order.holeId]);
   });
 
   test("comes twice, or when nothing is to be ordered", () => {

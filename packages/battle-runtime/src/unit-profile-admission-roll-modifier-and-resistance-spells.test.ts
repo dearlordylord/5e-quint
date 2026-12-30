@@ -30,7 +30,6 @@ import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
-  concentrationSavingThrowFill,
   testCharacterD20Statistics,
 } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -2058,31 +2057,11 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     const dispositionFill = attackDamageDispositionFill(disposition, {
       kind: "ordinaryDamage",
     });
-    const needsConcentration = resolveBattleSubject({
+    // It drops, so there is no save for its Concentration.
+    const resolved = resolveBattleSubject({
       state: needsDisposition.state,
       subject,
       fills: [attackFill, damageFill, reductionFill, dispositionFill],
-    });
-    expect(needsConcentration).toMatchObject({ tag: "needsHoles" });
-    if (needsConcentration.tag !== "needsHoles") {
-      throw new Error("Expected Opportunity Attack Concentration save hole.");
-    }
-    const concentration = requireHole(
-      battleResolutionHolesForTest(needsConcentration),
-      "concentrationSavingThrow",
-    );
-    expect(concentration).toMatchObject({ damageAmount: 1 });
-
-    const resolved = resolveBattleSubject({
-      state: needsConcentration.state,
-      subject,
-      fills: [
-        attackFill,
-        damageFill,
-        reductionFill,
-        dispositionFill,
-        concentrationSavingThrowFill(concentration, false),
-      ],
     });
 
     expect(resolved).toMatchObject({ tag: "resolved" });

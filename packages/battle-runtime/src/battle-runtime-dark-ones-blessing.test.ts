@@ -40,6 +40,7 @@ import type {
 } from "./battle-state-execution.ts";
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
 import { resolveDamageRelationshipSequence } from "./battle-reducer/damage-relationship-decisions.ts";
+import { inOrder } from "./hunt-areas-table.test-support.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
@@ -99,6 +100,21 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         "rolledDice",
       );
       fills.push(damageRollFillWithGroups(damage, [[3, 3, 3]]));
+      // The Temporary Hit Points come before or after the Warlock's own damage.
+      const unordered = replay();
+      fills.push(
+        inOrder(
+          enemyId,
+          warlockId,
+        )(
+          findHole(
+            unordered.tag === "needsHoles"
+              ? battleResolutionHolesForTest(unordered)
+              : [],
+            "simultaneousDamageOrder",
+          ),
+        ),
+      );
       const firstPending = replay();
       expect(firstPending).toMatchObject({ tag: "needsHoles" });
       const first = findHole(

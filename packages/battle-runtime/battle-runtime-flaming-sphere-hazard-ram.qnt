@@ -226,15 +226,22 @@ module battleRuntimeFlamingSphereHazardRam {
       | FlamingSphereDamageQuestion(asked) => {
           val damage = flamingSphereDamageAfterSave(rolled, asked.saveSucceeded)
           match asked.creature {
-            | FlamingSphereCaster =>
-                {
-                  ...battle,
-                  question: FlamingSphereConcentrationQuestion({
-                    trigger: asked.trigger,
-                    damage: damage,
-                    dc: concentrationSavingThrowDc(damage),
-                  }),
-                }
+            // rules-glossary.md:459: at 0 Hit Points the caster is Incapacitated,
+            // which ends its Concentration without a save.
+            | FlamingSphereCaster => {
+                val struck = { ...battle, caster: burned(battle.caster, damage) }
+                if (flamingSphereStanding(struck, FlamingSphereCaster))
+                  {
+                    ...battle,
+                    question: FlamingSphereConcentrationQuestion({
+                      trigger: asked.trigger,
+                      damage: damage,
+                      dc: concentrationSavingThrowDc(damage),
+                    }),
+                  }
+                else
+                  settleFlamingSphere(endFlamingSphereConcentration(struck), asked.trigger)
+              }
             | FlamingSphereFirstCreature =>
                 settleFlamingSphere(
                   { ...battle, first: burned(battle.first, damage) },
@@ -250,8 +257,7 @@ module battleRuntimeFlamingSphereHazardRam {
       | _ => battle
     }
 
-  // rules-glossary.md:457 and 459: a failed save ends Concentration, and so
-  // does the Incapacitated condition of a caster at 0 Hit Points.
+  // rules-glossary.md:457: a failed save ends Concentration.
   pure def answerFlamingSphereConcentration(
     battle: FlamingSphereBattle,
     succeeded: bool,
@@ -260,7 +266,7 @@ module battleRuntimeFlamingSphereHazardRam {
       | FlamingSphereConcentrationQuestion(asked) => {
           val struck = { ...battle, caster: burned(battle.caster, asked.damage) }
           settleFlamingSphere(
-            if (succeeded and flamingSphereStanding(struck, FlamingSphereCaster))
+            if (succeeded)
               struck
             else
               endFlamingSphereConcentration(struck),

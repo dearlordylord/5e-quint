@@ -65,6 +65,7 @@ const wizard = {
     "ray_of_frost",
     "burning_hands",
   ],
+  byQuestion: { equipment_purchase: ["weapon_dagger"] },
 } satisfies CharacterWishes;
 
 /** The cone catches both, listed holder first, and both fail. */

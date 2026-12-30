@@ -9,6 +9,7 @@
 // you can drop to 1 Hit Point instead."
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { describe, expect, test } from "vitest";
+import { inOrder } from "./hunt-areas-table.test-support.ts";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
@@ -375,6 +376,8 @@ const played = (
     }
     if (hole.kind === "concentrationSavingThrow")
       return concentrationSavingThrowFill(hole, savesLeft.shift() ?? true);
+    if (hole.kind === "simultaneousDamageOrder")
+      return inOrder(...caught)(hole);
     // An Orc that the cloud dropped starts its turn with one.
     if (hole.kind === "deathSavingThrow") return deathSavingThrowFill(hole, 10);
     if (hole.kind === "attackDamageDisposition") {

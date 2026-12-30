@@ -108,12 +108,15 @@ function damageOrder<Creature extends Damaged, Result>(
       readonly holeIds: readonly BattleHoleId[];
     }
   | UnansweredDamage {
-  const { creatures, damageRollHoleId, fills } = event;
+  const { creatures } = event;
+  const given = fillsOfKind(event.fills, "simultaneousDamageOrder");
   const linked = creaturesWhoseOrderMatters(event);
   const [first, second, ...rest] = linked.map(({ targetId }) => targetId);
   if (first === undefined || second === undefined)
-    return { tag: "ok", creatures, holeIds: [] };
-  const key = `battle:damage-order:${damageRollHoleId}`;
+    return given.length === 0
+      ? { tag: "ok", creatures, holeIds: [] }
+      : { tag: "invalid", message: "This damage asks for no order." };
+  const key = `battle:damage-order:${event.damageRollHoleId}`;
   const hole: BattleSimultaneousDamageOrderHole = {
     kind: "simultaneousDamageOrder",
     holeId: holeId(key),
@@ -123,12 +126,14 @@ function damageOrder<Creature extends Damaged, Result>(
     actorId: currentActorId(event.state),
     damagedIds: [first, second, ...rest],
   };
-  const fill = fillsOfKind(fills, "simultaneousDamageOrder").find(
-    (order) => order.holeId === hole.holeId,
-  );
+  const [fill, ...others] = given;
   if (fill === undefined) return { tag: "needsHoles", holes: [hole] };
   const { damagedIds } = fill.value;
-  if (!listsEachOnce(damagedIds, hole.damagedIds))
+  if (
+    others.length > 0 ||
+    fill.holeId !== hole.holeId ||
+    !listsEachOnce(damagedIds, hole.damagedIds)
+  )
     return {
       tag: "invalid",
       message: "The damage order must list each creature it asks about once.",

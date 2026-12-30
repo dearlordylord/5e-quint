@@ -97,15 +97,8 @@ module battleRuntimeZeroHitPointMidResolutionRouteMbt {
         .append(
           resolveSpellAttackProcedure(
             RolledDiceFillKind,
-            Set(ConcentrationSavingThrowHoleKind),
-            BattleHitPointAndZeroHpLifecycleOwner,
-          )
-        )
-        .append(
-          resolveSpellAttackProcedure(
-            ConcentrationSavingThrowFillKind,
             Set(AttackRollHoleKind, RolledDiceHoleKind),
-            BattleConcentrationOwner,
+            BattleHoleFrontierOwner,
           )
         )
         .append(resolveTeardown(BattleConditionLifecycleOwner))

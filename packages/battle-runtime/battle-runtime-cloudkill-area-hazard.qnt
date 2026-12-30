@@ -589,7 +589,21 @@ module battleRuntimeCloudkillAreaHazard {
                       data.savingThrowSucceeded,
                     ),
                   )
-                  if (data.target == CloudkillCaster and state.casterConcentrating)
+                  val resolution = cloudkillTransactionResolution(transaction)
+                  if (data.target != CloudkillCaster or not(state.casterConcentrating))
+                    cloudkillTransactionWithPendingTargets(
+                      { ...state, pending: NoCloudkillPendingResolution },
+                      data.trigger,
+                      transaction,
+                    )
+                  // A caster that the damage drops to 0 Hit Points is
+                  // Incapacitated, which ends Concentration without a save.
+                  else if (state.casterHitPoints <= resolution.casterDamage)
+                    endCloudkill(
+                      commitCloudkillStagedResolution(state, resolution),
+                      CloudkillSourceDamageEndedConcentration,
+                    )
+                  else
                     {
                       ...state,
                       pending: CloudkillConcentrationSavingThrowPending({
@@ -597,31 +611,19 @@ module battleRuntimeCloudkillAreaHazard {
                         transaction: transaction,
                       }),
                     }
-                  else
-                    cloudkillTransactionWithPendingTargets(
-                      { ...state, pending: NoCloudkillPendingResolution },
-                      data.trigger,
-                      transaction,
-                    )
                 }
             | _ => state
           }
       | _ => state
     }
 
-  // A caster that the damage drops to 0 Hit Points is Incapacitated, which ends
-  // Concentration even when the save succeeded.
   pure def resolveCloudkillSourceConcentrationSavingThrow(
     state: CloudkillSemanticState,
     succeeded: bool,
   ): CloudkillSemanticState =
     match state.pending {
       | CloudkillConcentrationSavingThrowPending(data) =>
-          if (
-            succeeded and
-            state.casterHitPoints >
-              cloudkillTransactionResolution(data.transaction).casterDamage
-          )
+          if (succeeded)
             cloudkillTransactionWithPendingTargets(
               { ...state, pending: NoCloudkillPendingResolution },
               data.trigger,

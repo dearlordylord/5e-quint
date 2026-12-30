@@ -169,7 +169,8 @@ module battleRuntimeInsectPlagueAreaHazard {
     }
 
   // :3379, "or half as much damage on a successful one". Only the caster
-  // concentrates.
+  // concentrates. rules-glossary.md:459: at 0 Hit Points it is Incapacitated,
+  // which ends its Concentration without a save.
   pure def answerInsectPlagueDamage(battle: InsectPlagueBattle, rolled: int): InsectPlagueBattle =
     match battle.question {
       | InsectPlagueDamageQuestion(asked) => {
@@ -180,14 +181,19 @@ module battleRuntimeInsectPlagueAreaHazard {
             question: NoInsectPlagueQuestion,
           }
           match asked.creature {
-            | AreaCaster =>
-                {
-                  ...battle,
-                  question: InsectPlagueConcentrationQuestion({
-                    damage: damage,
-                    dc: concentrationSavingThrowDc(damage),
-                  }),
-                }
+            | AreaCaster => {
+                val struck = { ...saved, caster: insectPlagueDamaged(battle.caster, damage) }
+                if (insectPlagueStanding(struck, AreaCaster))
+                  {
+                    ...battle,
+                    question: InsectPlagueConcentrationQuestion({
+                      damage: damage,
+                      dc: concentrationSavingThrowDc(damage),
+                    }),
+                  }
+                else
+                  endInsectPlagueConcentration(struck)
+              }
             | FirstCreature => { ...saved, first: insectPlagueDamaged(battle.first, damage) }
             | SecondCreature => { ...saved, second: insectPlagueDamaged(battle.second, damage) }
           }
@@ -195,8 +201,7 @@ module battleRuntimeInsectPlagueAreaHazard {
       | _ => battle
     }
 
-  // rules-glossary.md:457 and 459: a failed save ends Concentration, and so
-  // does the Incapacitated condition of a caster at 0 Hit Points.
+  // rules-glossary.md:457: a failed save ends Concentration.
   pure def answerInsectPlagueConcentration(
     battle: InsectPlagueBattle,
     succeeded: bool,
@@ -209,7 +214,7 @@ module battleRuntimeInsectPlagueAreaHazard {
             question: NoInsectPlagueQuestion,
             caster: insectPlagueDamaged(battle.caster, asked.damage),
           }
-          if (succeeded and insectPlagueStanding(struck, AreaCaster))
+          if (succeeded)
             struck
           else
             endInsectPlagueConcentration(struck)

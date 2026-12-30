@@ -660,23 +660,10 @@ describe("battle runtime: Eldritch Blast", () => {
       "rolledDice",
     );
     const firstDamageFill = damageRollFillWithGroups(firstDamage, [[4]]);
-    const concentration = requireHole(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [...targetFills, firstAttackFill, firstDamageFill],
-      }),
-      "concentrationSavingThrow",
-    );
     const nextBeam = resolveBattleSubject({
       state,
       subject: act.subject,
-      fills: [
-        ...targetFills,
-        firstAttackFill,
-        firstDamageFill,
-        concentrationSavingThrowFill(concentration, true),
-      ],
+      fills: [...targetFills, firstAttackFill, firstDamageFill],
     });
 
     expect(

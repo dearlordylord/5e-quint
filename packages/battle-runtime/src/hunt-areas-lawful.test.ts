@@ -33,6 +33,7 @@ import {
   firstEndures,
   hp,
   inArea,
+  inOrder,
   keeps,
   lifeOf,
   loses,
@@ -702,6 +703,7 @@ describe.each(MODES)(
           cast(turn, "fireball"),
           {
             savingThrowOutcome: allFail(W, ...caught),
+            simultaneousDamageOrder: inOrder(...caught),
             rolledDice: (hole) => dice(hole, ONES),
             concentrationSavingThrow: loses,
           },

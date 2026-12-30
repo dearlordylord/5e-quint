@@ -390,13 +390,11 @@ describe.each(MODES)(
       expect(burned(A_FIRST)).toEqual([
         "savingThrowOutcome",
         "rolledDice",
-        "simultaneousDamageOrder",
         "concentrationSavingThrow",
       ]);
       expect(burned(B_FIRST)).toEqual([
         "savingThrowOutcome",
         "rolledDice",
-        "simultaneousDamageOrder",
         "savingThrowOutcome",
         "concentrationSavingThrow",
       ]);

@@ -528,9 +528,10 @@ export function zeroHitPointSpellEffectTeardownRouteForResolution(
   fill: BattleFill,
   result: BattleResolutionResult,
 ): readonly BattleReducerRouteEvent[] {
-  if (battleFillKind(fill) !== "concentrationSavingThrow") {
-    return [];
-  }
+  // The fill that ends the Concentration: the first damage roll, whose drop
+  // asks for no save, or the save of a creature that could stay up.
+  const [firstRoll] = input.fills.filter(({ kind }) => kind === "rolledDice");
+  if (fill.kind !== "concentrationSavingThrow" && fill !== firstRoll) return [];
   if (result.tag === "invalid") {
     return [];
   }

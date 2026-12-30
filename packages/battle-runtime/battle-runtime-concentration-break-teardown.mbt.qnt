@@ -297,6 +297,12 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     }
   }
 
+  // rules-glossary.md:459: a caster that the damage drops to 0 Hit Points is
+  // Incapacitated, so no save can keep its spell.
+  pure def owesSave(battle: ConcentrationBattle, strike: Strike): bool =
+    concentrates(battle, strike.creature)
+      and strike.damage < stateOf(battle, strike.creature).vitals.hitPoints
+
   // Deals the damage that asks for no save, up to the first that does. The cone
   // holds two creatures at most.
   pure def afterStrikes(
@@ -304,7 +310,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     strikes: List[Strike],
   ): { battle: ConcentrationBattle, question: Question } = {
     val reached = [1, 2].foldl({ battle: battle, due: strikes }, (now, _) =>
-      if (now.due.length() == 0 or concentrates(now.battle, now.due[0].creature)) now
+      if (now.due.length() == 0 or owesSave(now.battle, now.due[0])) now
       else {
         battle:
           afterDamage(now.battle, now.due[0].creature, now.due[0].damage, true),

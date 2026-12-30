@@ -80,15 +80,15 @@ module battleRuntimeInsectPlagueAreaHazardTests {
 
   run test_insect_plague_ends_with_the_casters_concentration = {
     val asked = struck(castInsectPlague(opened, 5), AreaCaster, false, 23)
-    val fallen = {
-      ...asked,
-      caster: { ...asked.caster, hitPoints: 23 },
-    }
+    val cast = castInsectPlague(opened, 5)
+    val fallen =
+      struck({ ...cast, caster: { ...cast.caster, hitPoints: 23 } }, AreaCaster, false, 23)
     all {
       assert(asked.question == InsectPlagueConcentrationQuestion({ damage: 23, dc: 11 })),
       assert(insectPlagueActive(answerInsectPlagueConcentration(asked, true))),
       assert(not(insectPlagueActive(answerInsectPlagueConcentration(asked, false)))),
-      assert(not(insectPlagueActive(answerInsectPlagueConcentration(fallen, true)))),
+      assert(not(insectPlagueActive(fallen))),
+      assert(fallen.question == NoInsectPlagueQuestion),
     }
   }
 

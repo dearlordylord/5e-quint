@@ -9,6 +9,7 @@ import {
 } from "@dnd/shared/mbt-runner";
 import { d20Roll, DieRollResult } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
+import { inOrder } from "./hunt-areas-table.test-support.ts";
 
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
@@ -465,7 +466,7 @@ function afterConeOfCold(
     },
   });
   const damage = askedHole(saved, "rolledDice");
-  return answered(
+  const rolled = answered(
     saved,
     damageRollFillWithGroups(damage, [
       [
@@ -474,6 +475,15 @@ function afterConeOfCold(
       ],
     ]),
   );
+  const order = rolled.pending?.holes.find(
+    ({ kind }) => kind === "simultaneousDamageOrder",
+  );
+  return order?.kind === "simultaneousDamageOrder"
+    ? answered(
+        rolled,
+        inOrder(...saves.map(({ creature }) => CREATURE_IDS[creature]))(order),
+      )
+    : rolled;
 }
 
 const afterConcentrationSave = (
@@ -1144,7 +1154,7 @@ describe("Concentration over several turns", () => {
       openedBattle({ current: 40, maximum: 60 }, STURDY),
       CREATURES,
     );
-    const asked = afterConeOfCold(
+    const dropped = afterConeOfCold(
       afterConeOfColdCast(
         afterCommand(afterCommand(blessed, "endTurn"), "endTurn"),
         5,
@@ -1156,7 +1166,6 @@ describe("Concentration over several turns", () => {
         otherDice: 6,
       },
     );
-    const dropped = afterConcentrationSave(asked, true);
     expect(concentrationShown(dropped)).toEqual(EVERYONE_UNAFFECTED);
   });
 

@@ -1353,20 +1353,42 @@ export function playFrozenFight(
     reading.check?.();
   }
 
+  /** The save of a Cleric that the shared damage dropped is never asked. */
+  function unaskedConcentrationSave(
+    meantFor: string,
+  ): BattleRuntimeTransactionOperation | undefined {
+    const next = table.frontier();
+    return meantFor === "a1.share.concentration" && next?.kind === "holes"
+      ? {
+          kind: "ordinarySubject",
+          subject: next.replaySubject,
+          fills: [
+            {
+              kind: "concentrationSavingThrow",
+              holeId: holeId(
+                "battle:concentration:saving-throw:cleric:shared-with:rogue",
+              ),
+              value: { succeeded: true, withoutRoll: true },
+            },
+          ],
+        }
+      : undefined;
+  }
+
   /** The frozen wrong answer, in the form the battle takes. */
   function frozenWrongAnswer({
     submitted: { meantFor, answer },
   }: WrongAnswer): BattleRuntimeTransactionOperation {
     // A question that this scene never asks was asked before it, or has no step.
-    const operation =
+    const operation: BattleRuntimeTransactionOperation | undefined =
       given.get(meantFor) ??
       (typeof answer === "string"
         ? undefined
-        : given.get(
+        : (given.get(
             meantFor.includes("concentration")
               ? "cleric: Concentration save"
               : "before",
-          ));
+          ) ?? unaskedConcentrationSave(meantFor)));
     if (operation === undefined && !everOffered.has(String(answer)))
       throw new Error(`Nothing was ever asked as ${meantFor}.`);
     const next = table.frontier();

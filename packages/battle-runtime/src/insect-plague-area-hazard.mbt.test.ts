@@ -435,15 +435,16 @@ describe("Insect Plague area-hazard MBT parity", TIMEOUT, () => {
     },
   );
 
-  // rules-glossary.md:459: at 0 Hit Points the caster is Incapacitated.
+  // rules-glossary.md:459: at 0 Hit Points the caster is Incapacitated, so
+  // there is no save.
   it("ends when its damage drops the caster to 0 Hit Points", () => {
-    const asked = damageOf(
+    const dropped = damageOf(
       swarmOver({ caster: 10 }),
       { creature: "caster", trigger: "appears" },
       false,
       [5, 2],
     );
-    expect(projection(afterConcentrationSave(asked, true))).toMatchObject({
+    expect(projection(dropped)).toMatchObject({
       hitPoints: { caster: 0 },
       swarms: [],
       obscuredAreas: [],
