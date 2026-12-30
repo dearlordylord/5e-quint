@@ -1,5 +1,7 @@
+import type { BattleProcedureRoute } from "../../battle-procedure-route.ts";
 import type {
   BattleActDiscoveryCandidate,
+  BattleInterruptCheckpoint,
   BattleResolutionResult,
   BattleState,
 } from "../../battle-state-execution.ts";
@@ -39,13 +41,28 @@ export type RegisteredSpellProcedureExecution<
   ) => BattleResolutionResult;
 };
 
+/** The release of a readied spell that a checkpoint gave to an implementation. */
+export type SelectedRelease = {
+  readonly checkpoint: BattleInterruptCheckpoint;
+  /** The implementation that the caller still has, which may not be that one. */
+  readonly route: BattleProcedureRoute | undefined;
+};
+
+export type SelectedReleaseExecution = Pick<BattleProcedureRoute, "resolve">;
+
+type ExecutionFor = {
+  <Procedure extends RegisteredSpellProcedure>(
+    procedure: Procedure,
+  ): RegisteredSpellProcedureExecution<Procedure>;
+  /** Resolves with the implementation that the checkpoint names, or refuses. */
+  (selected: SelectedRelease): SelectedReleaseExecution;
+};
+
 // Execution consumers depend on this authored-free port. The composition
 // boundary projects each execution entry from the canonical declarations;
 // callers never traverse the authored admission view or its mixed contract.
 export type SpellProcedureExecutionRegistry = {
-  readonly executionFor: <Procedure extends RegisteredSpellProcedure>(
-    procedure: Procedure,
-  ) => RegisteredSpellProcedureExecution<Procedure>;
+  readonly executionFor: ExecutionFor;
   readonly resolveStoredGlyph: (
     resolution: StoredGlyphSpellProcedureResolution,
   ) => BattleResolutionResult;

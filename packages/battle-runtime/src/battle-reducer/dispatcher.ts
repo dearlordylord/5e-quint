@@ -1,7 +1,7 @@
 import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
-import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
+import { isDeferredCoreReturn } from "../battle-core-wait.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -158,7 +158,6 @@ import {
   type AdmittedActiveInterruptProcedure,
   completeResolvedActiveInterruptForSubject,
   InterruptLifecycleExecution,
-  procedureRouteForInterrupt,
   resolveActiveInterruptProcedure,
   resolveInterruptLifecycleDecision,
 } from "./interrupt-lifecycle.ts";
@@ -313,6 +312,7 @@ import { resolveOpportunityAttackCommand } from "./opportunity-attacks.ts";
 import type {
   AdmittedBattleResolutionInput,
   AdmittedBonusActionStandardActionBattleResolutionInput,
+  BattleInterruptCheckpoint,
   BattleInterruptRouteOptions,
   BattleFill,
   BattleResolutionResult,
@@ -327,7 +327,7 @@ import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppr
 
 type ResolveBattleSubjectInternalOptions = {
   readonly moveDamageRoute: MoveDamageRoute;
-  readonly procedureRoute?: BattleProcedureRoute;
+  readonly procedureRoute: BattleProcedureRoute | undefined;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
   readonly attackResolvers: BattleAttackRouteResolvers;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
@@ -597,7 +597,7 @@ export function resolveAdmittedBattleSubject(
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
-    ...optionalProperty("procedureRoute", procedureRoute),
+    procedureRoute,
   });
 }
 
@@ -647,7 +647,7 @@ export function resolveAdmittedReplayContinuationSubject(
         attackResolvers,
         moveDamageRoute,
         interruptRouteOptions: admitted.interruptRouteOptions,
-        ...optionalProperty("procedureRoute", procedureRoute),
+        procedureRoute,
         ...optionalProperty(
           "settledAttackHitContinuation",
           admitted.interruptRouteOptions.attackHitOrderProgress === undefined
@@ -708,43 +708,9 @@ function resolveAdmittedActiveInterruptSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   moveDamageRoute: MoveDamageRoute,
-  battleObserverSenses?: BattleObserverSenses,
-  procedureRoute?: BattleProcedureRoute,
+  battleObserverSenses: BattleObserverSenses | undefined,
+  procedureRoute: BattleProcedureRoute | undefined,
 ): BattleResolutionResult {
-  const checkpoint = currentInterruptCheckpoint(admitted.input.state);
-  if (checkpoint?.activeInterrupt?.procedureRouteId !== undefined) {
-    const route = procedureRouteForInterrupt(
-      checkpoint,
-      admitted.input.subject,
-      procedureRoute,
-    );
-    if (
-      route === undefined ||
-      route.id !== checkpoint.activeInterrupt.procedureRouteId
-    )
-      return invalidResult(
-        admitted.input.state,
-        "staleSubject",
-        "The selected procedure route is unavailable.",
-      );
-    return (
-      bindCorePause(
-        route.resolve({
-          ...admitted,
-          input: {
-            ...admitted.input,
-            ...optionalProperty("battleObserverSenses", battleObserverSenses),
-          },
-        }),
-        route,
-      ) ??
-      invalidResult(
-        admitted.input.state,
-        "staleSubject",
-        "The selected Core call did not open its native response window.",
-      )
-    );
-  }
   return resolveBattleSubjectInternal(
     {
       ...admitted.input,
@@ -755,7 +721,7 @@ function resolveAdmittedActiveInterruptSubject(
       attackResolvers,
       moveDamageRoute,
       interruptRouteOptions: admitted.interruptRouteOptions,
-      ...optionalProperty("procedureRoute", procedureRoute),
+      procedureRoute,
     },
   );
 }
@@ -764,8 +730,8 @@ function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   moveDamageRoute: MoveDamageRoute,
-  battleObserverSenses?: BattleObserverSenses,
-  procedureRoute?: BattleProcedureRoute,
+  battleObserverSenses: BattleObserverSenses | undefined,
+  procedureRoute: BattleProcedureRoute | undefined,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -800,8 +766,8 @@ function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   moveDamageRoute: MoveDamageRoute,
-  battleObserverSenses?: BattleObserverSenses,
-  procedureRoute?: BattleProcedureRoute,
+  battleObserverSenses: BattleObserverSenses | undefined,
+  procedureRoute: BattleProcedureRoute | undefined,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
     replayContinuationExecution(
@@ -819,8 +785,8 @@ function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   moveDamageRoute: MoveDamageRoute,
-  battleObserverSenses?: BattleObserverSenses,
-  procedureRoute?: BattleProcedureRoute,
+  battleObserverSenses: BattleObserverSenses | undefined,
+  procedureRoute: BattleProcedureRoute | undefined,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -846,12 +812,40 @@ function resolveBattleSubjectInternal(
       resolveNormalizedBattleSubject(input, options),
     );
   }
+  const selected = selectedReleaseCheckpoint(input);
+  if (selected !== undefined)
+    return options.executionRegistry
+      .executionFor({ checkpoint: selected, route: options.procedureRoute })
+      .resolve({
+        input,
+        interruptRouteOptions: options.interruptRouteOptions,
+      });
   return resolveWithFrightenedRollQualification(input, (qualified) =>
     withEndedOngoingFeatureFlightFallCleanup(
       qualified.state,
       resolveNormalizedBattleSubject(qualified, options),
     ),
   );
+}
+
+/**
+ * The checkpoint that gave this subject to a selected implementation. It is read
+ * from the battle, so a caller that has lost the implementation cannot go on
+ * with the native one.
+ */
+function selectedReleaseCheckpoint({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): BattleInterruptCheckpoint | undefined {
+  return state.interruptStack
+    .flatMap((entry) =>
+      entry.kind === "interruptCheckpoint" ? [entry.frame] : [],
+    )
+    .find(
+      ({ activeInterrupt }) =>
+        activeInterrupt?.procedureRouteId !== undefined &&
+        sameBattleSubject(activeInterrupt.subject, subject),
+    );
 }
 
 function resolveNormalizedBattleSubject(
@@ -2493,6 +2487,7 @@ export function resolveBattleInterrupt(
     executionRegistry,
     attackResolvers,
     MoveDamageRoute.native,
+    undefined,
   );
 }
 
@@ -2501,7 +2496,7 @@ export function resolveRoutedBattleInterrupt(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   moveDamageRoute: MoveDamageRoute,
-  procedureRoute?: BattleProcedureRoute,
+  procedureRoute: BattleProcedureRoute | undefined,
 ): BattleResolutionResult {
   const outcome = resolveInterruptLifecycleDecision({
     ...input,

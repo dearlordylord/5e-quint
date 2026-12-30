@@ -1,0 +1,53 @@
+diff --git a/packages/battle-runtime/src/battle-procedure-route.ts b/packages/battle-runtime/src/battle-procedure-route.ts
+index 16f728bdd7..8b27cdd299 100644
+--- a/packages/battle-runtime/src/battle-procedure-route.ts
++++ b/packages/battle-runtime/src/battle-procedure-route.ts
+@@ -20,6 +20,8 @@ export type AdmittedSelectedProcedure = {
+ };
+ 
+ export type BattleProcedureRoute = BattleProcedureSelection & {
++  /** The selected release that this one interrupted, which goes on after it. */
++  readonly enclosing?: BattleProcedureRoute;
+   readonly checkpoint: InterruptCheckpointIdentity;
+   readonly coreWaitBinding?: CoreWaitBinding;
+   readonly resolve: (
+diff --git a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+index bcc76cdefa..973f6a69fa 100644
+--- a/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
++++ b/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts
+@@ -433,13 +433,11 @@ export function procedureRouteForInterrupt(
+   subject: BattleSubject,
+   route: BattleProcedureRoute | undefined,
+ ): BattleProcedureRoute | undefined {
+-  if (
+-    route === undefined ||
+-    route.checkpoint !== interruptCheckpointIdentity(frame) ||
+-    !sameBattleSubject(route.subject, subject)
+-  )
+-    return undefined;
+-  return route;
++  if (route === undefined) return undefined;
++  return route.checkpoint === interruptCheckpointIdentity(frame) &&
++    sameBattleSubject(route.subject, subject)
++    ? route
++    : procedureRouteForInterrupt(frame, subject, route.enclosing);
+ }
+ 
+ export function resolveInterruptLifecycleDecision(input: {
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index d36dea4806..46690c5e82 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -3747,7 +3747,11 @@ function transactionOperationWithProcedureRoute(
+   pending: PendingProcedureRoute | undefined,
+   selected: BattleProcedureRoute | undefined,
+ ): SubmittedOperation {
+-  const chosen = selected ?? input.procedureRoute ?? pending?.route;
++  const begun = selected ?? input.procedureRoute;
++  const chosen =
++    begun === undefined
++      ? pending?.route
++      : { ...begun, ...optionalProperty("enclosing", pending?.route) };
+   const top = pending?.coreWait?.top;
+   const route =
+     chosen === undefined ? undefined : procedureRouteWithCoreWait(chosen, top);
