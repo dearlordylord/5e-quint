@@ -128,10 +128,18 @@ export type Host<Step> = Readonly<{
   ) => Procedure<Step, boolean | undefined>;
   /** 8. All of it is one fact, with everything that follows from it. */
   damage: (cause: Cause, damages: readonly Damage[]) => Procedure<Step, void>;
-  /** 9. */
+  /**
+   * 9. `states` says as values what is true meanwhile, so that the battle can
+   * keep it as its own and read it later without the kernel or the rule.
+   */
   begin: (
     cause: Cause,
-    begun: Readonly<{ on: readonly Id[]; at: string; lasts: Lifetime }>,
+    begun: Readonly<{
+      on: readonly Id[];
+      at: string;
+      lasts: Lifetime;
+      states: readonly Clause["statement"][];
+    }>,
   ) => Procedure<Step, void>;
   /**
    * 10. All that is owed has been collected. These are over now, and so is

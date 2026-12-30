@@ -7,7 +7,6 @@ import type { Path } from "../prototype/identity";
 import type {
   Ability,
   Amount,
-  Condition,
   DamageType,
   Given,
   Rule,
@@ -38,6 +37,8 @@ import type {
   World,
 } from "../prototype/world";
 import { amountName } from "./host";
+import { distance, holds } from "./native";
+import type { Kept } from "./native";
 import type {
   Cause,
   Damage,
@@ -168,7 +169,7 @@ function hostOf(
             : {}),
         }),
       ),
-    holds: (condition, who) => holds(battle(), condition, who),
+    holds: (condition, who) => holds(battle().world, condition, who),
     canPay: (payer, price, { rule }) =>
       canPay(battle(), payer, price, battle().rules.get(rule)!),
     attackable: (attacker, weapon) =>
@@ -328,32 +329,6 @@ const speed = (battle: Battle, id: Id) =>
   isHelpless(battle, id) || gifts(battle, id, "no_speed").length > 0
     ? 0
     : battle.world.creatures[id].speed;
-const distance = ({ world }: Battle, one: Id, other: Id) =>
-  apart(world.creatures[one].at, world.creatures[other].at);
-
-function holds(battle: Battle, condition: Condition, who: People): boolean {
-  const { creatures } = battle.world;
-  const one = (ref: keyof People) => who[ref]?.[0];
-  if (condition.kind === "sees") {
-    const [from, to] = [one(condition.who), one(condition.whom)];
-    if (from === undefined || to === undefined) return false;
-    return !creatures[from].cannotSee.includes(to);
-  }
-  if ("feet" in condition) {
-    const [from, to] = [one(condition.from), one(condition.to)];
-    if (from === undefined || to === undefined) return false;
-    const isNear = distance(battle, from, to) <= condition.feet;
-    return condition.kind === "within_feet" ? isNear : !isNear;
-  }
-  const id = one(condition.who);
-  if (id === undefined) return false;
-  const { hp, humanoid, size } = creatures[id];
-  if (condition.kind === "at_0_hit_points") return hp === 0;
-  return condition.kind === "is_humanoid"
-    ? humanoid
-    : size === "large_or_smaller";
-}
-
 function rollMode(
   battle: Battle,
   attacker: Id,
@@ -361,7 +336,7 @@ function rollMode(
   happening: string,
 ): Mode {
   const { creatures } = battle.world;
-  const near = distance(battle, attacker, target) <= 5;
+  const near = distance(battle.world, attacker, target) <= 5;
   const prone = isUnconscious(battle, target) || creatures[target].prone;
   const helps =
     isHelpless(battle, target) ||
@@ -435,7 +410,7 @@ function whyNoAttack(battle: Battle, by: Id, weapon: string, target: Id) {
   if (creatures[target].dead) return `${target} is dead`;
   if (creatures[target].kind === "object") return `${target} is no creature`;
   // "A target within your reach" (playing-the-game.md:1088).
-  if (weapons[weapon].melee && distance(battle, by, target) > 5)
+  if (weapons[weapon].melee && distance(battle.world, by, target) > 5)
     return `${target} is out of reach`;
   return undefined;
 }
@@ -475,7 +450,8 @@ function* attack(battle: Battle, within: Path, given: Attack): Play {
   const total = natural + sum(add.map(({ amount }) => amount));
   const critical =
     natural === 20 ||
-    (isHelpless(battle, target) && distance(battle, attacker, target) <= 5);
+    (isHelpless(battle, target) &&
+      distance(battle.world, attacker, target) <= 5);
   const hits = () =>
     natural === 20 ||
     (natural !== 1 && total >= armorClass(battle, target, id));
@@ -616,7 +592,7 @@ function targetsOf(
       creatures[id].dead ||
       (chosen.who === "another" && id === caster) ||
       !(chosen.if ?? []).every((one) =>
-        holds(battle, one, { me: [caster], target: [id] }),
+        holds(battle.world, one, { me: [caster], target: [id] }),
       ),
   );
   if (wrong !== undefined) return `${wrong} can't be chosen for ${rule.id}`;
@@ -838,7 +814,7 @@ function lifetime(
 function beginRule(
   battle: Battle,
   cause: Cause,
-  { on, at, lasts }: Parameters<Host<Question>["begin"]>[1],
+  { on, at, lasts, states }: Parameters<Host<Question>["begin"]>[1],
 ) {
   const { world, history } = battle;
   const { rule, on: source, item } = cause.instance;
@@ -846,12 +822,14 @@ function beginRule(
   world.begun = (world.begun ?? 0) + 1;
   for (const id of on.toSorted()) {
     if (world.creatures[id].dead) continue;
-    world.rules.push({
+    const record: Kept = {
       id: `${rule} ${digest(casting, id)}`,
       ...{ rule, at, on: id, source, casting, since: world.begun },
       ...(item === undefined ? {} : { item }),
       ...lifetime(battle, cause, lasts),
-    });
+      states,
+    };
+    world.rules.push(record);
     battle.tell({ kind: "began", rule, on: id, source });
   }
   endWhatIsOver(battle);

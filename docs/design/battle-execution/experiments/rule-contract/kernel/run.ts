@@ -1,52 +1,75 @@
-// Plays the frozen scenes with a kernel and the fake host. Nothing here is an
-// expectation. The judges are the prototype's, unedited.
-//   run.ts scenes [silent]
-import { own, wrongAnswerProblems } from "../prototype/controls";
-import { play } from "../prototype/frozen";
-import { lawScenes } from "../prototype/law-scenes";
-import { ownScenes } from "../prototype/own-scenes";
-import { UNWRITTEN, furtherScenes, scenes } from "../prototype/settings";
-import type { Core } from "../prototype/table";
-import { battleWith } from "./fake-host";
-import type { KernelOf } from "./host";
+// Plays every scene with a kernel and the fake host.
+//   run.ts scenes            the kernel, and beside it a kernel that says nothing
+//   run.ts orders            the same questions in every order of installation
+import { isDeepStrictEqual } from "node:util";
+import { UNWRITTEN } from "../prototype/settings";
+import { asCore, groups, others } from "./judges";
 import { kernelOf } from "./kernel";
 import { silentKernel } from "./silent";
 
-const [, with_] = process.argv.slice(2);
-/** The judges ask only for these five members of the prototype's Core. */
-const asCore = (kernelOf: KernelOf) => battleWith(kernelOf) as unknown as Core;
-
-const groups = {
-  "frozen fight": scenes.map(({ id }, at) => ({
-    id,
-    judge: (core: Core) => play(core, scenes[at]).problem,
-  })),
-  "further rules": furtherScenes.map(({ id }, at) => ({
-    id,
-    judge: (core: Core) => play(core, furtherScenes[at]).problem,
-  })),
-  "first author's": ownScenes.map((scene) => ({
-    id: scene.id,
-    judge: (core: Core) => own(core, scene),
-  })),
-  laws: lawScenes.map((scene) => ({
-    id: scene.id,
-    judge: (core: Core) => own(core, scene),
-  })),
+const [what = "scenes"] = process.argv.slice(2);
+let failed = 0;
+const report = (problem: string | undefined, line: string) => {
+  if (problem) failed += 1;
+  console.log(problem ? `FAIL ${problem}` : `ok   ${line}`);
 };
-const core = asCore(with_ === "silent" ? silentKernel : kernelOf);
+const isUnwritten = (id: string, problem: string | undefined) =>
+  problem !== undefined && problem === `${id} at ${UNWRITTEN[id]}`;
 
-void wrongAnswerProblems;
-for (const [group, scenes] of Object.entries(groups)) {
-  const passed: string[] = [];
-  for (const { id, judge } of scenes) {
-    const problem = judge(core);
-    if (!problem) passed.push(id);
-    else console.log(problem);
-    console.log(problem);
+if (what === "scenes") {
+  const core = asCore(kernelOf);
+  const silent = asCore(silentKernel);
+  let questions = 0;
+  for (const [group, scenes] of Object.entries(groups)) {
+    let passed = 0;
+    const alsoSilent: string[] = [];
+    for (const { id, judge } of scenes) {
+      const judged = judge(core);
+      questions += judged.questions.length;
+      if (!judged.problem) passed += 1;
+      else if (isUnwritten(id, judged.problem))
+        console.log(`--   ${judged.problem}. A word is missing on purpose`);
+      else report(judged.problem, id);
+      if (!judge(silent).problem) alsoSilent.push(id);
+    }
+    const line = `${group}: ${passed} of ${scenes.length}`;
+    report(
+      undefined,
+      `${line}. Without any rule: ${alsoSilent.join(", ") || "none"}`,
+    );
   }
-  void UNWRITTEN;
-  console.log(
-    `${group}: ${passed.length} of ${scenes.length}: ${passed.join(", ")}`,
-  );
-}
+  for (const { id, judge } of others) report(judge(core), id);
+  console.log(`${questions} questions`);
+} else if (what === "orders") {
+  const permutations = (items: readonly number[]): number[][] =>
+    items.length < 2
+      ? [[...items]]
+      : items.flatMap((item, at) =>
+          permutations(items.toSpliced(at, 1)).map((rest) => [item, ...rest]),
+        );
+  const core = asCore(kernelOf);
+  let total = 0;
+  for (const { id, judge } of Object.values(groups).flat()) {
+    const first = judge(core);
+    if (isUnwritten(id, first.problem)) continue;
+    let count = 0;
+    judge(core, (length) => {
+      count = length;
+      return Array.from({ length }, (_, at) => at);
+    });
+    const orders = permutations(Array.from({ length: count }, (_, at) => at));
+    let problem = first.problem;
+    for (const order of orders) {
+      const { problem: here, questions } = judge(core, () => order);
+      problem ??=
+        here ??
+        (isDeepStrictEqual(questions, first.questions)
+          ? undefined
+          : `${id} asks something else installed ${order}`);
+    }
+    total += orders.length;
+    report(problem, `${id} in ${orders.length} orders`);
+  }
+  console.log(`${total} orders`);
+} else throw new Error(`Unknown check: ${what}`);
+process.exitCode = failed ? 1 : 0;

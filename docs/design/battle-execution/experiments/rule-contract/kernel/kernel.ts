@@ -95,7 +95,7 @@ export function kernelOf<Step>(
       if (on !== creature || onlyFor !== happening || isOutdone(instance))
         return [];
       return statementsOf(instance).flatMap((statement, index) =>
-        (statement.kind === "give" || statement.kind === "change") &&
+        isTrueMeanwhile(statement) &&
         (statement.while ?? []).every((one) =>
           host.holds(one, peopleOf(instance)),
         )
@@ -252,13 +252,17 @@ export function kernelOf<Step>(
         yield* save(doing, path, operation, here);
         break;
       case "begin": {
-        const { on, lasts } = operation;
+        const { on, lasts, statements } = operation;
         const those =
           typeof on === "string"
             ? everybody(doing, on)
             : yield* some(doing, path, on);
         yield* host.begin(cause, {
-          ...{ on: those, at: here },
+          ...{
+            on: those,
+            at: here,
+            states: statements.filter(isTrueMeanwhile),
+          },
           lasts: (lasts.kind === "until_start_of_next_turn"
             ? { ...lasts, of: named(doing, lasts.of) }
             : lasts) as Lifetime,
@@ -539,6 +543,10 @@ function named(doing: Doing, ref: Ref): Id {
   return id;
 }
 
+const isTrueMeanwhile = (
+  statement: Statement,
+): statement is Clause["statement"] =>
+  statement.kind === "give" || statement.kind === "change";
 /** Damage that a creature dealt was also taken. */
 const alsoHappened = (event: Event): readonly Event[] =>
   event.kind === "damage_taken" && event.who.dealer
