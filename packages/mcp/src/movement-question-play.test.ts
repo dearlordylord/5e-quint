@@ -292,9 +292,9 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
             ).map((source) => ({ ...source, damageDistanceFeet: 10 })),
           }),
         ),
-        answers("rolledDice", [{ results: [2, 2, 2, 2] }]),
+        // 2d4 Piercing damage for every 5 feet: asked twice, for 4 each time.
+        answers("rolledDice", [{ results: [2, 2] }]),
       ]);
-      // 2d4 Piercing damage for every 5 feet.
       expect(hitPointsOf(hurt, MONSTER)).toBe(68 - 8);
       expect(await movementSpentBy(table, MONSTER)).toBe(20);
     });

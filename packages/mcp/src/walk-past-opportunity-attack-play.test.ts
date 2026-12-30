@@ -175,12 +175,11 @@ const flees =
     };
   };
 
-const spikesHurt =
-  (dice: number): Answer =>
-  (hole) =>
-    "areaMovementDistanceDamage" in hole
-      ? { value: [{ results: Array<number>(dice).fill(2) }] }
-      : undefined;
+/** The 2d4 of each 5 feet. */
+const spikesHurt: Answer = (hole) =>
+  "areaMovementDistanceDamage" in hole
+    ? { value: [{ results: [2, 2] }] }
+    : undefined;
 
 const losesConcentration = ifAsked(
   answers("concentrationSavingThrow", {
@@ -197,7 +196,6 @@ type Walk = {
   readonly mover: CharacterWishes;
   /** From the mover's turn to the offer of the Opportunity Attack. */
   readonly walks: (table: Table) => Promise<Played>;
-  readonly spikeDice: number;
   readonly hitPoints: { readonly passed: number; readonly hit: number };
 };
 
@@ -211,7 +209,6 @@ const WALKS: readonly Walk[] = [
         answers("unitFeatureDecision", "use"),
         flees(10),
       ]),
-    spikeDice: 4,
     hitPoints: { passed: 68 - 4, hit: 68 - 4 - 4 },
   },
   {
@@ -228,7 +225,6 @@ const WALKS: readonly Walk[] = [
       const triggered = await table.act(casts("Report Ready Trigger"), []);
       return table.react(triggered, "releaseReadiedMovement", [flees(10)]);
     },
-    spikeDice: 4,
     hitPoints: { passed: 68 - 8, hit: 68 - 8 - 8 },
   },
   {
@@ -239,7 +235,6 @@ const WALKS: readonly Walk[] = [
       await table.act(labelled("Jump"), [touches(SORCERER)]);
       return table.act(casts("jump up to 30 feet"), [flees(10)]);
     },
-    spikeDice: 4,
     hitPoints: { passed: 23 - 8, hit: 23 - 8 - 8 },
   },
   {
@@ -253,7 +248,6 @@ const WALKS: readonly Walk[] = [
       ]);
       return table.act(labelled("Move"), [flees(5, "climbing")]);
     },
-    spikeDice: 2,
     hitPoints: { passed: 23 - 4, hit: 23 - 4 - 8 },
   },
 ];
@@ -267,7 +261,7 @@ describe.each(SURFACES)(
       ),
     )(
       "$name goes on after the attack, $attack",
-      async ({ mover, walks, spikeDice, hitPoints, attack }) => {
+      async ({ mover, walks, hitPoints, attack }) => {
         await Table.open(surface, async (table) => {
           await startsBattle(table, mover);
           await table.act(labelled("Spike Growth"), [placesSpikes]);
@@ -275,7 +269,7 @@ describe.each(SURFACES)(
           table.opensEveryGame();
           const offered = await walks(table);
           expect(offeredCommands(offered)).toContain("opportunityAttack");
-          const hurt = [spikesHurt(spikeDice), losesConcentration];
+          const hurt = [spikesHurt, losesConcentration];
           const walked =
             attack === "hit"
               ? await table.react(offered, "opportunityAttack", [
