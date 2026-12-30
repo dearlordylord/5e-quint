@@ -68,9 +68,14 @@ between two saves. B is the next in Initiative.
 | 9   | A has 1 of 7 Hit Points. Sphere, then Moonbeam                          | The Sphere's only                       | Dead, B's turn                          |
 | 10  | A's own Sphere and a Druid's Moonbeam. Moonbeam first, A loses the save | Moonbeam's, then Concentration          | 32. The Sphere is gone and asks nothing |
 | 11  | The same, Sphere first, and A loses its Concentration to it             | The Sphere's, Concentration, Moonbeam's | 24                                      |
-| 12  | As 10, and A has 8 Hit Points                                           | Moonbeam's only                         | Dying, no failure. The Sphere is gone   |
+| 12  | As 10, and A has 8 Hit Points                                           | Moonbeam's, then Concentration          | Dying, no failure. The Sphere is gone   |
 | 13  | A Warlock may answer the first damage with Hellish Rebuke               | The Reaction, then the second save      | Both damages, whatever the Rebuke did   |
 | 14  | Command's Grovel makes A end its turn beside the Sphere                 | The Sphere's save and damage            | 32, Prone, B's turn                     |
+
+The first version of row 12 expected Moonbeam's question only. The Runtime asks a
+Concentration save for every damage, also for one that drops the creature, where
+either answer ends the spell. The end-of-turn damage model takes that too, so the
+row now names the save.
 
 Scene 13 needs a Reaction window at this damage. If the engine opens none
 ([#1223](https://github.com/dearlordylord/5e-quint/issues/1223)), the repair

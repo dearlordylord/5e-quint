@@ -109,7 +109,8 @@ export const loses = (hole: BattleHole) =>
 export const deathSave = deathSavingThrowFill;
 export const saves = savingThrowOutcomeFill;
 
-const restored = (
+/** The battle as a save and a restore return it. */
+export const restored = (
   session: BattleRuntimeSession,
   transaction: Parameters<typeof retainBattleRuntimeContinuation>[1],
 ) =>
