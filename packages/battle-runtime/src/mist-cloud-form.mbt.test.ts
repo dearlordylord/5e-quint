@@ -50,6 +50,7 @@ import {
 import {
   abilityCheckFill,
   characterSeed,
+  removeBattleCombatantsRight,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -117,6 +118,7 @@ const driverSchema = {
     dropped: mbtPickSchemas.stringLiteral("caster", "dispeller", "ally"),
   },
   doEndConcentration: {},
+  doCasterLeaves: {},
   doEndTurn: {},
 } as const;
 
@@ -292,6 +294,18 @@ const createMistCloudFormDriver = () =>
         plays(droppedAndHealed(play, creatureNamed(dropped))),
       doEndConcentration: () =>
         plays(begun(play, required(commandAct(play, "endConcentration")))),
+      doCasterLeaves: () =>
+        plays(
+          openedPlay(
+            sessionWithState(
+              play.session,
+              removeBattleCombatantsRight({
+                state: play.session.state,
+                combatantIds: [casterId],
+              }),
+            ),
+          ),
+        ),
       doEndTurn: () =>
         plays(begun(play, required(commandAct(play, "endTurn")))),
       getState: () => projection(play, refused),
@@ -301,14 +315,17 @@ const createMistCloudFormDriver = () =>
 function projection(play: BattlePlay, refused: boolean) {
   const { session } = play;
   const { state } = session;
+  const present = CREATURES.filter(([, id]) => state.combatants.has(id));
   return {
     turnOf: CREATURES.findIndex(([, id]) => id === currentActorId(state)),
     acted: !canSpendAction(state.currentTurnResources, "magic"),
     bonusActionSpent: !canSpendBonusAction(state.currentTurnResources),
-    misty: CREATURES.flatMap(([name, id]) =>
+    present: present.map(([name]) => name),
+    misty: present.flatMap(([name, id]) =>
       creatureIsMistCloud(requireCombatant(state, id)) ? [name] : [],
     ),
-    concentrating: requireCombatant(state, casterId).concentration !== null,
+    concentrating:
+      (state.combatants.get(casterId)?.concentration ?? null) !== null,
     refused,
     offersCast:
       maybeSpellAct({ session, spellId: FORM_SPELL_ID }) !== undefined,
@@ -318,7 +335,8 @@ function projection(play: BattlePlay, refused: boolean) {
     offersPotion: commandAct(play, "consumeHeldPotion") !== undefined,
     offersPotionEnd: endPotionFormAct(play) !== undefined,
     speeds: CREATURES.map(([, id]) => {
-      const creature = requireCombatant(state, id);
+      const creature = state.combatants.get(id);
+      if (creature === undefined) return 0;
       const [kind, ...others] = representedMovementSpeedKinds(state, creature);
       if (kind === undefined || others.length > 0)
         throw new Error("Expected one way to move.");
@@ -336,6 +354,9 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     turnOf: numberFromQuintInt(state["qTurnOf"], "qTurnOf"),
     acted: booleanField(state, "qActed"),
     bonusActionSpent: booleanField(state, "qBonusActionSpent"),
+    present: CREATURES.flatMap(([name]) =>
+      name === "caster" && booleanField(state, "qCasterLeft") ? [] : [name],
+    ),
     misty: CREATURES.flatMap(([name]) =>
       castOn.includes(name) || potionOn.includes(name) ? [name] : [],
     ),

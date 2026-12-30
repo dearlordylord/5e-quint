@@ -271,7 +271,6 @@
   "magic_item_potion_of_invulnerability magic-item.owned-consumable-effects battle",
   "magic_item_potion_of_poison magic-item.owned-consumable-poison battle",
   "magic_item_potion_of_resistance magic-item.owned-consumable-effects battle",
-  "magic_item_potion_of_speed magic-item.owned-consumable-effects battle",
   "magic_item_potion_of_vitality magic-item.owned-consumable-restoration battle",
   "magic_item_ring_of_protection magic-item.worn-saving-throw-bonus battle",
   "magic_item_sentinel_shield magic-item.initiative-perception-advantage-template battle",

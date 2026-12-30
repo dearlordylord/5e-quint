@@ -21,6 +21,12 @@
   to the `endMistCloudForm` Magic action, which ends only a casting's form.
   `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
   potion's recipients, and Dispel Magic doesn't end what the potion gave.
+- Fixed: what a potion gives a creature goes on for the potion's own time when
+  whoever administered it leaves the battle. It used to end at once, for every
+  potion with a lasting effect and for the Potion of Poison's condition. These
+  effects have `outlivesSource: true`. When the creature whose turn it is leaves,
+  the creature that acts next has the action that Haste or a Potion of Speed adds
+  to its turn (ASSUMPTIONS A123, A183).
 - Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
   Steed. Druids can prepare it, and it is in the SRD unit catalog
   (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's

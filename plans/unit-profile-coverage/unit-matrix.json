@@ -82813,14 +82813,11 @@
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_speed.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "magic-item.owned-consumable-effects"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/gaseous-form-potion-played.test.ts"
+        ]
       },
       "unitId": "magic_item_potion_of_speed"
     },
