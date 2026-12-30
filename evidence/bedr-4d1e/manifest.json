@@ -1,8 +1,8 @@
 [
   {
     "path": "README.md",
-    "bytes": 14043,
-    "sha256": "353f5495a54e279342255d71f675bf2ccbfc25d019101804d696c49f39ecf44a"
+    "bytes": 15862,
+    "sha256": "d0e3ce4700fcb684395e8c5d9ef9ea7fed254f72adebf6f0fe57266f05bf220d"
   },
   {
     "path": "move-visible/neon-review.md",
@@ -100,6 +100,61 @@
     "sha256": "fe2a33e4268ffe79a4dbcf8b4a8479e2153ed01a4f1314f4159c97e3694af2c8"
   },
   {
+    "path": "readied-weapon/call-scope-controls.sh",
+    "bytes": 2136,
+    "sha256": "2f67035f1cd204aa4561272c959294b83504e9a639bcc5ce6a5da17939fbfbe2"
+  },
+  {
+    "path": "readied-weapon/call-scope-controls.tar.gz",
+    "bytes": 47413,
+    "sha256": "d6e2b15804377e436e5c38c410ab3a118d4257dbd7d1c730668407883414d455"
+  },
+  {
+    "path": "readied-weapon/call-scope-final.sh",
+    "bytes": 1720,
+    "sha256": "ec6dc9ebc530d360ba4ed3ec7958ec3d325ca576bd6e81bdc5ef71e3b3a15a8f"
+  },
+  {
+    "path": "readied-weapon/call-scope-final.tar.gz",
+    "bytes": 43263,
+    "sha256": "84fffdb5080916e4c823797e1e352d1289fb67950e8261046256717f6f5933a1"
+  },
+  {
+    "path": "readied-weapon/call-scope-first.sh",
+    "bytes": 491,
+    "sha256": "f492d5eb950ec2a85c7301483415ba3107d9659f49026c33de45d704929e3470"
+  },
+  {
+    "path": "readied-weapon/call-scope-first.tar.gz",
+    "bytes": 2945,
+    "sha256": "2b254ff169fb0787fc507696ff1ccc750e040924396355eaae5290c01b42d516"
+  },
+  {
+    "path": "readied-weapon/call-scope-outcome.md",
+    "bytes": 2878,
+    "sha256": "03e97d6741e68f5340e902c870087231a21080dc8e3c42bef53797eff7e4269e"
+  },
+  {
+    "path": "readied-weapon/call-scope-plan.md",
+    "bytes": 6257,
+    "sha256": "1ea0586524b6adaa3fb89dbeacf8d10c7217702df558c45ac39afccf69a8f7d7"
+  },
+  {
+    "path": "readied-weapon/call-scope-result.json",
+    "bytes": 555,
+    "sha256": "10c783a48b488827146e1048dce9439e6ed5abebfd3ed25b7c2d9d2d5d97e189"
+  },
+  {
+    "path": "readied-weapon/call-scope-verify.sh",
+    "bytes": 2083,
+    "sha256": "a0e70c42e0eda32b4aa4f094a6ce4b83280604d88312713858293bb2f310e89d"
+  },
+  {
+    "path": "readied-weapon/call-scope-verify.tar.gz",
+    "bytes": 8048,
+    "sha256": "bff7c869a30a6d11493fccf9a1c4d1b72c8d2bab3706c9f5ba4cf778b5316f5c"
+  },
+  {
     "path": "readied-weapon/cold-public-first.tar.gz",
     "bytes": 5104,
     "sha256": "51d2c3ed777573f2bdc590f1db84dc47f5749d8bdb869c54112f2dcbc2606de2"
@@ -173,6 +228,11 @@
     "path": "readied-weapon/sol-review-c794.md",
     "bytes": 2870,
     "sha256": "916b8435d633bc04f19fc5c1cc6f10d015b7ca785a4447cfb6686ad06d031a51"
+  },
+  {
+    "path": "readied-weapon/sol-review-call-scope.md",
+    "bytes": 2194,
+    "sha256": "ab4b4f1504dec3fd358255a3041917a7cf967eebf3e5ddf97d6a51c6452b0d43"
   },
   {
     "path": "readied-weapon/sol-review-f45.md",

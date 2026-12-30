@@ -49,3 +49,13 @@
 [Сравнение двух общих границ Runtime](readied-weapon/runtime-boundary-comparison.md) разбирает перенос ожидания между frontier и единый owner дочернего вызова до terminal result. Второй рекомендован для следующего ограниченного опыта, не реализован и не одобрен к интеграции. Existing BattleRuntimeInvocation не готовая замена: возвращает только при пустом всём interruptStack, тогда как наш дочерний вызов вложенный. Убрать guard needsHoles или переоткрыть закрытое Reaction окно недостаточно. Цена native request/endpoint, single owner и restore остаётся открытой; нового cursor и исключения Slow не добавлено. Диагностический артефакт служит исследованию, не production. Family BLOCK сохраняется.
 
 [Полный независимый ALLOW Movee1225f2bc9](move-visible/sol-review-e122.md) теперь включает весь diff против48b8a30be9, в том числе package command и регистрацию. Это supersedes driver-only ff491 review. Required PR glob уже находил этот MBT; новый command даёт фокусный запуск под прежним lock. Семь остальных missing inventory entries не исчезли, общий inventory всё ещё1. Merge не выполнен. Neon/MCP не запускались.
+
+## Владелец вызова до окончательного результата
+
+[Итог и ограничения](readied-weapon/call-scope-outcome.md), [независимый Sol](readied-weapon/sol-review-call-scope.md), [коды завершения](readied-weapon/call-scope-result.json).
+
+Минимальный Rebuke → Slow теперь завершается, включая восстановление в новом процессе, неверный ответ и отказ повторному завершённому токену. Runtime использует уже существующее удержанное native-продолжение. Возврат caller запрещён до результата; отдельного исключения для Slow нет.
+
+[Ключевой код Runtime](https://github.com/dearlordylord/5e-quint/blob/73a6445b7eb1c8e7c52a0ee21b5c1dff259044a8/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts#L1051), [контрпример и проверка однократности](https://github.com/dearlordylord/5e-quint/blob/73a6445b7eb1c8e7c52a0ee21b5c1dff259044a8/packages/battle-runtime/src/lab1349-paid-owner/readied-weapon-next-question.test.ts).
+
+81 проверка на 315ee и 8 фокусных на финальной тестовой правке 73a6445 пересекаются. Контроли ломают соответственно новое продолжение и однократность. Семейный BLOCK сохраняется: допуск следующего выбранного Core-ребёнка привязан к исходному native checkpoint. Произвольная композиция и экономия следующей миграции не доказаны.

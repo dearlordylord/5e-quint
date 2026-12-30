@@ -1,0 +1,25 @@
+{
+  "source": "73a6445b7eb1c8e7c52a0ee21b5c1dff259044a8",
+  "base": "5e08e4092f53788034f3a7226810101bb3e52b44",
+  "bounded": "PASS",
+  "family": "BLOCK",
+  "verify": {
+    "modeltypes": 0,
+    "modelrun": 0,
+    "tests": 0,
+    "types": 0,
+    "lint": 0
+  },
+  "final": {
+    "tests": 0,
+    "types": 0,
+    "lint": 0,
+    "owner": 1,
+    "restored": 0
+  },
+  "limits": [
+    "later selected child admission remains tied to original native checkpoint",
+    "no global deduplication across save forks",
+    "no production switch or family readiness"
+  ]
+}
