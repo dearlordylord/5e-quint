@@ -16,16 +16,14 @@ import {
   interruptDecisionFill,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
+  readyDeclarationFillForTest,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   testLongswordAttack,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
-import {
-  battleRuntimeSessionWithState,
-  type BattleRuntimeSession,
-} from "./battle-runtime-context.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionOperation,
@@ -36,13 +34,15 @@ import {
   type BattleInterruptProcedureChoice,
   type BattleInterruptProcedureSelection,
 } from "./battle-state-execution.ts";
-import { sameBattleSubject } from "./battle-subjects.ts";
+import {
+  sameBattleSubject,
+  type BattleReadyResponse,
+} from "./battle-subjects.ts";
 import {
   battleActSpellPresentation,
   discoverBattleActs,
   type BattleFill,
   type BattleHole,
-  type BattleState,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
@@ -110,9 +110,7 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
       return `${frontier.decisionHole.trigger}? ${[
         ...new Set(frontier.choices.map(choiceName)),
       ].join(" ")}`;
-    return frontier.kind === "holes"
-      ? frontier.holes.map(({ kind }) => kind).join("+")
-      : frontier.kind;
+    return frontier.holes.map(({ kind }) => kind).join("+");
   };
   const settle = (operation: BattleRuntimeTransactionOperation) => {
     const result = settleBattleRuntimeTransaction({
@@ -295,6 +293,17 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
     settle({ kind: "ordinarySubject", subject, fills: [...facts, ...fills] });
   };
 
+  const go = (feet: number, ...leaves: readonly CombatantId[]) =>
+    answer(
+      movementFill(hole("movement"), {
+        distanceFeet: feet,
+        provokedOpportunityAttacks: leaves.map((reactorId) => ({
+          reactorId,
+          distanceFeet: movementFeet(5),
+        })),
+      }),
+    );
+
   return {
     log,
     asks,
@@ -305,10 +314,6 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
     refusal,
     session: () => session,
     state: () => session.state,
-    /** A change of the battle between two acts, for a scene's set-up only. */
-    setUp: (change: (state: BattleState) => BattleState) => {
-      session = battleRuntimeSessionWithState(session, change(session.state));
-    },
     hp: (id: CombatantId) => Number(session.state.combatants.get(id)?.hp),
     creature: (id: CombatantId) => {
       const found = session.state.combatants.get(id);
@@ -337,11 +342,6 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
         );
       }
     },
-    takeRefusal: (
-      responderId: CombatantId,
-      command: string,
-      options?: ReactionOptions,
-    ) => refusal(decision(responderId, command, options)),
     pass: (responderId: CombatantId) =>
       settle({
         kind: "interruptDecision",
@@ -421,14 +421,59 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
           succeeded,
         ),
       ),
-    save: (targetId: CombatantId, succeeded: boolean) =>
-      answer(
-        savingThrowOutcomeFill(hole("savingThrowOutcome"), [
-          succeeded
-            ? { targetId, succeeded, naturalD20: 18 }
-            : { targetId, succeeded, withoutRoll: true },
-        ]),
-      ),
+    /** The saving throw of one creature, or of everybody in an area. */
+    save: (
+      saved: CombatantId | ReadonlyMap<CombatantId, boolean>,
+      succeeded = false,
+      areaOriginId?: CombatantId,
+    ) => {
+      const asked = hole("savingThrowOutcome");
+      const outcomes =
+        typeof saved === "string" ? new Map([[saved, succeeded]]) : saved;
+      const fill = savingThrowOutcomeFill(
+        asked,
+        [...outcomes].map(([targetId, withstood]) =>
+          withstood
+            ? { targetId, succeeded: true, naturalD20: 18 }
+            : { targetId, succeeded: false, withoutRoll: true },
+        ),
+      );
+      const facts = damageFacts(asked);
+      answer({
+        ...fill,
+        ...(facts.length === 0 ? {} : { spatialFacts: facts }),
+        ...(areaOriginId === undefined
+          ? {}
+          : {
+              value: {
+                ...fill.value,
+                area: {
+                  originAnchorId: areaOriginId,
+                  affectedTargetIds: [...outcomes.keys()],
+                },
+              },
+            }),
+      });
+    },
+    /** Takes the Ready action with the first response that `wanted` accepts. */
+    ready: (
+      actorId: CombatantId,
+      wanted: (response: BattleReadyResponse) => boolean,
+    ) => {
+      begin({ tag: "action", actorId, action: "ready" });
+      const declaration = hole("readyDeclaration");
+      const response = declaration.responseChoices.find(wanted);
+      if (response === undefined) throw new Error("No such response.");
+      answer(readyDeclarationFillForTest(declaration, "it moves", response));
+    },
+    /** The creature whose turn it is does what the other one waits for. */
+    trigger: (actorId: CombatantId, readiedActorId: CombatantId) =>
+      begin({
+        tag: "runtimeCommand",
+        actorId,
+        command: "reportReadyTrigger",
+        readiedActorId,
+      }),
     spellTarget: (casterId: CombatantId, targetId: CombatantId) => {
       const target = hole("targetChoice");
       const fill = spellTargetFill(target, "", casterId, targetId);
@@ -479,20 +524,16 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
     /** A walk that leaves the reach of each of these creatures. */
     walk: (
       actorId: CombatantId,
-      distanceFeet: number,
+      feet: number,
       ...leaves: readonly CombatantId[]
     ) => {
       begin({ tag: "runtimeCommand", actorId, command: "move" });
-      answer(
-        movementFill(hole("movement"), {
-          distanceFeet,
-          provokedOpportunityAttacks: leaves.map((reactorId) => ({
-            reactorId,
-            distanceFeet: movementFeet(5),
-          })),
-        }),
-      );
+      go(feet, ...leaves);
     },
+    /** The answer to a movement question that is already asked. */
+    go,
+    feetSpent: (id: CombatantId) =>
+      Number(session.state.combatants.get(id)?.movementSpentFeet),
   };
 }
 
