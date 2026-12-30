@@ -11,10 +11,12 @@ import {
   battleAreaId,
   statBlockSpellInvocationProcedureRef,
 } from "./identity.ts";
+import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
   longCastingBattle,
   longCastingActorId,
+  longCastingReactorId,
   resolved,
   advance,
 } from "./long-casting-lifecycle.test-support.ts";
@@ -198,6 +200,55 @@ describe("admitted long-casting command rejection boundaries", () => {
     expect(
       input.state.combatants.get(longCastingActorId)?.concentration,
     ).toBeNull();
+  });
+  // rules-glossary.md:455: the casting ends the caster's old spell as it starts.
+  it("requests counterspell facts for a creature that the caster's old spell held", () => {
+    const { input } = fixture({ counterspell: true, ownership: "each" });
+    const sourceProcedureRef = battleProcedureExecutionRefForTest("hold");
+    const state = battleStateWithAllocatedEffectForTest({
+      state: input.state,
+      ownerId: longCastingReactorId,
+      effect: {
+        kind: "condition",
+        magical: true,
+        sourceProcedureRef,
+        sourceCombatantId: longCastingActorId,
+        conditions: ["paralyzed"],
+        end: { kind: "expiry" },
+        speed: null,
+        turnRestriction: null,
+        turnStartDamage: null,
+        expiresAt: {
+          kind: "concentration",
+          combatantId: longCastingActorId,
+          durationTicks: elapsedTimeTicks(10),
+        },
+      },
+    });
+    const holding = (concentrates: boolean): BattleState => {
+      const caster = state.combatants.get(longCastingActorId);
+      if (caster === undefined) throw new Error("Expected the caster.");
+      return {
+        ...state,
+        combatants: new Map(state.combatants).set(longCastingActorId, {
+          ...caster,
+          concentration: concentrates
+            ? { sourceProcedureRef, effectKind: "spellEffect" }
+            : null,
+        }),
+      };
+    };
+    expect(
+      resolveLongCastingCommand({ ...input, state: holding(true) }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      state: holding(true),
+      frontier: { holes: [{ spellCastReactionRequests: [{}] }] },
+    });
+    // What the caster doesn't concentrate on goes on, and holds the creature.
+    expect(
+      resolveLongCastingCommand({ ...input, state: holding(false) }).tag,
+    ).toBe("resolved");
   });
   it("rejects an immediate invocation submitted to the long-casting command", () => {
     const { input } = fixture({ time: { kind: "action" } });

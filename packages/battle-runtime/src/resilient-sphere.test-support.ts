@@ -179,15 +179,16 @@ export const spiritGuardiansAreaFill = ({
 export function withEnclosingBarrier(
   state: BattleState,
   creatureId: CombatantId,
+  casterId: CombatantId = creatureId,
 ): BattleState {
   const barrier: Omit<EnclosingBarrierActiveEffect, "effectRef"> = {
     kind: "enclosingBarrier",
     sourceProcedureRef: battleProcedureExecutionRefForTest("enclosing-barrier"),
-    sourceCombatantId: creatureId,
+    sourceCombatantId: casterId,
     sourceSpellLevel: BattleSpellEffectLevel.make(4),
     expiresAt: {
       kind: "concentration",
-      combatantId: creatureId,
+      combatantId: casterId,
       durationTicks: elapsedTimeTicks(10),
     },
   };

@@ -152,6 +152,7 @@ import {
   spellSlotLevel,
   MovementFeet,
 } from "@dnd/shared/types";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { spawnedCompanionTouchSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
@@ -388,6 +389,7 @@ function startSpellcasterFixtureBattle(
   input: {
     readonly enemyCanCounterspell?: boolean;
     readonly casterSpellProfile?: "druidTouchSpells" | "wizardShockingGrasp";
+    readonly alsoPrepared?: readonly SpellRecord[];
   } = {},
 ): BattleRuntimeSession {
   const usesWizardShockingGrasp =
@@ -411,7 +413,12 @@ function startSpellcasterFixtureBattle(
           cantrips: usesWizardShockingGrasp ? [shockingGraspSpell] : [],
           preparedSpells: usesWizardShockingGrasp
             ? []
-            : [cureWoundsSpell, healingWordSpell, barkskinSpell],
+            : [
+                cureWoundsSpell,
+                healingWordSpell,
+                barkskinSpell,
+                ...(input.alsoPrepared ?? []),
+              ],
           featurePreparedSpells: [],
           spellAccesses: [],
           spellbookRitualSpellAccesses: [],
@@ -3509,6 +3516,62 @@ describe("Find Familiar lifecycle", () => {
     expect(recast.state.combatants.get(familiarId)).toMatchObject({
       reactionAvailable: false,
     });
+  });
+
+  // rules-glossary.md:455. Protection from Evil and Good needs Concentration, so
+  // the owner's own Resilient Sphere is gone as its casting starts. Barkskin
+  // needs none and ends nothing.
+  test("delivers Protection from Evil and Good, but not Barkskin, through a familiar in its owner's own Resilient Sphere", () => {
+    const session = startSpellcasterFixtureBattle({
+      alsoPrepared: [requireSpellRecord("protection_from_evil_and_good")],
+    });
+    const cast = castCatFamiliar(session);
+    if (cast.tag !== "resolved") throw new Error("Expected the familiar.");
+    const enclosed = withEnclosingBarrier(cast.state, familiarId, casterId);
+    const barrier = enclosed.combatants.get(familiarId)?.activeEffects.at(-1);
+    const caster = enclosed.combatants.get(casterId);
+    if (barrier?.kind !== "enclosingBarrier" || caster === undefined)
+      throw new Error("Expected the barrier.");
+    const state: BattleState = {
+      ...enclosed,
+      combatants: new Map(enclosed.combatants).set(casterId, {
+        ...caster,
+        concentration: {
+          sourceProcedureRef: barrier.sourceProcedureRef,
+          effectKind: "spellEffect",
+        },
+      }),
+    };
+    const deliveries = discoverBattleActs(
+      battleRuntimeSessionForTest({ state, context: session.context }),
+    ).filter((act) => act.subject.tag === "spawnedCompanionTouchSpellProxy");
+    expect(
+      new Set(
+        deliveries.map(
+          (act) => battleActSpellPresentation(act)?.invocation.spellId,
+        ),
+      ),
+    ).toEqual(new Set(["protection_from_evil_and_good"]));
+    const [delivery] = deliveries;
+    if (delivery?.subject.tag !== "spawnedCompanionTouchSpellProxy")
+      throw new Error("Expected the delivery.");
+    const targets = delivery.initialHoles.find(
+      ({ kind }) => kind === "spellTargetList" || kind === "targetChoice",
+    );
+    if (targets === undefined || !("choices" in targets))
+      throw new Error("Expected a question about the target.");
+    expect(targets.choices).toContain(casterId);
+    const asked = resolveBattleSubject({
+      state,
+      subject: delivery.subject,
+      fills: [
+        spawnedCompanionConnectionFill(
+          requireHole(delivery.initialHoles, "spawnedCompanionConnection"),
+        ),
+      ],
+    });
+    // Still a question: the sphere stands.
+    expect(asked).toMatchObject({ tag: "needsHoles", state });
   });
 
   test("commits the familiar Reaction through a declined spell-cast interrupt and resumes the wrapper fills", () => {

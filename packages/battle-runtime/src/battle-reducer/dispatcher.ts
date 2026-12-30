@@ -663,8 +663,8 @@ export function resolveAdmittedReplayContinuationSubject(
  * A spell that goes on after its caster dropped (ASSUMPTIONS.md A190) can start
  * Concentration that the drop has broken, even if the spell then wakes the
  * caster. So can one whose start ended its caster's own Haste, which leaves the
- * caster Incapacitated (spells.md:3083). It ends once the spell is done, not before a window that the spell
- * replays from.
+ * caster Incapacitated (spells.md:3083). It ends once the spell is done, not
+ * before a window that the spell replays from.
  */
 function withoutConcentrationOfIncapacitated(
   resumedFrom: BattleState,

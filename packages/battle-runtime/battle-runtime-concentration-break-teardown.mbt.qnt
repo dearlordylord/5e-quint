@@ -289,14 +289,18 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   action doResistHoldPerson = answerHoldPerson(true)
 
   // Scenario bound: the force appears next to another creature that stands, and
-  // the attack is a natural 1.
+  // the attack is a natural 1. A creature that was Unconscious remains Prone
+  // (rules-glossary.md:1507), which changes attack rolls and is not modeled here.
+  // A Death Saving Throw brings it back with 1 Hit Point, so neither the caster
+  // nor the target has 1.
   action doCastSpiritualWeapon = {
     nondet target = creatures.oneOf()
     val casting = afterCastingStarts(qBattle, qActing)
     all {
       qOfferedSpells.contains(OffersConcentrationSpell(SpiritualWeapon)),
       target != qActing,
-      stateOf(qBattle, target).vitals.hitPoints > 0,
+      stateOf(qBattle, target).vitals.hitPoints > 1,
+      stateOf(qBattle, qActing).vitals.hitPoints > 1,
       afterCast(
         casting,
         casterSlotSpent(qSlots, qActing),

@@ -31,16 +31,18 @@ export function resolveBonusActionDashSpellAct(
  * What a casting asks before it is made is only a question, asked of the battle
  * as it was: the old Concentration spell still stands, with all that its end
  * leaves behind, such as the fall after a Fly. So the table can take the casting
- * back, and nothing makes a checkpoint of the question.
+ * back, and nothing makes a checkpoint of the question. A casting that goes on
+ * after a Reaction window had started before it.
  */
 function questionAskedOf(
-  { state: battle, subject }: Act,
+  { state: battle, subject, handledInterruptTrigger }: Act,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (
     result.tag !== "needsHoles" ||
     result.frontier.kind !== "holes" ||
     result.checkpointBoundary !== undefined ||
+    handledInterruptTrigger !== undefined ||
     battle.combatants.get(subject.actorId)?.concentration === null ||
     result.state.combatants.get(subject.actorId)?.concentration !== null
   )
