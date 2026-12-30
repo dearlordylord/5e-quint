@@ -1163,6 +1163,12 @@ const UNCOVERED: readonly {
       ],
     },
   },
+  {
+    // "It takes 2d4 Piercing damage for every 5 feet": two damages.
+    row: "7C. goes 10 feet in one area",
+    scene: {},
+    path: { feet: 10, spikes: [{ areaId: firstArea, feet: 10 }] },
+  },
 ];
 
 describe("a Move that the selected implementation cannot take", () => {
@@ -1238,6 +1244,24 @@ describe("a Move that the selected implementation cannot take", () => {
       expect(table.view()).toEqual(untouched);
       table.roll(2, 2);
       expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+    },
+  );
+
+  test.for(pauses)(
+    "$pauses: 5 of 10 feet in the spikes are one damage, and the Ray comes before the rest",
+    ({ reopens }) => {
+      const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
+      const table = seat({}, callee, reopens);
+      table.walk({ feet: 10, spikes: [{ areaId: firstArea, feet: 5 }] });
+      expect(table.question()).toBe(SPIKES);
+      table.roll(2, 2);
+      expect(callee).toHaveBeenCalled();
+      expect(table.question()).toBe(RAY);
+      expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 10 });
+      table.decline(wizard);
+      expect(table.question()).toBe("settled");
+      // The helper's whole path is Difficult Terrain.
+      expect(table.view()).toEqual({ ...untouched, hp: 18, spent: 20 });
     },
   );
 

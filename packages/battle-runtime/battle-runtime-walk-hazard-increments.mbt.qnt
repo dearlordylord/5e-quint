@@ -12,7 +12,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
   import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import movementSpatialGrapple as MovementRule from "../shared-algebras/proofs/rule-core/movement-spatial-grapple"
-  import battleRuntimeSpikeGrowthMovementHazard.spikeGrowthDamageIntervalFeet from "./battle-runtime-spike-growth-movement-hazard"
+  import battleRuntimePersistentAreaCore.persistentAreaMovementDamageAmount from "./battle-runtime-persistent-area-core"
 
   type Question = Nobody | Spikes | Save | Window | SaveFromRay
   type Path = { before: int, inside: int, after: int }
@@ -33,6 +33,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
   var battle: Battle
 
   pure val speed = 30
+  pure val intervalFeet = 5
   pure val nowhere: Path = { before: 0, inside: 0, after: 0 }
   pure val freshMovement: MovementRule::MovementGrappleState = {
     turn: {
@@ -89,10 +90,10 @@ module battleRuntimeWalkHazardIncrementsMbt {
       MovementRule::canSpendMovement(now.movement, cost),
     }
     if (canGoOn) {
-      val hurts = now.thorns and now.rest.inside >= spikeGrowthDamageIntervalFeet
+      val hurts = now.thorns and now.rest.inside >= intervalFeet
       val stretch = if (hurts) {
-        distanceFeet: now.rest.before + spikeGrowthDamageIntervalFeet,
-        extraCostFeet: spikeGrowthDamageIntervalFeet,
+        distanceFeet: now.rest.before + intervalFeet,
+        extraCostFeet: intervalFeet,
       } else cost
       val walked = {
         ...now, paid: now.paid + movementCostFeet(stretch),
@@ -101,7 +102,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
       if (hurts) {
         ...walked, question: Spikes,
         rest: {
-          before: 0, inside: now.rest.inside - spikeGrowthDamageIntervalFeet, after: now.rest.after,
+          before: 0, inside: now.rest.inside - intervalFeet, after: now.rest.after,
         },
       } else {
         ...walked, question: Nobody, rest: nowhere, moved: [walked.paid],
@@ -149,7 +150,9 @@ module battleRuntimeWalkHazardIncrementsMbt {
   action rolls = {
     nondet first = 1.to(4).oneOf()
     nondet second = 1.to(4).oneOf()
-    val damaged = hurt(battle, first + second)
+    val damaged = hurt(
+      battle, persistentAreaMovementDamageAmount(first + second, intervalFeet, intervalFeet)
+    )
     all {
       battle.question == Spikes,
       battle' = if (holdsThorns(battle)) { ...damaged, question: Save } else afterSpikes(damaged),

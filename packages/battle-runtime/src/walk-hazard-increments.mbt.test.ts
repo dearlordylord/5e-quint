@@ -134,19 +134,30 @@ function createDriver() {
         ({ kind }) => kind === "areaDifficultTerrain",
       );
       // Where the spell is over, the table has no spikes to tell of.
-      const sources =
+      const terrain =
         request?.kind === "areaDifficultTerrain"
-          ? request.sources.flatMap((source) =>
-              source.kind === "areaMovementDistanceDamage"
-                ? [{ ...source, damageDistanceFeet: movementFeet(inside) }]
-                : [],
-            )
-          : [];
+          ? {
+              areaDifficultTerrain: {
+                ...request,
+                sources: request.sources.flatMap((source) =>
+                  source.kind === "areaMovementDistanceDamage"
+                    ? [
+                        {
+                          ...source,
+                          kind: source.kind,
+                          damageDistanceFeet: movementFeet(inside),
+                        },
+                      ]
+                    : [],
+                ),
+              },
+            }
+          : {};
       const amongSpikes = {
         distanceFeet: inside,
-        ...(sources.length === 0
-          ? {}
-          : { difficultTerrain: "areaDifficultTerrain" as const }),
+        ...("areaDifficultTerrain" in terrain
+          ? { difficultTerrain: "areaDifficultTerrain" as const }
+          : {}),
       };
       const past = after === 0 ? [] : [{ distanceFeet: after }];
       t().answer(
@@ -160,14 +171,7 @@ function createDriver() {
                   ...past,
                 ),
           provokedOpportunityAttacks: [],
-          ...(sources.length === 0
-            ? {}
-            : {
-                areaDifficultTerrain: {
-                  kind: "areaDifficultTerrain" as const,
-                  sources,
-                },
-              }),
+          ...terrain,
         }),
       );
     },

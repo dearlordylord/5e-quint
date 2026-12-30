@@ -67,8 +67,11 @@ import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleFill,
 } from "./battle-state-execution.ts";
+import { optionalProperty } from "./optional-property.ts";
 import {
   directedMoveDirectionChoiceFill,
+  executeCompelledFleeMovementFill,
+  executeDirectedMoveMovementFill,
   spellTargetListFill,
   spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -103,13 +106,14 @@ const spikesOf = (t: HuntTable, ...casters: readonly CombatantId[]) => {
 const druid = (id: CombatantId, initiative: number, more: Traits = {}) =>
   person(id, initiative, 40, { ...spells(["spike_growth"], 2), ...more });
 
-const areaSources = (t: HuntTable, inSpikes: InSpikesOf) => {
+/** The question's own request, with the feet in each area that is crossed. */
+const crossing = (t: HuntTable, inSpikes: InSpikesOf) => {
   const request = t
     .hole("movement")
     .factRequests.find(({ kind }) => kind === "areaDifficultTerrain");
   if (request?.kind !== "areaDifficultTerrain")
     throw new Error("Expected the question about the spikes.");
-  return inSpikes.map(([caster, feet]) => {
+  const sources = inSpikes.map(([caster, feet]) => {
     const source = request.sources.find(
       ({ sourceCombatantId }) => sourceCombatantId === caster,
     );
@@ -121,6 +125,7 @@ const areaSources = (t: HuntTable, inSpikes: InSpikesOf) => {
       damageDistanceFeet: movementFeet(feet),
     };
   });
+  return { ...request, sources };
 };
 
 const pathThrough = (
@@ -135,10 +140,7 @@ const pathThrough = (
       reactorId,
       distanceFeet: movementFeet(5),
     })),
-    areaDifficultTerrain: {
-      kind: "areaDifficultTerrain",
-      sources: areaSources(t, inSpikes),
-    },
+    areaDifficultTerrain: crossing(t, inSpikes),
   });
 
 /** Walks this path, `feet` of it all in D's spikes if nothing else is said. */
@@ -556,7 +558,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       ),
     );
     t.begin(moveOf(A));
-    const [source, ...more] = areaSources(t, areas.carried);
+    const [source, ...more] = crossing(t, areas.carried).sources;
     if (source === undefined) throw new Error("Expected the spikes.");
     const fill = pathThrough(t, areas.monk, [inside(feet)]);
     if (fill.value.brutalStrikeForcefulBlow !== undefined)
@@ -740,8 +742,8 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   // regain any Hit Points" (playing-the-game.md:1237). It wakes where it fell: the
   // rest of its walk ended with the drop.
   describe("Tactical Shift", () => {
-    type Order = "healFirst" | "moveFirst";
     const orders = ["moveFirst", "healFirst"] as const;
+    type Order = (typeof orders)[number];
     const secondWind = resource();
     const shifter = (currentHp: number): Traits => ({
       currentHp,
@@ -917,10 +919,14 @@ describe.each(PLAYS)("%s", (_play, saved) => {
         ...fill,
         value: {
           ...fill.value,
-          compelledFlee: {
-            kind: "compelledFleeFastestAvailableRouteAwayFromSource",
-            canGoNoFarther: true,
-          },
+          ...optionalProperty(
+            "compelledFlee",
+            executeCompelledFleeMovementFill(t.hole("movement"), {
+              distanceFeet: 15,
+              canGoNoFarther: true,
+              provokedOpportunityAttacks: [],
+            }).value.compelledFlee,
+          ),
         },
       });
       dropsAfter5Feet(t);
@@ -958,10 +964,14 @@ describe.each(PLAYS)("%s", (_play, saved) => {
         ...fill,
         value: {
           ...fill.value,
-          directedMove: {
-            kind: "directedMoveSafestRouteInDirection",
-            directionId: north,
-          },
+          ...optionalProperty(
+            "directedMove",
+            executeDirectedMoveMovementFill(t.hole("movement"), {
+              distanceFeet: 15,
+              directionId: north,
+              provokedOpportunityAttacks: [],
+            }).value.directedMove,
+          ),
         },
       });
       dropsAfter5Feet(t);
