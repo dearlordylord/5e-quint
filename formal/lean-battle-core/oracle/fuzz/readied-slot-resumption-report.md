@@ -1,4 +1,8 @@
-# Readied Orb interrupting Grease: Wave 3
+# Readied Orb interrupting a spell
+
+Wave 4 distinguishes lawful Shield during Acid Splash from #1716. When Shield prevents the Orb hit, the Grease path refuses Shield immediately and preserves its resources. Declining that refused attempt then finishes Grease. Acid Splash permits Shield and completes its own damage. The Wave 3 tests below remain historical evidence.
+
+## Wave 3: paid Shield blocks Grease resumption
 
 The existing #1716 Shield admission defect also blocks settlement. After A pays for Shield while A's Grease is interrupted, a lawful answer to B's readied Chromatic Orb damage is rejected: `staleSubject: This turn has already expended a Spell Slot.` A retains the paid Shield, but Orb damage and Grease do not commit. This proves a blocked continuation, not two completed slot expenditures or an irrecoverable session.
 
@@ -48,3 +52,35 @@ export ORACLE_ENGINE="$PWD/formal/lean-battle-core/oracle/.engine/engine.mjs"
 export READIED_SLOT_EVIDENCE=/tmp/readied-slot-evidence
 with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm exec node formal/lean-battle-core/oracle/fuzz/readied-slot-resumption.test.mjs
 ```
+
+## Wave 4: slot-free root and the earlier refusal boundary
+
+The goal was to separate the root caster's current-turn slot obligation from the readied caster's earlier payment. `--neighbor` adds three completed Acid Splash controls and a Grease refusal/recovery case. The high-hit Grease history repeats #1716 and receives no new coverage credit.
+
+| Root and Orb hit | Shield outcome | Remaining work |
+| --- | --- | --- |
+| Acid Splash, 20 | A pays first slot; Orb still hits AC 17 | Orb 6 then Acid 4 commit; A HP 14, B HP 16. |
+| Acid Splash, 20; decline | No Shield payment | Both damage steps commit; A retains 2 slots. |
+| Acid Splash, 14 | Shield stops Orb at AC 17 | No Orb damage roll; Acid 4 commits; A HP 20. |
+| Grease, 14 | Shield attempt refuses; A retains 2 slots, Reaction, AC 12 and exact pending decision | B's accepted release remains Reaction-spent/slot 1. Declining Shield then permits Orb 6 and Grease to complete. |
+| Grease, 20 | Known paid Shield; later Orb-damage answer refuses | Original blocked anchor; no completed second slot expenditure. |
+
+Both rolls use the actual asked bonus 5: natural 15→20 and natural 9→14. SRD `spells.md:95` casts cantrips without slots. Acid Splash at 275–286 is a Wizard Action cantrip with a failed Dexterity save and 1d6 Acid damage at Wizard 3. Ready and Shield rules cited above apply unchanged. Toll the Dead was excluded during discovery because it is absent from local SRD.
+
+The first changed declaration is the expected root spell identity. At the failed-save interruption, production has no pending slot marker for either root. Grease's missing reservation explains the path, but a particular reservation representation is not an SRD rule. The first player-facing eligibility error is offering Shield to the slotted Grease caster; Acid Splash legitimately permits that first slot. A later refusal does not erase the invalid offer.
+
+B's Ready commits B's slot marker on B's turn in round 1. Starting A's turn clears that marker while the round remains1; Shield commits only A's marker. A refused Shield attempt adds no marker or debit. The low-hit pair locates an earlier transaction boundary: preventing Orb damage resumes Grease inside the Shield decision, so the whole Shield attempt rolls back. The high-hit path commits Shield first and refuses at the subsequent damage answer. Only the low-hit branch demonstrates recovery through an actual decline and completed Grease.
+
+Five histories contain four completed roots and one repeated blocked anchor. Their 43 scripted attempts include 2 refusals, leaving 41 accepted external calls; 51 accepted runtime callbacks include automatic facts. Full detached state, pending identity/payload and accepted-fold identity remain unchanged on both refusals. Native Ready/Orb grammar remains unsupported; no paired agreement is claimed.
+
+One new ephemeral fault wrongly applies the per-turn slot gate to a slot-free root. All 4 internal hits identify A, Acid Splash's actual procedure and resource `none`; the final Acid answer refuses instead of completing. This is one intervention, not 4 player failures. `/tmp/lean-day29/wave4/resumption/` retains discovery, raw failures, lineage and input reuse. A 9,574-file hash recheck has no changed production inputs; engine `65a8…` remains the `8158…` build, distinct from checkout `d1b8601`.
+
+Use the guarded command above with `--neighbor`. No full collection, seeds, production edits or native build was needed. The useful result is the refusal/recovery boundary and lawful cantrip contrast, not a new production defect.
+
+The neighbor and legacy modes also pass through the independent Ready observer from commits `b24a7a0` and `3864598`. A, B and C must remain covered. B has exactly one Ready payment; release and completion counts follow each accepted history. The legacy reaction fold's uncovered Ready payment is not treated as agreement: the separate Ready law supplies this scoped coverage.
+
+Legacy qualification exposed an observer false positive: declining B's offered release can settle A's original Grease in the same decision. The narrow correction verifies that actual declined offer and its mechanical root continuation. The failed run remains at `integrated-default/`; corrected four-history qualification and all three old source faults pass at `qualified-default/`. Missing Ready payment, missing Grease payment and retained held spell now produce the exact independent `ready-resource` findings for B, A and B respectively.
+
+The final neighbor results are at `qualified-neighbor/`. The same gate-fault engine completes the reused Acid-decline control with zero hits, separating A's current-turn slot payment from B's earlier payment. Full mechanical blocks from all five histories match the earlier successful neighbor run, including steps, accepted callbacks, requested facts, root offer and eligibility. Observer profiles are compared separately because the observer changed. `final-provenance.json` records exact source and dependency hashes, engine reuse and counts. No runtime or observer failure was suppressed.
+
+Independent final execution passed both modes. All 14 raw case files across 7 execution modes were byte-identical to the qualified runs, including source-fault cases. The audit is `independent-evidence-audit.json` in the evidence directory.
