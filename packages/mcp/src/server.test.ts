@@ -2485,6 +2485,8 @@ describe("MCP server route", () => {
       "setEquipmentLoadout",
       "spendSpellAccessFreeCast",
       "spendLimitedUse",
+      "giveMagicItem",
+      "passDawn",
       "useMonkUncannyMetabolismWhenRollingInitiative",
       "convertFontOfMagicSpellSlotToSorceryPoints",
       "convertFontOfMagicSorceryPointsToSpellSlot",

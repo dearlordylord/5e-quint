@@ -6259,6 +6259,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.characterMutation,
     ),
+    giveMagicItem: account(
+      "operation",
+      "giveMagicItem",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyGiveMagicItemOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    passDawn: account(
+      "operation",
+      "passDawn",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyPassDawnOperation",
+      ),
+      REASONS.characterMutation,
+    ),
     replaceDruidWildShapeKnownForm: account(
       "operation",
       "replaceDruidWildShapeKnownForm",

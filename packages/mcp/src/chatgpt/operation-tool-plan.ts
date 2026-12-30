@@ -322,9 +322,11 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     convertFontOfMagicSpellSlotToSorceryPoints: tool(
       "convert_font_of_magic_spell_slot_to_sorcery_points",
     ),
+    giveMagicItem: tool("give_magic_item"),
     interruptLongRest: tool("interrupt_long_rest"),
     interruptShortRest: tool("interrupt_short_rest"),
     passCalendarTime: tool("pass_calendar_time"),
+    passDawn: tool("pass_dawn"),
     replaceDruidWildShapeKnownForm: tool("replace_druid_wild_shape_known_form"),
     findFamiliarRitual: tool("cast_find_familiar_ritual"),
     retainOneAtATimeCompanion: tool("retain_one_at_a_time_companion"),

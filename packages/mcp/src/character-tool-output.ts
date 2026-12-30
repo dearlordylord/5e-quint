@@ -13,9 +13,14 @@ import {
   FindFamiliarRitualProgressSchema,
   CharacterSheetRetainedCompanionId,
 } from "@dnd/character-sheet-runtime";
+import { CharacterItemAttunementSchema } from "@dnd/character-creation-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
-import { CONDITIONS, DAMAGE_TYPES } from "@dnd/shared/types";
+import {
+  CONDITIONS,
+  DAMAGE_TYPES,
+  OwnedItemInstanceIdSchema,
+} from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 
 import { McpSessionSummarySchema } from "./session-snapshot-output.ts";
@@ -224,6 +229,24 @@ export const CharacterSessionOperationResultSchema = Schema.Union([
     tag: Schema.Literal("invalid"),
     reason: Schema.Literal("invalidFill"),
     message: Schema.String,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("magicItemGiven"),
+    item: CharacterItemAttunementSchema,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("dawnPassed"),
+    recharged: Schema.Array(
+      Schema.Struct({
+        instanceId: OwnedItemInstanceIdSchema,
+        definitionId: UnitId,
+        remaining: NonNegativeIntegerSchema,
+      }),
+    ),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("dawnNeedsHoles"),
+    holes: Schema.NonEmptyArray(JsonObjectSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("layOnHandsApplied"),

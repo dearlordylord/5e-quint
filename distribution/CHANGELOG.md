@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- The GM can give a character a magic item over MCP: the operation
+  `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
+  `give_magic_item`. It takes every published magic item except ammunition,
+  which `start_battle` already takes: a potion, wand, staff or worn item by its
+  Unit id, with fewer charges or the damage type the GM chose where the item
+  needs one, and a weapon, suit of armor or Shield with the variant of a
+  template. The returned `item` names it in later calls. `completeShortRest`
+  takes `attunementFocus`, so a character can attune to an item or end the
+  Attunement. The operation `passDawn` and the tool `pass_dawn` return charges
+  at dawn: they ask for the roll of every item that recharges, then report
+  `dawnPassed`. In the SDK: `giveCharacterSheetMagicItem` and
+  `characterSheetAtDawn`.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
   `reanimatedCreatures`: name each new creature with an id of your own, its form,
