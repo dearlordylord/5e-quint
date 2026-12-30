@@ -1,0 +1,36 @@
+diff --git a/packages/mcp/src/countercharm-play.test.ts b/packages/mcp/src/countercharm-play.test.ts
+index f44c47977f..605906ee9f 100644
+--- a/packages/mcp/src/countercharm-play.test.ts
++++ b/packages/mcp/src/countercharm-play.test.ts
+@@ -662,9 +662,13 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
+                 }
+               : undefined,
+         ]);
+-        const released = await table.react(offered, "releaseReadiedSpell", [
++        const hit = await table.react(offered, "releaseReadiedSpell", [
+           castsAt(CURSER, undefined, { distanceFeet: 30 }),
+           attackRolls(19),
++        ]);
++        const window = hit.operation.result.envelope.frontier;
++        console.log("AFTER HIT", surface, window.kind, JSON.stringify(window).slice(0, 700));
++        const dice = [
+           (hole) =>
+             hole.kind === "rolledDice"
+               ? { value: [{ results: [8, 8] }] }
+@@ -673,7 +677,15 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
+             hole.kind === "concentrationSavingThrow"
+               ? { value: { succeeded: false, d20TestRoll: rolledD20(2) } }
+               : undefined,
+-        ]);
++        ];
++        const { decisionHole, replaySubject } = window;
++        if (decisionHole === undefined) throw new Error("No Reaction is offered.");
++        const declined = { kind: "interruptDecision", holeId: decisionHole.holeId, value: { kind: "decline", responderId: CURSER } };
++        const ready = hit.chatGptBattleOperations?.readyCalls?.find(({ tool }) => tool === "decline_reaction");
++        const released = await table.settle(
++          surface === "chatgpt" && ready !== undefined ? await table.played(ready.tool, ready.arguments) : await table.answer(replaySubject, declined),
++          dice,
++        );
+         expect(released.operation.result.result?.tag).toBe("resolved");
+         expect(reactionIsAvailable(released, BARD)).toBe(false);
+         expect(await conditionsOf(table, FIGHTER)).toContain("charmed");
