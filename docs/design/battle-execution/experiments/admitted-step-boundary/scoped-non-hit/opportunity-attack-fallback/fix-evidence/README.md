@@ -73,6 +73,8 @@ The names of the red tests are in [the results](mutations/results.txt). 152 test
 | Complexity, circular imports, test-table facts, authored-ID dispatch | pass                          | `1349-claude-move-route-static-z`            |
 | Counting deployment                                                  | [result](counting-result.txt) | `1349-claude-move-route-counting-z`          |
 
+Quint ran on `8d1cd94c0c`, which adds only this record. The six walks of `e4a3b089ee` and the older scoped Move pass (`1349-claude-move-route-ind-mbt-z`). The coverage model passes 13 of 18 (`1349-claude-move-route-ind-mbt3-z`); [the other five](#what-is-not-shown) are older faults of native play.
+
 The import-ownership check fails, and it fails in the same way on `5155aac409`. The authored-ID certificate and the complexity baseline changed: nine rows for the word "command" follow the functions that hold it, and three complexity numbers went down.
 
 ## What is not shown
@@ -81,4 +83,4 @@ The import-ownership check fails, and it fails in the same way on `5155aac409`. 
 - Nothing stops code inside the package from forging a route with `Object.assign`. That takes intent. The fault here was an omission.
 - Expectation rows for a Ready trigger that names only the spikes: the Runtime's trigger is any damage.
 - The movement of a Reaction inside the Move keeps its native damage. It is not the Move's.
-- Quint on the final commit. Its six walks of `e4a3b089ee` passed on `fcd8f8be59`. The later coverage model `fead4cf8ef` failed there, because its driver reads the applied state and the callee was then shown none. It now gets a copy. Five native walks of that model are red on `5155aac409` too: natively the Runtime asks all rolls of a Move before any response, and asks none for a dragged creature.
+- Quint for native play of the uncovered shapes. The coverage model `fead4cf8ef` passes its 11 walks with a selection and two native ones. Five native walks are red, on `5155aac409` too: natively the Runtime asks all rolls of a Move before any response, and asks none for a dragged creature.
