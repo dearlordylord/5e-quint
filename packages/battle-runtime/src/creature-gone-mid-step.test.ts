@@ -10,15 +10,21 @@ import {
   type BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
 import {
+  admitSelectedWeaponMasteryForCharacterSeed,
   attackExecutionSelectionForSubjectForTest,
   attackTargetFill,
+  attackTargetSpatialFact,
   characterAttackSubjectForTest,
   characterSeed,
+  greataxeWeaponMasterySelections,
+  masteryCleaveUnitRefs,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   removeBattleCombatantsRight,
   statBlockCreatureInit,
   targetFill,
+  testGreataxeAttack,
+  unitFeatureDecisionFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
@@ -213,6 +219,85 @@ describe.each(MODES)("what was aimed at the familiar, %s", (_mode, restore) => {
 
     expect(log.filter((entry) => entry === "rolledDice")).toHaveLength(1);
     isOver(session, { slots: 1 });
+  });
+
+  test("G1: Healing Word that is only cast heals nobody", () => {
+    const { session, log } = aimed("healing_word", {}, "spellCast");
+
+    expect(log.filter((entry) => entry === "rolledDice")).toHaveLength(1);
+    expect(present(session)).toEqual([W, A, B]);
+    expect(slotsSpent(session, W)).toBe(1);
+    expect(actionsLeft(session)).toBe(1);
+    expect(nothingIsOpen(session)).toBe(true);
+  });
+
+  test("G16: a Cleave whose second hit loses its target asks no damage", () => {
+    const masteries = greataxeWeaponMasterySelections();
+    const turn = readied(
+      withCat(
+        started(
+          characterSeed({
+            combatantId: W,
+            displayName: W,
+            initiative: 20,
+            currentHp: 40,
+            maxHp: 40,
+            attack: admitSelectedWeaponMasteryForCharacterSeed(
+              testGreataxeAttack(),
+              masteries,
+            ),
+            characterUnitRefs: masteryCleaveUnitRefs(),
+            weaponMasteries: masteries,
+          }),
+          burner(A, 10),
+          who(B, 5, "fighter"),
+        ),
+        B,
+        C,
+      ),
+      A,
+      W,
+    );
+    const greataxe = characterAttackSubjectForTest(turn.state, W, "Greataxe");
+    const execution = attackExecutionSelectionForSubjectForTest(greataxe);
+    let hits = 0;
+    const { session, log } = play(
+      turn,
+      greataxe,
+      {
+        unitFeatureDecision: (hole) => unitFeatureDecisionFill(hole, "use"),
+        targetChoice: (hole, nth) =>
+          nth === 0
+            ? attackTargetFill(hole, W, B)
+            : targetFill(hole, C, [
+                attackTargetSpatialFact(W, C, execution),
+                {
+                  kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+                  attackerId: W,
+                  firstTargetId: B,
+                  secondTargetId: C,
+                },
+              ]),
+        attackRoll: (hole) => attack(hole, 15),
+        savingThrowOutcome: allFail(A, W, C),
+        rolledDice: (hole, nth) => dice(hole, nth === 0 ? [6] : [1, 1, 1]),
+        attackDamageDisposition: ordinaryDamage,
+      },
+      {
+        restore,
+        // A keeps its cone until the second hit.
+        onWindow: (window, state) =>
+          hits++ === 0 ? undefined : releasing(A)(window, state),
+      },
+    );
+
+    expect(log.filter((entry) => entry === "attackRoll")).toHaveLength(2);
+    // The Greataxe's on B, and the cone's.
+    expect(log.filter((entry) => entry === "rolledDice")).toHaveLength(2);
+    expect(hp(session, B)).toBeLessThan(40);
+    expect(present(session)).toEqual([W, A, B]);
+    expect(actionsLeft(session)).toBe(0);
+    expect(nothingIsOpen(session)).toBe(true);
   });
 
   test("G2: Ice Knife still explodes where the Cat was", () => {

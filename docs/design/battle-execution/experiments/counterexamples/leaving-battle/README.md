@@ -159,6 +159,7 @@ runs straight through and saved and restored at each pause.
 | G13 | What the snapshot says of C at a pause after the drop                                                 | It isn't on the battlefield: it has disappeared                                                                             |
 | G14 | A steed is the only creature left, and drops                                                          | It stays listed as disappeared, since a battle has at least one creature. Nothing is offered, and the table ends the battle |
 | G15 | L1 to L13                                                                                             | Unchanged                                                                                                                   |
+| G16 | W cleaves from B to C. A's cone, set off by the second hit, drops C (added after the repair)          | The hit on B stands. No damage dice for the second hit                                                                      |
 
 The controls take one part of the repair away each, and must fail the scene named
 for it.

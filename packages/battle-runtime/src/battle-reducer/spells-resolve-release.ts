@@ -1,4 +1,3 @@
-import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import { recordAttackRollDefenseHit } from "./attack-roll-defense.ts";
 import {
   isSpellHitDependentFill,
@@ -1586,13 +1585,10 @@ function resolveTargetedSpellAttackAfterRoll(
     missToHitReplacement,
     releaseAttackRolledState,
   } = rollPreparation;
-  // A hit whose target a Reaction took away does nothing.
-  const hit =
-    combatantOnBattlefield(
-      releaseAttackRolledState,
-      input.target.combatantId,
-    ) !== undefined &&
-    attackRollHitAfterMissToHitReplacement(ordinaryHit, missToHitReplacement);
+  const hit = attackRollHitAfterMissToHitReplacement(
+    ordinaryHit,
+    missToHitReplacement,
+  );
   const critical = spellAttackRollHitIsCritical({
     battle: releaseAttackRolledState,
     roll: effectiveAttackRoll,
