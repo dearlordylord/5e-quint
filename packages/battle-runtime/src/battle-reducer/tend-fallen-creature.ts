@@ -55,7 +55,7 @@ function resolveReadiedTending(
     : invalidResult(
         state,
         "invalidFill",
-        "Readied first aid first takes the creature to help.",
+        "Readied Help first takes the creature to help.",
       );
 }
 

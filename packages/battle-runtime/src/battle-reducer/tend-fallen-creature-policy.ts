@@ -104,7 +104,7 @@ export function tendingTargetHole(
     kind: "targetChoice",
     holeId: holeId(TENDING_TARGET_HOLE_KEY),
     holeInstanceKey: holeInstanceKey(TENDING_TARGET_HOLE_KEY),
-    label: "Creature to give first aid",
+    label: "Fallen creature to help",
     choices: tendingTargetChoices(state, helperId),
   };
 }

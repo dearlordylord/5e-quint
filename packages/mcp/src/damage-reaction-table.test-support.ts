@@ -58,6 +58,7 @@ export type Battle = {
 
 /** The tool with which a ChatGPT host takes a Reaction that lowers this. */
 const REDUCTION_TOOLS = {
+  abilityCheckReduction: "reduce_ability_check",
   attackDamageReduction: "reduce_attack_damage",
   attackRollReduction: "reduce_attack_roll",
   damageRollReduction: "reduce_damage_roll",

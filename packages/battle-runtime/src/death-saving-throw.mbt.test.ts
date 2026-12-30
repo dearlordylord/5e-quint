@@ -32,6 +32,7 @@ import {
   findHole,
   startBattleSessionRight,
 } from "./battle-runtime.test-support.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   battleId,
   characterId,
@@ -58,7 +59,15 @@ import {
 // the end-turn command and fills use `resolveBattleRuntimeSubject`, and the
 // public checkpoint/frontier envelope supplies the ownership projection.
 
-type DeathSavingThrowMbtHole = "DeathSavingThrow";
+type DeathSavingThrowMbtHole = "DeathSavingThrow" | "FirstAidCheck";
+/** What the battle asks about first aid, or null while it asks nothing of it. */
+type FirstAidMbtQuestion = {
+  readonly ability: string;
+  readonly skill: string;
+  readonly dc: number;
+  readonly advantage: boolean;
+  readonly helperWithinFeet: number;
+} | null;
 type DeathSavingThrowMbtLastResult = MbtWitnessLastResult;
 const DEATH_SAVING_THROW_NO_INVALID_REASON = "";
 const DEATH_SAVING_THROW_MBT_LAST_INVALID_REASONS = [
@@ -95,6 +104,9 @@ type DeathSavingThrowMbtProjection = {
   readonly holes: readonly DeathSavingThrowMbtHole[];
   readonly lastResult: DeathSavingThrowMbtLastResult;
   readonly lastInvalidReason: DeathSavingThrowMbtLastInvalidReason;
+  readonly actionSpent: boolean;
+  readonly helpAdvantageLeft: boolean;
+  readonly firstAidQuestion: FirstAidMbtQuestion;
 };
 
 const deathSavingThrowTargetId = combatantId("death-saving-throw-target");
@@ -117,6 +129,9 @@ const deathSavingThrowDriverSchema = {
   doRetryReject: {},
   doRetryAccept: {},
   doKnockOutTargetInstead: {},
+  firstAidInit: {},
+  doAskFirstAid: {},
+  doRefuseFirstAidWithoutReach: {},
   doGiveFirstAid: {
     total: mbtPickSchemas.int,
   },
@@ -136,8 +151,12 @@ function createDeathSavingThrowDriver() {
     let lastInvalidReason: DeathSavingThrowMbtLastInvalidReason =
       DEATH_SAVING_THROW_NO_INVALID_REASON;
 
-    function reset(target = DYING_TARGET): void {
-      session = deathSavingThrowBattle(target);
+    function resetForFirstAid(target = DYING_TARGET): void {
+      reset(withHelpOnMedicine(deathSavingThrowBattle(target)));
+    }
+
+    function reset(battle = deathSavingThrowBattle(DYING_TARGET)): void {
+      session = battle;
       envelope = currentBattleCheckpointFrontierEnvelope(session);
       fills = [];
       lastResult = "init";
@@ -222,11 +241,17 @@ function createDeathSavingThrowDriver() {
         ]);
       },
       doRetryAccept: () => fillDeathSavingThrow(5),
-      doKnockOutTargetInstead: () => reset(KNOCKED_OUT_TARGET),
-      doGiveFirstAid: ({ total }) => record(firstAid(session, total)),
+      firstAidInit: () => resetForFirstAid(),
+      doKnockOutTargetInstead: () => resetForFirstAid(KNOCKED_OUT_TARGET),
+      doAskFirstAid: () => record(firstAid(session)),
+      // A total that would succeed, without the table's 5 feet.
+      doRefuseFirstAidWithoutReach: () =>
+        record(firstAid(session, { total: 20, isNear: false })),
+      doGiveFirstAid: ({ total }) =>
+        record(firstAid(session, { total, isNear: true })),
       doEndTurnBeforeDyingTarget: () => submit([]),
       doEndTurnWithoutDeathSavingThrow: () => submit([]),
-      doStartNextFirstAidBattle: () => reset(),
+      doStartNextFirstAidBattle: () => resetForFirstAid(),
       getState: () =>
         projectDeathSavingThrowMbtState({
           session,
@@ -238,8 +263,11 @@ function createDeathSavingThrowDriver() {
   });
 }
 
-/** The actor takes the offered act of first aid on the target, with this check. */
-function firstAid(session: BattleRuntimeSession, total: number) {
+/** The actor begins the offered act of first aid on the target, or answers its check. */
+function firstAid(
+  session: BattleRuntimeSession,
+  answer?: { readonly total: number; readonly isNear: boolean },
+) {
   const act = discoverBattleActs(session).find(
     ({ subject }) =>
       subject.tag === "action" &&
@@ -248,19 +276,88 @@ function firstAid(session: BattleRuntimeSession, total: number) {
   );
   if (act === undefined) throw new Error("Expected an offer of first aid.");
   const hole = findHole(act.initialHoles, "abilityCheck");
-  if (hole.helperReachRequest === undefined)
+  const { helperReachRequest: reach, rollMode } = hole;
+  const fills =
+    answer === undefined
+      ? []
+      : [
+          {
+            ...abilityCheckFill(hole, {
+              total: answer.total,
+              ...(rollMode === undefined ? {} : { rollMode }),
+            }),
+            ...(answer.isNear && reach !== undefined
+              ? { spatialFacts: [reach] }
+              : {}),
+          },
+        ];
+  return resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
+}
+
+const HELPER_DISTANCE_FEET = {
+  fallenCreatureHelperWithin5Feet: 5,
+} as const;
+
+function projectFirstAidQuestion(
+  holes: readonly BattleHole[],
+): FirstAidMbtQuestion {
+  const hole = holes.find((candidate) => candidate.kind === "abilityCheck");
+  if (hole === undefined) return null;
+  const reach = hole.helperReachRequest;
+  if (
+    reach?.kind !== "fallenCreatureHelperWithin5Feet" ||
+    reach.actorId !== fighterId ||
+    reach.targetId !== deathSavingThrowTargetId
+  )
     throw new Error("Expected the check to ask how near the actor is.");
-  return resolveBattleRuntimeSubject({
-    session,
-    subject: act.subject,
-    fills: [
+  return {
+    ability: hole.ability,
+    skill: String(hole.skill),
+    dc: Number(hole.dc),
+    advantage: hole.rollMode === "advantage",
+    helperWithinFeet: HELPER_DISTANCE_FEET[reach.kind],
+  };
+}
+
+function normalizeFirstAidQuestion(raw: unknown): FirstAidMbtQuestion {
+  if (quintVariantTag(raw, "qState.firstAidQuestion") === "NoFirstAidQuestion")
+    return null;
+  const question = quintRecordField(
+    {
+      value: quintVariantValue(
+        raw,
+        "FirstAidQuestionAsked",
+        "qState.firstAidQuestion",
+      ),
+    },
+    "value",
+  );
+  return {
+    ability: String(quintField(question, "ability")),
+    skill: String(quintField(question, "skill")),
+    dc: numberFromQuintInt(quintField(question, "dc"), "dc"),
+    advantage: booleanField(question, "advantage"),
+    helperWithinFeet: numberFromQuintInt(
+      quintField(question, "helperWithinFeet"),
+      "helperWithinFeet",
+    ),
+  };
+}
+
+/** Another creature has helped the actor with its next Medicine check. */
+const withHelpOnMedicine = (
+  session: BattleRuntimeSession,
+): BattleRuntimeSession =>
+  battleRuntimeSessionWithState(session, {
+    ...session.state,
+    helpAbilityChecks: [
       {
-        ...abilityCheckFill(hole, total),
-        spatialFacts: [hole.helperReachRequest],
+        helperId: deathSavingThrowTargetId,
+        allyId: fighterId,
+        skill: "medicine",
       },
     ],
   });
-}
 
 const deathSavingThrowStateCheck = stateCheck(
   normalizeDeathSavingThrowQuintState,
@@ -303,12 +400,12 @@ describe("Death Saving Throw MBT parity", () => {
           import.meta.dirname,
           "battle-runtime-death-saving-throw.mbt.qnt",
         ),
-        init: "init",
+        init: "firstAidInit",
         step: "firstAidStep",
         driver: createDeathSavingThrowDriver(),
-        // First aid and End Turn for each of four targets and totals, a knock-out
-        // before two of them, and a new battle between two.
-        maxSteps: 13,
+        // The question, a refusal, first aid and End Turn for each of four targets
+        // and totals, a knock-out before two of them, and a new battle between two.
+        maxSteps: 21,
         needsAllSteps: true,
         stateCheck: deathSavingThrowStateCheck,
       });
@@ -395,6 +492,11 @@ function normalizeDeathSavingThrowQuintState(
       "qState.protocol.result",
       DEATH_SAVING_THROW_MBT_LAST_INVALID_REASONS,
     ),
+    actionSpent: booleanField(state, "actionSpent"),
+    helpAdvantageLeft: booleanField(state, "helpAdvantageLeft"),
+    firstAidQuestion: normalizeFirstAidQuestion(
+      quintField(state, "firstAidQuestion"),
+    ),
   };
 }
 
@@ -436,6 +538,11 @@ function projectDeathSavingThrowMbtState(input: {
       input.lastInvalidReason,
       "lastInvalidReason",
       DEATH_SAVING_THROW_MBT_LAST_INVALID_REASONS,
+    ),
+    actionSpent: input.session.state.currentTurnResources.actionTakenThisTurn,
+    helpAdvantageLeft: input.session.state.helpAbilityChecks.length > 0,
+    firstAidQuestion: projectFirstAidQuestion(
+      battleRuntimeHoles(input.envelope),
     ),
   };
 }
@@ -500,6 +607,11 @@ function projectDeathSavingThrowFrontier(
     return { kind: "noHoleFrontier" };
   }
   const replaySubject = envelope.frontier.replaySubject;
+  if (
+    replaySubject.tag === "action" &&
+    replaySubject.action === "tendFallenCreature"
+  )
+    return { kind: "noHoleFrontier" };
   if (
     replaySubject.tag !== "runtimeCommand" ||
     replaySubject.command !== "endTurn"
@@ -647,13 +759,14 @@ function projectDeathSavingThrowHole(
   if (hole.kind === "deathSavingThrow") {
     return "DeathSavingThrow";
   }
+  if (hole.kind === "abilityCheck") return "FirstAidCheck";
 
   throw new Error(`Unexpected Death Saving Throw MBT hole: ${hole.kind}`);
 }
 
 function deathSavingThrowHoleName(raw: unknown): DeathSavingThrowMbtHole {
   const tag = quintVariantTag(raw);
-  if (tag === "DeathSavingThrow") {
+  if (tag === "DeathSavingThrow" || tag === "FirstAidCheck") {
     return tag;
   }
 

@@ -84,7 +84,7 @@ export function readyResponseChoices(
       ? []
       : [{ kind: "action", subject: actionSubject }];
   });
-  const actions = [...responses, ...readiedFirstAid(state, actorId)];
+  const actions = [...responses, ...readiedTending(state, actorId)];
   const withMovement = combatantCanMoveInState(state, actorId)
     ? [{ kind: "movement" as const }, ...actions]
     : actions;
@@ -97,7 +97,7 @@ export function readyResponseChoices(
 }
 
 /** Help can be readied for a creature that has yet to fall. */
-function readiedFirstAid(
+function readiedTending(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleReadyResponse[] {

@@ -11,8 +11,20 @@
 module battleRuntimeDeathSavingThrowMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
 
-  // Only the start-turn Death Saving Throw hole is exercised by this witness.
-  type Hole = | DeathSavingThrow
+  // The start-turn Death Saving Throw, and the check that first aid takes.
+  type Hole = | DeathSavingThrow | FirstAidCheck
+
+  // What the table is asked about first aid: the check, its roll mode, and how
+  // near the helper has to be.
+  type FirstAidQuestion =
+    | NoFirstAidQuestion
+    | FirstAidQuestionAsked({
+        ability: str,
+        skill: str,
+        dc: int,
+        advantage: bool,
+        helperWithinFeet: int,
+      })
 
   type DeathSavingThrowHoleFrontierRequest = | StartTurnDeathSavingThrow
 
@@ -35,6 +47,11 @@ module battleRuntimeDeathSavingThrowMbt {
     targetDeathFailures: int,
     frontier: DeathSavingThrowHoleFrontier,
     protocol: WitnessProtocol[Hole],
+    actionSpent: bool,
+    // The Advantage that another creature's Help gives the actor's next
+    // Wisdom (Medicine) check.
+    helpAdvantageLeft: bool,
+    firstAidQuestion: FirstAidQuestion,
     // The faces that everyFaceStep has not rolled yet. The driver does not see them.
     facesLeft: Set[int],
     // The first aid that firstAidStep has not given yet, as the target's Hit Points
@@ -66,6 +83,9 @@ module battleRuntimeDeathSavingThrowMbt {
     targetDeathFailures: 1,
     frontier: NoHoleFrontier,
     protocol: witnessInit(DeathSavingThrow),
+    actionSpent: false,
+    helpAdvantageLeft: false,
+    firstAidQuestion: NoFirstAidQuestion,
     facesLeft: deathSavingThrowFaces,
     firstAidLeft: tuples(Set(0, 1), firstAidCheckTotals),
   }
@@ -119,13 +139,30 @@ module battleRuntimeDeathSavingThrowMbt {
       .with("targetDeathSuccesses", 0)
       .with("targetDeathFailures", 0)
 
-  // A failed check changes nothing. A successful one makes the dying target
+  // playing-the-game.md:1245: "a successful DC 10 Wisdom (Medicine) check", and
+  // the same check at :1205. The 5 feet are ASSUMPTIONS A221.
+  pure def askedFirstAid(state: DeathSavingThrowWitnessState): FirstAidQuestion =
+    FirstAidQuestionAsked({
+      ability: "wis",
+      skill: "medicine",
+      dc: 10,
+      advantage: state.helpAdvantageLeft,
+      helperWithinFeet: 5,
+    })
+
+  // "You can take the Help action": a check takes the action, also when it fails.
+  // It uses up the Help that gave it Advantage (rules-glossary.md, Help).
+  // A failed check changes nothing for the target. A successful one makes the dying target
   // Stable, still Unconscious at 0 Hit Points, and wakes the knocked-out one.
   pure def firstAidState(
     state: DeathSavingThrowWitnessState,
     total: int,
   ): DeathSavingThrowWitnessState = {
-    val resolved = state.with("protocol", witnessResolved(DeathSavingThrow))
+    val resolved = state
+      .with("protocol", witnessResolved(DeathSavingThrow))
+      .with("actionSpent", true)
+      .with("helpAdvantageLeft", false)
+      .with("firstAidQuestion", NoFirstAidQuestion)
     if (total < 10) resolved
     else if (state.targetHp == 0)
       resolved
@@ -234,21 +271,43 @@ module battleRuntimeDeathSavingThrowMbt {
     doEndTurnPastDeadTarget,
   }
 
-  // The actor gives the target first aid, then ends its turn. The next turn asks
+  // The actor asks for the check, answers it without the table's 5 feet, which is
+  // refused and costs nothing, and gives first aid. Then it ends its turn, which asks
   // for a Death Saving Throw only if the target is still dying. One battle for
   // each target and total, so that every trace plays all four.
+  pure val firstAidBattle: DeathSavingThrowWitnessState =
+    initialDeathSavingThrowState.with("helpAdvantageLeft", true)
+  action firstAidInit = all {
+    qState' = firstAidBattle,
+  }
   action doKnockOutTargetInstead = all {
     qState.protocol.result == WInit,
     qState.targetHp == 0,
     qState.firstAidLeft.exists(((targetHp, _)) => targetHp == 1),
-    qState' = knockedOutTargetState.with("firstAidLeft", qState.firstAidLeft),
+    qState' = knockedOutTargetState
+      .with("helpAdvantageLeft", true)
+      .with("firstAidLeft", qState.firstAidLeft),
+  }
+  action doAskFirstAid = all {
+    qState.protocol.result == WInit,
+    qState.firstAidLeft.exists(((targetHp, _)) => targetHp == qState.targetHp),
+    qState' = qState
+      .with("firstAidQuestion", askedFirstAid(qState))
+      .with("protocol", witnessNeedsHoles(Set(FirstAidCheck))),
+  }
+  action doRefuseFirstAidWithoutReach = all {
+    qState.protocol.result == WNeedsHoles,
+    qState.protocol.holes == Set(FirstAidCheck),
+    qState' = qState.with(
+      "protocol", witnessInvalidWithHoles(Set(FirstAidCheck), WInvalidFill)
+    ),
   }
   action doGiveFirstAid = {
     val totalsLeft =
       firstAidCheckTotals.filter(total => qState.firstAidLeft.contains((qState.targetHp, total)))
     nondet total = totalsLeft.oneOf()
     all {
-      qState.protocol.result == WInit,
+      qState.protocol.result == WInvalid(WInvalidFill),
       qState' = firstAidState(qState, total)
         .with("firstAidLeft", qState.firstAidLeft.exclude(Set((qState.targetHp, total)))),
     }
@@ -263,15 +322,18 @@ module battleRuntimeDeathSavingThrowMbt {
     qState.protocol.result == WResolved,
     qState.currentTurnRole == actorTurnRole,
     qState.targetHp > 0 or qState.targetStable,
-    qState' = qState.with("currentTurnRole", targetTurnRole),
+    qState' = qState.with("currentTurnRole", targetTurnRole).with("actionSpent", false),
   }
   action doStartNextFirstAidBattle = all {
-    qState.currentTurnRole == targetTurnRole or qState.protocol.result == WNeedsHoles,
+    qState.currentTurnRole == targetTurnRole
+      or qState.protocol.holes == Set(DeathSavingThrow),
     qState.firstAidLeft != Set(),
-    qState' = initialDeathSavingThrowState.with("firstAidLeft", qState.firstAidLeft),
+    qState' = firstAidBattle.with("firstAidLeft", qState.firstAidLeft),
   }
   action firstAidStep = any {
     doKnockOutTargetInstead,
+    doAskFirstAid,
+    doRefuseFirstAidWithoutReach,
     doGiveFirstAid,
     doEndTurnBeforeDyingTarget,
     doEndTurnWithoutDeathSavingThrow,

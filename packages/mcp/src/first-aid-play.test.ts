@@ -7,6 +7,7 @@
 // condition "ends early if ... someone takes an action to administer first aid to
 // it, making a successful DC 10 Wisdom (Medicine) check."
 import { describe, expect, it } from "vitest";
+import { createdBattle } from "./chosen-target-battle.test-support.ts";
 import type { CharacterWishes } from "./character-over-tools.test-support.ts";
 import { attacksFrom, hits } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -14,6 +15,8 @@ import {
   type Json,
   SURFACES,
   Table,
+  hitPointsOf,
+  reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import {
   WHOLE_BATTLE_TIMEOUT,
@@ -73,6 +76,96 @@ async function firstAid(table: Table, creature: string): Promise<string> {
   expect(summaries).toEqual([expect.stringContaining(creature)]);
   return String(summaries[0]);
 }
+
+/** The same, and the table places each Bard within 60 feet of the helper. */
+const medicineNearBard =
+  (total: number): Answer =>
+  (hole) => {
+    const answer = medicine(total)(hole);
+    const { reactionReductionRangeFactRequests: requests } = hole;
+    return answer === undefined || !Array.isArray(requests)
+      ? answer
+      : {
+          ...answer,
+          reactionReductionRangeFacts: requests.map(
+            ({ reactorId, sourceProcedureRef, rangeFeet }) => ({
+              kind: "reactionRollOrDamageReductionTargetWithinRange",
+              reactorId,
+              targetId: "wizard",
+              sourceProcedureRef,
+              rangeFeet,
+            }),
+          ),
+        };
+  };
+
+// classes.md, Cutting Words: a Bard who sees a creature succeed on an ability check
+// can take a Reaction, roll their Bardic Inspiration die and subtract the number.
+describe.each(SURFACES)(
+  "first aid against Cutting Words on the %s surface",
+  (surface) => {
+    // The Ogre's Greatclub brings the Cleric from 5 Hit Points to 0 in round 1. In
+    // round 2 the Wizard's check is 12 against DC 10: less 3 it fails, and declined it
+    // stands. The action is spent either way.
+    it.each([
+      { words: "taken", dying: true },
+      { words: "declined", dying: false },
+    ])(
+      "with the Reaction $words",
+      async ({ words, dying }) => {
+        const battle = createdBattle(["wizard", "bard", "cleric"], {
+          currentHp: { cleric: 5 },
+        });
+        await Table.play(surface, battle, async (table) => {
+          for (const _hero of ["wizard", "bard", "cleric"])
+            await table.endTurn();
+          const hit = await takes(
+            table,
+            GREATCLUB,
+            attacksFrom("cleric", 5),
+            hits,
+          );
+          // The Bard could lower the Ogre's roll too, and doesn't.
+          await table.passes(hit, [dice([6, 5]), isOrdinaryDamage]);
+          await table.endTurn();
+          // Refused before the Bard is asked: the check stays open.
+          const offered = await corrects(
+            table,
+            await firstAid(table, "cleric"),
+            {
+              wrong: medicine(12, false),
+              why: "within 5 feet",
+              after: [medicineNearBard(12), medicineNearBard(12)],
+            },
+          );
+          expect(offered.operation.result.envelope.frontier.kind).toBe(
+            "interruptDecision",
+          );
+          const after =
+            words === "taken"
+              ? await table.reduces(
+                  offered,
+                  "abilityCheckReduction",
+                  "bard",
+                  [3],
+                  [],
+                )
+              : await table.passes(offered, []);
+          expect(hitPointsOf(after, "cleric")).toBe(0);
+          expect(reactionIsAvailable(after, "bard")).toBe(words !== "taken");
+          await isNotOffered(table, "tabilize");
+          await table.endTurn();
+          // Only a dying Cleric makes a Death Saving Throw as its turn starts.
+          await (dying
+            ? takes(table, "Use End Turn.", rollsDeathSave(12))
+            : table.endTurn());
+          await stands(table, { turn: "cleric", cleric: { hp: 0 } });
+        });
+      },
+      WHOLE_BATTLE_TIMEOUT,
+    );
+  },
+);
 
 describe.each(SURFACES)("first aid on the %s surface", (surface) => {
   it(

@@ -30,14 +30,19 @@ import {
   attackTargetDistanceSpatialFact,
   attackTargetFill,
   battleId,
+  battleProcedureExecutionRefForTest,
   characterSeed,
   cuttingWordsResource,
   cuttingWordsUnit,
   damageRollFillWithGroups,
+  difficultyClass,
+  elapsedTimeTicks,
   fighterId,
+  goblinId,
   interruptDecisionFill,
   movementFeet,
   reactionModifierUnitRef,
+  requireAttackDamageDice,
   readyDeclarationFillForTest,
   startBattleSessionRight,
   statBlockCreatureInit,
@@ -45,6 +50,8 @@ import {
   withBardicInspirationDie,
 } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
@@ -252,6 +259,17 @@ function medicine(table: Table, value: Check, isNear = true) {
 }
 const untilHelper = (table: Table): Table =>
   actor(table) === helperId ? table : untilHelper(endsTurn(table));
+const stanches = (table: Table): Table =>
+  does(
+    table,
+    required(
+      discoverBattleActs(table.session).find(
+        ({ subject }) =>
+          subject.tag === "action" && subject.action === "stanchWound",
+      ),
+      "stanching",
+    ).subject,
+  );
 const begins = (table: Table): Table =>
   does(table, required(firstAidActs(table)[0], "first aid").subject);
 
@@ -349,7 +367,12 @@ function hitOnAlly(hole: BattleHole): BattleFill {
     });
   if (hole.kind === "attackDamageDisposition")
     return attackDamageDispositionFill(hole, { kind: "ordinaryDamage" });
-  return damageRollFillWithGroups(hole, [[1, 1]]);
+  return damageRollFillWithGroups(
+    hole,
+    requireAttackDamageDice(hole).map(({ dice }) =>
+      Array.from({ length: Number(dice) }, () => 1),
+    ),
+  );
 }
 const waitsForCheckWindow = ({ waiting }: Table) =>
   waiting?.frontier.kind === "interruptDecision" &&
@@ -483,9 +506,22 @@ describe("a check without the 5 feet is refused", () => {
     const three = { total: 3, d20TestRoll: single(3) };
     expect(refusalWithoutFact(checking, three)).toMatchObject(REFUSED);
     // Control: with the fact, the roll of 3 can be rolled again.
-    expect(asked(answers(checking, medicine(checking, three)))).toHaveProperty(
-      "heroicInspirationReroll",
+    const deciding = answers(checking, medicine(checking, three));
+    expect(medicineHole(deciding).heroicInspirationRerolls).toHaveLength(1);
+    const rerolled = answers(
+      deciding,
+      medicine(deciding, {
+        ...three,
+        d20TestRerolls: [
+          {
+            kind: "reroll",
+            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+            replacement: { total: 14, d20TestRoll: single(14) },
+          },
+        ],
+      }),
     );
+    expect(deathSaves(rerolled)).toEqual({ tag: "stable" });
   });
 
   test("before a Bardic Inspiration die is offered", () => {
@@ -499,6 +535,55 @@ describe("a check without the 5 feet is refused", () => {
       bardicInspirationDice: [{ rollerId: helperId }],
     });
   });
+});
+
+test("a frightened helper's check asks for the line of sight first, and goes on after a save", () => {
+  const frightened = changed(untilHelper(battle(dying(2), {})), (state) =>
+    battleStateWithAllocatedEffectForTest({
+      state,
+      ownerId: helperId,
+      effect: {
+        kind: "condition",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("fear"),
+        sourceCombatantId: goblinId,
+        conditions: ["frightened"],
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        end: { kind: "expiry" },
+      },
+    }),
+  );
+  const looking = begins(frightened);
+  const sight = asked(looking);
+  if (sight.kind !== "frightenedSourceSight")
+    throw new Error(`Expected the line of sight, got ${sight.kind}.`);
+  const checking = answers(looking, {
+    kind: "frightenedSourceSight",
+    holeId: sight.holeId,
+    value: {
+      sourceFacts: [
+        {
+          sourceId: goblinId,
+          spatial: {
+            distanceFeet: movementFeet(30),
+            cover: "none",
+            hasSightLine: true,
+            illumination: "brightLight",
+          },
+        },
+      ],
+    },
+  });
+  // rules-glossary.md, Frightened: "Disadvantage on ability checks and attack rolls
+  // while the source of fear is within line of sight".
+  expect(medicineHole(checking).rollMode).toBe("disadvantage");
+  const stable = answers(
+    checking,
+    medicine(checking, { total: 10, rollMode: "disadvantage" }),
+  );
+  expect(deathSaves(stable)).toEqual({ tag: "stable" });
 });
 
 describe("readied first aid", () => {
@@ -574,14 +659,14 @@ describe("readied first aid", () => {
     const ready = readiesAttack(readiesFirstAid(battle(dying(2))));
     const checking = releasesFirstAid(triggers(untilHelper(ready)));
     const check = medicine(checking, 12);
-    const { reactionReductionRangeFactRequests: [request] = [] } = medicineHole(
-      answers(checking, check),
-    );
+    const placing = answers(checking, check);
+    const { reactionReductionRangeFactRequests: [request] = [] } =
+      medicineHole(placing);
     const { reactorId, sourceProcedureRef, rangeFeet } = required(
       request,
       "a question where the Bard is",
     );
-    const window = answers(checking, {
+    const window = answers(placing, {
       ...check,
       reactionReductionRangeFacts: [
         {
@@ -597,6 +682,52 @@ describe("readied first aid", () => {
     expect(deathSaves(after)).toEqual({ tag: "dead" });
     expect(after.waiting).toBeNull();
     expect(stateOf(after).interruptStack).toEqual([]);
-    expect(stateOf(after).readiedResponses.size).toBe(0);
+    expect(stateOf(after).readiedResponses.has(otherId)).toBe(false);
+  });
+});
+
+// Known failing: stanching a wound sticks in the same two ways. Repaired with it,
+// these fail as `test.fails`, and become ordinary tests.
+describe("stanching a wound with Cutting Words in the middle", () => {
+  const wounded = (table: Table): Table =>
+    changed(table, (state) =>
+      battleStateWithAllocatedEffectForTest({
+        state,
+        ownerId: allyId,
+        effect: {
+          kind: "wound",
+          sourceProcedureRef: battleProcedureExecutionRefForTest("glaive"),
+          sourceCombatantId: goblinId,
+          outlivesSource: true,
+          woundKind: "infernal",
+          turnStartHitPointLoss: { dice: 1, dieSize: 10 },
+          stanchCheck: {
+            ability: "wis",
+            skill: "medicine",
+            dc: difficultyClass(12),
+          },
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        },
+      }),
+    );
+
+  test("goes on when nothing happens in the window", () => {
+    const checking = stanches(wounded(untilHelper(battle(dying(2)))));
+    const window = answers(checking, medicine(checking, 14));
+    const after = declinesCuttingWords(window);
+    expect(ally(after).activeEffects).toEqual([]);
+    hasEnded(after);
+  });
+
+  test.fails("is refused without the 5 feet before the window opens", () => {
+    const checking = stanches(wounded(untilHelper(battle(dying(2)))));
+    expect(refusalWithoutFact(checking, 14)).toMatchObject(REFUSED);
+  });
+
+  test.fails("ends though the wounded creature dies in the window", () => {
+    const ready = untilHelper(readiesAttack(battle(dying(2))));
+    const checking = stanches(wounded(ready));
+    const window = answers(checking, medicine(checking, 14));
+    hasEnded(declinesCuttingWords(hitsAlly(window)));
   });
 });
