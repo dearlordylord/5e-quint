@@ -1,4 +1,8 @@
 import {
+  withBlindedCombatant,
+  withInvisibleCombatant,
+} from "./opportunity-attack-sight.test-support.ts";
+import {
   settleBattleRuntimeTransaction,
   battlePendingTransactionEnvelopeForSession,
 } from "./index.ts";
@@ -2550,6 +2554,61 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       storedInvocation,
     });
   });
+
+  // spells.md, "Glyph of Warding": "If the spell has a target, it targets the
+  // creature that triggered the glyph." Nobody has to see it.
+  test.each(
+    GLYPH_STORED_SINGLE_CREATURE_ACTIVE_EFFECT_RELEASE_CASES.filter(
+      ({ spellId }) =>
+        spellId === enlargeReduceUnitId ||
+        spellId === levitateUnitId ||
+        spellId === hasteUnitId,
+    ),
+  )(
+    "a stored $label reaches an Invisible creature though its caster is Blinded",
+    ({ spellId, slotLevel, procedure, targetFacts, fillsFromHoles }) => {
+      const storedInvocation = storedSpellInvocation(
+        spellId,
+        slotLevel,
+        procedure,
+      );
+      const { state: calm } = sessionWithGlyphEffect(
+        requireCompletedGlyphEffect({
+          sourceSpellLevel: testBattleSpellEffectLevel(3),
+          anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+          release: { kind: "spellGlyph", storedInvocation },
+        }),
+        {
+          preparedSpells: [spellRecord(spellId)],
+          spellSlots: [{ spellLevel: slotLevel, count: 2 }],
+        },
+      );
+      const state = withBlindedCombatant(
+        withInvisibleCombatant(calm, spellTargetId),
+        spellCasterId,
+      );
+      const release = (fills: readonly BattleFill[]) =>
+        releaseGlyphStoredSpell({
+          executionRegistry,
+          state,
+          profile: requireGlyphStoredSpellProfile(),
+          witness: storedSingleCreatureReleaseWitness(
+            glyphEffectRef(state),
+            fills,
+            spellTargetId,
+            targetFacts(
+              storedSpellProcedureRefInState(state, storedInvocation),
+            ),
+          ),
+        });
+      const asked = release([]);
+      expect(
+        fillsFromHoles === undefined
+          ? asked
+          : release(fillsFromHoles(expectNeedsReleaseHoles(asked))),
+      ).toMatchObject({ tag: "released" });
+    },
+  );
 
   test.each(GLYPH_STORED_SINGLE_CREATURE_ACTIVE_EFFECT_RELEASE_CASES)(
     "stored single-creature active-effect Concentration release for $label lasts full duration without slot spend or ordinary Concentration",

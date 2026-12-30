@@ -6281,10 +6281,13 @@ export type BattleSpellEffectAction = Extract<
   { readonly source: "spellEffect" }
 >;
 
-export type BattleAcceptedSpellTarget = Pick<
-  Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
-  "casterId" | "targetId" | "sourceProcedureRef"
->;
+/** A target that a spell's answers name. */
+export type BattleAcceptedSpellTarget = {
+  readonly casterId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  /** Absent for an object or a space. */
+  readonly targetId?: CombatantId;
+};
 
 export type BattleAcceptedSubjectReplayEvidence = {
   /** The attack that a Reaction window interrupted, whatever has ended since. */
@@ -10964,6 +10967,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
       | {
           readonly replacementTargetKind: "nonAttack";
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
+          readonly targetSightRequest?: BattleTargetSightRequest;
         }
     );
 export type BattleAttackDamageDispositionHole = {

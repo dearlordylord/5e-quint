@@ -10,8 +10,14 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import type { MovementFeet } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
-import type { ObserverSightSpatialFacts } from "./observer-sight.ts";
+import { combatantSenses } from "./observer-senses.ts";
+import {
+  gatherObserverFacts,
+  resolveObserverSight,
+  type ObserverSightSpatialFacts,
+} from "./observer-sight.ts";
 import {
   creatureChoiceSight,
   creatureChoiceSightIssue,
@@ -25,7 +31,8 @@ import {
 function sightIsSettled(
   state: BattleState,
   casterId: CombatantId,
-  targetId: CombatantId,
+  /** Undefined for an object or a space. */
+  targetId: CombatantId | undefined,
   invocation: BattleExecutableSpellInvocation,
 ): boolean {
   if (invocation.targetChosenBy === "triggeredGlyph") return true;
@@ -39,6 +46,50 @@ function sightIsSettled(
         accepted.sourceProcedureRef === invocation.sourceProcedureRef,
     ) === true
   );
+}
+
+/**
+ * Why the caster can't see an object or a space that the table calls visible,
+ * or null. Neither is ever Invisible or hidden, so only the caster's own eyes
+ * and senses count. With no exact distance the table's word covers the range of
+ * its Blindsight too (ASSUMPTIONS.md A106).
+ */
+export function spellPlaceSightIssue(
+  state: BattleState,
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  distanceFeet?: MovementFeet,
+): string | null {
+  const caster = state.combatants.get(casterId);
+  if (
+    caster === undefined ||
+    sightIsSettled(state, casterId, undefined, invocation) ||
+    resolveObserverSight({
+      ...gatherObserverFacts(
+        state,
+        caster,
+        combatantSenses(state, casterId, undefined),
+      ),
+      targetHidden: false,
+      targetInvisible: false,
+      targetEthereal: false,
+      spatial:
+        distanceFeet === undefined
+          ? undefined
+          : {
+              distanceFeet,
+              cover: "none",
+              hasSightLine: true,
+              illumination: "brightLight",
+            },
+    }).tag !== "doesNotSee"
+  )
+    return null;
+  return `The caster can't see ${
+    distanceFeet === undefined
+      ? "anything"
+      : `a place ${distanceFeet} feet away`
+  }, and the spell needs it to: a condition stops its eyes, and no sense of its own reaches that far.`;
 }
 
 /** Whether some place the table could give would let the caster see the target. */

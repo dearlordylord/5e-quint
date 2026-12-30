@@ -1,3 +1,4 @@
+import { LIT, senseUnitRefs } from "./creature-sight-cases.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import {
@@ -472,6 +473,8 @@ describe("L12G-SPELL-INVISIBILITY deterministic Invisibility admission", () => {
           combatantId: magicMissileCasterId,
           displayName: "Magic Missile caster",
           initiative: 5,
+          // The darts need "a creature of your choice that you can see".
+          characterUnitRefs: senseUnitRefs("truesight", "wizard"),
           spellcasting: wizardSpellcasting({
             preparedSpells: [spellRecord(magicMissileUnitId)],
             spellSlots: [{ spellLevel: 1, count: 1 }],
@@ -932,6 +935,8 @@ function magicMissileTargetAllocationFill(input: {
         casterId: input.casterId,
         targetId: input.targetId,
         sourceProcedureRef: input.procedureRef,
+        distanceFeet: movementFeet(30),
+        targetSightFacts: LIT,
       },
     ],
   };

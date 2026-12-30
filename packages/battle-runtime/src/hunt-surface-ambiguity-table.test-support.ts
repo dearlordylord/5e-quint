@@ -239,17 +239,28 @@ export function names(
   };
 }
 
-/** Casts at one creature, which fails or makes its save if it has one. */
+/**
+ * Casts at one creature, which fails or makes its save if it has one, up to the
+ * question that `until` names.
+ */
 export function castAt(
   t: HuntTable,
   casterId: CombatantId,
   spellId: string,
   targetId: CombatantId,
-  { withstands = false, dice = [] as readonly (readonly number[])[] } = {},
+  {
+    withstands = false,
+    dice = [] as readonly (readonly number[])[],
+    until = "nothing",
+  } = {},
 ) {
   t.cast(spellId);
   t.answer(names(targetHole(t), casterId, targetId));
-  for (let step = 0; step < 8 && t.asks() !== "nothing"; step += 1) {
+  for (
+    let step = 0;
+    step < 8 && t.asks() !== "nothing" && !t.asks().startsWith(until);
+    step += 1
+  ) {
     const [hole] = t.holes().holes;
     if (hole.kind === "savingThrowOutcome") saves(t, targetId, withstands);
     else if (hole.kind === "rolledDice")

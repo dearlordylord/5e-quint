@@ -1,3 +1,4 @@
+import { spellPlaceSightIssue } from "../spell-target-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellEffectProcedureExecutionSchema } from "./execution-profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -1889,10 +1890,11 @@ function objectContactDamageRepeatIsDiscoverable(
 }
 
 function discoverObjectContactDamageCastAct(
-  _state: BattleState,
+  state: BattleState,
   actorId: CombatantId,
   invocation: import("../../battle-state-execution.ts").BattleExecutableSpellInvocation<ObjectContactDamageInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
+  if (spellPlaceSightIssue(state, actorId, invocation) !== null) return [];
   return [
     {
       subject: {

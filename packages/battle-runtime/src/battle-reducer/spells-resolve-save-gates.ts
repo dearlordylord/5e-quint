@@ -1477,6 +1477,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         "spellTargetSpatialFactRequest",
         targetHole.spellTargetSpatialFactRequest,
       ),
+      ...optionalProperty("targetSightRequest", targetHole.targetSightRequest),
       ...optionalProperty(
         "damageTakenReactionRequests",
         targetHole.damageTakenReactionRequests,

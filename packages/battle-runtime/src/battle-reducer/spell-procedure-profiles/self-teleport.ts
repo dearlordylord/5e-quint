@@ -1,3 +1,4 @@
+import { spellPlaceSightIssue } from "../spell-target-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -587,7 +588,11 @@ function discoverSelfTeleportCastAct(
   actorId: CombatantId,
   invocation: import("../../battle-state-execution.ts").BattleExecutableSpellInvocation<SelfTeleportInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (grapplePreventsTeleportation(state, actorId)) return [];
+  if (
+    grapplePreventsTeleportation(state, actorId) ||
+    spellPlaceSightIssue(state, actorId, invocation) !== null
+  )
+    return [];
   return [
     {
       subject: {
@@ -635,12 +640,19 @@ function resolveSelfTeleport(
     ]);
   }
   const destination = destinationFill.value;
-  const validation = validateSelfTeleportDestination(
-    input.invocation,
-    input.actorId,
-    destinationFill,
-    destination,
-  );
+  const validation =
+    validateSelfTeleportDestination(
+      input.invocation,
+      input.actorId,
+      destinationFill,
+      destination,
+    ) ??
+    spellPlaceSightIssue(
+      input.input.state,
+      input.actorId,
+      input.invocation,
+      destination.distanceFeet,
+    );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation !== null) {
     return invalidResult(input.input.state, "invalidFill", validation);

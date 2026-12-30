@@ -1,3 +1,4 @@
+import { spellPlaceSightIssue } from "./spell-target-sight.ts";
 import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
@@ -194,6 +195,13 @@ export function resolveObjectContactDamageSpellAct(input: {
       spellObjectTargetHole(input.actorId, input.invocation),
     ]);
   }
+  const sightIssue = spellPlaceSightIssue(
+    input.input.state,
+    input.actorId,
+    input.invocation,
+  );
+  if (sightIssue !== null)
+    return invalidResult(input.input.state, "invalidFill", sightIssue);
   const objectTarget = input.fillSet.objectTarget;
   const metalFact = spellManufacturedMetalObjectTargetFact(
     objectTarget.spatialFacts.filter(

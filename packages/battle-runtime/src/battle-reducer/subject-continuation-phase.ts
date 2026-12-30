@@ -2,6 +2,7 @@ import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity
 import { Match } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.HEROIC_INSPIRATION_REROLL BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 import type {
+  BattleAcceptedSpellTarget,
   BattleAcceptedSubjectReplayEvidence,
   BattleFill,
   BattleInterruptCheckpoint,
@@ -151,25 +152,34 @@ function spellTargetsOf(
     ...("resumeSpellFills" in procedure
       ? (procedure.resumeSpellFills ?? [])
       : []),
-  ]
-    .flatMap(spellTargetFactsOf)
-    .map(({ casterId, targetId, sourceProcedureRef }) => ({
-      casterId,
-      targetId,
-      sourceProcedureRef,
-    }));
+  ].flatMap(spellTargetsNamedBy);
   return first === undefined ? undefined : [first, ...others];
 }
 
-/** An answer's facts about a spell's targets, and about a ward's new one. */
-const spellTargetFactsOf = (fill: BattleFill) =>
-  [
+/** The targets that an answer names for a spell, with a ward's new one. */
+function spellTargetsNamedBy(
+  fill: BattleFill,
+): readonly BattleAcceptedSpellTarget[] {
+  if (fill.kind === "teleportDestination") {
+    const { actorId: casterId, sourceProcedureRef } = fill.value;
+    return [{ casterId, sourceProcedureRef }];
+  }
+  return [
     ...("spatialFacts" in fill ? (fill.spatialFacts ?? []) : []),
     ...(fill.kind === "targetingSaveInterdictionOutcome" &&
     fill.value.failedOutcome?.kind === "newTarget"
       ? fill.value.failedOutcome.spatialFacts
       : []),
-  ].filter((fact) => fact.kind === "spellTarget");
+  ].flatMap((fact) => {
+    if (fact.kind === "spellManufacturedMetalObjectTarget") {
+      const { casterId, sourceProcedureRef } = fact;
+      return [{ casterId, sourceProcedureRef }];
+    }
+    if (fact.kind !== "spellTarget") return [];
+    const { casterId, targetId, sourceProcedureRef } = fact;
+    return [{ casterId, targetId, sourceProcedureRef }];
+  });
+}
 
 /** Restore the owner's witnesses, never a nested subject's. */
 export function stateForSubjectContinuation(

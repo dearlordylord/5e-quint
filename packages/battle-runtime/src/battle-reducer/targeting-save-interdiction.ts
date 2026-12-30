@@ -14,6 +14,7 @@ import type {
   BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
   BattleTargetChoiceHole,
+  BattleTargetSightRequest,
   BattleSpellLeapTargetSpatialFactRequest,
   BattleSpellTargetSpatialFactRequest,
   BattleState,
@@ -287,6 +288,8 @@ type TargetingSaveInterdictionInput = {
   readonly fills: readonly BattleFill[];
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  /** What the first question says of the caster's sight of its targets. */
+  readonly targetSightRequest?: BattleTargetSightRequest;
   readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
   /** Those of the question for the first target. */
@@ -328,6 +331,7 @@ export function targetingSaveInterdictionCheck(
       : {
           spellTargetSpatialFactRequest: input.spellTargetSpatialFactRequest,
         }),
+    ...optionalProperty("targetSightRequest", input.targetSightRequest),
     ...optionalProperty(
       "targetSpatialFactRequest",
       input.targetSpatialFactRequest,
@@ -486,6 +490,8 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly effect: BoundTargetingSaveInterdictionEffect;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  /** What the first question says of the caster's sight of its targets. */
+  readonly targetSightRequest?: BattleTargetSightRequest;
   readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
   /** Those of the question for the first target. */
@@ -601,6 +607,17 @@ function targetingSaveInterdictionOutcomeHole(
           "spellTargetSpatialFactRequest",
           input.spellTargetSpatialFactRequest,
         ),
+        ...(input.targetSightRequest === undefined
+          ? {}
+          : {
+              targetSightRequest: {
+                ...input.targetSightRequest,
+                sightFactsRequiredFor:
+                  input.targetSightRequest.sightFactsRequiredFor.filter((id) =>
+                    choices.includes(id),
+                  ),
+              },
+            }),
       };
 }
 

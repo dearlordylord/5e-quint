@@ -932,6 +932,20 @@ const spellTargetMustBeSeen = (
   spellSavesOnlyUnwillingTargets(invocation) ||
   spellSpeaksToItsTarget(invocation);
 
+/**
+ * How far from the caster a stated distance may put the target. A familiar can
+ * deliver a Touch attack from anywhere, and then the caster's distance only
+ * tells what it sees.
+ */
+function spellTargetFarthestFeet(
+  invocation: BattleExecutableSpellInvocation,
+): MovementFeet | null {
+  return "attackKind" in invocation &&
+    invocation.attackKind === "melee_spell_attack"
+    ? null
+    : spellTargetRangeFeet(invocation);
+}
+
 /** How far the spell reaches a target that its caster names, if it names one. */
 function spellTargetRangeFeet(
   invocation: BattleExecutableSpellInvocation,
@@ -1338,7 +1352,7 @@ function spellTargetDistanceRefusal(
   invocation: BattleExecutableSpellInvocation,
   facts: readonly BattleTargetSpatialFact[],
 ): string | null {
-  const rangeFeet = spellTargetRangeFeet(invocation);
+  const rangeFeet = spellTargetFarthestFeet(invocation);
   const fact = facts.find(
     (candidate) =>
       candidate.kind === "spellTarget" &&
@@ -1463,7 +1477,7 @@ function spellTargetFactMatchesProcedureRange(
         fact.distanceFeet <= invocation.rangeFeet)
     );
   }
-  const rangeFeet = spellTargetRangeFeet(invocation);
+  const rangeFeet = spellTargetFarthestFeet(invocation);
   if (
     attackOrigin !== "previousTarget" &&
     rangeFeet !== null &&

@@ -19,7 +19,9 @@ import {
   A,
   B,
   C,
+  D,
   battleOf,
+  longsword,
   person,
   spells,
   type HuntTable,
@@ -28,15 +30,19 @@ import {
 import {
   castAt,
   names,
-  pickRefusal,
   targetHole,
   type TargetHole,
 } from "./hunt-surface-ambiguity-table.test-support.ts";
 import {
   battleActSpellPresentation,
   type BattleFill,
+  type BattleHole,
   type CombatantId,
 } from "./index.ts";
+import {
+  spellManufacturedMetalObjectTargetFill,
+  teleportDestinationFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const FOG = {
   ...LIT,
@@ -49,7 +55,11 @@ type Place = {
   readonly line?: ObserverSightLineFacts;
 };
 
-const caster = (spellId: string, sense?: Sense, level: 1 | 2 | 3 = 1): Traits => ({
+const caster = (
+  spellId: string,
+  sense?: Sense,
+  level: 1 | 2 | 3 = 1,
+): Traits => ({
   ...spells([spellId, "see_invisibility"], level, [], 4),
   characterUnitRefs: senseUnitRefs(sense, "wizard"),
 });
@@ -200,6 +210,12 @@ describe("the senses of the caster", () => {
     expect(answered("darkvision")).toBeNull();
     expect(answered()).toMatch(/can't see/);
   });
+  // rules-glossary.md, "Darkvision": it turns Darkness to Dim Light, no more.
+  test("Darkvision doesn't show an Invisible creature", () => {
+    const t = scene("B Invisible", "command", { sense: "darkvision" });
+    t.cast("command");
+    expect(targetHole(t).choices).not.toContain(B);
+  });
   // spells.md, "See Invisibility": "you see creatures and objects that have the
   // Invisible condition as if they were visible"
   test("See Invisibility shows it without facts", () => {
@@ -268,12 +284,95 @@ describe("a target lost from sight", () => {
   });
 });
 
+describe("what is settled when the target is chosen", () => {
+  // ASSUMPTIONS.md A190: "A spell that is cast goes on after its caster drops
+  // to 0 Hit Points". An Unconscious caster sees nobody.
+  test("the darts still strike after a Reaction drops their caster", () => {
+    const t = battleOf(
+      false,
+      person(C, 40, 40, longsword),
+      person(A, 30, 5, { ...spells(["magic_missile"]), maxHp: 40 }),
+      person(B, 20, 30, spells(["shield"])),
+    );
+    t.ready(C, ({ kind }) => kind === "attack");
+    t.endTurn(C);
+    castAt(t, A, "magic_missile", B, { until: "spellCast" });
+    t.trigger(A, C);
+    t.take(C, "releaseReadiedAttack", { targetId: A });
+    t.roll(25);
+    t.damage([5]);
+    if (t.asks() === "attackDamageDisposition") t.ordinaryDamage();
+    expect(t.hp(A)).toBe(0);
+    t.pass(B);
+    t.damage([1, 1, 1]);
+    // Three darts of 1d4 + 1, each showing 1.
+    expect([t.asks(), t.hp(B)]).toEqual(["nothing", 24]);
+  });
+
+  // rules-glossary.md, "Ready [Action]": the spell is cast now and "released
+  // with your Reaction", which is when it names its targets.
+  test("a readied Magic Missile chooses among those seen at its release", () => {
+    const t = battleOf(
+      false,
+      person(A, 40, 40, spells(["magic_missile"])),
+      person(C, 30, 40, spells(["invisibility"], 2)),
+      person(D, 20, 40, spells(["invisibility"], 2)),
+      person(B, 10, 40),
+    );
+    t.cast("magic_missile", "ready", "spellCast");
+    t.endTurn(A);
+    castAt(t, C, "invisibility", B, { until: "spellCast" });
+    t.pass(A);
+    t.endTurn(C);
+    castAt(t, D, "invisibility", D, { until: "spellCast" });
+    t.take(A, "releaseReadiedSpell");
+    expect(targetHole(t).choices).toEqual([A, C, D]);
+  });
+});
+
 // spells.md, "Misty Step": "to an unoccupied space you can see". "Heat Metal":
-// "Choose a manufactured metal object ... that you can see within range". Both
-// questions ask the table, and neither reads the caster's own conditions yet.
-test.fails.each(["misty_step", "heat_metal"] as const)(
-  "RED %s: a Blinded caster is told that it can't see",
-  (spellId) => {
-    expect(pickRefusal(spellId, "caster Blinded")).toMatch(/can't see/);
-  },
-);
+// "Choose a manufactured metal object ... that you can see within range".
+describe.each([
+  ["misty_step", "teleportDestination"],
+  ["heat_metal", "objectTargetChoice"],
+] as const)("%s", (spellId, question) => {
+  test("a Blinded caster isn't offered the casting, one that sees is", () => {
+    expect(
+      offersCasting(scene("A Blinded", spellId, { level: 2 }), spellId),
+    ).toBe(false);
+    expect(offersCasting(scene("plain", spellId, { level: 2 }), spellId)).toBe(
+      true,
+    );
+  });
+  test("a Blinded caster with Blindsight is asked", () => {
+    const t = scene("A Blinded", spellId, { level: 2, sense: "blindsight" });
+    t.cast(spellId);
+    expect(t.asks()).toBe(question);
+  });
+  test("the answer of a caster that has gone blind is refused", () => {
+    const seen = scene("plain", spellId, { level: 2 });
+    seen.cast(spellId);
+    const t = scene("A Blinded", spellId, { level: 2 });
+    const { replaySubject: subject, holes } = seen.holes();
+    expect(
+      t.refusal({
+        kind: "ordinarySubject",
+        subject,
+        fills: [picked(holes[0], spellId)],
+      }),
+    ).toMatch(/can't see/);
+  });
+});
+
+/** The table picks a space 30 feet away, or a metal object in range. */
+function picked(hole: BattleHole, spellId: string): BattleFill {
+  if (hole.kind === "teleportDestination")
+    return teleportDestinationFill({ hole });
+  if (hole.kind === "objectTargetChoice")
+    return spellManufacturedMetalObjectTargetFill({
+      hole,
+      spellId,
+      casterId: A,
+    });
+  throw new Error(`Unexpected question ${hole.kind}.`);
+}

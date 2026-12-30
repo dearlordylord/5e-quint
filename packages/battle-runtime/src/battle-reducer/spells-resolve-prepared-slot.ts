@@ -200,6 +200,10 @@ export function resolvePreparedSlotSpellAct(input: {
       spellTargetSpatialFactRequest:
         allocationHole.spellTargetSpatialFactRequest,
       ...optionalProperty(
+        "targetSightRequest",
+        allocationHole.targetSightRequest,
+      ),
+      ...optionalProperty(
         "damageTakenReactionRequests",
         allocationHole.damageTakenReactionRequests,
       ),

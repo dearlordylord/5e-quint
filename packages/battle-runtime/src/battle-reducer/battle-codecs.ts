@@ -5799,6 +5799,7 @@ const BattleHolePayloadMembers = [
       ...BattleD20RollModifierTermsField,
       replacementTargetKind: Schema.Literal("nonAttack"),
       ...SpellTargetFactRequestField,
+      targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
