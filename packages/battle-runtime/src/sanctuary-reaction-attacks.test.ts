@@ -91,7 +91,7 @@ function wardedReaction(kind: (typeof KINDS)[number]) {
       subject: replayed,
       fills: [facts, ...fills],
     });
-  return { started, ward, resolve };
+  return { started, ward, resolve, facts, subject: replayed };
 }
 
 type HpState = {
@@ -177,6 +177,29 @@ describe("Sanctuary against a reaction attack", () => {
     );
     expect(hp(done.state)).toBe(hp(started.state));
     expect(done.state.readiedResponses.has(fighterId)).toBe(false);
+  });
+
+  // The save is made when the attack chooses its target, so before the roll.
+  test("a ward that the Cleric gains after the roll asks the turned attack no save", () => {
+    const { ward, resolve, facts, subject } = wardedReaction(
+      "releaseReadiedAttack",
+    );
+    const moved = wardSaveFill(ward, {
+      newTargetId: sanctuaryClericId,
+      spatialFacts: [withinFighterReach(wardedGoblinBattle())],
+    });
+    const roll = requireHole(resolve([moved]), "attackRoll");
+    const hit = attackRollFill(roll, HIT);
+    const rolled = resolve([moved, hit]);
+    if (rolled.tag !== "needsHoles") throw new Error("Expected the damage.");
+    const later = resolveBattleSubject({
+      state: withSanctuaryOn(rolled.state, sanctuaryClericId),
+      subject,
+      fills: [facts, moved, hit],
+    });
+    expect(requireHole(later, "rolledDice")).toEqual(
+      requireHole(rolled, "rolledDice"),
+    );
   });
 
   test.each(KINDS)("%s goes on to its roll after a passed save", (kind) => {

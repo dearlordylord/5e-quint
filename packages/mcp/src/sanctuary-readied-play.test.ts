@@ -7,8 +7,13 @@
 import { describe, expect, it } from "vitest";
 import { createsCharacter } from "./character-over-tools.test-support.ts";
 import {
+  doesNotSeeTheCasting,
+  seesTheCasting,
+} from "./cancelled-battle-action.test-support.ts";
+import {
   attacksFrom,
   castsAt,
+  failsSave,
   hits,
   rolls,
   rollsSpellDamage,
@@ -22,9 +27,15 @@ import {
   Table,
   casts,
   hitPointsOf,
+  ifAsked,
   offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { respondersOffered } from "./reaction-pass.test-support.ts";
+import {
+  REACTION_SPELL,
+  castingOf,
+} from "./reaction-spell-casting.test-support.ts";
 import {
   FAILS_WITHOUT_OUTCOME,
   cannotCancel,
@@ -46,6 +57,8 @@ const CLERIC = "cleric";
 const OGRE = "ogre";
 const WIZARD = "wizard";
 
+const COUNTERER = "counterer";
+
 const createsWizard = (table: Table) =>
   createsCharacter(table, {
     name: WIZARD,
@@ -62,6 +75,22 @@ const createsWizard = (table: Table) =>
     ],
   });
 
+/** A Sorcerer who can cast Counterspell. */
+const createsCounterer = (table: Table) =>
+  createsCharacter(table, {
+    name: COUNTERER,
+    classPath: Array.from({ length: 5 }, () => "class_sorcerer"),
+    abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+    options: [
+      "background_soldier",
+      "species_human",
+      "two_and_one:con:str",
+      "option_b",
+      "fire_bolt",
+      "counterspell",
+    ],
+  });
+
 async function startsBattle(
   table: Table,
   combatants: readonly { readonly id: string; readonly initiative: number }[],
@@ -70,6 +99,9 @@ async function startsBattle(
     [CLERIC, await createsSanctuaryCleric(table, CLERIC)],
     ...(combatants.some(({ id }) => id === WIZARD)
       ? [[WIZARD, await createsWizard(table)] as const]
+      : []),
+    ...(combatants.some(({ id }) => id === COUNTERER)
+      ? [[COUNTERER, await createsCounterer(table)] as const]
       : []),
   ]);
   const { refused, text } = await table.call("start_battle", {
@@ -263,6 +295,57 @@ describe.each(SURFACES)(
     );
   },
 );
+
+// spells.md:4709: "The spell ends if the warded creature [...] casts a spell".
+// Only the regular surface: a ChatGPT host takes a Reaction without answers, and
+// isn't asked who could counter it.
+describe("a ward that ends after it turned the readied attack", () => {
+  it(
+    "leaves the hit on the Wizard, whose Shield the warded Sorcerer counters",
+    { timeout: 300_000 },
+    async () => {
+      await Table.open("regular", async (table) => {
+        await startsBattle(table, [
+          { id: OGRE, initiative: 20 },
+          { id: COUNTERER, initiative: 10 },
+          { id: CLERIC, initiative: 9 },
+          { id: WIZARD, initiative: 8 },
+        ]);
+        await table.act(({ label }) => label === "Ready", [readiesAttack]);
+        await table.endTurn();
+        await table.endTurn();
+        await table.act(casts("Sanctuary"), [
+          wards(COUNTERER),
+          ifAsked(doesNotSeeTheCasting),
+        ]);
+        const offered = await table.act(
+          ({ label }) => label === "Report Ready Trigger",
+          [],
+        );
+        await expect(
+          table.react(offered, "releaseReadiedAttack", [
+            attacksFrom(COUNTERER, 5),
+          ]),
+        ).rejects.toThrow("Nobody answers");
+        const before = await table.played("read_battle_state", {});
+        const hit = await table.settle(before, [turnsTo(WIZARD, 5), rolls(14)]);
+        const shield = await table.answer(
+          undefined,
+          castingOf(hit, WIZARD, [seesTheCasting]),
+        );
+        expect(respondersOffered(shield)).toEqual([COUNTERER]);
+        const after = await table.react(shield, REACTION_SPELL, [
+          failsSave(WIZARD),
+          rollsTwos,
+        ]);
+        expect(hp(after, COUNTERER)).toBe(hp(before, COUNTERER));
+        expect(hp(after, WIZARD)).toBeLessThan(hp(before, WIZARD));
+        expect(reactionIsAvailable(after, OGRE)).toBe(false);
+        await table.goesOn();
+      });
+    },
+  );
+});
 
 describe.each(SURFACES)(
   "Sanctuary against a released readied Fire Bolt on the %s surface",

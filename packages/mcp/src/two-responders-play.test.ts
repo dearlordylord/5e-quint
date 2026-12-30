@@ -26,6 +26,12 @@ import {
   rollsSpellDamage,
   sendsDartsAt,
 } from "./damage-reaction-answers.test-support.ts";
+import {
+  REACTION_SPELL,
+  type OfferedSpell,
+  castingOf,
+  spellsOf,
+} from "./reaction-spell-casting.test-support.ts";
 import { type Played } from "./damage-reaction-played.test-support.ts";
 import {
   CASTER,
@@ -36,56 +42,13 @@ import {
   reactionIsAvailable,
   type Answer,
   type Battle,
-  type Json,
 } from "./damage-reaction-table.test-support.ts";
 import { respondersOffered } from "./reaction-pass.test-support.ts";
 
-const REACTION_SPELL = "castTriggeredReactionSpell";
 const RESPONDERS = [
   [SECOND_CASTER, THIRD_CASTER],
   [THIRD_CASTER, SECOND_CASTER],
 ] as const;
-
-/** The Reaction spells that the creature is offered, with their questions. */
-const spellsOf = (offered: Played, responderId: string) =>
-  (offered.operation.result.envelope.frontier.choices ?? []).flatMap(
-    ({ choice }) =>
-      choice?.subject?.command === REACTION_SPELL &&
-      choice.subject.reactorId === responderId
-        ? [choice]
-        : [],
-  );
-type OfferedSpell = ReturnType<typeof spellsOf>[number];
-
-/** The decision to cast it, which answers each question listed with it. */
-function castingOf(
-  offered: Played,
-  responderId: string,
-  answers: readonly Answer[],
-  choice: OfferedSpell | undefined = spellsOf(offered, responderId)[0],
-): Json {
-  if (choice === undefined) throw new Error(`${responderId} isn't offered it.`);
-  const { decisionHole } = offered.operation.result.envelope.frontier;
-  const fills = (choice.initialHoles ?? []).flatMap((hole) =>
-    answers.flatMap((answer) => {
-      const fill = answer(hole);
-      return fill === undefined
-        ? []
-        : [{ kind: hole.kind, holeId: hole.holeId, ...fill }];
-    }),
-  );
-  expect(fills).toHaveLength(answers.length);
-  const procedureRef = choice.subject?.procedureRef;
-  return {
-    kind: "interruptDecision",
-    holeId: decisionHole?.holeId,
-    value: {
-      kind: "resolve",
-      responderId,
-      choice: { kind: REACTION_SPELL, procedureRef, fills },
-    },
-  };
-}
 
 /** The entries of the question listed with another creature's casting. */
 const copiesQuestionOf =
