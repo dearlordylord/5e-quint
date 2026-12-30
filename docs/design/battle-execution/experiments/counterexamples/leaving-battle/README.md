@@ -126,10 +126,10 @@ accepted while its creature was there isn't checked again when the step goes on.
 
 ### Keep it, or take it out at once
 
-| Alternative                                                | What it needs                                                                                                                                                                                                                                                                                                           |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Keep it until the step ends, with the place _disappeared_  | One place more. Every rule that Banishment and Blink already have (areas, auras, grapples, holds, sight, light) then holds for it without a change                                                                                                                                                                      |
-| Take it out at once, and give the open step its last facts | Each open frame, list of answers, damage event and turn has to work with a creature that isn't in the list. Five places in the engine answer that with a refusal ("has left the Battle"). A step replays from its saved answers, so its last facts would have to be saved with it, and the order would move in mid-turn |
+| Alternative                                                | What it needs                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep it until the step ends, with the place _disappeared_  | One place more. Every rule that Banishment and Blink already have (areas, auras, grapples, holds, sight, light) then holds for it without a change                                                                                                                                                                     |
+| Take it out at once, and give the open step its last facts | Each open frame, list of answers, damage event and turn has to work with a creature that isn't in the list. Six places in the engine answer that with a refusal ("has left the Battle"). A step replays from its saved answers, so its last facts would have to be saved with it, and the order would move in mid-turn |
 
 The first is chosen. The second makes "the creature isn't listed" a second way to
 be gone, which is the same trouble again.
@@ -158,19 +158,74 @@ runs straight through and saved and restored at each pause.
 | G12 | C drops on its own turn beside a creature with Legendary Actions. Also: a goblin dies on its own turn | The next creature starts its turn, and Legendary Actions are offered as after an ordinary turn                              |
 | G13 | What the snapshot says of C at a pause after the drop                                                 | It isn't on the battlefield: it has disappeared                                                                             |
 | G14 | A steed is the only creature left, and drops                                                          | It stays listed as disappeared, since a battle has at least one creature. Nothing is offered, and the table ends the battle |
-| G15 | W's Fire Bolt hits B, and a Reaction takes B to Banishment's demiplane                                | As in G1: the bolt is lost, the action is spent                                                                             |
-| G16 | L1 to L13                                                                                             | Unchanged                                                                                                                   |
+| G15 | L1 to L13                                                                                             | Unchanged                                                                                                                   |
 
 The controls take one part of the repair away each, and must fail the scene named
 for it.
 
+## What the second round showed
+
+Layer: Battle Runtime through the host transaction, in
+[creature-gone-mid-step.test.ts](../../../../../../packages/battle-runtime/src/creature-gone-mid-step.test.ts),
+Quint MBT, and one public MCP game on both surfaces in
+[find-steed-played.test.ts](../../../../../../packages/mcp/src/find-steed-played.test.ts).
+
+The place _disappeared_ joined the three that Banishment and Blink have. A script
+found 21 places that asked only for those three, and three that read the place:
+
+| Reader                                                                                                                                                                                           | Needs                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| New answers and reports that name a creature (`away-from-battlefield.ts`, 3)                                                                                                                     | On the battlefield. An answer accepted before the Reaction stands                                                           |
+| Who may begin an act, and what its turn compels it to (`dispatcher.ts`)                                                                                                                          | The same, for the creature that does the act. A Reaction in the turn of a creature that is gone belongs to the one reacting |
+| Acts of a compelled turn (`battle-discovery.ts`)                                                                                                                                                 | On the battlefield                                                                                                          |
+| Auras (`emanation-aura-membership.ts`), lines and Emanations that start from a caster (`persistent-spell-area-binding.ts`, `persistent-area-save-damage.ts`), light (`spells-active-effects.ts`) | On the battlefield                                                                                                          |
+| Grapples (`creature-state-leaves.ts`, 2), holds (`monster-holds.ts`), ties that a transport cuts (`battlefield-ties.ts`, `spells-active-effects.ts`)                                             | On the battlefield. They are cleared after each answer, so they end at once                                                 |
+| Spaces to cross (`movement-fact-requests.ts`), an enemy close to an archer (`ranged-attack-close-combat.ts`)                                                                                     | On the battlefield                                                                                                          |
+| Wards (`creature-type-warded-area.ts`, 2), phantasms (`phantasm.ts`), restraints to free (`spell-condition-effects-helpers.ts`)                                                                  | On the battlefield                                                                                                          |
+| Sight (`creature-state-leaves.ts`, `frightened-source-sight.ts`) and the snapshot                                                                                                                | The place itself: only the Ethereal Plane can be seen into                                                                  |
+
+None of them needs the difference between away and gone, so the narrow predicate is
+deleted. The rest that asks "gone for good" is about turns (`turn-order-advance.ts`),
+the removal, and the record from which a familiar can reappear.
+
+Three more changes were needed:
+
+- **A hit or a spell whose target is gone** is over once its roll is settled. What
+  the roll spent stays spent. Before, the step couldn't go on at all.
+- **The creature leaves when its step is over**, also when somebody else's fall or
+  the damage due for a hit still waits. Its turn then passes at once, so no battle
+  between two acts lists a creature that is gone, and a Character Sheet can always
+  take the battle back.
+- **Start Turn doesn't close the window for Legendary Actions.** Only the turn that
+  ended before it opens one.
+
+The reviewer's points:
+
+| Point                                                            | Verdict                                                                                                                                                                            |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An area may name the creature                                    | Real, G7                                                                                                                                                                           |
+| It blocks spaces                                                 | Real by reading: only a steed with Hit Points left. Repaired with the predicate, no scene of its own                                                                               |
+| It keeps grapples                                                | Real, G9. Holds are cleared by the same function, without a scene                                                                                                                  |
+| It keeps an aura                                                 | Not reachable: only Find Steed goes with its caster, and the steed has no aura. At 0 Hit Points an aura was already off. The predicate covers it                                   |
+| It keeps Concentration                                           | Not reachable: at 0 Hit Points `damage-apply.ts` breaks it, and a steed that goes with Hit Points left has nothing to concentrate on (`spells.md:2320`, Otherworldly Steed)        |
+| It is asked for its fall                                         | Real, G10                                                                                                                                                                          |
+| Fire Shield burns it                                             | Real, G8                                                                                                                                                                           |
+| The only creature left never leaves                              | Real for a steed whose caster the table took out, G14. A familiar goes with its owner, so it is never the last. It stays listed as disappeared: a battle has at least one creature |
+| The Legendary Action after its turn is lost                      | Real, G12, and older: it was lost after every creature that died on its own turn                                                                                                   |
+| With nobody alive the order moves to a dead creature             | Rejected. A73: "When no participant is alive, turn order holds, no actions are offered, and the table decides when the battle ends." Nothing reads whose turn it is then           |
+| A waiting familiar breaks the hand-off                           | Real, G11                                                                                                                                                                          |
+| `battleDeparture` lists it as leaving                            | Gone with G11: no settled battle lists it                                                                                                                                          |
+| A save in the middle keeps a familiar at 0 Hit Points as present | Right, since the step still needs it. Every scene is restored at each pause                                                                                                        |
+| No second target's Reaction in the model                         | The model now has hits on the cats, before and after the cone, and the number of damage rolls asked                                                                                |
+
 ## Not covered
 
-- MCP play of these scenes.
-- A familiar that drops from damage due for a melee hit while another such damage
-  waits. It then leaves after the last one.
-- Two creatures that fall together, one of them a familiar on its own turn that
-  lands first. It leaves after the other has landed.
+- A target that a Reaction to the casting of Ice Knife takes away: the attack roll
+  is still asked, and does nothing.
+- Cleave after a hit whose target is gone. The hit is over, so Cleave isn't offered,
+  though the text would allow it ("If you hit a creature").
+- A creature that Banishment takes away in the middle of a step. It has the same
+  place rules, but Battle can't ready Banishment, so no scene reaches it.
 - When the last creature that can take a turn is gone, the host transaction ends
   in the defect `emptyActsAtSettledPoint`. That is older than this change. L13
   therefore ends below the transaction.

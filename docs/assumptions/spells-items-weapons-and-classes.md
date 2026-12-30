@@ -201,7 +201,7 @@ The table answers what the battle can't know: the destination, whether the compa
 
 ## A180: A ray aimed at a familiar that is gone is lost
 
-**Assumption:** Scorching Ray and Eldritch Blast name all ray or beam targets before the first Attack Roll; if an earlier ray drops a creature that disappears at 0 Hit Points (such as a Find Familiar, Find Steed, or Giant Insect), later rays aimed at it are lost without a roll, whereas a creature staying in place at 0 Hit Points can still be hit. If Ice Knife's hit makes such a target disappear, the shard still explodes at its former space: creatures within 5 feet make the save, while the disappeared target does not.
+**Assumption:** Scorching Ray and Eldritch Blast name all ray or beam targets before the first Attack Roll; if an earlier ray drops a creature that disappears at 0 Hit Points (such as a Find Familiar, Find Steed, or Giant Insect), later rays aimed at it are lost without a roll, whereas a creature staying in place at 0 Hit Points can still be hit. If Ice Knife's hit makes such a target disappear, the shard still explodes at its former space: creatures within 5 feet make the save, while the disappeared target does not. The same holds for a hit, or a spell already cast, whose target a Reaction makes disappear before the damage: the action, the slot and the ammunition are spent, and the damage isn't rolled.
 
 **Rules basis / gap:** `spells.md`, "Scorching Ray", "Eldritch Blast", "Find Familiar", and "Ice Knife" do not say whether multi-ray targets are declared together or sequentially, nor how a disappearing target affects remaining rays or Ice Knife's explosion. The model declares targets up front and resolves Ice Knife's burst at the vanished target's location.
 
