@@ -165,28 +165,37 @@ describe.each(SURFACES)(
             "supported range",
           );
           const rolls = [hits, rollsSpellDamage(3, 3)];
-          const shielded = await table.settle(open, [
+          const struck = await table.settle(open, [
             inTurn(at(WIZARD, 30), at(WARLOCK, 30)),
             ...rolls,
           ]);
-          expect(offeredCommands(shielded)).toContain(
+          // The first ray's damage is answered before the second ray's hit.
+          expect(offeredCommands(struck)).toEqual([
             "castTriggeredReactionSpell",
+          ]);
+          expect(hitPointsOf(struck, WARLOCK)).toBe(
+            (hitPointsOf(open, WARLOCK) ?? 0) - 6,
           );
           const rebuked = await table.react(
-            shielded,
+            struck,
             "castTriggeredReactionSpell",
-            rolls,
+            [failsSave(CASTER), rollsSpellDamage(2, 2, 2, 2), hits],
           );
-          expect(hitPointsOf(rebuked, WARLOCK)).toBe(
-            (hitPointsOf(open, WARLOCK) ?? 0) - 12,
+          expect(hitPointsOf(rebuked, CASTER)).toBe(
+            (hitPointsOf(open, CASTER) ?? 0) - 8,
+          );
+          expect(offeredCommands(rebuked)).toContain(
+            "castTriggeredReactionSpell",
           );
           const done = await table.react(
             rebuked,
             "castTriggeredReactionSpell",
-            [failsSave(CASTER), rollsSpellDamage(2, 2, 2, 2)],
+            rolls,
           );
-          expect(hitPointsOf(done, CASTER)).toBe(
-            (hitPointsOf(open, CASTER) ?? 0) - 8,
+          // The Warlock has no Reaction left for the third ray.
+          expect(offeredCommands(done)).toEqual([]);
+          expect(hitPointsOf(done, WARLOCK)).toBe(
+            (hitPointsOf(open, WARLOCK) ?? 0) - 12,
           );
           // Shield lasts until the Wizard's turn.
           await table.endTurn();
