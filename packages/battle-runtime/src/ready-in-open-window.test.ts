@@ -9,13 +9,14 @@
 // So the response is lawful as soon as its trigger is reported. It spends the
 // Reaction that the open question was about, the question lapses for that
 // creature, and what the window interrupted goes on.
-import { classLevel } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
+import { classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   BATTLE_WITHOUT_AURAS,
-  characterBattleFeatureInitForTest,
   combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
+import {
+  characterBattleFeatureInitForTest,
   cuttingWordsDamageOnlyUnit,
   cuttingWordsResource,
   hasCondition,

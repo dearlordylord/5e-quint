@@ -26,6 +26,7 @@ import {
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
+  admitBattleRuntimeTransactionOperation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
@@ -92,46 +93,59 @@ export const castingFacts = (hole: BattleHole): Facts =>
       )
     : [];
 
-type Settled = BattleRuntimeTransactionResult;
 type Pending = Pick<Needs, "transaction" | "resolution">;
 
 /**
  * Takes what the battle offers now, and what that opens, as far as it needs no
  * more than a walk of 5 feet: every pass, every report of a Ready trigger and
- * every readied step or action. The battle may refuse a Reaction that needs
- * more, but a pass and a reported trigger are complete answers, and nothing it
- * offers may end in a defect.
+ * every readied step or action. The battle has to accept each of them.
  */
 const offersThatFail = (
   { resolution: { session, envelope }, transaction }: Pending,
   path: string,
+  reported: ReadonlySet<CombatantId> = new Set(),
 ): readonly string[] => {
   const { frontier } = envelope;
   const take = (
     what: string,
     operation: BattleRuntimeTransactionOperation,
-    isComplete: boolean,
+    reportedNow = reported,
   ): readonly string[] => {
-    const result: Settled = settleBattleRuntimeTransaction({
-      session,
-      transaction,
-      operation,
-    });
+    const result: BattleRuntimeTransactionResult =
+      settleBattleRuntimeTransaction({
+        session,
+        transaction,
+        operation,
+      });
     const taken = `${path} > ${what}`;
     if (result.tag === "defect") return [`${taken}: ${result.issue.tag}`];
     if (result.tag === "invalid")
-      return isComplete ? [`${taken}: ${result.resolution.message}`] : [];
-    return result.tag === "needsHoles" ? offersThatFail(result, taken) : [];
+      return [`${taken}: ${result.resolution.message}`];
+    return result.tag === "needsHoles"
+      ? offersThatFail(result, taken, reportedNow)
+      : [];
   };
-  const reports = discoverBattleActs(session).flatMap(({ subject }) =>
-    subject.tag === "runtimeCommand" && subject.command === "reportReadyTrigger"
+  // A trigger is reported over a Reaction window that isn't its own. One that
+  // its creature ignored can be reported again, so each is reported once here.
+  const reports = discoverBattleActs(session).flatMap(({ subject }) => {
+    if (
+      subject.tag !== "runtimeCommand" ||
+      subject.command !== "reportReadyTrigger" ||
+      reported.has(subject.readiedActorId)
+    )
+      return [];
+    const report = { kind: "ordinarySubject", subject, fills: [] } as const;
+    return admitBattleRuntimeTransactionOperation({
+      transaction,
+      operation: report,
+    }).tag === "admitted"
       ? take(
           `report ${subject.readiedActorId}'s trigger`,
-          { kind: "ordinarySubject", subject, fills: [] },
-          true,
+          report,
+          new Set([...reported, subject.readiedActorId]),
         )
-      : [],
-  );
+      : [];
+  });
   if (frontier.kind === "holes") {
     const { replaySubject, holes } = frontier;
     const [asked, another] = holes;
@@ -141,32 +155,29 @@ const offersThatFail = (
       replaySubject.command === "releaseReadiedMovement"
       ? [
           ...reports,
-          ...take(
-            "step",
-            {
-              kind: "ordinarySubject",
-              subject: replaySubject,
-              fills: [movementFill(asked, { distanceFeet: 5 })],
-            },
-            true,
-          ),
+          ...take("step", {
+            kind: "ordinarySubject",
+            subject: replaySubject,
+            fills: [
+              movementFill(asked, {
+                distanceFeet: 5,
+                provokedOpportunityAttacks: [],
+              }),
+            ],
+          }),
         ]
       : reports;
   }
   const { choices, decisionHole } = frontier;
   const passes = [...new Set(choices.map(interruptChoiceResponderId))].flatMap(
     (responderId) =>
-      take(
-        `${responderId} passes`,
-        {
-          kind: "interruptDecision",
-          fill: interruptDecisionFill(decisionHole, {
-            kind: "decline",
-            responderId,
-          }),
-        },
-        true,
-      ),
+      take(`${responderId} passes`, {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(decisionHole, {
+          kind: "decline",
+          responderId,
+        }),
+      }),
   );
   const releases = choices.flatMap((choice) => {
     if (choice.kind !== "nestedProcedure") return [];
@@ -177,18 +188,14 @@ const offersThatFail = (
     )
       return [];
     const responderId = interruptChoiceResponderId(choice);
-    return take(
-      `${responderId} takes ${command}`,
-      {
-        kind: "interruptDecision",
-        fill: interruptDecisionFill(decisionHole, {
-          kind: "resolve",
-          responderId,
-          choice: { kind: command, fills: [] },
-        }),
-      },
-      true,
-    );
+    return take(`${responderId} takes ${command}`, {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decisionHole, {
+        kind: "resolve",
+        responderId,
+        choice: { kind: command, fills: [] },
+      }),
+    });
   });
   return [...reports, ...passes, ...releases];
 };
