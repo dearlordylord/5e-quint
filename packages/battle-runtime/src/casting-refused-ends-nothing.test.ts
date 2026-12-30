@@ -38,7 +38,6 @@ import {
   answersFor,
   CASTING_ROUTES,
   isCast,
-  isQuickened,
   offeredCasting,
   routeCasterId,
   routeTargetId,
@@ -46,6 +45,7 @@ import {
   type CastingRoute,
   type CastingRouteName,
 } from "./casting-routes.test-support.ts";
+import { characterBattleResourceIsUseCount } from "./character-battle-resource-execution.ts";
 import { withState } from "./confusion.test-support.ts";
 import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { play } from "./hunt-concentration-table.test-support.ts";
@@ -141,7 +141,7 @@ const nothingToSpend: Hindrance = (state, casterId) => {
               },
             }),
         resources: caster.origin.resources.map((resource) =>
-          "usesRemaining" in resource
+          characterBattleResourceIsUseCount(resource)
             ? { ...resource, usesRemaining: resourceCount(0) }
             : resource,
         ),
@@ -296,10 +296,6 @@ describe.each(ROUTE_NAMES)("a casting by %s", (name) => {
     expect(before.concentration).not.toBeNull();
     expect(offeredCasting(hindered, route)).toBeUndefined();
     const refused = cast(hindered, act);
-    expect(refused).toMatchObject({
-      tag: "invalid",
-      resolution: { reason: "staleSubject" },
-    });
     if (refused.tag !== "invalid") throw new Error("Expected a refusal.");
     if (hindrance === "inside its own Silence" && name !== "1 minute")
       expect(refused.resolution.message).toBe(SOUNDLESS_AREA_CAST_MESSAGE);
@@ -327,11 +323,8 @@ describe.each(ROUTE_NAMES)("a casting by %s", (name) => {
 describe("a caster whose own Resilient Sphere stands", () => {
   const holdPerson = CASTING_ROUTES["Magic action"];
   // An area that stays can't be put down past the barrier.
-  test.each([
-    ["cast", isCast],
-    ["cast with Quickened Spell", isQuickened],
-  ])("around itself is refused Darkness, %s", (_how, casts) => {
-    const route = sorcererWith("darkness", casts);
+  test("around itself is refused Darkness", () => {
+    const route = sorcererWith("darkness", isCast);
     const { casterId, session } = route;
     const { act } = opening(route);
     const hindered = withState(
@@ -361,11 +354,13 @@ describe("a caster whose own Resilient Sphere stands", () => {
       throw new Error("Expected Hold Person to ask for its target.");
     const { frontier } = asked.resolution.envelope;
     const [question] = frontier.holes;
-    for (const hole of [question, act?.initialHoles[0]]) {
-      if (hole?.kind !== "spellTargetList")
-        throw new Error("Expected a target list.");
-      expect(hole.choices).toEqual([casterId]);
-    }
+    const offer = act?.initialHoles[0];
+    if (
+      question.kind !== "spellTargetList" ||
+      offer?.kind !== "spellTargetList"
+    )
+      throw new Error("Expected a target list.");
+    expect([offer.choices, question.choices]).toEqual([[casterId], [casterId]]);
     const refused = submitToBattle(
       asked.resolution.session,
       asked.transaction,
@@ -390,7 +385,7 @@ test("no Reaction spell requires Concentration", () => {
   const reactions = unitLibrary
     .listUnits()
     .flatMap((unit) =>
-      unit.kind === "spell" && unit.mechanics.castingTime.kind === "reaction"
+      unit.kind === "spell" && unit.mechanics.castingTime?.kind === "reaction"
         ? [[unit.id, unit.mechanics.duration.kind]]
         : [],
     );

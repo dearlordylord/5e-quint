@@ -117,7 +117,7 @@ export const sorcererWith = (
   ),
 });
 
-export const isQuickened = (subject: BattleSubject) =>
+const isQuickened = (subject: BattleSubject) =>
   subject.tag === "bonusActionSpell" &&
   subject.metamagic?.some(
     ({ effectKind }) => effectKind === QUICKENED_METAMAGIC_EFFECT_KIND,
