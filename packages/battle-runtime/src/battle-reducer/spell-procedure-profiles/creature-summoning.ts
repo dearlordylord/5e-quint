@@ -216,6 +216,23 @@ function mountRiders({ mount }: SpawnedCreatureMechanics): SummonedMountRiders {
     : "summonerOrChosenCreature";
 }
 
+function summoningFacts(
+  mechanics: SpawnedCreatureMechanics,
+  rangeFeet: SpellCreatureSummoning["rangeFeet"],
+  stay: SummonedCreatureStay | undefined,
+): Facts["summoning"] {
+  return {
+    rangeFeet,
+    ...(mechanics.placement === undefined
+      ? {}
+      : { requiresCasterSight: true as const }),
+    initiative: mechanics.control === undefined ? "own" : "summoners",
+    departure: departureFacts(mechanics),
+    ...optionalProperty("stay", stay),
+    riders: mountRiders(mechanics),
+  };
+}
+
 type Forms = SpellCreatureSummoning["forms"];
 type FormsForCaster = (ctx: SpellAdmissionContext) => Forms | null;
 
@@ -354,16 +371,7 @@ function admitMechanics(
 
   const facts: Facts = {
     ...source.spellDefinitionRuleFacts,
-    summoning: {
-      rangeFeet,
-      ...(mechanics.placement === undefined
-        ? {}
-        : { requiresCasterSight: true as const }),
-      initiative: mechanics.control === undefined ? "own" : "summoners",
-      departure: departureFacts(mechanics),
-      ...optionalProperty("stay", stay),
-      riders: mountRiders(mechanics),
-    },
+    summoning: summoningFacts(mechanics, rangeFeet, stay),
   };
   return {
     tag: "supported",
