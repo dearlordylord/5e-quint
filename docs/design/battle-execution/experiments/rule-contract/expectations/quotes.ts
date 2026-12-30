@@ -236,6 +236,11 @@ export const quotes = {
     line: [3129, 3129],
     text: "Reaction, which you take in response to taking damage from a creature that you can see within 60 feet of yourself",
   },
+  fiendishLegacySlots: {
+    file: "character-origins.md",
+    line: [337, 337],
+    text: "You can also cast the spell using any spell slots you have of the appropriate level.",
+  },
   hellishRebuke: {
     file: "spells.md",
     line: [3134, 3134],

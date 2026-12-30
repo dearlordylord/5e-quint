@@ -1,6 +1,6 @@
 // The fight in which Shield, Uncanny Dodge, Hold Person, Warding Bond and Graze
 // meet. Frozen from the SRD before any interpreter exists. Plain JSON values.
-import type { Scene, State, WrongAnswer } from "./types";
+import type { Scene, State, Step, WrongAnswer } from "./types";
 
 /** Everything true at once on a creature's sheet that a scene can reach. */
 export const cast = {
@@ -82,6 +82,13 @@ export const cast = {
     spellSaveDc: 15,
     constitutionSave: 2,
     rules: ["holdPerson", "hellishRebuke", "bane"],
+    resources: {
+      rebukeCastings: 1,
+      spellSlots: 0,
+      spent:
+        "All nine slots, in earlier fights and on the spell it concentrates on. So only the legacy's own casting of Hellish Rebuke is left",
+      reaction: "one until its next turn starts",
+    },
   },
   initiative: ["attacker", "rogue", "cleric", "tough"],
   positions:
@@ -154,7 +161,7 @@ const strength = { from: "Strength", amount: 3 } as const;
 const constitution = { from: "Constitution", amount: 2 } as const;
 const bothReactions = ["shield", "uncannyDodge", "decline"] as const;
 
-export const scenes: readonly Scene[] = [
+const fixedOrders: readonly Scene[] = [
   {
     id: "shield-then-graze",
     title:
@@ -2835,6 +2842,56 @@ export const scenes: readonly Scene[] = [
     ],
   },
 ];
+
+/**
+ * The third reading of the two Bane scenes: the save and the Reaction happen at
+ * the same time, so the attacker, whose turn it is, decides their order. The
+ * steps after its choice are those of the scene with that order.
+ */
+const attackerOrders = fixedOrders
+  .filter(({ variantOf }) => variantOf?.group === "save-or-reaction-bane")
+  .map((scene): Scene => {
+    const isSaveFirst = scene.id === "save-first-bane";
+    const order: Step = {
+      step: "choice",
+      id: "a1.order",
+      decider: "attacker",
+      question:
+        "The damage calls for a Concentration save and allows a Reaction. Which comes first?",
+      legal: ["concentrationSave", "reaction"],
+      answer: isSaveFirst ? "concentrationSave" : "reaction",
+    };
+    return {
+      ...scene,
+      id: `attacker-orders-${scene.id}`,
+      title: isSaveFirst
+        ? "The attacker decides the order and puts the Tiefling's save first, so Bane is over when it saves"
+        : "The attacker decides the order and puts the Tiefling's Reaction first, so Bane still weakens its save",
+      cites: [...scene.cites, "simultaneous"],
+      variantOf: {
+        group: "save-or-reaction-bane",
+        label: isSaveFirst
+          ? "The attacker decides: Concentration save"
+          : "The attacker decides: Reaction",
+      },
+      steps: scene.steps.flatMap((step) =>
+        step.step === "damage" && step.id === "a1.damage"
+          ? [step, order]
+          : [step],
+      ),
+      reverseWouldBreak:
+        "If the order follows registration, the attacker is never asked and one of the two results disappears.",
+      restart: [
+        {
+          at: "a1.order",
+          keep: "The 11 damage is taken. The save and the offer are both still owed.",
+        },
+        ...scene.restart,
+      ],
+    };
+  });
+
+export const scenes: readonly Scene[] = [...fixedOrders, ...attackerOrders];
 
 /** What holds at every choice and every roll of every scene, further rules included. */
 export const atEveryQuestion = {

@@ -145,7 +145,7 @@ export type Scene = Readonly<{
   title: string;
   cites: readonly QuoteId[];
   rulings?: readonly RulingId[];
-  /** Two scenes that differ only in one open reading or one lawful order. */
+  /** Scenes that differ only in one open reading or one lawful order. */
   variantOf?: Readonly<{ group: string; label: string }>;
   /** What must be true at the start and no key of `start` can say. */
   setUp?: string;

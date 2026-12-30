@@ -2,9 +2,56 @@
 // are not. Keyed by scene and choice. complete.ts holds it against the scenes.
 import type { OptionReasons } from "./types";
 
+/** The Tiefling's own casting of Hellish Rebuke, in every order. */
+const tieflingRebuke: OptionReasons = {
+  offered: {
+    hellishRebuke: {
+      by: "hellishRebukeTrigger",
+      so: "It took damage from an attacker it sees 5 feet away, has its Reaction and has not used the legacy's casting.",
+    },
+    decline: { by: "hellishRebukeTrigger", so: "It can take the Reaction." },
+  },
+  absent: {
+    "Hellish Rebuke from a spell slot": {
+      by: "fiendishLegacySlots",
+      so: "All its slots are spent.",
+    },
+  },
+};
+const saveOrReaction: OptionReasons = {
+  offered: {
+    concentrationSave: {
+      by: "concentrationDamage",
+      so: "The damage calls for it.",
+    },
+    reaction: {
+      by: "hellishRebukeTrigger",
+      so: "The same damage is its trigger.",
+    },
+  },
+  absent: {
+    "the second attack": {
+      by: "reactionTiming",
+      so: "The Reaction comes immediately after the damage, so the next attack cannot come between.",
+    },
+  },
+};
+
 export const options: Readonly<
   Record<string, Readonly<Record<string, OptionReasons>>>
 > = {
+  "save-first-hold-person": { "a1.rebuke": tieflingRebuke },
+  "reaction-first-hold-person": { "a1.rebuke": tieflingRebuke },
+  "save-first-bane": { "a1.rebuke": tieflingRebuke },
+  "reaction-first-bane": { "a1.rebuke": tieflingRebuke },
+  "attacker-orders-save-first-bane": {
+    "a1.order": saveOrReaction,
+    "a1.rebuke": tieflingRebuke,
+  },
+  "attacker-orders-reaction-first-bane": {
+    "a1.order": saveOrReaction,
+    "a1.rebuke": tieflingRebuke,
+  },
   "nick-keeps-the-bonus-action": {
     "a1.nick": {
       offered: {
