@@ -211,7 +211,7 @@ const shotRules = {
     holder: "ally",
     targetIsLargeOrSmaller: true,
   }),
-  "Hellish Rebuke": hellishRebuke("b", suppliedAdjacentSight),
+  "Hellish Rebuke": hellishRebuke("b", { a: suppliedAdjacentSight }),
   Shield: shield,
 };
 type ShotRule = keyof typeof shotRules;

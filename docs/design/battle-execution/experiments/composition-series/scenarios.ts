@@ -95,7 +95,7 @@ const attackRules = {
   brutal: brutalStrike,
   shield,
   topple: topple("ally"),
-  rebuke: hellishRebuke("target", suppliedAdjacentSight),
+  rebuke: hellishRebuke("target", { striker: suppliedAdjacentSight }),
   aura: holyAura,
   sneak: sneakAttack(sneakPool, 3),
   trip: cunningStrikeTrip(sneakPool, {

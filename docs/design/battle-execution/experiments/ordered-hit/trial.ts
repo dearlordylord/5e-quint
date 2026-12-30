@@ -63,7 +63,7 @@ const maul: Attack = {
 const wizard = { hp: 22, maxHp: 22, ac: 15, reaction: true, slot: true };
 const barRules = [recklessAttack, brutalStrike, shield, topple("ally")];
 const collect = (_hit: unknown, sources: unknown) => sources;
-const rebuke = hellishRebuke("target", suppliedAdjacentSight);
+const rebuke = hellishRebuke("target", { striker: suppliedAdjacentSight });
 const barbarian = (initial: World, answers: unknown[], rules = barRules) =>
   run(resolveAttack(maul, rules, collect), initial, answers, { rules });
 const playAttack = (

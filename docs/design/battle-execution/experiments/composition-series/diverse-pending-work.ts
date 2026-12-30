@@ -195,7 +195,7 @@ function healingAndRebuke(choice: "no prior cure" | "decline" | "accept") {
 
   const completed = play(procedure(), start, questions, [
     recordDamage,
-    hellishRebuke("target", suppliedAdjacentSight),
+    hellishRebuke("target", { striker: suppliedAdjacentSight }),
   ]);
   assert.equal(completed.result, cureFirst ? 5 : 7);
   assert.equal(completed.world.creatures.target.hp, cureFirst ? 12 : 7);

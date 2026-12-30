@@ -41,14 +41,17 @@ const { world, result, questions } = run(
   initial,
   dialogue.map(([, answer]) => answer),
   {
-    rules: [hellishRebuke("holder", selfSight)],
+    rules: [hellishRebuke("holder", { holder: selfSight })],
     observeQuestion(actual, _state, index) {
       assert.equal(actual, dialogue[index]?.[0]);
     },
   },
 );
 assert.equal(result.hpLoss, 4);
-assert.deepEqual(questions, dialogue.map(([question]) => question));
+assert.deepEqual(
+  questions,
+  dialogue.map(([question]) => question),
+);
 assert.deepEqual(world.losses, {
   "self damage": 4,
   "self damage Hellish Rebuke": 5,

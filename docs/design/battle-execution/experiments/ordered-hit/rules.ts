@@ -12,7 +12,7 @@ import {
 import type { Hit, Procedure, Rules } from "./core";
 import {
   fixtureObserverSight,
-  type FixtureSightPremises,
+  type FixtureSightBySource,
 } from "./fixture-observer-sight";
 
 export const shield: Rules = {
@@ -130,11 +130,13 @@ export function topple(holder: string): Rules {
 
 export function hellishRebuke(
   holder: string,
-  sourceSight: FixtureSightPremises,
+  sightBySource: FixtureSightBySource,
 ): Rules {
   return {
     *damageTaken({ id, source, target }) {
       if (target !== holder) return;
+      const sourceSight = sightBySource[source];
+      if (sourceSight === undefined) return;
       const distance = sourceSight.spatial?.distanceFeet;
       if (distance === undefined || distance > 60) return;
       const sight = yield* read(

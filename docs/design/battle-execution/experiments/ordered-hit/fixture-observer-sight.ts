@@ -8,6 +8,14 @@ import type { Query, World } from "./core";
 
 export type FixtureSightPremises = Omit<ObserverSightFacts, "observerBlinded">;
 
+/**
+ * What one observer's facts say about each damage source. A source with no
+ * entry has no facts, so nothing may treat it as seen.
+ */
+export type FixtureSightBySource = Readonly<
+  Partial<Record<string, FixtureSightPremises>>
+>;
+
 export const suppliedAdjacentSight: FixtureSightPremises = {
   observerUnconscious: false,
   targetHidden: false,

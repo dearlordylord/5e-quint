@@ -106,7 +106,7 @@ const { world, questions, result } = run(
   {
     rules: [
       holyAura,
-      hellishRebuke("fiend", suppliedAdjacentSight),
+      hellishRebuke("fiend", { "sword user": suppliedAdjacentSight }),
       observerWithoutSightRequirement,
     ],
     observeQuestion(actual, state, index) {

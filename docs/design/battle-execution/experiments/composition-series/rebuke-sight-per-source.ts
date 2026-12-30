@@ -9,7 +9,8 @@ import { hellishRebuke } from "../ordered-hit/rules";
 
 // Expected before execution. Both sources are in plain sight. Only "near" is
 // within the 60 feet of spells.md:3129, so only its damage earns the offer.
-// "far" damages first, while the Reaction and slot are still unspent.
+// "far" damages first, while the Reaction and slot are still unspent. No facts
+// are supplied about "unplaced", so it is never treated as seen.
 const farSight: FixtureSightPremises = {
   ...suppliedAdjacentSight,
   spatial: {
@@ -23,6 +24,7 @@ const initial: World = {
     holder: { ...creature, reaction: true, slot: true },
     near: creature,
     far: creature,
+    unplaced: creature,
   },
   turn: 1,
   losses: {},
@@ -34,7 +36,7 @@ const dialogue = [
 ] as const;
 
 function* damage() {
-  for (const source of ["far", "near"]) {
+  for (const source of ["far", "unplaced", "near"]) {
     yield* applyDamage({
       id: `${source} damage`,
       source,
@@ -44,15 +46,14 @@ function* damage() {
   }
 }
 
-// The registration takes one set of facts: there is nowhere to say that "far"
-// stands 90 feet away.
-void farSight;
 const { world, questions } = run(
   damage(),
   initial,
   dialogue.map(([, answer]) => answer),
   {
-    rules: [hellishRebuke("holder", suppliedAdjacentSight)],
+    rules: [
+      hellishRebuke("holder", { near: suppliedAdjacentSight, far: farSight }),
+    ],
     observeQuestion(actual, _state, index) {
       assert.equal(actual, dialogue[index]?.[0], "First differing question");
     },
@@ -64,12 +65,14 @@ assert.deepEqual(
 );
 assert.deepEqual(world.losses, {
   "far damage": 4,
+  "unplaced damage": 4,
   "near damage": 4,
   "near damage Hellish Rebuke": 5,
 });
-assert.equal(world.creatures.holder.hp, 22);
+assert.equal(world.creatures.holder.hp, 18);
 assert.equal(world.creatures.near.hp, 25);
 assert.equal(world.creatures.far.hp, 30);
+assert.equal(world.creatures.unplaced.hp, 30);
 assert.equal(world.creatures.holder.reaction, false);
 assert.equal(world.creatures.holder.slot, false);
 console.log(JSON.stringify({ questions, world }));
