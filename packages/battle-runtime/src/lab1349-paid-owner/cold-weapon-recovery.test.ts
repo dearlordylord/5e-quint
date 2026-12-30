@@ -16,7 +16,13 @@ const CHILD_TIMEOUT_MS = 120_000;
 const executeWorker = promisify(execFile);
 
 async function runWorker(
-  mode: "produce" | "shield" | "decline",
+  mode:
+    | "produce"
+    | "shield"
+    | "decline"
+    | "produceSlow"
+    | "slowUse"
+    | "slowDecline",
   snapshotFile: string,
 ) {
   const running = executeWorker(
@@ -38,11 +44,15 @@ async function runWorker(
 let directory: string;
 let snapshotFile: string;
 let producer: Awaited<ReturnType<typeof runWorker>>;
+let slowSnapshot: string;
+let slowProducer: Awaited<ReturnType<typeof runWorker>>;
 
 beforeAll(async () => {
   directory = await mkdtemp(join(tmpdir(), "cold-weapon-"));
   snapshotFile = join(directory, "retry.v8");
   producer = await runWorker("produce", snapshotFile);
+  slowSnapshot = join(directory, "slow.v8");
+  slowProducer = await runWorker("produceSlow", slowSnapshot);
 }, CHILD_TIMEOUT_MS);
 
 afterAll(async () => {
@@ -58,6 +68,19 @@ test.each(["shield", "decline"] as const)(
     expect(consumer.digest).toBe(producer.digest);
     console.info(
       `Cold weapon ${mode}: exited producer PID ${producer.pid}, consumer PID ${consumer.pid}, digest ${consumer.digest}`,
+    );
+  },
+  CHILD_TIMEOUT_MS,
+);
+
+test.each(["slowUse", "slowDecline"] as const)(
+  "returns from retained native work after producer exit (%s)",
+  async (mode) => {
+    const consumer = await runWorker(mode, slowSnapshot);
+    expect(consumer.pid).not.toBe(slowProducer.pid);
+    expect(consumer.digest).toBe(slowProducer.digest);
+    console.info(
+      `Cold retained work ${mode}: exited producer PID ${slowProducer.pid}, consumer PID ${consumer.pid}, digest ${consumer.digest}`,
     );
   },
   CHILD_TIMEOUT_MS,

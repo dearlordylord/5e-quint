@@ -15,66 +15,13 @@ import {
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import * as core from "../battle-core-wait.ts";
 import * as transactions from "../battle-runtime-transaction.ts";
-import { unitId } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
 import { afterEach, expect, test, vi } from "vitest";
-import {
-  admittedWeaponMasteryUnitRef,
-  attackTargetFill,
-  testLibraryWeaponAttack,
-  triggeredUseDecisionFill,
-} from "../battle-runtime.test-support.ts";
-import {
-  A,
-  B,
-  battleOf,
-  damageFacts,
-  huntTable,
-  person,
-  slotsSpent,
-  spells,
-} from "../hunt-reactions-table.test-support.ts";
+import { triggeredUseDecisionFill } from "../battle-runtime.test-support.ts";
+import { A, B, slotsSpent } from "../hunt-reactions-table.test-support.ts";
+import { rebukeAfterReadiedClub } from "./cold-weapon-recovery.test-support.ts";
 import { selected } from "./readied-weapon.test-support.ts";
 
 afterEach(() => vi.restoreAllMocks());
-
-function rebukeAfterReadiedClub(saved: boolean) {
-  const initial = battleOf(
-    false,
-    person(A, 40, 30, {
-      attack: testLibraryWeaponAttack("weapon_club"),
-      characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_slow")],
-      weaponMasteries: [{ weaponUnitId: unitId("weapon_club") }],
-    }),
-    person(B, 30, 30, spells(["hellish_rebuke"])),
-  );
-  const table = huntTable(initial.session(), saved, false);
-  table.ready(A, ({ kind }) => kind === "attack");
-  table.endTurn(A);
-  table.walk(B, 10);
-  table.trigger(B, A);
-  table.take(A, "releaseReadiedAttack", { targetId: B, askTargetFacts: true });
-  const target = table.hole("targetChoice");
-  expect(damageFacts(target)).not.toHaveLength(0);
-  table.answer(
-    attackTargetFill(
-      target,
-      A,
-      B,
-      undefined,
-      damageFacts(target),
-      movementFeet(5),
-    ),
-  );
-  table.roll(14, 9);
-  table.damage([2]);
-  expect(table.window().decisionHole.trigger).toBe("afterDamage");
-  expect(table.hp(B)).toBe(25);
-  table.take(B, "castTriggeredReactionSpell");
-  table.save(A);
-  expect(table.asks()).toBe("rolledDice");
-  return table;
-}
 
 test.each([false, true])(
   "native returns from Rebuke to the legal Slow question (saved=%s)",
@@ -188,11 +135,11 @@ test.each([false, true])(
     if (submitted === undefined)
       throw new Error("Expected the actual final accepted operation.");
     const replayed = transactions.settleBattleRuntimeTransaction(submitted);
+    expect(resumeCounts.map((count) => count())).toEqual(calls);
     expect(replayed.tag).toBe("defect");
     if (replayed.tag !== "defect")
       throw new Error("Expected a refused completed token.");
     expect(replayed.issue.tag).toBe("foreignTransaction");
-    expect(resumeCounts.map((count) => count())).toEqual(calls);
     expect(table.state()).toEqual(completed);
     expect([table.hp(A), table.hp(B), slotsSpent(table, B)]).toEqual([
       19, 25, 1,

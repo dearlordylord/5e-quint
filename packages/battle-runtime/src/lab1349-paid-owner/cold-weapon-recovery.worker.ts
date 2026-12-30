@@ -6,16 +6,27 @@ import type { BattleRuntimeContinuation } from "../battle-runtime-transaction.ts
 import {
   consumeColdWeapon,
   produceColdWeapon,
+  produceColdSlow,
+  consumeColdSlow,
 } from "./cold-weapon-recovery.test-support.ts";
 
 const [mode, snapshotFile] = process.argv.slice(2);
 assert(snapshotFile, "Expected a local snapshot path");
-if (mode === "produce") {
-  writeFileSync(snapshotFile, serialize(produceColdWeapon()), { flag: "wx" });
+if (mode === "produce" || mode === "produceSlow") {
+  writeFileSync(
+    snapshotFile,
+    serialize(mode === "produce" ? produceColdWeapon() : produceColdSlow()),
+    { flag: "wx" },
+  );
 }
 const bytes = readFileSync(snapshotFile);
 const digest = createHash("sha256").update(bytes).digest("hex");
-if (mode !== "produce") {
+if (mode === "slowUse" || mode === "slowDecline") {
+  consumeColdSlow(
+    deserialize(bytes) as BattleRuntimeContinuation,
+    mode === "slowUse",
+  );
+} else if (mode !== "produce" && mode !== "produceSlow") {
   assert(mode === "shield" || mode === "decline");
   consumeColdWeapon(
     deserialize(bytes) as BattleRuntimeContinuation,
