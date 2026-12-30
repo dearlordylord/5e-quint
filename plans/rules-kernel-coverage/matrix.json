@@ -9554,13 +9554,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/frightened-line-of-sight.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/spell-target-sight.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-spell-target-sight.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
         "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-spell-target-sight.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -9571,7 +9578,8 @@
         "packages/battle-runtime/src/battle-reducer/reaction-reduction-sight.ts",
         "packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts",
         "packages/battle-runtime/src/battle-reducer/frightened-source-sight.ts",
-        "packages/battle-runtime/src/battle-reducer/frightened-roll-qualification.ts"
+        "packages/battle-runtime/src/battle-reducer/frightened-roll-qualification.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-target-sight.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -9593,9 +9601,11 @@
         ".references/srd-5.2.1/playing-the-game.md#Opportunity Attacks",
         ".references/srd-5.2.1/spells.md#Blur",
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings",
-        ".references/srd-5.2.1/spells.md#Faerie Fire"
+        ".references/srd-5.2.1/spells.md#Faerie Fire",
+        ".references/srd-5.2.1/spells.md#Magic Missile",
+        ".references/srd-5.2.1/rules-glossary.md#Invisible [Condition]"
       ],
-      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls, Opportunity Attacks, the Reactions that reduce a visible creature's roll or damage, the features that choose a creature by sight and a Frightened creature's rolls read it"
+      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls, Opportunity Attacks, the Reactions that reduce a visible creature's roll or damage, the features and the spells that choose a creature by sight and a Frightened creature's rolls read it"
     },
     {
       "id": "BATTLE.CONDITION.FRIGHTENED_SOURCE",
@@ -19907,6 +19917,12 @@
       "evidence": "Random observers, targets and spatial facts put to every question of the shared sight decision, checked against the shared sight model.",
       "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random casters, targets and spatial facts put to the offer and the answer of Magic Missile, checked against the shared sight model.",
+      "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-target-sight.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
