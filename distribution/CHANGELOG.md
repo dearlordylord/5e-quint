@@ -621,6 +621,11 @@
   distance went on. The true facts now end the Reaction with no attack, it stays
   unspent, and the battle goes on. The attack's target question says so with the
   new `attack.endsReactionIfImpossible`.
+- Fixed: a battle got stuck when a familiar delivered a damaging Touch spell to a
+  creature that could take a Reaction to the damage, such as Hellish Rebuke or
+  Storm's Thunder. Cutting Words also didn't lower the attack roll of a spell that
+  a familiar delivered. When Sanctuary turns such a spell to a new target, the
+  question asks for the familiar's fact and cover, not the caster's.
 - Fixed: a battle could get stuck when a readied spell was released and its target
   was out of range or behind Total Cover. The true facts now end the release: the
   Reaction stays unspent, the spell stays readied with its Concentration, and the
