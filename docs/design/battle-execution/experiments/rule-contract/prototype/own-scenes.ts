@@ -296,6 +296,15 @@ export const ownScenes: readonly OwnScene[] = [
     end: { "wizard.hp": 40, begun: ["shield"] },
   },
   {
+    id: "miss-with-another-weapon",
+    because:
+      "If your attack roll with this weapon misses (equipment.md:100). The Fighter has a Greatsword with Graze and swings a mace.",
+    creatures: { fighter: swordsman, rogue: caster },
+    rules: [held("fighter", "mastery_graze", "greatsword")],
+    steps: [attack("fighter", "rogue"), asks("attack roll", "fighter", [1])],
+    end: { "rogue.hp": 40 },
+  },
+  {
     id: "warded-save",
     because:
       "It gains a +1 bonus to saving throws (spells.md:5880). 9 + 0 + 1 meets the DC of 10.",

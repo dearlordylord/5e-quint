@@ -29,6 +29,15 @@ for (const file of files) {
   }
 }
 
+for (const file of ["core.ts", "schema.ts"]) {
+  const code = read(new URL(file, here));
+  const known = files
+    .map((rule) => decodeRule(JSON.parse(read(rule))))
+    .flatMap(({ id, name }) => [id, name])
+    .filter((word) => code.includes(word));
+  report(known.length === 0, `${file} names no rule ${known.join(", ")}`);
+}
+
 type Path = readonly (string | number)[];
 type Json = ReturnType<typeof JSON.parse>;
 /** Changes one place of a rule. An absent `value` removes it. */

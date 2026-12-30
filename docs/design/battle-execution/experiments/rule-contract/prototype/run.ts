@@ -317,6 +317,13 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
     [["const name = `#${world.settled}`;", 'const name = "#";']],
   ],
 ];
+/** Plausible mistakes that decode. Only a play can notice them. */
+const miswritten: readonly (readonly [string, string, string])[] = [
+  ["shield", '"before"', '"after"'],
+  ["rogue_uncanny_dodge", '"after"', '"before"'],
+  ["mastery_graze", '"this_item"', '"any"'],
+];
+
 /** Parts of the five rules whose absence no play can show. */
 const REDUNDANT: Record<string, string> = {
   'warding_bond without within_feet {"kind":"within_feet","from":"me","to":"source","feet":60}':
@@ -406,6 +413,14 @@ function checkControls() {
   for (const [control, scene, patches] of broken) {
     const core = brokenCore(control.replaceAll(/\W/g, "-"), patches);
     noticed(control, scene, problemsWith(core));
+  }
+  for (const [rule, from, to] of miswritten) {
+    const text = JSON.stringify(documents.get(rule)).replaceAll(from, to);
+    const published = new Map([...documents, [rule, JSON.parse(text)]]);
+    noticedByAny(
+      `${rule} written with ${to} for ${from}`,
+      problemsWith(realCore, { published }),
+    );
   }
   for (const rule of FIVE) {
     noticedByAny(`${rule} missing`, problemsWith(realCore, { without: rule }));
