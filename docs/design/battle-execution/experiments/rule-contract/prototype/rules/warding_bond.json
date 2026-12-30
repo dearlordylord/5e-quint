@@ -1,0 +1,165 @@
+{
+  "id": "warding_bond",
+  "name": "Warding Bond",
+  "srd": [
+    {
+      "at": "spells.md:5878",
+      "quote": "1 hour"
+    },
+    {
+      "at": "spells.md:5880",
+      "quote": "You touch another creature that is willing and create a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has Resistance to all damage. Also, each time it takes damage, you take the same amount of damage."
+    },
+    {
+      "at": "spells.md:5882",
+      "quote": "The spell ends if you drop to 0 Hit Points or if you and the target become separated by more than 60 feet. It also ends if the spell is cast again on either of the connected creatures."
+    }
+  ],
+  "omits": [
+    "Components: V, S, M (a pair of platinum rings worth 50+ GP each, which you and the target must wear for the duration)",
+    "that is willing"
+  ],
+  "spell": {
+    "level": 2,
+    "time": "action",
+    "targets": {
+      "who": "another",
+      "upTo": 1,
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 5
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "target",
+          "lasts": {
+            "kind": "timed",
+            "value": {
+              "amount": 1,
+              "unit": "hour"
+            }
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_ac",
+                "bonus": 1
+              },
+              "while": [
+                {
+                  "kind": "within_feet",
+                  "from": "me",
+                  "to": "source",
+                  "feet": 60
+                }
+              ]
+            },
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "modify_saving_throws",
+                "bonus": 1
+              },
+              "while": [
+                {
+                  "kind": "within_feet",
+                  "from": "me",
+                  "to": "source",
+                  "feet": 60
+                }
+              ]
+            },
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "resistance",
+                "to": "all"
+              },
+              "while": [
+                {
+                  "kind": "within_feet",
+                  "from": "me",
+                  "to": "source",
+                  "feet": 60
+                }
+              ]
+            },
+            {
+              "kind": "after",
+              "event": {
+                "kind": "damage_taken",
+                "target": "me"
+              },
+              "do": [
+                {
+                  "kind": "damage",
+                  "dealer": "nobody",
+                  "to": "source",
+                  "amount": {
+                    "kind": "same_as_damage_taken"
+                  },
+                  "type": "untyped"
+                }
+              ]
+            },
+            {
+              "kind": "end",
+              "when": [
+                {
+                  "kind": "at_0_hit_points",
+                  "who": "source"
+                }
+              ]
+            },
+            {
+              "kind": "end",
+              "when": [
+                {
+                  "kind": "beyond_feet",
+                  "from": "me",
+                  "to": "source",
+                  "feet": 60
+                }
+              ]
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "spell_cast",
+                "spell": "this_spell",
+                "caster": "anyone",
+                "target": "me"
+              }
+            },
+            {
+              "kind": "end",
+              "when": {
+                "kind": "spell_cast",
+                "spell": "this_spell",
+                "caster": "anyone",
+                "target": "source"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

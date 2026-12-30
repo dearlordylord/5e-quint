@@ -1,0 +1,88 @@
+{
+  "id": "bane",
+  "name": "Bane",
+  "srd": [
+    {
+      "at": "spells.md:695",
+      "quote": "Concentration, up to 1 minute"
+    },
+    {
+      "at": "spells.md:697",
+      "quote": "Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save."
+    },
+    {
+      "at": "spells.md:699",
+      "quote": "You can target one additional creature for each spell slot level above 1."
+    }
+  ],
+  "omits": [],
+  "spell": {
+    "level": 1,
+    "time": "action",
+    "targets": {
+      "who": "anyone",
+      "upTo": 3,
+      "morePerSlotLevel": 1,
+      "if": [
+        {
+          "kind": "sees",
+          "who": "me",
+          "whom": "target"
+        },
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 30
+        }
+      ]
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "target",
+          "ability": "cha",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onSuccess": [],
+          "onFail": [
+            {
+              "kind": "begin",
+              "on": "target",
+              "lasts": {
+                "kind": "concentration",
+                "upTo": {
+                  "amount": 1,
+                  "unit": "minute"
+                }
+              },
+              "statements": [
+                {
+                  "kind": "give",
+                  "effect": {
+                    "kind": "roll_with_die",
+                    "on": ["attack_roll", "saving_throw"],
+                    "sign": "-",
+                    "sides": 4
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

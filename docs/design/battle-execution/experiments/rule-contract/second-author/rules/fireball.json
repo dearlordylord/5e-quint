@@ -1,0 +1,81 @@
+{
+  "id": "fireball",
+  "name": "Fireball",
+  "srd": [
+    {
+      "at": "spells.md:2440",
+      "quote": "Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one."
+    }
+  ],
+  "omits": [
+    "a point you choose within range. Here the casting targets one creature.",
+    "Each creature in a 20-foot-radius Sphere centered on that point",
+    "roll the damage once for all the targets (playing-the-game.md:1170)",
+    "Flammable objects in the area that aren't being worn or carried start burning.",
+    "The damage increases by 1d6 for each spell slot level above 3."
+  ],
+  "spell": {
+    "level": 3
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 150
+        }
+      ],
+      "do": [
+        {
+          "kind": "save",
+          "who": "target",
+          "ability": "dex",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onFail": [
+            {
+              "kind": "damage",
+              "dealer": "me",
+              "to": "target",
+              "amount": {
+                "kind": "dice",
+                "count": 8,
+                "sides": 6,
+                "plus": 0
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccess": [
+            {
+              "kind": "damage",
+              "dealer": "me",
+              "to": "target",
+              "amount": {
+                "kind": "half_of",
+                "amount": {
+                  "kind": "dice",
+                  "count": 8,
+                  "sides": 6,
+                  "plus": 0
+                }
+              },
+              "type": "fire"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

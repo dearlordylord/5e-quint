@@ -1,0 +1,78 @@
+{
+  "id": "rogue_steady_aim",
+  "name": "Steady Aim",
+  "srd": [
+    {
+      "at": "classes.md:7065",
+      "quote": "As a Bonus Action, you give yourself Advantage on your next attack roll on the current turn."
+    },
+    {
+      "at": "classes.md:7065",
+      "quote": "after you use it, your Speed is 0 until the end of the current turn."
+    }
+  ],
+  "omits": [
+    "You can use this feature only if you haven't moved during this turn"
+  ],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Steady Aim",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "begin",
+            "on": "me",
+            "lasts": {
+              "kind": "until_end_of_turn"
+            },
+            "statements": [
+              {
+                "kind": "give",
+                "effect": {
+                  "kind": "advantage",
+                  "on": ["attack_roll"]
+                }
+              },
+              {
+                "kind": "end",
+                "when": {
+                  "kind": "attack_hit",
+                  "attacker": "me",
+                  "target": "anyone",
+                  "weapon": "any"
+                }
+              },
+              {
+                "kind": "end",
+                "when": {
+                  "kind": "attack_missed",
+                  "attacker": "me",
+                  "target": "anyone",
+                  "weapon": "any"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "begin",
+            "on": "me",
+            "lasts": {
+              "kind": "until_end_of_turn"
+            },
+            "statements": [
+              {
+                "kind": "give",
+                "effect": {
+                  "kind": "no_speed"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

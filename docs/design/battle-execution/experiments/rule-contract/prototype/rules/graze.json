@@ -1,0 +1,34 @@
+{
+  "id": "mastery_graze",
+  "name": "Graze",
+  "srd": [
+    {
+      "at": "equipment.md:100",
+      "quote": "If your attack roll with this weapon misses a creature, you can deal damage to that creature equal to the ability modifier you used to make the attack roll. This damage is the same type dealt by the weapon, and the damage can be increased only by increasing the ability modifier."
+    }
+  ],
+  "omits": [
+    "the damage can be increased only by increasing the ability modifier"
+  ],
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "attack_missed",
+        "attacker": "me",
+        "target": "anyone",
+        "weapon": "this_item"
+      },
+      "may": { "by": "me", "pay": "nothing" },
+      "do": [
+        {
+          "kind": "damage",
+          "dealer": "me",
+          "to": "target",
+          "amount": { "kind": "attack_ability_modifier" },
+          "type": "weapon_damage_type"
+        }
+      ]
+    }
+  ]
+}
