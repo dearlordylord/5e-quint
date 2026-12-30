@@ -308,7 +308,7 @@ const unsupported = initialReadyLedger(
 );
 assert.equal(
   unsupported.excludedProfiles.B,
-  "opening:Wizard3-declared-level1-slots-required",
+  "opening:Wizard3-declared-level1-and2-slots-required",
 );
 const unknown = advanceReadyLedger(
   start(),
@@ -512,4 +512,79 @@ assert.equal(unknownOrdinary.rows.B.uncovered, null);
 assert.equal(unknownOrdinary.root, null);
 console.log(
   "Ready scalar law: declared allowance, missing/double/wrong debit, sticky mismatch, decline/release, expiry, lost Concentration and continuation identity passed. Real acceptance is checked separately.",
+);
+const twoLevelSheets = { ...sheets, B: { ...sheets.B, slots: [2, 1] } };
+function twoLevelState({ first = 0, second = 0, held = false } = {}) {
+  const value = state({ paidB: first, held });
+  const origin = value.combatants.get("B").origin;
+  origin.spellcasting.spellSlots.push({
+    ...resource,
+    spellLevel: 2,
+    count: 1,
+    expended: second,
+  });
+  origin.execution.procedureBindings[0].procedure.execution = {
+    ...invocation,
+    resource: { ...resource, slotLevel: 2 },
+  };
+  return value;
+}
+const twoLevelOpening = initialReadyLedger(
+  roster,
+  twoLevelSheets,
+  twoLevelState(),
+  snap,
+);
+assertReadyLedger(twoLevelOpening);
+const twoLevelTransition = (after) =>
+  transition(after, {
+    before: twoLevelState(),
+    submission: {
+      cast: {
+        ...descriptor,
+        admission: { ...descriptor.admission, slotLevel: 2 },
+      },
+    },
+  });
+const correctLevel = advanceReadyLedger(
+  twoLevelOpening,
+  twoLevelTransition(twoLevelState({ second: 1, held: true })),
+);
+assertReadyLedger(correctLevel);
+assert.deepEqual(
+  [correctLevel.rows.B.expended, correctLevel.rows.B.secondExpended],
+  [0, 1],
+);
+const wrongLevel = advanceReadyLedger(
+  twoLevelOpening,
+  twoLevelTransition(twoLevelState({ first: 1, held: true })),
+);
+assert.equal(wrongLevel.rows.B.uncovered, null);
+assert.deepEqual(wrongLevel.mismatch, {
+  owner: "B",
+  reason: "slot-payment",
+  ordinal: 1,
+  expected: 0,
+  observed: 1,
+  slotPool: "spellcasting",
+  slotLevel: 1,
+});
+const zeroSecond = state();
+zeroSecond.combatants.get("B").origin.spellcasting.spellSlots.push({
+  ...resource,
+  spellLevel: 2,
+  count: 0,
+  expended: 0,
+});
+assertReadyLedger(initialReadyLedger(roster, sheets, zeroSecond, snap));
+zeroSecond.combatants.get("B").origin.spellcasting.spellSlots[1].expended = 1;
+assert.equal(
+  initialReadyLedger(roster, sheets, zeroSecond, snap).mismatch.slotLevel,
+  2,
+);
+const absentSecond = initialReadyLedger(roster, twoLevelSheets, state(), snap);
+assert.equal(absentSecond.mismatch.reason, "slot-profile");
+assert.equal(absentSecond.mismatch.slotLevel, 2);
+console.log(
+  "Ready level identity: declared levels1/2, same-total wrong-level debit, absent/present zero rows passed.",
 );

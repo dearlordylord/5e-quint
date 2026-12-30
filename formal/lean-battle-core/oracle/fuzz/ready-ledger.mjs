@@ -20,7 +20,7 @@ function freeze(v) {
   if (v.release) Object.freeze(v.release);
   return Object.freeze(v);
 }
-const mismatch = (v, owner, reason, expected, observed) => ({
+const mismatch = (v, owner, reason, expected, observed, slotLevel = 1) => ({
   ...v,
   mismatch:
     v.mismatch ??
@@ -35,7 +35,7 @@ const mismatch = (v, owner, reason, expected, observed) => ({
         "slot-profile",
         "second-slot-in-same-turn",
         "declared-slots-exhausted",
-      ].includes(reason) && { slotPool: "spellcasting", slotLevel: 1 }),
+      ].includes(reason) && { slotPool: "spellcasting", slotLevel }),
     }),
 });
 const exclude = (v, id, reason) =>
@@ -74,30 +74,38 @@ function check(v, state) {
       );
       continue;
     }
-    const slots =
-      origin.spellcasting?.spellSlots.filter(
-        (s) => s.slotPool === "spellcasting" && Number(s.spellLevel) === 1,
-      ) ?? [];
-    if (slots.length !== 1 || Number(slots[0].count) !== row.allowance)
-      v = mismatch(
-        v,
-        id,
-        "slot-profile",
-        { count: row.allowance, slotPool: "spellcasting", slotLevel: 1 },
-        slots.map((s) => ({
-          count: Number(s.count),
-          slotPool: s.slotPool,
-          slotLevel: Number(s.spellLevel),
-        })),
-      );
-    else if (Number(slots[0].expended) !== row.expended)
-      v = mismatch(
-        v,
-        id,
-        "slot-payment",
-        row.expended,
-        slots.length === 1 ? Number(slots[0].expended) : "unidentified-slot",
-      );
+    for (const level of [1, 2]) {
+      const allowance = level === 1 ? row.allowance : row.secondAllowance;
+      const expended = level === 1 ? row.expended : row.secondExpended;
+      const slots =
+        origin.spellcasting?.spellSlots.filter(
+          (s) =>
+            s.slotPool === "spellcasting" && Number(s.spellLevel) === level,
+        ) ?? [];
+      if (allowance === 0 && slots.length === 0) continue;
+      if (slots.length !== 1 || Number(slots[0].count) !== allowance)
+        v = mismatch(
+          v,
+          id,
+          "slot-profile",
+          { count: allowance, slotPool: "spellcasting", slotLevel: level },
+          slots.map((s) => ({
+            count: Number(s.count),
+            slotPool: s.slotPool,
+            slotLevel: Number(s.spellLevel),
+          })),
+          level,
+        );
+      else if (Number(slots[0].expended) !== expended)
+        v = mismatch(
+          v,
+          id,
+          "slot-payment",
+          expended,
+          Number(slots[0].expended),
+          level,
+        );
+    }
     if (c.reactionAvailable !== row.reaction)
       v = mismatch(
         v,
@@ -167,20 +175,26 @@ export function initialReadyLedger(roster, sheets, state, snapshot) {
       !Number.isSafeInteger(sheet.slots[0]) ||
       sheet.slots[0] < 1 ||
       sheet.slots[0] > 4 ||
-      sheet.slots.slice(1).some((n) => n !== 0) ||
+      !Number.isSafeInteger(sheet.slots[1] ?? 0) ||
+      (sheet.slots[1] ?? 0) < 0 ||
+      (sheet.slots[1] ?? 0) > 2 ||
+      sheet.slots.slice(2).some((n) => n !== 0) ||
       o?.kind !== "character" ||
       o.classLevels.length !== 1 ||
       o.classLevels[0].className !== "wizard" ||
       Number(o.classLevels[0].level) !== 3 ||
       !o.execution?.scopeRef
     ) {
-      v.excludedProfiles[id] = "opening:Wizard3-declared-level1-slots-required";
+      v.excludedProfiles[id] =
+        "opening:Wizard3-declared-level1-and2-slots-required";
       continue;
     }
     v.rows[id] = {
       scopeRef: o.execution.scopeRef,
       allowance: sheet.slots[0],
       expended: 0,
+      secondAllowance: sheet.slots[1] ?? 0,
+      secondExpended: 0,
       reaction: true,
       held: null,
       retired: null,
@@ -197,19 +211,22 @@ export function initialReadyLedger(roster, sheets, state, snapshot) {
   }
   return freeze(check(v, state));
 }
-function pay(v, id, key, kind) {
+function pay(v, id, key, kind, level = 1) {
   const row = v.rows[id];
   if (!row || row.uncovered) return v;
   if (row.paidTurn === key)
     v = mismatch(v, id, "second-slot-in-same-turn", "one expenditure", kind);
-  const next = { ...row, expended: row.expended + 1, paidTurn: key };
-  if (next.expended > next.allowance)
+  const field = level === 1 ? "expended" : "secondExpended";
+  const allowance = level === 1 ? row.allowance : row.secondAllowance;
+  const next = { ...row, [field]: row[field] + 1, paidTurn: key };
+  if (next[field] > allowance)
     v = mismatch(
       v,
       id,
       "declared-slots-exhausted",
-      next.allowance,
-      next.expended,
+      allowance,
+      next[field],
+      level,
     );
   return { ...v, rows: { ...v.rows, [id]: next } };
 }
@@ -282,16 +299,19 @@ function fresh(v, t) {
   const slotted =
     a.resource === "spellSlot" &&
     a.slotPool === "spellcasting" &&
-    a.slotLevel === 1 &&
+    [1, 2].includes(a.slotLevel) &&
     b.resource?.tag === "spellSlot" &&
     b.resource.slotPool === a.slotPool &&
-    Number(b.resource.slotLevel) === 1;
+    Number(b.resource.slotLevel) === a.slotLevel;
   const supported = ready
     ? op.subject.mode.trigger === "saveFailed" &&
       a.spellId === "chromatic_orb" &&
       a.access === "prepared" &&
       slotted
-    : (a.spellId === "grease" && a.access === "prepared" && slotted) ||
+    : (a.spellId === "grease" &&
+        a.access === "prepared" &&
+        slotted &&
+        a.slotLevel === 1) ||
       (a.spellId === "acid_splash" &&
         a.access === "classCantrip" &&
         a.resource === "none" &&
@@ -311,6 +331,7 @@ function fresh(v, t) {
       spell: a.spellId,
       ready,
       slotted,
+      slotLevel: a.slotLevel,
       turn: turn(t.beforeSnapshot),
     },
   };
@@ -575,7 +596,13 @@ export function advanceReadyLedger(previous, t) {
         ),
       );
     if (root.slotted)
-      v = pay(v, root.owner, root.turn, root.ready ? "Ready" : root.spell);
+      v = pay(
+        v,
+        root.owner,
+        root.turn,
+        root.ready ? "Ready" : root.spell,
+        root.slotLevel,
+      );
     if (root.ready) {
       const held = Object.freeze({
         ordinal: v.nextReady,

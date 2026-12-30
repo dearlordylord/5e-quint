@@ -60,7 +60,7 @@ const fingerprints = () =>
       ].map((n) => `oracle/fuzz/${n}.mjs`),
     ].map((file) => [file, hash(file)]),
   );
-const setup = () => ({
+const setup = (second = false) => ({
   roster: [
     {
       id: "B",
@@ -71,7 +71,7 @@ const setup = () => ({
         level: 3,
         spells: ["chromatic-orb"],
         cantrips: [],
-        slots: [2, 0],
+        slots: [2, second ? 1 : 0],
       },
     },
     {
@@ -116,9 +116,15 @@ async function execute(mode) {
           "release-decline-Shield",
           "release-other-Shield",
           "decline-Grease-completes",
+          "slot-level1-release",
+          "slot-level2-release",
         ]
       : ["Ready-payment"]) {
-      const battle = new Battle(setup()),
+      const second = name.startsWith("slot-level") || mode === "wrong-level";
+      const selectedLevel =
+        name === "slot-level2-release" || mode === "wrong-level" ? 2 : 1;
+      const profile = setup(second);
+      const battle = new Battle(profile),
         accepted = [],
         steps = [],
         tableFacts = [],
@@ -126,7 +132,7 @@ async function execute(mode) {
       battle.acceptedFold = {
         advance: advanceAcceptedLedgers,
         value: initialAcceptedLedgers(
-          setup().roster,
+          profile.roster,
           battle.sheets,
           battle.session.state,
           battle.observe(),
@@ -157,6 +163,13 @@ async function execute(mode) {
             afterSnapshot,
           }),
         );
+      if (second) {
+        assert.match(
+          battle.continueSettlement.toString(),
+          /this\.fromHigherSlot\(c\.choice\.subject\?\.procedureRef\)/,
+        );
+        battle.fromHigherSlot = () => false;
+      }
       const originalSubmission = battle.resourceSubmission;
       battle.resourceSubmission = function (operation) {
         const submission = originalSubmission.call(this, operation);
@@ -245,15 +258,48 @@ async function execute(mode) {
       };
       const input = (text) => submit(text, () => play(battle, text));
       const ready = () => {
-        const act = battle
-          .acts()
-          .find(
-            (x) =>
-              x.presentation?.invocation?.spellId === "chromatic_orb" &&
-              x.subject.mode?.tag === "ready" &&
-              x.subject.mode.trigger === "saveFailed",
-          );
+        const offered = battle.acts();
+        const act = offered.find(
+          (x) =>
+            x.presentation?.invocation?.spellId === "chromatic_orb" &&
+            x.subject.mode?.tag === "ready" &&
+            x.subject.mode.trigger === "saveFailed" &&
+            x.presentation.invocation.slotLevel === selectedLevel,
+        );
         assert.ok(act);
+        assert.equal(act.presentation.invocation.tag, "spellSlot");
+        const bound = battle.session.state.combatants
+          .get("B")
+          .origin.execution.procedureBindings.find(
+            (x) => x.procedureRef === act.subject.procedureRef,
+          ).procedure.execution;
+        assert.deepEqual(bound.resource, {
+          tag: "spellSlot",
+          slotPool: "spellcasting",
+          slotLevel: selectedLevel,
+        });
+        assert.equal(act.presentation.invocation.slotLevel, selectedLevel);
+        if (second)
+          assert.deepEqual(
+            [
+              ...new Set(
+                offered
+                  .filter(
+                    (x) =>
+                      x.presentation?.invocation?.spellId === "chromatic_orb" &&
+                      x.subject.mode?.tag === "ready" &&
+                      x.subject.mode.trigger === "saveFailed",
+                  )
+                  .map((x) => x.presentation.invocation.slotLevel),
+              ),
+            ].sort(),
+            [1, 2],
+          );
+        tableFacts.push({
+          kind: "offered-slot-level-choice",
+          selected: act,
+          offered,
+        });
         submit("actual offered Ready Orb", () =>
           battle.transact(
             { word: "chromatic-orb/fire", targets: [] },
@@ -265,24 +311,61 @@ async function execute(mode) {
       try {
         check();
         ready();
+        if (second && mode === "clean") {
+          const row = battle.acceptedFold.value.ready.rows.B;
+          assert.deepEqual(
+            [row.expended, row.secondExpended],
+            selectedLevel === 2 ? [0, 1] : [1, 0],
+          );
+          const latest = admissions.at(-1).cast.admission;
+          assert.equal(latest.slotLevel, selectedLevel);
+          assert.equal(latest.slotPool, "spellcasting");
+        }
         if (mode !== "clean") {
           const law = battle.acceptedFold.value.ready;
           assert.equal(accepted.length, 1);
           assert.equal(law.counts.ready, 1);
           assert.equal(law.mismatch.owner, mode === "wrong-actor" ? "A" : "B");
           assert.equal(law.mismatch.reason, "slot-payment");
-          assert.equal(law.mismatch.expected, mode === "wrong-actor" ? 0 : 1);
+          assert.equal(
+            law.mismatch.expected,
+            ["wrong-actor", "wrong-level"].includes(mode) ? 0 : 1,
+          );
           assert.equal(law.mismatch.slotPool, "spellcasting");
           assert.equal(law.mismatch.slotLevel, 1);
           assert.equal(
             law.mismatch.observed,
-            mode === "double-debit" ? 2 : mode === "wrong-actor" ? 1 : 0,
+            mode === "double-debit"
+              ? 2
+              : ["wrong-actor", "wrong-level"].includes(mode)
+                ? 1
+                : 0,
           );
           assert.equal(
             battle.session.state.combatants.get("A").origin.spellcasting
               .spellSlots[0].expended,
             mode === "wrong-actor" ? 1 : 0,
           );
+          if (mode === "wrong-level") {
+            const row = law.rows.B;
+            assert.equal(row.uncovered, null);
+            assert.deepEqual([row.expended, row.secondExpended], [0, 1]);
+            const slots =
+              battle.session.state.combatants.get("B").origin.spellcasting
+                .spellSlots;
+            assert.deepEqual(
+              [1, 2].map((level) =>
+                Number(
+                  slots.find((x) => Number(x.spellLevel) === level).expended,
+                ),
+              ),
+              [1, 0],
+            );
+            assert.equal(
+              slots.reduce((n, x) => n + Number(x.expended), 0),
+              1,
+            );
+          }
           checkState(battle.session.state);
           assertAcceptedLedgers({
             ...battle.acceptedFold.value,
@@ -352,6 +435,10 @@ async function execute(mode) {
               (x) => x.subject?.command === "releaseReadiedSpell",
             ).subject;
             assert.equal(release.readiedSpellCasterId, "B");
+            assert.equal(
+              release.procedureRef,
+              battle.session.state.readiedSpells.get("B").procedureRef,
+            );
             submit("B accepts exact offered release", () =>
               battle.decide(
                 {
@@ -392,13 +479,23 @@ async function execute(mode) {
               true,
             );
             submit("exact pending Orb retry", () =>
-              battle.answer(sdk.damageRollFillWithGroups(hole, [[1, 2, 3]])),
+              battle.answer(
+                sdk.damageRollFillWithGroups(hole, [
+                  selectedLevel === 2 ? [1, 2, 3, 4] : [1, 2, 3],
+                ]),
+              ),
             );
             assert.equal(battle.hole.kind, "rolledDice");
             assert.equal(battle.pending.frontier.replaySubject.actorId, "A");
             assert.equal(battle.acceptedFold.value.ready.rows.B.held, null);
             assert.equal(battle.acceptedFold.value.ready.counts.completions, 1);
-            assert.equal(battle.acceptedFold.value.ready.rows.B.expended, 1);
+            assert.deepEqual(
+              [
+                battle.acceptedFold.value.ready.rows.B.expended,
+                battle.acceptedFold.value.ready.rows.B.secondExpended,
+              ],
+              selectedLevel === 2 ? [0, 1] : [1, 0],
+            );
             input("dice 4");
             assert.equal(battle.pending, null);
             assert.equal(battle.acceptedFold.value.ready.rows.A.expended, 0);
@@ -415,26 +512,52 @@ async function execute(mode) {
             input("end");
             assert.equal(battle.observe().actor, "B");
             assert.equal(battle.acceptedFold.value.ready.rows.B.reaction, true);
-            assert.equal(battle.acceptedFold.value.ready.rows.B.expended, 1);
+            assert.deepEqual(
+              [
+                battle.acceptedFold.value.ready.rows.B.expended,
+                battle.acceptedFold.value.ready.rows.B.secondExpended,
+              ],
+              selectedLevel === 2 ? [0, 1] : [1, 0],
+            );
           }
         }
       } catch (e) {
         detected = { message: e.message, stack: e.stack };
       }
+      if (second && mode === "clean" && !detected) {
+        const resolved = accepted.filter(
+          (x) =>
+            x.operation.kind === "interruptDecision" &&
+            x.operation.fill.value.kind === "resolve",
+        );
+        assert.equal(resolved.length, 1);
+        assert.equal(resolved[0].operation.fill.value.responderId, "B");
+        assert.equal(
+          resolved[0].operation.fill.value.choice.kind,
+          "releaseReadiedSpell",
+        );
+      }
       write(name + ".json", {
         name,
         mode,
-        setup: setup(),
+        setup: profile,
         steps,
         accepted,
         tableFacts,
         admissions,
+        adapterPolicy: second
+          ? {
+              override: "fromHigherSlot returns false for this fixture",
+              original: Battle.prototype.fromHigherSlot.toString(),
+              settlement: Battle.prototype.continueSettlement.toString(),
+            }
+          : null,
         detected,
         final: capture(),
         faultHits: engine.readyLawFaultProbe?.hits ?? 0,
       });
       assert.equal(detected, undefined, detected?.stack);
-      if (mode !== "clean") assert.ok(engine.readyLawFaultProbe.hits > 0);
+      if (mode !== "clean") assert.equal(engine.readyLawFaultProbe.hits, 1);
       results.push({
         name,
         acceptedTransitions: accepted.length,
@@ -467,6 +590,8 @@ async function buildFault(name) {
     "missing-debit": "state",
     "double-debit":
       "expendSpellSlot(expendSpellSlot(state, actorId, resource), actorId, resource)",
+    "wrong-level":
+      "expendSpellSlot(state, actorId, { ...resource, slotLevel: 1 })",
     "wrong-actor":
       "expendSpellSlot(expendSpellSlot(state, actorId, resource), [...state.combatants.keys()].find(id => id !== actorId)!, resource)",
   };
@@ -551,13 +676,18 @@ else {
   };
   run("clean", enginePath);
   const faults = [];
-  for (const name of ["missing-debit", "double-debit", "wrong-actor"]) {
+  for (const name of [
+    "missing-debit",
+    "double-debit",
+    "wrong-actor",
+    "wrong-level",
+  ]) {
     const fault = await buildFault(name);
     faults.push(fault);
     run(name, fault.outfile);
   }
   write("fault-builds.json", faults);
   console.log(
-    "Ready accepted observer: six clean histories and three independently reached accepted-debit faults passed.",
+    "Ready accepted observer: eight clean histories and four independently reached accepted-debit faults passed.",
   );
 }

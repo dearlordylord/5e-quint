@@ -1,0 +1,4 @@
+{
+  "extends": "../../../packages/battle-runtime/tsconfig.json",
+  "include": ["start-turn-reaction.test.ts"]
+}
