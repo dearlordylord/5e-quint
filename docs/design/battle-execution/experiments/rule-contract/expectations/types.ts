@@ -69,7 +69,7 @@ type Then = Readonly<{ then?: State }>;
 /** Something that happens without asking anybody. */
 type EventStep = Then & Readonly<{ step: "event"; text: string }>;
 
-/** A creature's player decides. `legal` is a set: its order means nothing. */
+/** A creature's player decides, which is the GM for a stat block. `legal` is a set: its order means nothing. */
 type ChoiceStep = Then &
   Readonly<{
     step: "choice";
@@ -157,6 +157,8 @@ export type Scene = Readonly<{
   notAsked?: readonly Readonly<{ after: string; what: string }>[];
   /** What would differ if registration order decided. Nothing may differ. */
   reverseWouldBreak: string;
+  /** A likely mistake that shows here in every order of installation. */
+  mistake?: string;
   /** What a restart at this question is most likely to lose. */
   restart: readonly Readonly<{ at: string; keep: string }>[];
 }>;

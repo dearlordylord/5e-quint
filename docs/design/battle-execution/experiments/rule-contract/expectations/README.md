@@ -81,7 +81,7 @@ Uncanny Dodge is not ambiguous. It answers "hits you with an attack roll"
 Every scene must end the same with the rules installed in reverse, and after a save,
 an end of the process and a restart at each of its questions. `atEveryQuestion` says
 what that means. `reverseWouldBreak` and `restart` name the likeliest failure in each
-scene. `notAsked` lists questions a wrong contract would add. The names of questions
+scene, and `mistake` names one that shows in every order. `notAsked` lists questions a wrong contract would add. The names of questions
 are mine and may be mapped to others.
 
 Check the files from the repository root:

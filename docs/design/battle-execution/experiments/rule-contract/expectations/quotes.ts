@@ -416,4 +416,8 @@ export const rulings = {
     file: "rolls-hits-and-reactions.md",
     text: "It applies even if the hit drops the caster to 0 Hit Points or ends the spell, unless the attacker has died by then.",
   },
+  A190: {
+    file: "rolls-hits-and-reactions.md",
+    text: "A weapon attack that has hit goes on in the same way.",
+  },
 } as const satisfies Record<string, Readonly<{ file: string; text: string }>>;

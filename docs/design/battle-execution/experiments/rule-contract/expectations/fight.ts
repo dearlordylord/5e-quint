@@ -802,6 +802,8 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If the Bond ends before the first damage is reduced, the Rogue takes 15 and not 7.",
     restart: [
       {
@@ -969,6 +971,8 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If Shield's +5 belongs only to the triggering attack, the second attack hits Armor Class 17.",
     restart: [
       {
@@ -1124,6 +1128,8 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If each rule keeps its own idea of the Reaction, Shield is offered at the second hit.",
     restart: [
       {
@@ -1282,6 +1288,8 @@ const fixedOrders: readonly Scene[] = [
       "cleric.hp": 36,
     },
     reverseWouldBreak:
+      "Nothing. Shield's end and the Reaction's return both come at the start of the Rogue's turn, but they change different things.",
+    mistake:
       "If Shield's end and the Reaction's return depend on their order, the Rogue may start the turn with 22 or without a Reaction.",
     restart: [
       {
@@ -1385,6 +1393,8 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Nothing. Shield alone is offered, and Warding Bond alone acts on the damage.",
+    mistake:
       "If one eligible rule opens the question for all, Uncanny Dodge appears beside Shield.",
     restart: [
       {
@@ -1906,7 +1916,7 @@ const fixedOrders: readonly Scene[] = [
       "cleric.concentration": "none",
     },
     reverseWouldBreak:
-      "The order of the two saves would follow the order in which the spells were installed. It is the Tough's player who decides.",
+      "The order of the two saves would follow the order in which the spells were installed. It is the GM who decides, on the Tough's turn.",
     restart: [
       {
         at: "tough.turnEnd.flamingSphere",
@@ -2000,7 +2010,7 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
-      "The order of the two saves would follow the order in which the spells were installed. It is the Tough's player who decides.",
+      "The order of the two saves would follow the order in which the spells were installed. It is the GM who decides, on the Tough's turn.",
     restart: [
       {
         at: "tough.turnEnd.holdPerson",
@@ -2107,6 +2117,8 @@ const fixedOrders: readonly Scene[] = [
       "tough.conditions": [],
     },
     reverseWouldBreak:
+      "If Warding Bond shares the damage before Uncanny Dodge halves it, the Cleric takes 7 and loses 3 Hit Points.",
+    mistake:
       "If the share reads Hit Points lost instead of damage taken, it shares 0.",
     restart: [
       {
@@ -2287,6 +2299,8 @@ const fixedOrders: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If the share reads the Hit Points that were lost, the Cleric takes 4 and then 0 instead of 7 and 4.",
     restart: [
       {

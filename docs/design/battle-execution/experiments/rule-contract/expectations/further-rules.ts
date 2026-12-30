@@ -222,7 +222,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "The rescuer about Fireball itself. It is more than 60 feet away",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Only one creature can answer each casting.",
+    mistake:
       "Two instances of one rule are open at once. If they are told apart by position, the save goes to the wrong caster.",
     restart: [
       {
@@ -375,7 +376,7 @@ export const furtherScenes: readonly Scene[] = [
     title:
       "The hit drops the shielded Wizard to 0, and Fire Shield still burns the attacker",
     cites: ["fireShield", "knockOut", "dropToZero", "unconscious"],
-    rulings: ["A112", "A102"],
+    rulings: ["A112", "A102", "A190"],
     start: {
       "attacker.hp": 54,
       "wizard.hp": 5,
@@ -457,7 +458,7 @@ export const furtherScenes: readonly Scene[] = [
       "wizard.conditions": ["Incapacitated", "Prone", "Unconscious"],
     },
     reverseWouldBreak:
-      "If the flames run before the damage in one order and after it in the other, a dying attacker could change the hit.",
+      "Only the order of the dice. Flames before the damage would ask for `fireShield.dice` before `a1.dice`, against A112. The end would be the same: the attacker keeps 45 Hit Points, and a hit goes on even if its attacker drops (A190).",
     restart: [
       {
         at: "fireShield.dice",
@@ -554,7 +555,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "Falling dice for the two allies",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Feather Fall is the only rule that answers.",
+    mistake:
       "If the fall's damage is asked for before the Reaction, the spell comes too late.",
     restart: [
       {
@@ -1225,7 +1227,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "The second attack's target or roll",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Hellish Rebuke is the only rule that answers.",
+    mistake:
       "If the second attack is already in a list, it runs for a dead goblin.",
     restart: [
       {
