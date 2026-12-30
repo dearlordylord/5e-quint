@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 268,
-      "numerator": 257,
+      "denominator": 269,
+      "numerator": 258,
       "percent": "95.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 314,
-      "numerator": 300,
-      "percent": "95.5%"
+      "denominator": 315,
+      "numerator": 301,
+      "percent": "95.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 314,
-      "numerator": 312,
+      "denominator": 315,
+      "numerator": 313,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 268,
-      "numerator": 263,
+      "denominator": 269,
+      "numerator": 264,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -12177,13 +12177,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 314,
-        "numerator": 300,
-        "percent": "95.5%"
+        "denominator": 315,
+        "numerator": 301,
+        "percent": "95.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 314,
-        "numerator": 312,
+        "denominator": 315,
+        "numerator": 313,
         "percent": "99.4%"
       }
     },
@@ -59777,7 +59777,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "magic item record, equipment, attunement, and property-projection owner",
-              "reason": "The SRD magic-item corpus is not represented as battle Unit records or runtime equipment/property effects at this boundary, so Antimagic Field must not add a parallel magic-item suppression registry before the magic-item owner exists."
+              "reason": "The Resistance of a held item, the Staff of Fire, stops inside the aura. Worn items still give theirs there. Suppressing them belongs to the owner of their effects, so Antimagic Field must not add a parallel magic-item suppression registry."
             },
             "followUpTaskId": "L3-FOLLOWUP-ANTIMAGIC-MAGIC-ITEM-SUPPRESSION",
             "mechanic": "magical properties of magic items do not work inside the aura or on anything inside it"
