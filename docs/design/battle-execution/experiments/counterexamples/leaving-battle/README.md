@@ -9,7 +9,7 @@ nobody else loses anything by it.
 This is violations 2 and 5 of the [scenes with several targets or
 areas](../areas/README.md). Status: the rules below are settled by the text and
 the existing rulings. The expectations were written before the fix and before
-any of the new scenes was run.
+any of the new scenes was run. The [result](#what-the-runs-showed) is at the end.
 
 ## Who leaves, when, and what is still open
 
@@ -67,3 +67,38 @@ played, and the next creature must be the one that follows in the order.
 
 The control for all of them is to remove a familiar inside the damage again: L1 to
 L4 must fail.
+
+## What the runs showed
+
+Layer: Battle Runtime through the host transaction, in
+[familiar-leaving-battle.test.ts](../../../../../../packages/battle-runtime/src/familiar-leaving-battle.test.ts),
+and Quint MBT.
+
+Before the fix L1 with L2, L3, L4, L5, L8 and L11 failed. L6, L7, L9, L10 and L13
+already came out right, so they only show that the fix leaves them alone. L5 was
+new: a familiar that dropped in its own move handed the turn on as if it had
+already begun, so the next creature got no start of its turn.
+
+The fix gives familiars the rule that steeds had. The damage only takes the
+familiar's Hit Points. From then on it is off the battlefield, and one function,
+`battleWithoutLeavingSummonedCreatures`, takes it out of the battle when no step
+is open. A fall that waits for its landing doesn't hold that up, since a removal
+keeps it.
+
+The control is the old removal inside the damage. The same scenes fail again, and
+so does the Quint model
+[battle-runtime-creature-leaves-mid-step.mbt.qnt](../../../../../../packages/battle-runtime/battle-runtime-creature-leaves-mid-step.mbt.qnt):
+random turns in which two familiars drop after a hit, in a move, and at a turn's
+end. The older models for steeds and for Find Familiar let a creature drop only
+between steps, so they couldn't see this.
+
+## Not covered
+
+- MCP play of these scenes.
+- A familiar that drops from damage due for a melee hit while another such damage
+  waits. It then leaves after the last one.
+- Two creatures that fall together, one of them a familiar on its own turn that
+  lands first. It leaves after the other has landed.
+- When the last creature that can take a turn is gone, the host transaction ends
+  in the defect `emptyActsAtSettledPoint`. That is older than this change. L13
+  therefore ends below the transaction.
