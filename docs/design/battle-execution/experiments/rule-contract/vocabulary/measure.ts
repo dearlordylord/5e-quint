@@ -484,6 +484,21 @@ if (show("curve")) {
     codedSample.map((unit) => new Set(unit.laws)),
     at,
   );
+  console.log("\nWords by place, random rules, middle\nplace\t20\t40\t63");
+  for (const place of places) {
+    const sets = codedSample.map(
+      (unit) =>
+        new Set(
+          [...wordsOf(unit.skeleton, "middle")].filter((word) =>
+            word.startsWith(`${place}:`),
+          ),
+        ),
+    );
+    const points = curve(sets, [20, 40, codedSample.length]);
+    console.log(
+      [place, ...points.map((point) => round(point.words))].join("\t"),
+    );
+  }
   const same = withRecord.length;
   const whole = frameRecords.length;
   console.log(
@@ -508,7 +523,7 @@ if (show("curve")) {
       `forecast for ${whole} Units, ${level}: Surface by line ${round(straight(surface))}, by Chao ${round(chao(count(surface), same))}, really ${round(truth)}`,
     );
     console.log(
-      `  contract by line ${round(straight(contract))}, by Chao ${round(chao(count(contract), same))}, by the Surface's own growth ${round((count(contract).size * truth) / count(surface).size)}`,
+      `  contract by line ${round(straight(contract))}, by line and corrected as the Surface needs ${round((straight(contract) * truth) / straight(surface))}, by Chao ${round(chao(count(contract), same))}, by the Surface's own growth ${round((count(contract).size * truth) / count(surface).size)}`,
     );
   }
 }
