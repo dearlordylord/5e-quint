@@ -2847,6 +2847,12 @@
           "ownerPath": "packages/battle-runtime/src/warding-bond-damage-sharing.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/damage-to-several-creatures.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-damage-to-several-creatures.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-warding-bond-linked-effect"],
@@ -2863,7 +2869,8 @@
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
         "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-damage-to-several-creatures.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Warding Bond"],

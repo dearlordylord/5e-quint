@@ -33,6 +33,7 @@ import {
   mbtPickSchemas,
   numberFromQuintInt,
   quintField,
+  quintList,
   quintRecordField,
   quintSet,
   quintStateRecord,
@@ -92,7 +93,6 @@ const CREATURE_IDS = {
   blaster: combatantId("cone-of-cold-blaster"),
 } as const;
 type Creature = keyof typeof CREATURE_IDS;
-type Caster = "first" | "second";
 const CREATURES = ["first", "second", "blaster"] as const;
 const CREATURE_BY_QUINT_TAG = {
   FirstCaster: "first",
@@ -139,16 +139,13 @@ const driverSchema = {
   doMissSpiritualWeapon: {},
   doCastConeOfCold: { slotLevel: mbtPickSchemas.int },
   doAnswerConeOfCold: {
-    inCone: mbtPickSchemas.unknown,
+    struck: mbtPickSchemas.unknown,
     firstSucceeds: mbtPickSchemas.bool,
     secondSucceeds: mbtPickSchemas.bool,
     firstDie: mbtPickSchemas.int,
     otherDice: mbtPickSchemas.int,
   },
-  doSaveConcentration: {
-    firstSucceeds: mbtPickSchemas.bool,
-    secondSucceeds: mbtPickSchemas.bool,
-  },
+  doSaveConcentration: { succeeded: mbtPickSchemas.bool },
   doEndConcentration: {},
   doEndTurn: {},
   doRepeatHoldPersonSave: { succeeded: mbtPickSchemas.bool },
@@ -204,7 +201,7 @@ function createConcentrationDriver() {
         play = afterConeOfColdCast(current(), slotLevel);
       },
       doAnswerConeOfCold: ({
-        inCone,
+        struck,
         firstSucceeds,
         secondSucceeds,
         firstDie,
@@ -212,7 +209,7 @@ function createConcentrationDriver() {
       }) => {
         play = afterConeOfCold(current(), {
           slotLevel: coneSlotLevel,
-          saves: quintSet(inCone, "inCone")
+          saves: quintList(struck, "struck")
             .map(quintCreature)
             .map((creature) => ({
               creature,
@@ -222,11 +219,8 @@ function createConcentrationDriver() {
           otherDice,
         });
       },
-      doSaveConcentration: ({ firstSucceeds, secondSucceeds }) => {
-        play = afterConcentrationSaves(current(), {
-          first: firstSucceeds,
-          second: secondSucceeds,
-        });
+      doSaveConcentration: ({ succeeded }) => {
+        play = afterConcentrationSave(current(), succeeded);
       },
       doEndConcentration: () => {
         play = afterCommand(current(), "endConcentration");
@@ -482,18 +476,14 @@ function afterConeOfCold(
   );
 }
 
-function afterConcentrationSaves(
+const afterConcentrationSave = (
   play: BattlePlay,
-  succeeds: Readonly<Record<Caster, boolean>>,
-): BattlePlay {
-  return (play.pending?.holes ?? []).reduce((asked, hole) => {
-    const { combatantId: saver } = concentrationHole(hole);
-    return answered(
-      asked,
-      concentrationSavingThrowFill(hole, succeeds[casterOf(saver)]),
-    );
-  }, play);
-}
+  succeeded: boolean,
+): BattlePlay =>
+  answered(
+    play,
+    concentrationSavingThrowFill(concentrationHole(onlyHole(play)), succeeded),
+  );
 
 function afterDeathSave(
   play: BattlePlay,
@@ -532,14 +522,6 @@ type CreatureProjection = {
 
 type RollMode = "advantage" | "disadvantage" | "normal";
 
-type ConcentrationSave = {
-  readonly dc: number;
-  readonly damage: number;
-  readonly rollMode: RollMode;
-  /** Any answer passes where the order of two saves decides (#1593). */
-  readonly blessDie: unknown;
-};
-
 type Projection =
   | {
       readonly question: "savingThrow";
@@ -559,8 +541,12 @@ type Projection =
       readonly rollMode: RollMode;
     }
   | {
-      readonly question: "concentrationSavingThrows";
-      readonly saves: Readonly<Partial<Record<Creature, ConcentrationSave>>>;
+      readonly question: "concentrationSavingThrow";
+      readonly creature: Creature;
+      readonly dc: number;
+      readonly damage: number;
+      readonly rollMode: RollMode;
+      readonly blessed: boolean;
     }
   | {
       readonly question: "deathSavingThrow";
@@ -612,30 +598,21 @@ function projection(play: BattlePlay): Projection {
 }
 
 function askedProjection(play: BattlePlay): Projection {
-  const holes = play.pending?.holes ?? [];
-  if (holes.some(({ kind }) => kind === "concentrationSavingThrow")) {
-    const saves = holes.map(concentrationHole).map((hole) => {
-      const saver = creatureOf(hole.combatantId);
-      const blessed = blessedCreatures(hole.targetBonuses);
-      if (blessed.some((creature) => creature !== saver) || blessed.length > 1)
-        throw new Error(`Unexpected Bless on the save of ${saver}.`);
-      const save: ConcentrationSave = {
-        dc: Number(hole.dc),
-        damage: Number(hole.damageAmount),
-        rollMode: hole.rollMode ?? "normal",
-        blessDie: blessed.length === 1,
-      };
-      return [saver, save] as const;
-    });
-    expect(new Set(saves.map(([creature]) => creature)).size).toBe(
-      saves.length,
-    );
+  const hole = onlyHole(play);
+  if (hole.kind === "concentrationSavingThrow") {
+    const creature = creatureOf(hole.combatantId);
+    const blessed = blessedCreatures(hole.targetBonuses);
+    if (blessed.some((other) => other !== creature) || blessed.length > 1)
+      throw new Error(`Unexpected Bless on the save of ${creature}.`);
     return {
-      question: "concentrationSavingThrows",
-      saves: Object.fromEntries(saves),
+      question: hole.kind,
+      creature,
+      dc: Number(hole.dc),
+      damage: Number(hole.damageAmount),
+      rollMode: hole.rollMode ?? "normal",
+      blessed: blessed.length === 1,
     };
   }
-  const hole = onlyHole(play);
   if (hole.kind === "deathSavingThrow") {
     const creature = creatureOf(hole.combatantId);
     return {
@@ -798,12 +775,6 @@ function creatureOf(id: CombatantId): Creature {
   return name;
 }
 
-function casterOf(id: CombatantId): Caster {
-  const name = creatureOf(id);
-  if (name === "blaster") throw new Error("Expected a caster.");
-  return name;
-}
-
 const sortedNames = (names: Iterable<string>) => [...names].sort();
 
 const quintCreature = (raw: unknown): Creature =>
@@ -872,23 +843,17 @@ function quintQuestion(
   tag: string,
   asked: Readonly<Record<string, unknown>>,
 ): Projection {
-  if (tag === "ConcentrationSaves")
+  if (tag === "ConcentrationSave") {
+    const strike = quintRecordField(asked, "strike");
     return {
-      question: "concentrationSavingThrows",
-      saves: Object.fromEntries(
-        quintSet(asked["saves"], "saves")
-          .map(quintStateRecord)
-          .map((save) => [
-            quintCreature(save["creature"]),
-            {
-              dc: numberFromQuintInt(save["dc"], "dc"),
-              damage: numberFromQuintInt(save["damage"], "damage"),
-              rollMode: "normal",
-              blessDie: quintBlessDie(save["blessDie"]),
-            },
-          ]),
-      ),
+      question: "concentrationSavingThrow",
+      creature: quintCreature(strike["creature"]),
+      dc: numberFromQuintInt(asked["dc"], "dc"),
+      damage: numberFromQuintInt(strike["damage"], "damage"),
+      rollMode: "normal",
+      blessed: booleanField(asked, "blessed"),
     };
+  }
   if (tag === "SpiritualWeaponAttack")
     return {
       question: "attackRoll",
@@ -927,14 +892,6 @@ function quintQuestion(
       otherChanges: [],
     };
   throw new Error(`Unknown question ${tag}.`);
-}
-
-function quintBlessDie(raw: unknown): unknown {
-  const tag = quintVariantTag(raw, "blessDie");
-  if (tag === "OrderOfSavesDecides") return expect.any(Boolean);
-  if (tag === "AddsBlessDie") return true;
-  if (tag === "NoBlessDie") return false;
-  throw new Error(`Unknown Bless die ${tag}.`);
 }
 
 function quintCreatureProjection(
@@ -1060,14 +1017,55 @@ describe("Concentration over several turns", () => {
           otherDice,
         },
       );
-      const unblessed = { rollMode: "normal", blessDie: false };
+      const unblessed = {
+        question: "concentrationSavingThrow",
+        rollMode: "normal",
+        blessed: false,
+      };
       expect(projection(struck)).toEqual({
-        question: "concentrationSavingThrows",
-        saves: {
-          first: { ...unblessed, dc: failedDc, damage: failedDamage },
-          second: { ...unblessed, dc: succeededDc, damage: succeededDamage },
-        },
+        ...unblessed,
+        creature: "first",
+        dc: failedDc,
+        damage: failedDamage,
       });
+      expect(projection(afterConcentrationSave(struck, true))).toEqual({
+        ...unblessed,
+        creature: "second",
+        dc: succeededDc,
+        damage: succeededDamage,
+      });
+    },
+  );
+
+  // spells.md:810 and A172 (#1593).
+  it.each([
+    ["strikes first and breaks", ["first", "second"], false, false],
+    ["strikes first and doesn't break", ["first", "second"], true, true],
+    ["strikes last", ["second", "first"], null, true],
+  ] as const)(
+    "leaves Bless on another creature's save if the cone %s its caster",
+    (_case, order, casterSucceeds, blessed) => {
+      const blessing = afterBless(openedBattle(STURDY, STURDY), CREATURES);
+      const shielded = afterShieldOfFaith(
+        afterCommand(blessing, "endTurn"),
+        "second",
+      );
+      const struck = afterConeOfCold(
+        afterConeOfColdCast(afterCommand(shielded, "endTurn"), 5),
+        {
+          slotLevel: 5,
+          saves: order.map((creature) => ({ creature, succeeded: false })),
+          firstDie: 1,
+          otherDice: 1,
+        },
+      );
+      expect(
+        projection(
+          casterSucceeds === null
+            ? struck
+            : afterConcentrationSave(struck, casterSucceeds),
+        ),
+      ).toMatchObject({ creature: "second", blessed });
     },
   );
 
@@ -1158,10 +1156,7 @@ describe("Concentration over several turns", () => {
         otherDice: 6,
       },
     );
-    const dropped = afterConcentrationSaves(asked, {
-      first: true,
-      second: true,
-    });
+    const dropped = afterConcentrationSave(asked, true);
     expect(concentrationShown(dropped)).toEqual(EVERYONE_UNAFFECTED);
   });
 

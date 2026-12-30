@@ -1,4 +1,5 @@
 // What one damage roll of a casting does to several creatures.
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING
 import type { DamageType } from "@dnd/surface/surface/types";
 
 import type {
