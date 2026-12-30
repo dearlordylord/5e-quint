@@ -218,7 +218,7 @@
   of one spell can be told apart.
 - Fixed: `endPersistentAreaTraitForEnvironment` ended its caster's Concentration
   on another spell when the area came from a Glyph of Warding.
-- Changed: Land's Aid asks one question first, who is in the Sphere. The saves,
+- Breaking: Land's Aid asks one question first, who is in the Sphere. The saves,
   the healing target and the dice are asked after it, and only creatures in the
   Sphere can be named. The act's `initialHoles` had all five questions before.
 - Fixed: when a spell such as Fireball damages several concentrating creatures,
@@ -633,7 +633,8 @@
   creature that could take a Reaction to the damage, such as Hellish Rebuke or
   Storm's Thunder. Cutting Words also didn't lower the attack roll of a spell that
   a familiar delivered. When Sanctuary turns such a spell to a new target, the
-  question asks for the familiar's fact and cover, not the caster's.
+  question asks for the familiar's fact (`spawnedCompanionTouchSpellTarget`) and
+  cover, not the caster's.
 - Fixed: a battle could get stuck when a readied spell was released and its target
   was out of range or behind Total Cover. The true facts now end the release: the
   Reaction stays unspent, the spell stays readied with its Concentration, and the
@@ -951,11 +952,12 @@
   the end of the first turn it takes after it is revived. It used to be never
   asked for.
 - Fixed: Chromatic Orb, Ice Knife's burst and Heat Metal ask for the Resistance
-  die of the creature they damage. A die of Resistance or Ray of Enfeeblement
-  that an SDK host sends before the damage asks for it is refused at once, in
-  every act; a die that no damage asked for used to block the battle. A host that
-  sends all answers at once must now hold back Resistance's 1d4 and Ray of
-  Enfeeblement's 1d8 until they are asked, if a Reaction can come before them.
+  die of the creature they damage.
+- Breaking: a die of Resistance or Ray of Enfeeblement that an SDK host sends
+  before the damage asks for it is refused at once, in every act; a die that no
+  damage asked for used to block the battle. A host that sends all answers at
+  once must now hold back Resistance's 1d4 and Ray of Enfeeblement's 1d8 until
+  they are asked, if a Reaction can come before them.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target
