@@ -108,12 +108,15 @@ Knife and Heat Metal never asked for the die of the Resistance cantrip.
   states the questions and results from the rules, for Burning Hands, Ice Knife
   and Magic Missile in either order, under Warding Bond or Protection from Energy,
   with the trait and with Bless to lose. Its two walks replay against the Runtime.
-- Two existing checks expected the old behaviour. The scene of Protection from
+- Three existing checks expected the old behaviour. The scene of Protection from
   Energy in `hunt-areas-lawful.test.ts` now plays both orders. The model of a
   broken Concentration asked both casters in a Cone of Cold at once, and left out
   the d4 of a Bless that the first save ends, a known error of the Runtime
   ([#1593](https://github.com/dearlordylord/5e-quint/issues/1593)). It now takes
   the two in the order they are struck and compares that d4.
+  A test of Magic Missile and Warding Bond asked the bond's caster for its
+  Concentration before the struck creature's own save against Hideous Laughter.
+  They come the other way round now: by A172 the shared damage follows.
 
 Not in the model: Temporary Hit Points, Massive Damage, Reactions, Heat Metal and
 the other spells that a creature can lose. The tests play the first four.
