@@ -182,8 +182,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
       "module/binding:parseBattleMovement": 20,
-      "module/binding:resolveFixedCostMovementReplacementCommand": 11,
-      "module/binding:resolveMoveCommand": 9
+      "module/binding:resolveFixedCostMovementReplacementCommand": 11
     },
     "packages/battle-runtime/src/battle-reducer/movement-routes.ts": {
       "module/binding:creatureSpaceMovementPermissionRouteForResolution": 12,

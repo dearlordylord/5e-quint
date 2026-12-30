@@ -8,12 +8,15 @@ import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
 } from "./frightened-approach.ts";
-import type {
-  MoveDamageCallee,
-  MoveDamageHost,
-  MoveDamageRoute,
-  SelectedMoveDamageRoute,
+import {
+  HeldByHost,
+  type MoveDamageAnswer,
+  type MoveDamageCallee,
+  type MoveDamageHost,
+  type MoveDamageRequest,
+  type MoveDamageRoute,
 } from "../move-damage-deployment.ts";
+import type { AppliedNonHitDamage } from "../non-hit-damage.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -222,19 +225,19 @@ export function resolveMovementProcedure(
   );
 }
 
-function resolveMoveCommand(
-  input: Extract<
-    AdmittedBattleResolutionInput,
-    { readonly admissionKind: "general" }
-  > & {
-    readonly subject: Extract<
-      MovementProcedureSubject,
-      { readonly command: "move" }
-    >;
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-    readonly moveDamageRoute: MoveDamageRoute;
-  },
-): BattleResolutionResult {
+type DeclaredMoveInput = Extract<
+  AdmittedBattleResolutionInput,
+  { readonly admissionKind: "general" }
+> & {
+  readonly subject: Extract<
+    MovementProcedureSubject,
+    { readonly command: "move" }
+  >;
+  readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  readonly moveDamageRoute: MoveDamageRoute;
+};
+
+function resolveMoveCommand(input: DeclaredMoveInput): BattleResolutionResult {
   if (!canSpendMovement(input.state.currentTurnResources)) {
     return invalidResult(
       input.state,
@@ -295,14 +298,32 @@ function resolveMoveCommand(
     return invalidResult(input.state, "invalidFill", movement.message);
   }
   /* v8 ignore stop -- @preserve */
+  return resolveDeclaredMove(input, movement.movement, fill);
+}
+
+function resolveDeclaredMove(
+  input: DeclaredMoveInput,
+  movement: BattleResolvedMovement,
+  path: Extract<BattleFill, { readonly kind: "movement" }>,
+): BattleResolutionResult {
+  // Asked before any Reaction to the path and any cost of it.
+  if (
+    input.moveDamageRoute.selected !== undefined &&
+    !selectedMoveDamageCovers(input.state, movement, path)
+  )
+    return invalidResult(
+      input.state,
+      "unsupportedActOption",
+      "This path is refused: the selected Move damage implementation cannot take all of its damage.",
+    );
   const reactionWindow = openOpportunityAttackWindow({
     state: input.state,
     windowState: input.state,
-    movement: movement.movement,
+    movement,
     continuation: {
       kind: "movement",
       subject: input.subject,
-      movement: movement.movement,
+      movement,
     },
     battleObserverSenses: input.battleObserverSenses,
     handledInterruptTrigger: input.handledInterruptTrigger,
@@ -311,7 +332,7 @@ function resolveMoveCommand(
   return resolveMoveAfterMovement({
     state: input.state,
     subject: input.subject,
-    movement: movement.movement,
+    movement,
     remainingFills: input.fills.slice(1),
     moveDamageRoute: input.moveDamageRoute,
   });
@@ -1545,7 +1566,7 @@ type AppliedMovementDamage = ReturnType<
 /** Damage whose every answer is in, not applied yet. */
 type PreparedMovementDamage = {
   readonly state: BattleState;
-  readonly request: Parameters<MoveDamageCallee>[0];
+  readonly request: MoveDamageRequest;
   readonly apply: () => AppliedMovementDamage;
 };
 
@@ -1814,8 +1835,11 @@ export function resolveMoveAfterMovement({
 }: MoveAfterMovement & {
   readonly moveDamageRoute: MoveDamageRoute;
 }): BattleResolutionResult {
-  if (moveDamageRoute.tag === "selected")
-    return resolveSelectedMoveAfterMovement(move, moveDamageRoute);
+  if (moveDamageRoute.selected !== undefined)
+    return resolveSelectedMoveAfterMovement(
+      move,
+      moveDamageRoute.selected.callee,
+    );
   const movementEffects = resolveMovementEffectsAfterMovement({
     ...move,
     extraFills: move.remainingFills,
@@ -1832,7 +1856,7 @@ export function resolveMoveAfterMovement({
  */
 function resolveSelectedMoveAfterMovement(
   move: MoveAfterMovement,
-  { callee }: SelectedMoveDamageRoute,
+  callee: MoveDamageCallee,
 ): BattleResolutionResult {
   const kept: PreparedMovementDamage[] = [];
   const movementEffects = resolveMovementEffects(
@@ -1846,8 +1870,8 @@ function resolveSelectedMoveAfterMovement(
   const [damage] = kept;
   if (damage === undefined)
     return settledMoveResult({ ...move, movementEffects });
-  if (kept.length > 1 || move.movement.carriedCreaturePlacement !== undefined)
-    return refusedMoveDamage(move.state);
+  // A Move is admitted with one damage at most. Losing another one would be silent.
+  if (kept.length > 1) return refusedMoveDamage(move.state);
   return (
     remainingMoveFillIssue(move.state, movementEffects.remainingFills) ??
     settlePreparedMoveDamage(move, damage, callee)
@@ -1860,21 +1884,17 @@ function resolveSelectedMoveAfterMovement(
  * creature dragged through a hazard travels there too, so by SRD 5.2.1 spells.md
  * "Spike Growth" it owes damage of its own, which the movement does not carry.
  */
-export function selectedMoveDamageCoversPath(
+function selectedMoveDamageCovers(
   state: BattleState,
-  moverId: CombatantId,
-  fill: Extract<BattleFill, { readonly kind: "movement" }>,
+  movement: BattleResolvedMovement,
+  path: Extract<BattleFill, { readonly kind: "movement" }>,
 ): boolean {
-  const parsed = parseBattleMovement(state, moverId, fill);
-  // The Move itself refuses a path that is not a movement.
-  if (parsed.tag === "invalid") return true;
-  const { movement } = parsed;
   const damages = areaMovementDistanceDamageRequests(state, movement).length;
   return (
     damages === 0 ||
     (damages === 1 &&
       movement.carriedCreaturePlacement === undefined &&
-      !battleMovementPathDragsGrappledCreature(fill.value))
+      !battleMovementPathDragsGrappledCreature(path.value))
   );
 }
 
@@ -1886,72 +1906,108 @@ function refusedMoveDamage(state: BattleState): BattleResolutionResult {
   );
 }
 
+type AppliedMoveDamage = AppliedNonHitDamage<
+  CombatantId,
+  BattleDamageResult["amount"],
+  BattleState
+>;
+
 /**
- * Gives the damage to the callee. Its answer counts only if it is the very
- * result that the host made from the very damage that the host applied.
+ * Gives the damage to the callee, which gets stand-ins for the state and the
+ * result. The host keeps the real ones, so nothing that the callee writes into
+ * its own can reach the battle, and only an answer made here from the damage
+ * applied here counts.
  */
 function settlePreparedMoveDamage(
   { state: initial, subject, movement }: MoveAfterMovement,
   prepared: PreparedMovementDamage,
   callee: MoveDamageCallee,
 ): BattleResolutionResult {
+  const heldState = new HeldByHost("state");
+  const results = new Map<MoveDamageAnswer, BattleResolutionResult>();
   let asked = false;
-  let accepted: ReturnType<MoveDamageHost["applyOnce"]>;
-  const finished = new Set<BattleResolutionResult>();
+  let applied: AppliedMoveDamage | undefined;
   const finish =
-    (complete: MoveDamageHost["respondToDamage"]) =>
-    (applied: Parameters<typeof complete>[0]): BattleResolutionResult => {
-      if (accepted === undefined || applied !== accepted)
-        return refusedMoveDamage(initial);
-      const result = complete(applied);
-      finished.add(result);
-      return result;
+    (
+      complete: (own: AppliedMoveDamage) => BattleResolutionResult,
+    ): MoveDamageHost["respondToDamage"] =>
+    ({ state, receipt }) => {
+      const answer = new HeldByHost("result");
+      if (
+        applied !== undefined &&
+        state === heldState &&
+        sameMoveDamageReceipt(receipt, applied.receipt)
+      )
+        results.set(answer, complete(applied));
+      return answer;
     };
-  const answer = callee(prepared.request, {
-    applyOnce(request) {
-      if (asked) return undefined;
-      asked = true;
-      accepted = appliedMoveDamage(prepared, request);
-      return accepted;
-    },
-    withoutResponse: finish(({ state }) =>
-      settledMoveResult({
-        state: initial,
-        movement,
-        movementEffects: {
-          tag: "resolved",
+  const answer = callee(
+    { ...prepared.request },
+    {
+      applyOnce(request) {
+        if (asked) return undefined;
+        asked = true;
+        applied = appliedMoveDamage(prepared, request);
+        return applied && { state: heldState, receipt: { ...applied.receipt } };
+      },
+      withoutResponse: finish(({ state }) =>
+        settledMoveResult({
+          state: initial,
+          movement,
+          movementEffects: {
+            tag: "resolved",
+            state,
+            remainingFills: [],
+            damageResults: [],
+          },
+        }),
+      ),
+      respondToDamage: finish(({ state, receipt }) => {
+        const [completedMovement] =
+          settledMoveOutcomes(initial, state, movement) ?? [];
+        return openMoveDamageResponse(
           state,
-          remainingFills: [],
-          damageResults: [],
-        },
+          subject,
+          completedMovement,
+          receipt,
+        );
       }),
-    ),
-    respondToDamage: finish(({ state, receipt }) => {
-      const [completedMovement] =
-        settledMoveOutcomes(initial, state, movement) ?? [];
-      return openMoveDamageResponse(state, subject, completedMovement, receipt);
-    }),
-  });
-  return answer.tag === "resolved" && finished.has(answer.result)
-    ? answer.result
-    : refusedMoveDamage(initial);
+    },
+  );
+  return (
+    (answer.tag === "resolved" ? results.get(answer.result) : undefined) ??
+    refusedMoveDamage(initial)
+  );
 }
 
 function appliedMoveDamage(
   prepared: PreparedMovementDamage,
-  request: PreparedMovementDamage["request"],
-): ReturnType<MoveDamageHost["applyOnce"]> {
-  const { sourceId, targetId, amount } = prepared.request;
-  if (
-    request.sourceId !== sourceId ||
-    request.targetId !== targetId ||
-    request.amount !== amount
-  )
-    return undefined;
+  request: MoveDamageRequest,
+): AppliedMoveDamage | undefined {
+  if (!sameMoveDamageRequest(request, prepared.request)) return undefined;
+  const { sourceId } = prepared.request;
   const { state, damageResult } = prepared.apply();
   return damageResult?.sourceId === sourceId
     ? { state, receipt: { ...damageResult, sourceId } }
     : undefined;
+}
+
+function sameMoveDamageRequest(
+  one: MoveDamageRequest,
+  other: MoveDamageRequest,
+): boolean {
+  return (
+    one.sourceId === other.sourceId &&
+    one.targetId === other.targetId &&
+    one.amount === other.amount
+  );
+}
+
+function sameMoveDamageReceipt(
+  one: AppliedMoveDamage["receipt"],
+  other: AppliedMoveDamage["receipt"],
+): boolean {
+  return sameMoveDamageRequest(one, other) && one.hpLoss === other.hpLoss;
 }
 
 function remainingMoveFillIssue(

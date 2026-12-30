@@ -1,11 +1,8 @@
 import {
-  bindMoveDamageRoute,
   isOrdinaryMove,
-  moveDamageDeploymentOf,
-  NATIVE_MOVE_DAMAGE,
   type MoveDamageDependencies,
   type MoveDamageDeployment,
-  type MoveDamageRoute,
+  MoveDamageRoute,
 } from "./move-damage-deployment.ts";
 import { selfBonusActionHealingOwner } from "./battle-reducer/self-bonus-action-healing.ts";
 import { randomUUID } from "node:crypto";
@@ -140,7 +137,6 @@ import {
   spellProcedureBoundToOccurrenceSource,
 } from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
-import { selectedMoveDamageCoversPath } from "./battle-reducer/movement-procedures.ts";
 import { savedStatBlockGrappleIssue } from "./battle-reducer/stat-block-grapple.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
@@ -2104,7 +2100,7 @@ export function restoreBattleRuntimeContinuation(
 > {
   return Result.gen(function* () {
     // The Move names its implementation, so its absence refuses every replay.
-    const moveDamageRoute = yield* bindMoveDamageRoute(
+    const moveDamageRoute = yield* MoveDamageRoute.bind(
       savedMoveDamageImplementation(continuation),
       moveDamageDependencies,
     );
@@ -2352,10 +2348,7 @@ export function restoreBattleRuntimeContinuation(
         rootSession,
         operations,
         procedureDependencies,
-        ...optionalProperty(
-          "moveDamageDeployment",
-          moveDamageDeploymentOf(moveDamageRoute),
-        ),
+        ...optionalProperty("moveDamageDeployment", moveDamageRoute.deployment),
         ...optionalProperty("statBlockCatalog", statBlockCatalog),
       });
     }
@@ -2678,7 +2671,6 @@ export function admitBattleRuntimeTransactionOperation(input: {
 
 export type BattleRuntimeTransactionDefect =
   | { readonly tag: "selectedProcedureDependencyUnavailable" }
-  | { readonly tag: "selectedMoveDamageNotCovered" }
   | {
       readonly tag: "emptyActsAtSettledPoint";
     }
@@ -3158,7 +3150,7 @@ function moveDamageImplementationToSave({
   | string
   | undefined {
   return transaction === null
-    ? moveDamageDeploymentOf(moveDamageRoute)?.implementationId
+    ? moveDamageRoute.selected?.implementationId
     : undefined;
 }
 
@@ -3388,14 +3380,6 @@ function settleTransactionOperation(
       { tag: "selectedProcedureDependencyUnavailable" },
     );
   const { moveDamageRoute, interruptRoute } = selected.success;
-  if (uncoveredMovePath(input.session, operation, moveDamageRoute))
-    return transactionDefectResult(
-      invalidTransactionResolution(
-        input.session,
-        "The selected Move damage implementation cannot take all the damage of this path.",
-      ),
-      { tag: "selectedMoveDamageNotCovered" },
-    );
   if (
     !selectedCoreChildCanBegin(coreWait, input.procedureRoute ?? interruptRoute)
   ) {
@@ -3426,7 +3410,7 @@ function settlementProcedureDependencies(
   operation: BattleRuntimeTransactionOperation,
 ) {
   return Result.gen(function* () {
-    const moveDamageRoute = yield* bindMoveDamageRoute(
+    const moveDamageRoute = yield* MoveDamageRoute.bind(
       moveDamageImplementationFor(input, operation),
       input.moveDamageDeployment?.dependencies,
     );
@@ -3455,23 +3439,6 @@ function pinnedMoveDamageImplementation(
     ? undefined
     : pendingTransactionReplay.get(transaction)?.operations[0]
         .moveDamageImplementationId;
-}
-
-/** Asked where the path is given, before any Reaction to it or cost of it. */
-function uncoveredMovePath(
-  { state }: BattleRuntimeSession,
-  operation: BattleRuntimeTransactionOperation,
-  route: MoveDamageRoute,
-): boolean {
-  if (route.tag === "native" || operation.kind !== "ordinarySubject")
-    return false;
-  const { subject, fills } = operation;
-  const path = fills.find((fill) => fill.kind === "movement");
-  return (
-    path !== undefined &&
-    isOrdinaryMove(subject) &&
-    !selectedMoveDamageCoversPath(state, subject.actorId, path)
-  );
 }
 
 type DeferredCoreReturn = Extract<
@@ -4097,7 +4064,7 @@ export function settleCreatureFallsRuntimeTransaction(
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
   return rememberPendingTransactionStep(
-    { ...input, moveDamageRoute: NATIVE_MOVE_DAMAGE },
+    { ...input, moveDamageRoute: MoveDamageRoute.native },
     {
       kind: "creatureFalls",
       fallingCreatureId: input.fallingCreatureId,
@@ -4122,7 +4089,9 @@ export function settleBoundBattleRuntimeResolution(input: {
       transactionValidation.failure,
     );
   }
-  const moveDamageRoute = bindMoveDamageRoute(
+  const rejected = rejectedOperationResult(input);
+  if (rejected !== null) return rejected;
+  const moveDamageRoute = MoveDamageRoute.bind(
     pinnedMoveDamageImplementation(input.transaction),
     undefined,
   );
@@ -4137,6 +4106,22 @@ export function settleBoundBattleRuntimeResolution(input: {
   });
 }
 
+/** The refusal of an operation that the open question does not admit. */
+function rejectedOperationResult(
+  input: Pick<OperationToResolve, "session" | "transaction" | "operation">,
+): BattleRuntimeTransactionResult | null {
+  const admission = admitBattleRuntimeTransactionOperation(input);
+  return admission.tag === "admitted"
+    ? null
+    : transactionInvalidResult(
+        invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "staleSubject",
+          message: transactionOperationAdmissionMessage(admission.issue),
+        }),
+        input.transaction,
+      );
+}
+
 function settleValidatedBattleRuntimeResolution(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
@@ -4148,16 +4133,8 @@ function settleValidatedBattleRuntimeResolution(input: {
   readonly moveDamageRoute: MoveDamageRoute;
   readonly coreActivation?: CoreActivation;
 }): BattleRuntimeTransactionResult {
-  const operationAdmission = admitBattleRuntimeTransactionOperation(input);
-  if (operationAdmission.tag === "rejected") {
-    return transactionInvalidResult(
-      invalidTransactionRetryResolution(input.session, input.transaction, {
-        reason: "staleSubject",
-        message: transactionOperationAdmissionMessage(operationAdmission.issue),
-      }),
-      input.transaction,
-    );
-  }
+  const rejected = rejectedOperationResult(input);
+  if (rejected !== null) return rejected;
   const { resolution } = input;
   return Match.value(resolution).pipe(
     Match.when({ tag: "invalid" }, (invalid) =>

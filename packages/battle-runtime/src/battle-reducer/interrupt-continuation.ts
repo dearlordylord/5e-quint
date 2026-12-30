@@ -88,10 +88,7 @@ import {
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import { resolveMoveAfterMovement } from "./movement-procedures.ts";
-import {
-  moveDamageRouteOf,
-  type MoveDamageRoute,
-} from "../move-damage-deployment.ts";
+import type { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
@@ -601,10 +598,8 @@ function resumeMovementContinuation(input: {
     subject: continuation.subject,
     movement: continuation.movement,
     remainingFills: [],
-    moveDamageRoute: moveDamageRouteOf(
-      continuation.subject,
-      input.moveDamageRoute,
-    ),
+    // The Reaction left no answers, so this only asks for the damage roll.
+    moveDamageRoute: input.moveDamageRoute.of(continuation.subject),
   });
   return result.tag !== "needsHoles" || result.frontier.kind !== "holes"
     ? result

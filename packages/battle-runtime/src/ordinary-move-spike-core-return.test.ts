@@ -884,7 +884,7 @@ test("refuses a retained Spike Growth whose casting is missing", () => {
 
 test("retains the scoped Move damage callee through Ready and a fresh crossing", () => {
   const { session, areaId } = setUpMove(false, { moverTempHp: 4 });
-  const applications: { hp: number; tempHp: number }[] = [];
+  const applications: { amount: number; hpLoss: number }[] = [];
   let poison = false;
   let checkDuplicate = true;
   const implementationId = "lab1349/non-hit-move-damage";
@@ -895,8 +895,8 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       applyOnce(accepted) {
         const applied = host.applyOnce(accepted);
         if (applied !== undefined) {
-          const mover = requireCombatant(applied.state, moverId);
-          applications.push({ hp: mover.hp, tempHp: mover.tempHp });
+          const { amount, hpLoss } = applied.receipt;
+          applications.push({ amount, hpLoss });
         }
         if (checkDuplicate) expect(host.applyOnce(accepted)).toBeUndefined();
         return applied;
@@ -957,7 +957,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       hpLoss: 0,
     },
   });
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   const saved = Result.getOrThrow(
     retainBattleRuntimeContinuation(firstPause.session, firstPause.transaction),
   );
@@ -991,7 +991,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
   })();
   if (restored.transaction === null)
     throw new Error("Expected the restored Ready decision.");
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   expect(restored.session.state).toEqual(firstPause.session.state);
   expect(
     battlePendingTransactionEnvelopeForSession(
@@ -1040,7 +1040,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
       },
     }),
   );
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   expectMover(returned.session.state, 22, 10, 30);
   expect(returned.resolution.movements).toEqual([
     expect.objectContaining({
@@ -1062,7 +1062,7 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
     "The prepared Move damage application was refused.",
   );
   expectMover(poisoned.resolution.session.state, 22, 10, 30);
-  expect(applications).toEqual([{ hp: 22, tempHp: 0 }]);
+  expect(applications).toEqual([{ amount: 4, hpLoss: 0 }]);
   poison = false;
 
   const second = beginMove(returned.session);
@@ -1114,8 +1114,8 @@ test("retains the scoped Move damage callee through Ready and a fresh crossing",
   expectCastingCosts(finished.session.state);
   expect(finished.resolution.movements).toEqual(returned.resolution.movements);
   expect(applications).toEqual([
-    { hp: 22, tempHp: 0 },
-    { hp: 18, tempHp: 0 },
+    { amount: 4, hpLoss: 0 },
+    { amount: 4, hpLoss: 4 },
   ]);
   expect(
     snapshotBattle(endTurn(finished.session, moverId).state).currentActorId,

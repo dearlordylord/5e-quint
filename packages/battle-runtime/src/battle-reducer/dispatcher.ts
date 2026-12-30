@@ -1,7 +1,4 @@
-import {
-  NATIVE_MOVE_DAMAGE,
-  type MoveDamageRoute,
-} from "../move-damage-deployment.ts";
+import { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
@@ -2495,7 +2492,7 @@ export function resolveBattleInterrupt(
     input,
     executionRegistry,
     attackResolvers,
-    NATIVE_MOVE_DAMAGE,
+    MoveDamageRoute.native,
   );
 }
 
@@ -2557,7 +2554,7 @@ export function endTurn(
     admission.input,
     executionRegistry,
     attackResolvers,
-    NATIVE_MOVE_DAMAGE,
+    MoveDamageRoute.native,
   );
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
   return routeEvents === undefined ? result : { ...result, routeEvents };

@@ -1,7 +1,4 @@
-import {
-  NATIVE_MOVE_DAMAGE,
-  type MoveDamageRoute,
-} from "./move-damage-deployment.ts";
+import { MoveDamageRoute } from "./move-damage-deployment.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -94,7 +91,7 @@ const BATTLE_ATTACK_ROUTE_RESOLVERS = {
 export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
 ): BattleResolutionResult {
-  return resolveRoutedBattleSubject(input, NATIVE_MOVE_DAMAGE);
+  return resolveRoutedBattleSubject(input, MoveDamageRoute.native);
 }
 
 export function resolveRoutedBattleSubject(
@@ -134,7 +131,7 @@ export function completeContinuedBattleSubject(
 ): BattleResolutionResult {
   return completeRoutedBattleSubject({
     ...input,
-    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+    moveDamageRoute: MoveDamageRoute.native,
   });
 }
 
@@ -164,7 +161,10 @@ export function resolveBattleInterrupt({
   readonly state: BattleState;
   readonly fill: BattleInterruptDecisionFill;
 }): BattleResolutionResult {
-  return resolveComposedBattleInterrupt({ state, fill }, NATIVE_MOVE_DAMAGE);
+  return resolveComposedBattleInterrupt(
+    { state, fill },
+    MoveDamageRoute.native,
+  );
 }
 
 export function resolveBattleInterruptForRuntimeSession(
@@ -364,7 +364,7 @@ function deliverTouchSpellThroughSpawnedCompanionWithFills(input: {
           admitted,
           executionRegistry,
           BATTLE_ATTACK_ROUTE_RESOLVERS,
-          NATIVE_MOVE_DAMAGE,
+          MoveDamageRoute.native,
         ),
       ),
       "uncommitted",
@@ -442,7 +442,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         BATTLE_ATTACK_ROUTE_RESOLVERS,
-        NATIVE_MOVE_DAMAGE,
+        MoveDamageRoute.native,
       ),
   );
 }

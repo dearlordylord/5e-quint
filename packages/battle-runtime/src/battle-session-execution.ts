@@ -1,8 +1,4 @@
-import {
-  moveDamageRouteOf,
-  NATIVE_MOVE_DAMAGE,
-  type MoveDamageRoute,
-} from "./move-damage-deployment.ts";
+import { MoveDamageRoute } from "./move-damage-deployment.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
@@ -320,7 +316,7 @@ function battleCurrentFrontierEnvelope(
         fills: continuation.fills,
         ...optionalProperty("battleObserverSenses", battleObserverSenses),
       },
-      NATIVE_MOVE_DAMAGE,
+      MoveDamageRoute.native,
     );
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -512,7 +508,7 @@ export function resolveBattleRuntimeSubject(
 ): BattleRuntimeResolutionResult {
   return resolveRoutedBattleRuntimeSubject({
     ...input,
-    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+    moveDamageRoute: MoveDamageRoute.native,
   });
 }
 
@@ -534,7 +530,7 @@ export function resolveBattleRuntimeSubjectForReplay(
 ): BattleRuntimeResolutionResult {
   return resolveRoutedBattleRuntimeSubjectForReplay({
     ...input,
-    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+    moveDamageRoute: MoveDamageRoute.native,
   });
 }
 
@@ -839,7 +835,7 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
     readonly tableD20TestCircumstanceDecisions: readonly TableD20TestCircumstanceDecision[];
   },
 ): BattleRuntimeTableD20TestResolutionResult {
-  const routed = { ...input, moveDamageRoute: NATIVE_MOVE_DAMAGE };
+  const routed = { ...input, moveDamageRoute: MoveDamageRoute.native };
   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
   if (issue !== null)
     return invalidBattleRuntimeResult(routed, "invalidFill", issue);
@@ -1010,7 +1006,7 @@ export function resolveBattleRuntimeInterrupt(input: {
     input.session,
     evaluateBattleRuntimeInterrupt({
       ...input,
-      moveDamageRoute: NATIVE_MOVE_DAMAGE,
+      moveDamageRoute: MoveDamageRoute.native,
     }),
   );
 }
@@ -1053,7 +1049,7 @@ export function endBattleRuntimeTurn(input: {
         command: "endTurn",
       },
       fills: input.fills ?? [],
-      moveDamageRoute: NATIVE_MOVE_DAMAGE,
+      moveDamageRoute: MoveDamageRoute.native,
     },
   );
 }
@@ -1195,7 +1191,7 @@ export function resolveBattleSubject({
     };
   return resolveBattleSubjectWithInterruptRoute(
     { state, subject, fills },
-    NATIVE_MOVE_DAMAGE,
+    MoveDamageRoute.native,
   );
 }
 
@@ -1322,7 +1318,7 @@ function resolveSubjectMechanicalContinuation(input: {
       subject: phase.subject,
       movement,
       remainingFills: admitted.fills,
-      moveDamageRoute: moveDamageRouteOf(phase.subject, input.moveDamageRoute),
+      moveDamageRoute: input.moveDamageRoute.of(phase.subject),
     });
     // Keep the admitted path while asking for its remaining answers.
     // A Reaction to the completed movement owns its own next question.
