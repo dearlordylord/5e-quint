@@ -63,36 +63,35 @@ export type TargetHole = Hole<
   "targetChoice" | "spellTargetList" | "spellTargetAllocation"
 >;
 
-/**
- * The spells of levels 1 to 5 that need sight of their target. The first ones
- * say nothing of it to the table, by record and by question.
- */
-export const NOT_ASKED = [
+/** The spells of levels 1 to 5 whose text needs sight of a chosen creature. */
+export const ASKED = [
   "animal_friendship",
   "bane",
   "charm_person",
+  "command",
   "dissonant_whispers",
   "healing_word",
   "hex",
   "hideous_laughter",
   "hunters_mark",
+  "magic_missile",
   "sacred_flame",
-  "vicious_mockery",
   "blindness_deafness",
+  "enlarge_reduce",
   "enthrall",
   "hold_person",
-  "mind_spike",
-  "mass_healing_word",
-] as const;
-export const ASKED = [
-  "command",
-  "magic_missile",
-  "enlarge_reduce",
   "levitate",
+  "mind_spike",
   "phantasmal_force",
   "suggestion",
   "haste",
+  "mass_healing_word",
 ] as const;
+/**
+ * "One creature you can see or hear within range": neither its record nor its
+ * question says so to the table.
+ */
+export const NOT_ASKED = ["vicious_mockery"] as const;
 
 /**
  * C acts first and hides B from A, or leaves both as they are. Then A has the
@@ -163,30 +162,6 @@ export function pickRefusal(
 export const asksAboutSight = (hole: TargetHole): boolean =>
   hole.spellTargetSpatialFactRequest?.visibility === "requiresSight" ||
   ("targetSightRequest" in hole && hole.targetSightRequest !== undefined);
-
-/**
- * The record with Surface's word for a target that the caster must see. words.ts
- * of the experiment shows that Surface accepts each of them.
- */
-export function withSightWord(spell: SpellRecord): SpellRecord {
-  const changed = structuredClone(spell);
-  const { mechanics } = changed;
-  const phase =
-    mechanics.family === "activation" ? mechanics.phases[0] : undefined;
-  if (
-    phase?.kind !== "save_gate" ||
-    phase.attachment.kind !== "hole" ||
-    phase.attachment.value.kind !== "target"
-  )
-    throw new Error("Expected a save of chosen targets.");
-  const { selection } = phase.attachment.value;
-  Object.assign(selection, {
-    // Surface takes the word for one target only beside the kind of target.
-    ...(selection.mode === "one" ? { targetKinds: ["creature"] } : {}),
-    visibility: "caster_can_see",
-  });
-  return changed;
-}
 
 /** The record with Surface's word for whose attack a roll mode concerns. */
 export function withRollMode(

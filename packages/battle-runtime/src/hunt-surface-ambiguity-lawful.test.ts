@@ -46,7 +46,6 @@ import {
   saves,
   sightBattle,
   targetHole,
-  withSightWord,
 } from "./hunt-surface-ambiguity-table.test-support.ts";
 import {
   objectDropResolutionFill,
@@ -467,7 +466,8 @@ describe("sight of the target", () => {
     },
   );
 
-  // Levitate and Magic Missile have no word for it; their readers know.
+  // Magic Missile, Levitate and Enlarge/Reduce have no word for the creature;
+  // their readers know.
   test.each(ASKED)(
     "%s tells the table that its target must be seen",
     (spellId) => {
@@ -483,25 +483,5 @@ describe("sight of the target", () => {
     expect(pickRefusal("call_lightning", "caster Blinded")).toContain(
       "The caster must see the point",
     );
-  });
-
-  // Why the record alone is not the place to repair: these readers take the
-  // word, and say nothing of it to the table.
-  test.each([
-    "animal_friendship",
-    "charm_person",
-    "dissonant_whispers",
-    "sacred_flame",
-    "blindness_deafness",
-    "hold_person",
-    "mind_spike",
-  ])("%s stays silent even if its record says caster_can_see", (spellId) => {
-    const t = sightBattle(
-      spellId,
-      "plain",
-      casting(withSightWord(spellRecord(spellId))),
-    );
-    t.cast(spellId);
-    expect(asksAboutSight(targetHole(t))).toBe(false);
   });
 });

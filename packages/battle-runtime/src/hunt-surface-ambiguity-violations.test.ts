@@ -46,8 +46,8 @@ const each = (spellIds: readonly string[]) =>
 // requires its target to be seen unless the effect's creator can somehow see
 // you." rules-glossary.md, Blinded: "You can't see".
 describe("a target that the caster can't see", () => {
-  // The record lacks "you can see", and so does the question. Vicious Mockery
-  // needs a target that its caster sees or hears, so it has to ask as well.
+  // Vicious Mockery needs a target that its caster sees or hears. Surface has no
+  // word for that, so nothing says it to the table.
   test.fails.each(each(NOT_ASKED))(
     "RED %s, %s: not offered, or the table is asked",
     (spellId, how) => {
@@ -79,20 +79,20 @@ describe("a target that the caster can't see", () => {
           : [],
       );
     expect(targets).not.toContain(B);
-    expect(targets.length > 0).toBe(how === "target Invisible");
+    // Animal Friendship has no other Beast here.
+    expect(targets.length > 0).toBe(
+      how === "target Invisible" && spellId !== "animal_friendship",
+    );
   });
 
   // spells.md:3216 "Choose a Humanoid that you can see within range."
-  test.fails(
-    "RED Hold Person paralyzes nobody whom its caster can't see",
-    () => {
-      const t = sightBattle("hold_person", "target Invisible");
-      castAt(t, A, "hold_person", B);
-      expect(t.creature(B).activeEffects).not.toContainEqual(
-        expect.objectContaining({ conditions: ["paralyzed"] }),
-      );
-    },
-  );
+  test("Hold Person paralyzes nobody whom its caster can't see", () => {
+    const t = sightBattle("hold_person", "target Invisible");
+    expect(() => castAt(t, A, "hold_person", B)).toThrow("can't see B");
+    expect(t.creature(B).activeEffects).not.toContainEqual(
+      expect.objectContaining({ conditions: ["paralyzed"] }),
+    );
+  });
 
   // spells.md:3943 "to an unoccupied space you can see" and spells.md:3119
   // "that you can see within range". Both records say so.
@@ -129,9 +129,9 @@ describe("a target that the caster can't see", () => {
     test("to a creature in plain sight", () => {
       expect(moved(false).choices).toContain(C);
     });
-    test.fails("RED not to an Invisible one, or the table is asked", () => {
-      const hole = moved(true);
-      expect(!hole.choices.includes(C) || asksAboutSight(hole)).toBe(true);
+    // Nobody else is left to mark, so the move isn't offered at all.
+    test("not to an Invisible one", () => {
+      expect(() => moved(true)).toThrow("hunters_mark is not offered.");
     });
   });
 });
