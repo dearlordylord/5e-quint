@@ -16,7 +16,6 @@ import {
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
 import {
   spellDurationEndingPath,
