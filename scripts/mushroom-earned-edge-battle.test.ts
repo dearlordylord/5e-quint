@@ -7,6 +7,11 @@ import {
 import { installSrdSurface } from "../packages/surface/src/surface/catalog-install.ts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
+import {
+  characterId,
+  combatantId,
+  initiativeScore,
+} from "../packages/battle-runtime/src/identity.ts";
 import { battleCreatureInitFromCharacterBuild } from "../packages/character-battle-runtime/src/battle-creature-init.ts";
 import { classLevelPathCreationPreferences } from "../packages/character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import {
@@ -91,6 +96,18 @@ function createdReefRogue() {
   return { build: result.build, unitLibrary };
 }
 
+function battleInput(build: ReturnType<typeof createdReefRogue>["build"]) {
+  return {
+    build,
+    combatantId: combatantId("combatant:reef-rogue"),
+    characterId: characterId("character:reef-rogue"),
+    displayName: "Reef Rogue",
+    initiative: initiativeScore(20),
+    resourceExpenditures: [],
+    ammunitionStocks: [],
+  };
+}
+
 test("Creation earns Edge and leaves the installed clone unearned", () => {
   const { build, unitLibrary } = createdReefRogue();
   const features = characterBuildFeatureUnitIds(build, unitLibrary);
@@ -106,14 +123,18 @@ test("Character Battle knows no collection class in the catalog it accepts", () 
   if (srdCatalog.tag === "invalid") throw new Error("SRD catalog must build");
 
   const refused = battleCreatureInitFromCharacterBuild({
-    build,
+    ...battleInput(build),
     unitLibrary: srdCatalog.catalog,
   });
 
-  expect(Result.isFailure(refused)).toBe(true);
-  expect(JSON.stringify(refused)).toContain("unknownUnit");
-  expect(JSON.stringify(refused)).toContain("hitPoints");
-  expect(JSON.stringify(refused)).toContain(reef);
+  if (Result.isSuccess(refused)) throw new Error("Expected a refusal");
+  expect(refused.failure).toMatchObject({
+    tag: "battleCreatureInitIssue",
+    reason: "characterBuildProjection",
+    phase: "hitPoints",
+    cause: "unknownUnit",
+    unitId: reef,
+  });
 });
 
 test("Character Battle does not accept the installed facts a collection class was created from", () => {
@@ -121,7 +142,7 @@ test("Character Battle does not accept the installed facts a collection class wa
 
   expect(() =>
     battleCreatureInitFromCharacterBuild({
-      build,
+      ...battleInput(build),
       // @ts-expect-error Battle reads Units that carry provenance; a
       // collection record has none, and none may be invented for it.
       unitLibrary,
