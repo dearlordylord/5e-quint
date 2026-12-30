@@ -73,6 +73,7 @@ type DraftProjection = {
   readonly loadoutArmor: boolean;
   readonly loadoutShield: boolean;
   readonly loadoutWeapon: boolean;
+  readonly loadoutWeaponTwoHanded: boolean;
 };
 type ProgressionSelectionProjection =
   | "NoProgression"
@@ -161,6 +162,7 @@ const quintDraftSchema = z.object({
   loadoutArmor: z.boolean(),
   loadoutShield: z.boolean(),
   loadoutWeapon: z.boolean(),
+  loadoutWeaponTwoHanded: z.boolean(),
 });
 
 const quintStateSchema = z.object({
@@ -614,6 +616,16 @@ function mixedPositiveCurrencyManifestLoadoutFills(
   ];
 }
 
+function twoHandedWeaponBesideShieldFills(
+  holes: readonly CreationHole[],
+): readonly CreationFill[] {
+  return [
+    choiceFill(holes, "HLoadoutArmor", ["armor_chain_mail"]),
+    choiceFill(holes, "HLoadoutShield", ["equipment_shield"]),
+    choiceFill(holes, "HLoadoutWeapon", ["weapon_longsword:two_handed"]),
+  ];
+}
+
 const driverSchema = {
   init: {},
   doFillInitialManifest: {},
@@ -627,6 +639,7 @@ const driverSchema = {
   doFillMixedPositiveCurrencyManifestPurchase: {},
   doFillManifestLoadout: {},
   doFillMixedPositiveCurrencyManifestLoadout: {},
+  doRejectTwoHandedWeaponBesideShield: {},
   doRejectStaleInitialManifest: {},
   doRejectDuplicateLanguage: {},
   doRejectDuplicateFill: {},
@@ -706,6 +719,8 @@ function createCharacterCreationDriver() {
           draft.revision,
           mixedPositiveCurrencyManifestLoadoutFills(holes),
         ),
+      doRejectTwoHandedWeaponBesideShield: () =>
+        submit(draft.revision, twoHandedWeaponBesideShieldFills(holes)),
       doRejectStaleInitialManifest: () =>
         submit(draftRevision(999), initialManifestFills(holes)),
       doRejectDuplicateLanguage: () =>
@@ -844,6 +859,12 @@ function projectDraft(draft: CharacterDraft): DraftProjection {
     loadoutArmor: hasChoice(selections.choices, "loadout_armor"),
     loadoutShield: hasChoice(selections.choices, "loadout_shield"),
     loadoutWeapon: hasChoice(selections.choices, "loadout_weapon"),
+    loadoutWeaponTwoHanded: selections.choices.some(
+      (choice) =>
+        choice.kind === "loadout" &&
+        choice.source.slot === "weapon" &&
+        String(choice.options[0].optionId).endsWith(":two_handed"),
+    ),
   };
 }
 
@@ -979,6 +1000,7 @@ type AcceptedFillBatchStep = {
 type RejectedFillBatchStep = {
   readonly name: keyof Pick<
     typeof driverSchema,
+    | "doRejectTwoHandedWeaponBesideShield"
     | "doRejectStaleInitialManifest"
     | "doRejectDuplicateLanguage"
     | "doRejectDuplicateFill"
@@ -1047,6 +1069,17 @@ const mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps = [
   },
 ] as const satisfies ReadonlyArray<AcceptedFillBatchStep>;
 
+const reverseMixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps =
+  [
+    { name: "doFillInitialManifest", fills: initialManifestFills },
+    {
+      name: "doFillReverseMixedPositiveCurrencyManifestChoices",
+      fills: reverseMixedPositiveCurrencyManifestChoiceFills,
+    },
+    { name: "doFillManifestPurchase", fills: manifestPurchaseFills },
+    { name: "doFillManifestLoadout", fills: manifestLoadoutFills },
+  ] as const satisfies ReadonlyArray<AcceptedFillBatchStep>;
+
 const mixedPositiveCurrencyManifestOverBudgetFillBatchSteps = [
   { name: "doFillInitialManifest", fills: initialManifestFills },
   {
@@ -1082,7 +1115,36 @@ function initialChoicesAcceptedState(): {
   return { draft: result.draft, holes: result.holes };
 }
 
+function manifestPurchasedState(): {
+  readonly draft: CharacterDraft;
+  readonly holes: readonly CreationHole[];
+} {
+  return manifestToFinalizationAcceptedFillBatchSteps
+    .slice(0, -1)
+    .reduce((state, step) => {
+      const result = fillCreationHoles({
+        draft: state.draft,
+        fills: step.fills(state.holes),
+        expectedRevision: state.draft.revision,
+        unitLibrary,
+      });
+      if (result.tag !== "accepted") {
+        throw new Error(`${step.name} fixture must be accepted.`);
+      }
+      return { draft: result.draft, holes: result.holes };
+    }, initialDraftState());
+}
+
 const rejectedFillBatchSteps: ReadonlyArray<RejectedFillBatchStep> = [
+  {
+    name: "doRejectTwoHandedWeaponBesideShield",
+    fills: twoHandedWeaponBesideShieldFills,
+    expectedBatchIssueCodes: [],
+    expectedFillIssues: [
+      { fillIndex: 2, hole: "HLoadoutWeapon", code: "invalidChoice" },
+    ],
+    prepare: manifestPurchasedState,
+  },
   {
     name: "doRejectStaleInitialManifest",
     expectedRevision: () => draftRevision(999),
@@ -1228,6 +1290,7 @@ describe("Character creation runtime MBT", () => {
 
     for (const steps of [
       mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps,
+      reverseMixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps,
       mixedPositiveCurrencyManifestOverBudgetFillBatchSteps,
     ]) {
       const mixedDraft = newDraft();
@@ -1245,10 +1308,9 @@ describe("Character creation runtime MBT", () => {
           unitLibrary,
         }).tag,
       ).toBe(
-        steps ===
-          mixedPositiveCurrencyManifestToFinalizationAcceptedFillBatchSteps
-          ? "ready"
-          : "invalid",
+        steps === mixedPositiveCurrencyManifestOverBudgetFillBatchSteps
+          ? "invalid"
+          : "ready",
       );
     }
   });

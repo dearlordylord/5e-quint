@@ -1825,7 +1825,10 @@ function levelOneRogueExpertisePublicCreationReplay(): {
     "characterDraft",
   ] as const satisfies readonly CharacterCreationRouteOwner[]) {
     submitCreationFillBatch(session, {
-      fills: session.holes.map(supportedRogueExpertiseFillForHole),
+      fills: (session.holes.some((h) => h.source.tag !== "loadout")
+        ? session.holes.filter((h) => h.source.tag !== "loadout")
+        : session.holes
+      ).map(supportedRogueExpertiseFillForHole),
       owner,
     });
   }
