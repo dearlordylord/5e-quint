@@ -65,7 +65,6 @@ import {
   rebuker,
   relentless,
   slotsSpent,
-  started,
   tempHp,
   who,
   type Answers,
@@ -77,6 +76,7 @@ import {
   statBlockCatalog,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleUnitRefWithSupportProfiles } from "./unit-profile-admission.test-support.ts";
 import { Result } from "effect";
@@ -90,12 +90,20 @@ const MODES = [
 const WINDOW = "window:afterDamage";
 
 /** A level 5 Dragonborn that breathes fire for 2d10. */
-const dragonborn = (rest: Partial<Seed> = {}) =>
-  who(W, 20, "fighter", [], {
+const dragonborn = () =>
+  characterCreature({
+    combatantId: W,
+    displayName: "Dragonborn",
+    initiative: 20,
+    currentHp: 40,
+    maxHp: 40,
+    classLevels: [{ className: "fighter", level: classLevel(5) }],
     resources: [{ unit: breathWeaponUnit }],
     characterUnitRefs: [breathWeaponUnitRef()],
-    ...rest,
   });
+const started = (
+  ...combatants: Parameters<typeof startBattleSessionRight>[0]["combatants"]
+) => startBattleSessionRight({ battleId: battleId("breath"), combatants });
 const orc = (
   id: CombatantId,
   initiative: number,
@@ -313,6 +321,38 @@ describe.each(MODES)("a Breath Weapon and Warding Bond, %s", (_, restore) => {
     expect([hp(played.session, A), hp(played.session, B)]).toEqual([36, 36]);
   });
 
+  test.each([
+    ["the caster first", [A, B]],
+    ["the ward first", [B, A]],
+  ] as const)(
+    "both in the area, %s: its own 8 and the shared 4 each ask",
+    (_order, caught) => {
+      const blessed = nextTurnOf(
+        blessing(warded({ currentHp: 11, ...relentless() }, ["bless"]), A),
+        A,
+      );
+      const played = breathed(
+        bonded(blessed, A, B),
+        restore,
+        allFail(W, ...caught),
+        { ...endures, concentrationSavingThrow: keeps },
+      );
+
+      expect(
+        saversAsked(played)
+          .map(([saver, , damage]) => [saver, damage])
+          .sort(([, one], [, other]) => Number(other) - Number(one)),
+      ).toEqual([
+        [A, 8],
+        [A, 4],
+      ]);
+      // Only both drop the Orc to 0, so the second damage offers the choice.
+      expect(targetsAsked(played)).toEqual([A]);
+      expect([hp(played.session, A), hp(played.session, B)]).toEqual([1, 36]);
+      expect(concentrates(played.session, A)).toBe(true);
+    },
+  );
+
   // A172: "the second is damaged on what the first damage left". The bond ends
   // when the caster drops (spells.md:5882), and its Resistance with it.
   test.each([
@@ -390,22 +430,19 @@ describe.each(MODES)(
   (_, restore) => {
     test("a creature with Immunity to Fire is asked nothing", () => {
       const elementalId = combatantId("fire-elemental");
-      const opened = startBattleSessionRight({
-        battleId: battleId("breath-immune"),
-        combatants: [
-          dragonborn(),
-          orc(A, 10, 5),
-          statBlockCreatureInit({
-            combatantId: elementalId,
-            statBlock: assertStatBlockForTest(
-              statBlockCatalog,
-              statBlockId("stat_block_fire_elemental"),
-            ),
-            initiative: 5,
-            currentHp: 5,
-          }),
-        ],
-      });
+      const opened = started(
+        dragonborn(),
+        orc(A, 10, 5),
+        statBlockCreatureInit({
+          combatantId: elementalId,
+          statBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId("stat_block_fire_elemental"),
+          ),
+          initiative: 5,
+          currentHp: 5,
+        }),
+      );
       const { session, log } = breathed(
         opened,
         restore,
@@ -481,7 +518,7 @@ describe("answers that the Breath Weapon's damage didn't ask for", () => {
 });
 
 describe.each(MODES)("Land's Aid, %s", (_, restore) => {
-  const levels = [{ className: "druid", level: classLevel(5) }] as const;
+  const levels = [{ className: "druid", level: classLevel(3) }] as const;
   const landsAid = unitLibrary.requireUnit(druidLandsAidUnitId);
   const druid = () =>
     who(W, 20, "druid", [], {
@@ -502,8 +539,6 @@ describe.each(MODES)("Land's Aid, %s", (_, restore) => {
         "stat_block_riding_horse",
         "stat_block_lizard",
         "stat_block_cat",
-        "stat_block_bat",
-        "stat_block_frog",
       ].map((id) => assertStatBlockForTest(statBlockCatalog, statBlockId(id))),
     });
 

@@ -51,6 +51,12 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { healingDiceTotal } from "./healing-dice.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  damageApplicationAnswers,
+  fillsAnswerDistinctHoles,
+} from "./damage-lifecycle-answers.ts";
+import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -91,7 +97,6 @@ import {
   applyHpHealing,
   breakBattleConcentration,
   breakConcentrationIfCombatantIsIncapacitated,
-  resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import {
   belongsToMarkedSecondaryDamage,
@@ -107,7 +112,6 @@ import {
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
   LOWERING_DIE_MISMATCH,
-  type DamageTaken,
   type SpellDamageReductionConsumption,
   applySourceDamageRollPenaltyFromRolls,
   applySpellDamageReductionFromRolls,
@@ -145,6 +149,7 @@ import {
 import { battleStateWithWildShapeGroundObjects } from "./battle-object-lifecycle.ts";
 import type {
   ActiveOngoingFeatureOccurrence,
+  BattleAfterDamageEvent,
   BattleCreatureState,
   BattleDroppedObjectOutcome,
   BattleFill,
@@ -177,10 +182,8 @@ import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { resolveMagicActionRestoreOrSaveDamageUnitFeature } from "./restore-or-save-damage.ts";
 import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import {
-  type FeatureFailedSaveDamage,
   type FeatureFailedSaveDamageRollFills,
   featureFailedSaveDamagePlan,
-  featureFailedSaveDamageRollHoleId,
   featureFailedSaveDamageRollOpenDecisionHoles,
   splitFeatureFailedSaveDamageRollFills,
 } from "./feature-failed-save-damage-roll.ts";
@@ -955,25 +958,19 @@ function resolveMagicActionAreaSaveDamageHealingMissingHoles(input: {
   return needsHolesResult(input.input.state, input.input.subject, missingHoles);
 }
 
-type UnitFeatureAreaDamageRepeatSave = Extract<
-  ReturnType<typeof resolveSaveGatedConditionDamageRepeatSave>,
-  { readonly tag: "ok" }
->;
-
+/** One creature's damage, before what it resists when the damage reaches it. */
 type UnitFeatureAreaDamageEntry = {
   readonly targetId: CombatantId;
-  readonly damage: DamageTaken;
+  readonly damageByType: LoweredAreaDamage["damageByType"];
   /** The Resistance die the target spent on this damage, if any. */
   readonly spellDamageReduction: SpellDamageReductionConsumption;
-  readonly damageRepeatSave: UnitFeatureAreaDamageRepeatSave;
 };
 
 type UnitFeatureAreaDamageInput = {
   readonly state: BattleState;
   /** The creature whose roll it is. */
   readonly source: BattleCreatureState;
-  /** The dice of Ray of Enfeeblement and Resistance the table rolled. */
-  readonly loweringDice: readonly BattleRolledDiceFill[];
+  readonly fills: readonly BattleFill[];
   readonly damageTargetIds: readonly CombatantId[];
   readonly outcomesByTargetId: ReadonlyMap<
     CombatantId,
@@ -987,17 +984,12 @@ type UnitFeatureAreaDamageInput = {
   readonly damageRollTotal: number;
   readonly damageType: DamageType;
   readonly damageRollHoleId: BattleHoleId;
-  readonly damageRepeatSaves: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[];
-  readonly unmatchedFillMessage: string;
 };
 
 type UnitFeatureAreaDamageIssue =
   | {
       readonly tag: "needsHoles";
-      readonly missingHoles: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
   | { readonly tag: "invalid"; readonly message: string };
 
@@ -1006,7 +998,17 @@ function isDamageConsequenceFill(fill: BattleFill): boolean {
   return (
     belongsToMarkedSecondaryDamage(fill) ||
     isLoweringDie(fill) ||
-    isDamageRelationshipAnswer(fill)
+    isDamageRelationshipAnswer(fill) ||
+    isDamageLifecycleAnswer(fill)
+  );
+}
+
+/** What one creature answers about the damage it takes, or shares. */
+function isDamageLifecycleAnswer(fill: BattleFill): boolean {
+  return (
+    fill.kind === "concentrationSavingThrow" ||
+    (fill.kind === "attackDamageDisposition" &&
+      !isDamageRelationshipAnswer(fill))
   );
 }
 
@@ -1020,9 +1022,9 @@ function isLoweringDie(fill: BattleFill): fill is BattleRolledDiceFill {
 }
 
 /**
- * The damage each creature takes: the roll less the die of what lowers its
- * user's damage rolls (Ray of Enfeeblement), once for the whole area; halved
- * by the save; then less a die of the creature (Resistance).
+ * The damage that reaches each creature: the roll less the die of what lowers
+ * its user's damage rolls (Ray of Enfeeblement), once for the whole area;
+ * halved by the save; then less a die of the creature (Resistance).
  */
 function resolveUnitFeatureAreaDamageEntries(
   input: UnitFeatureAreaDamageInput,
@@ -1032,57 +1034,34 @@ function resolveUnitFeatureAreaDamageEntries(
       readonly entries: readonly UnitFeatureAreaDamageEntry[];
     }
   | UnitFeatureAreaDamageIssue {
-  const penalized = penalizedAreaDamageRoll(input);
+  // The dice of Ray of Enfeeblement and Resistance the table rolled.
+  const loweringDice = input.fills.filter(isLoweringDie);
+  const penalized = penalizedAreaDamageRoll(input, loweringDice);
   if (penalized.tag !== "ok") return penalized;
-  const lowered = loweredAreaDamage(input, penalized.total);
+  const lowered = loweredAreaDamage(input, loweringDice, penalized.total);
   if (lowered.tag !== "ok") return lowered;
   const answered = [...penalized.holeIds, ...lowered.holeIds];
   if (
-    input.loweringDice.length !== answered.length ||
-    input.loweringDice.some((die) => !answered.includes(die.holeId))
+    loweringDice.length !== answered.length ||
+    loweringDice.some((die) => !answered.includes(die.holeId))
   ) {
     return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
   }
-  const entries: UnitFeatureAreaDamageEntry[] = [];
-  for (const target of lowered.targets) {
-    const damage = damageTakenByTarget(
-      input.state,
-      target.target,
-      target.damageByType,
-    );
-    const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
-      state: input.state,
-      target: target.target,
-      damageAmount: damage.damageAmount,
-      fills: input.damageRepeatSaves,
-      damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
-        holeId: input.damageRollHoleId,
-        targetId: target.target.combatantId,
-      }),
-    });
-    if (damageRepeatSave.tag !== "ok") return damageRepeatSave;
-    entries.push({
-      targetId: target.target.combatantId,
-      damage,
-      spellDamageReduction: target.consumption,
-      damageRepeatSave,
-    });
-  }
-  const acceptedHoleIds = new Set(
-    entries.flatMap((entry) =>
-      entry.damageRepeatSave.holes.map((hole) => hole.holeId),
-    ),
-  );
-  if (
-    input.damageRepeatSaves.some((fill) => !acceptedHoleIds.has(fill.holeId))
-  ) {
-    return { tag: "invalid", message: input.unmatchedFillMessage };
-  }
-  return { tag: "ok", entries };
+  return {
+    tag: "ok",
+    entries: lowered.targets.map(({ target, damageByType, consumption }) => ({
+      targetId: target.combatantId,
+      damageByType,
+      spellDamageReduction: consumption,
+    })),
+  };
 }
 
 /** The roll less the die of Ray of Enfeeblement on its user, if any. */
-function penalizedAreaDamageRoll(input: UnitFeatureAreaDamageInput):
+function penalizedAreaDamageRoll(
+  input: UnitFeatureAreaDamageInput,
+  loweringDice: readonly BattleRolledDiceFill[],
+):
   | {
       readonly tag: "ok";
       readonly total: number;
@@ -1096,11 +1075,9 @@ function penalizedAreaDamageRoll(input: UnitFeatureAreaDamageInput):
     input.source,
     rolled,
     input.damageRollHoleId,
-    input.loweringDice,
+    loweringDice,
   );
-  if (penalized.tag === "needsHoles") {
-    return { tag: "needsHoles", missingHoles: penalized.holes };
-  }
+  if (penalized.tag === "needsHoles") return penalized;
   if (penalized.tag === "invalid") {
     return {
       tag: "invalid",
@@ -1125,6 +1102,7 @@ type LoweredAreaDamage = Extract<
  */
 function loweredAreaDamage(
   input: UnitFeatureAreaDamageInput,
+  loweringDice: readonly BattleRolledDiceFill[],
   rolledDamage: number,
 ):
   | {
@@ -1147,7 +1125,7 @@ function loweredAreaDamage(
     const { roll, result: reduced } = applySpellDamageReductionFromRolls(
       target,
       saved,
-      input.loweringDice,
+      loweringDice,
     );
     if (reduced.tag === "invalid") {
       return {
@@ -1160,7 +1138,7 @@ function loweredAreaDamage(
     if (roll !== undefined) holeIds.push(roll.holeId);
   }
   return isReadonlyArrayNonEmpty(missingHoles)
-    ? { tag: "needsHoles", missingHoles }
+    ? { tag: "needsHoles", holes: missingHoles }
     : { tag: "ok", targets, holeIds };
 }
 
@@ -1193,70 +1171,211 @@ function paidAreaDamageOccurrenceId(
   return holeId(JSON.stringify([rollId, pool, usesBeforePayment]));
 }
 
-function applyUnitFeatureAreaDamageEntries(input: {
-  readonly state: BattleState;
-  readonly entries: readonly UnitFeatureAreaDamageEntry[];
-  readonly damageSourceId: CombatantId;
+type UnitFeatureSavingThrowFill = Extract<
+  BattleFill,
+  { readonly kind: "savingThrowOutcome" }
+>;
+
+type UnitFeatureAreaDamageUse = UnitFeatureAreaDamageInput & {
+  readonly stateAfterSpend: BattleState;
   readonly damageOccurrenceId: BattleHoleId;
-  readonly fills: readonly BattleFill[];
+  /** The new saves that the damage lets creatures make against a condition. */
+  readonly damageRepeatSaves: readonly UnitFeatureSavingThrowFill[];
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
-}): ReturnType<typeof settleAttributedCreatureDamage> {
-  const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relationshipFills = input.fills.filter(
-    isPrimaryDamageRelationshipAnswer,
-  );
-  const consumedRelationships = new Set<BattleFill>();
-  const scope = {
-    kind: "targets",
-    targetIds: input.entries.map(({ targetId }) => targetId),
-  } as const;
-  let consumed = 0;
-  let state = input.state;
-  for (const entry of input.entries) {
-    const current = state.combatants.get(entry.targetId);
-    if (current === undefined) continue;
-    const target = applySpellDamageReductionConsumption(
-      current,
-      entry.spellDamageReduction,
+};
+
+type DealtUnitFeatureAreaDamage = {
+  readonly tag: "dealt";
+  readonly state: BattleState;
+  readonly events: readonly BattleAfterDamageEvent[];
+};
+
+/** What the creatures damaged so far answered, and what became of them. */
+type UnitFeatureAreaDamageProgress = {
+  readonly state: BattleState;
+  readonly events: readonly BattleAfterDamageEvent[];
+  readonly lifecycleHoleIds: readonly BattleHoleId[];
+  readonly markedFillsConsumed: number;
+  readonly relationshipFillsConsumed: ReadonlySet<BattleFill>;
+};
+
+type UnitFeatureAreaDamageAnswers = {
+  readonly lifecycle: readonly BattleFill[];
+  readonly marked: readonly BattleFill[];
+  readonly relationships: readonly BattleFill[];
+};
+
+/**
+ * Damages each creature in turn, on what the damage before it left, and asks
+ * what that damage asks: a creature's own damage and what it shares can end its
+ * Concentration, or a bond, or drop it to 0 Hit Points only together.
+ */
+function dealUnitFeatureAreaDamage(
+  input: UnitFeatureAreaDamageUse,
+): DealtUnitFeatureAreaDamage | UnitFeatureAreaDamageIssue {
+  const resolved = resolveUnitFeatureAreaDamageEntries(input);
+  if (resolved.tag !== "ok") return resolved;
+  const answers: UnitFeatureAreaDamageAnswers = {
+    lifecycle: [
+      ...input.damageRepeatSaves,
+      ...input.fills.filter(isDamageLifecycleAnswer),
+    ],
+    marked: input.fills.filter(belongsToMarkedSecondaryDamage),
+    relationships: input.fills.filter(isPrimaryDamageRelationshipAnswer),
+  };
+  const targetIds = resolved.entries.map(({ targetId }) => targetId);
+  let progress: UnitFeatureAreaDamageProgress = {
+    state: input.stateAfterSpend,
+    events: [],
+    lifecycleHoleIds: [],
+    markedFillsConsumed: 0,
+    relationshipFillsConsumed: new Set(),
+  };
+  for (const entry of resolved.entries) {
+    const damaged = damageUnitFeatureAreaTarget(
+      input,
+      answers,
+      targetIds,
+      entry,
+      progress,
     );
-    const result = settleAttributedCreatureDamage(
-      {
-        saveGatedConditionDamageRepeatSave: entry.damageRepeatSave.context,
-        state,
-        target,
-        ...entry.damage,
-        deathFailuresAtZeroHp: 1,
-        damageSourceId: input.damageSourceId,
-        spatialFacts: input.spatialFacts,
-      },
-      input.damageOccurrenceId,
-      [...featureFills.slice(consumed), ...relationshipFills],
-      input.battleObserverSenses,
-      "immediate",
-      scope,
-    );
-    if (result.tag !== "settled") return result;
-    consumed += result.consumed;
-    for (const fill of result.consumedRelationships ?? [])
-      consumedRelationships.add(fill);
-    state = normalizeBattleGrapples(result.state);
+    if (damaged.tag !== "ok") return damaged;
+    ({ progress } = damaged);
   }
-  if (consumed !== featureFills.length)
-    return {
-      tag: "invalid",
-      message: "Secondary damage fills require an eligible damage occurrence.",
-    };
-  return consumedRelationships.size === relationshipFills.length
-    ? { tag: "settled", state, consumed }
-    : {
-        tag: "invalid",
-        message:
-          "Damage relationship answers require their completed damage occurrence.",
-      };
+  const issue = unaskedAreaDamageAnswer(answers, progress);
+  return issue === null
+    ? { tag: "dealt", state: progress.state, events: progress.events }
+    : { tag: "invalid", message: issue };
 }
 
-function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
+function damageUnitFeatureAreaTarget(
+  input: UnitFeatureAreaDamageUse,
+  answers: UnitFeatureAreaDamageAnswers,
+  targetIds: readonly CombatantId[],
+  entry: UnitFeatureAreaDamageEntry,
+  progress: UnitFeatureAreaDamageProgress,
+):
+  | { readonly tag: "ok"; readonly progress: UnitFeatureAreaDamageProgress }
+  | UnitFeatureAreaDamageIssue {
+  const { state } = progress;
+  const { targetId } = entry;
+  const damageSourceId = input.source.combatantId;
+  const current = state.combatants.get(targetId);
+  if (current === undefined) return { tag: "ok", progress };
+  const target = applySpellDamageReductionConsumption(
+    current,
+    entry.spellDamageReduction,
+  );
+  const damage = damageTakenByTarget(state, target, entry.damageByType);
+  const lifecycle = damageApplicationAnswers({
+    state,
+    target,
+    damageAmount: damage.damageAmount,
+    damageSourceId,
+    fills: answers.lifecycle,
+    damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
+      holeId: input.damageRollHoleId,
+      targetId,
+    }),
+  });
+  if (lifecycle.tag !== "ok") return lifecycle;
+  const settled = settleAttributedCreatureDamage(
+    {
+      state,
+      target,
+      ...damage,
+      ...lifecycle.answers,
+      deathFailuresAtZeroHp: 1,
+      damageSourceId,
+      spatialFacts: input.spatialFacts,
+    },
+    input.damageOccurrenceId,
+    [
+      ...answers.marked.slice(progress.markedFillsConsumed),
+      ...answers.relationships,
+    ],
+    input.battleObserverSenses,
+    "immediate",
+    { kind: "targets", targetIds },
+  );
+  if (settled.tag !== "settled") return settled;
+  const { consumedRelationships = [], secondaryDamageEvent } = settled;
+  return {
+    tag: "ok",
+    progress: {
+      state: normalizeBattleGrapples(settled.state),
+      events: [
+        ...progress.events,
+        ...(damage.damageAmount > 0
+          ? [
+              {
+                damageSourceId,
+                damagedId: targetId,
+                damageAmount: toDamageAmount(damage.damageAmount),
+                reactionSpellTargetFacts:
+                  reactionSpellTargetFactsForAfterDamage({
+                    facts: input.spatialFacts,
+                    damagedId: targetId,
+                    damageSourceId,
+                  }),
+              },
+            ]
+          : []),
+        ...(secondaryDamageEvent === undefined ? [] : [secondaryDamageEvent]),
+      ],
+      lifecycleHoleIds: [...progress.lifecycleHoleIds, ...lifecycle.holeIds],
+      markedFillsConsumed: progress.markedFillsConsumed + settled.consumed,
+      relationshipFillsConsumed: new Set([
+        ...progress.relationshipFillsConsumed,
+        ...consumedRelationships,
+      ]),
+    },
+  };
+}
+
+/** Why an answer is refused that no damage of the area asked for. */
+function unaskedAreaDamageAnswer(
+  answers: UnitFeatureAreaDamageAnswers,
+  progress: UnitFeatureAreaDamageProgress,
+): string | null {
+  if (progress.markedFillsConsumed !== answers.marked.length)
+    return "Secondary damage fills require an eligible damage occurrence.";
+  if (progress.relationshipFillsConsumed.size !== answers.relationships.length)
+    return "Damage relationship answers require their completed damage occurrence.";
+  return fillsAnswerDistinctHoles(answers.lifecycle, progress.lifecycleHoleIds)
+    ? null
+    : "A saving throw or choice after damage must answer what the damage asks.";
+}
+
+function unitFeatureAreaDamageIssueResult(
+  { state, subject }: UnitFeatureBattleResolutionInput,
+  issue: UnitFeatureAreaDamageIssue,
+): BattleResolutionResult {
+  return issue.tag === "invalid"
+    ? invalidResult(state, "invalidFill", issue.message)
+    : needsHolesResult(state, subject, issue.holes);
+}
+
+/** Lets the creatures that took the damage react, once the use is over. */
+function resolvedAfterUnitFeatureDamage(
+  { subject }: UnitFeatureBattleResolutionInput,
+  state: BattleState,
+  events: readonly BattleAfterDamageEvent[],
+): BattleResolutionResult {
+  return openAfterDamageSequenceInterruptWindow({
+    state,
+    subject,
+    events,
+    objectDamages: [],
+    objectIgnitions: [],
+    droppedObjects: [],
+    handledInterruptTrigger: undefined,
+  });
+}
+
+/** A paid use whose area damage a successful save halves. */
+type SaveHalvedAreaDamageUse = {
   readonly input: UnitFeatureBattleResolutionInput;
   readonly damageOccurrenceId: BattleHoleId;
   readonly actor: CharacterBattleCreatureState;
@@ -1266,57 +1385,45 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     CombatantId,
     BattleSavingThrowOutcome
   >;
-  readonly healingTargetId: CombatantId;
   readonly savingThrowAbility: Ability;
   readonly damageType: DamageType;
-  readonly damageRoll: MagicActionAreaSaveDamageHealingRollFill;
-  readonly healingRoll: MagicActionAreaSaveDamageHealingRollFill;
-  readonly healingDice: Pick<DiceExpr, "dice" | "dieSize">;
-  readonly savingThrows: MagicActionAreaSaveDamageHealingSavingThrowFill;
-  readonly damageRepeatSaves: readonly MagicActionAreaSaveDamageHealingSavingThrowFill[];
-}): BattleResolutionResult {
-  const damage = resolveUnitFeatureAreaDamageEntries({
+  readonly damageRoll: BattleRolledDiceFill;
+  readonly savingThrows: UnitFeatureSavingThrowFill;
+  readonly damageRepeatSaves: readonly UnitFeatureSavingThrowFill[];
+};
+
+function dealSaveHalvedAreaDamage(
+  input: SaveHalvedAreaDamageUse,
+): ReturnType<typeof dealUnitFeatureAreaDamage> {
+  return dealUnitFeatureAreaDamage({
     state: input.input.state,
+    stateAfterSpend: input.stateAfterSpend,
     source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
+    fills: input.input.fills,
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
     halvingSaveAbility: input.savingThrowAbility,
     damageRollTotal: rolledDiceTotal(input.damageRoll.value),
     damageType: input.damageType,
     damageRollHoleId: input.damageRoll.holeId,
-    damageRepeatSaves: input.damageRepeatSaves,
-    unmatchedFillMessage:
-      "Magic Action damage repeat save fill does not match a damaged target.",
-  });
-  if (damage.tag === "invalid") {
-    return invalidResult(input.input.state, "invalidFill", damage.message);
-  }
-  if (damage.tag === "needsHoles") {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      damage.missingHoles,
-    );
-  }
-  const applied = applyUnitFeatureAreaDamageEntries({
-    battleObserverSenses: input.input.battleObserverSenses,
     damageOccurrenceId: input.damageOccurrenceId,
-    fills: input.input.fills,
-    state: input.stateAfterSpend,
-    entries: damage.entries,
-    damageSourceId: input.actor.combatantId,
+    damageRepeatSaves: input.damageRepeatSaves,
     spatialFacts: input.savingThrows.spatialFacts ?? [],
+    battleObserverSenses: input.input.battleObserverSenses,
   });
-  if (applied.tag === "invalid")
-    return invalidResult(input.input.state, "invalidFill", applied.message);
-  if (applied.tag === "needsHoles")
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      applied.holes,
-    );
-  const stateAfterDamage = applied.state;
+}
+
+function resolveMagicActionAreaSaveDamageHealingAfterSpend(
+  input: SaveHalvedAreaDamageUse & {
+    readonly healingTargetId: CombatantId;
+    readonly healingRoll: MagicActionAreaSaveDamageHealingRollFill;
+    readonly healingDice: Pick<DiceExpr, "dice" | "dieSize">;
+  },
+): BattleResolutionResult {
+  const dealt = dealSaveHalvedAreaDamage(input);
+  if (dealt.tag !== "dealt")
+    return unitFeatureAreaDamageIssueResult(input.input, dealt);
+  const stateAfterDamage = dealt.state;
   const healingTarget = stateAfterDamage.combatants.get(input.healingTargetId);
   /* v8 ignore start -- @preserve -- Validation proves the healing target exists, and damage application preserves combatant-map membership. */
   if (healingTarget === undefined) {
@@ -1338,11 +1445,11 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
       ),
     ),
   };
-  return {
-    tag: "resolved",
-    state: stateAfterHealing,
-    snapshot: snapshotBattle(stateAfterHealing),
-  };
+  return resolvedAfterUnitFeatureDamage(
+    input.input,
+    stateAfterHealing,
+    dealt.events,
+  );
 }
 
 function resolveMagicActionSaveGatedConditionUnitFeature(
@@ -1507,16 +1614,8 @@ function resolveMagicActionSaveGatedConditionFailures(
 ): BattleResolutionResult {
   const failedTargetIds = failedSavingThrowTargetIds(input.outcomes);
   const damaged = applyFeatureFailedSaveDamage(input, failedTargetIds);
-  if (damaged.tag === "invalid") {
-    return invalidResult(input.input.state, "invalidFill", damaged.message);
-  }
-  if (damaged.tag === "needsHoles") {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      damaged.holes,
-    );
-  }
+  if (damaged.tag !== "dealt")
+    return unitFeatureAreaDamageIssueResult(input.input, damaged);
   const stateAfterConditions = applyMagicActionSaveGatedConditionFailures(
     damaged.state,
     input.actor.combatantId,
@@ -1526,23 +1625,17 @@ function resolveMagicActionSaveGatedConditionFailures(
       (targetId) => !participantIsDead(damaged.state, targetId),
     ),
   );
-  return {
-    tag: "resolved",
-    state: stateAfterConditions,
-    snapshot: snapshotBattle(stateAfterConditions),
-  };
+  return resolvedAfterUnitFeatureDamage(
+    input.input,
+    stateAfterConditions,
+    damaged.events,
+  );
 }
 
 function applyFeatureFailedSaveDamage(
   input: MagicActionSaveGatedConditionFailuresInput,
   failedTargetIds: readonly CombatantId[],
-):
-  | { readonly tag: "applied"; readonly state: BattleState }
-  | {
-      readonly tag: "needsHoles";
-      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
-    }
-  | { readonly tag: "invalid"; readonly message: string } {
+): DealtUnitFeatureAreaDamage | UnitFeatureAreaDamageIssue {
   const plan = featureFailedSaveDamagePlan(
     input.actor,
     input.input.subject.procedureRef,
@@ -1552,49 +1645,13 @@ function applyFeatureFailedSaveDamage(
   if (plan.tag === "invalid") return plan;
   if (plan.tag === "needsHole")
     return { tag: "needsHoles", holes: [plan.hole] };
-  const entries = featureFailedSaveDamageEntries(
-    input,
-    failedTargetIds,
-    plan.damage,
-  );
-  if (entries.tag !== "ok") return entries;
-  const applied = applyUnitFeatureAreaDamageEntries({
-    battleObserverSenses: input.input.battleObserverSenses,
-    state: input.stateAfterSpend,
-    entries: entries.entries,
-    damageSourceId: input.actor.combatantId,
-    damageOccurrenceId: paidAreaDamageOccurrenceId(
-      featureFailedSaveDamageRollHoleId(input.input.subject.procedureRef),
-      input.resource.resourcePoolRef,
-      input.resource.usesRemaining,
-    ),
-    fills: input.input.fills,
-    spatialFacts: input.fills.savingThrows?.spatialFacts ?? [],
-  });
-  return applied.tag === "settled"
-    ? { tag: "applied", state: applied.state }
-    : applied;
-}
-
-function featureFailedSaveDamageEntries(
-  input: MagicActionSaveGatedConditionFailuresInput,
-  failedTargetIds: readonly CombatantId[],
-  damage: FeatureFailedSaveDamage | undefined,
-):
-  | {
-      readonly tag: "ok";
-      readonly entries: readonly UnitFeatureAreaDamageEntry[];
-    }
-  | {
-      readonly tag: "needsHoles";
-      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
-    }
-  | { readonly tag: "invalid"; readonly message: string } {
+  const { damage } = plan;
   if (damage === undefined) return withoutFailedSaveDamage(input);
-  const entries = resolveUnitFeatureAreaDamageEntries({
+  return dealUnitFeatureAreaDamage({
     state: input.input.state,
+    stateAfterSpend: input.stateAfterSpend,
     source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
+    fills: input.input.fills,
     damageTargetIds: failedTargetIds,
     outcomesByTargetId: new Map(
       input.outcomes.map((outcome) => [outcome.targetId, outcome]),
@@ -1603,30 +1660,31 @@ function featureFailedSaveDamageEntries(
     damageRollTotal: damage.total,
     damageType: damage.damageType,
     damageRollHoleId: damage.rollHoleId,
+    damageOccurrenceId: paidAreaDamageOccurrenceId(
+      damage.rollHoleId,
+      input.resource.resourcePoolRef,
+      input.resource.usesRemaining,
+    ),
     damageRepeatSaves: input.fills.damageRepeatSaves,
-    unmatchedFillMessage:
-      "Magic Action condition repeat save fill does not match a damaged target.",
+    spatialFacts: input.fills.savingThrows?.spatialFacts ?? [],
+    battleObserverSenses: input.input.battleObserverSenses,
   });
-  return entries.tag === "needsHoles"
-    ? { tag: "needsHoles", holes: entries.missingHoles }
-    : entries;
 }
 
-/** Without damage, nothing can be saved against again or lowered. */
+/** Without damage, nothing that only damage asks for can be answered. */
 function withoutFailedSaveDamage(
   input: MagicActionSaveGatedConditionFailuresInput,
-):
-  | { readonly tag: "ok"; readonly entries: readonly [] }
-  | { readonly tag: "invalid"; readonly message: string } {
+): DealtUnitFeatureAreaDamage | UnitFeatureAreaDamageIssue {
   if (input.input.fills.some(isLoweringDie))
     return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
-  return input.fills.damageRepeatSaves.length === 0
-    ? { tag: "ok", entries: [] }
-    : {
+  return input.fills.damageRepeatSaves.length > 0 ||
+    input.input.fills.some(isDamageConsequenceFill)
+    ? {
         tag: "invalid",
         message:
-          "Magic Action condition repeat save fills require failed-save damage.",
-      };
+          "Answers to damage require the failed-save damage of the Magic Action.",
+      }
+    : { tag: "dealt", state: input.stateAfterSpend, events: [] };
 }
 
 export function resolveDruidWildShapeUnitFeature(
@@ -2528,69 +2586,13 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
   });
 }
 
-function resolveAttackActionAreaSaveDamageAfterSpend(input: {
-  readonly input: UnitFeatureBattleResolutionInput;
-  readonly damageOccurrenceId: BattleHoleId;
-  readonly actor: CharacterBattleCreatureState;
-  readonly stateAfterSpend: BattleState;
-  readonly damageTargetIds: readonly CombatantId[];
-  readonly outcomesByTargetId: ReadonlyMap<
-    CombatantId,
-    BattleSavingThrowOutcome
-  >;
-  readonly savingThrowAbility: Ability;
-  readonly damageType: DamageType;
-  readonly damageRoll: AttackActionAreaSaveDamageReplacementRollFill;
-  readonly damageRepeatSaves: readonly AttackActionAreaSaveDamageReplacementSavingThrowFill[];
-  readonly savingThrows: AttackActionAreaSaveDamageReplacementSavingThrowFill;
-}): BattleResolutionResult {
-  const damage = resolveUnitFeatureAreaDamageEntries({
-    state: input.input.state,
-    source: input.actor,
-    loweringDice: input.input.fills.filter(isLoweringDie),
-    damageTargetIds: input.damageTargetIds,
-    outcomesByTargetId: input.outcomesByTargetId,
-    halvingSaveAbility: input.savingThrowAbility,
-    damageRollTotal: rolledDiceTotal(input.damageRoll.value),
-    damageType: input.damageType,
-    damageRollHoleId: input.damageRoll.holeId,
-    damageRepeatSaves: input.damageRepeatSaves,
-    unmatchedFillMessage:
-      "Area damage replacement repeat save fill does not match a damaged target.",
-  });
-  if (damage.tag === "invalid") {
-    return invalidResult(input.input.state, "invalidFill", damage.message);
-  }
-  if (damage.tag === "needsHoles") {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      damage.missingHoles,
-    );
-  }
-  const applied = applyUnitFeatureAreaDamageEntries({
-    battleObserverSenses: input.input.battleObserverSenses,
-    damageOccurrenceId: input.damageOccurrenceId,
-    fills: input.input.fills,
-    state: input.stateAfterSpend,
-    entries: damage.entries,
-    damageSourceId: input.actor.combatantId,
-    spatialFacts: input.savingThrows.spatialFacts ?? [],
-  });
-  if (applied.tag === "invalid")
-    return invalidResult(input.input.state, "invalidFill", applied.message);
-  if (applied.tag === "needsHoles")
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      applied.holes,
-    );
-  const stateAfterDamage = applied.state;
-  return {
-    tag: "resolved",
-    state: stateAfterDamage,
-    snapshot: snapshotBattle(stateAfterDamage),
-  };
+function resolveAttackActionAreaSaveDamageAfterSpend(
+  input: SaveHalvedAreaDamageUse,
+): BattleResolutionResult {
+  const dealt = dealSaveHalvedAreaDamage(input);
+  return dealt.tag === "dealt"
+    ? resolvedAfterUnitFeatureDamage(input.input, dealt.state, dealt.events)
+    : unitFeatureAreaDamageIssueResult(input.input, dealt);
 }
 
 function attackActionAreaSaveDamageReplacementFills(

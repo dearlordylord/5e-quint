@@ -5452,6 +5452,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
+      ...BattleDamageTakenReactionRequestsFields,
       kind: Schema.Literal("savingThrowOutcome"),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -5475,6 +5476,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
+      ...BattleDamageTakenReactionRequestsFields,
       kind: Schema.Literal("savingThrowOutcome"),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -5502,6 +5504,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
+      ...BattleDamageTakenReactionRequestsFields,
       kind: Schema.Literal("savingThrowOutcome"),
       ability: AbilitySchema,
       dc: DcSourceSchema,
