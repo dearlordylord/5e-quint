@@ -36,7 +36,10 @@
 
 import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
-import { spellShapeShiftedFormEffect } from "../active-effect/assumed-form.ts";
+import {
+  creatureWithOtherTemporaryHitPoints,
+  spellShapeShiftedFormEffect,
+} from "../active-effect/assumed-form.ts";
 import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
@@ -510,10 +513,9 @@ export function applyTemporaryHitPoints(
   combatant: BattleCreatureState,
   temporaryHitPoints: number,
 ): BattleCreatureState {
-  return {
-    ...combatant,
-    tempHp: Hp(Math.max(Number(combatant.tempHp), temporaryHitPoints)),
-  };
+  return temporaryHitPoints > combatant.tempHp
+    ? creatureWithOtherTemporaryHitPoints(combatant, Hp(temporaryHitPoints))
+    : combatant;
 }
 
 type HitPointMaximumIncreaseEffect = Extract<
@@ -1002,7 +1004,10 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
       award.beneficiaryId,
       decision.temporaryHitPointReceipt.choice === "keepExisting"
         ? beneficiary
-        : { ...beneficiary, tempHp: award.temporaryHitPoints },
+        : creatureWithOtherTemporaryHitPoints(
+            beneficiary,
+            award.temporaryHitPoints,
+          ),
     );
   }
   return combatants === input.state.combatants

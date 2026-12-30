@@ -142,7 +142,6 @@ function almostOutOfForm(state: BattleState): BattleState {
     combatants: new Map(state.combatants).set(attackerId, {
       ...beast,
       tempHp: Hp(1),
-      trueForm: { ...beast.trueForm, formTemporaryHitPoints: Hp(1) },
     }),
   };
 }
