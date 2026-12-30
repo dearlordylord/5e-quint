@@ -79,12 +79,18 @@ module battleRuntimeDamageTypeAdjustment {
       immunities,
     )
 
-  pure def resistanceDamageReductionAvailable(effects: Set[ActiveEffect], damageType: DamageType): bool =
+  /// A creature benefits from Resistance once per turn, whichever casting gave
+  /// it (.references/srd-5.2.1/spells.md:4632).
+  pure def resistanceDamageReductionAvailable(effects: Set[ActiveEffect], damageType: DamageType): bool = and {
     effects.exists(effect => match effect {
-      | ResistanceDamageReduction(data) =>
-          data.damageType == damageType and not(data.usedThisTurn)
+      | ResistanceDamageReduction(data) => data.damageType == damageType
       | _ => false
-    })
+    }),
+    effects.forall(effect => match effect {
+      | ResistanceDamageReduction(data) => not(data.usedThisTurn)
+      | _ => true
+    }),
+  }
 
   pure def damageAfterResistanceSpellReduction(damage: int, damageType: DamageType, effects: Set[ActiveEffect], reductionRoll: int): int =
     if (
@@ -96,14 +102,17 @@ module battleRuntimeDamageTypeAdjustment {
       damage
 
   pure def activeEffectsAfterResistanceSpellReduction(effects: Set[ActiveEffect], damageType: DamageType): Set[ActiveEffect] =
-    effects.map(effect => match effect {
-      | ResistanceDamageReduction(data) =>
-          if (data.damageType == damageType and not(data.usedThisTurn))
-            ResistanceDamageReduction({ ...data, usedThisTurn: true })
-          else
-            effect
-      | _ => effect
-    })
+    if (resistanceDamageReductionAvailable(effects, damageType))
+      effects.map(effect => match effect {
+        | ResistanceDamageReduction(data) =>
+            if (data.damageType == damageType)
+              ResistanceDamageReduction({ ...data, usedThisTurn: true })
+            else
+              effect
+        | _ => effect
+      })
+    else
+      effects
 
   pure def applyResistanceSpellReductionToFighter(
     state: BattleState,
