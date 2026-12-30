@@ -88,7 +88,10 @@ import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity
 import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import { retaliationReactionAttackTrigger } from "./damage-taken-reaction-requests.ts";
-import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
+import {
+  damageSourceCanBeAnswered,
+  damageTakenReactionTriggerMatches,
+} from "./damage-taken-reaction-trigger-match.ts";
 export {
   battleSnapshotProjection,
   battleTurnSnapshot,
@@ -1384,6 +1387,12 @@ function interruptChoicesByTrigger(
     ...readiedActionReactionChoices(state, frame),
     ...readiedAttackReactionChoices(state, frame),
   ];
+  // A readied response aims itself. The Reactions to damage aim at its source.
+  if (
+    frame.trigger === "afterDamage" &&
+    !damageSourceCanBeAnswered(state, frame)
+  )
+    return readiedChoices;
   const triggeredSpellChoices = triggeredReactionSpellChoices(state, frame);
   const modifierChoices = reactionRollOrDamageReductionChoices(
     state,

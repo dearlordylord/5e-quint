@@ -2,9 +2,27 @@ import type { MovementFeet } from "@dnd/shared/types";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type {
   BattleInterruptCheckpointInput,
+  BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
+import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
+
+/**
+ * Whether the creature that dealt a window's damage is still there for a
+ * Reaction to answer: on the battlefield (ASSUMPTIONS.md A119) and not dead,
+ * though it may be dying (A73, A88). An earlier Reaction to the same damage can
+ * have changed that. Only the offer asks this: a Reaction already taken goes on
+ * (A190).
+ */
+export function damageSourceCanBeAnswered(
+  state: BattleState,
+  { damageSourceId }: { readonly damageSourceId: CombatantId },
+): boolean {
+  const source = combatantOnBattlefield(state, damageSourceId);
+  return source !== undefined && !zeroHpLifecycleIsTerminal(source);
+}
 
 /** One reactor's damage-taken Reaction, asked about at an afterDamage window. */
 export type DamageTakenReactionCandidate = {
