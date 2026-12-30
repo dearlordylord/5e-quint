@@ -11,6 +11,7 @@ module battleRuntimeOpportunityAttack {
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
   import battleRuntimeFighterRageResistances.* from "./battle-runtime-fighter-rage-resistances"
   import battleRuntimeMirrorImage.* from "./battle-runtime-mirror-image"
+  import battleRuntimeTargetActionEffectEarlyEnd.* from "./battle-runtime-target-action-effect-early-end"
 
   pure def opportunityAttackDamageModifier(attacker: Actor): int =
     match attacker {
@@ -62,11 +63,13 @@ module battleRuntimeOpportunityAttack {
     attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val attacker = combatantForActor(state, attackerActor)
-    val defender = combatantForActor(state, defenderActor)
+    // The attack roll ends the attacker's Sanctuary, a miss included.
+    val rolled = battleStateAfterTargetActionEarlyEndForActor(state, attackerActor)
+    val defender = combatantForActor(rolled, defenderActor)
     if (attackerActor == defenderActor or attacker.hp == 0)
       state
     else if (not(attackHits(attackTotal, naturalD20, combatantArmorClass(defender), 20)))
-      state
+      rolled
     else if (
       mirrorImageRedirectsAttackRollHit(
         attacker.activeEffects,
@@ -75,7 +78,7 @@ module battleRuntimeOpportunityAttack {
         mirrorImageDuplicateHighestRoll,
       )
     )
-      stateWithActorCombatant(state, defenderActor, combatantAfterMirrorImageAttackRollHit(
+      stateWithActorCombatant(rolled, defenderActor, combatantAfterMirrorImageAttackRollHit(
         attacker.activeEffects,
         defender,
         attackerHasBlindsightOrTruesight,
@@ -85,12 +88,12 @@ module battleRuntimeOpportunityAttack {
       val adjustedDamage = damageAfterAdjustments(
         damageRoll + opportunityAttackDamageModifier(attackerActor),
         Slashing,
-        opportunityAttackDefenderResistances(state, defenderActor),
+        opportunityAttackDefenderResistances(rolled, defenderActor),
         Set(),
         Set(),
       )
       stateWithActorDamage(
-        state,
+        rolled,
         defenderActor,
         applyDamageFromSource(
           defender,
