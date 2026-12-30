@@ -15,7 +15,7 @@ import { type Condition } from "@dnd/shared/types";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
 import { characterProcedureBindingSnapshots } from "../character-execution-queries.ts";
@@ -143,8 +143,7 @@ function effectSourceDisabled(
   const source = state.combatants.get(sourceId);
   return (
     source !== undefined &&
-    (zeroHpLifecycleIsTerminal(source) ||
-      hasCondition(combatantConditions(state, source), "incapacitated"))
+    incapacitatedOrDead(source, combatantConditions(state, source))
   );
 }
 

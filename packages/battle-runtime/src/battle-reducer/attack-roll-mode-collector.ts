@@ -14,10 +14,7 @@ import {
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { Match } from "effect";
-import {
-  hasCondition,
-  isIncapacitated,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
@@ -102,6 +99,10 @@ import {
   attackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
 } from "./statblock-attacks.ts";
+import {
+  incapacitatedOrDead,
+  unconsciousByCondition,
+} from "../zero-hp-lifecycle.ts";
 
 /**
  * Every source that can give an attack roll Advantage or Disadvantage. Each is
@@ -314,7 +315,7 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
   unconsciousTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
       advantageIf(
-        hasCondition(combatantConditions(facts.state, target), "unconscious") &&
+        unconsciousByCondition(combatantConditions(facts.state, target)) &&
           (facts.means.kind === "spell" ||
             creatureTargetDistanceFeet(facts, target) !== null),
       ),
@@ -805,7 +806,7 @@ function targetStateTraitSources(
   return disadvantageIf(
     combatantStatBlockStateAttackRollModes(state, target).some(
       ({ predicate }) => predicate === "againstSelfUnlessIncapacitated",
-    ) && !isIncapacitated(combatantConditions(state, target)),
+    ) && !incapacitatedOrDead(target, combatantConditions(state, target)),
   );
 }
 

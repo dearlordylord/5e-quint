@@ -18,10 +18,10 @@
 // Advantage on attack rolls and saving throws"). classes.md, "Rage" ("You have
 // Advantage on Strength checks and Strength saving throws").
 import { combatantConditions } from "./combatant-conditions.ts";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import { Match } from "effect";
 import {
   hasCondition,
-  isIncapacitated,
   type StrengthAndDexteritySaveFailingCondition,
   strengthAndDexteritySaveFailingConditions,
 } from "@dnd/shared-algebras/conditions-algebra";
@@ -268,7 +268,8 @@ function passiveFeatureContributions(
   avoidsConditions: readonly Condition[],
 ): readonly RollModeContribution[] {
   if (target.origin.kind !== "character") return [];
-  const targetIncapacitated = isIncapacitated(
+  const targetIncapacitated = incapacitatedOrDead(
+    target,
     combatantConditions(state, target),
   );
   const execution = characterUnitProcedureExecutionsOfKind(

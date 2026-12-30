@@ -47,6 +47,7 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import { unconsciousOrDead } from "../zero-hp-lifecycle.ts";
 
 /** A special sense an observer has, with its range. */
 export type BattleObserverSense = {
@@ -115,7 +116,7 @@ export function sightLineFactsEqual(
 /** Everything the decision reads, gathered for one observer and target. */
 export type ObserverSightFacts = {
   readonly observerBlinded: boolean;
-  /** An Unconscious observer is unaware: no sense tells it anything. */
+  /** An Unconscious or dead observer is unaware: no sense tells it anything. */
   readonly observerUnconscious: boolean;
   /** The target is hidden from observers and nothing denies that benefit. */
   readonly targetHidden: boolean;
@@ -552,7 +553,7 @@ export function gatherObserverFacts(
   const conditions = combatantConditions(state, observer);
   return {
     observerBlinded: hasCondition(conditions, "blinded"),
-    observerUnconscious: hasCondition(conditions, "unconscious"),
+    observerUnconscious: unconsciousOrDead(observer, conditions),
     observerSeesInvisibleAndEthereal:
       combatantHasSeeInvisibleAndEtherealEffect(observer),
     senses,

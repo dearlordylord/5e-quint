@@ -34,6 +34,7 @@ import type {
 import { spellInvocationForRouteSubject } from "./reducer-route-spell-query.ts";
 import { battleCombatantHasActiveEffectKind } from "./reducer-route-state-query.ts";
 import { isEndTurnSubject } from "./reducer-route-subject-query.ts";
+import { unconsciousOrDead } from "../zero-hp-lifecycle.ts";
 
 function isZeroHitPointStabilizationSubject(
   state: BattleState,
@@ -569,9 +570,15 @@ function zeroHitPointConcentrationTeardown(
     if (
       beforeCombatant.concentration === null ||
       beforeCombatant.concentration.effectKind !== "spellEffect" ||
-      combatantConditions(before, beforeCombatant).unconscious === true ||
+      unconsciousOrDead(
+        beforeCombatant,
+        combatantConditions(before, beforeCombatant),
+      ) ||
       Number(afterCombatant.hp) !== 0 ||
-      combatantConditions(after, afterCombatant).unconscious !== true ||
+      !unconsciousOrDead(
+        afterCombatant,
+        combatantConditions(after, afterCombatant),
+      ) ||
       afterCombatant.concentration !== null
     ) {
       continue;

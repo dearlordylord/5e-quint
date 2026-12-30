@@ -9,7 +9,7 @@
 // only half damage if you fail." monsters-A-Z.md, "Assassin", has the same
 // trait. Neither works while the creature is Incapacitated.
 import { Match } from "effect";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type { Ability } from "@dnd/surface/surface/types";
 import type { SaveDamageReplacement } from "../battle-action-options.ts";
 import type {
@@ -47,7 +47,7 @@ export function halfDamageSaveResult(input: {
   );
   if (
     replacement === undefined ||
-    isIncapacitated(combatantConditions(state, target))
+    incapacitatedOrDead(target, combatantConditions(state, target))
   ) {
     return savingThrowSucceeded ? "half" : "full";
   }

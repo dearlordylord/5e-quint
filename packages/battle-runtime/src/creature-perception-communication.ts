@@ -4,7 +4,7 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./battle-reducer/combatant-conditions.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "./zero-hp-lifecycle.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
@@ -293,7 +293,8 @@ function combatantCommunicationProjection(
       knownLanguages: combatant.origin.knownLanguages,
       speech: {
         kind: "retainedCharacterSpeech",
-        blockedByCondition: isIncapacitated(
+        blockedByCondition: incapacitatedOrDead(
+          combatant,
           combatantConditions(state, combatant),
         ),
       },

@@ -154,9 +154,15 @@ import { setCompanion } from "../companion-state.ts";
 import { findPresentFamiliarById } from "../spawned-companion-state.ts";
 import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
-import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
+import {
+  incapacitatedOrDead,
+  type ZeroHpLifecycle,
+} from "../zero-hp-lifecycle.ts";
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
-import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import {
+  isCharacterBattleCreatureState,
+  ongoingFeatureProfileForSourceKey,
+} from "./creature-state-queries.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
   effectiveHitPointMaximum,
@@ -297,14 +303,15 @@ export function breakBattleConcentration(
   return battleStateWithReconciledCurrentActorTurnConstraint(promotedState);
 }
 
-export function combatantIsIncapacitated(
+/** What ends a creature's Concentration: "Incapacitated or Dead". */
+export function combatantIsIncapacitatedOrDead(
   state: BattleState,
   combatantId: CombatantId,
 ): boolean {
   const combatant = state.combatants.get(combatantId);
   return (
     combatant !== undefined &&
-    hasCondition(combatantConditions(state, combatant), "incapacitated")
+    incapacitatedOrDead(combatant, combatantConditions(state, combatant))
   );
 }
 
@@ -312,7 +319,7 @@ export function breakConcentrationIfCombatantIsIncapacitated(
   state: BattleState,
   combatantId: CombatantId,
 ): BattleState {
-  return combatantIsIncapacitated(state, combatantId) &&
+  return combatantIsIncapacitatedOrDead(state, combatantId) &&
     state.combatants.get(combatantId)?.concentration !== null
     ? breakBattleConcentration(state, combatantId)
     : state;
@@ -387,7 +394,7 @@ export function battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     const combatant = nextState.combatants.get(combatantId);
     return combatant !== undefined &&
       combatant.concentration !== null &&
-      hasCondition(combatantConditions(nextState, combatant), "incapacitated")
+      incapacitatedOrDead(combatant, combatantConditions(nextState, combatant))
       ? breakBattleConcentration(nextState, combatantId)
       : nextState;
   }, state);
@@ -2342,9 +2349,7 @@ export function applyInitialZeroHpLifecycle<
   }
 
   const lifecycleState = Match.value(combatant.zeroHpLifecycle).pipe(
-    Match.when({ policy: "diesAtZeroHp" }, () =>
-      withoutConcentration(combatant),
-    ),
+    Match.when({ policy: "diesAtZeroHp" }, () => creatureOnceDead(combatant)),
     Match.when({ policy: "usesDeathSavingThrows" }, () => ({
       ...battleCreatureStateWithKnockOutPreservedConditions(
         combatant,
@@ -2360,13 +2365,15 @@ function applyDropToZeroHpLifecycle(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
   return Match.value(combatant.zeroHpLifecycle).pipe(
-    Match.when({ policy: "diesAtZeroHp" }, () => ({
-      ...battleCreatureStateWithoutKnockOut(
-        withoutConcentration(combatant),
-        combatant.hp,
-        combatant.standaloneConditions,
+    Match.when({ policy: "diesAtZeroHp" }, () =>
+      creatureOnceDead(
+        battleCreatureStateWithoutKnockOut(
+          combatant,
+          combatant.hp,
+          combatant.standaloneConditions,
+        ),
       ),
-    })),
+    ),
     Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
@@ -2387,27 +2394,31 @@ function applyDamageAtZeroHp(
   context: BattleDamageContext,
 ): BattleCreatureState {
   return Match.value(combatant.zeroHpLifecycle).pipe(
-    Match.when({ policy: "diesAtZeroHp" }, () => ({
-      ...battleCreatureStateWithoutKnockOut(
-        withoutConcentration(combatant),
-        combatant.hp,
-        combatant.standaloneConditions,
-      ),
-    })),
-    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
-      ...battleCreatureStateWithoutKnockOut(
-        withoutConcentration(combatant),
-        combatant.hp,
-        applyCondition(combatant.standaloneConditions, "unconscious"),
-      ),
-      zeroHpLifecycle: {
-        ...lifecycle,
-        deathSaves: addDeathFailures(
-          lifecycle.deathSaves,
-          context.deathFailuresAtZeroHp,
+    Match.when({ policy: "diesAtZeroHp" }, () =>
+      creatureOnceDead(
+        battleCreatureStateWithoutKnockOut(
+          combatant,
+          combatant.hp,
+          combatant.standaloneConditions,
         ),
-      },
-    })),
+      ),
+    ),
+    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) =>
+      creatureOnceDead({
+        ...battleCreatureStateWithoutKnockOut(
+          withoutConcentration(combatant),
+          combatant.hp,
+          applyCondition(combatant.standaloneConditions, "unconscious"),
+        ),
+        zeroHpLifecycle: {
+          ...lifecycle,
+          deathSaves: addDeathFailures(
+            lifecycle.deathSaves,
+            context.deathFailuresAtZeroHp,
+          ),
+        },
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -2452,7 +2463,7 @@ export function applyStartTurnDeathSavingThrow(
   const recoveredHitPoint = deathSavingThrowRegainedHitPoint(
     deathSavingThrow.outcome,
   );
-  const nextCombatant = {
+  const nextCombatant = creatureOnceDead({
     ...battleCreatureStateWithoutKnockOut(
       combatant,
       recoveredHitPoint ? Hp(1) : combatant.hp,
@@ -2464,7 +2475,7 @@ export function applyStartTurnDeathSavingThrow(
       ...combatant.zeroHpLifecycle,
       deathSaves: deathSavingThrow.state,
     },
-  };
+  });
 
   return new Map(combatants).set(actorId, nextCombatant);
 }
@@ -2653,26 +2664,57 @@ function applyInstantDeath(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
   return Match.value(combatant.zeroHpLifecycle).pipe(
-    Match.when({ policy: "diesAtZeroHp" }, () => ({
-      ...battleCreatureStateWithoutKnockOut(
-        withoutConcentration(combatant),
-        combatant.hp,
-        combatant.standaloneConditions,
+    Match.when({ policy: "diesAtZeroHp" }, () =>
+      creatureOnceDead(
+        battleCreatureStateWithoutKnockOut(
+          combatant,
+          combatant.hp,
+          combatant.standaloneConditions,
+        ),
       ),
-    })),
-    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
-      ...battleCreatureStateWithoutKnockOut(
-        withoutConcentration(combatant),
-        combatant.hp,
-        combatant.standaloneConditions,
-      ),
-      zeroHpLifecycle: {
-        ...lifecycle,
-        deathSaves: addDeathFailures(lifecycle.deathSaves, deathSaveCount(3)),
-      },
-    })),
+    ),
+    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) =>
+      creatureOnceDead({
+        ...battleCreatureStateWithoutKnockOut(
+          combatant,
+          combatant.hp,
+          combatant.standaloneConditions,
+        ),
+        zeroHpLifecycle: {
+          ...lifecycle,
+          deathSaves: addDeathFailures(lifecycle.deathSaves, deathSaveCount(3)),
+        },
+      }),
+    ),
     Match.exhaustive,
   );
+}
+
+/**
+ * What ends for good at a creature's death: its Concentration, its Dodge, and a
+ * feature of its own that ends once it is Incapacitated or Unconscious (Rage,
+ * Draconic Flight). Each place that writes a death passes the creature through
+ * here, so nobody has to ask later and a revival doesn't bring them back
+ * (ASSUMPTIONS.md A126).
+ */
+function creatureOnceDead(creature: BattleCreatureState): BattleCreatureState {
+  if (!zeroHpLifecycleIsTerminal(creature)) return creature;
+  return {
+    ...withoutConcentration(creature),
+    dodging: false,
+    activeOngoingFeatureOccurrences: new Map(
+      [...creature.activeOngoingFeatureOccurrences].filter(
+        ([key]) =>
+          !ongoingFeatureProfileForSourceKey(
+            creature,
+            key,
+          )?.lifecycle.earlyEndConditions.some(
+            (condition) =>
+              condition === "incapacitated" || condition === "unconscious",
+          ),
+      ),
+    ),
+  };
 }
 
 /** The creature once its own Concentration is broken, not anybody else's. */

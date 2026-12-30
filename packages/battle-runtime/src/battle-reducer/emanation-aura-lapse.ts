@@ -8,7 +8,7 @@
 // Concentration also ends if you have the Incapacitated condition or if you
 // die."; "Grappled [Condition]": the grapple ends if the grappler "has the
 // Incapacitated condition".
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedByCondition } from "../zero-hp-lifecycle.ts";
 import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import type {
   BattleCreatureState,
@@ -34,9 +34,9 @@ function auraSuppressionOfIncapacitatedLapsed(
   const prior = before.combatants.get(creature.combatantId);
   return (
     prior !== undefined &&
-    isIncapacitated(combatantOwnConditions(prior)) &&
-    !isIncapacitated(combatantConditions(before, prior)) &&
-    isIncapacitated(combatantConditions(after, creature))
+    incapacitatedByCondition(combatantOwnConditions(prior)) &&
+    !incapacitatedByCondition(combatantConditions(before, prior)) &&
+    incapacitatedByCondition(combatantConditions(after, creature))
   );
 }
 

@@ -16,7 +16,7 @@ import {
   insertAtOrderIndex,
   swapInitialInitiativeScores,
 } from "@dnd/shared-algebras/initiative-algebra";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 import { Result } from "effect";
@@ -1518,11 +1518,11 @@ export function applyInitiativeSwap(input: {
     return candidateIssue;
   }
   if (
-    isIncapacitated(combatantConditions(state, source)) ||
-    isIncapacitated(combatantConditions(state, candidate))
+    incapacitatedOrDead(source, combatantConditions(state, source)) ||
+    incapacitatedOrDead(candidate, combatantConditions(state, candidate))
   ) {
     return battleStateInitIssue(
-      "Initiative Swap is blocked while either combatant is Incapacitated.",
+      "Initiative Swap is blocked while either combatant is Incapacitated or dead.",
     );
   }
 

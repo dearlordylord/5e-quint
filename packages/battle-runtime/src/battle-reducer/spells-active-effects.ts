@@ -57,10 +57,7 @@ import { stateWithSoundlessAreasVacatedBy } from "./soundless-area.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
-import {
-  applyCondition,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import {
@@ -205,6 +202,7 @@ import {
   endOfNextTurnExpiration,
   END_OF_NEXT_TURN_DURING_TURN,
 } from "./spell-end-target-state.ts";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 
 export const FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND = 60;
 
@@ -2315,7 +2313,7 @@ export function applySaveGatedConditionWithRepeatEffects(
     const target = combatants.get(targetId);
     return (
       target !== undefined &&
-      hasCondition(combatantConditions(state, target), "incapacitated")
+      incapacitatedOrDead(target, combatantConditions(state, target))
     );
   });
   return incapacitatedTargetIds.reduce(

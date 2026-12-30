@@ -23,7 +23,7 @@ import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import {
   breakBattleConcentration,
-  combatantIsIncapacitated,
+  combatantIsIncapacitatedOrDead,
 } from "./damage-apply.ts";
 import { resolveHeldPotion } from "./held-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
@@ -632,7 +632,7 @@ export function resolveAdmittedReplayContinuationSubject(
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
-  return withoutConcentrationOfIncapacitated(
+  return withoutConcentrationOfIncapacitatedOrDead(
     admitted.input.state,
     resolveBattleSubjectInternal(
       {
@@ -661,7 +661,7 @@ export function resolveAdmittedReplayContinuationSubject(
  * caster. It ends once the spell is done, not before a window that the spell
  * replays from.
  */
-function withoutConcentrationOfIncapacitated(
+function withoutConcentrationOfIncapacitatedOrDead(
   resumedFrom: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
@@ -676,7 +676,7 @@ function withoutConcentrationOfIncapacitated(
       ({ combatantId, concentration }) =>
         concentration !== null &&
         [resumedFrom, result.state].some((battle) =>
-          combatantIsIncapacitated(battle, combatantId),
+          combatantIsIncapacitatedOrDead(battle, combatantId),
         ),
     )
     .map(({ combatantId }) => combatantId)

@@ -38,7 +38,6 @@ import {
 import {
   applyCondition,
   EMPTY_CONDITION_STATE,
-  hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { ConditionState } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -59,6 +58,7 @@ import {
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import {
+  unconsciousByCondition,
   zeroHpLifecycleIsTerminal,
   type ZeroHpLifecycle,
 } from "../zero-hp-lifecycle.ts";
@@ -1915,7 +1915,7 @@ export function combatantKnockedOutUnconscious(
   /* v8 ignore start -- @preserve -- Forged-state defense: the BattleCreatureState union couples Knocked Out metadata to branded 1 HP and KnockedOutConditionState, so parsed/constructed states cannot violate this relationship. */
   if (
     Number(combatant.hp) !== 1 ||
-    !hasCondition(combatantOwnConditions(combatant), "unconscious")
+    !unconsciousByCondition(combatantOwnConditions(combatant))
   ) {
     return battleStateInitIssue(
       "BattleCreatureState invariant violated: Knocked Out Unconscious requires exactly 1 HP and the Unconscious condition.",

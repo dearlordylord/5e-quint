@@ -1,9 +1,11 @@
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { combatantConditionsUnderImmunities } from "../active-effect/condition-ledger.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { emanationAuraConditionImmunities } from "./emanation-aura-membership.ts";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import {
+  incapacitatedByCondition,
+  zeroHpLifecycleIsTerminal,
+} from "../zero-hp-lifecycle.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 
 export function combatantActiveDruidWildShape(
@@ -44,7 +46,7 @@ export function combatantHasUnendedDruidWildShapeEffect(
       (effect) => effect.kind === "druidWildShapeForm",
     ) === true &&
     Number(combatant.hp) > 0 &&
-    !isIncapacitated(
+    !incapacitatedByCondition(
       combatantConditionsUnderImmunities(
         combatant,
         emanationAuraConditionImmunities(state, combatant.combatantId),

@@ -19,7 +19,6 @@ import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 //   - UBIQUITOUS_LANGUAGE.md: Magic Action, Spell Invocation, Spell Effect,
 //     Area of Effect, Saving Throw, Charmed, Incapacitated, Speed.
 
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   PositiveInteger,
   movementFeet,
@@ -107,6 +106,7 @@ import {
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
 import { failedSavingThrowTargetIds } from "../saving-throw-outcomes.ts";
+import { incapacitatedOrDead } from "../../zero-hp-lifecycle.ts";
 
 type SaveGatedAreaControlSpellInvocation = Extract<
   SupportedSpellInvocation,
@@ -1159,7 +1159,7 @@ function breakConcentrationForIncapacitatedTargets(
     const target = state.combatants.get(targetId);
     return (
       target !== undefined &&
-      hasCondition(combatantConditions(state, target), "incapacitated")
+      incapacitatedOrDead(target, combatantConditions(state, target))
     );
   });
   return incapacitatedTargetIds.reduce(

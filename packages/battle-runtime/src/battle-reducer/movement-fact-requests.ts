@@ -1,7 +1,7 @@
 // The facts of a route that only the table knows and that a movement can turn
 // on. The movement question asks for each of them exactly while the check of the
 // answer would take it, so both read the same functions.
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
@@ -223,7 +223,7 @@ export function mayCrossCreatureSpace(
     !combatantIsAwayFromBattlefield(occupant) &&
     !creatureIsEnclosed(occupant) &&
     (creatureIsMistCloud(mover) ||
-      isIncapacitated(combatantConditions(state, occupant)) ||
+      incapacitatedOrDead(occupant, combatantConditions(state, occupant)) ||
       (creatureSpaceMovementPermissionProfileForCombatant(mover) !== null &&
         creatureSizeIsLargerThanSelf(
           combatantEffectiveSize(state, mover),

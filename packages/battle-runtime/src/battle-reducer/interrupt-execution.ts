@@ -32,7 +32,6 @@ import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Match, Option } from "effect";
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -126,6 +125,7 @@ import {
   barrierSeparates,
   combatantIdsReachableBy,
 } from "./enclosing-barrier.ts";
+import { unconsciousByCondition } from "../zero-hp-lifecycle.ts";
 
 export function openBattleInterruptWindow(input: {
   readonly state: BattleState;
@@ -1500,7 +1500,7 @@ function combatantIsDeadOrUnconscious(
 ): boolean {
   return (
     Number(combatant.hp) === 0 ||
-    hasCondition(combatantConditions(state, combatant), "unconscious")
+    unconsciousByCondition(combatantConditions(state, combatant))
   );
 }
 

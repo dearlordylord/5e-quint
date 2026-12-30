@@ -1,5 +1,5 @@
 import { combatantConditions } from "./combatant-conditions.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedByCondition } from "../zero-hp-lifecycle.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleActDiscoveryCandidate,
@@ -125,7 +125,7 @@ export function wildShapeLifecycleTerminalRouteForResolution(
         ),
       ];
     }
-    if (isIncapacitated(combatantConditions(result.state, after))) {
+    if (incapacitatedByCondition(combatantConditions(result.state, after))) {
       return [
         discoverBattleActsRoute(
           "activeFormLifecycle",

@@ -5,13 +5,12 @@
 // Block attacks on objects still read attackObjectTarget's range boolean.
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type { MovementFeet } from "@dnd/shared/types";
 import { RANGED_ATTACK_ENEMY_PROXIMITY_FEET } from "./domain-constants.ts";
 
@@ -232,7 +231,9 @@ export function rangedAttackCloseCombatDisadvantage(
         entry.enemyId === enemySeeingWithBlindsight) &&
       entry.enemy !== undefined &&
       !combatantIsAwayFromBattlefield(entry.enemy) &&
-      !zeroHpLifecycleIsTerminal(entry.enemy) &&
-      !isIncapacitated(combatantConditions(state, entry.enemy)),
+      !incapacitatedOrDead(
+        entry.enemy,
+        combatantConditions(state, entry.enemy),
+      ),
   );
 }

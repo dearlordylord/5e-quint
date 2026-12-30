@@ -40,6 +40,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "./identity.ts";
 import { battleCreaturePresentationDisplayName } from "./stat-block-presentation.ts";
+import { unconsciousOrDead } from "./zero-hp-lifecycle.ts";
 
 export type BattleParticipant = {
   readonly combatantId: CombatantId;
@@ -169,12 +170,12 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
   };
 }
 
-/** Whether its Prone ends with the battle. 0 Hit Points and a knock-out say it themselves. */
+/** Whether its Prone ends with the battle. Death, 0 Hit Points and a knock-out say it themselves. */
 const leavesProne = ({ before, after, leaves }: CreatureDeparture): boolean =>
   leaves &&
   before.origin.kind === "character" &&
   before.standaloneConditions.prone &&
-  !before.standaloneConditions.unconscious &&
+  !unconsciousOrDead(before, before.standaloneConditions) &&
   !cannotRightItselfAfterBattle(after);
 
 /** Whether less of a drain is left on the creature, so that losing the increase doesn't kill it. */

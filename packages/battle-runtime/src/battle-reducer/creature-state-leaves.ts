@@ -20,14 +20,17 @@ import {
 } from "./away-from-battlefield.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   ArmorMagic,
   HeldArmorMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import {
+  incapacitatedByCondition,
+  incapacitatedOrDead,
+  zeroHpLifecycleIsTerminal,
+} from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ArmorCategory, HandUse, MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
@@ -494,7 +497,7 @@ export function grappleEndingCause(
   grappler: BattleCreatureState,
   target: BattleCreatureState,
 ): BattleGrappleEndingCause | null {
-  if (isIncapacitated(combatantConditions(state, grappler)))
+  if (incapacitatedByCondition(combatantConditions(state, grappler)))
     return "grapplerIncapacitated";
   if (
     zeroHpLifecycleIsTerminal(grappler) ||
@@ -511,8 +514,7 @@ export function combatantCanTakeActions(
 ): combatant is BattleCreatureState {
   return (
     combatant != null &&
-    !isIncapacitated(combatantConditions(state, combatant)) &&
-    !zeroHpLifecycleIsTerminal(combatant) &&
+    !incapacitatedOrDead(combatant, combatantConditions(state, combatant)) &&
     !combatantIsOffBattlefield(state, combatant)
   );
 }

@@ -19,7 +19,6 @@ import {
   canSpendBonusAction,
   grantUnitActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   holeId,
@@ -114,6 +113,7 @@ import {
   combatantsReachableBy,
 } from "./enclosing-barrier.ts";
 import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
+import { unconsciousOrDead } from "../zero-hp-lifecycle.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -846,10 +846,7 @@ export function bardicInspirationTargetCanPerceiveSurroundings(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
-  return (
-    !zeroHpLifecycleIsTerminal(combatant) &&
-    !hasCondition(combatantConditions(state, combatant), "unconscious")
-  );
+  return !unconsciousOrDead(combatant, combatantConditions(state, combatant));
 }
 
 function combatantHasBardicInspirationDie(

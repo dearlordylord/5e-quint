@@ -28,7 +28,6 @@
 import { Match, Schema } from "effect";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Ability, Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -52,7 +51,7 @@ import type {
   BattleProcedureExecutionRef,
   CombatantId,
 } from "../identity.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
 import {
@@ -401,8 +400,7 @@ export function emanationAuraIsActive(
     Match.value(aura.source).pipe(
       Match.discriminatorsExhaustive("kind")({
         feature: () =>
-          !zeroHpLifecycleIsTerminal(origin) &&
-          !isIncapacitated(combatantOwnConditions(origin)),
+          !incapacitatedOrDead(origin, combatantOwnConditions(origin)),
         spellArea: () => true,
       }),
     )

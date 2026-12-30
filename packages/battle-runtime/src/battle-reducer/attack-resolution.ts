@@ -295,6 +295,7 @@ import {
   helpAttackTargetHole,
 } from "./help-attack.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
+import { unconsciousByCondition } from "../zero-hp-lifecycle.ts";
 
 type BonusActionStandardActionResolverInputBase =
   BonusActionStandardActionBattleResolutionInput & {
@@ -2615,8 +2616,7 @@ function creatureTakesAutomaticCriticalHit(
     return false;
   const conditions = combatantConditions(battle, target);
   return (
-    hasCondition(conditions, "paralyzed") ||
-    hasCondition(conditions, "unconscious")
+    hasCondition(conditions, "paralyzed") || unconsciousByCondition(conditions)
   );
 }
 

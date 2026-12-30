@@ -4,7 +4,7 @@ import {
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type {
   Ability,
   Condition,
@@ -319,7 +319,8 @@ function passiveSavingThrowRollModeDispositionForTarget(
 ): PassiveSavingThrowRollModeRouteDisposition | null {
   if (target.origin.kind !== "character") return null;
 
-  const targetIncapacitated = isIncapacitated(
+  const targetIncapacitated = incapacitatedOrDead(
+    target,
     combatantConditions(state, target),
   );
   let suppressed = false;

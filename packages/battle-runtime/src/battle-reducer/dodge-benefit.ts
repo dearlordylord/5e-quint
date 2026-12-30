@@ -1,5 +1,5 @@
 import { combatantConditions } from "./combatant-conditions.ts";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import { incapacitatedOrDead } from "../zero-hp-lifecycle.ts";
 import type {
   BattleCreatureState,
   BattleState,
@@ -12,7 +12,7 @@ export function hasDodgeBenefit(
 ): boolean {
   return (
     target.dodging &&
-    !isIncapacitated(combatantConditions(state, target)) &&
+    !incapacitatedOrDead(target, combatantConditions(state, target)) &&
     Number(effectiveWalkSpeed(state, target)) > 0
   );
 }
