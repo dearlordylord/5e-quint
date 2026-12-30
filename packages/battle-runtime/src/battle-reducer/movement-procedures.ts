@@ -57,6 +57,7 @@ import type {
   BattleDirectedMoveMovementFact,
   BattleFill,
   BattleFixedCostMovementReplacementFact,
+  BattleHole,
   BattleHoleId,
   BattleMovementFillValue,
   BattleMovementFillValueCommon,
@@ -894,6 +895,7 @@ export function parseBattleMovement(
       ),
       speedKind: fill.value.speedKind,
       movementCostFeet,
+      answeredHoleIds: [],
       legs: movementLegs(state, mover, fill.value, {
         movementCostFeet,
         paidAtOnce: mode.kind === "fixedCostMovementReplacement",
@@ -1562,6 +1564,18 @@ function movementDamageRepeatSave(
   return { tag: "answered", context: saves.context };
 }
 
+/**
+ * A question of one damage of the movement. Each 5 feet can ask it again, so it
+ * is named after the damage that it belongs to.
+ */
+function movementDamageHoleKey(
+  hole: Pick<BattleHole, "holeId">,
+  damageHoleId: BattleHoleId,
+) {
+  const key = `${hole.holeId}:${damageHoleId}`;
+  return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key) };
+}
+
 /** The Concentration saves that one damage of the move asks for. */
 function movementDamageConcentration(
   {
@@ -1570,6 +1584,7 @@ function movementDamageConcentration(
     subject,
     target,
     damageAmount,
+    damageHoleId,
     consumedFills,
   }: MovementDamage,
   concentrationFills: readonly Extract<
@@ -1585,6 +1600,10 @@ function movementDamageConcentration(
     target,
     damageAmount,
     fills,
+    holeOf: (hole) => ({
+      ...hole,
+      ...movementDamageHoleKey(hole, damageHoleId),
+    }),
   });
   /* v8 ignore start -- @preserve -- Internal invariant: unconsumedMovementFills keeps one fill for each hole. */
   if (concentration.tag === "duplicateFill") {
@@ -1629,12 +1648,16 @@ function movementDamageDispositions(
       >;
     }
   | MovementDamagePending {
-  const hole = zeroHitPointReplacementDispositionHole({
+  const unnamed = zeroHitPointReplacementDispositionHole({
     state: damagedState,
     damageSourceId,
     target,
     damageAmount,
   });
+  const hole = unnamed && {
+    ...unnamed,
+    ...movementDamageHoleKey(unnamed, damageHoleId),
+  };
   const holes = hole === null ? [] : [hole];
   const fills = unconsumedMovementFills(dispositionFills, consumedFills).filter(
     ({ holeId }) => holeId === hole?.holeId,
@@ -2005,7 +2028,15 @@ export function resolveMoveAfterMovement({
       state,
       damageResult,
     }: AppliedMovementDamage): BattleResolutionResult => {
-      const damaged = { state, movement, owedHurts };
+      const answeredHoleIds = [
+        ...move.movement.answeredHoleIds,
+        ...[...consumedFills].map(({ holeId: answered }) => answered),
+      ];
+      const damaged = {
+        state,
+        movement: { ...movement, answeredHoleIds },
+        owedHurts,
+      };
       return (
         openMoveDamageResponse(move, damaged, damageResult, remainingFills) ??
         goOnFrom(damaged, true)
@@ -2280,7 +2311,12 @@ export function settledMoveOutcomes(
         spendsTurnMovement: movement.spendsTurnMovement,
       },
     ];
-  const { carriedCreaturePlacement, legs: _legs, ...outcome } = movement;
+  const {
+    carriedCreaturePlacement,
+    legs: _legs,
+    answeredHoleIds: _answered,
+    ...outcome
+  } = movement;
   // SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
   // the Monk and does not provoke Opportunity Attacks from that movement.
   return [

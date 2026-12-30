@@ -60,6 +60,7 @@ import type {
   BattleActDiscoveryCandidate,
   BattleD20TestOutcome,
   BattleFill,
+  BattleHoleId,
   BattleFallingCreatureMitigationTriggerFact,
   BattleHole,
   BattleOrdinaryHole,
@@ -1276,6 +1277,15 @@ function resolveBattleSubjectFillsWithInterruptRoute(
   return resultAfterEmanationAuraSuppressionLapses(input.state, routed);
 }
 
+/** The fills without the one that answered each of these questions. */
+function answersNotUsedBefore(
+  fills: readonly BattleFill[],
+  answeredHoleIds: readonly BattleHoleId[],
+): readonly BattleFill[] {
+  const used = new Set(answeredHoleIds);
+  return fills.filter(({ holeId }) => !used.delete(holeId));
+}
+
 function resolveSubjectMechanicalContinuation(input: {
   readonly moveDamageRoute: MoveDamageRoute;
   readonly procedureRoute?: BattleProcedureRoute;
@@ -1299,12 +1309,16 @@ function resolveSubjectMechanicalContinuation(input: {
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to
   // the movement, which are used up: only the later ones belong to its effects.
+  // A Reaction on the way leaves behind those that its walked legs used too.
   const movementIndex = input.input.fills.findIndex(
     ({ kind }) => kind === "movement",
   );
   const effectInput = {
     ...input.input,
-    fills: input.input.fills.slice(movementIndex + 1),
+    fills: answersNotUsedBefore(
+      input.input.fills.slice(movementIndex + 1),
+      movement.answeredHoleIds,
+    ),
   };
   const resolveAfterMovement = (admitted: {
     readonly state: BattleState;

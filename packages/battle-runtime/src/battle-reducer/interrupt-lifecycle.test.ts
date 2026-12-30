@@ -678,6 +678,7 @@ describe("interrupt lifecycle", () => {
           speedKind: "walk",
           movementCostFeet: movementFeet(5),
           legs: [],
+          answeredHoleIds: [],
           provokedOpportunityAttacks: [threat],
           spendsTurnMovement: false,
         },

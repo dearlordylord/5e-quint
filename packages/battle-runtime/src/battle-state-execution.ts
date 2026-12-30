@@ -3307,6 +3307,8 @@ export type BattleResolvedMovement = {
   readonly movementCostFeet: MovementFeet;
   /** The legs still to be walked. */
   readonly legs: readonly BattleMovementLeg[];
+  /** The questions of the walked legs, whose answers are used up. */
+  readonly answeredHoleIds: readonly BattleHoleId[];
   /** The whole path is crawled, the only one a Prone mover can take. */
   readonly crawled?: true;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
@@ -3332,7 +3334,7 @@ export type BattleDivineSenseOutcome = {
 
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
-  "carriedCreaturePlacement" | "legs"
+  "carriedCreaturePlacement" | "legs" | "answeredHoleIds"
 > & {
   readonly carriedCreature?: BattleCarriedCreaturePlacement & {
     readonly provokesOpportunityAttacks: false;

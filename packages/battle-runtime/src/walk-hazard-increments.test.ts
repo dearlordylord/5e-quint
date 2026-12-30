@@ -629,6 +629,104 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     expect(over(t)).toEqual({ hp: 36, spent: 10, moved: [10] });
   });
 
+  // A Move that goes on after a Reaction is sent all its answers again. It drops
+  // the ones that its walked feet have used, and no other.
+  describe("the answers of the feet already walked", () => {
+    const send = (t: HuntTable, ...fills: readonly BattleFill[]) =>
+      t.refusal({
+        kind: "ordinarySubject",
+        subject: t.holes().replaySubject,
+        fills,
+      });
+    const dice = (t: HuntTable, first: number, second: number) =>
+      damageRollFillWithGroups(t.hole("rolledDice"), [[first, second]]);
+
+    const inspirationOfD = (t: HuntTable) => {
+      const { origin } = t.creature(D);
+      return origin.kind === "character" ? origin.heroicInspiration : undefined;
+    };
+
+    test("Heroic Inspiration on the first save is spent once", () => {
+      const t = among(
+        saved,
+        druid(D, 50, { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }),
+        person(C, 40, 20, rayOfFrost),
+      );
+      spikesOf(t, D);
+      t.endTurn(D);
+      t.cast("ray_of_frost", "ready", "afterDamage");
+      t.endTurn(C);
+      walks(t, D, 10);
+      hurts(t, [2, 2], fiveFeet(D));
+      const save = t.hole("concentrationSavingThrow");
+      const failed = {
+        succeeded: false,
+        d20TestRoll: { tag: "single", naturalD20: d20Roll(4) },
+      } as const;
+      t.answer(concentrationSavingThrowFill(save, failed));
+      t.answer(
+        concentrationSavingThrowFill(t.hole("concentrationSavingThrow"), {
+          ...failed,
+          d20TestRerolls: [
+            {
+              kind: "reroll",
+              effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+              replacement: {
+                succeeded: true,
+                d20TestRoll: { tag: "single", naturalD20: d20Roll(17) },
+              },
+            },
+          ],
+        }),
+      );
+      expect(t.asks()).toBe(RAY_OFFER);
+      expect(inspirationOfD(t)).toEqual(NO_HEROIC_INSPIRATION);
+      t.pass(C);
+      hurts(t, [2, 2], fiveFeet(D));
+      const next = t.hole("concentrationSavingThrow");
+      expect(next.holeId).not.toBe(save.holeId);
+      expect(next).not.toHaveProperty("heroicInspirationRerolls");
+      t.answer(concentrationSavingThrowFill(next, failed));
+      expect(t.asks()).toBe(RAY_OFFER);
+      t.pass(C);
+      expect(over(t, D)).toEqual({ hp: 32, spent: 20, moved: [20] });
+      expect(t.creature(D).concentration).toBeNull();
+      expect(inspirationOfD(t)).toEqual(NO_HEROIC_INSPIRATION);
+    });
+
+    test.each([
+      ["with a Reaction between", true],
+      ["with nobody to react", false],
+    ])("a second answer to them is refused, %s", (_between, reacts) => {
+      const t = reacts ? rayHeld(saved) : spiked(saved);
+      walks(t, A, 15);
+      const first = dice(t, 2, 2);
+      t.answer(first);
+      if (reacts) t.pass(C);
+      expect(t.asks()).toBe("rolledDice");
+      const second = dice(t, 1, 1);
+      expect(second.holeId).not.toBe(first.holeId);
+      expect(send(t, first)).not.toBeNull();
+      expect(send(t, first, second)).not.toBeNull();
+      expect(send(t, second, first)).not.toBeNull();
+      expect(send(t, second, second)).not.toBeNull();
+      // Nobody was asked for a save.
+      const save = {
+        kind: "concentrationSavingThrow",
+        holeId: holeId(`a save after ${String(first.holeId)}`),
+        value: { succeeded: true, withoutRoll: true },
+      } as const;
+      expect(send(t, save)).not.toBeNull();
+      expect(send(t, second, save)).not.toBeNull();
+      expect(send(t, second)).toBeNull();
+      t.answer(second);
+      if (reacts) t.pass(C);
+      hurts(t, [1, 1]);
+      if (reacts) t.pass(C);
+      expect(over(t)).toEqual({ hp: 32, spent: 30, moved: [30] });
+    });
+  });
+
   // The other walks let nobody react to the spikes, but they end the same way: the
   // table is told the feet that the creature really went. Each is 15 feet, for 30.
   describe("a walk of 15 feet that ends after 5, with its creature at 0", () => {
