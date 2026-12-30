@@ -230,6 +230,9 @@ export function admittedStatBlockOccurrences(
     unarmedStrike: admittedUnarmedStrike(statBlock),
     multiattacks,
     bonusActions: admittedBonusActions(statBlock),
+    bonusActionEffects: statBlock.procedures.filter(
+      (procedure) => procedure.kind === "bonusActionEffect",
+    ),
     spellcastings,
     emanationAuras: statBlock.statBlock.emanationAuras,
     ...optionalProperty("multipleHeads", statBlock.statBlock.multipleHeads),

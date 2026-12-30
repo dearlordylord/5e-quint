@@ -7,6 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spiritual-weapon-attack-proxy
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-flaming-sphere-hazard-ram
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import type {
   RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution,
@@ -49,12 +50,15 @@ export function creatureSpellProcedure(
   );
 }
 
-/** Retained initial facts remain available to effects after casting resources expire. */
+/**
+ * Retained initial facts remain available to effects after casting resources
+ * expire, and while a spell keeps their caster in another form.
+ */
 export function creatureRetainedSpellProcedureExecution(
   actor: BattleCreatureState,
   procedureRef: BattleProcedureExecutionRef,
 ) {
-  return Match.value(actor.origin).pipe(
+  return Match.value(trueFormOrigin(actor)).pipe(
     Match.discriminatorsExhaustive("kind")({
       character: (origin) =>
         characterRetainedSpellProcedureExecution(
@@ -88,7 +92,8 @@ type CreatureSpellEffectProcedure = (
 export function creatureSpellEffectProcedures(
   actor: BattleCreatureState,
 ): readonly CreatureSpellEffectProcedure[] {
-  if (actor.origin.kind !== "statBlock") return [];
+  if (actor.origin.kind !== "statBlock" || actor.trueForm !== undefined)
+    return [];
   return actor.activeEffects.flatMap<CreatureSpellEffectProcedure>((effect) => {
     if (effect.kind === "movableLightManifestation") {
       return creatureMovableEmitterProcedure(actor, effect);
@@ -197,6 +202,7 @@ export function creatureSiphoningSpellAttacks(
 ): readonly (SpellSiphoningAttackLiveProcedureExecution & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 })[] {
+  if (actor.trueForm !== undefined) return [];
   return actor.activeEffects.flatMap((effect) => {
     if (effect.kind !== "spellSiphoningAttack") return [];
     const source = creatureSiphoningSpellAttackSource(actor, effect);

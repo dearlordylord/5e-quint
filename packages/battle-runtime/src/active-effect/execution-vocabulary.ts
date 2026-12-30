@@ -126,6 +126,8 @@ export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
   "turnEndEtherealPhase",
   "phantasm",
   "enclosingBarrier",
+  "spellBroughtCreature",
+  "spellShapeShiftedForm",
 ] as const;
 
 /** The effects Dispel Magic can end. */

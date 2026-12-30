@@ -170,7 +170,8 @@ export type CharacterBuildCreatureInput = {
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
   /**
    * Where the Stat Blocks are that the character's spells name for the creatures
-   * they make. Without it such a spell isn't offered in battle.
+   * they make, or whose forms they can give a creature. Without it such a spell
+   * isn't offered in battle.
    */
   readonly statBlockCatalog?: StatBlockCatalog;
   readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];

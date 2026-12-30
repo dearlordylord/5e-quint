@@ -627,10 +627,14 @@ function buildDocument(repositoryRoot: string): PortableCaseDocument {
     throw new Error("Published Surface has no dependency-free unit fixture");
   }
   const statBlockRole = contract.find(
-    (role) => role.targetKind === "statBlock",
+    (role) =>
+      role.targetKind === "statBlock" &&
+      units.some((record) => valuesAtPath(record, role.path).length > 1),
   );
   if (statBlockRole === undefined) {
-    throw new Error("Dependency contract must include a stat-block role");
+    throw new Error(
+      "Dependency contract must include a role that names several Stat Blocks",
+    );
   }
   const dependencySourceUnit = units.find((record) =>
     valuesAtPath(record, statBlockRole.path).some(

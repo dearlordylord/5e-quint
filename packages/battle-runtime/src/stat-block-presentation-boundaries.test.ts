@@ -6,7 +6,6 @@ import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import {
   abilityModifier as battleAbilityModifier,
   attackBonus,
-  PositiveInteger,
 } from "@dnd/shared/types";
 
 import {
@@ -83,11 +82,11 @@ describe("battle presentation joins", () => {
         "The creature has Advantage on attack rolls when an ally is nearby.",
     };
     const unsupportedTrait = {
-      name: "Synthetic Healing Trait",
-      description: "The creature shares a restorative effect.",
+      name: "Synthetic Sharing Trait",
+      description: "The creature shares a defense of its summoner.",
       effect: {
-        kind: "caster_heal_link" as const,
-        rangeFeet: PositiveInteger(30),
+        kind: "caster_shared_resistance" as const,
+        chosenFrom: "resistances_list" as const,
       },
     };
     const supportedTrait = {

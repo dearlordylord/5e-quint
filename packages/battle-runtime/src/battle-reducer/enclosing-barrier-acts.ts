@@ -53,6 +53,10 @@ const RUNTIME_NEEDS = {
   directMount: null,
   standMountFromProne: null,
   saveToStayMounted: null,
+  // Its targets are the ones that no barrier keeps from it.
+  takeStatBlockBonusAction: null,
+  // A barrier between the two has kept the Hit Points from it already.
+  shareRegainedHitPoints: null,
   escapeGrappleWithMovement: null,
   // The table knows which objects are in the barrier with the creature.
   interactWithObject: null,

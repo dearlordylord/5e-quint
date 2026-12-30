@@ -57,6 +57,7 @@ import {
   battleWithRidesUpToDate,
   creaturesMovedByPushes,
 } from "./battle-reducer/mounted-combat.ts";
+import { battleWithSharesUpToDate } from "./battle-reducer/shared-spell-healing.ts";
 import { actsPossibleInSoundlessAreas } from "./battle-reducer/soundless-area-cast-discovery.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -67,6 +68,8 @@ import {
 } from "./battle-reducer/battle-snapshot.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { subjectIsInProgress } from "./battle-reducer/subject-in-progress.ts";
+import { battleWithFadingCreatures } from "./battle-reducer/fading-summoned-creatures.ts";
+import { battleWithoutEndedShapeShifts } from "./battle-reducer/spell-shape-shift.ts";
 import { battleWithoutLeavingSummonedCreatures } from "./battle-reducer/summoned-creature-departure.ts";
 import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-communication.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
@@ -533,7 +536,9 @@ function snapshotBattleProcedureResolution(
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
-  const state = battleStateWithoutTerminalAttunementBenefits(result.state);
+  const state = battleStateWithoutTerminalAttunementBenefits(
+    battleWithoutEndedShapeShifts(result.state),
+  );
   return resultWithCommittedState(
     inputState,
     { ...result, state, snapshot: snapshotBattleFromState(state) },
@@ -558,11 +563,14 @@ function stateAfterForcedMovement({
   teleports = [],
 }: Extract<BattleResolutionResult, { readonly tag: "resolved" }>): BattleState {
   return teleports.reduce(
-    (battle, outcome) =>
-      battleWithRidePartedAt(
-        battle,
-        outcome.kind === "selfTeleport" ? outcome.actorId : outcome.travellerId,
-      ),
+    (battle, outcome) => {
+      if (outcome.kind === "accompaniedTeleportation")
+        return battleWithRidePartedAt(battle, outcome.travellerId);
+      // A mount that takes its rider along (Fey Step) isn't parted from it.
+      return outcome.riderId === undefined
+        ? battleWithRidePartedAt(battle, outcome.actorId)
+        : battle;
+    },
     battleAfterCreaturesWereMoved(state, creaturesMovedByPushes(shovePushes)),
   );
 }
@@ -578,15 +586,24 @@ function normalizeBattleHolds(state: BattleState): BattleState {
  * that kills a creature ends its attachments.
  */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  const ended = battleStateWithoutTerminalAttunementBenefits(state);
+  const ended = battleWithFadingCreatures(
+    battleStateWithoutTerminalAttunementBenefits(
+      battleWithoutEndedShapeShifts(state),
+    ),
+  );
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
       subjectIsInProgress(ended)
         ? ended
-        : battleWithRidesUpToDate(
-            battleWithoutLeavingSummonedCreatures(
-              battleStateWithRecordedDeaths(
-                advancePastActorWithoutTurns(ended),
+        : battleWithSharesUpToDate(
+            battleWithRidesUpToDate(
+              battleWithoutLeavingSummonedCreatures(
+                battleStateWithRecordedDeaths(
+                  // A round can start with the turn that comes next.
+                  battleWithFadingCreatures(
+                    advancePastActorWithoutTurns(ended),
+                  ),
+                ),
               ),
             ),
           ),

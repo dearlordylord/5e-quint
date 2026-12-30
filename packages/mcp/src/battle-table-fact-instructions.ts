@@ -112,9 +112,9 @@ export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
 export const OBJECT_IGNITION_INSTRUCTION =
   "When requiresObjectIgnition is true, include one spellObjectIgnition fact {casterId, objectId, sourceProcedureRef, disposition: {kind: flammableUnattended, notFlammable or wornOrCarried}}.";
 
-/** SRD 5.2.1 "Warding Bond". */
+/** SRD 5.2.1 "Warding Bond", and "Life Bond" of Find Steed's steed. */
 export const LINKED_EFFECT_INSTRUCTION =
-  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation reports that the two are farther apart than maxDistanceFeet: copy it with distanceFeet in the same way. If they aren't, cancel the act.";
+  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation asks how far apart the two are: copy it with distanceFeet in the same way. For Warding Bond it reports that they are farther apart than maxDistanceFeet; if they aren't, cancel the act. For shareRegainedHitPoints (Life Bond) report any distance: within maxDistanceFeet the creature regains its share, and farther away it regains nothing.";
 
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =
@@ -145,6 +145,10 @@ export const DAMAGE_RELATIONSHIP_INSTRUCTION =
 /** SRD 5.2.1 "Dimension Door" (ASSUMPTIONS A172). */
 export const ACCOMPANIED_TELEPORTATION_INSTRUCTION =
   "For an accompaniedTeleportation hole, report where the caster teleports: actorId and sourceProcedureRef from the hole, a destinationId of the table's choosing and its distanceFeet, at most hole.maxDistanceFeet, which the caster needn't see. companion is null, or one willing creature of hole.companion.choices with its distanceFromCasterFeet, its own destinationId and that space's distanceFromDestinationFeet from the caster's. arrival is blocked when a creature is in a space one of them would arrive in or objects completely fill it: nobody teleports, the spell damages the caster and the companion, and the next holes ask for the roll and, with a companion, who takes the damage first. The caster is the source of the companion's damage: with a blocked arrival, report the facts that hole.damageTakenReactionRequests asks about the companion in this answer's spatialFacts. Otherwise arrival is clear. After a teleport that takes a creature out of a grapple's range, use Release Grapple. Each magicSuppressionTransit has one entry per active Antimagic Field, and is [] without one.";
+
+/** SRD 5.2.1 spells.md:3943, "Misty Step", and spells.md:2388, "Find Steed", "Fey Step". */
+export const TELEPORT_DESTINATION_INSTRUCTION =
+  "For a teleportDestination hole, copy hole.destinationKind into value.kind: unoccupiedVisibleDestination is a space that the creature can see, and unoccupiedDestination needs no sight.";
 
 /** SRD 5.2.1 "Simultaneous Effects" (ASSUMPTIONS A172). */
 export const SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION =
@@ -202,6 +206,12 @@ export const IMPOSSIBLE_REACTION_INSTRUCTIONS = [
 export const ETHEREAL_PHASE_INSTRUCTION =
   "When hole.turnEndEtherealPhase is present, a roll of roll.phasesOnAtLeast or higher takes the creature to the Ethereal Plane until the start of its next turn, or until the spell ends if that comes first. From there it sees the plane it left, in shades of gray, no farther than 60 feet. The table places it when it returns: in an unoccupied space of its choice that it can see within 10 feet of the space it left, or, if there is none, in the nearest unoccupied space.";
 
+/** What fill_battle_hole says about where a creature that leaves its space arrives. */
+export const ARRIVAL_INSTRUCTIONS = [
+  ETHEREAL_PHASE_INSTRUCTION,
+  TELEPORT_DESTINATION_INSTRUCTION,
+] as const;
+
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =
   "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}; for a familiar's touch, casterId is the ownerId of its targetSpatialFactRequest. Without it the first two refuse the target, and with the last it makes a saving throw.";
@@ -256,9 +266,9 @@ export const REANIMATED_CREATURES_INSTRUCTION =
 export const SUMMONED_CREATURE_ORDERS_INSTRUCTION =
   "For a summonedCreatureOrders hole, a creature gives orders to creatures that its spell made. value.creatures names each one that gets them, from hole.creatureChoices, with distanceFeet, its distance from the creature that gives them, at most the choice's withinFeet. value.orders is nextTurn for what they do on their next turn alone, or untilComplete for a general order that stands until another replaces it. They replace earlier orders. A creature without orders Dodges on its turn and moves only to avoid harm.";
 
-/** SRD 5.2.1 "Find Steed". */
+/** SRD 5.2.1 "Find Steed" and "Phantom Steed". */
 export const SUMMONED_CREATURE_INSTRUCTION =
-  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. The creature then has its own turn, directly after its caster's.";
+  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. When the form has an initiativeModifier, the creature rolls an Initiative of its own: send the d20 without the modifier as value.initiativeD20. Without one, leave initiativeD20 out: its turn comes directly after its caster's.";
 
 /** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
 export const SUNLIGHT_AREA_INSTRUCTION =

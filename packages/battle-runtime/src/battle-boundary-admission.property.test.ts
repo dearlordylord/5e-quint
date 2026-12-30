@@ -235,6 +235,7 @@ function isResourceOwningStatBlockProcedureBinding(
       unarmedStrike: () => true,
       multiattack: () => true,
       bonusActionOption: () => true,
+      bonusActionEffect: () => true,
       spellcasting: () => false,
       effectOccurrenceSource: () => false,
       emanationAura: () => false,

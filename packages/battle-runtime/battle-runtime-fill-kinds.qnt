@@ -42,6 +42,7 @@ module battleRuntimeFillKinds {
     | ShoveOutcomeFillKind
     | SkillChoiceFillKind
     | SpellCurseChoiceFillKind
+    | SpellShapeShiftFormChoiceFillKind
     | TurnConstraintSomaticSpellFailureOutcomeFillKind
     | SpellTargetAllocationFillKind
     | SpellTargetListFillKind

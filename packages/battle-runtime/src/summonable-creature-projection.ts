@@ -6,7 +6,10 @@ import {
   PositiveInteger,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import { StatBlockProcedureOrdinalSchema } from "@dnd/surface/surface/schema";
+import {
+  StatBlockProcedureOrdinalSchema,
+  StatBlockProcedureResourceOrdinalSchema,
+} from "@dnd/surface/surface/schema";
 import type { StatBlockLiteralValue } from "@dnd/surface/surface/types";
 
 import type { BattleStatBlockPresentationSource } from "./battle-runtime-context.ts";
@@ -49,7 +52,7 @@ function summonableCreatureProjection(
   cast: SummoningCast,
   creature: SettledCreature,
 ): SummonableCreatureProjection {
-  const { displayName, creatureType, traits, attacks } = creature;
+  const { displayName, creatureType, traits, attacks, bonusActions } = creature;
   const scores = creature.abilityScores;
   const abilityScores = {
     str: abilityScore(scores.str),
@@ -85,15 +88,29 @@ function summonableCreatureProjection(
         creature.size,
         creature.speeds,
       ),
-      procedures: attacks.map(({ attack }, index) => ({
-        kind: "attack",
-        section: "actions",
-        procedureOrdinal: procedureOrdinal(index),
-        attack,
-        resourceRefs: [],
-        ...optionalProperty("traitAttackRollModes", attackRollModes),
+      procedures: [
+        ...attacks.map(({ attack }, index) => ({
+          kind: "attack" as const,
+          section: "actions" as const,
+          procedureOrdinal: procedureOrdinal(index),
+          attack,
+          resourceRefs: [],
+          ...optionalProperty("traitAttackRollModes", attackRollModes),
+        })),
+        ...bonusActions.map(({ effect }, index) => ({
+          kind: "bonusActionEffect" as const,
+          section: "bonusActions" as const,
+          procedureOrdinal: procedureOrdinal(index),
+          effect,
+          resourceRefs: [resourceOrdinal(index)],
+        })),
+      ],
+      // No rest ends within a battle, so a Long Rest is any other rest.
+      resources: bonusActions.map((_bonusAction, index) => ({
+        ordinal: resourceOrdinal(index),
+        ownership: "each",
+        limit: { kind: "recharge_after_rest" },
       })),
-      resources: [],
     },
     presentation: {
       displayName,
@@ -102,13 +119,22 @@ function summonableCreatureProjection(
         ...optionalProperty("telepathy", telepathy(mechanics.control)),
       },
       traits: authoredTraitPresentations(traits ?? []),
-      orderedProcedures: attacks.map(({ name }, index) => ({
-        kind: "attack",
-        section: "actions",
-        procedureOrdinal: procedureOrdinal(index),
-        name,
-        resourceRefs: [],
-      })),
+      orderedProcedures: [
+        ...attacks.map(({ name }, index) => ({
+          kind: "attack" as const,
+          section: "actions" as const,
+          procedureOrdinal: procedureOrdinal(index),
+          name,
+          resourceRefs: [],
+        })),
+        ...bonusActions.map(({ name }, index) => ({
+          kind: "bonusActionEffect" as const,
+          section: "bonusActions" as const,
+          procedureOrdinal: procedureOrdinal(index),
+          name,
+          resourceRefs: [resourceOrdinal(index)],
+        })),
+      ],
       spellPresentationSources: [],
     },
   };
@@ -126,4 +152,10 @@ function telepathy(control: InlineCreatureMechanics["control"]) {
 
 function procedureOrdinal(index: number) {
   return StatBlockProcedureOrdinalSchema.make(PositiveInteger(index + 1));
+}
+
+function resourceOrdinal(index: number) {
+  return StatBlockProcedureResourceOrdinalSchema.make(
+    PositiveInteger(index + 1),
+  );
 }

@@ -123,6 +123,14 @@ describe("BattleSubject identity", () => {
       ),
       NonNegativeInteger(0),
     );
+    const statBlockProcedureRef = battleStatBlockProcedureExecutionRef(
+      battleStatBlockExecutionScopeRef(
+        battleId("runtime-command-battle"),
+        targetId,
+        battleExecutionScopeOrdinal(3),
+      ),
+      NonNegativeInteger(0),
+    );
     const effectRef = battleEffectExecutionRefForTest("runtime-command-effect");
     const areaId = "runtime-command-area";
     const runtimeCommandExtras = {
@@ -372,6 +380,11 @@ describe("BattleSubject identity", () => {
       directMount: { mountAction: "dash" },
       standMountFromProne: {},
       saveToStayMounted: {},
+      takeStatBlockBonusAction: {
+        mountId: targetId,
+        procedureRef: statBlockProcedureRef,
+      },
+      shareRegainedHitPoints: {},
       endAttachment: { effectRef, targetId },
     } as const satisfies Record<
       BattleRuntimeCommand,

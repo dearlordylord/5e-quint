@@ -26,6 +26,7 @@ import {
   startBattleSessionRight,
   statBlockCreatureInit,
 } from "../battle-runtime.test-support.ts";
+import { creatureReturnedToTrueForm } from "../active-effect/assumed-form.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import type { BattleHole, BattleState } from "../battle-state-execution.ts";
 import {
@@ -46,7 +47,7 @@ type Seed = Omit<
   "combatantId" | "selectedLoadout"
 >;
 
-const necklace = (beads: number): WornItem => ({
+export const necklace = (beads: number): WornItem => ({
   instanceId,
   unitId: unitId("magic_item_necklace_of_fireballs"),
   benefits: [
@@ -167,8 +168,8 @@ export function damageTo(
   return requireCombatant(before.state, id).hp - requireCombatant(after, id).hp;
 }
 
-export function beadsLeft(state: BattleState) {
-  const thrower = state.combatants.get(throwerId);
+export function beadsLeft(state: BattleState, wearerId = throwerId) {
+  const thrower = creatureReturnedToTrueForm(requireCombatant(state, wearerId));
   if (!isCharacterBattleCreatureState(thrower))
     throw new Error("Expected the necklace's wearer.");
   const [item] = thrower.origin.selectedLoadout.wornItems ?? [];

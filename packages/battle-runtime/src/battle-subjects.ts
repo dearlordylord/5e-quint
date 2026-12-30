@@ -225,6 +225,8 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "directMount",
   "standMountFromProne",
   "saveToStayMounted",
+  "takeStatBlockBonusAction",
+  "shareRegainedHitPoints",
   "escapeGrappleWithMovement",
   "interactWithObject",
   "pickUpHeldWeapon",
@@ -529,6 +531,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -1595,6 +1598,19 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("takeStatBlockBonusAction"),
+    /** The mount that takes it, as its rider directs. */
+    mountId: Schema.optionalKey(CombatantId),
+    procedureRef: BattleStatBlockProcedureExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("shareRegainedHitPoints"),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("escapeGrappleWithMovement"),
   }),
   BattleInteractWithObjectSubjectSchema,
@@ -2143,6 +2159,8 @@ function battleRuntimeCommandProcedureRefs(
       directMount: noProcedureExecutionReferences,
       standMountFromProne: noProcedureExecutionReferences,
       saveToStayMounted: noProcedureExecutionReferences,
+      takeStatBlockBonusAction: (value) => [value.procedureRef],
+      shareRegainedHitPoints: noProcedureExecutionReferences,
       escapeGrappleWithMovement: noProcedureExecutionReferences,
       interactWithObject: noProcedureExecutionReferences,
       pickUpHeldWeapon: noProcedureExecutionReferences,
@@ -2269,6 +2287,8 @@ export function battleSubjectProcedureRefsBelongToOwners(
         directMount: (v) => v.actorId,
         standMountFromProne: (v) => v.actorId,
         saveToStayMounted: (v) => v.actorId,
+        takeStatBlockBonusAction: (v) => v.mountId ?? v.actorId,
+        shareRegainedHitPoints: (v) => v.actorId,
         escapeGrappleWithMovement: (v) => v.actorId,
         interactWithObject: (v) => v.actorId,
         pickUpHeldWeapon: (v) => v.actorId,
@@ -2513,6 +2533,8 @@ function battleRuntimeCommandBoundExecutionReferences(
       directMount: noBoundExecutionReferences,
       standMountFromProne: noBoundExecutionReferences,
       saveToStayMounted: noBoundExecutionReferences,
+      takeStatBlockBonusAction: noBoundExecutionReferences,
+      shareRegainedHitPoints: noBoundExecutionReferences,
       escapeGrappleWithMovement: noBoundExecutionReferences,
       interactWithObject: noBoundExecutionReferences,
       pickUpHeldWeapon: noBoundExecutionReferences,
@@ -3158,10 +3180,17 @@ function runtimeCommandReferenceKey(
     "readiedMovementActorId" in command ? command.readiedMovementActorId : null,
     "readiedActorId" in command ? command.readiedActorId : null,
     "targetId" in command ? command.targetId : null,
+    directedMountKey(command),
     "reactorId" in command ? command.reactorId : null,
     "objectId" in command ? command.objectId : null,
     "weaponChange" in command ? JSON.stringify(command.weaponChange) : null,
   ];
+}
+
+function directedMountKey(
+  command: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+): CombatantId | null {
+  return "mountId" in command ? (command.mountId ?? null) : null;
 }
 
 function directedMoveRouteKey(

@@ -234,6 +234,7 @@ function describeCreatureLimitedUse(
       daily: ({ uses }) => `${uses}/day`,
       recharge: ({ minimumRoll }) => `recharge ${minimumRoll}–6`,
       recharge_after_rest: () => "recharge after rest",
+      recharge_after_long_rest: () => "recharge after a Long Rest",
     }),
   );
 }

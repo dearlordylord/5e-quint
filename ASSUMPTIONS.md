@@ -118,8 +118,11 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A183](docs/assumptions/turns-conditions-and-life.md#a183-the-table-can-end-a-battle-while-spells-and-features-still-last): The table can end a battle while spells and features still last
 - [A187](docs/assumptions/turns-conditions-and-life.md#a187-a-character-rights-itself-when-it-leaves-a-battle-unless-a-condition-it-keeps-holds-it): A character rights itself when it leaves a battle, unless a condition it keeps holds it
 - [A213](docs/assumptions/turns-conditions-and-life.md#a213-riding-the-steed-of-find-steed): Riding the steed of Find Steed
+- [A214](docs/assumptions/turns-conditions-and-life.md#a214-the-bonus-actions-and-life-bond-of-the-steed-of-find-steed): The Bonus Actions and Life Bond of the steed of Find Steed
 - [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 - [A216](docs/assumptions/turns-conditions-and-life.md#a216-creatures-made-from-remains-wait-for-orders-and-dodge-until-they-get-them): Creatures made from remains wait for orders, and Dodge until they get them
+- [A222](docs/assumptions/turns-conditions-and-life.md#a222-a-summoned-creature-whose-spell-lasts-disappears-the-moment-that-spell-ends): A summoned creature whose spell lasts disappears the moment that spell ends
+- [A223](docs/assumptions/turns-conditions-and-life.md#a223-phantom-steeds-mount-rolls-its-own-initiative-and-fades-with-its-rider-on-it): Phantom Steed's mount rolls its own Initiative, and fades with its rider on it
 
 ### Compelled Turns, Restricted Actions, and Banishment
 
@@ -187,6 +190,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
 - [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 - [A218](docs/assumptions/spells-items-weapons-and-classes.md#a218-the-table-shows-major-image-and-says-whom-physical-interaction-reveals-it-to): The table shows Major Image, and says whom physical interaction reveals it to
+- [A221](docs/assumptions/spells-items-weapons-and-classes.md#a221-what-a-creature-that-polymorph-turns-into-a-beast-keeps-and-what-ends): What a creature that Polymorph turns into a Beast keeps, and what ends
 
 ### Magic Items, Potions, and Wands
 

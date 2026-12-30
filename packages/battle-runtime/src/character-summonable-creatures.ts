@@ -20,7 +20,11 @@ import type { SummoningCast } from "./procedure-execution/spell-execution-vocabu
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import { admitStatBlockCombatantTemplate } from "./stat-block-combatant-admission.ts";
 import type { BattleStatBlockExecutionSource } from "./stat-block-execution-state.ts";
-import { spellPrintsItsCreature } from "./summonable-creature-mechanics.ts";
+import {
+  settledSpeeds,
+  spellNamesItsCreature,
+  spellPrintsItsCreature,
+} from "./summonable-creature-mechanics.ts";
 import { summonableCreatureProjections } from "./summonable-creature-projection.ts";
 
 /**
@@ -61,6 +65,14 @@ type SummonableStatBlock = {
   readonly presentation: BattleStatBlockPresentationSource;
 };
 
+function mechanicsOfSpell(
+  spellcasting: CharacterBattleSpellcastingState | undefined,
+  spellId: string,
+): SpellMechanics | undefined {
+  return authoredSpells(spellcasting).find(({ id }) => id === spellId)
+    ?.mechanics;
+}
+
 /** The Stat Block of each of the casting's forms, or null when it makes no creature. */
 function summonableStatBlocks(
   invocation: SpellPresentationSource["invocation"],
@@ -71,14 +83,16 @@ function summonableStatBlocks(
     invocation.procedure !== "creatureReanimation"
   )
     return null;
-  const { spell } = invocation;
-  const mechanics = authoredSpells(spellcasting).find(
-    ({ id }) => id === spell.id,
-  )?.mechanics;
+  const mechanics = mechanicsOfSpell(spellcasting, invocation.spell.id);
+  const catalog = spellcasting?.summonableStatBlocks ?? [];
   const statBlocks =
     invocation.procedure === "creatureSummoning"
-      ? printedStatBlocks(mechanics, invocation.summoningCast, spell.id)
-      : catalogStatBlocks(mechanics, spellcasting?.summonableStatBlocks);
+      ? (printedStatBlocks(
+          mechanics,
+          invocation.summoningCast,
+          invocation.spell.id,
+        ) ?? namedStatBlocks(mechanics, invocation.summoningCast, catalog))
+      : reanimatedStatBlocks(mechanics, catalog);
   /* v8 ignore next 2 -- @preserve -- Internal invariant: the spell was admitted from this source, with each creature it brings in. */
   if (statBlocks === null)
     throw new Error("A summoning spell names creatures that battle can run.");
@@ -107,19 +121,60 @@ function printedStatBlocks(
       );
 }
 
-/** The Stat Blocks the spell names. Each of its slots names the same ones. */
-function catalogStatBlocks(
+/** The Stat Block the spell names, with the Speeds it has in the spell. */
+function namedStatBlocks(
   mechanics: SpellMechanics | undefined,
-  catalog: readonly StatBlockRecord[] | undefined,
+  cast: SummoningCast,
+  catalog: readonly StatBlockRecord[],
+): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
+  if (
+    mechanics?.family !== "spawned_creature" ||
+    !spellNamesItsCreature(mechanics)
+  )
+    return null;
+  const { monsterId, overrides } = mechanics.creature;
+  const [named] = catalogStatBlock(catalog, monsterId);
+  return named === undefined
+    ? null
+    : withSpeedsOfSpell(named, overrides?.speeds, cast);
+}
+
+function withSpeedsOfSpell(
+  named: SummonableStatBlock,
+  speedsOfSpell: Parameters<typeof settledSpeeds>[0] | undefined,
+  cast: SummoningCast,
+): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
+  if (speedsOfSpell === undefined) return [named];
+  const speeds = settledSpeeds(speedsOfSpell, cast);
+  const { runtime, presentation } = named;
+  return speeds === null
+    ? null
+    : [
+        {
+          runtime: { ...runtime, statBlock: { ...runtime.statBlock, speeds } },
+          presentation,
+        },
+      ];
+}
+
+function catalogStatBlock(
+  catalog: readonly StatBlockRecord[],
+  monsterId: string,
+): readonly SummonableStatBlock[] {
+  const record = catalog.find(({ id }) => id === monsterId);
+  return record === undefined
+    ? []
+    : Option.toArray(Result.getSuccess(projectAuthoredStatBlock(record)));
+}
+
+/** The Stat Blocks the spell names. Each of its slots names the same ones. */
+function reanimatedStatBlocks(
+  mechanics: SpellMechanics | undefined,
+  catalog: readonly StatBlockRecord[],
 ): ReadonlyNonEmptyArray<SummonableStatBlock> | null {
   if (mechanics?.family !== "reanimated_creature") return null;
   const [first, ...others] = mechanics.menu[0].options.flatMap(
-    ({ monsterId }): readonly SummonableStatBlock[] => {
-      const record = catalog?.find(({ id }) => id === monsterId);
-      return record === undefined
-        ? []
-        : Option.toArray(Result.getSuccess(projectAuthoredStatBlock(record)));
-    },
+    ({ monsterId }) => catalogStatBlock(catalog, monsterId),
   );
   return first === undefined ? null : [first, ...others];
 }

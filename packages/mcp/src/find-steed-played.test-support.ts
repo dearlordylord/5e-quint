@@ -34,7 +34,7 @@ const PALADIN_WISHES: CharacterWishes = {
     "class_paladin",
   ],
   abilityScores: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 },
-  options: [...COMMON, "two_and_one:str:con"],
+  options: [...COMMON, "two_and_one:str:con", "cure_wounds"],
 };
 export const SORCERER_WISHES: CharacterWishes = {
   name: SORCERER,
@@ -107,6 +107,7 @@ const FormsSchema = Schema.Struct({
     }),
   ),
 });
+export const CELESTIAL = { creatureType: "celestial" };
 export const FEY = { creatureType: "fey" };
 export const FIEND = { creatureType: "fiend" };
 
@@ -135,6 +136,18 @@ export function findSteed(casting: "spellSlot" | "faithfulSteed") {
   let earlier = casting === "spellSlot" ? 0 : -1;
   return ({ label }: Act) => label === "Find Steed" && ++earlier === 1;
 }
+
+export const isBesideMount: Answer = (hole) =>
+  hole.mountReachRequest === undefined
+    ? undefined
+    : { spatialFacts: [hole.mountReachRequest] };
+
+/** Takes the act with this label. */
+export const does = (
+  table: Table,
+  label: string,
+  answers: readonly Answer[] = [],
+) => table.act((act) => act.label === label, answers);
 
 /** Ends the turn, and gives the battle at the start of the next one. */
 export const nextTurn = (table: Table): Promise<Played> =>

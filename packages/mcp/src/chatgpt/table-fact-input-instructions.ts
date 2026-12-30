@@ -48,6 +48,7 @@ import {
   STRAIGHT_MOVEMENT_INSTRUCTION,
   REANIMATED_CREATURES_INSTRUCTION,
   SUMMONED_CREATURE_INSTRUCTION,
+  TELEPORT_DESTINATION_INSTRUCTION,
   SUMMONED_CREATURE_ORDERS_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -77,6 +78,10 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: ({ kind }) => kind === "accompaniedTeleportation",
     instruction: ACCOMPANIED_TELEPORTATION_INSTRUCTION,
+  },
+  {
+    applies: ({ kind }) => kind === "teleportDestination",
+    instruction: TELEPORT_DESTINATION_INSTRUCTION,
   },
   {
     applies: ({ kind }) => kind === "simultaneousDamageOrder",

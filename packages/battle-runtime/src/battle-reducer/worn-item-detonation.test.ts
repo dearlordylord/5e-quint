@@ -51,6 +51,16 @@ import { battleStateWithMagicResistanceForTest } from "../magic-resistance.test-
 import { syntheticMarkedDamageFeature } from "../marked-secondary-damage.test-support.ts";
 import { withEnclosingBarrier } from "../resilient-sphere.test-support.ts";
 import { withMistCloudForm } from "../gaseous-form.test-support.ts";
+import {
+  formOf,
+  polymorphBattle,
+  polymorphed,
+  untilTurnOf,
+} from "../polymorph.test-support.ts";
+import {
+  spellCasterId,
+  spellTargetId,
+} from "../unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
@@ -61,6 +71,7 @@ import {
   nearId,
   farId,
   instanceId,
+  necklace,
   necklaceSession,
   throws,
   throwOf,
@@ -122,13 +133,16 @@ function thrown(
   };
 }
 
-function settledState({
+const settledState = (result: ReturnType<typeof thrown>["result"]) =>
+  settledSession(result).state;
+
+function settledSession({
   tag,
   ...result
-}: ReturnType<typeof thrown>["result"]): BattleState {
+}: ReturnType<typeof thrown>["result"]): BattleRuntimeSession {
   if (tag !== "settled" || !("session" in result))
     throw new Error(`Expected the throw to settle, got ${tag}.`);
-  return result.session.state;
+  return result.session;
 }
 
 function withCombatant(
@@ -342,6 +356,26 @@ describe("a Necklace of Fireballs", () => {
       thrown(session, [[throwerId, true]], { groups: sixes(8) }).result,
     );
     expect(damageTo(session, after, throwerId)).toBe(24);
+  });
+
+  // spells.md, "Polymorph": "The target's gear melds into the new form. The
+  // creature can't use or otherwise benefit from any of that equipment."
+  test("can't be thrown in Polymorph's form, which keeps the beads that are left", () => {
+    const opening = polymorphBattle({
+      selectedLoadout: { wornItems: [necklace(3)] },
+    });
+    const once = settledSession(
+      thrown(opening, [[spellTargetId, false]]).result,
+    );
+    const shifted = polymorphed(
+      untilTurnOf(once, spellCasterId),
+      "stat_block_ape",
+      spellCasterId,
+    );
+    expect(formOf(shifted, spellCasterId)).toBe("stat_block_ape");
+    const nextTurn = untilTurnOf(shifted, spellCasterId);
+    expect(throws(nextTurn)).toEqual([]);
+    expect(beadsLeft(nextTurn.state, spellCasterId)).toBe(2);
   });
 
   // spells.md, "Gaseous Form": the target "can't talk or manipulate objects".

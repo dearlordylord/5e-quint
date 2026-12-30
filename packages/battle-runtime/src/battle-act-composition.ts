@@ -91,6 +91,7 @@ import {
   creatureSpellProcedure,
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
+import { creatureInTrueForm } from "./active-effect/assumed-form.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
 import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
@@ -880,7 +881,7 @@ function statBlockProcedureOrIntrinsicPresentation(
   const presentations = statBlockProcedurePresentationsForActor(
     state,
     context,
-    subject.actorId,
+    statBlockProcedureHolderId(subject),
   );
   if (presentations === null) {
     return {
@@ -1035,6 +1036,20 @@ const TRAIT_LIGHT_NAMES = {
   brightLight: "Bright Light",
 } as const satisfies Record<BattleTraitLight, string>;
 
+/** Which steed the act is about, and whose. */
+function steedActSummary(
+  state: BattleState,
+  subject: RuntimeCommandSubject,
+): string | undefined {
+  if (subject.command === "saveToStayMounted")
+    return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
+  if (subject.command === "mountCreature") return `Mount ${subject.mountId}.`;
+  if (subject.command !== "shareRegainedHitPoints") return undefined;
+  const summonerId = state.combatants.get(subject.actorId)?.summoning
+    ?.summonerId;
+  return `Report how far ${subject.actorId} is from ${summonerId}, to share the Hit Points that ${summonerId} regained.`;
+}
+
 /** Which creature, aura or area the table reports on, and what it last reported. */
 function tableReportSummary(
   state: BattleState,
@@ -1042,8 +1057,6 @@ function tableReportSummary(
   subject: IntrinsicBattleSubject,
 ): string | undefined {
   if (subject.tag !== "runtimeCommand") return undefined;
-  if (subject.command === "saveToStayMounted")
-    return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
   if (subject.command === "reportLightExposure") {
     return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
   }
@@ -1060,7 +1073,7 @@ function tableReportSummary(
   if (subject.command === "reportSoundlessAreaOccupants") {
     return `Report which creatures are entirely inside the soundless area of ${subject.effectOwnerId}. Last report: ${reportedCreatures(subject.insideIds)}.`;
   }
-  return undefined;
+  return steedActSummary(state, subject);
 }
 
 function reportedCreatures(ids: readonly CombatantId[]): string {
@@ -1107,10 +1120,44 @@ export function battleProcedureSourceName(
     procedureRef,
   )?.spell;
   if (spell !== undefined) return spell.name;
+  return (
+    creatureProcedureName(state, context, sourceId, procedureRef) ??
+    creatureProcedureName(
+      battleWithCreatureInTrueForm(state, sourceId),
+      context,
+      sourceId,
+      procedureRef,
+    )
+  );
+}
+
+function creatureProcedureName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
   const source = state.combatants.get(sourceId);
   return isCharacterBattleCreatureState(source)
     ? characterFeatureName(source, context, procedureRef)
     : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/** What a creature started before a spell changed its form keeps its name. */
+function battleWithCreatureInTrueForm(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleState {
+  const creature = state.combatants.get(creatureId);
+  return creature?.trueForm === undefined
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(
+          creatureId,
+          creatureInTrueForm(creature),
+        ),
+      };
 }
 
 /**
@@ -1147,7 +1194,9 @@ export function battleHeldItemDefinitionId(
   sourceId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): UnitId | undefined {
-  const source = combatants.get(sourceId);
+  const creature = combatants.get(sourceId);
+  if (creature === undefined) return undefined;
+  const source = creatureInTrueForm(creature);
   if (!isCharacterBattleCreatureState(source)) return undefined;
   const { execution, heldConsumable, heldItemChargePool } = source.origin;
   const kind = characterProcedureBinding(execution, procedureRef)?.procedure
@@ -1255,7 +1304,7 @@ function statBlockProcedurePresentationText(
   const presentations = statBlockProcedurePresentationsForActor(
     state,
     context,
-    subject.actorId,
+    statBlockProcedureHolderId(subject),
   );
   if (presentations === null || Result.isFailure(presentations)) {
     return undefined;
@@ -1267,13 +1316,23 @@ function statBlockProcedurePresentationText(
     ? undefined
     : {
         label: presentation.label,
-        summary: `Use ${presentation.label}.`,
+        summary:
+          subject.tag === "runtimeCommand" && subject.mountId !== undefined
+            ? `Have the mount use ${presentation.label}.`
+            : `Use ${presentation.label}.`,
       };
 }
 
-function isStatBlockProcedurePresentationSubject(
-  subject: IntrinsicBattleSubject,
-): subject is
+/** The creature whose Stat Block has the procedure. */
+function statBlockProcedureHolderId(
+  subject: StatBlockProcedurePresentationSubject,
+): CombatantId {
+  return "mountId" in subject
+    ? (subject.mountId ?? subject.actorId)
+    : subject.actorId;
+}
+
+type StatBlockProcedurePresentationSubject =
   | Extract<
       IntrinsicBattleSubject,
       { readonly tag: "action"; readonly action: "multiattack" }
@@ -1284,11 +1343,21 @@ function isStatBlockProcedurePresentationSubject(
         readonly tag: "bonusAction";
         readonly action: "statBlockActionOption";
       }
-    > {
+    >
+  | Extract<
+      IntrinsicBattleSubject,
+      { readonly command: "takeStatBlockBonusAction" }
+    >;
+
+function isStatBlockProcedurePresentationSubject(
+  subject: IntrinsicBattleSubject,
+): subject is StatBlockProcedurePresentationSubject {
   return (
     (subject.tag === "action" && subject.action === "multiattack") ||
     (subject.tag === "bonusAction" &&
-      subject.action === "statBlockActionOption")
+      subject.action === "statBlockActionOption") ||
+    (subject.tag === "runtimeCommand" &&
+      subject.command === "takeStatBlockBonusAction")
   );
 }
 
@@ -1802,6 +1871,8 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   directMount: "Direct Mount",
   standMountFromProne: "Stand Mount Up",
   saveToStayMounted: "Stay Mounted Saving Throw",
+  takeStatBlockBonusAction: "Bonus Action",
+  shareRegainedHitPoints: "Share Regained Hit Points",
   escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
@@ -2430,8 +2501,10 @@ function spellPresentationSourceForProcedure(
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ) {
-  const actor = state.combatants.get(actorId);
-  if (actor === undefined) return undefined;
+  const creature = state.combatants.get(actorId);
+  if (creature === undefined) return undefined;
+  // Only its true form casts spells, and those it cast go on.
+  const actor = creatureInTrueForm(creature);
   if (isCharacterBattleCreatureState(actor))
     return spellPresentationSourceForCharacter(actor, context, procedureRef);
   const execution = creatureSpellProcedure(actor, procedureRef);
@@ -2530,7 +2603,9 @@ function spellPresentationInvocationForProcedure(
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): AuthoredSelectedSpellInvocation | undefined {
-  const actor = state.combatants.get(actorId);
+  const creature = state.combatants.get(actorId);
+  const actor =
+    creature === undefined ? undefined : creatureInTrueForm(creature);
   const direct = spellPresentationSourceForProcedure(
     state,
     context,

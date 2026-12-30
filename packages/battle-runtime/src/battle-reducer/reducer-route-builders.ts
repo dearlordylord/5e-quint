@@ -121,6 +121,7 @@ export function battleReducerRouteHolesForResolution(
 /** The use decision, order, option and healing pool touch kinds, each routed as itself. */
 const SHARED_HOLE_AND_FILL_ROUTE_KINDS = [
   "spellCurseChoice",
+  "spellShapeShiftFormChoice",
   "triggeredUseDecision",
   "simultaneousDamageOrder",
   "simultaneousEffectOrder",
