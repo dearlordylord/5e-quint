@@ -1,6 +1,9 @@
 import type { BattleSubject } from "./battle-subjects.ts";
-import type { BattleResolutionResult } from "./battle-state-execution.ts";
-import type { AdmittedActiveInterruptProcedure } from "./battle-reducer/interrupt-lifecycle.ts";
+import type {
+  AdmittedBattleResolutionInput,
+  BattleInterruptRouteOptions,
+  BattleResolutionResult,
+} from "./battle-state-execution.ts";
 import type { InterruptCheckpointIdentity } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 import type { CoreWaitBinding } from "./battle-core-wait.ts";
 
@@ -10,11 +13,17 @@ export type BattleProcedureSelection = {
   readonly subject: BattleSubject;
 };
 
+/** What a selected implementation is given at its first step and at each later one. */
+export type AdmittedSelectedProcedure = {
+  readonly input: AdmittedBattleResolutionInput;
+  readonly interruptRouteOptions: BattleInterruptRouteOptions;
+};
+
 export type BattleProcedureRoute = BattleProcedureSelection & {
   readonly checkpoint: InterruptCheckpointIdentity;
   readonly coreWaitBinding?: CoreWaitBinding;
   readonly resolve: (
-    admitted: AdmittedActiveInterruptProcedure,
+    admitted: AdmittedSelectedProcedure,
   ) => BattleResolutionResult;
 };
 

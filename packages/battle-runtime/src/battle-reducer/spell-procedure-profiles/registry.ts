@@ -105,6 +105,8 @@ import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 import type {
   RegisteredSpellProcedureExecution,
   SpellProcedureExecutionRegistry,
+  SelectedRelease,
+  SelectedReleaseExecution,
 } from "./execution-registry.ts";
 import type {
   SpellProcedureExecutionDeclaration,
@@ -123,6 +125,9 @@ import type {
   SpellProcedureMechanicsFacts,
 } from "./spell-mechanics-admission.ts";
 import { snapshotBattle } from "../battle-snapshot.ts";
+import { bindCorePause } from "../../battle-core-wait.ts";
+import { procedureRouteForInterrupt } from "../interrupt-lifecycle.ts";
+import { invalidResult } from "../result-helpers.ts";
 import { executeStoredGlyphSpellProcedure } from "./stored-glyph-resolution.ts";
 import {
   glyphDurableOccurrenceAdmission,
@@ -1294,6 +1299,37 @@ function registeredSpellProcedureExecution<P extends RegisteredSpellProcedure>(
   };
 }
 
+/**
+ * The release goes to the implementation that its checkpoint names. Without that
+ * implementation it is refused: no other one takes its place.
+ */
+function selectedReleaseExecution({
+  checkpoint,
+  route,
+}: SelectedRelease): SelectedReleaseExecution {
+  return {
+    resolve: (admitted) => {
+      const { state, subject } = admitted.input;
+      const selected = procedureRouteForInterrupt(checkpoint, subject, route);
+      const result =
+        selected === undefined ||
+        selected.id !== checkpoint.activeInterrupt?.procedureRouteId
+          ? invalidResult(
+              state,
+              "staleSubject",
+              "The selected procedure route is unavailable.",
+            )
+          : (bindCorePause(selected.resolve(admitted), selected) ??
+            invalidResult(
+              state,
+              "staleSubject",
+              "The selected Core call did not open its native response window.",
+            ));
+      return executionResultWithSnapshot(result, state);
+    },
+  };
+}
+
 function executionResultWithSnapshot(
   result: ReturnType<
     RegisteredSpellProcedureExecution<RegisteredSpellProcedure>["resolve"]
@@ -1312,12 +1348,24 @@ function executionResultWithSnapshot(
 export function registeredSpellProcedureExecutions(): SpellProcedureExecutionRegistry {
   const declarations: RegisteredSpellProcedureExecutionDeclarations =
     REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS;
+  const procedureExecution = <P extends RegisteredSpellProcedure>(
+    procedure: P,
+  ): RegisteredSpellProcedureExecution<P> =>
+    registeredSpellProcedureExecution(
+      declarations[procedure].execution,
+      registry,
+    );
+  function executionFor<P extends RegisteredSpellProcedure>(
+    procedure: P,
+  ): RegisteredSpellProcedureExecution<P>;
+  function executionFor(selected: SelectedRelease): SelectedReleaseExecution;
+  function executionFor(requested: RegisteredSpellProcedure | SelectedRelease) {
+    return typeof requested === "string"
+      ? procedureExecution(requested)
+      : selectedReleaseExecution(requested);
+  }
   const registry: SpellProcedureExecutionRegistry = {
-    executionFor: (procedure) =>
-      registeredSpellProcedureExecution(
-        declarations[procedure].execution,
-        registry,
-      ),
+    executionFor,
     resolveStoredGlyph: (resolution) =>
       executionResultWithSnapshot(
         executeStoredGlyphSpellProcedure(resolution, registry),
