@@ -1336,6 +1336,48 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     expectSlotsExpended(resolved.state, 1);
   });
 
+  test("an empty report sent before the hit doesn't answer Counterspell's question at the casting", () => {
+    const hit = ensnaringHit({
+      preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
+      targetSpellcasting: counterspellTargetSpellcasting(),
+    });
+    const ensnaring = withAttackHitEffectSpellUse({
+      state: hit.state.state,
+      subject: hit.subject,
+      fills: hit.fills,
+    });
+    const [target, ...atTheHit] = ensnaring.fills;
+    if (target === undefined) throw new Error("Expected the attack's target.");
+    const asked = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest(hit.state),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: hit.subject,
+        fills: [
+          target,
+          {
+            kind: "targetSpatialFacts",
+            holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+            spatialFacts: [],
+          },
+          ...atTheHit,
+        ],
+      },
+    });
+    expect(asked).toMatchObject({
+      tag: "needsHoles",
+      resolution: {
+        envelope: {
+          frontier: {
+            kind: "holes",
+            holes: [{ holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID }],
+          },
+        },
+      },
+    });
+  });
+
   test("through a host, after the declined Counterspell window, the save and the damage each sent alone cast it once and end the attack", () => {
     const hit = ensnaringHit({
       preparedSpells: [spellRecord(ensnaringStrikeUnitId)],

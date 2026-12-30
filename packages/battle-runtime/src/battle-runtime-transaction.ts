@@ -3463,10 +3463,14 @@ type DeferredCoreReturn = Extract<
 
 function settleAdmittedOperation(
   input: OperationToResolve,
-  operation: BattleRuntimeTransactionOperation,
+  submitted: BattleRuntimeTransactionOperation,
   invocation: InvocationReturnOwner | undefined,
   coreWait: CoreWaitOwner | undefined,
 ): BattleRuntimeInvocationResult {
+  const operation = withoutUnaskedEmptyReports({
+    ...input,
+    operation: submitted,
+  });
   const evaluated = resolveOperation({ ...input, operation });
   return evaluated.kind === "deferredCoreReturn"
     ? settleDeferredCoreReturn(
@@ -4434,14 +4438,10 @@ function unaskedFactIssue(
   const hole =
     sameId.find((candidate) => battleHoleAcceptsFill(candidate, fill)) ??
     sameId[0];
-  if (hole === undefined) {
-    if (tableFactsSaidBy(fill).length > 0) return unaskedAnswerIssue(fill);
-    // An empty report says that the table has nothing to report. It answers no
-    // question, so it needs none.
-    return fill.kind === "targetSpatialFacts"
-      ? null
-      : "No open question asks for this answer.";
-  }
+  if (hole === undefined)
+    return tableFactsSaidBy(fill).length === 0
+      ? "No open question asks for this answer."
+      : unaskedAnswerIssue(fill);
   // A roll asked again keeps what its answer said before.
   const standing =
     operation.kind === "ordinarySubject" &&
@@ -4536,12 +4536,46 @@ const answersOf = (
     ? acceptedFillsForInterrupt(operation.fill)
     : operation.fills;
 
-function operationUpToAnswer(
+/**
+ * Drops each empty table report that no open question asks for. It says that the
+ * table has nothing to report, which is no answer. Kept, it would stand for a
+ * question that is asked only later, such as Counterspell's at a hit.
+ */
+function withoutUnaskedEmptyReports(
+  input: OperationToResolve,
+): BattleRuntimeTransactionOperation {
+  const { operation } = input;
+  if (input.isReplay === true) return operation;
+  const unasked = answersOf(operation).findIndex((fill, index) => {
+    if (fill.kind !== "targetSpatialFacts" || fill.spatialFacts.length > 0)
+      return false;
+    const asked = questionsForAnswer(input, index);
+    return (
+      asked !== null &&
+      asked.holes.every(({ holeId }) => holeId !== fill.holeId)
+    );
+  });
+  return unasked === -1
+    ? operation
+    : withoutUnaskedEmptyReports({
+        ...input,
+        operation: operationWithAnswers(operation, (fills) =>
+          fills.filter((_, index) => index !== unasked),
+        ),
+      });
+}
+
+const operationUpToAnswer = (
   operation: BattleRuntimeTransactionOperation,
   index: number,
+) => operationWithAnswers(operation, (fills) => fills.slice(0, index));
+
+function operationWithAnswers(
+  operation: BattleRuntimeTransactionOperation,
+  change: (fills: readonly BattleFill[]) => readonly BattleFill[],
 ): BattleRuntimeTransactionOperation {
   if (operation.kind === "ordinarySubject")
-    return { ...operation, fills: operation.fills.slice(0, index) };
+    return { ...operation, fills: change(operation.fills) };
   const { value } = operation.fill;
   return value.kind === "decline"
     ? operation
@@ -4551,10 +4585,7 @@ function operationUpToAnswer(
           ...operation.fill,
           value: {
             ...value,
-            choice: {
-              ...value.choice,
-              fills: value.choice.fills.slice(0, index),
-            },
+            choice: { ...value.choice, fills: change(value.choice.fills) },
           },
         },
       };
