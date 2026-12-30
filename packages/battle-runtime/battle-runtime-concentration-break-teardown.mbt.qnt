@@ -176,21 +176,33 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   action afterCast(battle: ConcentrationBattle, slots: Slots, question: Question): bool =
     become(battle, qActing, false, true, slots, question)
 
+  // Some traces open on the second caster's next turn, with its own Bless on
+  // everybody, so that they reach what its next casting does to that Bless.
   action init = {
     nondet first = OPENING_HIT_POINTS.oneOf()
     nondet second = OPENING_HIT_POINTS.oneOf()
-    become(
-      {
-        first: standingCreature(first._1, first._2),
-        second: standingCreature(second._1, second._2),
-        blaster: standingCreature(BLASTER_HIT_POINTS, BLASTER_HIT_POINTS),
-      },
-      FirstCaster,
-      false,
-      false,
-      { first: SLOTS, second: SLOTS, blasterLevel5: SLOTS, blasterLevel9: SLOTS },
-      NoQuestion,
-    )
+    nondet secondHoldsBless = Set(true, false).oneOf()
+    val opened = {
+      first: standingCreature(first._1, first._2),
+      second: standingCreature(second._1, second._2),
+      blaster: standingCreature(BLASTER_HIT_POINTS, BLASTER_HIT_POINTS),
+    }
+    val slots = {
+      first: SLOTS,
+      second: SLOTS,
+      blasterLevel5: SLOTS,
+      blasterLevel9: SLOTS,
+    }
+    if (secondHoldsBless)
+      become(
+        afterSpellTakesHold(opened, SecondCaster, Bless, creatures),
+        SecondCaster,
+        false,
+        false,
+        casterSlotSpent(slots, SecondCaster),
+        NoQuestion,
+      )
+    else become(opened, FirstCaster, false, false, slots, NoQuestion)
   }
 
   pure def casterSlotSpent(slots: Slots, caster: Creature): Slots =

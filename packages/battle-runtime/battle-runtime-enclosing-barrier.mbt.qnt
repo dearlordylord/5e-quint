@@ -12,10 +12,10 @@ module battleRuntimeEnclosingBarrierMbt {
   // itself among them, teleport, cast Dispel Magic at a barrier or end its
   // Concentration, and whoever is enclosed can roll its barrier. The runtime
   // refuses the targets that the model refuses, offers each creature the targets
-  // that the model lets it reach and a spell with a lasting area only outside a
-  // barrier, and moves it as far as the model says. Some traces open with the
-  // wizard's barrier around the ally already, so that they reach what a second
-  // casting does to the first.
+  // that the model lets it reach and a spell with a lasting area only outside
+  // another caster's barrier, and moves it as far as the model says. Some traces
+  // open with the wizard's barrier around the ally already, so that they reach
+  // what a second casting does to the first.
 
   pure val WIZARD = "wizard"
   pure val SORCERER = "sorcerer"
@@ -55,6 +55,12 @@ module battleRuntimeEnclosingBarrierMbt {
     not(state.qSlotSpent),
   }
 
+  // Resilient Sphere and Web need Concentration, so the caster's earlier barrier
+  // is gone "the moment you start casting" (rules-glossary.md:455). It no longer
+  // stands between the caster and the targets or the area that it then picks.
+  pure def afterCastingStarts(state: BarrierWitnessState): Barriers =
+    afterConcentrationEnds(state.qBarriers, actor(state))
+
   pure def observed(state: BarrierWitnessState): BarrierWitnessState = {
     val turnOf = actor(state)
     val barriers = state.qBarriers
@@ -63,9 +69,9 @@ module battleRuntimeEnclosingBarrierMbt {
       ...state,
       qEnclosed: CREATURES.filter(creature => isEnclosed(barriers, creature)),
       qCastTargets: CREATURES.filter(creature =>
-        casts and canTarget(barriers, turnOf, creature, MediumSize)
+        casts and canTarget(afterCastingStarts(state), turnOf, creature, MediumSize)
       ),
-      qPlacesArea: casts and canPlaceArea(barriers, turnOf),
+      qPlacesArea: casts and canPlaceArea(afterCastingStarts(state), turnOf),
       qAttackTargets: CREATURES.exclude(Set(turnOf)).filter(creature =>
         not(state.qActed) and reaches(barriers, turnOf, creature)
       ),
@@ -111,7 +117,7 @@ module battleRuntimeEnclosingBarrierMbt {
       if (willing or target == actor(qState)) Willing
       else if (succeeds) SaveSucceeded
       else SaveFailed
-    val casts = canTarget(qState.qBarriers, actor(qState), target, MediumSize)
+    val casts = canTarget(afterCastingStarts(qState), actor(qState), target, MediumSize)
     qState' = observed({
       ...qState,
       qActed: casts,

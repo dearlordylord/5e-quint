@@ -196,6 +196,7 @@ import {
   resolveBonusActionSpellAct,
   resolveSpellAct,
 } from "./spell-act-questions.ts";
+import { battleThatActReaches } from "./spell-cast-declaration.ts";
 import { resolveReleaseSpellCreatedHeldObjectCommand } from "./spells-resolve-release.ts";
 import { resolveGrantedAreaSaveDamageActionCommand } from "./granted-area-save-damage.ts";
 import { resolveCompleteSuggestedActivity } from "./suggested-activity.ts";
@@ -592,13 +593,16 @@ export function resolveAdmittedBattleSubject(
   procedureRoute?: BattleProcedureRoute,
   moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(input, {
-    ...optionalProperty("moveDamageCallee", moveDamageCallee),
-    executionRegistry,
-    attackResolvers,
-    interruptRouteOptions,
-    ...optionalProperty("procedureRoute", procedureRoute),
-  });
+  return withoutConcentrationOfIncapacitated(
+    input.state,
+    resolveBattleSubjectInternal(input, {
+      ...optionalProperty("moveDamageCallee", moveDamageCallee),
+      executionRegistry,
+      attackResolvers,
+      interruptRouteOptions,
+      ...optionalProperty("procedureRoute", procedureRoute),
+    }),
+  );
 }
 
 /**
@@ -658,7 +662,8 @@ export function resolveAdmittedReplayContinuationSubject(
 /**
  * A spell that goes on after its caster dropped (ASSUMPTIONS.md A190) can start
  * Concentration that the drop has broken, even if the spell then wakes the
- * caster. It ends once the spell is done, not before a window that the spell
+ * caster. So can one whose start ended its caster's own Haste, which leaves the
+ * caster Incapacitated (spells.md:3083). It ends once the spell is done, not before a window that the spell
  * replays from.
  */
 function withoutConcentrationOfIncapacitated(
@@ -1457,18 +1462,19 @@ function turnActorIdsOf({
 function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const reached = battleThatActReaches(input.state, input.subject);
   const subjectIssue =
     awayFromBattlefieldSubjectIssue(input.state, input.subject) ??
-    enclosingBarrierSubjectIssue(input.state, input.subject);
+    enclosingBarrierSubjectIssue(reached, input.subject);
   if (subjectIssue !== null) {
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
   const fillIssue =
     awayFromBattlefieldFillIssue({
-      state: input.state,
+      state: reached,
       fills: input.fills,
       turnActorIds: turnActorIdsOf(input),
-    }) ?? enclosingBarrierFillIssue(input);
+    }) ?? enclosingBarrierFillIssue({ ...input, state: reached });
   return fillIssue === null
     ? null
     : invalidResult(input.state, "invalidFill", fillIssue);

@@ -16,6 +16,7 @@ import type {
   BattleSubject,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
 import {
   fillCreatureIds,
   subjectOwnTurnActorId,
@@ -221,15 +222,25 @@ const LASTING_AREA_PROCEDURES: Readonly<
 
 /**
  * Whether a barrier around the caster keeps it from putting the spell's area
- * down outside. An Emanation from the caster stays in the barrier with it.
+ * down outside. An Emanation from the caster stays in the barrier with it, and
+ * a barrier that this casting ends is gone by then.
  */
 export function enclosedCasterCannotPlaceArea(
+  state: BattleState,
   caster: BattleCreatureState,
   invocation: BattleExecutableSpellInvocation,
 ): boolean {
   return (
     creatureIsEnclosed(caster) &&
     invocation.procedure in LASTING_AREA_PROCEDURES &&
+    combatantIsEnclosed(
+      stateAfterConcentrationCastingStarts(
+        state,
+        caster.combatantId,
+        invocation,
+      ),
+      caster.combatantId,
+    ) &&
     !(
       "targeting" in invocation &&
       invocation.targeting.kind === "selfOriginEmanation"

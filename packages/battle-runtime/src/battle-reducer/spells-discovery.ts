@@ -12,7 +12,6 @@ import {
 import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
 import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
-import { broughtIntoReach } from "./spell-cast-declaration.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -345,25 +344,6 @@ function naturalSpellActTurnResourceAvailable(
   );
 }
 
-/**
- * The offer names the questions that the casting will ask, and only the targets
- * that its caster reaches before the old spell ends.
- */
-function battleThatCastingAsksOf(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation,
-): BattleState {
-  const started = stateAfterConcentrationCastingStarts(
-    state,
-    actorId,
-    invocation,
-  );
-  return broughtIntoReach(state, started, actorId).length === 0
-    ? started
-    : state;
-}
-
 export function discoverSupportedSpellInvocations(
   state: BattleState,
   actorId: CombatantId,
@@ -376,7 +356,7 @@ export function discoverSupportedSpellInvocations(
   const spellcastingPreventedByMagicSuppression =
     combatantInsideActiveMagicSuppressionEmanation(state, actorId);
   const invocations = supportedSpellActs(state, actor).filter(
-    (invocation) => !enclosedCasterCannotPlaceArea(actor, invocation),
+    (invocation) => !enclosedCasterCannotPlaceArea(state, actor, invocation),
   );
   const executionInvocations = invocations;
   const interruptionReactors =
@@ -426,7 +406,12 @@ export function discoverSupportedSpellInvocations(
       }
       return discoverRegisteredSpellProcedureCastAct(
         executionRegistry,
-        battleThatCastingAsksOf(state, actorId, executionInvocation),
+        // The offer names the questions that the casting will ask.
+        stateAfterConcentrationCastingStarts(
+          state,
+          actorId,
+          executionInvocation,
+        ),
         actorId,
         executionInvocation,
       );
@@ -613,7 +598,11 @@ function spellActWithTwinnedTargetCount(input: {
     );
     return discoverRegisteredSpellProcedureCastAct(
       input.executionRegistry,
-      input.state,
+      stateAfterConcentrationCastingStarts(
+        input.state,
+        input.actorId,
+        twinnedInvocation,
+      ),
       input.actorId,
       twinnedInvocation,
     )
@@ -759,16 +748,25 @@ function spellCastInitialHoles(
     invocation,
     metamagicApplications,
   });
+  const casting = stateAfterConcentrationCastingStarts(
+    state,
+    actorId,
+    invocation,
+  );
   // An attack with Flame Blade's blade casts nothing.
   const interruptionHole =
     invocation.procedure === "spellCreatedHeldObjectAttack"
       ? null
       : spellCastReactionFactsHole({
-          state,
+          state: casting,
           casterId: actorId,
           invocation,
           metamagicApplications,
-          reactors: interruptionReactors,
+          // The old spell may have held a creature that can react now.
+          reactors:
+            casting === state
+              ? interruptionReactors
+              : spellCastInterruptionReactionCapableReactors(casting),
         });
   // First, because the answer to another question can already finish the cast.
   return [

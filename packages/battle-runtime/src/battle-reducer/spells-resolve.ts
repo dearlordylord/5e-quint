@@ -2368,10 +2368,11 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
 
 /** Why the effects on the caster keep it from this spell act, or null. */
 function spellCasterStateIssue(
+  state: BattleState,
   actor: BattleCreatureState,
   invocation: BattleSpellProcedureExecution,
 ): string | null {
-  if (enclosedCasterCannotPlaceArea(actor, invocation))
+  if (enclosedCasterCannotPlaceArea(state, actor, invocation))
     return "The spell's area can't pass the barrier around its caster.";
   return spellInvocationCasterPrerequisiteIsMet(actor, invocation)
     ? null
@@ -2703,7 +2704,7 @@ function resolveSpellActInternal(
       "Action-time spell act no longer has its required runtime spell resource.",
     );
   }
-  const casterIssue = spellCasterStateIssue(actor, invocation);
+  const casterIssue = spellCasterStateIssue(input.state, actor, invocation);
   if (!spellAttackCommitAlreadyApplied && casterIssue !== null) {
     return invalidResult(input.state, "staleSubject", casterIssue);
   }

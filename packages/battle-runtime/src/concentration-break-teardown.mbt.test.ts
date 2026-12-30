@@ -125,7 +125,11 @@ const SECOND_CASTER_SLOT_LEVEL = 2;
 const BLASTER_HIT_POINTS = 80;
 
 const driverSchema = {
-  init: { first: mbtPickSchemas.unknown, second: mbtPickSchemas.unknown },
+  init: {
+    first: mbtPickSchemas.unknown,
+    second: mbtPickSchemas.unknown,
+    secondHoldsBless: mbtPickSchemas.bool,
+  },
   doCastBless: {
     onFirst: mbtPickSchemas.bool,
     onSecond: mbtPickSchemas.bool,
@@ -170,8 +174,12 @@ function createConcentrationDriver() {
       return play;
     };
     return {
-      init: ({ first, second }) => {
-        play = openedBattle(quintHitPoints(first), quintHitPoints(second));
+      init: ({ first, second, secondHoldsBless }) => {
+        const opened = openedBattle(
+          quintHitPoints(first),
+          quintHitPoints(second),
+        );
+        play = secondHoldsBless ? afterRoundOfSecondsBless(opened) : opened;
       },
       doCastBless: ({ onFirst, onSecond, onBlaster }) => {
         const on = { first: onFirst, second: onSecond, blaster: onBlaster };
@@ -323,6 +331,13 @@ function afterBless(
     ),
   );
 }
+
+/** The second caster's next turn, with its own Bless on everybody. */
+const afterRoundOfSecondsBless = (opened: BattlePlay): BattlePlay =>
+  CREATURES.reduce(
+    (play) => afterCommand(play, "endTurn"),
+    afterBless(afterCommand(opened, "endTurn"), CREATURES),
+  );
 
 function afterShieldOfFaith(play: BattlePlay, target: Creature): BattlePlay {
   const asked = begun(
@@ -1098,16 +1113,11 @@ describe("Concentration over several turns", () => {
     expect(concentrationShown(resisted)).toEqual(EVERYONE_UNAFFECTED);
   });
 
-  // rules-glossary.md:455. The random walks seldom come here, so each question
-  // of the new casting is asked once on purpose.
+  // rules-glossary.md:455. The random walks reach most of this, and each question
+  // of the new casting is asked here once on purpose.
   it("rolls the new casting without the caster's own ended spell", () => {
     const secondTurn = afterCommand(openedBattle(STURDY, STURDY), "endTurn");
-    const aRoundLater = (play: BattlePlay) =>
-      afterCommand(
-        afterCommand(afterCommand(play, "endTurn"), "endTurn"),
-        "endTurn",
-      );
-    const blessed = aRoundLater(afterBless(secondTurn, CREATURES));
+    const blessed = afterRoundOfSecondsBless(openedBattle(STURDY, STURDY));
     expect(projection(afterHoldPersonCast(blessed, "first"))).toEqual({
       question: "savingThrow",
       ability: "wis",

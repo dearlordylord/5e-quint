@@ -7,6 +7,7 @@
 // A casting that cannot be made never starts, whatever act the spell is a part
 // of. So the old spell still decides whether the new one can be cast, even when
 // the old spell is itself what forbids it, and it goes on after the refusal.
+// What a casting does once it has started is in casting-starts-then-acts.test.ts.
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   spendAction,
@@ -19,7 +20,6 @@ import {
   magicSuppressionEmanationEffectTemplateForTest,
   magicSuppressionEmanationMembershipForTest,
 } from "./antimagic-field.test-support.ts";
-import { combatantIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
 import { soundlessAreas } from "./battle-reducer/soundless-area.ts";
 import { SOUNDLESS_AREA_CAST_MESSAGE } from "./battle-reducer/soundless-area-spellcasting.ts";
 import { markSpellSlotExpendedThisTurn } from "./battle-reducer/spell-turn-resources.ts";
@@ -34,11 +34,7 @@ import type { BattleState } from "./battle-state-execution.ts";
 import {
   answersFor,
   CASTING_ROUTES,
-  isCast,
   offeredCasting,
-  routeCasterId,
-  routeTargetId,
-  sorcererWith,
   type CastingRoute,
   type CastingRouteName,
 } from "./casting-routes.test-support.ts";
@@ -46,10 +42,8 @@ import { withState } from "./confusion.test-support.ts";
 import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { play } from "./hunt-concentration-table.test-support.ts";
 import { battleAreaId, type CombatantId } from "./identity.ts";
-import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { silencedBy } from "./soundless-area.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type Hindrance = (state: BattleState, casterId: CombatantId) => BattleState;
 
@@ -77,28 +71,6 @@ const concentratingOn =
       }),
     };
   };
-
-/** The caster's own Resilient Sphere is around this creature. */
-function concentratingOnSphere(
-  state: BattleState,
-  casterId: CombatantId,
-  enclosedId: CombatantId,
-): BattleState {
-  const enclosed = withEnclosingBarrier(state, enclosedId, casterId);
-  const barrier = requireCombatant(enclosed, enclosedId).activeEffects.at(-1);
-  if (barrier?.kind !== "enclosingBarrier")
-    throw new Error("Expected the barrier.");
-  return {
-    ...enclosed,
-    combatants: new Map(enclosed.combatants).set(casterId, {
-      ...requireCombatant(enclosed, casterId),
-      concentration: {
-        sourceProcedureRef: barrier.sourceProcedureRef,
-        effectKind: "spellEffect",
-      },
-    }),
-  };
-}
 
 const withTurnResources =
   (
@@ -310,70 +282,6 @@ describe.each(ROUTE_NAMES)("a casting by %s", (name) => {
     if (act === undefined) throw new Error("Expected the casting.");
     const played = play(hindered, act.subject, answersFor(route));
     expect(soundlessAreas(played.session.state)).toEqual([]);
-  });
-});
-
-// spells.md:228: "To target something with a spell, a caster must have a clear
-// path to it". Nothing passes a Resilient Sphere, and the caster's own still
-// stands when it picks the targets of the spell that will end it.
-describe("a caster whose own Resilient Sphere stands", () => {
-  const holdPerson = CASTING_ROUTES["Magic action"];
-  // An area that stays can't be put down past the barrier.
-  test("around itself is refused Darkness", () => {
-    const route = sorcererWith("darkness", isCast);
-    const { casterId, session } = route;
-    const { act } = opening(route);
-    const hindered = withState(
-      session,
-      concentratingOnSphere(session.state, casterId, casterId),
-    );
-    expect(offeredCasting(hindered, route)).toBeUndefined();
-    const refused = cast(hindered, act);
-    expect(refused.tag).toBe("invalid");
-    expect(refused.resolution.session.state).toEqual(hindered.state);
-  });
-  test.each([
-    ["itself", routeCasterId],
-    ["the target", routeTargetId],
-  ])("around %s can target nobody past it", (_who, enclosedId) => {
-    const route = holdPerson();
-    const { casterId, session } = route;
-    const enclosing: Hindrance = (state) =>
-      concentratingOnSphere(state, casterId, enclosedId);
-    const hindered = withState(session, enclosing(session.state, casterId));
-    const act = offeredCasting(hindered, route);
-    const asked = act === undefined ? undefined : cast(hindered, act);
-    if (
-      asked?.tag !== "needsHoles" ||
-      asked.resolution.envelope.frontier.kind !== "holes"
-    )
-      throw new Error("Expected Hold Person to ask for its target.");
-    const { frontier } = asked.resolution.envelope;
-    const [question] = frontier.holes;
-    const offer = act?.initialHoles[0];
-    if (
-      question.kind !== "spellTargetList" ||
-      offer?.kind !== "spellTargetList"
-    )
-      throw new Error("Expected a target list.");
-    expect([offer.choices, question.choices]).toEqual([[casterId], [casterId]]);
-    const refused = submitToBattle(
-      asked.resolution.session,
-      asked.transaction,
-      {
-        kind: "ordinarySubject",
-        subject: frontier.replaySubject,
-        fills: [
-          spellTargetListFill(question, casterId, route.spellId, [
-            routeTargetId,
-          ]),
-        ],
-      },
-    );
-    if (refused.tag !== "invalid") throw new Error("Expected a refusal.");
-    const { state } = refused.resolution.session;
-    expect(combatantIsEnclosed(state, enclosedId)).toBe(true);
-    expect(requireCombatant(state, casterId).concentration).not.toBeNull();
   });
 });
 

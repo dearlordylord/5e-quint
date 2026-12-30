@@ -297,6 +297,7 @@ import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts"
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
+import { battleThatActReaches } from "./spell-cast-declaration.ts";
 
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -365,7 +366,10 @@ function discoverBattleActCandidatesInternal(
     ({ subject }) =>
       awayFromBattlefieldSubjectIssue(state, subject) === null &&
       mistCloudFormSubjectIssue(state, subject) === null &&
-      enclosingBarrierSubjectIssue(state, subject) === null,
+      enclosingBarrierSubjectIssue(
+        battleThatActReaches(state, subject),
+        subject,
+      ) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }

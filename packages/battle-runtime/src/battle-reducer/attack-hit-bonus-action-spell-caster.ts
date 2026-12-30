@@ -21,6 +21,7 @@ import {
   maybeOpenPostCastReadySpellCastWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
 } from "./interrupt-execution.ts";
+import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
   attackHitSpellCastReactionFactsHole,
@@ -230,9 +231,14 @@ export type AttackHitSpellCasting = {
  * yet; null when the window can open.
  */
 export function attackHitSpellCastReactionFactsAsked(
-  state: BattleState,
+  stateAtHit: BattleState,
   casting: AttackHitSpellCasting,
 ): BattleSpellCastReactionFactsHole | null {
+  const state = stateAfterConcentrationCastingStarts(
+    stateAtHit,
+    casting.casterId,
+    casting.invocation,
+  );
   return casting.reactionFacts === undefined
     ? attackHitSpellCastReactionFactsHole({
         state,
