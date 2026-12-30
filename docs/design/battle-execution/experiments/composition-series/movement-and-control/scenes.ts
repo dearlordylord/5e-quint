@@ -916,6 +916,14 @@ export const scenes: readonly Scene[] = [
     [[`${spikeLabel} guard attack (advantage)`, [3, 2]]],
   ),
   thornsThenGuard(
+    "the same hit while Unconscious, Shield not registered",
+    (m) => [m.zeroHitPoints, guardAttack()],
+    [
+      [`${spikeLabel} guard attack (advantage)`, [15, 12]],
+      [`${spikeLabel} guard damage weapon`, [2]],
+    ],
+  ),
+  thornsThenGuard(
     "Shield while Unconscious",
     (m) => [m.zeroHitPoints, guardAttack([shield])],
     [
