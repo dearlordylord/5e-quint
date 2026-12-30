@@ -8,7 +8,8 @@ import type { AvailableCharacterSession } from "./session-store.ts";
 
 /**
  * What the character always resists or is immune to: by its species and
- * features, as a battle applies them, and by the magic items it wears.
+ * features, as a battle applies them, and by the magic items it wears or
+ * holds.
  */
 export function characterPassiveDefenses(
   sheet: AvailableCharacterSession,

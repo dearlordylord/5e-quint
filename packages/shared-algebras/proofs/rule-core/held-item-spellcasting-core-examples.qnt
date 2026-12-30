@@ -146,7 +146,8 @@ module heldItemSpellcastingCoreExamples {
 
   run heldItemProtectsItsHolderTest = {
     val staff = wandWith(10)
-    def taken(magicItem) = damageToHolder(magicItem, true, false, 9)
+    val awake = { unconscious: false, insideAntimagic: false }
+    def taken(magicItem) = damageToHolder(magicItem, awake, true, false, 9)
     val rollOwed = { ...staff, charges: LastChargeRollOwed }
     assert(all {
       taken(staff) == 4,
@@ -156,9 +157,11 @@ module heldItemSpellcastingCoreExamples {
       taken(afterLastChargeRoll(rollOwed, 1)) == 9,
       taken({ ...staff, held: false }) == 9,
       taken({ ...staff, attunementMet: false }) == 9,
-      damageToHolder(staff, false, false, 9) == 9,
-      damageToHolder(staff, true, true, 9) == 4,
-      damageToHolder({ ...staff, held: false }, true, true, 9) == 4,
+      damageToHolder(staff, { ...awake, unconscious: true }, true, false, 9) == 9,
+      damageToHolder(staff, { ...awake, insideAntimagic: true }, true, false, 9) == 9,
+      damageToHolder(staff, awake, false, false, 9) == 9,
+      damageToHolder(staff, awake, true, true, 9) == 4,
+      damageToHolder({ ...staff, held: false }, awake, true, true, 9) == 4,
     })
   }
 

@@ -8662,7 +8662,7 @@
         "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
         "packages/character-battle-runtime/character-battle-held-item-resistance.mbt.qnt"
       ],
-      "reason": "A charged item that its holder has in hand halves damage of the types its record names, once with any other Resistance to them. That asks for the Attunement the item requires and for no charge, so it lasts through the last charge until the item is destroyed, leaves the hand or merges with a Wild Shape form. The Character Sheet lists the damage types, and Battle asks at each instance of damage.",
+      "reason": "A charged item that its holder has in hand halves damage of the types its record names, once with any other Resistance to them. That asks for the Attunement the item requires and for no charge, so it lasts through the last charge until the item is destroyed, leaves the hand or merges with a Wild Shape form. An Unconscious holder has dropped it, and inside an Antimagic Field it doesn't work. The Character Sheet lists the damage types, and Battle asks at each instance of damage.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-equipment.ts",
@@ -8673,7 +8673,9 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Staff of Fire",
         ".references/srd-5.2.1/equipment.md#Attunement",
-        ".references/srd-5.2.1/rules-glossary.md#Resistance"
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
+        ".references/srd-5.2.1/spells.md#Antimagic Field"
       ],
       "title": "Held charged item gives its holder Resistance to damage"
     },
@@ -19290,7 +19292,7 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Random fights of a character holding a staff of one to four charges, attuned to it or not: castings from the staff, one over the holder itself, the roll for the last charge, and an enemy's Fire and Lightning damage, checked against the held item model through the Hit Points, the charges, the roll owed, the destruction and the Resistance.",
+      "evidence": "Random fights of a character holding a staff of one to four charges, attuned to it or not: castings from the staff, one over the holder itself, the roll for the last charge, and an enemy's Fire and Lightning damage, until the holder falls Unconscious, checked against the held item model through the Hit Points, the charges, the roll owed, the destruction and the Resistance.",
       "obligationIds": ["BATTLE.ITEM.HELD_ITEM_RESISTANCE"],
       "ownerPath": "packages/character-battle-runtime/character-battle-held-item-resistance.mbt.qnt",
       "role": "mbt-fixture"

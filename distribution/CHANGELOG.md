@@ -1901,7 +1901,8 @@
   Wall of Fire with the holder's own spell save DC, for a Druid, Sorcerer, Warlock
   or Wizard attuned to it. While it is in hand it also gives that holder
   Resistance to Fire damage, with or without charges left, in battle and in the
-  Character Sheet's `damageResistances`.
+  Character Sheet's `damageResistances`. In battle it ends when the holder falls
+  Unconscious, and it doesn't work inside an Antimagic Field.
 - Owned equipment can carry `weaponDawnUses`: how many copies of a magic weapon
   have spent a use that returns at dawn. Settling a battle records the bolts it
   spent, and `applyCharacterSheetWeaponDawnReset` gives them back for an

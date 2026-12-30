@@ -23,6 +23,10 @@
 //   spellcasting ability modifier is +0 for the item".
 // - .references/srd-5.2.1/magic-items.md#Staff of Fire: "You have Resistance to
 //   Fire damage while you hold this staff."
+// - .references/srd-5.2.1/rules-glossary.md#Unconscious: "you drop whatever
+//   you're holding."
+// - .references/srd-5.2.1/spells.md#Antimagic Field: "Magical properties of
+//   magic items don't work inside the aura or on anything inside it."
 //
 // Scope: which castings an item offers its holder, what one costs, what the item
 // changes about the spell, the roll its last charge asks for, and when an item
@@ -50,6 +54,8 @@ module heldItemSpellcastingCore {
     attunementMet: bool,
     rollsForLastCharge: bool,
   }
+
+  type ItemHolder = { unconscious: bool, insideAntimagic: bool }
 
   type CastingComponents = {
     verbal: bool,
@@ -153,19 +159,24 @@ module heldItemSpellcastingCore {
 
   // Holding the item is all it asks for besides Attunement, so its charges don't
   // matter while it exists. A second Resistance to the same damage adds nothing.
-  pure def protectsHolder(magicItem: HeldCastingItem): bool = all {
+  // An Unconscious holder has dropped it, and in an Antimagic Field its magic
+  // doesn't work.
+  pure def protectsHolder(magicItem: HeldCastingItem, holder: ItemHolder): bool = all {
     magicItem.held,
+    not(holder.unconscious),
+    not(holder.insideAntimagic),
     magicItem.attunementMet,
     magicItem.charges != ItemDestroyed,
   }
 
   pure def damageToHolder(
     magicItem: HeldCastingItem,
+    holder: ItemHolder,
     itemResistsType: bool,
     resistedOtherwise: bool,
     amount: int
   ): int =
-    if (resistedOtherwise or (itemResistsType and protectsHolder(magicItem))) amount / 2
+    if (resistedOtherwise or (itemResistsType and protectsHolder(magicItem, holder))) amount / 2
     else amount
 
   pure def lastChargeRollOwed(magicItem: HeldCastingItem): bool =

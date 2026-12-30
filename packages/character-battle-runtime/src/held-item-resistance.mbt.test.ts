@@ -29,6 +29,7 @@ import {
   isCasting,
   roll,
   runtimeCommandAct,
+  takesOrdinaryDamage,
   wizard,
 } from "./charged-item-sdk.test-support.ts";
 import { settle } from "./potion-sdk.test-support.ts";
@@ -96,7 +97,7 @@ function casts(
     );
   });
   if (cast === undefined) throw new Error(`Expected ${spellId}.`);
-  return settle(session, cast.subject, answers);
+  return settle(session, cast.subject, answers, [takesOrdinaryDamage]);
 }
 
 /** Seven ones and this face. */
@@ -114,7 +115,7 @@ test(
       chargedItemBattle(
         holder,
         { item: "magic_item_staff_of_fire", charges, attuned },
-        { enemy },
+        { enemy, currentHp: 16 },
       ).session;
     const driver = defineDriver(driverSchema, () => {
       let session = battle(1, true);

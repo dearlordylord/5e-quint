@@ -34469,7 +34469,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Held item spellcasting examples cover the charges of the staff's three spells, and the damage its holder takes with charges, without any, with the last-charge roll owed and after both results, with the staff out of hand or unattuned, and with Resistance from elsewhere.",
+      "note": "Held item spellcasting examples cover the charges of the staff's three spells, and the damage its holder takes with charges, without any, with the last-charge roll owed and after both results, with the staff out of hand or unattuned, with its holder Unconscious or inside an Antimagic Field, and with Resistance from elsewhere.",
       "profileIds": [
         "magic-item.held-charge-spellcasting",
         "magic-item.held-damage-resistance"
@@ -34478,7 +34478,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Runtime witnesses cover the published staff from a character's owned copy: each spell and its charges, the holder's own save DC, Concentration on Wall of Fire, half of a Fireball's damage for the attuned holder only, Resistance after the last charge until a 1 on the d20, the staff on the ground in a Wild Shape form, an Attunement that death ends, and the damage type on the Character Sheet.",
+      "note": "Runtime witnesses cover the published staff from a character's owned copy: each spell and its charges, the holder's own save DC, Concentration on Wall of Fire, half of a Fireball's damage for the attuned holder only, Resistance after the last charge until a 1 on the d20, the staff on the ground in a Wild Shape form, an Attunement that death ends, a holder who falls Unconscious or is inside an Antimagic Field, and the damage type on the Character Sheet.",
       "profileIds": [
         "magic-item.held-charge-spellcasting",
         "magic-item.held-damage-resistance"
@@ -83635,6 +83635,14 @@
           {
             "followUpTaskId": "GH-648",
             "mechanic": "wielding the staff as a nonmagical Quarterstaff or using it as an Arcane Focus"
+          },
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "the staff on the ground after its Unconscious holder dropped it: a holder who wakes has it in hand again, like every other held item"
+          },
+          {
+            "followUpTaskId": "GH-648",
+            "mechanic": "the Resistance of a Druid whose Wild Shape form holds the staff in limbs that can handle objects"
           }
         ],
         "profileIds": [
@@ -83644,7 +83652,7 @@
         ],
         "supportedMechanics": [
           "Held by its attuned owner, a Druid, Sorcerer, Warlock or Wizard, the staff casts Burning Hands at level 1 for 1 of its 10 charges, Fireball at level 3 for 3 and Wall of Fire at level 4 for 4, with a Magic action, the holder's own spell save DC and no Spell Slot or components.",
-          "It gives its attuned holder Resistance to Fire damage, with or without charges left.",
+          "It gives its attuned holder Resistance to Fire damage, with or without charges left, but not to an Unconscious holder or inside an Antimagic Field.",
           "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the staff.",
           "The Character Sheet regains 1d6 + 4 charges at dawn, up to 10."
         ],

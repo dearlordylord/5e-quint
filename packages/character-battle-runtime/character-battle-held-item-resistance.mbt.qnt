@@ -15,7 +15,7 @@ module characterBattleHeldItemResistanceMbt {
     { minimumLevel: 1, maximumLevel: 1, chargesAtMinimum: 1, chargesPerHigherLevel: 0 }
   pure val FIREBALL =
     { minimumLevel: 3, maximumLevel: 3, chargesAtMinimum: 3, chargesPerHigherLevel: 0 }
-  pure val HIT_POINTS = 32
+  pure val HIT_POINTS = 16
   // An enemy of level 5 has this many level 3 slots.
   pure val ENEMY_SLOTS = 2
 
@@ -38,17 +38,25 @@ module characterBattleHeldItemResistanceMbt {
   var fight: Fight
   var qState: HeldResistanceWitnessState
 
+  pure def holderOf(now: Fight): ItemHolder = {
+    unconscious: now.hp == 0,
+    insideAntimagic: false,
+  }
+
+  pure def burned(now: Fight, isFire: bool, amount: int): int = {
+    val left = now.hp - damageToHolder(now.staff, holderOf(now), isFire, false, amount)
+    if (left < 0) 0 else left
+  }
+
   pure def observed(now: Fight): HeldResistanceWitnessState = {
     qHp: now.hp,
     qCharges: chargesRemaining(now.staff),
     qRollOwed: lastChargeRollOwed(now.staff),
     qDestroyed: now.staff.charges == ItemDestroyed,
-    qResistsFire: protectsHolder(now.staff),
+    qResistsFire: protectsHolder(now.staff, holderOf(now)),
   }
 
   action becomes(after: Fight): bool = all {
-    // A holder with 0 Hit Points is another rule's business.
-    after.hp > 0,
     fight' = after,
     qState' = observed(after),
   }
@@ -70,7 +78,9 @@ module characterBattleHeldItemResistanceMbt {
     })
   }
 
+  // A holder with 0 Hit Points has dropped the staff, and the fight stops there.
   action doStaffBurningHands = all {
+    fight.hp > 0,
     fight.holdersTurn,
     fight.actionLeft,
     canCastFromItem(fight.staff, BURNING_HANDS, 1),
@@ -85,13 +95,14 @@ module characterBattleHeldItemResistanceMbt {
   action doStaffFireball = {
     nondet face = 1.to(6).oneOf()
     all {
+      fight.hp > 0,
       fight.holdersTurn,
       fight.actionLeft,
       canCastFromItem(fight.staff, FIREBALL, 3),
       becomes({
         ...fight,
         staff: afterItemCasting(fight.staff, FIREBALL, 3),
-        hp: fight.hp - damageToHolder(fight.staff, true, false, 7 + face),
+        hp: burned(fight, true, 7 + face),
         actionLeft: false,
       }),
     }
@@ -100,24 +111,27 @@ module characterBattleHeldItemResistanceMbt {
   action doLastChargeRoll = {
     nondet die = Set(1, 2, 20).oneOf()
     all {
+      fight.hp > 0,
       lastChargeRollOwed(fight.staff),
       becomes({ ...fight, staff: afterLastChargeRoll(fight.staff, die) }),
     }
   }
 
   action doEndTurn = all {
+    fight.hp > 0,
     turnCanEnd(fight.staff),
     becomes({ ...fight, holdersTurn: not(fight.holdersTurn), actionLeft: true }),
   }
 
   pure def struck(now: Fight, isFire: bool, amount: int): Fight = {
     ...now,
-    hp: now.hp - damageToHolder(now.staff, isFire, false, amount),
+    hp: burned(now, isFire, amount),
     actionLeft: false,
     enemySlots: now.enemySlots - 1,
   }
 
   action enemyCasts(isFire: bool, face: int): bool = all {
+    fight.hp > 0,
     not(fight.holdersTurn),
     fight.actionLeft,
     fight.enemySlots > 0,

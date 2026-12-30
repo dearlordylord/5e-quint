@@ -216,6 +216,13 @@ export const failedSaveOf =
     };
   };
 
+/** An Orc doesn't use Relentless Endurance, and falls. */
+export const takesOrdinaryDamage: Answer = (holes) => ({
+  kind: "attackDamageDisposition",
+  holeId: requireHoleFromList(holes, "attackDamageDisposition").holeId,
+  value: { kind: "ordinaryDamage" },
+});
+
 /** Where one of the frightened Fighter's weapon and Shield lands. */
 export const drops: Answer = (holes) => ({
   kind: "compelledDropPosition",

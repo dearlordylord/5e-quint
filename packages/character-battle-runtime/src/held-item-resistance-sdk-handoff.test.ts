@@ -7,6 +7,7 @@ import { battleAreaId } from "@dnd/battle-runtime";
 import { abilityScore, DAMAGE_TYPES } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { combatantHasDamageResistance } from "../../battle-runtime/src/battle-reducer/damage-helpers.ts";
+import { withAntimagicField } from "../../battle-runtime/src/battle-reducer/worn-item-detonation.test-support.ts";
 import { withKilledCreature } from "../../battle-runtime/src/revivify.test-support.ts";
 import {
   chargePool,
@@ -21,6 +22,7 @@ import {
   ownCasting,
   roll,
   runtimeCommandAct,
+  takesOrdinaryDamage,
   wildShapeWithItem,
   wizard,
   type Holding,
@@ -181,6 +183,34 @@ describe("a Staff of Fire", () => {
       expect(lostHp(enemyTurn, burned, holderId)).toBe(taken);
     },
   );
+
+  // SRD 5.2.1 rules-glossary.md, "Unconscious": "you drop whatever you're holding."
+  test("stops protecting a holder who falls Unconscious", () => {
+    const { session } = chargedItemBattle(wizard(), staff(), {
+      currentHp: 4,
+      enemy: wizard("fireball"),
+    });
+    const enemyTurn = endTurn(session);
+    // Half of 8 is as much as the holder has left.
+    const fallen = settle(enemyTurn, ownCasting(enemyTurn).subject, [
+      failedSaveOf(holderId),
+      eightOnes,
+      takesOrdinaryDamage,
+    ]);
+    expect(lostHp(enemyTurn, fallen, holderId)).toBe(4);
+    expect(resisted(enemyTurn)).toEqual(["fire"]);
+    expect(resisted(fallen)).toEqual([]);
+  });
+
+  // spells.md, "Antimagic Field": "Magical properties of magic items don't work
+  // inside the aura or on anything inside it."
+  test("neither protects nor casts inside an Antimagic Field", () => {
+    const { session } = chargedItemBattle(wizard(), staff());
+    const inside = withAntimagicField(session, holderId);
+    expect(resisted(inside)).toEqual([]);
+    expect(itemCasts(inside)).toEqual([]);
+    expect(resisted(withAntimagicField(session, enemyId))).toEqual(["fire"]);
+  });
 
   test("stops protecting a holder who drops it", () => {
     const { session } = chargedItemBattle(wizard(), staff(), {
