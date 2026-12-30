@@ -1,3 +1,4 @@
+import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
@@ -150,11 +151,15 @@ export function resolveBattleInterrupt({
 export function resolveBattleInterruptForRuntimeSession(
   session: import("./battle-runtime-context.ts").BattleRuntimeSession,
   fill: BattleInterruptDecisionFill,
+  returnToOwner?: (
+    input: Parameters<ResumeInterruptContinuation>[0],
+  ) => BattleResolutionResult | undefined,
 ): BattleResolutionResult {
   return resolveComposedBattleInterrupt({
     state: session.state,
     fill,
     battleObserverSenses: battleObserverSensesForContext(session.context),
+    ...optionalProperty("returnToOwner", returnToOwner),
   });
 }
 

@@ -1,3 +1,4 @@
+import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
@@ -851,11 +852,18 @@ const asksIfLinkedDefenseEnds = (
 
 export function resolveBattleRuntimeInterrupt(input: {
   readonly session: BattleRuntimeSession;
+  readonly returnToOwner?: (
+    input: Parameters<ResumeInterruptContinuation>[0],
+  ) => BattleResolutionResult | undefined;
   readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
+    resolveBattleInterruptForRuntimeSession(
+      input.session,
+      input.fill,
+      input.returnToOwner,
+    ),
     "interrupt",
   );
 }

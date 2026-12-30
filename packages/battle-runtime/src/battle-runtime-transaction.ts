@@ -1,3 +1,4 @@
+import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
@@ -2925,6 +2926,7 @@ function appendPendingReplayOperation(
 
 export function settleBattleRuntimeTransaction(input: {
   readonly session: BattleRuntimeSession;
+  readonly ordinaryProcedureReturn?: ResumeInterruptContinuation;
   readonly transaction: BattlePendingTransaction | null;
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
@@ -3205,6 +3207,7 @@ function acceptedOperationBeforeInvalid(
 
 type OperationToResolve = {
   readonly session: BattleRuntimeSession;
+  readonly ordinaryProcedureReturn?: ResumeInterruptContinuation;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly operation: BattleRuntimeTransactionOperation;
@@ -3528,7 +3531,32 @@ function resolveOperationAnswers(
 ): BattleRuntimeResolutionResult {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
-      resolveBattleRuntimeInterrupt({ session: input.session, fill }),
+      resolveBattleRuntimeInterrupt({
+        session: input.session,
+        fill,
+        ...(input.ordinaryProcedureReturn === undefined
+          ? {}
+          : {
+              returnToOwner: (
+                returned: Parameters<ResumeInterruptContinuation>[0],
+              ) => {
+                const owner = input.pendingData;
+                if (
+                  owner === null ||
+                  owner.checkpointOwnership.tag !== "interruptFrontier" ||
+                  owner.checkpointOwnership.checkpoint !==
+                    returned.checkpoint ||
+                  returned.continuation.kind !== "replay" ||
+                  !sameBattleSubject(
+                    owner.subject,
+                    returned.continuation.subject,
+                  )
+                )
+                  return undefined;
+                return input.ordinaryProcedureReturn?.(returned);
+              },
+            }),
+      }),
     ),
     Match.when({ kind: "ordinarySubject" }, ({ subject, fills }) => {
       if (input.transaction === null) {

@@ -1,3 +1,6 @@
+import * as attackResolution from "./battle-reducer/attack-resolution.ts";
+import { invalidResult } from "./battle-reducer/result-helpers.ts";
+import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -131,11 +134,15 @@ function table(saved: boolean) {
     operation: Parameters<
       typeof settleBattleRuntimeTransaction
     >[0]["operation"],
+    ordinaryProcedureReturn?: ResumeInterruptContinuation,
   ) => {
     const result = settleBattleRuntimeTransaction({
       session: current,
       transaction,
       operation,
+      ...(ordinaryProcedureReturn === undefined
+        ? {}
+        : { ordinaryProcedureReturn }),
     });
     if (result.tag !== "needsHoles" && result.tag !== "settled")
       throw new Error(`Unexpected refusal: ${JSON.stringify(result)}`);
@@ -206,19 +213,22 @@ function table(saved: boolean) {
       answer(roll(value, "normal"));
       total = value;
     },
-    shield() {
+    shield(ordinaryProcedureReturn?: ResumeInterruptContinuation) {
       if (
         latest.tag !== "needsHoles" ||
         latest.resolution.envelope.frontier.kind !== "interruptDecision"
       )
         throw new Error("Expected Shield's attackHit window.");
-      commit({
-        kind: "interruptDecision",
-        fill: interruptDecisionFill(
-          latest.resolution.envelope.frontier.decisionHole,
-          castReactionSpell(wizardId, current.state),
-        ),
-      });
+      commit(
+        {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(
+            latest.resolution.envelope.frontier.decisionHole,
+            castReactionSpell(wizardId, current.state),
+          ),
+        },
+        ordinaryProcedureReturn,
+      );
     },
     damage() {
       answer(simultaneousEffectOrderFill(hole("simultaneousEffectOrder")));
@@ -366,4 +376,44 @@ test.each(
     });
   },
   MBT_TEST_TIMEOUT_MS,
+);
+
+test.each(
+  [false, true].flatMap((saved) => [14, 15].map((total) => ({ saved, total }))),
+)(
+  "D1 ordinary owner receives the actual Shield return %j",
+  ({ saved, total }) => {
+    const battle = table(saved);
+    battle.invalid();
+    battle.roll(total);
+    const hitCheck = vi.spyOn(
+      attackResolution,
+      "attackRollHitsWithCriticalThreshold",
+    );
+    const returnToOwner = vi.fn<ResumeInterruptContinuation>((returned) => {
+      expect(returned.handledInterruptOccurrence.trigger).toBe("attackHit");
+      expect(returned.state.interruptStack).toHaveLength(0);
+      const target = returned.state.combatants.get(wizardId);
+      expect(target?.reactionAvailable).toBe(false);
+      if (target?.origin.kind !== "character")
+        throw new Error("Expected Shield caster.");
+      expect(target.origin.spellcasting?.spellSlots[0].expended).toBe(1);
+      expect(returned.state.currentTurnResources.brutalStrike.kind).toBe(
+        "pending",
+      );
+      expect(returned.state.currentTurnResources.attackRollMadeThisTurn).toBe(
+        true,
+      );
+      return invalidResult(
+        returned.state,
+        "invalidFill",
+        "D1 owner handback reached",
+      );
+    });
+    expect(() => battle.shield(returnToOwner)).toThrow(
+      /D1 owner handback reached/,
+    );
+    expect(returnToOwner).toHaveBeenCalledOnce();
+    expect(hitCheck).not.toHaveBeenCalled();
+  },
 );

@@ -59,7 +59,11 @@ import {
   spendOpportunityAttackReaction,
   spendReaction,
 } from "./interrupt-execution.ts";
-import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
+import {
+  copyInterruptCheckpointIdentity,
+  interruptCheckpointIdentity,
+  type InterruptCheckpointIdentity,
+} from "./interrupt-checkpoint-identity.ts";
 import { interruptAttackExecutionSelectionsEqual } from "./movement-speed.ts";
 import {
   reactionModifierReductionRoll,
@@ -95,7 +99,8 @@ type ResolveActiveInterruptSubject = (
   admitted: AdmittedActiveInterruptProcedure,
 ) => BattleResolutionResult;
 
-type ResumeInterruptContinuation = (input: {
+export type ResumeInterruptContinuation = (input: {
+  readonly checkpoint: InterruptCheckpointIdentity;
   readonly state: BattleState;
   readonly continuation: BattleInterruptedProcedure;
   readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
@@ -128,6 +133,7 @@ export class InterruptLifecycleExecution {
   }
 
   resumeContinuation(input: {
+    readonly checkpoint: InterruptCheckpointIdentity;
     readonly state: BattleState;
     readonly continuation: BattleInterruptedProcedure;
     readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
@@ -967,6 +973,7 @@ function closeInterruptCheckpoint(input: {
     input.frame,
   );
   const resumed = input.execution.resumeContinuation({
+    checkpoint: interruptCheckpointIdentity(input.frame),
     state: continuedState,
     continuation: input.frame.continuation,
     handledInterruptOccurrence: handledInterruptOccurrenceForCheckpoint(

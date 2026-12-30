@@ -1,3 +1,4 @@
+import type { ResumeInterruptContinuation } from "./interrupt-lifecycle.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
@@ -755,6 +756,9 @@ function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
+  returnToOwner?: (
+    input: Parameters<ResumeInterruptContinuation>[0],
+  ) => BattleResolutionResult | undefined,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -764,11 +768,10 @@ function interruptLifecycleExecution(
         attackResolvers,
         battleObserverSenses,
       ),
-    ({ state, continuation, handledInterruptOccurrence }) =>
+    (input) =>
+      returnToOwner?.(input) ??
       resolveInterruptContinuation({
-        state,
-        continuation,
-        handledInterruptOccurrence,
+        ...input,
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,
@@ -2625,6 +2628,9 @@ function isReleaseGrappleSubject(
 export function resolveBattleInterrupt(
   input: {
     readonly state: BattleState;
+    readonly returnToOwner?: (
+      input: Parameters<ResumeInterruptContinuation>[0],
+    ) => BattleResolutionResult | undefined;
     readonly battleObserverSenses?: BattleObserverSenses;
     readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
   },
@@ -2637,6 +2643,7 @@ export function resolveBattleInterrupt(
       executionRegistry,
       attackResolvers,
       input.battleObserverSenses,
+      input.returnToOwner,
     ),
   });
   return outcome.tag === "withoutInterruptRoute"
