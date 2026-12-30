@@ -22,12 +22,14 @@ import type {
   SpellShapeShiftedFormActiveEffect,
 } from "../active-effect/types.ts";
 import type {
+  BattleActForm,
   BattleCreatureState,
   BattleCreatureTrueForm,
   BattleShapeShiftForm,
   BattleState,
   BattleTurnResources,
 } from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
@@ -177,6 +179,85 @@ export function battleWithoutSpellShapeShift(
       form,
     ),
   });
+}
+
+/** The form that gives the act, if a spell put its creature in that form. */
+export function spellShapeShiftFormOfAct(
+  state: BattleState,
+  subject: BattleSubject,
+): BattleActForm | undefined {
+  if (
+    !("procedureRef" in subject) ||
+    !isBattleStatBlockProcedureExecutionRef(subject.procedureRef)
+  )
+    return undefined;
+  for (const creature of state.combatants.values()) {
+    const effect = spellShapeShiftedFormEffect(creature);
+    if (
+      creature.trueForm === undefined ||
+      effect === undefined ||
+      !originHasStatBlockProcedure(creature.origin, subject.procedureRef)
+    )
+      continue;
+    const { combatantId, origin } = creature;
+    return {
+      creatureId: combatantId,
+      statistics: formStatistics(creature),
+      effect,
+      actionResources: state.currentTurnResources.actionResources.filter(
+        (resource) =>
+          (resource.source === "statBlockMultiattack" ||
+            resource.source === "statBlockHitGrantedAttack") &&
+          originHasStatBlockProcedure(origin, resource.sourceProcedureRef),
+      ),
+    };
+  }
+  return undefined;
+}
+
+const formStatistics = ({
+  origin,
+  armorClass,
+  size,
+  ammunitionStocks,
+  inLights,
+}: BattleCreatureState): BattleActForm["statistics"] => ({
+  origin,
+  armorClass,
+  size,
+  ammunitionStocks,
+  ...optionalProperty("inLights", inLights),
+});
+
+/**
+ * The battle with the creature in the form again that it had when its act began,
+ * and with what paid for that act. `battleWithoutSpellShapeShift` ends both. The
+ * form gives no Temporary Hit Points again, so the creature's own stay with it.
+ */
+export function battleWithShapeShiftOfAct(
+  state: BattleState,
+  creature: BattleCreatureState,
+  { statistics, effect, actionResources }: BattleActForm,
+): BattleState {
+  const { inLights: _trueFormLights, ...shared } = creature;
+  return battleWithCreature(
+    {
+      ...state,
+      currentTurnResources: {
+        ...state.currentTurnResources,
+        actionResources: [
+          ...actionResources,
+          ...state.currentTurnResources.actionResources,
+        ],
+      },
+    },
+    {
+      ...shared,
+      ...statistics,
+      activeEffects: [...creature.activeEffects, effect],
+      trueForm: { ...formStatistics(creature), formTemporaryHitPoints: null },
+    },
+  );
 }
 
 /**

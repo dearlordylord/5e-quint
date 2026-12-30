@@ -6299,6 +6299,19 @@ export type BattleActSource = {
   readonly concentration: BattleConcentration | null;
 };
 
+/** The form that an act comes from, as it was when a Reaction window opened. */
+export type BattleActForm = {
+  /** The creature that the spell put in the form. */
+  readonly creatureId: CombatantId;
+  readonly statistics: Omit<BattleCreatureTrueForm, "formTemporaryHitPoints">;
+  readonly effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "spellShapeShiftedForm" }
+  >;
+  /** The attacks that the form's Stat Block still left to the turn. */
+  readonly actionResources: readonly RuntimeActionResource[];
+};
+
 /** An action that a spell effect adds to a turn, as Haste does. */
 export type BattleSpellEffectAction = Extract<
   RuntimeActionResource,
@@ -6310,6 +6323,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedAttack?: BoundSupportedAttackActionOption;
   /** The effect that the interrupted act comes from, though it may have ended. */
   readonly acceptedActSource?: BattleActSource;
+  /** The form whose Stat Block gives the interrupted act, if a spell gave it. */
+  readonly acceptedActForm?: BattleActForm;
   /** The action from a spell effect that pays for the interrupted attack. */
   readonly acceptedEffectAction?: BattleSpellEffectAction;
   readonly acceptedAttackBurstAttack?: {
