@@ -10,8 +10,12 @@ import type { BattleFill } from "./battle-state-execution.ts";
 import {
   battleId,
   battleResolutionHolesForTest,
+  characterBattleFeatureInitForTest,
   resolveBattleSubject,
+  supportedBattleUnitRef,
   targetFill,
+  testCharacterD20Statistics,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import {
   breathWeaponUnit,
@@ -41,6 +45,7 @@ import {
   releasing,
   relentless,
   started,
+  tempHp,
   who,
   type Answers,
   type Ask,
@@ -115,6 +120,22 @@ const holding = (
       ids === undefined ? endTurn(now).session : blessing(now, id, ids),
     session,
   );
+
+/** W gives itself Dragon's Breath, and can breathe fire at once. */
+const breathing = (session: BattleRuntimeSession) => {
+  const ready = play(session, cast(session, "dragons_breath"), {
+    spellTargetList: (hole) =>
+      knownWillingSpellTargetListFill(hole, W, "dragons_breath", [W]),
+    damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "fire"),
+  }).session;
+  const act = discoverBattleActs(ready).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "grantedAreaSaveDamageAction",
+  );
+  if (act === undefined) throw new Error("Expected the breath.");
+  return { ready, exhale: act.subject };
+};
 
 /** 8 damage to everybody listed. */
 const burnt = (listed: Ids, answers: Answers): Answers => ({
@@ -456,21 +477,11 @@ describe.each(MODES)(
         a: [B],
         b: [C],
       });
-      const ready = play(session, cast(session, "dragons_breath"), {
-        spellTargetList: (hole) =>
-          knownWillingSpellTargetListFill(hole, W, "dragons_breath", [W]),
-        damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "fire"),
-      }).session;
-      const exhale = discoverBattleActs(ready).find(
-        ({ subject }) =>
-          subject.tag === "runtimeCommand" &&
-          subject.command === "grantedAreaSaveDamageAction",
-      );
-      if (exhale === undefined) throw new Error("Expected the breath.");
+      const { ready, exhale } = breathing(session);
       const strike = (...first: Ids) =>
         play(
           ready,
-          exhale.subject,
+          exhale,
           burnt([B, A], {
             simultaneousDamageOrder: inOrder(...first),
             concentrationSavingThrow: lost(A),
@@ -483,6 +494,37 @@ describe.each(MODES)(
       ]);
       expect(savesOf(strike(A, B))).toEqual(["a 10", "b 10"]);
       expect(savesOf(strike(B, A))).toEqual(["b 10 +1d4", "a 10"]);
+    });
+
+    // classes.md:9747. The Breath's own copy of the damage never asked for it.
+    test("Dragon's Breath gives Dark One's Blessing for a creature that it drops", () => {
+      const unit = unitLibrary.requireUnit("warlock_dark_ones_blessing");
+      const levels = [{ className: "warlock", level: classLevel(3) }] as const;
+      const { ready, exhale } = breathing(
+        started(
+          who(W, 20, "warlock", ["dragons_breath"], {
+            classLevels: levels,
+            characterUnitRefs: [supportedBattleUnitRef(unit)],
+            unitFeatures: [characterBattleFeatureInitForTest(unit, levels)],
+            d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+          }),
+          who(A, 10, "fighter", [], { currentHp: 5 }),
+        ),
+      );
+      const { session } = play(
+        ready,
+        exhale,
+        burnt([A], {
+          damageRelationshipDecisions: ({ kind, holeId, questions }) => ({
+            kind,
+            holeId,
+            answers: [{ questionId: questions[0].questionId, answer: true }],
+          }),
+        }),
+        { restore },
+      );
+
+      expect(tempHp(session, W)).toBe(6);
     });
 
     test("a Dragonborn's Breath Weapon asks the same", () => {
