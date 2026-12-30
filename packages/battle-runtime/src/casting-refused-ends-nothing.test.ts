@@ -7,10 +7,7 @@
 // A casting that cannot be made never starts, whatever act the spell is a part
 // of. So the old spell still decides whether the new one can be cast, even when
 // the old spell is itself what forbids it, and it goes on after the refusal.
-import {
-  hasCondition,
-  applyCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   spendAction,
   spendActivationResource,
@@ -45,7 +42,6 @@ import {
   type CastingRoute,
   type CastingRouteName,
 } from "./casting-routes.test-support.ts";
-import { characterBattleResourceIsUseCount } from "./character-battle-resource-execution.ts";
 import { withState } from "./confusion.test-support.ts";
 import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { play } from "./hunt-concentration-table.test-support.ts";
@@ -141,7 +137,7 @@ const nothingToSpend: Hindrance = (state, casterId) => {
               },
             }),
         resources: caster.origin.resources.map((resource) =>
-          characterBattleResourceIsUseCount(resource)
+          resource.usesRemaining !== undefined
             ? { ...resource, usesRemaining: resourceCount(0) }
             : resource,
         ),
@@ -385,10 +381,12 @@ test("no Reaction spell requires Concentration", () => {
   const reactions = unitLibrary
     .listUnits()
     .flatMap((unit) =>
-      unit.kind === "spell" && unit.mechanics.castingTime?.kind === "reaction"
-        ? [[unit.id, unit.mechanics.duration.kind]]
+      unit.kind === "spell" &&
+      "castingTime" in unit.mechanics &&
+      unit.mechanics.castingTime.kind === "reaction"
+        ? [unit.mechanics.duration.kind]
         : [],
     );
   expect(reactions.length).toBeGreaterThan(0);
-  expect(reactions.filter(([, kind]) => kind === "concentration")).toEqual([]);
+  expect(reactions).not.toContain("concentration");
 });
