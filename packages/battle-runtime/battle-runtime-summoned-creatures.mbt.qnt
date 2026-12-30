@@ -225,10 +225,9 @@ module battleRuntimeSummonedCreaturesMbt {
   action doSpew = all {
     qState.qOffersSpew,
     nondet succeeded = oneOf(Bool)
-    nondet inRange = oneOf(Bool)
-    val legal = canSpewAt(if (inRange) SPEW_RANGE_FEET else SPEW_RANGE_FEET + 5, false, true, false)
+    nondet targetWithinFeet = oneOf(Set(SPEW_RANGE_FEET, SPEW_RANGE_FEET + 5))
     goesOn(
-      if (not(legal)) { ...qState, qRefused: true }
+      if (not(canSpewAt(targetWithinFeet, false, true, false))) { ...qState, qRefused: true }
       else {
         ...qState,
         qRefused: false,

@@ -108,7 +108,10 @@ const driverSchema = {
     ),
   },
   doEndConcentration: {},
-  doSpew: { succeeded: mbtPickSchemas.bool, inRange: mbtPickSchemas.bool },
+  doSpew: {
+    succeeded: mbtPickSchemas.bool,
+    targetWithinFeet: mbtPickSchemas.int,
+  },
   doEndTurn: {},
 } as const;
 
@@ -252,18 +255,14 @@ const createSummoningDriver = () =>
         play = begun(play, endConcentration);
         refused = false;
       },
-      doSpew: ({ succeeded, inRange }) => {
+      doSpew: ({ succeeded, targetWithinFeet }) => {
         const asked = bonusActionBegun(play);
-        const saved = bonusActionAnswer(
-          askedHole(asked, "savingThrowOutcome"),
-          { succeeded },
-        );
         const answer = tryAnswer(
           asked,
-          // The table says that a target is in range, or nothing about it.
-          inRange || saved.kind !== "savingThrowOutcome"
-            ? saved
-            : { ...saved, spatialFacts: [] },
+          bonusActionAnswer(askedHole(asked, "savingThrowOutcome"), {
+            succeeded,
+            targetWithinFeet,
+          }),
         );
         refused = answer.tag === "refused";
         play = answer.tag === "refused" ? cancelled(answer.play) : answer.play;
@@ -278,23 +277,21 @@ const createSummoningDriver = () =>
     };
   });
 
-const projection = (play: BattlePlay, refused: boolean) => ({
-  ...battleProjection(play),
-  // A steed has a Bonus Action of its own.
-  offersSpew: bonusActionAct(play)?.label === "Venomous Spew",
-  poisoned: isPoisoned(play, spellTargetId),
-  refused,
-});
-
-const battleProjection = ({ session }: BattlePlay) => ({
-  order: order(session),
-  turnOf: currentActorId(session.state),
-  acted: !canSpendAction(session.state.currentTurnResources, "magic"),
-  concentrating: [spellCasterId, secondCasterId].filter(
-    (casterId) =>
-      requireCombatant(session.state, casterId).concentration !== null,
-  ),
-});
+const projection = (play: BattlePlay, refused: boolean) => {
+  const { state } = play.session;
+  return {
+    order: order(play.session),
+    turnOf: currentActorId(state),
+    acted: !canSpendAction(state.currentTurnResources, "magic"),
+    concentrating: [spellCasterId, secondCasterId].filter(
+      (casterId) => requireCombatant(state, casterId).concentration !== null,
+    ),
+    // A steed has a Bonus Action of its own.
+    offersSpew: bonusActionAct(play)?.label === "Venomous Spew",
+    poisoned: isPoisoned(play, spellTargetId),
+    refused,
+  };
+};
 
 function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
   const state = quintRecordField(quintStateRecord(raw), "qState");

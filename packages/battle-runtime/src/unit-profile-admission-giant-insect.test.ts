@@ -39,6 +39,7 @@ import {
   snapshotBattle,
   type BattleRuntimeSession,
 } from "./index.ts";
+import { withCondition } from "./mounted-combat.test-support.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { readBack } from "./stat-block-attack-rider.test-support.ts";
 import {
@@ -535,6 +536,17 @@ describe("Venomous Spew", () => {
     const next = ended(castersTurn);
     expect(isPoisoned(next, spellTargetId)).toBe(false);
     expect(isPoisoned(bonusActionTaken(next), spellTargetId)).toBe(true);
+  });
+
+  // "one creature the insect can see within 10 feet of itself."
+  test("needs a creature that the insect can see", () => {
+    expect(
+      bonusActionAct(withCondition(centipedesTurn(), insectId, "blinded")),
+    ).toBeUndefined();
+    const hidden = withCondition(centipedesTurn(), spellTargetId, "invisible");
+    expect(
+      askedHole(bonusActionBegun(hidden), "savingThrowOutcome"),
+    ).toMatchObject({ targetIds: [spellCasterId] });
   });
 
   test("leaves the insect its action", () => {

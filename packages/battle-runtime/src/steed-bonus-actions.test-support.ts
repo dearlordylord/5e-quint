@@ -117,6 +117,8 @@ type Answers = {
   readonly dice?: readonly number[];
   readonly succeeded?: boolean;
   readonly feet?: number;
+  /** How near the table says that the target is; what the rule asks if omitted. */
+  readonly targetWithinFeet?: number;
 };
 
 /** What the table says when the creature takes its Bonus Action. */
@@ -127,6 +129,7 @@ export function bonusActionAnswer(
     dice = [3, 4],
     succeeded = false,
     feet = 60,
+    targetWithinFeet,
   }: Answers = {},
 ): BattleFill {
   if (
@@ -143,7 +146,16 @@ export function bonusActionAnswer(
   if (hole.kind === "savingThrowOutcome" && "targetSpatialFactRequest" in hole)
     return {
       ...savingThrowOutcomeFill(hole, [{ targetId, succeeded }]),
-      spatialFacts: [{ ...hole.targetSpatialFactRequest, targetId }],
+      spatialFacts: [
+        {
+          ...hole.targetSpatialFactRequest,
+          targetId,
+          rangeFeet:
+            targetWithinFeet === undefined
+              ? hole.targetSpatialFactRequest.rangeFeet
+              : movementFeet(targetWithinFeet),
+        },
+      ],
     };
   if (hole.kind === "teleportDestination")
     return {
