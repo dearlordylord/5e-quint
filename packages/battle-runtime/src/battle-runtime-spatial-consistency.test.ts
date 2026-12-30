@@ -30,6 +30,10 @@ import {
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 function spellAttack(readied: boolean) {
   const session = startBattleSessionRight({
@@ -70,22 +74,14 @@ function spellAttack(readied: boolean) {
   const ready = requireResolved(
     resolveBattleSubject({
       state: session.state,
-      subject: { ...cast, mode: { tag: "ready", trigger: "attackHit" } },
+      subject: { ...cast, mode: { tag: "ready", trigger: FAILED_SAVE } },
       fills: [],
     }),
   );
-  const state = requireResolved(
+  const turn = requireResolved(
     endTurn({ state: ready.state, actorId: wizardId }),
   ).state;
-  const held = state.readiedSpells.get(wizardId);
-  if (held === undefined) throw new Error("Expected the readied spell.");
-  const subject: BattleSubject = {
-    tag: "runtimeCommand",
-    actorId: goblinId,
-    command: "releaseReadiedSpell",
-    readiedSpellCasterId: wizardId,
-    procedureRef: held.procedureRef,
-  };
+  const { state, subject } = releasedAtFailedSave(turn, wizardId);
   return {
     state,
     subject,

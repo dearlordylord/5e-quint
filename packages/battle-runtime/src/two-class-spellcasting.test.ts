@@ -48,6 +48,10 @@ import {
   twoClassCaster,
   type Session,
 } from "./two-class-spellcasting.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 /** The save DCs among the spell's acts, each once. */
 function saveDcsOf(session: Session, spellId: string, state?: BattleState) {
@@ -118,7 +122,7 @@ test("a readied spell keeps its class through a saved battle until its release",
       state: session.state,
       actorId: fighterId,
       procedureRef: wizardCast.procedureRef,
-      trigger: "attackHit",
+      trigger: FAILED_SAVE,
     }),
   );
   const restored = Result.getOrThrow(
@@ -134,16 +138,11 @@ test("a readied spell keeps its class through a saved battle until its release",
       ),
     ),
   ).session;
-  const { state } = requireResolved(
-    endTurn({ state: restored.state, actorId: fighterId }),
+  const { state, subject: release } = releasedAtFailedSave(
+    requireResolved(endTurn({ state: restored.state, actorId: fighterId }))
+      .state,
+    fighterId,
   );
-  const release = {
-    tag: "runtimeCommand",
-    actorId: goblinId,
-    command: "releaseReadiedSpell",
-    readiedSpellCasterId: fighterId,
-    procedureRef: wizardCast.procedureRef,
-  } as const;
 
   const save = requireHole(
     resolveBattleSubject({ state, subject: release, fills: [] }),

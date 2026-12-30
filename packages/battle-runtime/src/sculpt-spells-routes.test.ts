@@ -93,6 +93,10 @@ import {
   directionalPersistentAreaDirectionChangeAct,
   directionalPersistentAreaDirectionChoiceFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 // Burning Hands' 3d6 at level 1, and what a success leaves of its 9.
 const BURNING_HANDS_ROLL = [[4, 3, 2]] as const;
@@ -132,7 +136,7 @@ function resolvedSpell(
   ).state;
 }
 
-/** The Evoker Readies the spell, then its turn ends. */
+/** The Evoker Readies the spell for a failed save, then its turn ends. */
 function withReadied(...cast: Parameters<typeof castAct>): BattleState {
   const [{ state }] = cast;
   const { subject } = castAct(...cast);
@@ -140,21 +144,11 @@ function withReadied(...cast: Parameters<typeof castAct>): BattleState {
   const readied = requireResolved(
     resolveBattleSubject({
       state,
-      subject: { ...subject, mode: { tag: "ready", trigger: "attackHit" } },
+      subject: { ...subject, mode: { tag: "ready", trigger: FAILED_SAVE } },
       fills: [],
     }),
   ).state;
   return requireResolved(endTurn({ state: readied, actorId: wizardId })).state;
-}
-
-function releaseAct(state: BattleState) {
-  const act = discoverBattleActCandidates(state).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" &&
-      subject.command === "releaseReadiedSpell",
-  );
-  if (act === undefined) throw new Error("Expected the Readied release.");
-  return act;
 }
 
 describe("Sculpt Spells asks for the choice before any save", () => {
@@ -182,9 +176,9 @@ describe("Sculpt Spells asks for the choice before any save", () => {
 
   test("a Readied Burning Hands asks as it is released, and spares the ally", () => {
     const state = withReadied(evokerBattle(), "burning_hands", 1);
-    const act = releaseAct(state);
+    const act = releasedAtFailedSave(state, wizardId);
     expect(labels(act.initialHoles)).toEqual([PROTECTED_CREATURES_LABEL]);
-    expect(act.initialHoles).toEqual(asked(state, act.subject));
+    expect(act.initialHoles).toEqual(asked(act.state, act.subject));
 
     const protection = protectedCreaturesFill(
       protectedCreaturesHole(act.initialHoles),
@@ -192,14 +186,14 @@ describe("Sculpt Spells asks for the choice before any save", () => {
     );
     const save = requireHole(
       resolveBattleSubject({
-        state,
+        state: act.state,
         subject: act.subject,
         fills: [protection],
       }),
       "savingThrowOutcome",
     );
     expect(save.targetAutomaticSuccesses).toEqual([fighterId]);
-    const released = resolvedSpell(state, act.subject, [
+    const released = resolvedSpell(act.state, act.subject, [
       protection,
       savingThrowOutcomeFill(save, [
         { targetId: fighterId, succeeded: true, withoutRoll: true },
@@ -407,10 +401,12 @@ describe('Sculpt Spells chooses from "other creatures that you can see"', () => 
       { blinded: true },
       { observerId: wizardId, targetId: fighterId },
     ).state;
-    expect(offersProtection(releaseAct(readied).initialHoles)).toBe(true);
-    const act = releaseAct(blinded);
+    expect(
+      offersProtection(releasedAtFailedSave(readied, wizardId).initialHoles),
+    ).toBe(true);
+    const act = releasedAtFailedSave(blinded, wizardId);
     expect(offersProtection(act.initialHoles)).toBe(false);
-    expect(act.initialHoles).toEqual(asked(blinded, act.subject));
+    expect(act.initialHoles).toEqual(asked(act.state, act.subject));
   });
 
   /** Protects the ally, with what the table says about the caster's sight of it. */
@@ -857,11 +853,11 @@ describe("Sculpt Spells beyond the cast's own area save", () => {
   });
 
   test("a Readied Sacred Flame asks the same as it is released", () => {
-    const state = withReadied(evokerBattle(), "sacred_flame", null);
-    expectOnlyTheTargetCanBeSpared(
-      state,
-      sacredFlame(state, releaseAct(state)),
+    const act = releasedAtFailedSave(
+      withReadied(evokerBattle(), "sacred_flame", null),
+      wizardId,
     );
+    expectOnlyTheTargetCanBeSpared(act.state, sacredFlame(act.state, act));
   });
 
   test("Sacred Flame at its own caster asks for no protected creature", () => {

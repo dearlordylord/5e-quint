@@ -696,23 +696,27 @@ test("native action Ray offers Shield and the same 14 misses AC 15", () => {
 });
 
 test.for(["live", "restored"] as const)(
-  "%s direct Ready Ray pays to release and offers Shield",
+  "%s Ready Ray waits for its trigger, pays to release and offers Shield",
   (mode) => {
-    const { session } = startFighterTurn(false, false, false, true);
-    const ray = discoverBattleActs(session).find(
-      ({ subject }) =>
-        subject.tag === "runtimeCommand" &&
-        subject.command === "releaseReadiedSpell" &&
-        subject.readiedSpellCasterId === wizardId,
-    );
-    if (ray === undefined)
-      throw new Error("Expected a discoverable direct Ready Ray.");
-    const release = act(session, ray.subject);
+    const turn = startFighterTurn(false, false, false, true);
     expect(
-      requireCombatant(release.resolution.session.state, wizardId)
+      discoverBattleActs(turn.session).filter(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "releaseReadiedSpell",
+      ),
+    ).toEqual([]);
+    const spike = openSpikeRoll(turn);
+    expect(
+      requireCombatant(spike.resolution.session.state, wizardId)
         .reactionAvailable,
     ).toBe(true);
-    const defended = rayAgainstShield(release, ray.subject, 22);
+    const { ray, release } = releaseRay(spike, null);
+    const early = act(turn.session, ray);
+    expect(early.tag === "invalid" && early.resolution.message).toBe(
+      "A readied spell is released only when its trigger occurs.",
+    );
+    const defended = rayAgainstShield(release, ray, 18);
     expect(defended.frontier.choices).toEqual([
       expect.objectContaining({
         kind: "nestedProcedure",
@@ -730,11 +734,11 @@ test.for(["live", "restored"] as const)(
         restored,
         settleBattleRuntimeTransaction({
           ...restored,
-          operation: ordinary(ray.subject, defended.attackFill),
+          operation: ordinary(ray, defended.attackFill),
         }),
       );
     }
-    const finished = acceptRayShield(defended, 22, pendingShield);
+    const finished = acceptRayShield(defended, 26, pendingShield);
     expect(finished.session.state.readiedSpells.has(wizardId)).toBe(false);
     expect(requireCombatant(finished.session.state, wizardId)).toMatchObject({
       concentration: null,

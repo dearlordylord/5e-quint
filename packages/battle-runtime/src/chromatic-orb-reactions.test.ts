@@ -54,6 +54,10 @@ import {
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const CHROMATIC_ORB = "chromatic_orb";
 const allyId = combatantId("chromatic-orb-reactions-ally");
@@ -487,20 +491,18 @@ describe("Reactions to Chromatic Orb", () => {
           state: session.state,
           actorId: attackerId,
           procedureRef: subject.procedureRef,
-          trigger: "saveFailed",
+          trigger: FAILED_SAVE,
         }),
       );
 
+      const release = releasedAtFailedSave(state, attackerId);
       expect(
         castOrb({
-          session: battleRuntimeSessionForTest({ ...session, state }),
-          subject: {
-            tag: "runtimeCommand",
-            command: "releaseReadiedSpell",
-            actorId: attackerId,
-            readiedSpellCasterId: attackerId,
-            procedureRef: subject.procedureRef,
-          },
+          session: battleRuntimeSessionForTest({
+            ...session,
+            state: release.state,
+          }),
+          subject: release.subject,
           chain: at(wizardId, allyId),
           decide: nobodyReacts,
         }),

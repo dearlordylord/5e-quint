@@ -963,35 +963,6 @@ function createRuleCoreSpellDriver() {
           return;
         }
         state = targetTurn.state;
-        const readiedProcedureRef =
-          state.readiedSpells.get(casterId)?.procedureRef;
-        if (readiedProcedureRef === undefined) {
-          throw new Error("Expected the caster to hold a readied spell.");
-        }
-        const releaseSubject: BattleSubject = {
-          tag: "runtimeCommand",
-          actorId: targetId,
-          command: "releaseReadiedSpell",
-          readiedSpellCasterId: casterId,
-          procedureRef: readiedProcedureRef,
-        };
-        const releaseTarget = requireHole(
-          resolveBattleSubject({ state, subject: releaseSubject, fills: [] }),
-          "spellTargetAllocation",
-        );
-        const allocation = spellTargetAllocationFill(
-          releaseTarget,
-          [{ targetId, count: 3 }],
-          releaseSubject.procedureRef,
-        );
-        const damage = requireHole(
-          resolveBattleSubject({
-            state,
-            subject: releaseSubject,
-            fills: [allocation],
-          }),
-          "rolledDice",
-        );
         const attackHit = targetHitsCaster(state);
         if (attackHit.tag !== "needsHoles") {
           recordResult(attackHit);
@@ -1013,25 +984,25 @@ function createRuleCoreSpellDriver() {
         ) {
           throw new Error("Expected Readied Spell release choice.");
         }
-        recordResult(
+        const { procedureRef } = releaseChoice.subject;
+        const decisionHole = requireHoleFromList(holes, "interruptDecision");
+        const release = (fills: readonly BattleFill[]) =>
           resolveBattleInterrupt({
-            state,
-            fill: interruptDecisionFill(
-              requireHoleFromList(holes, "interruptDecision"),
-              {
-                kind: "resolve",
-                responderId: casterId,
-                choice: {
-                  kind: "releaseReadiedSpell",
-                  procedureRef: releaseChoice.subject.procedureRef,
-                  fills: [
-                    allocation,
-                    damageRollFillWithGroups(damage, [[2, 2, 2]]),
-                  ],
-                },
-              },
-            ),
-          }),
+            state: attackHit.state,
+            fill: interruptDecisionFill(decisionHole, {
+              kind: "resolve",
+              responderId: casterId,
+              choice: { kind: "releaseReadiedSpell", procedureRef, fills },
+            }),
+          });
+        const allocation = spellTargetAllocationFill(
+          requireHole(release([]), "spellTargetAllocation"),
+          [{ targetId, count: 3 }],
+          procedureRef,
+        );
+        const damage = requireHole(release([allocation]), "rolledDice");
+        recordResult(
+          release([allocation, damageRollFillWithGroups(damage, [[2, 2, 2]])]),
         );
         readiedReleased = !state.readiedSpells.has(casterId);
       },

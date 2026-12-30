@@ -124,6 +124,10 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const expectedRerollProfile = {
   optional: true,
@@ -1687,7 +1691,7 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
     }
     const readySubject = {
       ...castAct.subject,
-      mode: { tag: "ready" as const, trigger: "attackHit" as const },
+      mode: { tag: "ready" as const, trigger: FAILED_SAVE },
     };
     const readied = requireResolved(
       resolveBattleSubject({
@@ -1699,20 +1703,13 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
     const targetTurn = requireResolved(
       endTurn({ state: readied.state, actorId: spellCasterId }),
     );
-    const heldSpell = targetTurn.state.readiedSpells.get(spellCasterId);
-    if (heldSpell === undefined) {
-      throw new Error("Expected the caster to hold the readied spell.");
-    }
-    const releaseSubject = {
-      tag: "runtimeCommand" as const,
-      actorId: spellTargetId,
-      command: "releaseReadiedSpell" as const,
-      readiedSpellCasterId: spellCasterId,
-      procedureRef: heldSpell.procedureRef,
-    };
+    const { state: releasing, subject: releaseSubject } = releasedAtFailedSave(
+      targetTurn.state,
+      spellCasterId,
+    );
     const target = requireTypedHole(
       resolveBattleSubject({
-        state: targetTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [],
       }),
@@ -1726,7 +1723,7 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
     );
     const attack = requireTypedHole(
       resolveBattleSubject({
-        state: targetTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [targetSelection],
       }),
@@ -1734,7 +1731,7 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
     );
 
     const awaitingLuck = resolveBattleSubject({
-      state: targetTurn.state,
+      state: releasing,
       subject: releaseSubject,
       fills: [
         targetSelection,

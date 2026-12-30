@@ -21,7 +21,7 @@ type Release = Extract<
 };
 
 /** The readied-spell trigger that {@link releasedAtFailedSave} sets off. */
-export const FAILED_SAVE = "saveFailed";
+export const FAILED_SAVE = "saveFailed" as const;
 
 /**
  * The creature whose turn it is fails a saving throw that has no more to do,

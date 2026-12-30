@@ -59,6 +59,10 @@ import {
 } from "./spell-attack-routes.test-support.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const statBlock = (id: string) =>
   assertStatBlockForTest(statBlockCatalog, statBlockId(id));
@@ -388,22 +392,17 @@ describe("Greater Magic Resistance on attack rolls", () => {
   test.each([true, false])(
     "a readied spell's natural 20 on a creature with the trait %s",
     (automaticMagicDefense) => {
-      const state = battleStateWithStatBlockMechanicsForTest(
-        fighterTurnWithReadiedRay("attackHit"),
-        goblinId,
-        { automaticMagicDefense },
+      const release = releasedAtFailedSave(
+        battleStateWithStatBlockMechanicsForTest(
+          fighterTurnWithReadiedRay(FAILED_SAVE),
+          goblinId,
+          { automaticMagicDefense },
+        ),
+        wizardId,
       );
-      const readied = state.readiedSpells.get(wizardId);
-      if (readied === undefined) throw new Error("Expected a readied spell.");
       const { result } = rollAttack({
-        state,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: fighterId,
-          command: "releaseReadiedSpell",
-          readiedSpellCasterId: wizardId,
-          procedureRef: readied.procedureRef,
-        },
+        state: release.state,
+        subject: release.subject,
         targetId: goblinId,
         distanceFeet: 5,
         attackRoll: NATURAL_20,

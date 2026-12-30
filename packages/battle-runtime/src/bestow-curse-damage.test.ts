@@ -94,6 +94,10 @@ import {
   movementFeet,
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 type BattleInput = NonNullable<Parameters<typeof cursedBattle>[1]>;
 type Scene = {
@@ -562,21 +566,12 @@ function readied(
       const held = requireResolved(
         resolveBattleSubject({
           state: session.state,
-          subject: { ...subject, mode: { tag: "ready", trigger: "attackHit" } },
+          subject: { ...subject, mode: { tag: "ready", trigger: FAILED_SAVE } },
           fills: [],
         }),
       ).state;
-      return playScene(
-        endedTurn(held),
-        {
-          tag: "runtimeCommand",
-          actorId: spellTargetId,
-          command: "releaseReadiedSpell",
-          readiedSpellCasterId: spellCasterId,
-          procedureRef: subject.procedureRef,
-        },
-        answers,
-      );
+      const release = releasedAtFailedSave(endedTurn(held), spellCasterId);
+      return playScene(release.state, release.subject, answers);
     },
   };
 }

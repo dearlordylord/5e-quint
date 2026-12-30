@@ -46,6 +46,10 @@ import {
   spellAct,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const magicMissileInvocation = spellSlotInvocationRef(
   "magic_missile",
@@ -508,7 +512,7 @@ describe("battle runtime: spell damage lifecycle replay", () => {
             wizardId,
             magicMissileInvocation,
           ),
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -516,16 +520,13 @@ describe("battle runtime: spell damage lifecycle replay", () => {
     const nextTurn = requireResolved(
       endTurn({ state: ready.state, actorId: wizardId }),
     );
-    const releaseSubject: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: skeletonId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(nextTurn.state),
-    };
+    const { state: releasing, subject: releaseSubject } = releasedAtFailedSave(
+      nextTurn.state,
+      wizardId,
+    );
     const allocationHole = requireHole(
       resolveBattleSubject({
-        state: nextTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [],
       }),
@@ -536,7 +537,7 @@ describe("battle runtime: spell damage lifecycle replay", () => {
     ]);
     const sanctuaryHole = requireHole(
       resolveBattleSubject({
-        state: nextTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [allocationFill],
       }),
@@ -544,7 +545,7 @@ describe("battle runtime: spell damage lifecycle replay", () => {
     );
     const released = requireResolved(
       resolveBattleSubject({
-        state: nextTurn.state,
+        state: releasing,
         subject: releaseSubject,
         fills: [
           allocationFill,

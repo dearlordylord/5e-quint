@@ -42,6 +42,10 @@ import {
   type Session,
 } from "./two-class-spellcasting.test-support.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 const twoSpellSlots = {
   slotPool: "spellcasting",
@@ -173,7 +177,7 @@ test.each([
         state: session.state,
         actorId: fighterId,
         procedureRef,
-        trigger: "attackHit",
+        trigger: FAILED_SAVE,
       }),
     );
     const restored = savedAndRestored(
@@ -182,9 +186,12 @@ test.each([
         context: session.context,
       }),
     ).session;
-    const { state } = requireResolved(
-      endTurn({ state: restored.state, actorId: fighterId }),
+    const { state, subject } = releasedAtFailedSave(
+      requireResolved(endTurn({ state: restored.state, actorId: fighterId }))
+        .state,
+      fighterId,
     );
+    expect(subject.procedureRef).toBe(procedureRef);
 
     expect(
       characterSpellInvocationRefForProcedureRefForTest(
@@ -196,13 +203,7 @@ test.each([
     requireHole(
       resolveBattleSubject({
         state,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: goblinId,
-          command: "releaseReadiedSpell",
-          readiedSpellCasterId: fighterId,
-          procedureRef,
-        },
+        subject,
         fills: [],
       }),
       "savingThrowOutcome",

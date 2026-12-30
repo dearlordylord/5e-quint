@@ -76,6 +76,10 @@ import {
   knownWillingSpellTargetFill,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  FAILED_SAVE,
+  releasedAtFailedSave,
+} from "./readied-spell-trigger.test-support.ts";
 
 function readiedSpellProcedureRef(state: BattleState) {
   const readied = state.readiedSpells.get(wizardId);
@@ -177,7 +181,7 @@ describe("battle runtime: Concentration and readied spells", () => {
             wizardId,
             cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
           ),
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -185,16 +189,11 @@ describe("battle runtime: Concentration and readied spells", () => {
     const goblinTurn = requireResolved(
       endTurn({ state: readied, actorId: wizardId }),
     ).state;
-    const releaseSubject: BattleSubject = {
-      tag: "runtimeCommand",
-      actorId: goblinId,
-      command: "releaseReadiedSpell",
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(goblinTurn),
-    };
+    const release = releasedAtFailedSave(goblinTurn, wizardId);
+    const releaseSubject = release.subject;
     const releaseTarget = requireHole(
       resolveBattleSubject({
-        state: goblinTurn,
+        state: release.state,
         subject: releaseSubject,
         fills: [],
       }),
@@ -202,7 +201,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
     const releaseRoll = requireHole(
       resolveBattleSubject({
-        state: goblinTurn,
+        state: release.state,
         subject: releaseSubject,
         fills: [targetFill(releaseTarget, goblinId)],
       }),
@@ -211,7 +210,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     expect(releaseRoll).toMatchObject({ rollMode: "advantage" });
     const missed = requireResolved(
       resolveBattleSubject({
-        state: goblinTurn,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           targetFill(releaseTarget, goblinId),
@@ -944,7 +943,7 @@ describe("battle runtime: Concentration and readied spells", () => {
           wizardId,
           cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
         ),
-        mode: { tag: "ready", trigger: "attackHit" },
+        mode: { tag: "ready", trigger: FAILED_SAVE },
       },
       fills: [],
     });
@@ -955,16 +954,11 @@ describe("battle runtime: Concentration and readied spells", () => {
     if (goblinTurn.tag !== "resolved") {
       throw new Error(`Expected resolved End Turn, got ${goblinTurn.tag}.`);
     }
-    const releaseSubject = {
-      tag: "runtimeCommand" as const,
-      actorId: goblinId,
-      command: "releaseReadiedSpell" as const,
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(goblinTurn.state),
-    };
+    const release = releasedAtFailedSave(goblinTurn.state, wizardId);
+    const releaseSubject = release.subject;
     const target = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [],
       }),
@@ -972,7 +966,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
     const attackRoll = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [targetFill(target, goblinId)],
       }),
@@ -980,7 +974,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
     const damage = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           targetFill(target, goblinId),
@@ -991,7 +985,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
 
     const released = resolveBattleSubject({
-      state: goblinTurn.state,
+      state: release.state,
       subject: releaseSubject,
       fills: [
         targetFill(target, goblinId),
@@ -1198,7 +1192,7 @@ describe("battle runtime: Concentration and readied spells", () => {
             wizardId,
             cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
           ),
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -1226,16 +1220,11 @@ describe("battle runtime: Concentration and readied spells", () => {
         ],
       }),
     );
-    const releaseSubject = {
-      tag: "runtimeCommand" as const,
-      actorId: goblinId,
-      command: "releaseReadiedSpell" as const,
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(goblinTurn.state),
-    };
+    const release = releasedAtFailedSave(goblinTurn.state, wizardId);
+    const releaseSubject = release.subject;
     const targetHole = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [],
       }),
@@ -1244,7 +1233,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     const targetFillValue = targetFill(targetHole, goblinId);
     const attackHole = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [targetFillValue],
       }),
@@ -1257,7 +1246,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     });
     const damageHole = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [targetFillValue, attackFillValue],
       }),
@@ -1266,7 +1255,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     const damageFillValue = damageRollFill(damageHole, 4);
     const penaltyHole = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [targetFillValue, attackFillValue, damageFillValue],
       }),
@@ -1275,7 +1264,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     const penaltyFillValue = damageRollFillWithGroups(penaltyHole, [[1]]);
     const laughterHole = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           targetFillValue,
@@ -1291,7 +1280,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     });
     const released = requireResolved(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           targetFillValue,
@@ -1342,7 +1331,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",
-      message: "No matching readied spell is currently being held.",
+      message: "A readied spell is released only when its trigger occurs.",
     });
   });
 
@@ -1376,7 +1365,7 @@ describe("battle runtime: Concentration and readied spells", () => {
               "repeatedDamageAllocation",
             ),
           ),
-          mode: { tag: "ready", trigger: "attackHit" },
+          mode: { tag: "ready", trigger: FAILED_SAVE },
         },
         fills: [],
       }),
@@ -1385,20 +1374,9 @@ describe("battle runtime: Concentration and readied spells", () => {
     const goblinTurn = requireResolved(
       endTurn({ state: readied.state, actorId: wizardId }),
     );
-    const releaseSubject = {
-      tag: "runtimeCommand" as const,
-      actorId: goblinId,
-      command: "releaseReadiedSpell" as const,
-      readiedSpellCasterId: wizardId,
-      procedureRef: readiedSpellProcedureRef(goblinTurn.state),
-    };
-    const releaseAct = discoverBattleActCandidates(goblinTurn.state).find(
-      (act) =>
-        act.subject.tag === "runtimeCommand" &&
-        act.subject.command === "releaseReadiedSpell" &&
-        act.subject.readiedSpellCasterId === wizardId,
-    );
-    expect(releaseAct?.initialHoles).toMatchObject([
+    const release = releasedAtFailedSave(goblinTurn.state, wizardId);
+    const releaseSubject = release.subject;
+    expect(release.initialHoles).toMatchObject([
       {
         kind: "spellTargetAllocation",
         label: "Spell target allocation",
@@ -1407,7 +1385,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     ]);
     const target = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [],
       }),
@@ -1415,7 +1393,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
     const damage = requireHole(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           spellTargetAllocationFill(target, [{ targetId: goblinId, count: 3 }]),
@@ -1425,7 +1403,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     );
     const released = requireResolved(
       resolveBattleSubject({
-        state: goblinTurn.state,
+        state: release.state,
         subject: releaseSubject,
         fills: [
           spellTargetAllocationFill(target, [{ targetId: goblinId, count: 3 }]),
