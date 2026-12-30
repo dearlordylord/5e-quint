@@ -150,8 +150,9 @@ function offersAttackRollNewTarget(
 }
 
 /**
- * A ward that turns Cleave's or Horde Breaker's attack asks, of the new
- * target, the same fact that the use's own target question asks.
+ * A ward that turns Cleave's or Horde Breaker's attack, or a Touch spell that
+ * a familiar delivers, asks, of the new target, the same fact that the first
+ * target question asks.
  */
 function wardSecondTargetConstraints(
   outcome: McpOutputSchema,
@@ -167,8 +168,8 @@ function wardSecondTargetConstraints(
       ? hole.targetSpatialFactRequest
       : undefined;
   if (
-    request?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget" &&
-    request?.kind !== "hordeBreakerSecondTargetEligible"
+    request === undefined ||
+    request.kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
   )
     return constrained;
   const facts = targetFactMembers(outcome, definitions);
@@ -177,7 +178,10 @@ function wardSecondTargetConstraints(
     allOf: [
       ...(Array.isArray(constrained.allOf) ? constrained.allOf : []),
       ...hole.choices.map((targetId) => {
-        const answer = { ...request, secondTargetId: targetId };
+        const answer =
+          request.kind === "spawnedCompanionTouchSpellTarget"
+            ? { ...request, targetId }
+            : { ...request, secondTargetId: targetId };
         return {
           if: {
             required: ["targetId"],

@@ -26,16 +26,15 @@ import {
   releasedMovementBudgetForActor,
   readiedMovementHole,
 } from "./movement-holes.ts";
-import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   currentInterruptCheckpoint,
   interruptCheckpointFrame,
 } from "./interrupt-execution.ts";
+import { windowWithWorkOwner } from "./interrupted-work-owner.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleInterruptCheckpoint,
-  BattleInterruptedProcedure,
   BattleOrdinaryHole,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
@@ -319,28 +318,7 @@ function releaseWindow(
 ): BattleInterruptCheckpoint | undefined {
   if (frame.trigger !== "afterDamage" && frame.trigger !== "opportunityAttack")
     return undefined;
-  const continuation = releaseWork(frame.continuation, spellSubject, release);
-  if (continuation === undefined) return undefined;
-  const next = { ...frame, continuation };
-  copyInterruptCheckpointIdentity(frame, next);
-  return next;
-}
-
-/** What is left of the spell once its damage is dealt, as the release's work. */
-function releaseWork(
-  continuation: BattleInterruptedProcedure,
-  spellSubject: BattleSubject,
-  release: BattleSubject,
-): BattleInterruptedProcedure | undefined {
-  if (
-    continuation.kind !== "afterDamageSequence" &&
-    continuation.kind !== "movementThenAfterDamageSequence" &&
-    continuation.kind !== "resolved"
-  )
-    return undefined;
-  return sameBattleSubject(continuation.subject, spellSubject)
-    ? { ...continuation, subject: release }
-    : undefined;
+  return windowWithWorkOwner(frame, spellSubject, release);
 }
 
 /**

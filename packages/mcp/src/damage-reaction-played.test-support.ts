@@ -109,6 +109,15 @@ export const TakesReactionSchema = Schema.Struct({
   }),
 });
 
+/** The Reactions that name their procedure and nothing else. */
+export const isTakenByProcedure = Schema.is(
+  Schema.Literals([
+    "castTriggeredReactionSpell",
+    "releaseReadiedSpell",
+    "retaliationDamage",
+  ]),
+);
+
 export const OtherSubjectPendingSchema = Schema.Struct({
   operation: Schema.Struct({
     result: Schema.Struct({

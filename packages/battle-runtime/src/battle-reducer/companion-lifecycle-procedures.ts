@@ -39,6 +39,10 @@ import type { CombatantId } from "../identity.ts";
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "../companion-reaction-feature-facts.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { consumeOrCloseLegendaryActionWindow } from "./legendary-action-window.ts";
+import {
+  stateWithEvidenceOwner,
+  stateWithTopWindowOwner,
+} from "./interrupted-work-owner.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -383,11 +387,16 @@ export function deliverTouchSpellThroughSpawnedCompanion(
   if (reactionState.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", reactionState.message);
   }
+  const delivery = input.reactionContinuation;
   const candidate = {
-    state: reactionState.state,
+    state: stateWithEvidenceOwner(
+      reactionState.state,
+      delivery.subject,
+      input.subject,
+    ),
     subject: input.subject,
     fills: prepared.fills,
-    reactionContinuation: input.reactionContinuation,
+    reactionContinuation: { subject: input.subject, fills: delivery.fills },
   };
   const admission = admitBattleResolutionInput(candidate);
   if (admission.tag === "staleCharacterProcedure") {
@@ -410,7 +419,11 @@ export function deliverTouchSpellThroughSpawnedCompanion(
     admission.input,
     input.subject,
   );
-  const cast = execution.resolveSpell(admittedSpell);
+  const cast = asDeliverysResult(
+    execution.resolveSpell(admittedSpell),
+    input.subject,
+    delivery.subject,
+  );
   if (cast.tag === "invalid") {
     return { ...cast, snapshot: snapshotBattle(input.state) };
   }
@@ -422,6 +435,27 @@ export function deliverTouchSpellThroughSpawnedCompanion(
     );
   }
   return cast;
+}
+
+/**
+ * The spell resolves as its caster's. What it leaves for later is the
+ * delivery's: the window that a Reaction to it opens, whichever step of the
+ * spell opens it, and what is remembered of its rolls.
+ */
+function asDeliverysResult(
+  cast: BattleResolutionResult,
+  spell: BattleSubject,
+  delivery: BattleSubject,
+): BattleResolutionResult {
+  if (cast.tag === "invalid") return cast;
+  const state = stateWithTopWindowOwner(
+    stateWithEvidenceOwner(cast.state, spell, delivery),
+    spell,
+    delivery,
+  );
+  return state === cast.state
+    ? cast
+    : { ...cast, state, snapshot: snapshotBattle(state) };
 }
 
 function spawnedCompanionTouchDeliveryReactionState(input: {

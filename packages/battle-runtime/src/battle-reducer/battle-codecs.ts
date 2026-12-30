@@ -3822,6 +3822,12 @@ const CleaveSecondTargetFactRequestSchema = Schema.Struct({
   attackerId: CombatantId,
   firstTargetId: CombatantId,
 });
+const SpawnedCompanionTouchTargetFactRequestSchema = Schema.Struct({
+  kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
+  ownerId: CombatantId,
+  familiarId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+});
 const HordeBreakerSecondTargetFactRequestSchema = Schema.Struct({
   kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
   attackerId: CombatantId,
@@ -3997,12 +4003,7 @@ const BattleHolePayloadMembers = [
           ]),
           sourceId: CombatantId,
         }),
-        Schema.Struct({
-          kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
-          ownerId: CombatantId,
-          familiarId: CombatantId,
-          sourceProcedureRef: BattleProcedureExecutionRef,
-        }),
+        SpawnedCompanionTouchTargetFactRequestSchema,
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
         Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
       ]),
@@ -6009,6 +6010,7 @@ const BattleHolePayloadMembers = [
           ForceTargetFactRequestSchema,
           CleaveSecondTargetFactRequestSchema,
           HordeBreakerSecondTargetFactRequestSchema,
+          SpawnedCompanionTouchTargetFactRequestSchema,
         ]),
       ),
       spellAttackFactRequests: Schema.optionalKey(
@@ -6042,6 +6044,9 @@ const BattleHolePayloadMembers = [
       ...BattleD20RollModifierTermsField,
       replacementTargetKind: Schema.Literal("nonAttack"),
       ...SpellTargetFactRequestField,
+      targetSpatialFactRequest: Schema.optionalKey(
+        SpawnedCompanionTouchTargetFactRequestSchema,
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -11430,6 +11435,9 @@ function serializedBattleHoleExecutionReferences(
                   source(request.sourceProcedureRef, request.attackerId),
                 ],
                 cleaveSecondTargetWithin5FeetOfFirstTarget: () => [],
+                spawnedCompanionTouchSpellTarget: (request) => [
+                  source(request.sourceProcedureRef, request.ownerId),
+                ],
               }),
             )
           : []),

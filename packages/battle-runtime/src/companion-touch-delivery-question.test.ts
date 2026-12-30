@@ -107,4 +107,95 @@ describe("the target question of a familiar's touch", () => {
       ),
     ).toEqual(["targetChoice"]);
   });
+
+  // spells.md:4709, Sanctuary: the attacker "must succeed on a Wisdom saving
+  // throw or either choose a new target or lose the attack or spell."
+  const wardQuestion = (
+    replacementTargetKind: "attackRoll" | "nonAttack",
+  ): BattleHole => {
+    const base = {
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: holeId("battle:ward"),
+      holeInstanceKey: holeInstanceKey("battle:ward"),
+      label: "Sanctuary",
+      sourceProcedureRef: battleProcedureExecutionRefForTest("sanctuary"),
+      triggeringProcedureRef: sourceProcedureRef,
+      sourceCombatantId: combatantId("cleric"),
+      wardedCombatantId: combatantId("ogre"),
+      triggeringCombatantId: caster,
+      triggeringTargetEventId: holeId("battle:spell:target"),
+      ability: "wis",
+      dc: { kind: "caster_spell_save_dc" },
+      choices: [combatantId("second-ogre")],
+      spellTargetSpatialFactRequest: {
+        casterId: caster,
+        sourceProcedureRef,
+        rangeFeet: MovementFeet.make(5),
+        visibility: "notSpecifiedByProcedure",
+      },
+    } as const;
+    return replacementTargetKind === "nonAttack"
+      ? { ...base, replacementTargetKind }
+      : {
+          ...base,
+          replacementTargetKind,
+          spellAttackFactRequests: [
+            {
+              kind: "spellTarget",
+              field: "cover",
+              casterId: caster,
+              sourceProcedureRef,
+              required: true,
+            },
+            {
+              kind: "spellTarget",
+              field: "distanceFeet",
+              casterId: caster,
+              sourceProcedureRef,
+            },
+          ],
+        };
+  };
+
+  it.each(["attackRoll", "nonAttack"] as const)(
+    "names the familiar's fact for Sanctuary's new target (%s)",
+    (replacementTargetKind) => {
+      const [question] = spawnedCompanionTouchDeliveryTargetHoles(
+        [wardQuestion(replacementTargetKind)],
+        familiar,
+      );
+      expect([question].map(readBack)).toEqual([question]);
+      expect(question).not.toHaveProperty("spellTargetSpatialFactRequest");
+      expect(question).toMatchObject({
+        replacementTargetKind,
+        targetSpatialFactRequest: {
+          kind: "spawnedCompanionTouchSpellTarget",
+          ownerId: caster,
+          familiarId: familiar,
+          sourceProcedureRef,
+        },
+      });
+    },
+  );
+
+  it("leaves the caster's cover out of a spell attack's new target", () => {
+    const [question] = spawnedCompanionTouchDeliveryTargetHoles(
+      [wardQuestion("attackRoll")],
+      familiar,
+    );
+    // toMatchObject also checks the length: the cover request is gone.
+    expect(question).toMatchObject({
+      spellAttackFactRequests: [{ kind: "spellTarget", field: "distanceFeet" }],
+    });
+  });
+
+  it("leaves a ward question of another creature's spell as it is", () => {
+    const other = {
+      ...wardQuestion("nonAttack"),
+      triggeringCombatantId: combatantId("other-caster"),
+    };
+    expect(spawnedCompanionTouchDeliveryTargetHoles([other], familiar)).toEqual(
+      [other],
+    );
+  });
 });

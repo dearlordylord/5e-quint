@@ -411,7 +411,10 @@ function spellTargetFactsOfDelivery(
   facts: readonly BattleTargetSpatialFact[],
   delivery: SpawnedCompanionTouchSpellTargetFact,
 ): readonly BattleTargetSpatialFact[] {
-  const casterFact = facts.find((fact) => fact.kind === "spellTarget");
+  const casterFact = facts.find(
+    (fact) =>
+      fact.kind === "spellTarget" && fact.targetId === delivery.targetId,
+  );
   return [
     ...facts.filter(
       (fact) =>
@@ -457,7 +460,11 @@ function spawnedCompanionTouchDeliveryFills(input: {
     }
     /* v8 ignore stop -- @preserve */
     if (fill.kind !== "targetChoice") {
-      fills.push(fill);
+      const kept = familiarTouchWardFill(fill, input);
+      if (kept === null) {
+        return { tag: "invalid", message: FAMILIAR_TOUCH_FACT_REQUIRED };
+      }
+      fills.push(kept);
       continue;
     }
     targetChoiceCount += 1;
@@ -470,36 +477,77 @@ function spawnedCompanionTouchDeliveryFills(input: {
       };
     }
     /* v8 ignore stop -- @preserve */
-    const facts = fill.spatialFacts ?? [];
-    const deliveryFact = facts.find(
-      (fact): fact is SpawnedCompanionTouchSpellTargetFact =>
-        spawnedCompanionTouchSpellTargetFactMatches({
-          fact,
-          ownerId: input.ownerId,
-          familiarId: input.familiarId,
-          targetId: fill.value,
-          sourceProcedureRef: input.sourceProcedureRef,
-        }),
-    );
-    if (deliveryFact === undefined) {
+    const delivered = deliveredFacts(fill.spatialFacts, fill.value, input);
+    if (delivered === null) {
       fills.push(fill);
       continue;
     }
     deliveryTargetFactSeen = true;
-    fills.push({
-      ...fill,
-      spatialFacts: spellTargetFactsOfDelivery(facts, deliveryFact),
-    });
+    fills.push({ ...fill, spatialFacts: delivered });
   }
   if (targetChoiceCount === 0) {
     return { tag: "resolved", fills, targetChoiceCount };
   }
   return deliveryTargetFactSeen
     ? { tag: "resolved", fills, targetChoiceCount }
+    : { tag: "invalid", message: FAMILIAR_TOUCH_FACT_REQUIRED };
+}
+
+const FAMILIAR_TOUCH_FACT_REQUIRED =
+  "Companion touch delivery requires a table fact that the familiar can deliver the Touch spell to the selected target.";
+
+type TouchDelivery = {
+  readonly ownerId: CombatantId;
+  readonly familiarId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
+
+/**
+ * The facts for a target that the familiar touches, with the familiar's fact
+ * made the spell's fact. Null when the familiar's fact is missing.
+ */
+function deliveredFacts(
+  facts: readonly BattleTargetSpatialFact[] | undefined,
+  targetId: CombatantId,
+  delivery: TouchDelivery,
+): readonly BattleTargetSpatialFact[] | null {
+  const deliveryFact = facts?.find(
+    (fact): fact is SpawnedCompanionTouchSpellTargetFact =>
+      spawnedCompanionTouchSpellTargetFactMatches({
+        ...delivery,
+        fact,
+        targetId,
+      }),
+  );
+  return facts === undefined || deliveryFact === undefined
+    ? null
+    : spellTargetFactsOfDelivery(facts, deliveryFact);
+}
+
+/**
+ * Sanctuary's new target, which the familiar touches too. Null when the
+ * familiar's fact for it is missing.
+ */
+function familiarTouchWardFill(
+  fill: BattleFill,
+  delivery: TouchDelivery,
+): BattleFill | null {
+  if (fill.kind !== "targetingSaveInterdictionOutcome") return fill;
+  const outcome = fill.value.failedOutcome;
+  if (outcome?.kind !== "newTarget") return fill;
+  const spatialFacts = deliveredFacts(
+    outcome.spatialFacts,
+    outcome.targetId,
+    delivery,
+  );
+  return spatialFacts === null
+    ? null
     : {
-        tag: "invalid",
-        message:
-          "Companion touch delivery requires a table fact that the familiar can deliver the Touch spell to the selected target.",
+        ...fill,
+        value: {
+          ...fill.value,
+          failedOutcome: { ...outcome, spatialFacts },
+        },
       };
 }
 

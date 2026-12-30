@@ -18,7 +18,11 @@ import {
 } from "./battle-table-fact-instructions.ts";
 import { createsCaster } from "./created-casters.test-support.ts";
 import { noting } from "./damage-reaction-answers.test-support.ts";
-import { touchesThroughFamiliar } from "./familiar-touch-answers.test-support.ts";
+import {
+  TOUCH_REFUSAL,
+  connects,
+  touchesThroughFamiliar,
+} from "./familiar-touch-answers.test-support.ts";
 import { battleOf } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
@@ -40,8 +44,6 @@ const FAMILIAR = "familiar";
 const ALLY = "apprentice";
 const SPHERE_REFUSAL =
   "Area healing targets must share one selected point-origin Sphere.";
-const TOUCH_REFUSAL =
-  "Companion touch delivery requires a table fact that the familiar can deliver the Touch spell to the selected target.";
 
 const CancellationSchema = Schema.Struct({
   kind: Schema.Literal("available"),
@@ -220,11 +222,6 @@ const InputsSchema = Schema.Struct({
     ]),
   }),
 });
-
-const connects: Answer = (hole) =>
-  hole.kind === "spawnedCompanionConnection"
-    ? { value: { withinRange: true } }
-    : undefined;
 
 const ArmorClassSchema = Schema.Struct({
   operation: Schema.Struct({
