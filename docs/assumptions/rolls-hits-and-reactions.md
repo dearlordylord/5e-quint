@@ -821,3 +821,25 @@ smother after the hit settles and before damage is rolled:
 "Tarrasque" do not specify smother-choice timing, off-turn attack availability
 while grappling, or whether a creature barred from teleporting can still spend a
 slot on a failing teleport.
+
+## A229: One damage takes its Concentration saves in the order of the damage
+
+**Assumption:** When one damage asks several creatures for Concentration saves,
+the battle takes the saves in the order in which it deals the damage, which is
+the order of the spell's targets. A save waits while an earlier save without an
+answer could change it, so the table sees which save comes first. A failed save
+ends that Concentration before the later saves, so a save after Bless has ended
+gets no d4. A creature that the damage drops to 0 Hit Points loses
+Concentration and makes no save. If the creature has a way to avoid 0 Hit
+Points, the battle asks about it before any of the saves.
+
+**Rules basis / gap:** `rules-glossary.md`, "Simultaneous Effects" lets the
+person whose turn it is order things that happen at the same time.
+`rules-glossary.md`, "Concentration" ends an effect when its creator loses
+Concentration, and `spells.md`, "Bless" adds the d4 only "before the spell
+ends". The battle doesn't ask for the order; it uses the order of the damage
+and says so by asking one save at a time.
+
+**Implementation limit:** Only damage from a spell that calls for a save (such
+as Fireball or Cone of Cold) asks this way. Other damage to several creatures
+at once still asks every save together.

@@ -1054,6 +1054,159 @@ export function damageLifecycleConcentrationSavingThrowHoles(input: {
   ];
 }
 
+type OrderedConcentrationDamage = {
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  readonly damageTypes: readonly DamageType[];
+};
+
+/**
+ * The Concentration saves that one damage asks of several creatures, in the
+ * order of the damage (A229). A creature that the damage drops to 0 Hit Points
+ * loses Concentration and makes no save. Whether it avoids 0 Hit Points is
+ * asked before the saves. A failed save ends Concentration before the saves of
+ * the others. A save waits while an earlier save that could change it has no
+ * answer.
+ */
+export function orderedConcentrationSavingThrowHoles(input: {
+  readonly state: BattleState;
+  readonly damages: readonly OrderedConcentrationDamage[];
+  readonly fills: readonly ConcentrationSavingThrowFill[];
+  readonly damageDispositions: ReadonlyMap<
+    CombatantId,
+    BattleAttackDamageDisposition
+  >;
+}): {
+  readonly holes: readonly BattleConcentrationSavingThrowHole[];
+  readonly asked: readonly BattleConcentrationSavingThrowHole[];
+} {
+  const order: ConcentrationSaveOrder = {
+    holes: [],
+    asked: [],
+    failed: [],
+    unanswered: [],
+  };
+  const base = input.damages
+    .filter((damage) => concentrationEndsAtZeroHitPoints(input, damage))
+    .reduce(
+      (battle, { target }) =>
+        battleWithoutConcentration(battle, target.combatantId),
+      input.state,
+    );
+  for (const damage of input.damages) {
+    for (const baseHole of concentrationHolesIn(base, damage)) {
+      if (order.holes.some(({ holeId }) => holeId === baseHole.holeId))
+        continue;
+      takeConcentrationSave(order, input.fills, base, damage, baseHole);
+    }
+  }
+  return { holes: order.holes, asked: order.asked };
+}
+
+type ConcentrationSaveOrder = {
+  readonly holes: BattleConcentrationSavingThrowHole[];
+  readonly asked: BattleConcentrationSavingThrowHole[];
+  readonly failed: CombatantId[];
+  readonly unanswered: CombatantId[];
+};
+
+function takeConcentrationSave(
+  order: ConcentrationSaveOrder,
+  fills: readonly ConcentrationSavingThrowFill[],
+  base: BattleState,
+  damage: OrderedConcentrationDamage,
+  baseHole: BattleConcentrationSavingThrowHole,
+): void {
+  const saver = baseHole.combatantId;
+  const holeAfter = (ended: readonly CombatantId[]) =>
+    concentrationHolesIn(
+      ended
+        .filter((id) => id !== saver)
+        .reduce(battleWithoutConcentration, base),
+      damage,
+    ).find(({ holeId }) => holeId === baseHole.holeId);
+  const hole = holeAfter(order.failed) ?? baseHole;
+  order.holes.push(hole);
+  const fill = fills.find(({ holeId }) => holeId === hole.holeId);
+  if (fill !== undefined) {
+    if (!concentrationSavingThrowFillThatStands(fill).value.succeeded)
+      order.failed.push(saver);
+    return;
+  }
+  if (
+    order.unanswered.every((id) => id === saver) ||
+    sameConcentrationSave(
+      hole,
+      holeAfter([...order.failed, ...order.unanswered]),
+    )
+  )
+    order.asked.push(hole);
+  order.unanswered.push(saver);
+}
+
+function concentrationEndsAtZeroHitPoints(
+  input: {
+    readonly state: BattleState;
+    readonly damageDispositions: ReadonlyMap<
+      CombatantId,
+      BattleAttackDamageDisposition
+    >;
+  },
+  { target, damageAmount, damageTypes }: OrderedConcentrationDamage,
+): boolean {
+  return (
+    target.concentration !== null &&
+    damageAmount > 0 &&
+    resolveHpDamage({
+      state: input.state,
+      target,
+      damageAmount,
+      damageTypes,
+      deathFailuresAtZeroHp: 1,
+      ...optionalProperty(
+        "damageDisposition",
+        input.damageDispositions.get(target.combatantId),
+      ),
+    }).damaged.concentration === null
+  );
+}
+
+function concentrationHolesIn(
+  state: BattleState,
+  { target, damageAmount }: OrderedConcentrationDamage,
+): readonly BattleConcentrationSavingThrowHole[] {
+  return damageLifecycleConcentrationSavingThrowHoles({
+    state,
+    target: state.combatants.get(target.combatantId) ?? target,
+    damageAmount,
+  });
+}
+
+function battleWithoutConcentration(
+  state: BattleState,
+  combatantId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    combatants: breakCombatantConcentration(
+      state,
+      state.combatants,
+      combatantId,
+    ).value,
+  };
+}
+
+function sameConcentrationSave(
+  hole: BattleConcentrationSavingThrowHole,
+  other: BattleConcentrationSavingThrowHole | undefined,
+): boolean {
+  return (
+    other !== undefined &&
+    hole.rollMode === other.rollMode &&
+    JSON.stringify(hole.targetBonuses) === JSON.stringify(other.targetBonuses)
+  );
+}
+
 export function fillsMatchingHoleIds<
   F extends { readonly holeId: BattleHoleId },
 >(
