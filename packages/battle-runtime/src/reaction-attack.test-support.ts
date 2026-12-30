@@ -31,7 +31,7 @@ import {
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
-  startBattleRight,
+  startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
   testGrazeWeaponAttack,
@@ -40,7 +40,11 @@ import {
   retaliationDamageSourceFactForTest,
   savingThrowOutcomeFill,
 } from "./battle-runtime.test-support.ts";
-import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
+import type {
+  BattleFill,
+  BattleRuntimeSession,
+  BattleState,
+} from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 
 const WEAPON = String(testGrazeWeaponUnitRef().unit.id);
@@ -52,7 +56,7 @@ export const grazeSeed = {
   attack: testGrazeWeaponAttack(battleAbilityModifier(3)),
 };
 
-export function retaliationBattle(
+export function retaliationSession(
   seed: Required<
     Pick<
       Parameters<typeof characterSeed>[0],
@@ -62,14 +66,16 @@ export function retaliationBattle(
   extra: Pick<Parameters<typeof characterSeed>[0], "resources"> & {
     readonly classLevels?: Parameters<typeof characterSeed>[0]["classLevels"];
     /** Others in the battle, after the Goblin and the Fighter. */
-    readonly others?: Parameters<typeof startBattleRight>[0]["combatants"];
+    readonly others?: Parameters<
+      typeof startBattleSessionRight
+    >[0]["combatants"];
   } = {},
-): BattleState {
+): BattleRuntimeSession {
   const { others = [], ...character } = extra;
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
   if (Result.isFailure(profiles)) throw new Error(profiles.failure.message);
-  return startBattleRight({
+  return startBattleSessionRight({
     battleId: battleId("reaction-graze"),
     combatants: [
       statBlockCreatureInit({ initiative: 20 }),
@@ -96,6 +102,10 @@ export function retaliationBattle(
   });
 }
 
+export const retaliationBattle = (
+  ...input: Parameters<typeof retaliationSession>
+): BattleState => retaliationSession(...input).state;
+
 /** The Fighter ends its turn, failing a save that the turn's end asks for. */
 function fighterEndsTurn(state: BattleState): BattleState {
   const ended = endTurn({ state, actorId: fighterId });
@@ -120,7 +130,7 @@ export type ReactionAttackKind =
   | "retaliationAttack";
 
 /** The Goblin's Scimitar hits the Fighter beside it, with a 4 on its die. */
-export function goblinHitsFighter(state: BattleState) {
+function goblinHitsFighter(state: BattleState) {
   const subject = goblinAttackSubject(state, "Scimitar");
   const resolve = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({ state, subject, fills });
@@ -147,7 +157,7 @@ export function goblinHitsFighter(state: BattleState) {
 }
 
 /** The mover, on its turn, provokes an Opportunity Attack of the reactor's. */
-export function leavesReach(
+function leavesReach(
   state: BattleState,
   actorId: typeof goblinId,
   reactorId: typeof goblinId,
@@ -274,7 +284,7 @@ export function beginReaction(
 }
 
 /** The Fighter takes the Reaction that `awaiting` offers it on the Goblin. */
-export function reactionTaken(
+function reactionTaken(
   kind: ReactionAttackKind,
   awaiting: ReturnType<typeof resolveBattleSubject>,
   facts: BattleFill,

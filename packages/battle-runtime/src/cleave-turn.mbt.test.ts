@@ -3,47 +3,38 @@
 // extra attack only once per turn." A Fighter attacks a Goblin on its own turn,
 // and with its Reaction on either's turn. The model says when Cleave is offered
 // and who has used it in the turn; the driver plays each attack through the
-// production reducer and reports what it asked.
+// host's transactions and reports what the battle asked.
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
   runMbt,
 } from "@dnd/shared/mbt-runner";
-import { Hp } from "@dnd/shared/types";
+import { Hp, movementFeet } from "@dnd/shared/types";
+import { Match } from "effect";
 import { expect, it } from "vitest";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetDistanceSpatialFact,
   attackTargetFill,
-  attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
-  battleResolutionHolesForTest,
   characterSeed,
   chosenTargetFactsForTest,
   damageRollFill,
-  endTurn,
   fighterAttackSubject,
   fighterId,
   goblinAttackSubject,
   goblinId,
   greataxeWeaponMasterySelections,
-  interruptDecisionFill,
   masteryCleaveUnitRefs,
-  movementFeet,
+  movementFill,
   opportunityAttackProcedureSelectionForTest,
-  requireHole,
-  requireNeedsHoles,
-  requireResolved,
-  resolveBattleInterrupt,
-  resolveBattleSubject,
   skeletonId,
   targetFill,
   testGreataxeAttack,
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
-import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
-import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   booleanField,
@@ -56,19 +47,29 @@ import {
   quintVariantTag,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import type { BattleResolutionResult, CombatantId } from "./index.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
-  goblinHitsFighter,
+  discoverBattleActs,
+  interruptChoiceResponderId,
+  type BattleFill,
+  type BattleHole,
+  type BattleInterruptDecision,
+  type BattleRuntimeSession,
+  type BattleState,
+  type BattleSubject,
+  type CombatantId,
+} from "./index.ts";
+import {
   HIT,
-  leavesReach,
   MISS,
-  reactionTaken,
-  retaliationBattle,
+  retaliationSession,
 } from "./reaction-attack.test-support.ts";
+import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
 
 const HIT_POINTS = 200;
-const WEAPON = "Greataxe";
-const WEAPON_DIE = 4;
+/** What the die of every damage roll shows. */
+const DAMAGE_DIE = 4;
 
 const NAMES = new Map<CombatantId, string>([
   [goblinId, "goblin"],
@@ -78,8 +79,8 @@ const NAMES = new Map<CombatantId, string>([
 const nameOf = (id: CombatantId) => NAMES.get(id) ?? String(id);
 
 /** The Goblin's turn, with Hit Points for all the blows of a trace. */
-function cleaveTurnBattle(): BattleState {
-  const state = retaliationBattle(
+function cleaveTurnBattle(): BattleRuntimeSession {
+  const session = retaliationSession(
     {
       characterUnitRefs: masteryCleaveUnitRefs(),
       weaponMasteries: greataxeWeaponMasterySelections(),
@@ -96,10 +97,10 @@ function cleaveTurnBattle(): BattleState {
       ],
     },
   );
-  return {
-    ...state,
+  return battleRuntimeSessionWithState(session, {
+    ...session.state,
     combatants: new Map(
-      [...state.combatants].map(([id, creature]) => [
+      [...session.state.combatants].map(([id, creature]) => [
         id,
         {
           ...creature,
@@ -108,185 +109,189 @@ function cleaveTurnBattle(): BattleState {
         } as typeof creature,
       ]),
     ),
-  };
+  });
 }
 
-const greataxe = (state: BattleState) =>
+type Play = {
+  readonly session: BattleRuntimeSession;
+  /** Whether the battle asked the Fighter to use Cleave. */
+  readonly offered: boolean;
+};
+type Hole<Kind extends BattleHole["kind"]> = Extract<
+  BattleHole,
+  { readonly kind: Kind }
+>;
+
+/** What happens in one act, for the questions that it opens. */
+type Script = {
+  /** Who attacks whom, in order, and whether it hits. Cleave's is apart. */
+  readonly attacks: readonly {
+    readonly attackerId: CombatantId;
+    readonly hit: boolean;
+  }[];
+  readonly cleave: unknown;
+};
+
+const opponentOf = (id: CombatantId) =>
+  id === goblinId ? fighterId : goblinId;
+
+const weaponSelection = (state: BattleState, attackerId: CombatantId) =>
   attackExecutionSelectionForSubjectForTest(
-    fighterAttackSubject(state, WEAPON),
+    attackerId === goblinId
+      ? goblinAttackSubject(state, "Scimitar")
+      : fighterAttackSubject(state, "Greataxe"),
   );
 
-type Answer = "Declines" | "Misses" | "Hits";
-type AttackPicks = { readonly hit: boolean; readonly cleave: unknown };
-type Resolve = (fills: readonly BattleFill[]) => BattleResolutionResult;
-
-const answers: readonly Answer[] = ["Declines", "Misses", "Hits"];
-function answerOf(pick: unknown): Answer {
-  const tag = quintVariantTag(pick);
-  const answer = answers.find((candidate) => candidate === tag);
-  if (answer === undefined) throw new Error(`The model answers ${tag}.`);
-  return answer;
-}
-
-const asksCleave = (result: BattleResolutionResult) =>
-  result.tag === "needsHoles" &&
-  battleResolutionHolesForTest(result).some(
-    (hole) =>
-      hole.kind === "unitFeatureDecision" && hole.label === "Use Cleave",
-  );
-
-/** Cleave's extra attack on the second creature, or none if it is declined. */
-function cleaveFills(
-  state: BattleState,
-  resolve: Resolve,
-  before: readonly BattleFill[],
-  answer: Answer,
-): readonly BattleFill[] {
-  const decision = requireHole(resolve(before), "unitFeatureDecision");
-  if (answer === "Declines")
-    return [...before, unitFeatureDecisionFill(decision, "decline")];
-  const used = [...before, unitFeatureDecisionFill(decision, "use")];
-  const target = requireHole(resolve(used), "targetChoice");
-  const aimed = [
-    ...used,
-    targetFill(target, skeletonId, [
-      attackTargetSpatialFact(fighterId, skeletonId, greataxe(state)),
-      ...chosenTargetFactsForTest(target, skeletonId),
-    ]),
-  ];
-  const roll = requireHole(resolve(aimed), "attackRoll");
-  if (answer === "Misses")
-    return [...aimed, attackRollFill(roll, { total: 2, naturalD20: 2 })];
-  const rolled = [...aimed, attackRollFill(roll, HIT)];
-  return [
-    ...rolled,
-    damageRollFill(requireHole(resolve(rolled), "rolledDice"), WEAPON_DIE),
-  ];
-}
-
-/** The Fighter's attack on the Goblin from its roll on, and what it offered. */
-function fighterAttacked(
-  state: BattleState,
-  resolve: Resolve,
-  before: readonly BattleFill[],
-  { hit, cleave }: AttackPicks,
-): { readonly state: BattleState; readonly offered: boolean } {
-  const roll = requireHole(resolve(before), "attackRoll");
-  const rolled = [...before, attackRollFill(roll, hit ? HIT : MISS)];
-  const primary = hit
-    ? [
-        ...rolled,
-        damageRollFill(requireHole(resolve(rolled), "rolledDice"), WEAPON_DIE),
-      ]
-    : rolled;
-  const offered = asksCleave(resolve(primary));
-  const fills = offered
-    ? cleaveFills(state, resolve, primary, answerOf(cleave))
-    : primary;
-  return { state: requireResolved(resolve(fills)).state, offered };
-}
-
-function ownAttack(state: BattleState, picks: AttackPicks) {
-  const subject = fighterAttackSubject(state, WEAPON);
-  const resolve: Resolve = (fills) =>
-    resolveBattleSubject({ state, subject, fills });
-  const target = attackTargetFill(
-    requireHole(resolve([]), "targetChoice"),
-    fighterId,
-    goblinId,
-    attackExecutionSelectionForSubjectForTest(subject),
-  );
-  return fighterAttacked(state, resolve, [target], picks);
-}
-
-/** The Fighter takes the Reaction it is offered, and attacks the Goblin. */
-function reactionAttack(
-  kind: "opportunityAttack" | "retaliationAttack",
-  state: BattleState,
-  offered: BattleResolutionResult,
-  picks: AttackPicks,
-) {
-  const selection = greataxe(state);
-  const { started, subject, facts } = reactionTaken(
-    kind,
-    offered,
-    {
-      kind: "targetSpatialFacts",
-      holeId: ATTACK_TARGET_HOLE_ID,
-      spatialFacts: [
-        attackTargetDistanceSpatialFact(
-          fighterId,
-          goblinId,
-          selection,
-          movementFeet(5),
-        ),
-      ],
-    },
-    selection,
-  );
-  return fighterAttacked(
-    state,
-    (fills) => resolveBattleSubject({ state: started.state, subject, fills }),
-    [facts],
-    picks,
-  );
-}
-
-/** The Fighter leaves the Goblin's reach, whose Opportunity Attack hits it. */
-function goblinsOpportunityAttackHits(
-  state: BattleState,
-): BattleResolutionResult {
-  const selection = attackExecutionSelectionForSubjectForTest(
-    goblinAttackSubject(state, "Scimitar"),
-  );
-  const awaiting = requireNeedsHoles(
-    leavesReach(state, fighterId, goblinId, selection),
-  );
-  const pending = battleFrontierInterruptDecisionForState(awaiting.state);
-  const choice = pending?.choices.find(
-    (candidate) =>
-      candidate.kind === "nestedProcedure" &&
-      candidate.subject.command === "opportunityAttack" &&
-      candidate.subject.procedureRef === selection.procedureRef,
-  );
-  if (pending == null || choice?.kind !== "nestedProcedure")
-    throw new Error("Expected the Goblin's Opportunity Attack.");
-  const facts: BattleFill = {
-    kind: "targetSpatialFacts",
-    holeId: ATTACK_TARGET_HOLE_ID,
-    spatialFacts: [
+/** Plays an act that the battle offers, one question at a time. */
+function played(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  script: Script = { attacks: [], cleave: null },
+): Play {
+  if (
+    !discoverBattleActs(session).some((act) =>
+      sameBattleSubject(act.subject, subject),
+    )
+  )
+    throw new Error(`The battle doesn't offer ${JSON.stringify(subject)}.`);
+  let rollsMade = 0;
+  let offered = false;
+  const nextAttack = () => {
+    const attack = script.attacks[rollsMade];
+    if (attack === undefined) throw new Error("Expected no further attack.");
+    return attack;
+  };
+  const damageSourceFacts = (
+    hole: Hole<"targetChoice"> | Hole<"targetSpatialFacts">,
+  ) =>
+    "damageTakenReactionRequests" in hole &&
+    hole.damageTakenReactionRequests !== undefined
+      ? damageSourceFactsAsAsked(hole, {
+          nearSourceId: goblinId,
+          reactorIds: [fighterId],
+          reactorSeesSource: true,
+        })
+      : [];
+  const target = (hole: Hole<"targetChoice">): BattleFill => {
+    if (
+      hole.targetSpatialFactRequest?.kind !==
+      "cleaveSecondTargetWithin5FeetOfFirstTarget"
+    ) {
+      const { attackerId } = nextAttack();
+      return attackTargetFill(
+        hole,
+        attackerId,
+        opponentOf(attackerId),
+        undefined,
+        damageSourceFacts(hole),
+      );
+    }
+    if (hole.attack === undefined)
+      throw new Error("Expected Cleave's attack to ask for its reach.");
+    return targetFill(hole, skeletonId, [
       attackTargetDistanceSpatialFact(
-        goblinId,
         fighterId,
-        selection,
+        skeletonId,
+        hole.attack.selection,
         movementFeet(5),
       ),
-    ],
+      ...chosenTargetFactsForTest(hole, skeletonId),
+      ...damageSourceFacts(hole),
+    ]);
   };
-  const started = requireNeedsHoles(
-    resolveBattleInterrupt({
-      state: awaiting.state,
-      fill: interruptDecisionFill(pending.decisionHole, {
-        kind: "resolve",
-        responderId: goblinId,
-        choice: opportunityAttackProcedureSelectionForTest(choice, [facts]),
+  const roll = (hole: Hole<"attackRoll">): BattleFill => {
+    if (hole.label === "Cleave attack roll")
+      return attackRollFill(
+        hole,
+        quintVariantTag(script.cleave) === "Hits"
+          ? HIT
+          : { total: 2, naturalD20: 2 },
+      );
+    const { hit } = nextAttack();
+    rollsMade += 1;
+    return attackRollFill(hole, hit ? HIT : MISS);
+  };
+  const cleaveDecision = (hole: Hole<"unitFeatureDecision">): BattleFill => {
+    if (hole.label !== "Use Cleave")
+      throw new Error(`Unexpected decision ${hole.label}.`);
+    offered = true;
+    return unitFeatureDecisionFill(
+      hole,
+      quintVariantTag(script.cleave) === "Declines" ? "decline" : "use",
+    );
+  };
+  const answer = (question: BattleHole): BattleFill =>
+    Match.value(question).pipe(
+      Match.discriminators("kind")({
+        targetChoice: target,
+        attackRoll: roll,
+        unitFeatureDecision: cleaveDecision,
+        rolledDice: (hole): BattleFill => damageRollFill(hole, DAMAGE_DIE),
+        targetSpatialFacts: (hole): BattleFill => ({
+          kind: "targetSpatialFacts",
+          holeId: hole.holeId,
+          spatialFacts: damageSourceFacts(hole),
+        }),
+        // The mover leaves the reach of its opponent, who reacts.
+        movement: (hole): BattleFill => {
+          const { attackerId } = nextAttack();
+          return movementFill(hole, {
+            distanceFeet: 5,
+            provokedOpportunityAttacks: hole.opportunityAttackReactors
+              .filter(({ reactorId }) => reactorId === attackerId)
+              .map(({ reactorId }) => ({
+                reactorId,
+                distanceFeet: movementFeet(5),
+                ...weaponSelection(session.state, reactorId),
+              })),
+          });
+        },
       }),
-    }),
+      Match.orElse(({ kind, label }) => {
+        throw new Error(`Unexpected question ${kind} ${label}.`);
+      }),
+    );
+  const { outcome, state } = castThroughReactions({
+    session,
+    subject,
+    answer,
+    decide: (responderId, pending) =>
+      reactionAttack(responderId, pending, answer),
+  });
+  if (outcome !== "settled") throw new Error(`The act is ${outcome}.`);
+  if (rollsMade !== script.attacks.length)
+    throw new Error(`Expected ${script.attacks.length} attacks.`);
+  return { session: battleRuntimeSessionWithState(session, state), offered };
+}
+
+/** The responder takes the Opportunity Attack or Retaliation it is offered. */
+function reactionAttack(
+  responderId: CombatantId,
+  state: BattleState,
+  answer: (hole: BattleHole) => BattleFill,
+): BattleInterruptDecision {
+  const selection = weaponSelection(state, responderId);
+  const choice = battleFrontierInterruptDecisionForState(state)?.choices.find(
+    (candidate) => interruptChoiceResponderId(candidate) === responderId,
   );
-  const resolve: Resolve = (fills) =>
-    resolveBattleSubject({
-      state: started.state,
-      subject: choice.subject,
-      fills,
-    });
-  const rolled = [
-    facts,
-    attackRollFill(requireHole(started, "attackRoll"), HIT),
-  ];
-  return resolve([
-    ...rolled,
-    damageRollFill(requireHole(resolve(rolled), "rolledDice"), 4),
-  ]);
+  if (choice?.kind !== "nestedProcedure")
+    throw new Error("Expected a Reaction attack.");
+  const fills = choice.initialHoles
+    .filter((hole) => hole.kind === "targetSpatialFacts")
+    .map(answer);
+  if (choice.subject.command === "opportunityAttack")
+    return {
+      kind: "resolve",
+      responderId,
+      choice: opportunityAttackProcedureSelectionForTest(choice, fills),
+    };
+  if (choice.subject.command !== "retaliationAttack")
+    throw new Error(`Unexpected Reaction ${choice.subject.command}.`);
+  return {
+    kind: "resolve",
+    responderId,
+    choice: { kind: "retaliationAttack", selection, fills },
+  };
 }
 
 const attackPicks = {
@@ -302,41 +307,61 @@ const driverSchema = {
   doEndTurn: {},
 } as const;
 
+const GOBLIN_HITS = { attackerId: goblinId, hit: true } as const;
+const moves = (actorId: CombatantId): BattleSubject => ({
+  tag: "runtimeCommand",
+  actorId,
+  command: "move",
+});
+
 const createCleaveTurnDriver = () =>
   defineDriver(driverSchema, () => {
-    let play = { state: cleaveTurnBattle(), offered: false };
+    const opening: Play = { session: cleaveTurnBattle(), offered: false };
+    let play = opening;
     return {
       init: () => {
-        play = { state: cleaveTurnBattle(), offered: false };
+        play = opening;
       },
-      doAttack: (picks) => {
-        play = ownAttack(play.state, picks);
+      doAttack: ({ hit, cleave }) => {
+        const { session } = play;
+        play = played(
+          session,
+          fighterAttackSubject(session.state, "Greataxe"),
+          { attacks: [{ attackerId: fighterId, hit }], cleave },
+        );
       },
-      doOpportunityAttack: (picks) => {
-        const { state } = play;
-        const leaves = leavesReach(state, goblinId, fighterId, greataxe(state));
-        play = reactionAttack("opportunityAttack", state, leaves, picks);
+      doOpportunityAttack: ({ hit, cleave }) => {
+        play = played(play.session, moves(goblinId), {
+          attacks: [{ attackerId: fighterId, hit }],
+          cleave,
+        });
       },
-      doRetaliation: (picks) => {
-        const { state } = play;
-        const hurt = goblinHitsFighter(state);
-        play = reactionAttack("retaliationAttack", state, hurt, picks);
+      doRetaliation: ({ hit, cleave }) => {
+        const { session } = play;
+        play = played(session, goblinAttackSubject(session.state, "Scimitar"), {
+          attacks: [GOBLIN_HITS, { attackerId: fighterId, hit }],
+          cleave,
+        });
       },
-      doRetaliationOnOwnTurn: (picks) => {
-        const { state } = play;
-        const hurt = goblinsOpportunityAttackHits(state);
-        play = reactionAttack("retaliationAttack", state, hurt, picks);
+      doRetaliationOnOwnTurn: ({ hit, cleave }) => {
+        play = played(play.session, moves(fighterId), {
+          attacks: [GOBLIN_HITS, { attackerId: fighterId, hit }],
+          cleave,
+        });
       },
       doEndTurn: () => {
-        const { state } = play;
-        const ended = endTurn({ state, actorId: currentActorId(state) });
-        play = { state: requireResolved(ended).state, offered: false };
+        const { session } = play;
+        play = played(session, {
+          tag: "runtimeCommand",
+          command: "endTurn",
+          actorId: currentActorId(session.state),
+        });
       },
       getState: () => projection(play),
     };
   });
 
-function projection({ state, offered }: ReturnType<typeof ownAttack>) {
+function projection({ session: { state }, offered }: Play) {
   const creature = (id: CombatantId) => {
     const found = state.combatants.get(id);
     if (found === undefined) throw new Error(`Expected ${nameOf(id)}.`);
