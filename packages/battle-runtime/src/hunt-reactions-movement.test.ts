@@ -213,6 +213,18 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     },
   );
 
+  test("M11 RED: C's readied attack is taken instead of its Opportunity Attack, and misses", () => {
+    const t = battleOf(saved, person(C, 40, 20, longsword), person(B, 30, 20));
+    t.ready(C, ({ kind }) => kind === "attack");
+    t.endTurn(C);
+    t.walk(B, 10, C);
+    t.trigger(B, C);
+    t.take(C, "releaseReadiedAttack", { targetId: B });
+    t.roll(5);
+    expect([t.asks(), t.hp(B), t.feetSpent(B)]).toEqual(["nothing", 20, 10]);
+    t.endTurn(B);
+  });
+
   test("M9 a declined readied step leaves the Opportunity Attack", () => {
     const t = battleOf(saved, person(C, 40, 20, longsword), person(B, 30, 20));
     t.ready(C, ({ kind }) => kind === "movement");

@@ -28,6 +28,7 @@ import {
   slotsSpent,
   spells,
   type HuntTable,
+  type Traits,
 } from "./hunt-reactions-table.test-support.ts";
 import type { BattleHole, CombatantId } from "./index.ts";
 
@@ -37,8 +38,8 @@ const HELD = "releaseReadiedSpell";
 const REDUCTION = "attackDamageReduction";
 
 const deflectAttacks = unitLibrary.requireUnit("monk_deflect_attacks");
-const monk = {
-  classLevels: [{ className: "monk" as const, level: 3 }],
+const monk: Traits = {
+  classLevels: [{ className: "monk", level: 3 }],
   resources: [monkDeflectAttacksFocusResource()],
   unitFeatures: [
     characterBattleFeatureInitForTest(deflectAttacks, [
@@ -52,8 +53,8 @@ const monk = {
     ),
   ],
 };
-const rogue = {
-  classLevels: [{ className: "rogue" as const, level: 5 }],
+const rogue: Traits = {
+  classLevels: [{ className: "rogue", level: 5 }],
   unitFeatures: [
     characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
       { className: "rogue", level: classLevel(5) },
@@ -64,13 +65,13 @@ const rogue = {
   ],
 };
 const cuttingWords = cuttingWordsDamageOnlyUnit();
-const bard = {
-  classLevels: [{ className: "bard" as const, level: 3 }],
+const bard: Traits = {
+  classLevels: [{ className: "bard", level: 3 }],
   resources: [cuttingWordsResource({ unit: cuttingWords })],
   characterUnitRefs: [
     {
       unit: cuttingWords,
-      supportProfiles: ["reactionRollOrDamageReduction" as const],
+      supportProfiles: ["reactionRollOrDamageReduction"],
     },
   ],
 };
@@ -252,7 +253,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       person(B, 20, 60, spells(["shield"])),
     );
     t.cast("scorching_ray");
-    for (const _ray of [1, 2, 3]) t.spellTarget(A, B);
+    for (const rayTargetId of [B, B, B]) t.spellTarget(A, rayTargetId);
     t.roll(14);
     t.pass(B);
     t.damage([3, 3]);
@@ -297,6 +298,28 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     t.damage([5, 5]);
     expect([t.asks(), t.hp(A), t.hp(B)]).toEqual(["nothing", 30, 2]);
     expect([slotsSpent(t, A), slotsSpent(t, B)]).toEqual([1, 1]);
+    t.endTurn(A);
+  });
+
+  test.each([
+    ["the hit that it could Shield against", "shield", 14],
+    ["RED: the damage that it could Rebuke", "hellish_rebuke", 18],
+  ])("K11 a readied step taken at %s", (_when, spell, total) => {
+    const t = battleOf(
+      saved,
+      person(B, 40, 20, spells([spell])),
+      person(A, 30, 20, longsword),
+    );
+    t.ready(B, ({ kind }) => kind === "movement");
+    t.endTurn(B);
+    t.attack(A, "Longsword", B, total);
+    if (spell === "hellish_rebuke") t.damage([5]);
+    t.trigger(A, B);
+    t.take(B, "releaseReadiedMovement");
+    t.go(10);
+    if (spell === "shield") t.damage([5]);
+    expect([t.asks(), t.hp(B), slotsSpent(t, B)]).toEqual(["nothing", 12, 0]);
+    expect(t.creature(B).reactionAvailable).toBe(false);
     t.endTurn(A);
   });
 });

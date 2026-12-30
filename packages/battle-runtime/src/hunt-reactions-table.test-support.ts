@@ -13,6 +13,7 @@ import {
   combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
+  findHole,
   interruptDecisionFill,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
@@ -155,15 +156,8 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
       throw new Error(`Expected a question, got ${asks()}.`);
     return frontier;
   };
-  const hole = <Kind extends BattleHole["kind"]>(kind: Kind): Hole<Kind> => {
-    const found = holes().holes.find(
-      (candidate): candidate is Extract<typeof candidate, { kind: Kind }> =>
-        candidate.kind === kind,
-    );
-    if (found === undefined)
-      throw new Error(`Expected ${kind}, got ${asks()}.`);
-    return found as unknown as Hole<Kind>;
-  };
+  const hole = <Kind extends BattleHole["kind"]>(kind: Kind) =>
+    findHole(holes().holes, kind);
   const answer = (...fills: readonly BattleFill[]) =>
     settle({
       kind: "ordinarySubject",
@@ -557,12 +551,14 @@ export const C = combatantId("C");
 export const D = combatantId("D");
 
 type Seed = Parameters<typeof characterSeed>[0];
+/** What a character has besides its place in the order and its Hit Points. */
+export type Traits = Partial<Seed>;
 
 export const person = (
   id: CombatantId,
   initiative: number,
   hitPoints: number,
-  more: Partial<Seed> = {},
+  more: Traits = {},
 ) =>
   characterSeed({
     combatantId: id,
@@ -579,7 +575,7 @@ export const spells = (
   spellLevel: 1 | 2 | 3 = 1,
   cantrips: readonly string[] = [],
   count = 2,
-): Partial<Seed> => ({
+): Traits => ({
   spellcasting: wizardSpellcasting({
     cantrips: cantrips.map((id) => spellRecord(id)),
     preparedSpells: prepared.map((id) => spellRecord(id)),
@@ -587,7 +583,7 @@ export const spells = (
   }),
 });
 
-export const longsword: Partial<Seed> = { attack: testLongswordAttack() };
+export const longsword: Traits = { attack: testLongswordAttack() };
 
 export const battleOf = (
   saved: boolean,
