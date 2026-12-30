@@ -436,60 +436,8 @@ export function resolveInterruptLifecycleDecision(input: {
     );
   }
   return withInterruptRoute(
-    completedUnlessAnswersStray({
-      state: input.state,
-      execution: input.execution,
-      choice,
-      fills: admittedChoice.selection.fills,
-      result: interruptResult,
-    }),
+    completeResolvedActiveInterruptIfPending(interruptResult, input.execution),
   );
-}
-
-type NestedChoice = Extract<
-  BattleInterruptProcedureChoice,
-  { readonly kind: "nestedProcedure" }
->;
-
-/** The Reaction's result, completed if nothing is asked, or its refusal. */
-function completedUnlessAnswersStray(input: {
-  readonly state: BattleState;
-  readonly execution: InterruptLifecycleExecution;
-  readonly choice: NestedChoice;
-  readonly fills: readonly BattleFill[];
-  readonly result: BattleResolutionResult;
-}): BattleResolutionResult {
-  const { state, execution, choice, fills, result } = input;
-  return (
-    strayAnswersRefusal(state, choice, fills, result) ??
-    completeResolvedActiveInterruptIfPending(result, execution)
-  );
-}
-
-/**
- * The refusal of a roll sent with a Reaction that answers none of its choice's
- * questions while one of them is still asked, or null. A transaction would keep
- * that roll and refuse every right answer after it.
- */
-function strayAnswersRefusal(
-  state: BattleState,
-  choice: NestedChoice,
-  fills: readonly BattleFill[],
-  result: BattleResolutionResult,
-): BattleResolutionResult | null {
-  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes")
-    return null;
-  const questions = new Set(choice.initialHoles.map(({ holeId }) => holeId));
-  return result.frontier.holes.some(({ holeId }) => questions.has(holeId)) &&
-    fills.some(
-      (fill) => fill.kind === "rolledDice" && !questions.has(fill.holeId),
-    )
-    ? invalidResult(
-        state,
-        "invalidFill",
-        "Fills sent with this Reaction must answer its questions.",
-      )
-    : null;
 }
 
 /** A selected reduction, once it is still bound and its sight rule is met. */

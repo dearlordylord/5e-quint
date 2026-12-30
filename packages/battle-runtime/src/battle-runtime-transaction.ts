@@ -168,6 +168,10 @@ import {
   unaskedTableFactIssue,
 } from "./asked-table-facts.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
+import {
+  STRAY_REACTION_ANSWER_MESSAGE,
+  sendsStrayReactionAnswer,
+} from "./battle-runtime-stray-reaction-answer.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -3226,7 +3230,44 @@ function resolveOperation(
     });
   return input.isReplay === true
     ? resolution
-    : (unaskedAnswerRefusal(input, resolution) ?? resolution);
+    : (unaskedAnswerRefusal(input, resolution) ??
+        strayReactionAnswerRefusal(input, resolution) ??
+        resolution);
+}
+
+/** The refusal of a Reaction's choice with a stray answer. Its window stays open. */
+function strayReactionAnswerRefusal(
+  input: OperationToResolve,
+  resolution: BattleRuntimeResolutionResult,
+): InvalidResolution | null {
+  const { operation } = input;
+  if (
+    operation.kind !== "interruptDecision" ||
+    operation.fill.value.kind === "decline"
+  )
+    return null;
+  const { frontier } = currentBattleCheckpointFrontierEnvelope(input.session);
+  const choice =
+    frontier.kind === "interruptDecision"
+      ? interruptChoiceTaken(frontier.choices, operation.fill.value)
+      : undefined;
+  return choice?.kind === "nestedProcedure" &&
+    sendsStrayReactionAnswer({
+      reaction: choice.subject,
+      offered: choice.initialHoles,
+      fills: answersOf(operation),
+      resolution,
+      resolveWith: (fills) =>
+        resolveOperationAnswers({
+          ...input,
+          operation: operationWithAnswers(operation, fills),
+        }),
+    })
+    ? invalidTransactionRetryResolution(input.session, input.transaction, {
+        reason: "invalidFill",
+        message: STRAY_REACTION_ANSWER_MESSAGE,
+      })
+    : null;
 }
 
 /**
@@ -3388,12 +3429,17 @@ const answersOf = (
     ? acceptedFillsForInterrupt(operation.fill)
     : operation.fills;
 
-function operationUpToAnswer(
+const operationUpToAnswer = (
   operation: BattleRuntimeTransactionOperation,
   index: number,
+): BattleRuntimeTransactionOperation =>
+  operationWithAnswers(operation, answersOf(operation).slice(0, index));
+
+function operationWithAnswers(
+  operation: BattleRuntimeTransactionOperation,
+  fills: readonly BattleFill[],
 ): BattleRuntimeTransactionOperation {
-  if (operation.kind === "ordinarySubject")
-    return { ...operation, fills: operation.fills.slice(0, index) };
+  if (operation.kind === "ordinarySubject") return { ...operation, fills };
   const { value } = operation.fill;
   return value.kind === "decline"
     ? operation
@@ -3401,13 +3447,7 @@ function operationUpToAnswer(
         ...operation,
         fill: {
           ...operation.fill,
-          value: {
-            ...value,
-            choice: {
-              ...value.choice,
-              fills: value.choice.fills.slice(0, index),
-            },
-          },
+          value: { ...value, choice: { ...value.choice, fills } },
         },
       };
 }

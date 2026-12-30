@@ -1027,7 +1027,7 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
     [
       "a roll",
       (right) => (right.kind === "rolledDice" ? [{ ...right, holeId }] : []),
-      STRAY_ANSWER,
+      "Fills sent with this Reaction must answer its questions.",
     ],
     [
       "a Concentration save",
