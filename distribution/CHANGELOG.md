@@ -221,6 +221,11 @@
 - Changed: Land's Aid asks one question first, who is in the Sphere. The saves,
   the healing target and the dice are asked after it, and only creatures in the
   Sphere can be named. The act's `initialHoles` had all five questions before.
+- Fixed: when a spell such as Fireball damages several concentrating creatures,
+  their Concentration saves are taken in the order of the listed saves, one at a
+  time where an earlier one could change a later one. A save no longer keeps the
+  help of a spell that has ended in the same damage, such as Bless's d4
+  (ASSUMPTIONS A229).
 - Fixed: Breath Weapon, Land's Aid and Sear Undead asked what their damage to a
   creature leads to, and then refused the answer, so the feature could never
   finish. This happened when they dropped a creature to 0 Hit Points in a battle

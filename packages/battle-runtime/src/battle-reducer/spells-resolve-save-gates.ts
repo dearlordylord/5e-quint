@@ -163,8 +163,8 @@ import {
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
+import { orderedConcentrationSavingThrowHoles } from "./ordered-concentration-saves.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -2102,46 +2102,6 @@ export function resolveSaveGateDamageSpellAct(input: {
     );
   }
 
-  const concentrationSaves = resolvedTargetDamages.flatMap(
-    ({ target, damageAmount }) =>
-      damageLifecycleConcentrationSavingThrowHoles({
-        state: stateAfterCastConcentrationBreak,
-        target,
-        damageAmount,
-      }),
-  );
-  const missingConcentrationSaves: BattleOrdinaryHole[] =
-    concentrationSaves.filter(
-      (concentrationSave) =>
-        concentrationSavingThrowFillFor(
-          input.fillSet.concentrationSavingThrows,
-          concentrationSave,
-        ) === undefined,
-    );
-  if (isReadonlyArrayNonEmpty(missingConcentrationSaves)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingConcentrationSaves,
-    );
-  }
-  const concentrationSaveIds = new Set<BattleHoleId>(
-    concentrationSaves.map((concentrationSave) => concentrationSave.holeId),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.concentrationSavingThrows.some(
-      (fill) => !concentrationSaveIds.has(fill.holeId),
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Concentration Saving Throw fill is only valid for a concentrating damaged target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const damageDispositionHoles = resolvedTargetDamages.flatMap(
     ({ target, damageAmount }) => {
       const hole = zeroHitPointReplacementDispositionHole({
@@ -2180,6 +2140,47 @@ export function resolveSaveGateDamageSpellAct(input: {
       missingDamageDispositionHoles,
     );
   }
+  const damageDispositionByTargetId = new Map(
+    damageTargets.map((targetId) => [
+      targetId,
+      damageDispositionForTarget(
+        damageDispositionHoles,
+        input.fillSet.damageDispositions,
+        targetId,
+      ),
+    ]),
+  );
+  // Whether a creature drops to 0 decides the saves, so it is asked first.
+  const concentrationSaves = orderedConcentrationSavingThrowHoles({
+    state: stateAfterCastConcentrationBreak,
+    damages: resolvedTargetDamages,
+    fills: input.fillSet.concentrationSavingThrows,
+    damageDispositions: damageDispositionByTargetId,
+    damageEventHoleId: damageRoll.holeId,
+    sharedDispositionFills:
+      input.fillSet.damageRelationshipDecisions.receivedFills(),
+  });
+  if (concentrationSaves.tag !== "ok")
+    return pendingConcentrationSavesResult(concentrationSaves, input.input);
+  const concentrationSaveIds = new Set<BattleHoleId>(
+    concentrationSaves.holes.map(
+      (concentrationSave) => concentrationSave.holeId,
+    ),
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    input.fillSet.concentrationSavingThrows.some(
+      (fill) => !concentrationSaveIds.has(fill.holeId),
+    )
+  ) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      "Concentration Saving Throw fill is only valid for a concentrating damaged target.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
   const saveGatedConditionWithRepeatSaveChecks = resolvedTargetDamages.map(
     ({ target, damageAmount }) => {
       const holes =
@@ -2257,16 +2258,6 @@ export function resolveSaveGateDamageSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const damageDispositionByTargetId = new Map(
-    damageTargets.map((targetId) => [
-      targetId,
-      damageDispositionForTarget(
-        damageDispositionHoles,
-        input.fillSet.damageDispositions,
-        targetId,
-      ),
-    ]),
-  );
   const requireResolvedDamageTarget = (
     state: BattleState,
     targetId: BattleCreatureState["combatantId"],
@@ -2410,6 +2401,22 @@ export function resolveSaveGateDamageSpellAct(input: {
     objectDamages,
     objectIgnitions,
   });
+}
+
+/** Asks the Concentration saves of the damage, or what decides them. */
+function pendingConcentrationSavesResult(
+  pending: Exclude<
+    ReturnType<typeof orderedConcentrationSavingThrowHoles>,
+    { readonly tag: "ok" }
+  >,
+  {
+    state,
+    subject,
+  }: Parameters<typeof resolveSaveGateDamageSpellAct>[0]["input"],
+): BattleResolutionResult {
+  return pending.tag === "invalid"
+    ? invalidResult(state, "invalidFill", pending.message)
+    : needsHolesResult(state, subject, pending.holes);
 }
 
 /**
