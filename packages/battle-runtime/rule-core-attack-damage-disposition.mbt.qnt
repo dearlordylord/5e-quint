@@ -11,6 +11,7 @@ module ruleCoreAttackDamageDispositionMbt {
 
   var qLastScenario: str
   var qAccepted: bool
+  var qKnockOutOffered: bool
   var qTargetHp: int
   var qTargetUnconscious: bool
   var qTargetDead: bool
@@ -59,6 +60,7 @@ module ruleCoreAttackDamageDispositionMbt {
   action recordProjection(
     scenario: str,
     accepted: bool,
+    knockOutOffered: bool,
     targetHp: int,
     targetUnconscious: bool,
     targetDead: bool,
@@ -68,6 +70,7 @@ module ruleCoreAttackDamageDispositionMbt {
   ): bool = all {
     qLastScenario' = scenario,
     qAccepted' = accepted,
+    qKnockOutOffered' = knockOutOffered,
     qTargetHp' = targetHp,
     qTargetUnconscious' = targetUnconscious,
     qTargetDead' = targetDead,
@@ -77,7 +80,7 @@ module ruleCoreAttackDamageDispositionMbt {
     qComponentRoute' = componentRouteEvidence,
   }
 
-  action init = recordProjection("init", true, 3, false, false, false, 0, 0)
+  action init = recordProjection("init", true, false, 3, false, false, false, 0, 0)
 
   action doMeleeKnockOut = {
     val result = resolveAttackProcedure(
@@ -96,6 +99,7 @@ module ruleCoreAttackDamageDispositionMbt {
       qReplayIndex == 0,
       recordProjection(
         "melee-knock-out",
+        true,
         true,
         result.damageResult.vitals.hitPoints,
         result.damageResult.vitals.unconscious,
@@ -116,7 +120,7 @@ module ruleCoreAttackDamageDispositionMbt {
         damageAmountBeforeHitPoints(facts),
         facts,
       )),
-      recordProjection("ranged-knock-out-rejected", false, 3, false, false, false, 0, 2),
+      recordProjection("ranged-knock-out-rejected", false, false, 3, false, false, false, 0, 2),
     }
   }
 
@@ -141,6 +145,7 @@ module ruleCoreAttackDamageDispositionMbt {
       recordProjection(
         "melee-hit-on-dying-target",
         true,
+        false,
         result.damageResult.vitals.hitPoints,
         result.damageResult.vitals.unconscious,
         result.damageResult.vitals.dead,
@@ -151,9 +156,70 @@ module ruleCoreAttackDamageDispositionMbt {
     }
   }
 
+  // playing-the-game.md, "Melee Attacks": "A few spells also involve melee
+  // attacks." spells.md, "Shocking Grasp" and "Ray of Frost": a melee and a
+  // ranged spell attack, 1d8 damage each on a hit.
+  pure def spellAttackDamageFacts(
+    meleeSpell: bool,
+    rolledDamage: int,
+    disposition: AttackDamageDisposition
+  ): AttackDamageProcedureFacts = {
+    ...damageFacts(if (meleeSpell) MeleeAttack else RangedAttack, disposition),
+    damageType: if (meleeSpell) LightningDamage else ColdDamage,
+    rolledDamage: rolledDamage,
+  }
+
+  // playing-the-game.md, "Knocking Out a Creature": the choice comes with every
+  // melee attack that would reduce the target to 0 Hit Points, also when the
+  // damage left over would kill it ("Massive Damage").
+  action doSpellAttackHit = {
+    nondet meleeSpell = Set(false, true).oneOf()
+    nondet rolledDamage = 1.to(8).oneOf()
+    nondet hitPoints = 1.to(8).oneOf()
+    nondet temporaryHitPoints = 0.to(3).oneOf()
+    nondet woundedTarget = Set(false, true).oneOf()
+    nondet sparesTarget = Set(false, true).oneOf()
+    val vitals = {
+      ...targetVitals,
+      hitPoints: hitPoints,
+      hitPointMaximum: if (woundedTarget) 12 else hitPoints,
+      temporaryHitPoints: temporaryHitPoints,
+    }
+    val knockOut = spellAttackDamageFacts(meleeSpell, rolledDamage, KnockOutAttackDamage)
+    val offered = attackDamageDispositionIsLegal(
+      vitals,
+      damageAmountBeforeHitPoints(knockOut),
+      knockOut,
+    )
+    val result = resolveAttackDamage(
+      vitals,
+      resetDeathSavingThrowLifecycle,
+      if (offered and sparesTarget)
+        knockOut
+      else
+        spellAttackDamageFacts(meleeSpell, rolledDamage, OrdinaryAttackDamage),
+      false,
+    )
+    all {
+      qReplayIndex >= 3,
+      recordProjection(
+        "spell-attack-hit",
+        true,
+        offered,
+        result.vitals.hitPoints,
+        result.vitals.unconscious,
+        result.vitals.dead,
+        result.positiveHitPointUnconsciousRecovery == EndsWhenHitPointsRegained,
+        deathSavingThrowFailures(result.deathSavingThrows),
+        qReplayIndex + 1,
+      ),
+    }
+  }
+
   action step = any {
     doMeleeKnockOut,
     doRejectRangedKnockOut,
     doMeleeHitOnDyingTarget,
+    doSpellAttackHit,
   }
 }

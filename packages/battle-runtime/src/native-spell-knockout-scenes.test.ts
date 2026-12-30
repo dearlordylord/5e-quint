@@ -16,7 +16,9 @@ import {
   retainBattleRuntimeContinuation,
 } from "./battle-runtime-transaction.ts";
 import { submitToBattle } from "./battle-play.test-support.ts";
+import { classLevel } from "@dnd/shared/types";
 import {
+  characterBattleFeatureInitForTest,
   supportedBattleUnitRef,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
@@ -99,7 +101,7 @@ test("the catalog's melee spell attacks are the six of the SRD's battle spells",
     .filter((unit) => JSON.stringify(unit).includes('"melee_spell_attack"'))
     .map((unit) => String(unit.id));
   // Arcane Hand's Clenched Fist (spells.md:549) is no attack in its Unit.
-  expect(melee.toSorted()).toEqual([
+  expect([...melee].sort()).toEqual([
     "arcane_sword",
     "chill_touch",
     "flame_blade",
@@ -145,7 +147,11 @@ describe("when the question comes", () => {
   test("a ranged spell attack never asks", () => {
     const at = battle([toucher(), victim()]);
     at.cast("fire_bolt", ...hits([7]));
-    expect(at.asked()).toEqual(ASKED);
+    // Fire Bolt can also aim at an object.
+    expect(at.asked()).toEqual([
+      "targetChoice + objectTargetChoice",
+      ...ASKED.slice(1),
+    ]);
     expect(at.hp(orc)).toBe(0);
   });
   test("a melee spell attack that leaves 1 Hit Point doesn't ask", () => {
@@ -509,11 +515,19 @@ describe("every way a melee spell attack is made", () => {
   // classes.md, "Potent Cantrip": a missed cantrip deals half its damage. The
   // weapon counterpart, Graze, offers the choice for a miss's damage too.
   test("Potent Cantrip's half damage on a miss", () => {
-    const potent = supportedBattleUnitRef(
-      unitLibrary.requireUnit("wizard_potent_cantrip"),
-    );
+    const potent = unitLibrary.requireUnit("wizard_potent_cantrip");
     const at = battle([
-      toucher({ level: 3, seed: { characterUnitRefs: [potent] } }),
+      toucher({
+        level: 3,
+        seed: {
+          characterUnitRefs: [supportedBattleUnitRef(potent)],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(potent, [
+              { className: "wizard", level: classLevel(3) },
+            ]),
+          ],
+        },
+      }),
       victim({ hp: 3 }),
     ]);
     at.cast(
@@ -555,7 +569,7 @@ describe("a battle saved at the question", () => {
       );
       if (Result.isFailure(retained)) throw new Error(retained.failure);
       const restored = restoreBattleRuntimeContinuation(
-        JSON.parse(JSON.stringify(retained.success)),
+        structuredClone(retained.success),
       );
       if (Result.isFailure(restored)) throw new Error(restored.failure);
       const { session, transaction } = restored.success;
