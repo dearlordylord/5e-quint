@@ -1,5 +1,8 @@
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-ray-of-enfeeblement-d20-lifecycle
@@ -42,6 +45,7 @@ import {
   maybeSpellAct,
   savingThrowOutcomeFill,
   spellAct,
+  spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -55,7 +59,9 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
+  acidArrowUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -82,7 +88,19 @@ const RAY_LAST_RESULT_BY_SCENARIO_OUTCOME_TAG = {
   Maintained: "maintained",
   Ended: "ended",
 } as const satisfies Readonly<Record<string, RayLastResult>>;
-type RayHole = "SavingThrowOutcome";
+const RAY_HOLES = [
+  "SavingThrowOutcome",
+  "LaterDamageRoll",
+  "SourceDamageRollPenaltyRoll",
+] as const;
+type RayHole = (typeof RAY_HOLES)[number];
+
+/** Two d4 of the Acid Arrow's later damage for each total of the model. */
+const LATER_DAMAGE_DICE: Readonly<Record<number, readonly [number, number]>> = {
+  2: [1, 1],
+  5: [2, 3],
+  8: [4, 4],
+};
 
 type RayOfEnfeeblementLifecycleState = {
   readonly currentTurnRole: RayTurnRole;
@@ -94,6 +112,7 @@ type RayOfEnfeeblementLifecycleState = {
   readonly strAttackRollDisadvantage: boolean;
   readonly strAbilityCheckDisadvantage: boolean;
   readonly strSavingThrowDisadvantage: boolean;
+  readonly laterDamagePending: boolean;
   readonly holes: readonly RayHole[];
   readonly lastDamageAfterPenalty: number;
   readonly lastResult: RayLastResult;
@@ -103,6 +122,8 @@ type RayOfEnfeeblementRuntimeState = {
   readonly battle: BattleRuntimeSession;
   readonly currentTurnRole: RayTurnRole;
   readonly holes: readonly BattleHole[];
+  /** The later damage's answers so far, while its 1d8 is asked. */
+  readonly laterDamageFills: readonly BattleFill[];
   readonly lastDamageAfterPenalty: number;
   readonly lastResult: RayLastResult;
 };
@@ -111,12 +132,20 @@ const driverSchema = {
   init: {},
   doCastFailedSave: {},
   doEndCasterTurn: {},
+  doDiscoverLaterDamage: {},
+  doFillLaterDamageRoll: {
+    rolledDamage: mbtPickSchemas.int,
+  },
+  doFillLaterDamagePenalty: {
+    penaltyRoll: mbtPickSchemas.int,
+  },
   doResolveTargetDamage: {
     penaltyRoll: mbtPickSchemas.int,
   },
   doDiscoverRepeatSave: {},
   doFillRepeatSaveFailure: {},
   doFillRepeatSaveSuccess: {},
+  doEndTargetTurnWithoutRay: {},
 } as const;
 
 function createRayOfEnfeeblementLifecycleDriver() {
@@ -132,6 +161,15 @@ function createRayOfEnfeeblementLifecycleDriver() {
       doEndCasterTurn: () => {
         state = endCasterTurn(state);
       },
+      doDiscoverLaterDamage: () => {
+        state = discoverLaterDamage(state);
+      },
+      doFillLaterDamageRoll: (input: { readonly rolledDamage: number }) => {
+        state = fillLaterDamageRoll(state, input.rolledDamage);
+      },
+      doFillLaterDamagePenalty: (input: { readonly penaltyRoll: number }) => {
+        state = fillLaterDamagePenalty(state, input.penaltyRoll);
+      },
       doResolveTargetDamage: (input: { readonly penaltyRoll: number }) => {
         state = resolveTargetDamage(state, input.penaltyRoll);
       },
@@ -143,6 +181,9 @@ function createRayOfEnfeeblementLifecycleDriver() {
       },
       doFillRepeatSaveSuccess: () => {
         state = fillRepeatSave(state, true);
+      },
+      doEndTargetTurnWithoutRay: () => {
+        state = endTargetTurnWithoutRay(state);
       },
       getState: () => rayOfEnfeeblementProjection(state),
     };
@@ -157,7 +198,7 @@ const rayOfEnfeeblementStateCheck = stateCheck(
 describe("Ray of Enfeeblement lifecycle MBT parity", () => {
   it("maintains failed-save effects after a failed repeat save", () => {
     const cast = castRayOfEnfeeblementFailedSave(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
+    const targetTurn = endCasterTurnWithLaterDamage(cast);
     const discovered = discoverRepeatSave(targetTurn);
     const maintained = fillRepeatSave(discovered, false);
 
@@ -175,7 +216,7 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
 
   it("ends failed-save effects and Concentration after a successful repeat save", () => {
     const cast = castRayOfEnfeeblementFailedSave(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
+    const targetTurn = endCasterTurnWithLaterDamage(cast);
     const damaged = resolveTargetDamage(targetTurn, 4);
     const discovered = discoverRepeatSave(damaged);
     const ended = fillRepeatSave(discovered, true);
@@ -198,6 +239,26 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
     });
   });
 
+  it("takes 1d8 off the later damage of an enfeebled source's spell", () => {
+    const cast = castRayOfEnfeeblementFailedSave(initialRuntimeState());
+    const rolled = fillLaterDamageRoll(discoverLaterDamage(cast), 5);
+    expect(rayOfEnfeeblementProjection(rolled)).toMatchObject({
+      currentTurnRole: "caster",
+      laterDamagePending: true,
+      holes: ["SourceDamageRollPenaltyRoll"],
+      lastResult: "needsHoles",
+    });
+    expect(
+      rayOfEnfeeblementProjection(fillLaterDamagePenalty(rolled, 4)),
+    ).toMatchObject({
+      currentTurnRole: "target",
+      laterDamagePending: false,
+      holes: [],
+      lastDamageAfterPenalty: 1,
+      lastResult: "resolved",
+    });
+  });
+
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
@@ -209,7 +270,7 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createRayOfEnfeeblementLifecycleDriver(),
-        maxSteps: 6,
+        maxSteps: 10,
         stateCheck: rayOfEnfeeblementStateCheck,
       });
     },
@@ -219,17 +280,69 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
 
 function initialRuntimeState(): RayOfEnfeeblementRuntimeState {
   return {
-    battle: spellBattle({
-      preparedSpells: [rayOfEnfeeblementSpell()],
-      spellSlots: [{ spellLevel: 2, count: 1 }],
-      casterClassLevels: [{ className: "wizard", level: 3 }],
-      targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
-    }),
+    battle: battleWithLaterDamagePending(),
     currentTurnRole: "caster",
     holes: [],
+    laterDamageFills: [],
     lastDamageAfterPenalty: noDamageResolved,
     lastResult: "init",
   };
+}
+
+/**
+ * The caster's second turn, after the target's Acid Arrow hit it in the first
+ * round: the acid's later damage falls due as this turn ends.
+ */
+function battleWithLaterDamagePending(): BattleRuntimeSession {
+  const session = spellBattle({
+    preparedSpells: [rayOfEnfeeblementSpell()],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    casterClassLevels: [{ className: "wizard", level: 3 }],
+    casterHp: 100,
+    casterMaxHp: 100,
+    targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
+    targetSpellcasting: wizardSpellcasting({
+      preparedSpells: [spellRecord(acidArrowUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    }),
+  });
+  const at = (state: BattleState) =>
+    battleRuntimeSessionForTest({ state, context: session.context });
+  const targetTurn = requireResolved(
+    endTurn({ state: session.state, actorId: spellCasterId }),
+    "Expected the caster's first turn to end.",
+  );
+  const hit = acidArrowHit(at(targetTurn.state));
+  return at(
+    requireResolved(
+      endTurn({ state: hit, actorId: spellTargetId }),
+      "Expected the target's first turn to end.",
+    ).state,
+  );
+}
+
+function acidArrowHit(session: BattleRuntimeSession): BattleState {
+  const act = spellAct({ session, spellId: acidArrowUnitId, slotLevel: 2 });
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills });
+  const target = spellTargetFill(
+    requireHole(act.initialHoles, "targetChoice"),
+    acidArrowUnitId,
+    spellTargetId,
+    spellCasterId,
+  );
+  const attack = attackRollFill(
+    requireResultHole(resolve([target]), "attackRoll"),
+    { total: 18, naturalD20: 12 },
+  );
+  const damage = damageRollFillWithGroups(
+    requireResultHole(resolve([target, attack]), "rolledDice"),
+    [[1, 1, 1, 1]],
+  );
+  return requireResolved(
+    resolve([target, attack, damage]),
+    "Expected Acid Arrow to hit the caster.",
+  ).state;
 }
 
 function rayOfEnfeeblementSpell(): SpellRecord {
@@ -309,6 +422,126 @@ function endCasterTurn(
     }),
     currentTurnRole: "target",
     holes: [],
+    lastResult: "resolved",
+  };
+}
+
+function endTargetTurnWithoutRay(
+  state: RayOfEnfeeblementRuntimeState,
+): RayOfEnfeeblementRuntimeState {
+  const result = requireResolved(
+    endTurn({ state: state.battle.state, actorId: spellTargetId }),
+    "Expected the target's turn without the Ray to end.",
+  );
+  return {
+    ...state,
+    battle: battleRuntimeSessionForTest({
+      state: result.state,
+      context: state.battle.context,
+    }),
+    currentTurnRole: "caster",
+    holes: [],
+    lastResult: "resolved",
+  };
+}
+
+function discoverLaterDamage(
+  state: RayOfEnfeeblementRuntimeState,
+): RayOfEnfeeblementRuntimeState {
+  return endCasterTurnWithLaterFills(state, []);
+}
+
+function fillLaterDamageRoll(
+  state: RayOfEnfeeblementRuntimeState,
+  rolledDamage: number,
+): RayOfEnfeeblementRuntimeState {
+  const dice = LATER_DAMAGE_DICE[rolledDamage];
+  if (dice === undefined) {
+    throw new Error(`No two d4 for a later damage of ${rolledDamage}.`);
+  }
+  return endCasterTurnWithLaterFills(state, [
+    damageRollFillWithGroups(requireHole(state.holes, "rolledDice"), [dice]),
+  ]);
+}
+
+function fillLaterDamagePenalty(
+  state: RayOfEnfeeblementRuntimeState,
+  penaltyRoll: number,
+): RayOfEnfeeblementRuntimeState {
+  return endCasterTurnWithLaterFills(state, [
+    ...state.laterDamageFills,
+    damageRollFillWithGroups(requireHole(state.holes, "rolledDice"), [
+      [penaltyRoll],
+    ]),
+  ]);
+}
+
+function endCasterTurnWithLaterDamage(
+  state: RayOfEnfeeblementRuntimeState,
+): RayOfEnfeeblementRuntimeState {
+  return fillLaterDamagePenalty(
+    fillLaterDamageRoll(discoverLaterDamage(state), 5),
+    4,
+  );
+}
+
+/**
+ * The caster's End Turn with these answers to the acid's later damage. It
+ * keeps whatever dice production asks next, for the model to compare. The
+ * model has no Concentration save, so that one succeeds here.
+ */
+function endCasterTurnWithLaterFills(
+  state: RayOfEnfeeblementRuntimeState,
+  fills: readonly BattleFill[],
+): RayOfEnfeeblementRuntimeState {
+  const end = (answers: readonly BattleFill[]) =>
+    endTurn({
+      state: state.battle.state,
+      actorId: spellCasterId,
+      fills: answers,
+    });
+  const answered = end(fills);
+  if (answered.tag === "invalid") {
+    throw new Error(`Later damage was refused: ${answered.message}`);
+  }
+  const holes =
+    answered.tag === "needsHoles" ? battleResolutionHolesForTest(answered) : [];
+  if (holes.some((hole) => hole.kind === "rolledDice")) {
+    return {
+      ...state,
+      holes,
+      laterDamageFills: fills,
+      lastResult: "needsHoles",
+    };
+  }
+  const concentration = holes.find(
+    (hole) => hole.kind === "concentrationSavingThrow",
+  );
+  const resolved = requireResolved(
+    concentration === undefined
+      ? answered
+      : end([
+          ...fills,
+          {
+            kind: "concentrationSavingThrow",
+            holeId: concentration.holeId,
+            value: { succeeded: true, withoutRoll: true as const },
+          },
+        ]),
+    "Expected the caster's turn to end after the later damage.",
+  );
+  return {
+    ...state,
+    battle: battleRuntimeSessionForTest({
+      state: resolved.state,
+      context: state.battle.context,
+    }),
+    currentTurnRole: "target",
+    holes: [],
+    laterDamageFills: [],
+    lastDamageAfterPenalty:
+      Number(requireCombatant(state.battle.state, spellCasterId).hp) -
+      Number(requireCombatant(resolved.state, spellCasterId).hp),
     lastResult: "resolved",
   };
 }
@@ -524,6 +757,10 @@ function rayOfEnfeeblementProjection(
         "str",
       ) === "disadvantage",
     strSavingThrowDisadvantage,
+    laterDamagePending: requireCombatant(
+      state.battle.state,
+      spellCasterId,
+    ).activeEffects.some((effect) => effect.kind === "spellTurnEndDamage"),
     holes: battleHolesToRayHoles(state.holes),
     lastDamageAfterPenalty: state.lastDamageAfterPenalty,
     lastResult: state.lastResult,
@@ -538,6 +775,11 @@ function battleHolesToRayHoles(
   return holes.map((hole) => {
     if (hole.kind === "savingThrowOutcome") {
       return "SavingThrowOutcome";
+    }
+    if (hole.kind === "rolledDice") {
+      return "sourceDamageRollPenalty" in hole
+        ? "SourceDamageRollPenaltyRoll"
+        : "LaterDamageRoll";
     }
     throw new Error(`Unexpected Ray of Enfeeblement hole ${hole.kind}.`);
   });
@@ -577,6 +819,10 @@ function normalizeRayOfEnfeeblementQuintState(
     strSavingThrowDisadvantage: booleanField(
       state,
       "qStrSavingThrowDisadvantage",
+    ),
+    laterDamagePending: booleanField(
+      quintRecordField(state, "qLaterDamage"),
+      "pending",
     ),
     holes: protocol.holes,
     lastDamageAfterPenalty: numberFromQuintInt(
@@ -619,7 +865,8 @@ function rayTurnRole(raw: unknown): RayTurnRole {
 }
 
 function rayHole(raw: unknown): RayHole {
-  if (raw === "SavingThrowOutcome") return raw;
+  const hole = RAY_HOLES.find((candidate) => candidate === raw);
+  if (hole !== undefined) return hole;
   throw new Error(`Unknown Ray of Enfeeblement hole: ${String(raw)}.`);
 }
 
