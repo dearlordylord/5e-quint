@@ -30,10 +30,12 @@ import {
   longsword,
   person,
   PLAYS,
+  spells,
   type HuntTable,
   type Traits,
 } from "./hunt-reactions-table.test-support.ts";
 import type { BattleFill, CombatantId } from "./index.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type Cover = "none" | "total";
 
@@ -145,6 +147,35 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     t.take(B, "attackDamageReduction");
     t.damage([5]);
     expect(t.hp(B)).toBe(26);
+  });
+
+  test.each([
+    [{}, DODGE],
+    [{ unseen: true }, "rolledDice"],
+  ] as const)("a Fire Bolt of a caster, %o", (said: Said, asks) => {
+    const t = battleOf(
+      saved,
+      person(A, 30, 30, spells([], 1, ["fire_bolt"])),
+      person(B, 20, 30, rogue()),
+    );
+    t.cast("fire_bolt");
+    const asked = t.hole("targetChoice");
+    const fill = spellTargetFill(asked, "fire_bolt", A, B);
+    t.answer({
+      ...fill,
+      spatialFacts: [
+        ...(fill.spatialFacts ?? []),
+        ...(said.unseen === true
+          ? (asked.spellAttackFactRequests ?? []).flatMap((request) =>
+              request.kind === "attackTargetCannotSeeAttacker"
+                ? [{ ...request, targetId: B }]
+                : [],
+            )
+          : []),
+      ],
+    });
+    t.roll(18);
+    expect(t.asks()).toBe(asks);
   });
 
   test("a miss asks nobody", () => {
