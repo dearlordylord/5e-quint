@@ -6,6 +6,7 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
+  attackExecutionSelectionForOption,
   boundAttackExecutionSelectionMatchesOption,
   attackExecutionSelectionIdentitiesEqual,
 } from "../battle-action-options.ts";
@@ -26,6 +27,7 @@ import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import { attackTargetChoices } from "./hole-helpers.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { isObjectInteractionSubject } from "./object-interaction.ts";
 
 export const READY_DECLARATION_HOLE_ID = holeId("battle:ready:declaration");
@@ -33,6 +35,7 @@ export const READY_DECLARATION_HOLE_INSTANCE = holeInstanceKey(
   "battle:ready:declaration",
 );
 
+/** What the creature can Ready: some of what it could do now. */
 export function readyResponseChoices(
   state: BattleState,
   actorId: CombatantId,
@@ -40,6 +43,7 @@ export function readyResponseChoices(
 ): readonly BattleReadyResponse[] {
   const responses = candidates.flatMap((candidate): BattleReadyResponse[] => {
     const subject = candidate.subject;
+    if (mistCloudFormSubjectIssue(state, subject) !== null) return [];
     if (
       subject.tag === "action" &&
       subject.actorId === actorId &&
@@ -56,6 +60,10 @@ export function readyResponseChoices(
                   ...optionalProperty(
                     "statBlockAttackType",
                     subject.statBlockAttackType,
+                  ),
+                  ...optionalProperty(
+                    "attackDamageType",
+                    subject.attackDamageType,
                   ),
                 }
               : {
@@ -176,9 +184,42 @@ export function readiedAttackOption(
     return undefined;
   }
   const selection = readied.response.selection;
-  return (attacks ?? attackActionOptionsForActor(state, actorId)).find(
-    (attack) =>
-      boundAttackExecutionSelectionMatchesOption(selection, attack) &&
-      attackTargetChoices(state, actorId, attack).includes(targetId),
+  const reaching = (
+    attacks ?? attackActionOptionsForActor(state, actorId)
+  ).filter((attack) =>
+    attackTargetChoices(state, actorId, attack).includes(targetId),
+  );
+  return (
+    reaching.find((attack) =>
+      boundAttackExecutionSelectionMatchesOption(selection, attack),
+    ) ??
+    reaching.find((attack) => isReadiedAttackInOtherForm(selection, attack))
   );
 }
+
+/**
+ * Whether the attack is the one readied, with the other of Strength and
+ * Dexterity. A Monk's strike or Monk weapon stays the same attack when a Wild
+ * Shape form starts or ends, though the form can change which of the two it
+ * uses (ASSUMPTIONS.md A198). A spell's natural weapons keep their own ability.
+ */
+function isReadiedAttackInOtherForm(
+  selection: Parameters<typeof boundAttackExecutionSelectionMatchesOption>[0],
+  attack: BoundSupportedAttackActionOption,
+): boolean {
+  if (attack.kind === "statBlockAttack") return false;
+  const { attackAbility } = selection;
+  const now = attackExecutionSelectionForOption(attack);
+  return (
+    isStrengthOrDexterity(attackAbility) &&
+    isStrengthOrDexterity(now.attackAbility) &&
+    attackExecutionSelectionIdentitiesEqual(selection, {
+      ...now,
+      attackAbility,
+    })
+  );
+}
+
+const isStrengthOrDexterity = (
+  ability: string | undefined,
+): ability is "str" | "dex" => ability === "str" || ability === "dex";

@@ -733,14 +733,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "faithful_hound",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Phantom watchdog placement, password barking, Truesight detection, caster-distance expiry, start-turn enemy bite saves, and Magic Action movement require a future placed watchdog occurrence owner plus table/spatial detection facts.",
-    },
-  ],
-  [
     "giant_insect",
     {
       kind: missingAuthoredRuntimeClosureKind,
@@ -762,14 +754,6 @@ const spellUnitMissingClassifications = new Map([
       kind: missingAuthoredRuntimeClosureKind,
       reason:
         "Area security properties for sound, vision, Divination sensors and targeting, teleportation, planar travel, daily permanence, and slot-scaled size are runtime-detached ward/interdiction facts.",
-    },
-  ],
-  [
-    "resilient_sphere",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Barrier containment, inside/outside effect blocking, damage immunity, breathing exception, push/roll movement, external movement, and Disintegrate destruction require a future barrier Spell Effect plus table/spatial owner.",
     },
   ],
   [

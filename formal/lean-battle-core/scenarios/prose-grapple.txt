@@ -1,0 +1,24 @@
+grant 0 srd-ogre
+grant 1 srd-knight
+grant 3 srd-purple-worm
+end
+attack 0
+d20 10
+dice 12
+end
+end
+end
+move
+escape
+d20 2
+end
+attack 1
+attack 1 #1
+d20 5
+srd-knight.parry
+end
+end
+end
+escape
+d20 20
+move

@@ -1,0 +1,8 @@
+{
+  "about": "Standing up costs half the Speed: 20 feet for a bear with 40.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 25},
+    {"id": "bear", "sheet": "brown_bear", "init": 18}
+  ],
+  "inputs": ["shove-prone bear", "d20 9", "end", "stand-up", "move", "end", "end", "stand-up", "end"]
+}

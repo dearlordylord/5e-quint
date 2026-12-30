@@ -1,0 +1,220 @@
+{
+  "status": "ISSUES (known #507 item7); controls pass",
+  "goal": "Test actual Reaction damage across Temporary HP and Concentration boundaries without Counterspell",
+  "provenance": {
+    "checkoutRevision": "dc9cce40888f3d3f8bc0b52fb84399249461cc22",
+    "engineBuildRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+    "engineStamp": "8158f86cc",
+    "engineSha256": "65a8e9eb93ebbea8f88319033e0ee3a96b636596620844ae055465c422f26c26",
+    "productionPathsCompared": [
+      "packages",
+      ".references/srd-5.2.1",
+      "pnpm-lock.yaml"
+    ],
+    "productionSourceDiffNames": [],
+    "productionWorkingChanges": [],
+    "nativeSha256": "cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061",
+    "nativePublishedManifest": "oracle/reports/2026-12-29-stable-probe.json#inputFreeze.recordedExecutionBefore",
+    "nativeInputHashChecks": 816,
+    "nativeInputMismatches": [],
+    "sourceFile": "oracle/fuzz/concentration-reaction.test.mjs",
+    "sourceSha256": "4ca27673078b0f5a0683e813c1b1e104028eb8566647573b4ffe4ea9db559233"
+  },
+  "evidenceRoot": "/tmp/lean-day29/wave2/concentration/run-7",
+  "cleanHistories": 8,
+  "completePairedAgreements": 6,
+  "knownDropQuestionHistories": 2,
+  "newProductionDefects": 0,
+  "results": [
+    {
+      "name": "soaked-success",
+      "status": "PASS",
+      "damage": 1,
+      "hp": 20,
+      "tempHp": 5,
+      "concentrating": true,
+      "acceptedLedgerChecks": 15,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 15,
+      "productionInputs": 15,
+      "comparison": "ok",
+      "ruleRequiresSave": true,
+      "actualSaveRequested": true
+    },
+    {
+      "name": "soaked-failure",
+      "status": "PASS",
+      "damage": 1,
+      "hp": 20,
+      "tempHp": 5,
+      "concentrating": false,
+      "acceptedLedgerChecks": 14,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 14,
+      "productionInputs": 14,
+      "comparison": "ok",
+      "ruleRequiresSave": true,
+      "actualSaveRequested": true
+    },
+    {
+      "name": "zero-damage",
+      "status": "PASS",
+      "damage": 0,
+      "hp": 20,
+      "tempHp": 6,
+      "concentrating": true,
+      "acceptedLedgerChecks": 13,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 13,
+      "productionInputs": 13,
+      "comparison": "ok",
+      "ruleRequiresSave": false,
+      "actualSaveRequested": false
+    },
+    {
+      "name": "decline",
+      "status": "PASS",
+      "damage": 0,
+      "hp": 20,
+      "tempHp": 6,
+      "concentrating": true,
+      "acceptedLedgerChecks": 11,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 11,
+      "productionInputs": 11,
+      "comparison": "ok",
+      "ruleRequiresSave": false,
+      "actualSaveRequested": false
+    },
+    {
+      "name": "survive-success",
+      "status": "PASS",
+      "damage": 10,
+      "hp": 1,
+      "tempHp": 0,
+      "concentrating": true,
+      "acceptedLedgerChecks": 14,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 14,
+      "productionInputs": 14,
+      "comparison": "ok",
+      "ruleRequiresSave": true,
+      "actualSaveRequested": true
+    },
+    {
+      "name": "survive-failure",
+      "status": "PASS",
+      "damage": 10,
+      "hp": 1,
+      "tempHp": 0,
+      "concentrating": false,
+      "acceptedLedgerChecks": 14,
+      "comparisonScope": "complete supplied history",
+      "nativeInputs": 14,
+      "productionInputs": 14,
+      "comparison": "ok",
+      "ruleRequiresSave": true,
+      "actualSaveRequested": true
+    },
+    {
+      "name": "drop-success",
+      "status": "KNOWN-507-7",
+      "damage": 10,
+      "hp": 0,
+      "tempHp": 0,
+      "concentrating": false,
+      "acceptedLedgerChecks": 13,
+      "comparisonScope": "shared prefix through Reaction damage; actual answers then differ",
+      "nativeInputs": 12,
+      "productionInputs": 13,
+      "comparison": "DIFF",
+      "ruleRequiresSave": false,
+      "actualSaveRequested": true
+    },
+    {
+      "name": "drop-failure",
+      "status": "KNOWN-507-7",
+      "damage": 10,
+      "hp": 0,
+      "tempHp": 0,
+      "concentrating": false,
+      "acceptedLedgerChecks": 13,
+      "comparisonScope": "shared prefix through Reaction damage; actual answers then differ",
+      "nativeInputs": 12,
+      "productionInputs": 13,
+      "comparison": "DIFF",
+      "ruleRequiresSave": false,
+      "actualSaveRequested": true
+    }
+  ],
+  "faultControls": [
+    {
+      "name": "missing-soaked-save",
+      "status": "PASS",
+      "results": [
+        {
+          "name": "soaked-success",
+          "status": "DETECTED",
+          "hits": 3,
+          "failure": "damage eligibility: absorbed positive damage saves; zero damage does not\n\nfalse !== true\n"
+        }
+      ],
+      "inputsFrozen": true
+    },
+    {
+      "name": "spurious-zero-save",
+      "status": "PASS",
+      "results": [
+        {
+          "name": "zero-damage",
+          "status": "DETECTED",
+          "hits": 3,
+          "failure": "damage eligibility: absorbed positive damage saves; zero damage does not\n\ntrue !== false\n"
+        }
+      ],
+      "inputsFrozen": true
+    },
+    {
+      "name": "retained-failed-effect",
+      "status": "PASS",
+      "results": [
+        {
+          "name": "soaked-failure",
+          "status": "DETECTED",
+          "hits": 1,
+          "failure": "failed save or unconsciousness ends Concentration\n\ntrue !== false\n"
+        }
+      ],
+      "inputsFrozen": true
+    }
+  ],
+  "productionExternalInputs": 107,
+  "nativeExternalInputs": 105,
+  "deliberateWrongAnswersPerEngine": 1,
+  "acceptedLedgerAssertions": 107,
+  "cleanInputsFrozen": true,
+  "limits": [
+    "The two drop histories compare the same prefix only through damage; actual subsequent dialogues differ. Production must answer its extra save, native must not.",
+    "Prepared SDK subset; strict translated content on Wizard caster; no full character creation or MCP readiness.",
+    "No Quint MBT, fresh Lean proof/gate/scenario run, seeds or full collection repeated.",
+    "Accepted resource/cast ledgers explicitly exclude this profile. Reaction and duration ledgers still assert; direct raw slot, HP, TempHP and effect occurrence assertions cover this matrix."
+  ],
+  "rules": [
+    "rules-glossary.md:457",
+    "rules-glossary.md:459",
+    "playing-the-game.md:113",
+    "playing-the-game.md:1174",
+    "playing-the-game.md:1183",
+    "playing-the-game.md:1191",
+    "playing-the-game.md:1229",
+    "playing-the-game.md:1255",
+    "rules-glossary.md:1507",
+    "spells.md:2252",
+    "spells.md:2175",
+    "spells.md:2177",
+    "spells.md:3129",
+    "spells.md:3134",
+    "character-origins.md:134",
+    "character-origins.md:156"
+  ]
+}

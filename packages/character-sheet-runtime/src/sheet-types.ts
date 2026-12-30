@@ -49,6 +49,11 @@ import type {
   ArmorClass,
   ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  applyCondition,
+  EMPTY_CONDITION_STATE,
+  isIncapacitated,
+} from "@dnd/shared-algebras/conditions-algebra";
 import type { DeathSaves } from "@dnd/shared-algebras/death-saves-algebra";
 import {
   RETAINED_COMPANION_PROTOCOL_TAGS,
@@ -143,6 +148,10 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   authoredUnitId("species_dragonborn_draconic_flight"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("species_goliath_large_form"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("species_goliath_giant_ancestry"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("species_dwarf_stonecunning"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetUseCountResourceUnitId =
   (typeof CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS)[number];
@@ -689,7 +698,7 @@ export type CharacterSheetFiendishResilience = {
 
 export type CharacterSheetNatureWard = {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly conditionImmunities: readonly ["poisoned"];
+  readonly conditionImmunities: readonly CharacterSheetCondition[];
   readonly resistance: {
     readonly damageType: DamageType;
     readonly land: DruidCircleLandChoice;
@@ -984,7 +993,20 @@ export type CharacterSheetPointPoolResource = CharacterBuildResource & {
   >;
 };
 
+/** A feature's recovery that works once until a Long Rest. */
+export type CharacterSheetResourceRecoveryState = {
+  readonly tag: "resourceRecovery";
+  readonly unitId: UnitRecord["id"];
+  readonly resetCadence: Extract<
+    RestResetCadence,
+    { readonly kind: "long_rest" }
+  >;
+  readonly count: ResourceCount;
+  readonly expended: ResourceCount;
+};
+
 export type CharacterSheetResourceState =
+  | CharacterSheetResourceRecoveryState
   | (CharacterSheetLayOnHandsResource & {
       readonly tag: "layOnHandsHealingPool";
       readonly count: ResourceCount;
@@ -1548,6 +1570,22 @@ export const CharacterSheetIssueSchema = Schema.Struct({
 export type CharacterSheetIssue = Schema.Schema.Type<
   typeof CharacterSheetIssueSchema
 >;
+
+/** Whether the character is Incapacitated, as one at 0 Hit Points is. */
+export function characterSheetIsIncapacitated({
+  hitPoints,
+  conditions,
+}: CharacterSheet<SheetBuildHistory>): boolean {
+  return (
+    hitPoints.tag !== "positive" ||
+    isIncapacitated(
+      conditions.reduce(
+        (state, condition) => applyCondition(state, condition),
+        EMPTY_CONDITION_STATE,
+      ),
+    )
+  );
+}
 
 export function characterSheetIssue(
   message: string,
@@ -3134,7 +3172,6 @@ export type CharacterSheetWallOfForceInvocation = {
     readonly geometryOwner: "table";
     readonly initialCreaturePush: {
       readonly trigger: "wall_cuts_through_creature_space";
-      readonly distanceFeet: 5;
       readonly sideChoiceOwner: "caster_and_table";
     };
     readonly damageImmunity: "all_damage";

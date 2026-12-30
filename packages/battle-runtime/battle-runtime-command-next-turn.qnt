@@ -137,11 +137,13 @@ module battleRuntimeCommandNextTurn {
     hasMovementAvailable: bool,
     movementCanBeSpent: bool,
     movedWithinFiveFeetOfCaster: bool,
+    hasNowhereToGo: bool,
   ): CommandApproachFollowOutcome =
     match compelledApproachOutcome(
       hasMovementAvailable,
       movementCanBeSpent,
       movedWithinFiveFeetOfCaster,
+      hasNowhereToGo,
     ) {
       | CompelledApproachNoMovement => CommandApproachNoMovement
       | CompelledApproachMovementRejected => CommandApproachMovementRejected
@@ -155,6 +157,7 @@ module battleRuntimeCommandNextTurn {
     movementRemaining: int,
     movementCanBeSpent: bool,
     provokesOpportunityAttack: bool,
+    canGoNoFarther: bool,
   ): CommandFleeFollowOutcome =
     match compelledFleeOutcome(
       hasMovementAvailable,
@@ -162,6 +165,7 @@ module battleRuntimeCommandNextTurn {
       movementRemaining,
       movementCanBeSpent,
       provokesOpportunityAttack,
+      canGoNoFarther,
     ) {
       | CompelledFleeNoMovementEndsTurn => CommandFleeNoMovementEndsTurn
       | CompelledFleeMovementRejected => CommandFleeMovementRejected

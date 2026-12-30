@@ -68,6 +68,8 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
+  failureUnless,
+  type SpellMechanicsFailure,
   admitSpellAreaAttachment,
   spellConsumedMaterialEvidencePaths,
   spellDurationChildCoordinates,
@@ -111,10 +113,7 @@ export const TURN_START_POISON_PERSISTENT_AREA_FAILED_FACTS = [
 ] as const;
 type FailedFact =
   (typeof TURN_START_POISON_PERSISTENT_AREA_FAILED_FACTS)[number];
-type Failure = {
-  readonly failedFact: FailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
+type Failure = SpellMechanicsFailure<FailedFact>;
 export type TurnStartPoisonAdmissionIssue = SpellProcedureAdmissionIssue<
   "persistentAreaSaveComposite",
   FailedFact,
@@ -132,14 +131,6 @@ const RADIUS_FEET = 20;
 const DURATION_MINUTES = 1;
 const FIRST_OPERATION = PositiveInteger(1);
 const SECOND_OPERATION = PositiveInteger(2);
-
-function failureUnless(
-  supported: boolean,
-  failedFact: FailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): readonly Failure[] {
-  return supported ? [] : [{ failedFact, mechanicsPath }];
-}
 
 function poisonsUntilTurnEnds(effect: FailedSaveComponent): boolean {
   return (

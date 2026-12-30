@@ -241,6 +241,7 @@ function originAttachedOperationRole(
       "on_attached_spends_action",
       "on_affected_creature_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,
@@ -918,11 +919,9 @@ export function resolveOriginAttachedPersistentAreaAreaHazard(
       { lifecycle: { kind: "originAttached" } },
       (invocation): BattleResolutionResult =>
         resolveOriginAttachedPersistentAreaAreaHazardSpellAct({
-          input: input.input,
-          actorId: input.actorId,
+          ...input,
           invocation:
             invocation as BattleOriginAttachedPersistentAreaSaveDamageInvocation,
-          fillSet: input.fillSet,
         }),
     ),
     Match.orElse(() =>

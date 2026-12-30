@@ -1,6 +1,6 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-movement-cost-area
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
-// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.MOVEMENT_COST_AREA
 //
 // Movement path pricing: the runtime derives a move's cost from the path
 // segments the table supplies, instead of accepting a caller-supplied total.
@@ -16,7 +16,9 @@
 // smaller. A Speed halved in a Spirit Guardians Emanation doubles what each
 // foot costs a member (ASSUMPTIONS A100). Difficult Terrain and such an
 // Emanation cost a creature whose movement is kept free nothing extra (Freedom
-// of Movement, ASSUMPTIONS A127). Route and terrain adjudication stay
+// of Movement, ASSUMPTIONS A127). An area that a spell such as Plant Growth
+// overgrew has its own price for each foot, and the extra costs above are added
+// to it (ASSUMPTIONS A217). Route and terrain adjudication stay
 // with the table: the table says which segments are Difficult Terrain and how
 // the creature moves along each.
 import {
@@ -31,7 +33,6 @@ import {
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import type {
-  BattleActiveEffect,
   BattleAreaDifficultTerrainMovementFact,
   BattleAreaDifficultTerrainSource,
   BattleCreatureState,
@@ -46,12 +47,16 @@ import type { BattleMovementSpeedKind } from "../active-effect/execution-vocabul
 import type { CombatantId } from "../identity.ts";
 import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership.ts";
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
-  boundPersistentAreaSaveCompositeEffect,
-  boundDirectionalPersistentAreaEffect,
-  type BoundDirectionalPersistentAreaEffect,
-} from "./persistent-spell-area-binding.ts";
+  areaDifficultTerrainAreas,
+  directionalPersistentAreaForMovementFact,
+  movementCostAreasPrice,
+  movementDistanceIsValid,
+  sameDifficultTerrainArea,
+} from "./movement-areas.ts";
+import type { BoundDirectionalPersistentAreaEffect } from "./persistent-spell-area-binding.ts";
 
 /** The priced path of one move. */
 export type BattleMovementPathCost = {
@@ -64,6 +69,22 @@ export type BattleMovementPathCost = {
 export type BattleMovementPathCostResult =
   | ({ readonly tag: "ok" } & BattleMovementPathCost)
   | { readonly tag: "invalid"; readonly message: string };
+
+/**
+ * The cost of a path that something else carries the mover along: its distance,
+ * whatever the ground and the mover's posture.
+ */
+export function carriedMovementPathCost(
+  path: BattleMovementPath,
+): BattleMovementPathCostResult {
+  return path.every(movementDistanceIsValid)
+    ? {
+        tag: "ok",
+        distanceFeet: sumFeet(path, (segment) => segment.distanceFeet),
+        extraCostFeet: movementFeet(0),
+      }
+    : { tag: "invalid", message: SEGMENT_DISTANCE_MESSAGE };
+}
 
 /** The cost of a priced path when every foot is spent at its own price. */
 export function battleMovementPathCostFeet(
@@ -88,16 +109,22 @@ export function plainStepMovementActivity(
 export const PRONE_MOVEMENT_PATH_MESSAGE =
   "A Prone mover can only crawl, so every movement path segment must be crawling.";
 
+export const MIST_CLOUD_MOVEMENT_PATH_MESSAGE =
+  "A misty cloud can only fly, so it can't climb, swim or crawl along any movement path segment.";
+
 /**
  * Validates a move's path and the area facts it cites, and prices it.
  *
  * Each segment must be a positive whole number of feet. A Prone creature's
  * only movement option is to crawl (Rules Glossary "Prone"), so its segments
- * must all be crawling. A segment inside a cited spell area's Difficult
+ * must all be crawling. A misty cloud's only method of movement is its Fly
+ * Speed (spells.md "Gaseous Form"), so none of its segments may climb, swim or
+ * crawl. A segment inside a cited spell area's Difficult
  * Terrain needs the `areaDifficultTerrain` fact, and that fact needs at least
  * one such segment. The same holds for moving closer through a directional
- * persistent area and its `directionalPersistentAreaMovement` fact. A dragged
- * creature must be Grappled by the mover.
+ * persistent area and its `directionalPersistentAreaMovement` fact. The feet of
+ * a `movementCostArea` fact are part of the path's distance. A dragged creature
+ * must be Grappled by the mover.
  */
 export function priceBattleMovementPath(
   state: BattleState,
@@ -134,7 +161,15 @@ export function priceBattleMovementPath(
   if (directional.tag === "invalid") {
     return directional;
   }
-  let extraCostFeet = 0;
+  const costAreas = movementCostAreasPrice(
+    state,
+    value.movementCostArea,
+    distanceFeet,
+  );
+  if (costAreas.tag === "invalid") {
+    return costAreas;
+  }
+  let { extraCostFeet } = costAreas;
   for (const segment of segments) {
     const priced = priceBattleMovementPathSegment(
       state,
@@ -236,6 +271,15 @@ export function battleMovementPathDragsGrappledCreature(
   );
 }
 
+/** Each creature the mover's grapples drag along some segment, once. */
+export function battleMovementPathDraggedCreatureIds(
+  path: BattleMovementPath,
+): readonly CombatantId[] {
+  return [
+    ...new Set(path.flatMap((segment) => segment.draggedGrappledTargetIds)),
+  ];
+}
+
 /** Whether every segment of the path is climbing. */
 export function battleMovementPathIsClimbing(
   path: BattleMovementPath,
@@ -278,22 +322,23 @@ function movementPathActivity(
   );
 }
 
+const SEGMENT_DISTANCE_MESSAGE =
+  "Movement path segment distance must be a positive integer.";
+
 function movementPathSegmentIssue(
   state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
-  if (
-    !Number.isInteger(segment.distanceFeet) ||
-    Number(segment.distanceFeet) <= 0
-  ) {
-    return "Movement path segment distance must be a positive integer.";
-  }
+  if (!movementDistanceIsValid(segment)) return SEGMENT_DISTANCE_MESSAGE;
   if (
     plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"
   ) {
     return PRONE_MOVEMENT_PATH_MESSAGE;
+  }
+  if (creatureIsMistCloud(mover) && segment.activity !== "ordinary") {
+    return MIST_CLOUD_MOVEMENT_PATH_MESSAGE;
   }
   return null;
 }
@@ -350,63 +395,6 @@ function grappleDragExtraCostPerFoot(
     }
   }
   return { tag: "ok", extraCostPerFoot };
-}
-
-const byAreaDifficultTerrainSourceKind = Match.discriminator("kind");
-
-function activeAreaDifficultTerrainSourceMatches(
-  state: BattleState,
-  source: BattleAreaDifficultTerrainSource,
-): boolean {
-  const sourceCombatant = state.combatants.get(source.sourceCombatantId);
-  const effect = sourceCombatant?.activeEffects.find(
-    (candidate) => candidate.effectRef === source.effectRef,
-  );
-  return Match.value(source).pipe(
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveCondition",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveCondition" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveConditionEscape",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveConditionEscape" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveComposite",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveComposite" &&
-        boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
-          "proneAndConcentrationLoss" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveDamage",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveDamage" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "areaMovementDistanceDamage",
-      (terrainSource) =>
-        effect?.kind === "areaMovementDistanceDamage" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    Match.exhaustive,
-  );
 }
 
 function areaDifficultTerrainSourceKey(
@@ -466,8 +454,9 @@ function areaDifficultTerrainSourcesIssue(
   if (damageDistanceFeet > Number(areaDifficultTerrainDistanceFeet)) {
     return "area movement-distance damage movement damage distances cannot exceed the path's area Difficult Terrain distance.";
   }
+  const areas = areaDifficultTerrainAreas(state);
   return sources.every((source) =>
-    activeAreaDifficultTerrainSourceMatches(state, source),
+    areas.some((area) => sameDifficultTerrainArea(area, source)),
   )
     ? null
     : "Area Difficult Terrain movement fact does not match an active Difficult Terrain area.";
@@ -523,7 +512,7 @@ function directionalPersistentAreaMovementFactResult(
         "directional persistent area Line movement fact requires a movement path segment moving closer through that Line.",
     };
   }
-  const effect = activeDirectionalPersistentAreaForMovementFact(state, fact);
+  const effect = directionalPersistentAreaForMovementFact(state, fact);
   if (effect === null) {
     return {
       tag: "invalid",
@@ -532,34 +521,4 @@ function directionalPersistentAreaMovementFactResult(
     };
   }
   return { tag: "ok", effect };
-}
-
-function activeDirectionalPersistentAreaForMovementFact(
-  state: BattleState,
-  fact: BattleDirectionalPersistentAreaMovementFact,
-): BoundDirectionalPersistentAreaEffect | null {
-  const source = state.combatants.get(fact.sourceCombatantId);
-  const effect = source?.activeEffects.find(
-    (candidate) => candidate.effectRef === fact.effectRef,
-  );
-  if (effect?.kind !== "directionalPersistentArea") return null;
-  if (!directionalPersistentAreaEffectMatchesMovementFact(effect, fact)) {
-    return null;
-  }
-  return boundDirectionalPersistentAreaEffect(state, effect) ?? null;
-}
-
-function directionalPersistentAreaEffectMatchesMovementFact(
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "directionalPersistentArea" }
-  >,
-  fact: BattleDirectionalPersistentAreaMovementFact,
-): boolean {
-  return (
-    effect.sourceCombatantId === fact.sourceCombatantId &&
-    effect.sourceProcedureRef === fact.sourceProcedureRef &&
-    effect.areaId === fact.areaId &&
-    effect.directionId === fact.directionId
-  );
 }

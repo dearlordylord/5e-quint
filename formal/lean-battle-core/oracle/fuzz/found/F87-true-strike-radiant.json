@@ -1,0 +1,78 @@
+{
+ "about": "Found by the fuzzer at seed 438, 659, 993.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "with": {
+    "content": true,
+    "class": "bard",
+    "level": 5,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "dex",
+     "cha"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 38,
+    "features": [
+     "bardic-inspiration",
+     "cutting-words"
+    ],
+    "slots": [
+     4,
+     3,
+     2
+    ],
+    "subclass": "bard_college_of_lore",
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "items": [
+     "potion-of-invisibility"
+    ],
+    "uses": {},
+    "spells": [],
+    "cantrips": [
+     "true-strike"
+    ]
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "hippopotamus",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "potion-of-invisibility bard",
+  [
+   "true-strike/radiant hippopotamus",
+   "d20 10 10",
+   "decline cutting-words",
+   "dice 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F87",
+  "says": "at input 2 \"true-strike/radiant hippopotamus & d20 10 10 & decline cutting-words & dice 1 1\": TS [accepted; - bard has invisible; - bard has potion-of-invisibility; hippopotamus.hp: 68 -> 63; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by bard against hippopotamus]"
+ }
+}

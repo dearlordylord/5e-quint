@@ -149,37 +149,34 @@ describe("Cloudkill strong-wind dispersal", () => {
     });
   });
 
-  test("rejects an established non-strong wind fact without cleanup", () => {
+  // spells.md:1032: "until strong wind ... disperses it".
+  test("a wind that isn't strong leaves the fog where it is", () => {
     const { act, state } = cloudkillDispersalAct();
     const windHole = requireHole(act.initialHoles, "areaWindStrength");
 
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [
-          {
-            kind: "areaWindStrength",
-            holeId: windHole.holeId,
-            value: { kind: "notStrong" },
-          },
-        ],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-      message:
-        "TranslatingPersistentArea dispersal requires strong wind in its area.",
-      snapshot: {
-        obscurementZones: [
-          expect.objectContaining({
-            area: expect.objectContaining({
-              areaId: "unit-profile-cloudkill-area",
-            }),
-          }),
-        ],
-      },
+    const settled = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [
+        {
+          kind: "areaWindStrength",
+          holeId: windHole.holeId,
+          value: { kind: "notStrong" },
+        },
+      ],
     });
+    expect(settled).toEqual({
+      tag: "resolved",
+      state,
+      snapshot: snapshotBattle(state),
+    });
+    expect(snapshotBattle(state).obscurementZones).toEqual([
+      expect.objectContaining({
+        area: expect.objectContaining({
+          areaId: "unit-profile-cloudkill-area",
+        }),
+      }),
+    ]);
   });
 
   test("rejects a stale dispersal subject after a replacement uses the same area identity", () => {

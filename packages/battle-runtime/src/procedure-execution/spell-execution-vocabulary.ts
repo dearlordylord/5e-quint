@@ -9,16 +9,26 @@ import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   AttackBonus,
   Condition,
+  DifficultyClass,
   MovementDeltaFeet,
   MovementFeet,
   PositiveInteger,
+  ProficiencyBonus,
   ReadonlyNonEmptyArray,
+  Size,
+  SpellSlotLevel,
 } from "@dnd/shared/types";
-import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import type {
+  Ability,
+  DamageType,
+  DiceExpr,
+  ReanimatedRemains,
+} from "@dnd/surface/surface/types";
 import type {
   BattleActiveEffect,
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
+  MistCloudFormOfCasting,
   SpellConditionEscape,
   SpellDemiplaneTransport,
   SpellTurnStartDamage,
@@ -34,6 +44,90 @@ import type {
 } from "../battle-reducer/domain-constants.ts";
 import type { SpellTargeting } from "./spell-invocation-vocabulary.ts";
 
+/** What takes a creature that a spell brought into the battle out of it. */
+export type SummonedCreatureDeparture = {
+  /** It disappears when it drops to 0 Hit Points, and leaves no body. */
+  readonly atZeroHitPoints: boolean;
+  readonly whenSummonerDies: boolean;
+  /** Its summoner has one at a time: another casting replaces it. */
+  readonly whenSummonedAgain: boolean;
+  readonly whenSpellEnds: boolean;
+  /** How long it takes to disappear from then on; absent when it does at once. */
+  readonly fadeTicks?: ElapsedTimeTicks;
+  readonly spellEndsWhenDamaged: boolean;
+};
+
+/** How long a spell with a creature that disappears when it ends can last. */
+export const SUMMONED_CREATURE_STAY_KINDS = [
+  "concentration",
+  "duration",
+] as const;
+type StayOfKind<Kind extends string> = Kind extends string
+  ? { readonly kind: Kind; readonly durationTicks: ElapsedTimeTicks }
+  : never;
+export type SummonedCreatureStay = StayOfKind<
+  (typeof SUMMONED_CREATURE_STAY_KINDS)[number]
+>;
+
+/**
+ * What one casting gives the Stat Block a spell prints in its own text: the
+ * spell's level in that casting, and the caster's numbers.
+ */
+export type SummoningCast = {
+  readonly spellLevel: SpellSlotLevel;
+  readonly spellAttackBonus: AttackBonus;
+  readonly spellSaveDc: DifficultyClass;
+  readonly proficiencyBonus: ProficiencyBonus;
+};
+
+/**
+ * Whose Initiative count a creature that a spell brings into the battle takes
+ * its turn on: its summoner's, or one it rolls when it appears.
+ */
+export const SUMMONED_CREATURE_INITIATIVES = ["summoners", "own"] as const;
+export type SummonedCreatureInitiative =
+  (typeof SUMMONED_CREATURE_INITIATIVES)[number];
+
+/** Whom a creature that a spell brought into the battle carries as its mount. */
+export const SUMMONED_MOUNT_RIDERS = [
+  "nobody",
+  "summoner",
+  "summonerOrChosenCreature",
+] as const;
+export type SummonedMountRiders = (typeof SUMMONED_MOUNT_RIDERS)[number];
+
+/** A spell that brings a creature with a Stat Block into the battle. */
+export type SpellCreatureSummoning = {
+  readonly rangeFeet: MovementFeet;
+  /** The creatures the caster chooses from, in the order the spell lists them. */
+  readonly forms: ReadonlyNonEmptyArray<{
+    readonly formOrdinal: PositiveInteger;
+    readonly creatureType: CreatureType;
+    readonly size: Size;
+  }>;
+  readonly initiative: SummonedCreatureInitiative;
+  readonly departure: SummonedCreatureDeparture;
+  /** How long it stays at most; absent for an Instantaneous spell. */
+  readonly stay?: SummonedCreatureStay;
+  /** Who can ride the creature, as a controlled mount. */
+  readonly riders: SummonedMountRiders;
+};
+
+/** A spell that makes creatures with a Stat Block out of the remains of others. */
+export type SpellCreatureReanimation = {
+  /** How far from the caster the remains can lie. */
+  readonly rangeFeet: MovementFeet;
+  /** How many creatures one casting makes at most, each from its own remains. */
+  readonly maxCreatures: PositiveInteger;
+  /** What becomes of each kind of remains, in the order the spell lists them. */
+  readonly forms: ReadonlyNonEmptyArray<{
+    readonly formOrdinal: PositiveInteger;
+    readonly remains: ReanimatedRemains;
+  }>;
+  /** How near its summoner has to be to give such a creature orders. */
+  readonly ordersWithinFeet: MovementFeet;
+};
+
 export type BattleLightEmission =
   | {
       readonly kind: "dim";
@@ -47,6 +141,8 @@ export type BattleLightEmission =
       readonly kind: "brightAndDim";
       readonly brightRadiusFeet: MovementFeet;
       readonly dimAdditionalFeet: MovementFeet;
+      /** The Bright Light is sunlight; the Dim Light beyond it isn't. */
+      readonly sunlight?: true;
     };
 
 export type BattleLightEmitterOpaqueCoverInteraction =
@@ -327,6 +423,12 @@ export type SaveGatedConditionSpellEffect =
   | SpellFailedSaveDropAndDashAwayEffect;
 
 /**
+ * A spell that speaks to its target: "one creature you can see within range
+ * that can hear and understand you" (SRD 5.2.1 "Suggestion").
+ */
+export type SpellAddresseeRequirement = "casterSeesAndIsUnderstoodBy";
+
+/**
  * What a spell's own text says about its saving throw for some targets:
  * Advantage for a hostile target (Charm Person), Disadvantage for a creature
  * type (Shatter's Constructs), or an automatic failure for a creature type
@@ -357,6 +459,24 @@ export type SpellRevival = {
   readonly exhaustionReduction: PositiveInteger;
 };
 
+/** The one willing creature a teleport can bring with its caster. */
+export type SpellTeleportationCompanion = {
+  readonly withinFeet: MovementFeet;
+  /** How far from the caster's destination the creature can arrive. */
+  readonly arrivesWithinFeet: MovementFeet;
+};
+
+/** A teleport that can bring a creature, and fails if its arrival is blocked. */
+export type SpellAccompaniedTeleportation = {
+  readonly maxDistanceFeet: MovementFeet;
+  readonly companion: SpellTeleportationCompanion;
+  /** What each traveller takes when the arrival is blocked. */
+  readonly blockedArrivalDamage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
 /** What each target of a spell that frees its movement gets. */
 export type UnhinderedMovementEffectTemplates = {
   readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;
@@ -371,6 +491,48 @@ export type UnhinderedMovementEffectTemplates = {
       readonly speedKind: "swim";
       readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
     }
+  >;
+};
+
+type WhileMistCloudForm = {
+  readonly expiresAt: Extract<
+    MistCloudFormOfCasting["expiresAt"],
+    { readonly kind: "concentration" }
+  >;
+};
+
+/** What each target of a spell that turns it into a misty cloud gets. */
+export type MistCloudFormEffectTemplates = {
+  readonly form: BattleSpellActiveEffectTemplate<
+    Omit<MistCloudFormOfCasting, "sourceSpellLevel">
+  >;
+  readonly flySpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "specialSpeedGrant"; readonly speedKind: "fly" }
+    > &
+      WhileMistCloudForm & {
+        readonly speed: { readonly kind: "fixed" };
+        readonly hover: true;
+      }
+  >;
+  readonly damageResistances: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "damageResistance" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly conditionImmunities: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }> &
+        WhileMistCloudForm
+    >
+  >;
+  readonly savingThrowAdvantages: ReadonlyNonEmptyArray<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }> &
+        WhileMistCloudForm
+    >
   >;
 };
 

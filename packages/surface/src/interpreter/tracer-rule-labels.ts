@@ -31,6 +31,7 @@ import type {
   DiceExpr,
   DiceExprDelta,
   DurationEndTrigger,
+  ShapeShiftRevertTrigger,
   EffectAtom,
   GrantedSpellDurationOverride,
   GrantedSpellTargetRestriction,
@@ -294,26 +295,45 @@ type SpellSpatialManifestationAttachmentDescriptionInput =
       readonly kind: "spell_spatial_manifestation";
     });
 
+function spatialManifestationLines(
+  manifestation: SpellSpatialManifestationAttachmentDescriptionInput["manifestation"],
+): readonly string[] {
+  switch (manifestation.appearance) {
+    case "spectral_guardian":
+      return [
+        `size: ${manifestation.creatureSize}`,
+        `appearance: ${manifestation.appearance}`,
+        `form: ${manifestation.form}`,
+        `occupancy: ${manifestation.occupancy}`,
+        `durability: ${manifestation.durability}`,
+        `motion: ${manifestation.motion}`,
+      ];
+    case "spectral_animals_pack":
+      return [
+        `size: ${manifestation.creatureSize}`,
+        `appearance: ${manifestation.appearance}`,
+        `tangibility: ${manifestation.tangibility}`,
+        `form choice: ${manifestation.formChoice.chooser} ${manifestation.formChoice.domain}`,
+      ];
+    case "phantom_watchdog":
+      return [
+        `appearance: ${manifestation.appearance}`,
+        `tangibility: ${manifestation.tangibility}`,
+        `durability: ${manifestation.durability}`,
+        `visible to: ${manifestation.visibleTo}`,
+        `truesight ${manifestation.truesightFeet} ft`,
+        `${manifestation.alarm.kind}: ${manifestation.alarm.minimumCreatureSize} or larger creature within ${manifestation.alarm.creatureWithinFeet} ft unless ${manifestation.alarm.unless}`,
+      ];
+  }
+}
+
 export function describeSpellSpatialManifestationAttachment(
   attachment: SpellSpatialManifestationAttachmentDescriptionInput,
   range: Range,
 ): string {
-  const { manifestation } = attachment;
   return [
     "spell_spatial_manifestation",
-    `size: ${manifestation.creatureSize}`,
-    `appearance: ${manifestation.appearance}`,
-    ...(manifestation.appearance === "spectral_guardian"
-      ? [
-          `form: ${manifestation.form}`,
-          `occupancy: ${manifestation.occupancy}`,
-          `durability: ${manifestation.durability}`,
-          `motion: ${manifestation.motion}`,
-        ]
-      : [
-          `tangibility: ${manifestation.tangibility}`,
-          `form choice: ${manifestation.formChoice.chooser} ${manifestation.formChoice.domain}`,
-        ]),
+    ...spatialManifestationLines(attachment.manifestation),
     `placement: ${attachment.placement.chooser} visible unoccupied space within ${describeAttachmentRange(range, attachment.rangeOrigin)}`,
   ].join("\n");
 }
@@ -405,6 +425,18 @@ export function describeDamageTypeRef(d: DamageTypeRef): string {
 }
 /* v8 ignore stop -- @preserve */
 
+function describeMaxCreatureSize(s: TargetSelection): string {
+  return "maxCreatureSize" in s && s.maxCreatureSize !== undefined
+    ? `\ncreature size: ${s.maxCreatureSize} or smaller`
+    : "";
+}
+
+function describeComprehension(s: TargetSelection): string {
+  return "comprehension" in s && s.comprehension !== undefined
+    ? `\ncomprehension: ${s.comprehension}`
+    : "";
+}
+
 export function describeTargetSelection(s: TargetSelection): string {
   const targetKinds =
     "targetKinds" in s &&
@@ -420,6 +452,7 @@ export function describeTargetSelection(s: TargetSelection): string {
     "creatureSizeFilter" in s
       ? `\ncreature size: ${s.creatureSizeFilter.kind} ${s.creatureSizeFilter.creatureSize}`
       : "";
+  const maxCreatureSize = describeMaxCreatureSize(s);
   const objectFilter =
     "objectFilter" in s ? describeObjectFilter(s.objectFilter) : "";
   const stateFilter =
@@ -451,12 +484,12 @@ export function describeTargetSelection(s: TargetSelection): string {
       ? `\nvisibility: ${s.visibility}`
       : "";
   if (s.mode === "one") {
-    return `one${targetKinds}${typeFilter}${creatureSizeFilter}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
+    return `one${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}${describeComprehension(s)}`;
   }
   if (s.mode === "any_number")
-    return `any_number${targetKinds}${typeFilter}${creatureSizeFilter}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
+    return `any_number${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
   const repeats = s.repeatsAllowed === true ? " (repeats allowed)" : "";
-  return `choose_up_to: ${describeScaling(s.count)}${repeats}${targetKinds}${typeFilter}${creatureSizeFilter}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
+  return `choose_up_to: ${describeScaling(s.count)}${repeats}${targetKinds}${typeFilter}${creatureSizeFilter}${maxCreatureSize}${objectFilter}${stateFilter}${disposition}${creatureDisposition}${objectOrLocationMaxDimension}${castingRequirement}${relativePosition}${visibility}`;
 }
 
 function describeTargetRelativePosition(r: TargetRelativePosition): string {
@@ -483,6 +516,10 @@ export function describeAreaOrigin(
   switch (o.kind) {
     case "point_within_range":
       return `origin: point within ${describeAttachmentRange(range, rangeOrigin)}`;
+    case "point_or_object_within_range":
+      return `origin: point, or object ${o.objectTargetRelation.replaceAll("_", " ")}, within ${describeAttachmentRange(range, rangeOrigin)}`;
+    case "visible_point_within_range":
+      return `origin: visible point within ${describeAttachmentRange(range, rangeOrigin)}`;
     case "on_primary_target":
       return "origin: primary target";
     case "on_attached_creature":
@@ -986,11 +1023,16 @@ export function describeOngoingPredicate(
   /* v8 ignore stop -- @preserve */
 }
 
+/** What ends an effect early: a spell's own triggers, or its bearer's choice. */
+type EarlyEndTrigger =
+  | DurationEndTrigger
+  | Extract<ShapeShiftRevertTrigger, { readonly kind: "dismissed_by_target" }>;
+
 export function describeEarlyEnd(
-  triggers: ReadonlyArray<DurationEndTrigger> | undefined,
+  triggers: ReadonlyArray<EarlyEndTrigger> | undefined,
 ): string {
   if (triggers === undefined || triggers.length === 0) return "";
-  const names = triggers.map(describeDurationEndTrigger).join(", ");
+  const names = triggers.map(describeEarlyEndTrigger).join(", ");
   return `\nor early on: ${names}`;
 }
 
@@ -1015,6 +1057,7 @@ const DURATION_END_TRIGGER_LABELS = {
   target_dons_armor: "target_dons_armor",
   target_damaged_by_caster_or_ally: "target_damaged_by_caster_or_ally",
   target_takes_damage: "target_takes_damage",
+  target_completes_suggested_activity: "target_completes_suggested_activity",
   caster_recasts_spell: "caster_recasts_spell",
   area_dispersed_by_strong_wind: "area_dispersed_by_strong_wind",
   caster_lets_go_of_attached_weapon: "caster_lets_go_of_attached_weapon",
@@ -1023,13 +1066,22 @@ const DURATION_END_TRIGGER_LABELS = {
   spell_cast_again_on_connected_creature:
     "spell cast again on connected creature",
 } as const satisfies Record<
-  Exclude<DurationEndTrigger["kind"], "spell_has_dealt_total_damage">,
+  Exclude<
+    DurationEndTrigger["kind"],
+    | "spell_has_dealt_total_damage"
+    | "caster_separated_from_spatial_manifestation"
+  >,
   string
 >;
 
-function describeDurationEndTrigger(trigger: DurationEndTrigger): string {
-  return trigger.kind === "spell_has_dealt_total_damage"
-    ? `spell has dealt ${trigger.amount} damage`
+function describeEarlyEndTrigger(trigger: EarlyEndTrigger): string {
+  if (trigger.kind === "dismissed_by_target")
+    return `dismissed_by_target:${trigger.action}`;
+  if (trigger.kind === "spell_has_dealt_total_damage") {
+    return `spell has dealt ${trigger.amount} damage`;
+  }
+  return trigger.kind === "caster_separated_from_spatial_manifestation"
+    ? `caster and spatial manifestation more than ${trigger.beyondFeet} ft apart`
     : DURATION_END_TRIGGER_LABELS[trigger.kind];
 }
 

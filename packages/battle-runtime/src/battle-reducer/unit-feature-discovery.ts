@@ -6,11 +6,8 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import {
-  combatantIdsOnBattlefield,
-  combatantsOnBattlefield,
-} from "./away-from-battlefield.ts";
-import { Match } from "effect";
+import { Match, Result } from "effect";
+import { canOpenAttackAction } from "./attack-action-start.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -20,6 +17,7 @@ import {
 import {
   canSpendAction,
   canSpendBonusAction,
+  grantUnitActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -36,8 +34,11 @@ import {
 } from "@dnd/shared/types";
 import { characterBattleLevel } from "../character-class-level.ts";
 import type { DiceExpr } from "@dnd/surface/surface/types";
+import type { CharacterUnitProcedureSource } from "../character-execution-vocabulary.ts";
 import {
+  characterBattleResourceIsPointPool,
   resourceHasUsesRemaining,
+  type CharacterBattlePointPoolResourceState,
   type CharacterBattleResourceState,
 } from "../character-battle-resource-execution.ts";
 import {
@@ -68,7 +69,7 @@ import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { ongoingFeatureLifecycleHasExtensionTrigger } from "./ongoing-feature-helpers.ts";
 import { battleCreatureType, scoreModifier } from "./domain-helpers.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import {
   wildShapeCanUseWornLoadoutObject,
@@ -87,6 +88,7 @@ import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
   BattleWildShapeEquipmentDispositionHole,
+  BattleHealingPoolTouchHole,
   BattleHitPointHealingPoolDistributionHole,
   BattleHoleId,
   BattleState,
@@ -102,10 +104,17 @@ import {
   statBlockAttackProcedureSection,
 } from "./statblock.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
+import { magicActionRestoreOrSaveDamageActs } from "./restore-or-save-damage.ts";
 import {
   creatureChoiceSight,
   targetSightRequest,
 } from "./visible-creature-choice.ts";
+import {
+  combatantIdsReachableBy,
+  combatantsReachableBy,
+  livingCombatantIdsReachableBy,
+} from "./enclosing-barrier.ts";
+import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -113,6 +122,30 @@ const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
 export type MechanicalUnitFeature<
   Kind extends UnitFeatureProcedureExecution["kind"],
 > = Extract<UnitFeatureProcedureExecution, { readonly kind: Kind }>;
+
+/** Action Surge is offered only where its action can be granted this turn. */
+function extraActionCanBeGranted(
+  state: BattleState,
+  input: {
+    readonly actorId: CombatantId;
+    readonly procedureRef: BattleProcedureExecutionRef;
+    readonly resource: CharacterBattleResourceState;
+    readonly unitFeature: MechanicalUnitFeature<"extraActionGrant">;
+  },
+): boolean {
+  return (
+    resourceHasUsesRemaining(input.resource) &&
+    !input.resource.usedThisTurn &&
+    Result.isSuccess(
+      grantUnitActionResource(
+        state.currentTurnResources,
+        input.actorId,
+        input.procedureRef,
+        input.unitFeature.restriction,
+      ),
+    )
+  );
+}
 
 export function supportedUnitFeatureActs(
   state: BattleState,
@@ -147,8 +180,12 @@ export function supportedUnitFeatureActs(
         if (resource === undefined) return [];
         if (
           unitFeature?.kind === "extraActionGrant" &&
-          resourceHasUsesRemaining(resource) &&
-          !resource.usedThisTurn
+          extraActionCanBeGranted(state, {
+            actorId,
+            procedureRef,
+            resource,
+            unitFeature,
+          })
         ) {
           return [
             {
@@ -203,6 +240,7 @@ export function supportedUnitFeatureActs(
                   state,
                   actorId,
                   procedureRef,
+                  unitFeature,
                   battleObserverSenses,
                 ),
               ],
@@ -244,9 +282,12 @@ export function supportedUnitFeatureActs(
     ...resourceActs,
     ...attackActionAreaSaveDamageReplacementActs(state, actor),
     ...magicActionHealingPoolActs(state, actor),
+    ...touchHealingPoolActs(state, actor),
     ...magicActionAreaSaveDamageHealingActs(state, actor),
     ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
+    ...magicActionRestoreOrSaveDamageActs(state, actor, battleObserverSenses),
     ...paladinSacredWeaponActs(state, actor),
+    ...paladinDivineSenseActs(state, actor),
     ...noActionActs,
     ...rogueSteadyAimActs(state, actor),
   ];
@@ -290,6 +331,65 @@ function attackActionAreaSaveDamageReplacementActs(
   );
 }
 
+/** A Bonus Action touch from a pool of healing that has points left (Lay On Hands). */
+function touchHealingPoolActs(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): readonly BattleActDiscoveryCandidate[] {
+  if (
+    !canSpendBonusAction(state.currentTurnResources) ||
+    livingCombatantIdsReachableBy(state, actor.combatantId).length === 0
+  ) {
+    return [];
+  }
+  return actor.origin.execution.procedureBindings.flatMap(
+    (binding): readonly BattleActDiscoveryCandidate[] => {
+      const { procedure, procedureRef } = binding;
+      if (
+        procedure.kind !== "unitFeature" ||
+        procedure.execution.kind !== "touchHealingPool"
+      ) {
+        return [];
+      }
+      const resource = touchHealingPoolResource(actor, procedure.source);
+      return resource === undefined || resource.pointsRemaining <= 0
+        ? []
+        : [
+            {
+              subject: {
+                tag: "unitFeature" as const,
+                actorId: actor.combatantId,
+                procedureRef,
+              },
+              initialHoles: [
+                healingPoolTouchHole(
+                  state,
+                  actor.combatantId,
+                  resource,
+                  procedureRef,
+                  procedure.execution,
+                ),
+              ],
+            },
+          ];
+    },
+  );
+}
+
+/** The points the pool of healing that pays for a touch counts. */
+function touchHealingPoolResource(
+  actor: CharacterBattleCreatureState,
+  source: CharacterUnitProcedureSource,
+): CharacterBattlePointPoolResourceState | undefined {
+  if (source.kind !== "resourcePool") return undefined;
+  const resource = actor.origin.resources.find(
+    (candidate) => candidate.resourcePoolRef === source.resourcePoolRef,
+  );
+  return resource !== undefined && characterBattleResourceIsPointPool(resource)
+    ? resource
+    : undefined;
+}
+
 function magicActionHealingPoolActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
@@ -316,7 +416,10 @@ function magicActionHealingPoolActs(
           candidate.resourcePoolRef ===
           unitFeature.healingPool.spends.resourcePoolRef,
       );
-      const choices = magicActionHealingPoolTargetChoices(state);
+      const choices = magicActionHealingPoolTargetChoices(
+        state,
+        actor.combatantId,
+      );
       return procedureRef !== undefined &&
         resource !== undefined &&
         resourceHasUsesRemaining(resource) &&
@@ -477,7 +580,7 @@ function paladinSacredWeaponActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (!canSpendAction(state.currentTurnResources, "attack")) {
+  if (!canOpenAttackAction(state.currentTurnResources, actor.combatantId)) {
     return [];
   }
   return actor.origin.execution.procedureBindings.flatMap((binding) => {
@@ -730,7 +833,7 @@ export function bardicInspirationGrantTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, actorId)
     .filter(
       (combatant) =>
         combatant.combatantId !== actorId &&
@@ -755,10 +858,11 @@ function combatantHasBardicInspirationDie(
   );
 }
 
-function bardicInspirationGrantTargetHole(
+export function bardicInspirationGrantTargetHole(
   state: BattleState,
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
+  { rangeFeet }: MechanicalUnitFeature<"bardicInspirationGrant">,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleTargetChoiceHole {
   const choices = bardicInspirationGrantTargetChoices(state, actorId);
@@ -776,6 +880,17 @@ function bardicInspirationGrantTargetHole(
       targetIds: choices,
       battleObserverSenses,
     }),
+    targetSpatialFactRequest: {
+      kind: "bardicInspirationTargetWithinRange",
+      bardId: actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet,
+    },
+    targetHearingFactRequest: {
+      kind: "bardicInspirationTargetCanHear",
+      bardId: actorId,
+      sourceProcedureRef: procedureRef,
+    },
   };
 }
 
@@ -795,6 +910,48 @@ function bardicInspirationGrantTargetProtocolId(
   procedureRef: BattleProcedureExecutionRef,
 ): string {
   return `battle:unit-feature:${procedureRef}:target`;
+}
+
+export function healingPoolTouchHole(
+  state: BattleState,
+  actorId: CombatantId,
+  resource: CharacterBattlePointPoolResourceState,
+  procedureRef: BattleProcedureExecutionRef,
+  unitFeature: MechanicalUnitFeature<"touchHealingPool">,
+): BattleHealingPoolTouchHole {
+  return {
+    kind: "healingPoolTouch",
+    holeId: healingPoolTouchHoleId(procedureRef),
+    holeInstanceKey: holeInstanceKey(healingPoolTouchProtocolId(procedureRef)),
+    label: "Lay On Hands",
+    requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "unitFeatureTargetWithinRange",
+      actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.rangeFeet,
+    },
+    healingPool: {
+      sourceCombatantId: actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.rangeFeet,
+      pointsRemaining: resource.pointsRemaining,
+      conditionRemovals: unitFeature.conditionRemovals,
+    },
+    choices: livingCombatantIdsReachableBy(state, actorId),
+  };
+}
+
+export function healingPoolTouchHoleId(
+  procedureRef: BattleProcedureExecutionRef,
+): BattleHoleId {
+  return holeId(healingPoolTouchProtocolId(procedureRef));
+}
+
+function healingPoolTouchProtocolId(
+  procedureRef: BattleProcedureExecutionRef,
+): string {
+  return `battle:unit-feature:${procedureRef}:healing-pool-touch`;
 }
 
 export function magicActionHealingPoolDistributionHole(
@@ -817,7 +974,13 @@ export function magicActionHealingPoolDistributionHole(
       poolHitPoints: Hp(magicActionHealingPoolSize(actor, unitFeature)),
       perTargetCap: unitFeature.healingPool.perTargetCap,
     },
-    choices: magicActionHealingPoolTargetChoices(state),
+    targetSpatialFactRequest: {
+      kind: "magicActionHealingPoolTargetWithinRange",
+      actorId: actor.combatantId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.healingPool.rangeFeet,
+    },
+    choices: magicActionHealingPoolTargetChoices(state, actor.combatantId),
   };
 }
 
@@ -843,8 +1006,9 @@ function magicActionHealingPoolDistributionProtocolId(
 
 function magicActionHealingPoolTargetChoices(
   state: BattleState,
+  actorId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, actorId)
     .filter(combatantIsBloodied)
     .filter(
       (combatant) =>
@@ -935,7 +1099,7 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
       kind: "fixed",
       dc: attackActionAreaSaveDamageReplacementDc(actor, unitFeature),
     },
-    targetIds: combatantIdsOnBattlefield(state).filter(
+    targetIds: combatantIdsReachableBy(state, actor.combatantId).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -1108,7 +1272,7 @@ export function magicActionSaveGatedConditionTargetChoices(
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly CombatantId[] {
   const selection = unitFeature.condition.targetSelection;
-  return combatantsOnBattlefield(state).flatMap((target) =>
+  return combatantsReachableBy(state, actorId).flatMap((target) =>
     !zeroHpLifecycleIsTerminal(target) &&
     magicActionSaveGatedConditionTargetQualifies(
       state,
@@ -1203,7 +1367,11 @@ function magicActionAreaSaveDamageHealingHoles(
       unitFeature,
     ),
     magicActionAreaSaveDamageHealingDamageRollHole(procedureRef, unitFeature),
-    magicActionAreaSaveDamageHealingHealingTargetHole(state, procedureRef),
+    magicActionAreaSaveDamageHealingHealingTargetHole(
+      state,
+      actorId,
+      procedureRef,
+    ),
     magicActionAreaSaveDamageHealingHealingRollHole(procedureRef, unitFeature),
   ];
 }
@@ -1235,7 +1403,7 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
       : {}),
     ability: unitFeature.damageHealing.save.ability,
     dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: combatantIdsOnBattlefield(state).filter(
+    targetIds: combatantIdsReachableBy(state, actorId).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -1256,6 +1424,7 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
 
 export function magicActionAreaSaveDamageHealingHealingTargetHole(
   state: BattleState,
+  actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): BattleTargetChoiceHole {
   return {
@@ -1266,7 +1435,7 @@ export function magicActionAreaSaveDamageHealingHealingTargetHole(
         procedureRef,
       ),
     label: "Magic Action damage and healing target",
-    choices: combatantIdsOnBattlefield(state).filter(
+    choices: combatantIdsReachableBy(state, actorId).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,

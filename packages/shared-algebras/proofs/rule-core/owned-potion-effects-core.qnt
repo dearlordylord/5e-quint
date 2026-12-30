@@ -31,6 +31,11 @@
 // - .references/srd-5.2.1/magic-items.md#Potion of Speed: "you gain the effect
 //   of the Haste spell for 1 minute (no Concentration required) without
 //   suffering the wave of lethargy that typically occurs when the effect ends."
+// - .references/srd-5.2.1/magic-items.md#Potion of Gaseous Form: "you gain the
+//   effect of the Gaseous Form spell for 1 hour (no Concentration required) or
+//   until you end the effect as a Bonus Action."
+// - .references/srd-5.2.1/rules-glossary.md#Shape-Shifting: "You revert to your
+//   true form if you die."
 // - .references/srd-5.2.1/rules-glossary.md#Temporary Hit Points: they don't
 //   add together.
 // - .references/srd-5.2.1/spells.md#Combining Spell Effects.
@@ -38,9 +43,12 @@
 // Scope: what a potion with lasting effects does to the creature that swallows
 // it, how long each effect lasts, and what ends one early. Time is counted in
 // rounds. When a potion's own Temporary Hit Points run out unspent is left to
-// the table.
+// the table. What a misty creature can do and how it moves is
+// spell-mist-cloud-form's.
 module ownedPotionEffectsCore {
   import combiningSpellEffectsCore.* from "./combining-spell-effects-core"
+  import actionTurnProcedures.* from "./action-turn-procedures"
+  import ownedPotionRecipientCore.* from "./owned-potion-recipient-core"
   import ownedPotionUseCore.* from "./owned-potion-use-core"
 
   type LastingEffect =
@@ -59,6 +67,8 @@ module ownedPotionEffectsCore {
     | DexteritySaveAdvantage
     // One more action, of a few kinds, on each of the creature's turns.
     | SpellAdditionalAction(str)
+    // The whole form of a misty cloud.
+    | MistForm
 
   type TimedEffect = { effect: LastingEffect, roundsLeft: int }
 
@@ -117,6 +127,45 @@ module ownedPotionEffectsCore {
       if (timed.roundsLeft <= 1) effects
       else effects.append({ ...timed, roundsLeft: timed.roundsLeft - 1 })),
   }
+
+  pure def potionIsFor(potion: LastingPotion, heldInTrueForm: bool): bool =
+    potionIsForCreature(
+      potion.effects.select(effect => effect == MistForm).length() > 0,
+      heldInTrueForm)
+
+  type OwnFormEnd =
+    | NoOwnFormEnd
+    | EndedOwnForm({ turn: TurnProcedureState, recipient: PotionRecipient })
+
+  // The creature ends the latest form a potion gave it, as a Bonus Action. A
+  // Magic action does that only for a casting's form, which isn't in the
+  // recipient's effects.
+  pure def endOwnMistForm(turn: TurnProcedureState, recipient: PotionRecipient): OwnFormEnd = {
+    val spent = spendActionCost(turn, BonusActionCost)
+    val latest = recipient.effects.indices().filter(index =>
+      recipient.effects[index].effect == MistForm)
+      .fold(-1, (highest, index) => if (index > highest) index else highest)
+    if (not(canEndPotionForm(spent.admitted, latest >= 0))) NoOwnFormEnd
+    else EndedOwnForm({
+      turn: spent.turn,
+      recipient: {
+        ...recipient,
+        effects: range(0, recipient.effects.length()).foldl(List(), (effects, index) =>
+          if (index == latest) effects else effects.append(recipient.effects[index])),
+      },
+    })
+  }
+
+  // Dropping to 0 Hit Points ends every form of mist, and nothing else here. A
+  // creature that is at 0 Hit Points when it swallows the potion takes the form.
+  pure def afterDroppingToZeroHitPoints(recipient: PotionRecipient): PotionRecipient = {
+    ...recipient,
+    effects: recipient.effects.select(timed => timed.effect != MistForm),
+  }
+
+  // Dying ends every form of mist too, also at 0 Hit Points already.
+  pure def afterDying(recipient: PotionRecipient): PotionRecipient =
+    afterDroppingToZeroHitPoints(recipient)
 
   // The creature makes an attack roll, deals damage or casts a spell.
   pure def afterRecipientActs(recipient: PotionRecipient): PotionRecipient = {

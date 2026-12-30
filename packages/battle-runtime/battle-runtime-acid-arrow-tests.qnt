@@ -25,6 +25,8 @@ module battleRuntimeAcidArrowTests {
     all {
       assert(acidArrowMissDamage(16) == 8),
       assert(acidArrowMissDamage(15) == 7),
+      assert(acidArrowMissDamage(5) == 2),
+      assert(acidArrowMissDamage(6) == 3),
       assert(not(acidArrowDelayedDamageIsActive(NoAcidArrowDelayedDamage))),
       assert(acidArrowDelayedDamageIsActive(AcidArrowDelayedDamageAt(AcidArrowTargetEndOfNextTurn))),
     }

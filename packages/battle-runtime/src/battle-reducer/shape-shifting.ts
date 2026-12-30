@@ -4,7 +4,6 @@ import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   activeEffectsWithoutShapeShiftOwner,
   activeShapeShiftOwnerEffect,
-  battleCreatureWithSpellActiveEffects,
 } from "../active-effect/lifecycle.ts";
 import type {
   BattleShapeShiftReplacementFormFacts,
@@ -16,6 +15,9 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
+import { battleWithoutSpellShapeShift } from "./spell-shape-shift.ts";
 import {
   activeDruidWildShape,
   revertDruidWildShapeForm,
@@ -238,26 +240,17 @@ function revertDruidWildShapeRuntimeState(input: {
 function revertSpellShapeShiftRuntimeState(input: {
   readonly state: BattleState;
   readonly targetCombatantId: CombatantId;
-  readonly effect: SpellShapeShiftedFormActiveEffect;
 }): BattleShapeShiftReversionResult {
-  const target = input.state.combatants.get(input.targetCombatantId);
-  if (target === undefined) {
+  if (!input.state.combatants.has(input.targetCombatantId)) {
     return {
       tag: "missingCombatant",
       state: input.state,
       combatantId: input.targetCombatantId,
     };
   }
-  const activeEffects = activeEffectsWithoutShapeShiftOwner(
-    target.activeEffects,
-  );
-  const combatants = new Map(input.state.combatants);
-  combatants.set(input.targetCombatantId, {
-    ...battleCreatureWithSpellActiveEffects(target, activeEffects),
-  });
   return {
     tag: "reverted",
-    state: { ...input.state, combatants },
+    state: battleWithoutSpellShapeShift(input.state, input.targetCombatantId),
   };
 }
 
@@ -285,6 +278,7 @@ export function combatantIsShapeShifted(
   combatant: BattleCreatureState,
 ): boolean {
   return (
+    creatureIsMistCloud(combatant) ||
     battleShapeShiftedRuntimeState(state, combatant).kind === "shapeShifted"
   );
 }
@@ -321,7 +315,6 @@ export function revertShapeShiftedRuntimeState(input: {
       revertSpellShapeShiftRuntimeState({
         state: input.state,
         targetCombatantId: owner.targetCombatantId,
-        effect: owner.effect,
       }),
     ),
     Match.exhaustive,
@@ -340,12 +333,14 @@ export function revertShapeShiftedCombatantToTrueForm(input: {
       combatantId: input.combatantId,
     };
   }
-  const shapeShift = battleShapeShiftedRuntimeState(input.state, combatant);
+  // A misty form lies over any other form, and both end.
+  const state = battleWithoutMistCloudForms(input.state, input.combatantId);
+  const shapeShift = battleShapeShiftedRuntimeState(state, combatant);
   if (shapeShift.kind === "trueForm") {
-    return { tag: "trueForm", state: input.state };
+    return {
+      tag: creatureIsMistCloud(combatant) ? "reverted" : "trueForm",
+      state,
+    };
   }
-  return revertShapeShiftedRuntimeState({
-    state: input.state,
-    shapeShift,
-  });
+  return revertShapeShiftedRuntimeState({ state, shapeShift });
 }

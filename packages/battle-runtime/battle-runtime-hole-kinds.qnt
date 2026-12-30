@@ -26,6 +26,7 @@ module battleRuntimeHoleKinds {
     | DirectedMoveDirectionChoiceHoleKind
     | DirectionalPersistentAreaDirectionChoiceHoleKind
     | HitPointHealingDistributionHoleKind
+    | HealingPoolTouchHoleKind
     | InterruptDecisionHoleKind
     | ControlledVerticalSuspensionAltitudeChangeHoleKind
     | ControlledVerticalSuspensionInitialRiseHoleKind
@@ -41,6 +42,7 @@ module battleRuntimeHoleKinds {
     | ShoveOutcomeHoleKind
     | SkillChoiceHoleKind
     | SpellCurseChoiceHoleKind
+    | SpellShapeShiftFormChoiceHoleKind
     | TurnConstraintSomaticSpellFailureOutcomeHoleKind
     | SpellTargetAllocationHoleKind
     | SpellTargetListHoleKind
@@ -51,6 +53,7 @@ module battleRuntimeHoleKinds {
     | TargetChoiceHoleKind
     | TemporaryHitPointChoiceHoleKind
     | TriggeredUseDecisionHoleKind
+    | SimultaneousDamageOrderHoleKind
     | SimultaneousEffectOrderHoleKind
     | CunningStrikeOptionHoleKind
     | TurnStartHeroicInspirationChoiceHoleKind

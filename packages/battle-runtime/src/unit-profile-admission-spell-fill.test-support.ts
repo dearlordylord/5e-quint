@@ -1,12 +1,21 @@
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Match } from "effect";
-import { movementFeet, type DamageType } from "@dnd/shared/types";
+import {
+  d20Roll,
+  movementFeet,
+  PositiveInteger,
+  type DamageType,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { Ability, Size } from "@dnd/surface/surface/types";
 import { expect } from "vitest";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
+import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import {
   type BattleActiveEffect,
   type BattleD20TestRoll,
+  type BattleAreaDifficultTerrainMovementFact,
   type BattlePersistentAreaSaveCompositeTrigger,
   type BattleStationaryPersistentAreaSaveDamageTrigger,
   type BattleTranslatingPersistentAreaSaveDamageTrigger,
@@ -30,6 +39,7 @@ import {
   battleActSpellPresentation,
   battleObjectId,
   battleTablePositionId,
+  combatantId,
   discoverBattleActCandidates,
   discoverBattleActs,
   type AvailableBattleAct,
@@ -211,7 +221,7 @@ type TranslatingPersistentAreaSaveDamageSubject = Extract<
     readonly areaMembershipTrigger: BattleTranslatingPersistentAreaMembershipTrigger;
   }
 >;
-function spellInvocationForAvailableAct(
+export function spellInvocationForAvailableAct(
   _state: BattleState,
   act: AvailableBattleAct,
 ): SpellInvocationRef | undefined {
@@ -522,6 +532,55 @@ export function withResistanceEffect(
   });
 }
 
+// The familiar's question names its fact: copy the request and add the target.
+export function spawnedCompanionTouchSpellTargetFill(input: {
+  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
+  readonly targetId: CombatantId;
+}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  const request = input.hole.targetSpatialFactRequest;
+  if (request?.kind !== "spawnedCompanionTouchSpellTarget") {
+    throw new Error("The target question asks about no familiar's touch.");
+  }
+  return {
+    kind: "targetChoice",
+    holeId: input.hole.holeId,
+    value: input.targetId,
+    spatialFacts: [{ ...request, targetId: input.targetId }],
+  };
+}
+
+// The Difficult Terrain fact of a movement across one hazard that damages by
+// distance, built from what the movement question asks.
+export function movementHazardTerrainAsAsked(
+  hole: Extract<BattleHole, { readonly kind: "movement" }>,
+  table: { readonly areaId: BattleAreaId; readonly damageDistanceFeet: number },
+): BattleAreaDifficultTerrainMovementFact {
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "areaDifficultTerrain",
+  );
+  if (request === undefined) {
+    throw new Error("The movement question asks about no Difficult Terrain.");
+  }
+  return {
+    ...request,
+    sources: request.sources.map((source) => {
+      if (
+        source.kind !== "areaMovementDistanceDamage" ||
+        source.areaId !== table.areaId
+      ) {
+        throw new Error(
+          `The movement question asks about ${source.kind} in ${source.areaId}, not the hazard in ${table.areaId}.`,
+        );
+      }
+      return {
+        ...source,
+        kind: source.kind,
+        damageDistanceFeet: movementFeet(table.damageDistanceFeet),
+      };
+    }),
+  };
+}
+
 export function spellTargetFill(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   _spellId: string,
@@ -707,7 +766,7 @@ export function teleportDestinationFill(input: {
     kind: "teleportDestination",
     holeId: input.hole.holeId,
     value: {
-      kind: "unoccupiedVisibleDestination",
+      kind: input.hole.destinationKind,
       actorId: input.hole.actorId,
       sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
         input.hole,
@@ -718,6 +777,134 @@ export function teleportDestinationFill(input: {
       distanceFeet: movementFeet(input.distanceFeet ?? 30),
       magicSuppressionTransit: input.magicSuppressionTransit ?? [],
     },
+  };
+}
+
+type SummonedCreaturePlacementFill = Extract<
+  BattleFill,
+  { readonly kind: "summonedCreaturePlacement" }
+>;
+
+/** The spell's first form, in a space 5 feet away, unless told otherwise. */
+export function summonedCreaturePlacementFill(
+  hole: Extract<BattleHole, { readonly kind: "summonedCreaturePlacement" }>,
+  {
+    formOrdinal = 1,
+    ...value
+  }: Partial<Omit<SummonedCreaturePlacementFill["value"], "formOrdinal">> & {
+    readonly formOrdinal?: number;
+  } = {},
+): SummonedCreaturePlacementFill {
+  return {
+    kind: "summonedCreaturePlacement",
+    holeId: hole.holeId,
+    value: {
+      combatantId: combatantId("summoned-creature"),
+      formOrdinal: PositiveInteger(formOrdinal),
+      positionId: battleTablePositionId("summoned-creature-space"),
+      distanceFeet: movementFeet(5),
+      occupancy: "unoccupied",
+      ...value,
+    },
+  };
+}
+
+type ReanimatedCreaturesFill = Extract<
+  BattleFill,
+  { readonly kind: "reanimatedCreatures" }
+>;
+
+/**
+ * One creature of each given form from remains 5 feet away that only the table
+ * knows, with a quiver for each form that needs one, and a 10 on each
+ * Initiative roll.
+ */
+export function reanimatedCreaturesFill(
+  hole: Extract<BattleHole, { readonly kind: "reanimatedCreatures" }>,
+  creatures: ReadonlyNonEmptyArray<
+    Partial<
+      Omit<ReanimatedCreaturesFill["value"]["creatures"][number], "formOrdinal">
+    > & { readonly formOrdinal: number }
+  >,
+  value: Partial<ReanimatedCreaturesFill["value"]> = {},
+): ReanimatedCreaturesFill {
+  const formsMade = hole.forms.filter((form) =>
+    creatures.some(({ formOrdinal }) => formOrdinal === form.formOrdinal),
+  );
+  const [firstForm = hole.forms[0], ...otherForms] = formsMade;
+  const rolled = ({ formOrdinal }: (typeof hole.forms)[number]) => ({
+    formOrdinal,
+    d20: d20Roll(10),
+  });
+  return {
+    kind: "reanimatedCreatures",
+    holeId: hole.holeId,
+    value: {
+      creatures: mapReadonlyNonEmptyArray(
+        creatures,
+        ({ formOrdinal, ...creature }, index) => ({
+          combatantId: combatantId(`reanimated-creature-${index + 1}`),
+          formOrdinal: PositiveInteger(formOrdinal),
+          remains: { kind: "otherRemains" },
+          distanceFeet: movementFeet(5),
+          ammunitionStocks: (
+            hole.forms.find((form) => form.formOrdinal === formOrdinal)
+              ?.ammunitionKinds ?? []
+          ).map((ammunition) => battleAmmunitionStock(ammunition, 20)),
+          ...creature,
+        }),
+      ),
+      initiativeRolls: [rolled(firstForm), ...otherForms.map(rolled)],
+      ...value,
+    },
+  };
+}
+
+/** Orders for each of these creatures, 5 feet from the one who gives them. */
+export function summonedCreatureOrdersFill(
+  hole: Extract<BattleHole, { readonly kind: "summonedCreatureOrders" }>,
+  creatureIds: ReadonlyNonEmptyArray<CombatantId>,
+  orders: "nextTurn" | "untilComplete",
+  distanceFeet = 5,
+): Extract<BattleFill, { readonly kind: "summonedCreatureOrders" }> {
+  return {
+    kind: "summonedCreatureOrders",
+    holeId: hole.holeId,
+    value: {
+      creatures: mapReadonlyNonEmptyArray(creatureIds, (id) => ({
+        combatantId: id,
+        distanceFeet: movementFeet(distanceFeet),
+      })),
+      orders,
+    },
+  };
+}
+
+type AccompaniedTeleportationFill = Extract<
+  BattleFill,
+  { readonly kind: "accompaniedTeleportation" }
+>;
+
+/** A teleport with a clear arrival by the caster alone, unless told otherwise. */
+export function accompaniedTeleportationFill(
+  hole: Extract<BattleHole, { readonly kind: "accompaniedTeleportation" }>,
+  value: Partial<AccompaniedTeleportationFill["value"]> = {},
+  spatialFacts: AccompaniedTeleportationFill["spatialFacts"] = [],
+): AccompaniedTeleportationFill {
+  return {
+    kind: "accompaniedTeleportation",
+    holeId: hole.holeId,
+    value: {
+      actorId: hole.actorId,
+      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
+      destinationId: battleTablePositionId("teleport-destination"),
+      distanceFeet: movementFeet(30),
+      magicSuppressionTransit: [],
+      companion: null,
+      arrival: "clear",
+      ...value,
+    },
+    spatialFacts,
   };
 }
 
@@ -1038,6 +1225,7 @@ export function spellTargetListFill(
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
   const sourceProcedureRef =
     battleProcedureExecutionRefForSpellHoleForTest(hole);
+  const { targetHearingFactRequest } = hole;
   const relationshipFactRequest = hole.relationshipFactRequest;
   const selectedRelationshipFacts =
     relationshipFacts ??
@@ -1097,6 +1285,12 @@ export function spellTargetListFill(
           ? { distanceFeet: TEST_SPELL_TARGET_DISTANCE_FEET }
           : {}),
       })),
+      ...(targetHearingFactRequest === undefined
+        ? []
+        : targetIds.map((targetId) => ({
+            ...targetHearingFactRequest,
+            targetId,
+          }))),
     ],
   };
 }
@@ -1438,6 +1632,11 @@ export function persistentAreaSaveDamageAreaFill(
       areaId,
       casterSightFacts: POINT_IN_PLAIN_VIEW,
     })),
+    Match.when("unoccupiedSpaceOriginEmanation", () => ({
+      kind: "unoccupiedSpaceOriginEmanationArea" as const,
+      areaId,
+      casterSightFacts: POINT_IN_PLAIN_VIEW,
+    })),
     Match.orElse(() => {
       throw new Error(
         `Unsupported persistent-area save-damage targeting: ${hole.area.kind}.`,
@@ -1583,10 +1782,18 @@ export function executeCompelledApproachMovementFill(
   };
 }
 
+/** The move or the attack that the hole asks for isn't taken. */
+export function notTakenFill(
+  hole: Extract<BattleHole, { readonly kind: "movement" | "targetChoice" }>,
+): Extract<BattleFill, { readonly kind: "notTaken" }> {
+  return { kind: "notTaken", holeId: hole.holeId };
+}
+
 export function executeCompelledFleeMovementFill(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
   value: {
     readonly distanceFeet: number;
+    readonly canGoNoFarther?: true;
     readonly provokedOpportunityAttacks: Extract<
       BattleFill,
       { readonly kind: "movement" }
@@ -1602,6 +1809,7 @@ export function executeCompelledFleeMovementFill(
       provokedOpportunityAttacks: value.provokedOpportunityAttacks,
       compelledFlee: {
         kind: "compelledFleeFastestAvailableRouteAwayFromSource",
+        ...(value.canGoNoFarther === true ? { canGoNoFarther: true } : {}),
       },
     },
   };

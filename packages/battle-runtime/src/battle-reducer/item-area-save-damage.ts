@@ -5,7 +5,7 @@
 // says which creatures its hole lists and what the effect costs.
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { DamageDieSize, DamageType } from "@dnd/shared/types";
+import type { Ability, DamageDieSize, DamageType } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import {
@@ -33,6 +33,7 @@ import {
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
@@ -65,6 +66,7 @@ export function itemMagicReaches(
 }
 
 export type ItemAreaSaves = {
+  readonly ability: Ability;
   readonly outcomes: ReturnType<
     typeof savingThrowOutcomesThatStand
   >["outcomes"];
@@ -83,6 +85,8 @@ export function itemAreaSaves(input: {
   readonly affectedTargetIds: readonly CombatantId[];
 }): Result.Result<ItemAreaSaves, string> {
   const { state, actorId, hole, fill, affectedTargetIds } = input;
+  const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+  if (reactionFactsIssue !== null) return Result.fail(reactionFactsIssue);
   const { outcomes } = savingThrowOutcomesThatStand(fill.value);
   const savingIds = outcomes.map(({ targetId }) => targetId);
   const issue = affectedTargetsIssue(
@@ -104,6 +108,7 @@ export function itemAreaSaves(input: {
   return relationshipFacts === null
     ? Result.fail("Relationship facts must answer the saving throw's request.")
     : Result.succeed({
+        ability: hole.ability,
         outcomes,
         relationshipFacts,
         spatialFacts: fill.spatialFacts ?? [],
@@ -168,6 +173,7 @@ export function resolveItemAreaDamage(input: {
     ),
     damageSourceId: actorId,
     damageRollId: input.roll.holeId,
+    ability: saves.ability,
     rolled: damage.rolled,
     hits: damage.hits,
     fills: damage.lifecycleFills,

@@ -1,6 +1,7 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import type { SpellAnyNumberOfTargetsTargeting } from "../procedure-execution/spell-execution-vocabulary.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -114,6 +115,7 @@ import {
   ATTACK_DAMAGE_DIE_FLOOR_CHOICE_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   type BattleAttackDamageDisposition,
   type BattleCreatureState,
+  type BattleCompelledBehaviorOption,
   type BattleDamageRelationshipDecisions,
   type BattleD20RollModifierSkillFilter,
   type BattleFill,
@@ -138,6 +140,7 @@ import {
   type BattleSpellTargetAllocation,
   type BattleSpellTargetListHole,
   type BattleState,
+  type BattleNoSpellLeapTargetFactsHole,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   spellAttackDamagePayloadIsResolved,
@@ -146,6 +149,7 @@ import {
   type SpellTargetDamageRider,
   type SpellTargeting,
   type SpellFailedSaveConditionChoiceEffect,
+  type SaveGatedConditionSpellEffect,
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
@@ -167,8 +171,11 @@ import {
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID,
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_INSTANCE,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS,
+  STAGED_SAVE_CONDITION_AUTHORED_FACTS,
+  SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS,
 } from "./domain-constants.ts";
 import { spellAttackSequencePartName } from "./spells-execution-facts.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 type RuntimeDamageSpellProcedureOf<Procedure> = Procedure extends {
@@ -636,7 +643,7 @@ export function chainedSpellTargetHole(input: {
   );
   const targeted = new Set(input.targeted);
   const previousTargetId = input.targeted[input.stepIndex - 1];
-  const choices = combatantIdsOnBattlefield(input.state).filter(
+  const choices = combatantIdsReachableBy(input.state, input.actorId).filter(
     (targetId) =>
       !targeted.has(targetId) &&
       spellTargetHasNonSpatialPrerequisites(
@@ -658,13 +665,20 @@ export function chainedSpellTargetHole(input: {
     spellTargetSpatialFactRequest: {
       casterId: input.actorId,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
-      // Every ranged Spell Attack step still targets from the caster. The
-      // leap range is a separate relation between consecutive targets.
+      // Every step's roll turns on the caster's distance. A leap's target only
+      // has to be within the leap's range of the previous one, not in this one.
       rangeFeet: input.invocation.rangeFeet,
       visibility: "notSpecifiedByProcedure",
       requiresExactDistance: true,
       requiresEnemyProximityQualification: true,
     },
+    ...spellAttackFactRequests(
+      input.state,
+      input.actorId,
+      input.invocation,
+      choices,
+      { leaps: input.stepIndex > 0 },
+    ),
     ...(input.stepIndex === 0
       ? {}
       : previousTargetId === undefined
@@ -695,6 +709,56 @@ export function chainedSpellTargetHole(input: {
     }),
     choices,
   };
+}
+
+/** The leap's other answer: nobody but the caster is near enough. */
+export function noSpellLeapTargetHole(input: {
+  readonly actorId: CombatantId;
+  readonly invocation: ChainedSpellLeapInvocation;
+  readonly stepIndex: number;
+  readonly previousTargetId: CombatantId;
+}): BattleNoSpellLeapTargetFactsHole {
+  const protocolId = noSpellLeapTargetProtocolId(
+    input.invocation,
+    input.stepIndex,
+  );
+  return {
+    kind: "targetSpatialFacts",
+    holeId: holeId(protocolId),
+    holeInstanceKey: holeInstanceKey(protocolId),
+    label: `Nobody for spell leap ${input.stepIndex}`,
+    requiresTableSpatialFact: true,
+    noLeapTargetRequest: {
+      kind: "noSpellLeapTargetWithinRange",
+      casterId: input.actorId,
+      previousTargetId: input.previousTargetId,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      rangeFeet: input.invocation.leapRangeFeet,
+    },
+  };
+}
+
+const NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX = "battle:spell:chained-no-target:";
+
+function noSpellLeapTargetProtocolId(
+  invocation: Pick<ChainedSpellLeapInvocation, "procedure">,
+  stepIndex: number,
+): string {
+  return `${NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX}${invocation.procedure}:${stepIndex}`;
+}
+
+export type NoSpellLeapTargetFill = Extract<
+  BattleFill,
+  { readonly kind: "targetSpatialFacts" }
+>;
+
+export function isNoSpellLeapTargetFill(
+  fill: BattleFill,
+): fill is NoSpellLeapTargetFill {
+  return (
+    fill.kind === "targetSpatialFacts" &&
+    fill.holeId.startsWith(NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX)
+  );
 }
 
 export function chainedSpellAttackRollHole(
@@ -1297,6 +1361,8 @@ export const SAVE_SELECTION_SPELL_PROCEDURES = [
   "saveGatedTurnConstraintBundle",
   "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
+  "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "persistentAreaSaveCondition",
   "directionalPersistentArea",
 ] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
@@ -1397,6 +1463,7 @@ export function spellSavingThrowOutcomeHole(
           | "creatureSizeIncrease"
           | "creatureSizeDecrease"
           | "controlledVerticalSuspension"
+          | "enclosingBarrier"
           | "saveGatedDamage"
           | "saveGatedCondition"
           | "saveGatedConditionImmunity"
@@ -1409,6 +1476,8 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedRolledTurnBehavior"
           | "compelledNextTurnBehavior"
           | "saveGatedCurse"
+          | "saveGatedPhantasm"
+          | "saveGatedShapeShift"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
       }
@@ -1425,6 +1494,8 @@ export function spellSavingThrowOutcomeHole(
     readonly targetSelection?: SpellSaveTargetSelection | undefined;
     /** Advantage or Disadvantage that only this spell's procedure gives. */
     readonly procedureRollModes?: readonly BattleSavingThrowRollModeProjection[];
+    /** The validated command chosen before Command's save. */
+    readonly compelledBehaviorOption?: BattleCompelledBehaviorOption;
   },
 ): BattleSpellSavingThrowOutcomeHole {
   const { relationshipFacts = [] } = context;
@@ -1477,7 +1548,7 @@ export function spellSavingThrowOutcomeHole(
             ...spellDamageTakenReactionRequestsField(state, {
               casterId: actorId,
               invocation,
-              targetIds: combatantIdsOnBattlefield(state),
+              targetIds: combatantIdsReachableBy(state, actorId),
               distanceIsAsked: false,
             }),
           }),
@@ -1508,7 +1579,12 @@ export function spellSavingThrowOutcomeHole(
       {
         ability,
         against: SPELL_MAGICAL_EFFECT_SOURCE,
-        ...spellSaveRollModeContext(actorId, invocation, relationshipFacts),
+        ...spellSaveRollModeContext(
+          actorId,
+          invocation,
+          relationshipFacts,
+          context.compelledBehaviorOption,
+        ),
         procedureSources: {
           rollModes: [
             ...metamagicSources.rollModes,
@@ -1521,7 +1597,20 @@ export function spellSavingThrowOutcomeHole(
       "everyCombatant",
     ),
     ...cover.fact,
+    ...spellFailedSaveConditionsField(invocation),
   };
+}
+
+/** The conditions a failed save surely applies (Countercharm's trigger). */
+function spellFailedSaveConditionsField(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+): { readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition> } {
+  return invocation.procedure === "saveGatedCondition"
+    ? nonEmptyArrayProperty(
+        "failedSaveConditions",
+        fixedFailedSaveConditions(invocation.effect),
+      )
+    : {};
 }
 
 /**
@@ -1631,6 +1720,7 @@ function spellSavingThrowAreaInput(
       creatureSizeIncrease: areaMembership,
       creatureSizeDecrease: areaMembership,
       controlledVerticalSuspension: areaMembership,
+      enclosingBarrier: areaMembership,
       saveGatedCondition: areaMembership,
       saveGatedConditionImmunity: areaMembership,
       spellCastInterruptionReaction: areaMembership,
@@ -1638,29 +1728,82 @@ function spellSavingThrowAreaInput(
       saveGatedRolledTurnBehavior: areaMembership,
       compelledNextTurnBehavior: areaMembership,
       saveGatedCurse: areaMembership,
+      saveGatedPhantasm: areaMembership,
+      saveGatedShapeShift: areaMembership,
     }),
   );
 }
 
-// The condition a spell's save avoids, and the spell's own Advantage or
-// Disadvantage rule, for the spells that have them.
+function fixedFailedSaveConditions(
+  effect: SaveGatedConditionSpellEffect,
+): readonly Condition[] {
+  // The caster names a choice's condition after the save.
+  return effect.kind === "choice" ? [] : [effect.condition];
+}
+
+/** The named conditions this particular save avoids, before any later save. */
+function spellSaveAvoidedConditions(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+  command: BattleCompelledBehaviorOption | undefined,
+): readonly Condition[] {
+  return Match.value(invocation).pipe(
+    Match.discriminatorsExhaustive("procedure")({
+      attackBurstSaveDamage: () => [],
+      abilityD20TestRollModeSaveGate: () => [],
+      afterHitSaveGatedCondition: ({ effect }) =>
+        fixedFailedSaveConditions(effect),
+      rollModifier: () => [],
+      creatureSizeIncrease: () => [],
+      creatureSizeDecrease: () => [],
+      controlledVerticalSuspension: () => [],
+      enclosingBarrier: () => [],
+      saveGatedDamage: ({ failedSaveConditionEffects }) =>
+        failedSaveConditionEffects.flatMap(fixedFailedSaveConditions),
+      saveGatedCondition: ({ effect }) => fixedFailedSaveConditions(effect),
+      saveGatedConditionImmunity: () => [],
+      saveGatedAttackRollAdvantage: () => [],
+      spellCastInterruptionReaction: () => [],
+      stagedSaveCondition: () => [
+        STAGED_SAVE_CONDITION_AUTHORED_FACTS.phase.failureEffects.condition
+          .condition,
+      ],
+      saveGatedConditionWithRepeat: () => [
+        SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+          .prone.condition,
+        SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+          .incapacitated.condition,
+      ],
+      // SRD spells.md:3255: while Charmed by the pattern, also Incapacitated.
+      saveGatedAreaControl: () => ["charmed", "incapacitated"] as const,
+      saveGatedTurnConstraintBundle: () => [],
+      saveGatedRolledTurnBehavior: () => [],
+      compelledNextTurnBehavior: () =>
+        command === "grovel" ? (["prone"] as const) : [],
+      saveGatedCurse: () => [],
+      saveGatedPhantasm: () => [],
+      saveGatedShapeShift: () => [],
+      persistentAreaSaveCondition: () => ["prone"] as const,
+      directionalPersistentArea: () => [],
+    }),
+  );
+}
+
+// Condition avoidance and the spell's own roll rule are independent sources.
 function spellSaveRollModeContext(
   actorId: CombatantId,
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
   relationshipFacts: readonly BattleSpellTargetListRelationshipFact[],
+  command: BattleCompelledBehaviorOption | undefined,
 ): Omit<SavingThrowContext, "ability" | "against" | "procedureSources"> {
-  if (
-    invocation.procedure !== "saveGatedCondition" &&
-    invocation.procedure !== "saveGatedDamage"
-  ) {
-    return {};
-  }
   return {
-    ...(invocation.procedure === "saveGatedCondition" &&
-    invocation.effect.kind !== "choice"
-      ? { avoidsConditions: [invocation.effect.condition] }
+    ...nonEmptyArrayProperty(
+      "avoidsConditions",
+      spellSaveAvoidedConditions(invocation, command),
+    ),
+    ...(invocation.procedure === "saveGatedCondition" ||
+    invocation.procedure === "saveGatedDamage"
+      ? { spellSaveRollModeRule: { actorId, invocation, relationshipFacts } }
       : {}),
-    spellSaveRollModeRule: { actorId, invocation, relationshipFacts },
   };
 }
 
@@ -1752,6 +1895,7 @@ export function spellSavingThrowAbility(
         | "creatureSizeIncrease"
         | "creatureSizeDecrease"
         | "controlledVerticalSuspension"
+        | "enclosingBarrier"
         | "saveGatedCondition"
         | "saveGatedConditionImmunity"
         | "saveGatedAttackRollAdvantage"
@@ -1761,6 +1905,8 @@ export function spellSavingThrowAbility(
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
+        | "saveGatedPhantasm"
+        | "saveGatedShapeShift"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"
@@ -1794,6 +1940,7 @@ export function spellSavingThrowTargeting(
         | "creatureSizeIncrease"
         | "creatureSizeDecrease"
         | "controlledVerticalSuspension"
+        | "enclosingBarrier"
         | "saveGatedCondition"
         | "saveGatedConditionImmunity"
         | "saveGatedAttackRollAdvantage"
@@ -1803,6 +1950,8 @@ export function spellSavingThrowTargeting(
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
+        | "saveGatedPhantasm"
+        | "saveGatedShapeShift"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"
@@ -1825,6 +1974,10 @@ export function spellAreaTargetingLabel(
 ): string {
   return Match.value(targeting).pipe(
     Match.when({ kind: "pointOriginSphere" }, () => "point-origin Sphere"),
+    Match.when(
+      { kind: "pointOrObjectOriginSphere" },
+      () => "point- or object-origin Sphere",
+    ),
     Match.when(
       { kind: "pointOriginSphereDiameter" },
       () => "point-origin Sphere",
@@ -1856,6 +2009,11 @@ export function spellAreaTargetingLabel(
       () => "primary-target-origin Emanation",
     ),
     Match.when({ kind: "pointOriginCylinder" }, () => "point-origin Cylinder"),
+    Match.when(
+      { kind: "creatureTypeWardedCylinder" },
+      () => "point-origin Cylinder",
+    ),
+    Match.when({ kind: "visibleSpotCube" }, () => "visible-spot Cube"),
     Match.when({ kind: "targetList" }, () => "target-list"),
     Match.exhaustive,
   );
@@ -1980,17 +2138,11 @@ export function validateSpellDamageFill(
   const damage = runtimeSpellPrimaryDamage(invocation);
   const validation = validateRolledDiceForDiceExpr(fill.value, {
     dice:
-      invocation.procedure === "repeatedDamageAllocation"
-        ? damage.expr.dice * invocation.targeting.repeatedEffectCount
-        : damage.expr.dice *
-          ((invocation.procedure === "heldLightHurl" ||
-            invocation.procedure === "spellAttackSequence" ||
-            invocation.procedure === "spellAttackDamage" ||
-            invocation.procedure === "spellCreatedHeldObjectAttack" ||
-            invocation.procedure === "attackBurstSaveDamage") &&
-          critical
-            ? 2
-            : 1),
+      damage.expr.dice *
+      (invocation.procedure === "repeatedDamageAllocation"
+        ? invocation.targeting.repeatedEffectCount
+        : 1) *
+      (critical ? 2 : 1),
     dieSize: damage.expr.dieSize,
   });
   return validation?.reason ?? null;
@@ -2493,7 +2645,9 @@ type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
 export function applyPreparedSlotSpellDamage(
   state: BattleState,
   targetId: CombatantId,
-  damage: DamageTaken,
+  damage: DamageTaken & {
+    readonly spellDamageReductionConsumption?: SpellDamageReductionConsumption;
+  },
   context: PreparedSlotSpellDamageContext,
 ): BattleState {
   const target = state.combatants.get(targetId);
@@ -2505,7 +2659,10 @@ export function applyPreparedSlotSpellDamage(
     {
       ...damage,
       targetId,
-      spellDamageReductionConsumption: { kind: "none" },
+      spellDamageReductionConsumption:
+        damage.spellDamageReductionConsumption ?? {
+          kind: "none",
+        },
     },
     false,
     context,
@@ -2587,8 +2744,7 @@ export function spellDamageByTypeForTarget(
   );
 }
 
-export function spellBurstDamageByTypeForTarget(
-  _target: BattleCreatureState,
+export function spellBurstDamageByType(
   invocation: Extract<
     RuntimeSpellProcedure,
     { readonly procedure: "attackBurstSaveDamage" }

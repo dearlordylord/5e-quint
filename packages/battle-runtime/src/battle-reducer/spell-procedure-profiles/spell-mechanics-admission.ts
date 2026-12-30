@@ -1,3 +1,4 @@
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import {
   ELAPSED_TIME_TICKS_PER_DAY,
   ELAPSED_TIME_TICKS_PER_HOUR,
@@ -56,6 +57,8 @@ export {
  */
 export type SpellMechanicsAdmissionSource = {
   readonly mechanics: SpellMechanics;
+  /** The record's own range, when the caster's features increased it. */
+  readonly authoredRange?: SpellMechanics["range"];
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
 };
 
@@ -122,6 +125,11 @@ export function spellDefinitionPointRangeFeet(
 export type SpellCanonicalDurationValue = Omit<DurationValue, "amount"> & {
   readonly amount: PositiveInteger;
 };
+
+/** Whether two authored values say the same, whatever the order of their keys. */
+export function sameStructure(left: unknown, right: unknown): boolean {
+  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
+}
 
 export function isSpellCanonicalDurationValue(
   value: DurationValue,
@@ -390,6 +398,7 @@ const SPELL_TARGET_SELECTION_FIELDS = [
   "targetKinds",
   "typeFilter",
   "creatureSizeFilter",
+  "maxCreatureSize",
   "visibility",
   "relativePosition",
   "objectFilter",
@@ -1024,6 +1033,20 @@ export type SpellProcedureMechanicsInvocation<
   P extends BattleSpellProcedureKey,
 > = Extract<SupportedSpellInvocation, { readonly procedure: P }>;
 
+/** One authored fact a procedure can't run, and where the record states it. */
+export type SpellMechanicsFailure<FailedFact extends string> = {
+  readonly failedFact: FailedFact;
+  readonly mechanicsPath: SpellMechanicsBranchPath;
+};
+
+export function failureUnless<const FailedFact extends string>(
+  supported: boolean,
+  failedFact: FailedFact,
+  mechanicsPath: SpellMechanicsBranchPath,
+): readonly SpellMechanicsFailure<FailedFact>[] {
+  return supported ? [] : [{ failedFact, mechanicsPath }];
+}
+
 export type SpellProcedureAdmissionIssue<
   P extends SpellMechanicsOwnerKey = SpellMechanicsOwnerKey,
   FailedFact extends string = string,
@@ -1194,6 +1217,12 @@ export type SpellProcedureMechanicsInspectionView<
  * Authored mechanics facets that leave a spell without a Battle owner unless
  * a procedure applies them.
  * - deathAftermath: no Battle procedure owns what follows a death.
+ * - conditionDuration: no Battle procedure owns a condition's fixed timer, or
+ *   an end at the start of the caster's next turn.
+ * - visibleRepositionDestination: existing reposition procedures do not enforce
+ *   a visible destination without also requiring it to be unoccupied.
+ * - relativeCreatureOrObjectTarget: existing attack procedures do not own
+ *   attachment-relative reach for a target that can also be an object.
  * - saveCoverBenefit: a save gate denies its target the benefit of cover, and
  *   an admitted procedure doesn't carry that denial to its saving throw.
  * - autoFailIfTarget: a save gate names a creature type that fails without
@@ -1201,6 +1230,9 @@ export type SpellProcedureMechanicsInspectionView<
  */
 export const UNOWNED_SPELL_MECHANICS_FACETS = [
   "deathAftermath",
+  "conditionDuration",
+  "visibleRepositionDestination",
+  "relativeCreatureOrObjectTarget",
   "saveCoverBenefit",
   "autoFailIfTarget",
 ] as const;
@@ -1234,6 +1266,13 @@ export function spellProcedureNonEmpty<T>(
 ): ReadonlyNonEmptyArray<T> | undefined {
   const [first, ...rest] = values;
   return first === undefined ? undefined : [first, ...rest];
+}
+
+/** A record that a procedure recognizes but can't run, and each reason why. */
+export function unsupportedSpellMechanics<Issue>(
+  ...issues: readonly [Issue, ...Issue[]]
+): { readonly tag: "unsupported"; readonly issues: typeof issues } {
+  return { tag: "unsupported", issues };
 }
 
 export type SpellProcedureValidation<Value, Issue> = Result.Result<
@@ -1492,6 +1531,75 @@ const SAVE_GATE_FACETS = [
   },
 ] as const;
 
+function isSpellMechanicsObject(
+  value: unknown,
+): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null;
+}
+
+function someSpellMechanicsObject(
+  value: unknown,
+  inspect: (node: Readonly<Record<string, unknown>>) => boolean,
+): boolean {
+  if (Array.isArray(value))
+    return value.some((child) => someSpellMechanicsObject(child, inspect));
+  if (!isSpellMechanicsObject(value)) return false;
+  return (
+    inspect(value) ||
+    Object.values(value).some((child) =>
+      someSpellMechanicsObject(child, inspect),
+    )
+  );
+}
+
+/** These condition ends have no Battle owner, even inside composite effects. */
+function containsUnownedConditionDuration(value: unknown): boolean {
+  return someSpellMechanicsObject(
+    value,
+    (node) =>
+      node.kind === "apply_condition" &&
+      (isSpellMechanicsObject(node.duration) ||
+        node.duration === "start_of_caster_next_turn"),
+  );
+}
+
+/** A visible destination needs an owner that enforces caster visibility. */
+function containsVisibleRepositionDestination(value: unknown): boolean {
+  return someSpellMechanicsObject(
+    value,
+    (node) =>
+      node.kind === "reposition_attachment" &&
+      isSpellMechanicsObject(node.destination) &&
+      node.destination.kind === "visible_space",
+  );
+}
+
+/** Creature-or-object reach is not owned by existing Battle profiles. */
+function containsRelativeCreatureOrObjectTarget(value: unknown): boolean {
+  return someSpellMechanicsObject(
+    value,
+    (node) =>
+      node.mode === "one" &&
+      Array.isArray(node.targetKinds) &&
+      node.targetKinds.includes("creature") &&
+      node.targetKinds.includes("object") &&
+      node.relativePosition !== undefined,
+  );
+}
+
+function earlyUnownedSpellMechanicsFacet(
+  mechanics: SpellMechanicsAdmissionSource["mechanics"],
+): UnownedSpellMechanicsFacet | undefined {
+  if ("deathAftermath" in mechanics && mechanics.deathAftermath !== undefined)
+    return "deathAftermath";
+  if (containsUnownedConditionDuration(mechanics)) return "conditionDuration";
+  if (containsVisibleRepositionDestination(mechanics))
+    return "visibleRepositionDestination";
+  if (containsRelativeCreatureOrObjectTarget(mechanics))
+    return "relativeCreatureOrObjectTarget";
+  return undefined;
+}
+
 export function admitBattleSpellMechanicsFrom<
   const Admissions extends readonly AnySpellProcedureMechanicsAdmission[],
 >(
@@ -1505,13 +1613,11 @@ export function admitBattleSpellMechanicsFrom(
   source: SpellMechanicsAdmissionSource,
   admissions: readonly AnySpellProcedureMechanicsAdmission[],
 ): BattleSpellMechanicsAdmission {
-  if (
-    "deathAftermath" in source.mechanics &&
-    source.mechanics.deathAftermath !== undefined
-  )
+  const unownedFacet = earlyUnownedSpellMechanicsFacet(source.mechanics);
+  if (unownedFacet !== undefined)
     return {
       tag: "notBattleOwned",
-      reason: { kind: "unownedMechanicsFacet", facet: "deathAftermath" },
+      reason: { kind: "unownedMechanicsFacet", facet: unownedFacet },
     };
   const inspections = admissions.map(({ admitMechanics }) =>
     admitMechanics(source),
@@ -1546,4 +1652,56 @@ export function admitBattleSpellMechanicsFrom(
   return admittedProcedures === undefined
     ? { tag: "notBattleOwned", reason: { kind: "noMatchingBattleProcedure" } }
     : { tag: "admitted", procedures: admittedProcedures };
+}
+
+/** Reports each part of a record that this procedure can't run. */
+export function spellAdmissionIssueUnless<
+  const Procedure extends BattleSpellProcedureKey,
+>(procedure: Procedure, subject: string) {
+  return (
+    supported: boolean,
+    failedFact: string,
+    mechanicsPath: UnitMechanicsPath,
+  ): readonly SpellProcedureAdmissionIssue<Procedure>[] =>
+    supported
+      ? []
+      : [
+          {
+            tag: "spellProcedureAdmissionIssue",
+            procedure,
+            failedFact,
+            mechanicsPath,
+            message: `Unsupported ${subject} fact: ${failedFact}.`,
+          },
+        ];
+}
+
+/** Whether the spell is on one creature that its caster can see. */
+export function targetsOneSeenCreature(
+  attachment: Parameters<typeof admitSpellTargetAttachment>[0],
+): boolean {
+  const result = admitSpellTargetAttachment(attachment, [
+    "mode",
+    "targetKinds",
+    "visibility",
+  ]);
+  return (
+    result.tag === "admitted" &&
+    sameStructure(result.attachment.value.selection, {
+      mode: "one",
+      targetKinds: ["creature"],
+      visibility: "caster_can_see",
+    })
+  );
+}
+
+/** How long a spell lasts whose only end of its own is its Concentration's. */
+export function spellConcentrationDurationTicks(
+  duration: SpellMechanics["duration"],
+): ElapsedTimeTicks | undefined {
+  return duration.kind === "concentration" &&
+    spellDurationChildCoordinates(duration).length === 0 &&
+    isSpellCanonicalDurationValue(duration.upTo)
+    ? spellDurationTicksFromCanonicalValue(duration.upTo)
+    : undefined;
 }

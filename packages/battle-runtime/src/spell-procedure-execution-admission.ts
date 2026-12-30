@@ -116,6 +116,13 @@ export function spellProcedureExecution(
         spellCombiningKey: value.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
+      turnEndEtherealPhase: (value) => ({
+        expiresAt: value.expiresAt,
+        phaseRoll: value.phaseRoll,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,
@@ -151,6 +158,13 @@ export function spellProcedureExecution(
       }),
       spellDamageZeroHitPointProtection: (value) => ({
         activeEffect: value.activeEffect,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      mistCloudForm: (value) => ({
+        activeEffects: value.activeEffects,
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
         targeting: value.targeting,
@@ -429,6 +443,21 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "sourceTurnStrike" } },
+            (striker) => ({
+              ability: striker.ability,
+              damage: striker.damage,
+              dc: striker.dc,
+              durationTicks: striker.durationTicks,
+              lifecycle: striker.lifecycle,
+              procedure: striker.procedure,
+              rangeFeet: striker.rangeFeet,
+              spellCombiningKey: striker.spell.spellCombiningKey,
+              targeting: striker.targeting,
+              ...projectCastingFacts(striker),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "casterMoveReposition" } },
             (pack) => ({
               ability: pack.ability,
@@ -595,6 +624,56 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      enclosingBarrier: (value) => ({
+        ability: value.ability,
+        activeEffect: value.activeEffect,
+        dc: value.dc,
+        maxTargetSize: value.maxTargetSize,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      creatureTypeWardedArea: (value) => ({
+        durationTicks: value.durationTicks,
+        magicalCrossingSave: value.magicalCrossingSave,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      sunlightEmission: (value) => ({
+        dimAdditionalFeet: value.dimAdditionalFeet,
+        dispelledSpellCreatedDarknessMaxSpellLevel:
+          value.dispelledSpellCreatedDarknessMaxSpellLevel,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      movementCostArea: (value) => ({
+        feetPerFoot: value.feetPerFoot,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      soundlessArea: (value) => ({
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      illusoryImage: (value) => ({
+        disbeliefCheck: value.disbeliefCheck,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       magicalDarknessPointOrigin: (value) => ({
         dispelledSpellCreatedLightMaxSpellLevel:
           value.dispelledSpellCreatedLightMaxSpellLevel,
@@ -621,6 +700,12 @@ export function spellProcedureExecution(
         revival: value.revival,
         ...projectCastingFacts(value),
       }),
+      curseRemoval: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -633,6 +718,7 @@ export function spellProcedureExecution(
               rangeFeet: cast.rangeFeet,
               retargetTiming: cast.retargetTiming,
               targeting: cast.targeting,
+              ...optionalProperty("isCurse", cast.isCurse),
               ...projectCastingFacts(cast),
             };
           }),
@@ -757,6 +843,7 @@ export function spellProcedureExecution(
         saveRollModeRule: value.saveRollModeRule,
         targetCreatureTypes: value.targetCreatureTypes,
         targeting: value.targeting,
+        ...optionalProperty("addressee", value.addressee),
         ...projectCastingFacts(value),
       }),
       saveGatedCurse: (value) => ({
@@ -768,6 +855,30 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         spellCombiningKey: value.spell.spellCombiningKey,
         targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      saveGatedPhantasm: (value) => ({
+        ability: value.ability,
+        damage: value.damage,
+        damageWithinFeet: value.damageWithinFeet,
+        dc: value.dc,
+        disbeliefCheck: value.disbeliefCheck,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        visibility: value.visibility,
+        ...projectCastingFacts(value),
+      }),
+      saveGatedShapeShift: (value) => ({
+        ability: value.ability,
+        dc: value.dc,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        visibility: value.visibility,
         ...projectCastingFacts(value),
       }),
       saveGatedConditionImmunity: (value) => ({
@@ -841,6 +952,23 @@ export function spellProcedureExecution(
       selfTeleport: (value) => ({
         maxDistanceFeet: value.maxDistanceFeet,
         procedure: value.procedure,
+        ...projectCastingFacts(value),
+      }),
+      creatureSummoning: (value) => ({
+        procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        summoning: value.summoning,
+        ...projectCastingFacts(value),
+      }),
+      creatureReanimation: (value) => ({
+        procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        reanimation: value.reanimation,
+        ...projectCastingFacts(value),
+      }),
+      accompaniedTeleportation: (value) => ({
+        procedure: value.procedure,
+        teleportation: value.teleportation,
         ...projectCastingFacts(value),
       }),
       selfTransformationMode: (value) => ({
@@ -934,6 +1062,7 @@ export function spellProcedureExecution(
             rangeFeet: value.rangeFeet,
             spellCombiningKey: value.spell.spellCombiningKey,
             targeting: value.targeting,
+            ...optionalProperty("hitPush", value.hitPush),
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
@@ -964,6 +1093,7 @@ export function spellProcedureExecution(
             procedure: value.procedure,
             rangeFeet: value.rangeFeet,
             targeting: value.targeting,
+            ...optionalProperty("hitPush", value.hitPush),
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({

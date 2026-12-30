@@ -39,12 +39,16 @@ export function featureTargetEvidenceIssue(input: {
       withinFeet: fact.rangeFeet,
     });
     if (issue !== null) return targetSightIssueMessage(issue);
+    // playing-the-game.md, "Cover": Total Cover "Can't be targeted directly".
+    // A creature behind a window is seen and still can't be targeted.
+    if (fact.sightFacts?.cover === "total")
+      return "The sightFacts put the target behind Total Cover.";
   }
   return null;
 }
 
 /** The table's facts that answer the hole's request for this target. */
-export function featureTargetFacts(
+function featureTargetFacts(
   facts: readonly BattleTargetSpatialFact[],
   request: BattleUnitFeatureTargetSpatialFactRequest,
   targetId: CombatantId,

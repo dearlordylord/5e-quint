@@ -38,10 +38,10 @@ import {
   objectIgnitionFactsIssue,
   objectIgnitionOutcomes,
 } from "./area-object-ignition.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
-import { characterEffectiveLoadout } from "./character-effective-loadout.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { stateWithCreature } from "./held-potion-outcome.ts";
 import {
   itemAreaSaves,
@@ -54,6 +54,8 @@ import { MAGIC_ITEM_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-ef
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { unitFeatureSavingThrowProjection } from "./unit-feature-saving-throw.ts";
+import { wildShapeFormLimbsCanHandleObjects } from "./wild-shape-equipment.ts";
+import { wornItemsInEffect } from "./worn-items.ts";
 
 export type WornItemChargeThrowSubject = Extract<
   BattleSubject,
@@ -75,8 +77,8 @@ type ThrowableItem = {
 };
 
 /**
- * A Wild Shape form throws nothing off an item, the way it uses nothing its
- * wearer held: its limbs decide what it can handle, which the table judges.
+ * A Wild Shape form throws charges only off an item that it wears, and only if
+ * its limbs can handle objects. The table judged both as the form was taken.
  */
 function throwableItems(
   state: BattleState,
@@ -86,12 +88,11 @@ function throwableItems(
   if (
     !isCharacterBattleCreatureState(thrower) ||
     thrower.origin.selectedLoadout.wornItems === undefined ||
-    combatantActiveDruidWildShape(state, thrower) !== null ||
+    !limbsCanHandleObjects(state, thrower) ||
     !creatureCanTakeMagicItemAction(state, thrower)
   )
     return [];
-  const { wornItems = [] } = characterEffectiveLoadout(state, thrower);
-  return wornItems.flatMap((item) => {
+  return wornItemsInEffect(state, thrower).flatMap((item) => {
     const thrown = wornItemThrownDetonation(item);
     const procedureRef = characterHeldItemProcedureRef(
       thrower.origin.execution,
@@ -101,6 +102,17 @@ function throwableItems(
       ? []
       : [{ thrower, item, thrown, procedureRef }];
   });
+}
+
+function limbsCanHandleObjects(
+  state: BattleState,
+  creature: CharacterBattleCreatureState,
+): boolean {
+  const wildShape = combatantActiveDruidWildShape(state, creature);
+  return (
+    wildShape === null ||
+    wildShapeFormLimbsCanHandleObjects(wildShape.effect.formLimbs)
+  );
 }
 
 /** One act for each number of charges the wearer can throw together. */
@@ -146,12 +158,18 @@ function detonationHoleKey(
   return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key) };
 }
 
-/** The save of every creature that the item's magic can reach. */
+/**
+ * The save of every creature that the item's magic can reach. Nothing passes the
+ * barrier of a Resilient Sphere, around the thrower or another creature.
+ */
 function detonationSave(
   state: BattleState,
   { thrower: { combatantId: actorId }, thrown: { detonation } }: ThrowableItem,
 ): Omit<DetonationSaveHole, "holeId" | "holeInstanceKey"> {
   const { save, throwRangeFeet, radiusFeet } = detonation;
+  const targetIds = combatantIdsReachableBy(state, actorId).filter((targetId) =>
+    itemMagicReaches(state, targetId),
+  );
   return {
     kind: "savingThrowOutcome",
     label: `Thrown item charges ${save.ability.toUpperCase()} Saving Throws`,
@@ -163,12 +181,15 @@ function detonationSave(
     ...unitFeatureSavingThrowProjection({
       state,
       actorId,
-      targetIds: combatantIdsOnBattlefield(state).filter((targetId) =>
-        itemMagicReaches(state, targetId),
-      ),
+      targetIds,
       ability: save.ability,
       dc: { kind: "fixed", dc: save.dc },
       against: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
+    }),
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: actorId,
+      damagedIds: targetIds,
+      distanceIsAsked: false,
     }),
   };
 }

@@ -1,0 +1,29 @@
+# Wave 9: Stable public turn qualification
+
+Model source `f51bbbc779548f0d88933a91cfe7e140ad162d87`; production `66581ea2c21b4996d9112a8ad8144701b9b0c61e`, after #1771. Engine SHA256 `ff06561811bf77372425bad7606a842ebec7cc0cfa99612f9c4d94d1814202ac`; final native `15df912916f00a4e92ee3171dbe4bcda158d859e6f46336404183de89ddbec8c`; fresh OracleRun output `a9f64f9c5974c575def1589affc8813e4083c551e3d644ed1462e24f8f96c10e`.
+
+The authorized non-20 conclusion of `Dying.dying_turn` now names finite advancement of the identical ended state. Original premises, Natural 20 recovery, stack and heard handling remain. `dying_turn_nextTurn` retains literal advancement on a structural adjacent-active domain, permitting Stable creatures elsewhere. The [existing oracle](../StableDyingTurnObstruction.lean) retains the counterexample and adds the finite positive and roll-10/roll-20 controls. These are legal constructed states, not a production-reachability claim. Exact Dying source received independent ordinary-kernel checking; the final complete gate checks the current model after the metadata extension. No unrelated public theorem is weakened.
+
+The first full replay caught a formal translation gap: Hex's authored `mark.isCurse` was unread, so the closed-world reader blocked Hex. The mapper now preserves that marker on the target effect; `EffectKind` defaults to false when absent. Explicit false, numeric, string and null inputs fail closed. Seventeen focused tests include four new methods; actual generated-Hex and default/curse/concentration kernel probes pass. Remove Curse remains unsupported. Existing higher-slot and retarget limits remain; no ignore, cut or comparator exception was added. Initial unsupported-Hex native and full replay evidence are preserved.
+
+## Verified behavior
+
+- Final ordinary gate passes with unchanged source/head pins; fresh native, primitives and OracleRun builds pass. The 821 input-file pins identify sources, not game cases.
+- On the same current production, historical native `cfc406af…` agrees through input 17, then misses Heroism's 3 temporary HP at input 18. Final native agrees on all original 18 inputs and five controls. The runner defaults to positive qualification with an externally pinned native hash; explicit historical `gap` mode remains.
+- Six unique histories contain 116 submitted inputs, 115 accepted inputs, one expected whole-state-preserving refusal and 159 accepted runtime callbacks. Each engine produces 122 rows including openings; zero battles complete. All SDK/native rows match the preceding repaired binary except elapsed time. Independent execution of the final original18 passes; nonauthors audit all six histories and the full inventory without duplicating that inventory.
+- Nine owning focused groups pass: finite traversal, combined Dying oracle, literal contract/residual, eight public-path witnesses, comparator, seven dice methods, fourteen automatic-input methods, and all 114 scenario files with unchanged expected outputs.
+- All 348 cases plus 36 saved fuzz files run against one current engine and matched old/final natives. Both yield **312 actual agreements, 71 existing known divergences and one explicit skip**, zero new divergences or infrastructure failures. All ledger classifications remain historical; no case is filtered or rewritten.
+
+## Deltas and limits
+
+Old-native/current-input and matched-old/final-native raw deltas are empty across all 384 files, excluding only top-level timing. Historical/current production differs only in two opening availability fields: F103-attack and F98-storm-blade no longer list Major Image as unsupported; their executed attacks do not change. Four generated caster lists omit Major Image: its old model profile was price-only, with all consequences outside replay coverage; the current structured illusion protocol remains unsupported. Hex is restored. Every raw, ledger and table delta is classified.
+
+The 71 known-divergence files are not 71 new product defects. `extra-attack-interleaved` remains a skip because its inputs do not reach an owed fresh Attack. F79's stale historical known text makes both found-file comparers exit 1, as in the baseline; this is retained, not hidden. Agreement uses unchanged declared normalizations. Native hidden dispatch/Death Save counters and same-amount grant multiplicity are unobservable. Willing Heroism targeting is an explicit caller premise. Quint MBT and MCP play were not run or replaced; their bridge is unchanged.
+
+Two successful root `pnpm regenerate` runs leave all 11,851 tracked files unchanged and identical. Final gate body time is 98.589 seconds in one run; regeneration wall times include queues. These are run costs, not speed comparisons. Earlier dependency-link/import-overlay failures are retained without passing credit. Production, Quint, workflows, BEDR and suppressions have no authored changes. No new production defect or GitHub issue/comment is claimed.
+
+## Evidence and next experiment
+
+Complete local receipts/raw histories: `/tmp/lean-day29/wave9/{proof,hex,review,production,replay/old-positive-fault,replay/hex-positive,qualification/hex-repaired}`. Initial unqualified native/inventory evidence remains separate. The checkpoint and publication receipt bind these inputs to the actual destination.
+
+Stop expanding Stable or #1333 variants. A separate next campaign can test one production pair: a lethal accepted Opportunity Attack while mounted movement is suspended, comparing Find Steed's disappearance with Phantom Steed's retained fading body. Check spent Reaction, canceled movement payment, rider/source identity and the next lawful decision. Separate admission/lifecycle tests exist; this composition was not executed here. SRD anchors: playing-the-game:1100; spells:2316,4076; rulings A160/A213/A223. Preserve the Quint MBT owner.

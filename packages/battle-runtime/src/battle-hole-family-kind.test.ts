@@ -150,6 +150,16 @@ describe("battle hole family kind vocabulary", () => {
     ).toBe(false);
   });
 
+  test("accepts that a move or an attack isn't taken only where the hole says so", () => {
+    const notTaken = { kind: "notTaken" } as BattleFill;
+    for (const kind of ["movement", "targetChoice"] as const) {
+      const hole = { kind } as BattleHole;
+      const optional = { kind, acceptsNotTaken: true } as BattleHole;
+      expect(battleHoleAcceptsFill(hole, notTaken)).toBe(false);
+      expect(battleHoleAcceptsFill(optional, notTaken)).toBe(true);
+    }
+  });
+
   test("accepts an object fill only when the ordinary attack target hole opts in", () => {
     const withoutMastery = fighterVsGoblinBattle();
     const withMastery = fighterVsGoblinBattle({

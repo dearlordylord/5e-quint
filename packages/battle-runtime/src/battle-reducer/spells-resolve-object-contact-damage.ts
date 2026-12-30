@@ -1,3 +1,5 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -6,6 +8,7 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HEAT_METAL_OBJECT_CONTACT_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import {
   resolveSpellDamageRollWithCurses,
@@ -89,8 +92,12 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
-import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
+  spellCastInterruptFrame,
+  spellCastMetamagicApplicationsInput,
+} from "./spell-cast-interrupt-frame.ts";
+import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
@@ -122,7 +129,6 @@ import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
-import { spendSpellCastResources } from "./spells-resolve-resources.ts";
 import {
   spellManufacturedMetalObjectTargetFact,
   objectContactDamageSourceProcedureRef,
@@ -171,6 +177,7 @@ export function resolveObjectContactDamageSpellAct(input: {
   readonly actorId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation<ObjectContactDamageInvocation>;
   readonly fillSet: OkSpellFillSet;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
   const unrelatedFills = objectContactDamageUnrelatedFillsMessage(
     input.fillSet,
@@ -245,6 +252,7 @@ export function resolveObjectContactDamageSpellAct(input: {
       castingResource: spellCastingTimeResourceForSpellCast({
         invocation: input.invocation,
       }),
+      ...spellCastMetamagicApplicationsInput(input.metamagicApplications),
       continuation: spellReplayContinuation(input.input),
     }),
     input.input,
@@ -256,11 +264,9 @@ export function resolveObjectContactDamageSpellAct(input: {
   // The damage roll is asked for as the cast leaves things, so a spell the
   // caster's new Concentration ends adds nothing to it.
   if (contactSelection.targetIds.length > 0) {
-    const spentResources = spendSpellCastResources({
+    const spentResources = spendConfiguredSpellCastResources({
+      resolution: input,
       state: input.input.state,
-      actorId: input.actorId,
-      invocation: input.invocation,
-      errorState: input.input.state,
     });
     /* v8 ignore start -- @preserve -- Spell-spend admission immediately precedes this commit; interrupted continuations redispatch through admission. */
     if (spentResources.tag === "invalid") {
@@ -324,11 +330,9 @@ export function resolveObjectContactDamageSpellAct(input: {
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
   }
-  const spentResources = spendSpellCastResources({
+  const spentResources = spendConfiguredSpellCastResources({
+    resolution: input,
     state: damageResolution.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   /* v8 ignore start -- @preserve -- No-contact resolution cannot change spell resources after admission; interrupted continuations redispatch through admission. */
   if (spentResources.tag === "invalid") {
@@ -808,7 +812,10 @@ function resolveObjectContactDamage(input: {
       return invalidResult(
         input.errorState,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          check,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -1047,14 +1054,19 @@ function resolveObjectContactDamage(input: {
       : input.fillSet.objectContactSavingThrowOutcome.value.outcomes
           .filter((outcome) => !outcome.succeeded)
           .map((outcome) => outcome.targetId);
+  // "or drop the object if it can": a misty cloud can't drop what it holds
+  // (spells.md "Heat Metal" and "Gaseous Form"), so nothing is left to ask.
+  const canDrop = (targetId: CombatantId) =>
+    !creatureIsMistCloud(input.state.combatants.get(targetId));
+  const ableToDropTargetIds = failedSaveTargetIds.filter(canDrop);
   const objectDropHole =
-    failedSaveTargetIds.length === 0
+    ableToDropTargetIds.length === 0
       ? null
       : objectDropResolutionHole({
           actorId: input.actorId,
           invocation: input.invocation,
           objectId: input.objectId,
-          targetIds: failedSaveTargetIds,
+          targetIds: ableToDropTargetIds,
         });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
@@ -1110,11 +1122,13 @@ function resolveObjectContactDamage(input: {
             ]
           : [],
     ) ?? [];
-  const penaltyTargetIds =
-    input.fillSet.objectDropResolution?.value.outcomes.flatMap(
+  const penaltyTargetIds = [
+    ...failedSaveTargetIds.filter((targetId) => !canDrop(targetId)),
+    ...(input.fillSet.objectDropResolution?.value.outcomes.flatMap(
       (outcome): readonly CombatantId[] =>
         outcome.result.kind === "notDropped" ? [outcome.targetId] : [],
-    ) ?? [];
+    ) ?? []),
+  ];
   const damageDispositionByTargetId = new Map(
     resolvedDamageTargets.map(({ target }) => [
       target.combatantId,
@@ -1616,7 +1630,6 @@ function objectContactDamageUnrelatedFillsMessage(
     fillSet.selfTransformationModeChoice !== undefined ||
     fillSet.conditionChoice !== undefined ||
     fillSet.areaChoice !== undefined ||
-    fillSet.teleportDestination !== undefined ||
     fillSet.movableLightPlacement !== undefined ||
     fillSet.damageTypeChoice !== undefined ||
     (!options.allowSpellCastReactionFacts &&

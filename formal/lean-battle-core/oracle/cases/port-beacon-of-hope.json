@@ -1,0 +1,44 @@
+{
+ "about": "Every healing die shows its highest number.",
+ "roster": [
+  {
+   "id": "c",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "beacon-of-hope"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "d",
+   "sheet": "caster-cleric",
+   "init": 20,
+   "team": "party",
+   "with": {
+    "spells": [
+     "cure-wounds"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "beacon-of-hope c d",
+  "end",
+  [
+   "cure-wounds c",
+   "dice 8 8"
+  ],
+  "end"
+ ]
+}

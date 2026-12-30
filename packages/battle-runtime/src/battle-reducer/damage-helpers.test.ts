@@ -72,11 +72,11 @@ function availableSlashingReduction() {
   const fireAllocation = allocateBattleEffectExecutionRefForCreature({
     owner: targetWithEligibleEffect,
   });
-  const spentAllocation = allocateBattleEffectExecutionRefForCreature({
+  const secondAllocation = allocateBattleEffectExecutionRefForCreature({
     owner: fireAllocation.owner,
   });
   const target = {
-    ...spentAllocation.owner,
+    ...secondAllocation.owner,
     activeEffects: [
       neighboringReductionEffect(
         fireAllocation.effectRef,
@@ -86,10 +86,10 @@ function availableSlashingReduction() {
       ),
       eligibleEffect,
       neighboringReductionEffect(
-        spentAllocation.effectRef,
-        "spent-resistance-caster",
+        secondAllocation.effectRef,
+        "second-resistance-caster",
         "slashing",
-        true,
+        false,
       ),
     ],
   };
@@ -198,7 +198,7 @@ describe("damage reduction helper boundaries", () => {
         first.damageByType,
         staleRoll,
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
 
     const firstApplied = applyAvailableSpellDamageReduction(
       first.target,
@@ -348,7 +348,7 @@ describe("damage reduction helper boundaries", () => {
         ...validRoll,
         holeId: holeId("battle:unrelated-roll"),
       }),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
     expect(
       applyAvailableSpellDamageReduction(
         {
@@ -362,14 +362,54 @@ describe("damage reduction helper boundaries", () => {
         damageByType,
         validRoll,
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
     expect(
       applyAvailableSpellDamageReduction(
         target,
         damageByType,
         damageRollFillWithGroups(hole, [[5]]),
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({
+      tag: "invalid",
+      reason: "invalidDice",
+      message: "filled die roll 5 is outside d4",
+    });
+  });
+});
+
+describe("Resistance once per turn", () => {
+  // spells.md:4632, Resistance: "A creature can benefit from this spell only
+  // once per turn." spells.md:254: "the effects of the same spell cast
+  // multiple times don't combine."
+  test("gives one die in a turn, however many castings protect the creature", () => {
+    // The fixture also holds an unused slashing and an unused fire casting.
+    const { target, damageByType, hole } = availableSlashingReduction();
+    const applied = applyAvailableSpellDamageReduction(
+      target,
+      damageByType,
+      damageRollFillWithGroups(hole, [[3]]),
+    );
+    if (applied.tag !== "ok") {
+      throw new Error("Expected the first Resistance die to apply.");
+    }
+    const noDie = (damage: ReadonlyMap<DamageType, number>) => ({
+      tag: "ok",
+      target: applied.target,
+      damageByType: damage,
+      consumption: { kind: "none" },
+    });
+
+    expect(
+      applyAvailableSpellDamageReduction(
+        applied.target,
+        damageByType,
+        undefined,
+      ),
+    ).toEqual(noDie(damageByType));
+    const fire = new Map<DamageType, number>([["fire", 6]]);
+    expect(
+      applyAvailableSpellDamageReduction(applied.target, fire, undefined),
+    ).toEqual(noDie(fire));
   });
 });
 
@@ -418,7 +458,7 @@ describe("source damage roll penalty helper boundaries", () => {
         first.damageRollHoleId,
         staleRoll,
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
     expect(
       applyAvailableSourceDamageRollPenalty(
         first.source,
@@ -456,7 +496,7 @@ describe("source damage roll penalty helper boundaries", () => {
         damageRollHoleId,
         { ...validRoll, holeId: holeId("battle:unrelated-roll") },
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
     expect(
       applyAvailableSourceDamageRollPenalty(
         {
@@ -469,7 +509,7 @@ describe("source damage roll penalty helper boundaries", () => {
         damageRollHoleId,
         validRoll,
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({ tag: "invalid", reason: "noMatchingEffect" });
     expect(
       applyAvailableSourceDamageRollPenalty(
         source,
@@ -477,7 +517,68 @@ describe("source damage roll penalty helper boundaries", () => {
         damageRollHoleId,
         damageRollFillWithGroups(hole, [[9]]),
       ),
-    ).toEqual({ tag: "invalid" });
+    ).toEqual({
+      tag: "invalid",
+      reason: "invalidDice",
+      message: "filled die roll 9 is outside d8",
+    });
+  });
+});
+
+describe("damage adjustment invalid dice preserve the validation reason", () => {
+  test("Resistance rejects the wrong count without consuming the effect and accepts correction", () => {
+    const { target, damageByType, hole } = availableSlashingReduction();
+    const effects = target.activeEffects.map((effect) => ({ ...effect }));
+    const damage = [...damageByType];
+    expect(
+      applyAvailableSpellDamageReduction(
+        target,
+        damageByType,
+        damageRollFillWithGroups(hole, [[1, 2]]),
+      ),
+    ).toEqual({
+      tag: "invalid",
+      reason: "invalidDice",
+      message: "filled dice count does not match current phase",
+    });
+    expect(target.activeEffects).toEqual(effects);
+    expect([...damageByType]).toEqual(damage);
+    expect(
+      applyAvailableSpellDamageReduction(
+        target,
+        damageByType,
+        damageRollFillWithGroups(hole, [[3]]),
+      ),
+    ).toMatchObject({ tag: "ok" });
+  });
+
+  test("the source penalty rejects the wrong count without changing damage and accepts correction", () => {
+    const { source, damageByType, damageRollHoleId, hole } =
+      availableSourceDamageRollPenalty();
+    const effects = source.activeEffects.map((effect) => ({ ...effect }));
+    const damage = [...damageByType];
+    expect(
+      applyAvailableSourceDamageRollPenalty(
+        source,
+        damageByType,
+        damageRollHoleId,
+        damageRollFillWithGroups(hole, [[1, 2]]),
+      ),
+    ).toEqual({
+      tag: "invalid",
+      reason: "invalidDice",
+      message: "filled dice count does not match current phase",
+    });
+    expect(source.activeEffects).toEqual(effects);
+    expect([...damageByType]).toEqual(damage);
+    expect(
+      applyAvailableSourceDamageRollPenalty(
+        source,
+        damageByType,
+        damageRollHoleId,
+        damageRollFillWithGroups(hole, [[4]]),
+      ),
+    ).toMatchObject({ tag: "ok" });
   });
 });
 

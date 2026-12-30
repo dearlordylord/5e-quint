@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/faithful-hound-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "faithful_hound",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

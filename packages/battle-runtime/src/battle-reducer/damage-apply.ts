@@ -34,7 +34,13 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
+import {
+  creatureWithOtherTemporaryHitPoints,
+  spellShapeShiftedFormEffect,
+} from "../active-effect/assumed-form.ts";
+import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
   SettledHitPointMaximumDecrease,
@@ -43,12 +49,14 @@ import type {
 import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
+  isConditionEndedByCastersSide,
 } from "../active-effect/condition-ledger.ts";
 import type {
   StatBlockAttackLimit,
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import { battleAfterDamageToSummonedCreature } from "./fading-summoned-creatures.ts";
 import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
@@ -153,6 +161,7 @@ import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
   effectiveHitPointMaximum,
@@ -180,6 +189,7 @@ import {
   grantedFlightEndFallCleanupFramesForExpiredEffects,
   isEndedFlySpeedGrantEffectSource,
 } from "./granted-flight-end-fall-cleanup.ts";
+import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
 import {
   checkSaveGatedConditionWithRepeatDamageRepeatSaveFills,
   saveGatedConditionWithRepeatEffects,
@@ -191,6 +201,8 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
   battleAfterDamageEndsDependentConditions,
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
 } from "./spell-condition-effects-helpers.ts";
@@ -200,7 +212,7 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   spellEndTargetStatePromotesIncapacitated,
 } from "./spell-end-target-state.ts";
-import { battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects } from "./spell-granted-action-resource.ts";
+import { battleStateWithoutSpellGrantedActionsEndedSince } from "./spell-granted-action-resource.ts";
 import { battleStateWithReconciledCurrentActorTurnConstraint } from "./save-gated-turn-constraint-turn-resources.ts";
 import { enemyZeroHitPointTemporaryHitPointsAwards } from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import {
@@ -259,19 +271,10 @@ export function breakBattleConcentration(
   combatantId: CombatantId,
 ): BattleState {
   const concentration = state.combatants.get(combatantId)?.concentration;
-  const currentActorExpiringEffects =
-    currentActorEffectsExpiringFromConcentrationBreak(
-      state,
-      combatantId,
-      concentration ?? null,
-    );
-  let readiedSpells: ReadonlyMap<CombatantId, BattleReadiedSpell> =
-    state.readiedSpells;
-  if (concentration?.effectKind === "readiedSpell") {
-    const remainingReadiedSpells = new Map(state.readiedSpells);
-    remainingReadiedSpells.delete(combatantId);
-    readiedSpells = remainingReadiedSpells;
-  }
+  const readiedSpells =
+    concentration?.effectKind === "readiedSpell"
+      ? readiedSpellsAfterConcentrationBreak(state, combatantId)
+      : state.readiedSpells;
   const broken = breakCombatantConcentration(
     state,
     state.combatants,
@@ -288,11 +291,10 @@ export function breakBattleConcentration(
     },
     broken.grantedFlightEndFallCleanupFrames,
   );
-  const cleanedState =
-    battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
-      brokenState,
-      currentActorExpiringEffects,
-    );
+  const cleanedState = battleStateWithoutSpellGrantedActionsEndedSince(
+    state,
+    brokenState,
+  );
   const promotedState =
     battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
       cleanedState,
@@ -301,14 +303,23 @@ export function breakBattleConcentration(
   return battleStateWithReconciledCurrentActorTurnConstraint(promotedState);
 }
 
+export function combatantIsIncapacitated(
+  state: BattleState,
+  combatantId: CombatantId,
+): boolean {
+  const combatant = state.combatants.get(combatantId);
+  return (
+    combatant !== undefined &&
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
+  );
+}
+
 export function breakConcentrationIfCombatantIsIncapacitated(
   state: BattleState,
   combatantId: CombatantId,
 ): BattleState {
-  const combatant = state.combatants.get(combatantId);
-  return combatant !== undefined &&
-    combatant.concentration !== null &&
-    hasCondition(combatantConditions(state, combatant), "incapacitated")
+  return combatantIsIncapacitated(state, combatantId) &&
+    state.combatants.get(combatantId)?.concentration !== null
     ? breakBattleConcentration(state, combatantId)
     : state;
 }
@@ -335,9 +346,37 @@ export function breakBattleConcentrationAfterDamage(input: {
   if (input.priorConcentration?.effectKind !== "readiedSpell") {
     return input.state;
   }
-  const readiedSpells = new Map(input.state.readiedSpells);
-  readiedSpells.delete(input.combatantId);
-  return { ...input.state, readiedSpells };
+  return {
+    ...input.state,
+    readiedSpells: readiedSpellsAfterConcentrationBreak(
+      input.state,
+      input.combatantId,
+    ),
+  };
+}
+
+/**
+ * A Readied spell is lost with its caster's Concentration, unless the caster is
+ * releasing it: the release goes on (ASSUMPTIONS.md A190), and takes the spell
+ * once it is done.
+ */
+function readiedSpellsAfterConcentrationBreak(
+  { interruptStack, readiedSpells }: BattleState,
+  casterId: CombatantId,
+): ReadonlyMap<CombatantId, BattleReadiedSpell> {
+  const isReleased = interruptStack.some((frame) => {
+    const subject =
+      frame.kind === "interruptCheckpoint"
+        ? frame.frame.activeInterrupt?.subject
+        : undefined;
+    return (
+      subject?.command === "releaseReadiedSpell" &&
+      subject.readiedSpellCasterId === casterId
+    );
+  });
+  return isReleased
+    ? readiedSpells
+    : new Map([...readiedSpells].filter(([id]) => id !== casterId));
 }
 
 type BreakCombatantConcentrationResult = {
@@ -366,17 +405,24 @@ function battleStateAfterCombatantConcentrationBreak(input: {
   readonly priorConcentration: BattleConcentration;
   readonly priorCombatant: BattleCreatureState;
 }): BattleState {
-  const currentActorExpiringEffects =
-    currentActorEffectsExpiringFromConcentrationBreak(
+  const ownExpiringEffects = input.priorCombatant.activeEffects.filter(
+    (effect) =>
+      concentrationBrokenEffectFrom(
+        effect,
+        input.combatantId,
+        input.priorConcentration,
+      ),
+  );
+  const broken = withOwnSpellEndTargetStates(
+    input.state,
+    input.combatantId,
+    ownExpiringEffects,
+    breakCombatantConcentration(
       input.state,
+      input.state.combatants,
       input.combatantId,
       input.priorConcentration,
-    );
-  const broken = breakCombatantConcentration(
-    input.state,
-    input.state.combatants,
-    input.combatantId,
-    input.priorConcentration,
+    ),
   );
   const brokenFlySpeedGrantEffects = broken.grantedFlightEndFallCleanupFrames
     .map((frame) => frame.endedGrant)
@@ -384,38 +430,64 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     .map((grant) => grant.effect);
   const priorFrames = grantedFlightEndFallCleanupFramesForExpiredEffects(
     input.priorCombatant.combatantId,
-    input.priorCombatant.activeEffects
-      .filter((effect) =>
-        concentrationBrokenEffectFrom(
-          effect,
-          input.combatantId,
-          input.priorConcentration,
-        ),
-      )
-      .filter(
-        (effect) =>
-          !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
-      ),
+    ownExpiringEffects.filter(
+      (effect) => !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
+    ),
     broken.value.get(input.priorCombatant.combatantId)?.activeEffects ?? [],
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
       ...input.state,
       combatants: broken.value,
+      objectOutlines: input.state.objectOutlines.filter(
+        (outline) => outline.expiresAt.combatantId !== input.combatantId,
+      ),
     },
     [...broken.grantedFlightEndFallCleanupFrames, ...priorFrames],
   );
-  const cleanedState =
-    battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
-      brokenState,
-      currentActorExpiringEffects,
-    );
+  // The drop to 0 Hit Points has taken the creature's own effects already.
+  const cleanedState = battleStateWithoutSpellGrantedActionsEndedSince(
+    {
+      ...input.state,
+      combatants: new Map(input.state.combatants).set(
+        input.combatantId,
+        input.priorCombatant,
+      ),
+    },
+    brokenState,
+  );
   return battleStateWithReconciledCurrentActorTurnConstraint(
     battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
       cleanedState,
       broken.spellEndTargetStatePromotionIds,
     ),
   );
+}
+
+/**
+ * The drop to 0 Hit Points took the creature's own effects of its spell, so a
+ * spell that it cast on itself leaves its end state here (Haste's lethargy).
+ */
+function withOwnSpellEndTargetStates(
+  state: BattleState,
+  combatantId: CombatantId,
+  ownExpiringEffects: readonly BattleActiveEffect[],
+  broken: BreakCombatantConcentrationResult,
+): BreakCombatantConcentrationResult {
+  const combatant = broken.value.get(combatantId);
+  if (combatant === undefined) return broken;
+  return {
+    ...broken,
+    value: new Map(broken.value).set(
+      combatantId,
+      battleCreatureWithSpellEndTargetStatePromotions({
+        state,
+        combatant,
+        expiringEffects: ownExpiringEffects,
+        timing: END_OF_NEXT_TURN_DURING_TURN,
+      }),
+    ),
+  };
 }
 
 export function resolveBattleConcentrationDamage(input: {
@@ -441,10 +513,9 @@ export function applyTemporaryHitPoints(
   combatant: BattleCreatureState,
   temporaryHitPoints: number,
 ): BattleCreatureState {
-  return {
-    ...combatant,
-    tempHp: Hp(Math.max(Number(combatant.tempHp), temporaryHitPoints)),
-  };
+  return temporaryHitPoints > combatant.tempHp
+    ? creatureWithOtherTemporaryHitPoints(combatant, Hp(temporaryHitPoints))
+    : combatant;
 }
 
 type HitPointMaximumIncreaseEffect = Extract<
@@ -651,6 +722,26 @@ export function prepareBattleHitPointDamage(
   };
 }
 
+/** The battle with the reduced creature, whose form the damage may have ended. */
+function battleWithCreatureOnceReduced(
+  state: BattleState,
+  target: BattleCreatureState,
+  reduced: BattleCreatureState,
+): BattleState {
+  const combatants = new Map(state.combatants).set(target.combatantId, reduced);
+  const form = spellShapeShiftedFormEffect(target);
+  return {
+    ...state,
+    combatants:
+      form === undefined || spellShapeShiftedFormEffect(reduced) !== undefined
+        ? combatants
+        : combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
+            combatants,
+            form,
+          ),
+  };
+}
+
 /** The battle with the creature its damage or Hit Point loss leaves. */
 function battleWithReducedCreature(input: {
   readonly state: BattleState;
@@ -661,7 +752,7 @@ function battleWithReducedCreature(input: {
   const { state, target, reduced } = input;
   const targetId = target.combatantId;
   const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
-    { ...state, combatants: new Map(state.combatants).set(targetId, reduced) },
+    battleWithCreatureOnceReduced(state, target, reduced),
     targetId,
     target.hp,
     reduced.hp,
@@ -677,8 +768,8 @@ function battleWithReducedCreature(input: {
 }
 
 /**
- * What a creature's drop to 0 Hit Points does to others, from damage or a Hit
- * Point loss. `shareDamage` deals the damage that others take with it.
+ * What a creature's drop to 0 Hit Points does besides to its own Hit Points,
+ * from damage or a Hit Point loss. `shareDamage` deals the damage that others take with it.
  */
 function battleAfterZeroHitPointConsequences(input: {
   readonly state: BattleState;
@@ -686,12 +777,16 @@ function battleAfterZeroHitPointConsequences(input: {
   readonly nextHp: Hp;
   readonly shareDamage: (state: BattleState) => BattleState;
 }): BattleState {
+  const { combatantId, hp } = input.target;
   return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
     input.shareDamage(
       applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-        state: input.state,
-        targetId: input.target.combatantId,
-        priorHp: input.target.hp,
+        state:
+          hp > 0 && input.nextHp === 0
+            ? battleWithoutMistCloudForms(input.state, combatantId)
+            : input.state,
+        targetId: combatantId,
+        priorHp: hp,
         nextHp: input.nextHp,
       }),
     ),
@@ -763,6 +858,29 @@ function creatureAfterHitPointMaximumDecrease(
   );
 }
 
+/**
+ * The creature once the battle no longer tracks its Aid: without the Hit Points
+ * above its maximum, and otherwise the same. A drain may have taken all of its
+ * own maximum while Aid held it up. Aid isn't over, so that doesn't kill it: it
+ * keeps a maximum of 1 (ASSUMPTIONS.md A183).
+ */
+export function creatureWithinHitPointMaximum(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  const undrained = Number(
+    effectiveHitPointMaximum({ ...creature, hitPointMaximumReduction: Hp(0) }),
+  );
+  const isDrained = creature.hitPointMaximumReduction >= undrained;
+  if (isDrained && !zeroHpLifecycleIsTerminal(creature))
+    return creatureWithHitPointMaximumReduction(creature, Hp(undrained - 1));
+  return creature.hp > effectiveHitPointMaximum(creature)
+    ? creatureWithHitPointMaximumReduction(
+        creature,
+        creature.hitPointMaximumReduction,
+      )
+    : creature;
+}
+
 /** The creature with this reduction of its maximum, its Hit Points within it. */
 function creatureWithHitPointMaximumReduction(
   creature: BattleCreatureState,
@@ -800,7 +918,7 @@ function damageAttributedConditionEscapes(
 ): BattleState {
   if (!(input.damageAmount > 0)) return state;
   const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
-    state,
+    battleAfterDamageToSummonedCreature(state, input.target.combatantId),
     input.damageSourceId,
     input.target.combatantId,
     input.relationshipDecisions ?? [],
@@ -832,7 +950,6 @@ export function finishBattleHitPointDamage(
           damageSourceId: input.damageSourceId,
           targetId,
           targetReducedToZeroHitPoints: prepared.targetReducedToZeroHitPoints,
-          spatialFacts: input.spatialFacts ?? [],
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
       : beforeAwards;
@@ -865,7 +982,6 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly damageSourceId: CombatantId | undefined;
   readonly targetId: CombatantId;
   readonly targetReducedToZeroHitPoints: boolean;
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
 }): BattleState {
   const awards = enemyZeroHitPointTemporaryHitPointsAwards(input);
@@ -888,7 +1004,10 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
       award.beneficiaryId,
       decision.temporaryHitPointReceipt.choice === "keepExisting"
         ? beneficiary
-        : { ...beneficiary, tempHp: award.temporaryHitPoints },
+        : creatureWithOtherTemporaryHitPoints(
+            beneficiary,
+            award.temporaryHitPoints,
+          ),
     );
   }
   return combatants === input.state.combatants
@@ -908,11 +1027,11 @@ function admittedTemporaryHitPointAwardReceipt(
       BattleDamageRelationshipDecision,
       {
         readonly kind: "enemyZeroHitPointTemporaryHitPoints";
-        readonly targetIsEnemy: true;
+        readonly qualifies: true;
       }
     > =>
       decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
-      decision.targetIsEnemy &&
+      decision.qualifies &&
       decision.targetId === targetId &&
       decision.beneficiaryId === award.beneficiaryId &&
       decision.procedureRef === award.procedureRef,
@@ -973,16 +1092,16 @@ export function damageLifecycleConcentrationSavingThrowFillCheck(input: {
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const holes = damageLifecycleConcentrationSavingThrowHoles(input);
-  const missingHoles = holes.filter(
-    (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
-  );
-  if (isReadonlyArrayNonEmpty(missingHoles)) {
-    return { tag: "needsHoles", holes: missingHoles };
-  }
   const everyFillHasMatchingHole = input.fills.every((fill) =>
     holes.some((candidate) => candidate.holeId === fill.holeId),
   );
   if (everyFillHasMatchingHole) {
+    const missingHoles = holes.filter(
+      (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
+    );
+    if (isReadonlyArrayNonEmpty(missingHoles)) {
+      return { tag: "needsHoles", holes: missingHoles };
+    }
     return { tag: "ok", holes };
   }
   return {
@@ -1228,11 +1347,13 @@ function linkedDefenseResistanceDamageShareCaster(
   target: BattleCreatureState,
   casterId: CombatantId,
 ): BattleCreatureState | null {
-  const caster = state.combatants.get(casterId);
+  // A caster that isn't on the battlefield isn't affected by what happens there.
+  const caster = combatantOnBattlefield(state, casterId);
   if (
     caster === undefined ||
     caster.combatantId === target.combatantId ||
-    Number(caster.hp) === 0
+    Number(caster.hp) === 0 ||
+    barrierSeparates(state, target.combatantId, casterId)
   ) {
     return null;
   }
@@ -1428,13 +1549,20 @@ export function finishAttackDamageApplication(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
+  const riders = input.attackDamageRiders.map((rider) => ({
+    ...rider,
+    attackerId: input.attackerId,
+  }));
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
-      battleAfterHitRidersWithDamage(input, afterDamage),
-      input.attackDamageRiders.map((rider) => ({
-        ...rider,
+      stateAfterFrostsChill({
+        state: battleAfterHitRidersWithDamage(input, afterDamage),
         attackerId: input.attackerId,
-      })),
+        targetId: input.targetId,
+        riders,
+        damageAmount: Number(input.damageAmount),
+      }),
+      riders,
       input.weaponDamageDiceRollChoice === undefined
         ? []
         : [
@@ -1491,21 +1619,49 @@ export function battleAfterStatBlockAttackTimedConditions(
   );
 }
 
+/**
+ * Whether dealing the rider spends it for the turn. Radiant Strikes has no
+ * use limit: it deals its damage with every hit.
+ */
+function attackDamageRiderSpentForTurn(
+  state: BattleState,
+  rider: AttackDamageRider,
+): boolean {
+  const attacker = state.combatants.get(rider.attackerId);
+  const procedure = isCharacterBattleCreatureState(attacker)
+    ? attacker.origin.execution.procedureBindings.find(
+        ({ procedureRef }) => procedureRef === rider.procedureRef,
+      )?.procedure
+    : undefined;
+  return (
+    procedure?.kind !== "unitFeature" ||
+    procedure.execution.kind !== "attackDamageRider" ||
+    procedure.execution.usageLimit !== "none"
+  );
+}
+
 export function recordAttackDamageUnitsUsed(
   state: BattleState,
-  attackDamageRiders: readonly AttackDamageRider[],
+  dealtAttackDamageRiders: readonly AttackDamageRider[],
   weaponDamageDiceRollChoices: readonly WeaponDamageDiceRollChoiceUsage[] = [],
 ): BattleState {
+  const attackDamageRiders = dealtAttackDamageRiders.filter((rider) =>
+    attackDamageRiderSpentForTurn(state, rider),
+  );
   if (
     attackDamageRiders.length === 0 &&
     weaponDamageDiceRollChoices.length === 0
   ) {
     return state;
   }
+  const spent = stateWithGiantAncestryDamageUsesSpent(
+    state,
+    attackDamageRiders,
+  );
   return {
-    ...state,
+    ...spent,
     currentTurnResources: {
-      ...state.currentTurnResources,
+      ...spent.currentTurnResources,
       attackDamageRidersUsedThisTurn: [
         ...state.currentTurnResources.attackDamageRidersUsedThisTurn,
         ...attackDamageRiders.map((rider) => ({
@@ -1580,18 +1736,21 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   if (target === undefined) {
     return state;
   }
+  const endedByCastersSide = target.activeEffects.filter(
+    (effect): effect is ConditionActiveEffect =>
+      isConditionEndedByCastersSide(effect) &&
+      (damageSourceId === effect.sourceCombatantId ||
+        relationshipDecisions.some(
+          (decision) =>
+            decision.kind === "targetDamagedByCasterOrAlly" &&
+            decision.targetId === targetId &&
+            decision.effectSourceId === effect.sourceCombatantId &&
+            decision.sourceIsAlly,
+        )),
+  );
   const expiring = target.activeEffects.filter(
     (effect): effect is ConditionActiveEffect =>
-      (isConditionActiveEffectEndingBy(effect, "escape") &&
-        effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
-        (damageSourceId === effect.sourceCombatantId ||
-          relationshipDecisions.some(
-            (decision) =>
-              decision.kind === "targetDamagedByCasterOrAlly" &&
-              decision.targetId === targetId &&
-              decision.effectSourceId === effect.sourceCombatantId &&
-              decision.sourceIsAlly,
-          ))) ||
+      endedByCastersSide.some((ended) => ended === effect) ||
       isConditionActiveEffectEndingBy(effect, "anyDamage") ||
       isConditionActiveEffectEndingBy(
         effect,
@@ -1607,7 +1766,11 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   return {
     ...state,
-    combatants: new Map(state.combatants).set(targetId, nextCombatant),
+    combatants:
+      combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources(
+        new Map(state.combatants).set(targetId, nextCombatant),
+        endedByCastersSide,
+      ),
   };
 }
 
@@ -1677,10 +1840,14 @@ type ResolveHpDamageInput = {
   readonly damageDisposition?: BattleAttackDamageDisposition;
 };
 
-export function resolveHpDamage(input: ResolveHpDamageInput): {
+export function resolveHpDamage(damage: ResolveHpDamageInput): {
   readonly damaged: BattleCreatureState;
   readonly targetReducedToZeroHitPoints: boolean;
 } {
+  const input = {
+    ...damage,
+    target: creatureTakingDamage(damage.target, damage.damageAmount),
+  };
   const projection = hpDamageProjection(input.target, input.damageAmount);
   const outcome = projectPositiveHpDamageOutcome({ ...input, projection });
   const resolved = applyHpDamage(input.target, projection, input, outcome);
@@ -1888,6 +2055,11 @@ function applyDamageToZeroHitPointCreature(
 }
 
 import type { HpDamageProjection } from "./battle-runtime-protocol.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
+import {
+  stateAfterFrostsChill,
+  stateWithGiantAncestryDamageUsesSpent,
+} from "./giant-ancestry-after-hit.ts";
 
 export function hpDamageProjection(
   combatant: BattleCreatureState,
@@ -2413,10 +2585,12 @@ function concentrationEndsAfterDamage(
 
 export function concentrationSavingThrowHole(
   state: BattleState,
-  combatant: BattleCreatureState,
+  damaged: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
   const effectiveDamage = Math.max(0, Math.floor(damageAmount));
+  // Damage that ends its form asks the creature in its true form.
+  const combatant = creatureTakingDamage(damaged, effectiveDamage);
   if (
     combatant.concentration === null ||
     effectiveDamage <= 0 ||
@@ -2523,28 +2697,18 @@ function applyInstantDeath(
   );
 }
 
+/** The creature once its own Concentration is broken, not anybody else's. */
 function withoutConcentration(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
-  if (combatant.concentration === null) {
-    return combatant;
-  }
-  const concentration = combatant.concentration;
+  const { combatantId, concentration } = combatant;
+  if (concentration === null) return combatant;
   return {
     ...combatant,
     concentration: null,
     activeEffects: combatant.activeEffects.filter(
       (effect) =>
-        !("expiresAt" in effect && effect.expiresAt.kind === "concentration") &&
-        !nonConcentrationEffectFromBrokenSpellConcentration(
-          effect,
-          combatant.combatantId,
-          concentration,
-        ) &&
-        (effect.kind !== "spellBaseArmorClass" ||
-          !effect.earlyEnds.some(
-            (earlyEnd) => earlyEnd.kind === "concentrationBroken",
-          )),
+        !concentrationBrokenEffectFrom(effect, combatantId, concentration),
     ),
   };
 }
@@ -2644,19 +2808,6 @@ function concentrationBrokenEffectFrom(
     effect.kind === "spellBaseArmorClass" &&
     effect.earlyEnds.some((earlyEnd) => earlyEnd.kind === "concentrationBroken")
   );
-}
-
-function currentActorEffectsExpiringFromConcentrationBreak(
-  state: BattleState,
-  combatantId: CombatantId,
-  concentration: BattleConcentration | null,
-): readonly BattleActiveEffect[] {
-  const currentActor = state.combatants.get(currentActorId(state));
-  return currentActor === undefined
-    ? []
-    : currentActor.activeEffects.filter((effect) =>
-        concentrationBrokenEffectFrom(effect, combatantId, concentration),
-      );
 }
 
 function nonConcentrationEffectFromBrokenSpellConcentration(

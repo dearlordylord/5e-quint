@@ -204,6 +204,7 @@ function battleKeepsPrintedSaveDc({ mechanics }: SpellRecord): boolean {
   return admission.procedures.every(
     ({ procedure }) =>
       procedure === "saveGatedCondition" ||
+      procedure === "saveGatedShapeShift" ||
       ((procedure === "saveGatedDamage" ||
         procedure === "compelledNextTurnBehavior") &&
         !repeatsItsSave),

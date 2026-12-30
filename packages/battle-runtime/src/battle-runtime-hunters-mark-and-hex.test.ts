@@ -1483,6 +1483,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
       expect.objectContaining({
         kind: "spellMarkedDamageRider",
         targetCombatantId: skeletonId,
+        isCurse: true,
         abilityCheckBehavior: { kind: "abilityDisadvantage", ability: "wis" },
         transfer: {
           kind: "awaitingTargetDrop",

@@ -22,6 +22,7 @@ import { expect, test } from "vitest";
 import {
   battleActDruidWildShapePresentation,
   combatantCanSeeWithBlindsight,
+  combatantSightOfTarget,
   combatantPerceptionCommunicationProjection,
   emptyBattleRuntimeContext,
   BattleFillSchema,
@@ -106,6 +107,59 @@ const syntheticDruidBlindsight = {
   },
 } satisfies UnitRecord;
 
+test("a passive Tremorsense that needs stone locates only on stone", () => {
+  const syntheticStoneTremorsense = {
+    ...syntheticDruidBlindsight,
+    id: unitId("synthetic_druid_stone_tremorsense"),
+    name: "Synthetic Druid Stone Tremorsense",
+    mechanics: {
+      family: "passive",
+      grants: [
+        {
+          kind: "grant_sense",
+          sense: "tremorsense",
+          rangeFeet: 30,
+          requiresContactWith: "stone",
+        },
+      ],
+    },
+  } satisfies UnitRecord;
+  const session = startBattleSessionRight({
+    battleId: battleId("battle:stone-tremorsense"),
+    combatants: [
+      characterSeed({
+        combatantId: characterCombatantId,
+        initiative: 20,
+        classLevels: [{ className: "druid", level: 2 }],
+        conditions: ["blinded"],
+        characterUnitRefs: [
+          { unit: syntheticStoneTremorsense, supportProfiles: [] },
+        ],
+      }),
+      statBlockCreatureInit({
+        combatantId: statBlockCombatantId,
+        initiative: 10,
+      }),
+    ],
+  });
+  const locates = (observerTouchingStone: boolean) =>
+    combatantSightOfTarget({
+      session,
+      observerId: characterCombatantId,
+      targetId: statBlockCombatantId,
+      spatial: {
+        distanceFeet: movementFeet(30),
+        cover: "none",
+        hasSightLine: true,
+        illumination: "brightLight",
+        sharedSurfaceContact: true,
+        observerTouchingStone,
+      },
+    }).tag;
+  expect(locates(true)).toBe("byTremorsense");
+  expect(locates(false)).toBe("notLocated");
+});
+
 test.each([
   { circumstance: "Blinded", earned: true, mode: "disadvantage" },
   { circumstance: "Blinded", earned: false, mode: "disadvantage" },
@@ -137,7 +191,16 @@ test.each([
     reverseCover: "total",
     mode: "advantage",
   },
-  { circumstance: "Invisible attacker", earned: true, mode: "advantage" },
+  // Nobody named cover on the attacker's side, so there is none, and Blindsight
+  // reaches it (rules-glossary.md, "Invisible": "If a creature can somehow see
+  // you, you don't gain this benefit against that creature.").
+  { circumstance: "Invisible attacker", earned: true, mode: "normal" },
+  // Unless the table said that the target can't see the attacker.
+  {
+    circumstance: "Invisible attacker with unseen fact",
+    earned: true,
+    mode: "advantage",
+  },
   {
     circumstance: "Invisible attacker and Blinded defender",
     earned: true,
@@ -237,8 +300,8 @@ test.each([
       target.attack.selection,
       movementFeet(5),
     );
-    const sight = {
-      kind: "attackAttackerCannotSeeTarget",
+    const unseenAttacker = {
+      kind: "attackTargetCannotSeeAttacker",
       attackerId: characterCombatantId,
       targetId: statBlockCombatantId,
     } as const;
@@ -278,12 +341,18 @@ test.each([
         ...distance,
         cover: "threeQuarters",
         ...(reverseCover === undefined ? {} : { attackerCover: reverseCover }),
+        ...(blur || reciprocal
+          ? {}
+          : {
+              targetSightFacts: {
+                hasSightLine: true,
+                illumination: "darkness" as const,
+              },
+            }),
       },
       ...(circumstance === "Invisible attacker with unseen fact"
-        ? [{ ...sight, kind: "attackTargetCannotSeeAttacker" as const }]
-        : blur || reciprocal
-          ? []
-          : [sight]),
+        ? [unseenAttacker]
+        : []),
     ]);
     const admittedTarget = Schema.decodeUnknownSync(BattleFillSchema)(
       Schema.encodeSync(BattleFillSchema)(selectedTarget),
@@ -392,10 +461,10 @@ test.each([
     expect(accepted.completed).toMatchObject({ tag: "settled" });
     if (blur && earned)
       expectShieldReplaysOrdinaryAttack(current, transaction, subject, roll);
-    expect(resolve([{ ...distance, cover: "total" }, sight])).toMatchObject({
+    expect(resolve([{ ...distance, cover: "total" }])).toMatchObject({
       tag: "invalid",
     });
-    expect(resolve([sight])).toMatchObject({ tag: "invalid" });
+    expect(resolve([])).toMatchObject({ tag: "invalid" });
   },
 );
 
@@ -473,16 +542,11 @@ function expectShieldReplaysOrdinaryAttack(
       fills: [],
     },
   });
-  const stateOnlyRequest = {
-    state: reopened.session.state,
-    fill: decision,
-    battleObserverSenses: () => [{ kind: "blindsight", rangeFeet: 30 }],
-  };
-  expect(resolveBattleInterrupt(stateOnlyRequest)).toMatchObject({
-    tag: "invalid",
-    reason: "invalidFill",
-    message: expect.stringMatching(/Heroic Inspiration replacement roll mode/),
-  });
+  // The roll and its reroll were judged before Shield, so their mode stands even
+  // where nothing tells the session's senses.
+  expect(
+    resolveBattleInterrupt({ state: reopened.session.state, fill: decision }),
+  ).toMatchObject({ tag: "resolved" });
   const outcome = settleBattleRuntimeTransaction({
     ...reopened,
     operation: { kind: "interruptDecision", fill: decision },

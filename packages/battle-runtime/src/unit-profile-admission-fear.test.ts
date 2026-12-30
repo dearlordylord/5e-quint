@@ -1,3 +1,4 @@
+import { expectQuestionReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -62,6 +63,7 @@ import {
   elapsedTimeTicks,
   endTurn,
   executeCompelledFleeMovementFill,
+  notTakenFill,
   inspectRegisteredSpellMechanicsForTest,
   interruptDecisionFill,
   movementDeltaFeet,
@@ -213,7 +215,9 @@ function nowhereToMove(state: BattleState): BattleState {
     resolveBattleSubject({
       state,
       subject: fleeAct(state).subject,
-      fills: [],
+      fills: [
+        notTakenFill(requireHole(fleeAct(state).initialHoles, "movement")),
+      ],
     }),
   ).state;
 }
@@ -744,6 +748,25 @@ describe("Fear's flight through an Opportunity Attack", () => {
     ).state;
   }
 
+  test("the flight's question names who could make an Opportunity Attack", () => {
+    const state = targetTurn(battle({ extraTargetIds: [allyId] }));
+    const hole = requireHole(fleeAct(state).initialHoles, "movement");
+    expect(hole.opportunityAttackReactors).toContainEqual({
+      reactorId: allyId,
+      reachesFeet: [movementFeet(5)],
+      factRequests: [{ field: "cover" }, { field: "moverSightFacts" }],
+    });
+    expectQuestionReadsReactorSenses(state, allyId, (resolve) =>
+      resolve.subject(fleeAct(state).subject, []),
+    );
+    const fled = flee(state, ROUTE_FEET, [
+      { reactorId: allyId, distanceFeet: movementFeet(5) },
+    ]);
+    expect(requireResultHole(fled, "interruptDecision")).toMatchObject({
+      kind: "interruptDecision",
+    });
+  });
+
   test("the flight goes on after the attack is declined", () => {
     const { interrupted, reaction } = fleePastAlly();
     const { state } = resolved(
@@ -809,6 +832,27 @@ describe("Fear's flight through an Opportunity Attack", () => {
 
     const fled = resolved(flee(state, 50)).state;
     expect(runtimeCommands(fled)).not.toContain("executeCompelledFlee");
+  });
+
+  test("a creature left too slow by an attack that also ends the spell stays where it is", () => {
+    const { interrupted, reaction } = fleePastAlly();
+    const { state } = resolved(
+      resolveBattleInterrupt({
+        state: breakBattleConcentration(
+          withActiveEffect(interrupted, spellTargetId, SLOWED),
+          spellCasterId,
+        ),
+        fill: interruptDecisionFill(reaction, {
+          kind: "decline",
+          responderId: allyId,
+        }),
+      }),
+    );
+
+    expect(state.interruptStack).toEqual([]);
+    expect(requireCombatant(state, spellTargetId).movementSpentFeet).toBe(0);
+    expect(runtimeCommands(state)).toContain("endTurn");
+    expect(runtimeCommands(state)).not.toContain("executeCompelledFlee");
   });
 
   test("a flight goes on when the spell ends during the attack", () => {

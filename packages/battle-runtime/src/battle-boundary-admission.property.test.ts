@@ -79,7 +79,7 @@ import {
 } from "./battle-reducer/reaction-triggered-spells.ts";
 import {
   currentInterruptCheckpoint,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   opportunityAttackReactionChoices,
   retaliationReactionAttackChoices,
@@ -207,6 +207,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { parseBattleSpellEffectLevel } from "./procedure-execution/spell-effect-level.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { castResolvedSpawnedCompanion } from "./companion-lifecycle.ts";
 
@@ -234,6 +235,7 @@ function isResourceOwningStatBlockProcedureBinding(
       unarmedStrike: () => true,
       multiattack: () => true,
       bonusActionOption: () => true,
+      bonusActionEffect: () => true,
       spellcasting: () => false,
       effectOccurrenceSource: () => false,
       emanationAura: () => false,
@@ -1761,7 +1763,7 @@ describe("battle boundary admission owners", () => {
       trigger: "creatureFalls" as const,
       fallingCreatureId: fighterId,
       reactionSpellTargetFacts: [],
-      landingMitigations: [],
+      fallDamageReductionAmount: damageAmount(0),
     } as never;
     const fallModifier = {
       kind: "fallDamageReduction" as const,
@@ -1802,6 +1804,13 @@ describe("battle boundary admission owners", () => {
         undefined,
       ),
     ).toContain(goblinId);
+    expect(
+      attackDamageReductionZeroDamageRedirectTargetChoices(
+        withEnclosingBarrier(state, goblinId),
+        fighterId,
+        undefined,
+      ),
+    ).not.toContain(goblinId);
     const redirect = {
       spends: { resourcePoolRef: "missing" as never, amount: 1 as never },
       saveAbility: "dex" as const,
@@ -2015,6 +2024,7 @@ describe("battle boundary admission owners", () => {
       redirectTarget: monkTarget,
       redirectSave: monkSave,
       redirectDamage: undefined,
+      redirectLoweringDice: { penalty: [], reduction: undefined },
       saveGatedConditionWithRepeatDamageRepeatSaves: [],
       damageRelationshipDecisions:
         relationshipParse.decisionsByRelationshipHole,
@@ -2147,6 +2157,7 @@ describe("battle boundary admission owners", () => {
         redirectSave: undefined,
         redirectDamageType: undefined,
         redirectDamage: undefined,
+        redirectLoweringDice: { penalty: [], reduction: undefined },
         saveGatedConditionWithRepeatDamageRepeatSaves: [],
         damageRelationshipDecisions:
           relationshipParse.decisionsByRelationshipHole,
@@ -2210,23 +2221,25 @@ describe("battle boundary admission owners", () => {
       throw new Error("Expected the current attack-hit frame.");
     }
     expect(
-      maybeOpenSightReactionWindow(
-        setup.result.state,
+      maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: setup.result.state,
+        stateAfterRoll: setup.result.state,
         frame,
-        undefined,
-        undefined,
-      ),
+        handledInterruptTrigger: undefined,
+        battleObserverSenses: undefined,
+      }),
     ).toMatchObject({
       tag: "needsHoles",
       frontier: { kind: "interruptDecision" },
     });
     expect(
-      maybeOpenSightReactionWindow(
-        setup.result.state,
+      maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: setup.result.state,
+        stateAfterRoll: setup.result.state,
         frame,
-        frame.trigger,
-        undefined,
-      ),
+        handledInterruptTrigger: frame.trigger,
+        battleObserverSenses: undefined,
+      }),
     ).toBeNull();
     expect(
       maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(

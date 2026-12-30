@@ -39,6 +39,7 @@ import {
 } from "../../../packages/shared/src/types.ts";
 import {
   CreatureRechargeMinimumRollSchema,
+  ChargePoolResourceSchema,
   PointPoolResourceSchema,
   UseCountResourceSchema,
 } from "../../../packages/surface/src/surface/schema.ts";
@@ -172,6 +173,10 @@ const PLAYER_HOLE_ADMISSION = {
   objectInteractionRuling: true,
   weaponDropPosition: true,
   spellAreaChoice: true,
+  summonedCreaturePlacement: true,
+  reanimatedCreatures: true,
+  summonedCreatureOrders: true,
+  accompaniedTeleportation: true,
   teleportDestination: true,
   spatialMeleeSpellAttackProxyPosition: true,
   heldObjectFacts: true,
@@ -196,6 +201,7 @@ const PLAYER_HOLE_ADMISSION = {
   temporaryAbilityCheckRollModeActiveEffectCount: true,
   compelledBehaviorOptionChoice: true,
   spellCurseChoice: true,
+  spellShapeShiftFormChoice: true,
   selfTransformationModeChoice: true,
   movableLightPlacement: true,
   directionalPersistentAreaDirectionChoice: true,
@@ -204,6 +210,7 @@ const PLAYER_HOLE_ADMISSION = {
   movableZoneRepositionMovement: true,
   unitFeatureDecision: true,
   hitPointHealingDistribution: true,
+  healingPoolTouch: true,
   deathSavingThrow: true,
   statBlockRechargeRoll: true,
   concentrationSavingThrow: true,
@@ -221,8 +228,10 @@ const PLAYER_HOLE_ADMISSION = {
   wildShapeEquipmentDisposition: true,
   frightenedSourceSight: true,
   areaWindStrength: true,
+  persistentAreaSourceTurnStrike: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
+  simultaneousDamageOrder: true,
   selfRestorationChoice: true,
   startTurnOccurrenceOrder: true,
   consumableRecipient: true,
@@ -236,7 +245,11 @@ const PLAYER_HOLE_ADMISSION = {
 
 const CharacterResourceStateSchema = Schema.Struct({
   resourcePoolRef: BattleResourcePoolExecutionRef,
-  resource: Schema.Union([UseCountResourceSchema, PointPoolResourceSchema]),
+  resource: Schema.Union([
+    UseCountResourceSchema,
+    PointPoolResourceSchema,
+    ChargePoolResourceSchema,
+  ]),
   usesRemaining: Schema.optionalKey(ResourceCount),
   usedThisTurn: Schema.optionalKey(Schema.Boolean),
   pointsRemaining: Schema.optionalKey(ResourceCount),
@@ -675,7 +688,7 @@ function characterResourceProjection(
           ? undefined
           : ({ ref, usage: "limited", usesRemaining, usedThisTurn } as const);
       }),
-      Match.when("point_pool", () => {
+      Match.whenOr("point_pool", "charge_pool", () => {
         if (
           entry.usedThisTurn !== undefined ||
           entry.usesRemaining !== undefined

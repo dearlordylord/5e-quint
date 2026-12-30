@@ -11,15 +11,15 @@ import { NEAR } from "./conjure-woodland-beings-caster-sight.test-support.ts";
 import { describe, expect, it } from "vitest";
 import {
   MBT_TEST_TIMEOUT_MS,
-  defineDriver,
-  focusedMbtMaxSteps,
-  mbtPickSchemas,
   mbtSpecPath,
-  mbtTraceCount,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
+  defineDriver,
+  mbtPickSchemas,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -56,7 +56,6 @@ const driverSchema = {
     fact: mbtPickSchemas.stringLiteral(...FACTS),
     priorOtherSave: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type TriggerPicks = {
@@ -132,7 +131,6 @@ function createOverlapDriver() {
       doTrigger: (picks: TriggerPicks) => {
         projection = { outcome: triggerOutcome(picks) };
       },
-      step: () => {},
       getState: () => projection,
     };
   });
@@ -181,7 +179,7 @@ describe("same-spell area overlap MBT parity", () => {
   it(
     "matches the overlap model against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-same-spell-area-overlap.mbt.qnt",
@@ -189,9 +187,7 @@ describe("same-spell area overlap MBT parity", () => {
         init: "init",
         step: "step",
         driver: createOverlapDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(12),
+        maxSteps: 12,
         stateCheck: overlapStateCheck,
       });
     },

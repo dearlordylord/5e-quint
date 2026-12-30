@@ -48,6 +48,7 @@ import { admitPersistentArmorEffectInvocationSpellAccess } from "./spell-procedu
 import {
   classCantripRangeIncreasedSpell,
   type CharacterSpellAdmissionCastOption,
+  type SummonableStatBlockFacts,
 } from "./spell-procedure-profiles/profile.ts";
 import {
   admitRegisteredSpellProcedures,
@@ -89,10 +90,26 @@ function spellcastingHasBlockedInvocation(
   return !spellcasting.canCastSpells;
 }
 
+function summonableStatBlockFacts({
+  summonableStatBlocks,
+}: CharacterBattleSpellcastingState): ReadonlyMap<
+  string,
+  SummonableStatBlockFacts
+> {
+  return new Map(
+    summonableStatBlocks?.flatMap(
+      ({ id, statBlock: { creatureType, size } }) =>
+        typeof size === "string" ? [[id, { creatureType, size }] as const] : [],
+    ),
+  );
+}
+
 export function admittedSpellActs(
   actor: BattleCreatureState,
   state: BattleState,
   spellcasting: CharacterBattleSpellcastingState | undefined,
+  /** Whether the battle has forms that its spells can give a creature. */
+  canGiveShapeShiftForms = false,
 ): AdmittedSpellActsResult {
   if (actor.origin.kind !== "character") {
     return { tag: "admitted", invocations: [], staticMechanics: [] };
@@ -110,6 +127,7 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
+  const summonableStatBlocks = summonableStatBlockFacts(spellcasting);
   const actorResources = actor.origin.resources;
   const castOptions = (
     spell: CharacterBattleAdmittedSpell,
@@ -121,6 +139,9 @@ export function admittedSpellActs(
       ...admissionContext.spellCastOptions,
       ...spellAccessFreeCastOptions(spell, actorResources),
     ];
+  // A held item's spell doesn't bring its forms into the battle yet.
+  const givesForms = (spell: CharacterBattleAdmittedSpell) =>
+    canGiveShapeShiftForms && spell.heldItemCastOptions === undefined;
   const admittedSpells = [
     ...[...preparedSpells, ...cantrips].map((spell) => ({
       source: classCantripRangeIncreasedSpell(
@@ -128,20 +149,28 @@ export function admittedSpellActs(
         admissionContext.actor,
       ),
       spellCastOptions: castOptions(spell),
+      canGiveShapeShiftForms: givesForms(spell),
     })),
     ...spellcasting.spellAccesses.map((spell) => ({
       source: admittedSpellToAdmissionSource(spell),
       spellCastOptions: castOptions(spell),
+      canGiveShapeShiftForms: givesForms(spell),
     })),
   ];
   const profileAdmissions: SupportedSpellInvocation[] = [];
   const staticMechanics: RegisteredAdmittedStaticSpellMechanics[] = [];
   const profileAdmissionIssues: RegisteredSpellProcedureAdmissionIssue[] = [];
-  for (const { source, spellCastOptions } of admittedSpells) {
+  for (const {
+    source,
+    spellCastOptions,
+    canGiveShapeShiftForms: givesSpellForms,
+  } of admittedSpells) {
     const admission = admitRegisteredSpellProcedures(source, {
       ...admissionContext,
       castingSource: source.castingSource,
       spellCastOptions,
+      summonableStatBlocks,
+      canGiveShapeShiftForms: givesSpellForms,
     });
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({

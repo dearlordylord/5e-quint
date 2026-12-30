@@ -1,6 +1,6 @@
 // What the spells that put a manifestation in an unoccupied space share in
-// admission: Guardian of Faith's guardian and Conjure Animals' pack. Each has
-// its own operations, duration and invocation.
+// admission: Guardian of Faith's guardian, Conjure Animals' pack and Faithful
+// Hound's watchdog. Each has its own operations, duration and invocation.
 import { PositiveInteger, movementFeet } from "@dnd/shared/types";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
@@ -53,24 +53,34 @@ export function manifestationFailed<FailedFact extends string>(
 }
 
 /**
+ * The manifestation the attachment puts in the unoccupied space its caster
+ * sees and picks, or nothing.
+ */
+export function placedManifestation(
+  attachment: ManifestationMechanics["attachment"],
+): ManifestationAttachment["manifestation"] | undefined {
+  return attachment.kind === "hole" &&
+    attachment.value.kind === "spell_spatial_manifestation" &&
+    attachment.value.placement.kind === "visible_unoccupied_space_within_range"
+    ? attachment.value.manifestation
+    : undefined;
+}
+
+/**
  * Whether the attachment is a Large manifestation of this appearance in the
  * unoccupied space its caster sees and picks.
  */
 export function isLargeManifestation(
   attachment: ManifestationMechanics["attachment"],
-  appearance: ManifestationAttachment["manifestation"]["appearance"],
+  appearance: Extract<
+    ManifestationAttachment["manifestation"],
+    { readonly creatureSize: unknown }
+  >["appearance"],
 ): boolean {
-  if (
-    attachment.kind !== "hole" ||
-    attachment.value.kind !== "spell_spatial_manifestation"
-  ) {
-    return false;
-  }
-  const { manifestation, placement } = attachment.value;
+  const manifestation = placedManifestation(attachment);
   return (
-    manifestation.appearance === appearance &&
-    manifestation.creatureSize === "large" &&
-    placement.kind === "visible_unoccupied_space_within_range"
+    manifestation?.appearance === appearance &&
+    manifestation.creatureSize === "large"
   );
 }
 

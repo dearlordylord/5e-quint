@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_THROWN_DETONATION
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-thrown-detonation
 import {
+  type BattleFill,
   battleTablePositionId,
   combatantId,
   discoverBattleActs,
@@ -137,8 +138,35 @@ function settledSheet(
   });
 }
 
-/** The wearer takes a form that has no use for the necklace, which falls. */
-function wildShapeDropping(session: BattleRuntimeSession) {
+type EquipmentFill = Extract<
+  BattleFill,
+  { readonly kind: "wildShapeEquipmentDisposition" }
+>;
+type FormEquipment = EquipmentFill["value"]["choices"][number] extends infer C
+  ? C extends unknown
+    ? Omit<C, "item">
+    : never
+  : never;
+
+const FALLS: FormEquipment = {
+  disposition: "falls",
+  fallInActorSpace: {
+    kind: "actorSpace",
+    positionId: battleTablePositionId("necklace:wearer-space"),
+  },
+};
+const MERGES: FormEquipment = { disposition: "merges" };
+const WORN: FormEquipment = {
+  disposition: "worn",
+  practicality: { kind: "practicalToWear" },
+};
+
+/** The wearer takes a form with these limbs, and all its equipment does this. */
+function wildShape(
+  session: BattleRuntimeSession,
+  limbs: EquipmentFill["value"]["formLimbs"]["kind"],
+  equipment: FormEquipment,
+) {
   const shape = discoverBattleActs(session).find(({ initialHoles }) =>
     initialHoles.some(({ kind }) => kind === "wildShapeEquipmentDisposition"),
   );
@@ -150,15 +178,8 @@ function wildShapeDropping(session: BattleRuntimeSession) {
         kind: "wildShapeEquipmentDisposition",
         holeId: hole.holeId,
         value: {
-          formLimbs: { kind: "cannotHandleObjects" },
-          choices: hole.candidates.map((item) => ({
-            item,
-            disposition: "falls",
-            fallInActorSpace: {
-              kind: "actorSpace",
-              positionId: battleTablePositionId("necklace:wearer-space"),
-            },
-          })),
+          formLimbs: { kind: limbs },
+          choices: hole.candidates.map((item) => ({ item, ...equipment })),
         },
       };
     },
@@ -222,7 +243,9 @@ describe("a Necklace of Fireballs in Battle", () => {
     expect(equipment.loadout).toEqual({});
   });
 
-  test("a Wild Shape form can't throw the beads", () => {
+  // classes.md, "Wild Shape": "Your ability to handle objects is determined by
+  // the form's limbs rather than your own." "Worn equipment functions as normal".
+  test("a Wild Shape form throws beads if it wears the necklace and can handle them", () => {
     const { session } = necklaceBattle(
       3,
       levelFiveDruidBuild({ preparedSpells: [] }),
@@ -232,7 +255,15 @@ describe("a Necklace of Fireballs in Battle", () => {
       },
     );
     expect(throws(session)).toHaveLength(3);
-    expect(throws(wildShapeDropping(session))).toEqual([]);
+    expect(throws(wildShape(session, "canHandleObjects", WORN))).toHaveLength(
+      3,
+    );
+    for (const [limbs, equipment] of [
+      ["cannotHandleObjects", WORN],
+      ["canHandleObjects", MERGES],
+      ["canHandleObjects", FALLS],
+    ] as const)
+      expect(throws(wildShape(session, limbs, equipment))).toEqual([]);
   });
 
   test("a sheet with fewer beads than its battle can't be settled", () => {

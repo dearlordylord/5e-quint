@@ -16,6 +16,9 @@ node_modules
 .vinxi/
 .claude/*
 !.claude/review-rules.md
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/integrate-pr
 .ralph/
 .ralphrc
 .ralph_backup_*

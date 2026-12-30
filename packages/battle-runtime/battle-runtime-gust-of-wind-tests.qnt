@@ -14,6 +14,8 @@ module battleRuntimeGustOfWindTests {
       1,
       10,
       noHeightenedSpellTarget,
+      Set(Goblin),
+      Set(),
       true,
     )
     val sameTurnChange = resolveGustOfWindLineDirectionChange(cast, Fighter, 20)
@@ -45,6 +47,8 @@ module battleRuntimeGustOfWindTests {
       1,
       10,
       HeightenedSpellTarget({ target: Goblin }),
+      Set(Goblin),
+      Set(),
       true,
     )
     val laterTurn = { ...cast, battle: endTurn(endTurn(cast.battle)) }
@@ -55,6 +59,31 @@ module battleRuntimeGustOfWindTests {
       assert(gustOfWindLineHeightenedDisadvantageApplies(changed.effect, Goblin)),
       assert(gustOfWindLineSaveFactsValid(changed.effect, Fighter, 1, 20, true, true, 15, false)),
       assert(gustOfWindLineMovementFactValid(changed.effect, Fighter, 1, 20, false, 5, 5, 10)),
+    }
+  }
+
+  run test_feature_protected_gust_of_wind_line_target_survives_direction_change = {
+    pure def castAffecting(affected: Set[Actor]): GustOfWindLineRuntimeState = resolveGustOfWindLineCast(
+      { battle: initialState, effect: NoGustOfWindLine },
+      Fighter,
+      2,
+      1,
+      10,
+      noHeightenedSpellTarget,
+      affected,
+      Set(Goblin),
+      true,
+    )
+    val cast = castAffecting(Set(Goblin))
+    val laterTurn = { ...cast, battle: endTurn(endTurn(cast.battle)) }
+    val changed = resolveGustOfWindLineDirectionChange(laterTurn, Fighter, 20)
+    all {
+      assert(gustOfWindLineSaveSucceedsAutomatically(cast.effect, Goblin)),
+      assert(not(gustOfWindLineSaveSucceedsAutomatically(cast.effect, Fighter))),
+      assert(gustOfWindLineMovementFactValid(changed.effect, Fighter, 1, 20, false, 5, 5, 10)),
+      assert(gustOfWindLineSaveSucceedsAutomatically(changed.effect, Goblin)),
+      // A chosen creature the cast didn't affect stays unprotected.
+      assert(not(gustOfWindLineSaveSucceedsAutomatically(castAffecting(Set()).effect, Goblin))),
     }
   }
 }

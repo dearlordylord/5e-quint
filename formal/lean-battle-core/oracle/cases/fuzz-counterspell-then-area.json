@@ -1,0 +1,45 @@
+{
+ "about": "A Counterspell that fails: the Fireball burns those that it was aimed at.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fireball"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "mage",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "counterspell"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "fireball ogre mage",
+   "counterspell",
+   "d20 20 for=wizard.con",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 1 for=ogre.dex",
+   "d20 1 for=mage.dex"
+  ]
+ ]
+}

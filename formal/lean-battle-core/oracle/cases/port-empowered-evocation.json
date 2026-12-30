@@ -1,0 +1,66 @@
+{
+ "about": "Intelligence on the one damage roll of an Evocation, for every target. Not for a Conjuration.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "spells": [
+     "fireball"
+    ],
+    "cantrips": [
+     "acid-splash",
+     "fire-bolt",
+     "poison-spray"
+    ],
+    "features": [
+     "empowered-evocation"
+    ],
+    "subclass": "wizard_evoker",
+    "answers": [
+     "spell-damage"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5
+  },
+  {
+   "id": "ogre2",
+   "sheet": "srd-ogre",
+   "init": 4
+  }
+ ],
+ "inputs": [
+  [
+   "fireball ogre ogre2",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 1",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  "end",
+  "fire-bolt ogre",
+  "d20 15",
+  "dice 1 1 1 1",
+  "end",
+  "end",
+  "end",
+  [
+   "acid-splash ogre",
+   "dice 1 1 1 1",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  "end",
+  "poison-spray ogre",
+  "d20 15",
+  "dice 1 1 1 1",
+  "end"
+ ]
+}

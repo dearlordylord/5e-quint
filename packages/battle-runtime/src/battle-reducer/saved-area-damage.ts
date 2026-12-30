@@ -5,6 +5,7 @@
 // worked out before any of it ends an effect on another.
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
+  type Ability,
   damageAmount,
   type DamageAmount,
   type DamageType,
@@ -37,6 +38,7 @@ import {
 import { settleAttributedCreatureDamage } from "./marked-secondary-damage.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
+import { halfDamageSaveResult } from "./save-damage-result.ts";
 import { damageAmountByTypeAfterSaveDamageResult } from "./spells-damage-fills.ts";
 
 const SAVED_AREA_DAMAGE_HOLE_PREFIX = "battle:saved-area-damage:";
@@ -52,6 +54,8 @@ type SavedAreaDamage = {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId;
   readonly damageRollId: BattleHoleId;
+  /** The save that halves the damage, or does more for a creature with Evasion. */
+  readonly ability: Ability;
   readonly rolled: ReadonlyMap<DamageType, number>;
   readonly hits: readonly SavedAreaDamageHit[];
   /** What was answered after the damage roll. */
@@ -119,7 +123,12 @@ function creatureDamageAmounts(
     if (target === undefined) return invalidDamageAnswer();
     const afterSave = damageAmountByTypeAfterSaveDamageResult(
       rolled.damageByType,
-      succeeded ? "half" : "full",
+      halfDamageSaveResult({
+        state,
+        target,
+        ability: area.ability,
+        savingThrowSucceeded: succeeded,
+      }),
     );
     const reduced = readDamageRollAdjustment(
       creatureOccurrence(area, answers, targetId),

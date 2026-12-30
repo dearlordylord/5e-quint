@@ -9,6 +9,7 @@ import {
   noting,
   rollsSpellDamage,
   rollsTwos,
+  sendsDartsAt,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   casterAndTwoOgres,
@@ -44,9 +45,12 @@ const OUT_OF_REACH = [
 const isHurt: readonly Answer[] = [rollsTwos, keepsConcentration];
 
 /** The caster readies the cantrip for a hit, and the Ogre whose turn it is hits. */
-async function readiesForAHit(table: Table, cantrip: ReadiedCantrip) {
+async function readiesForAHit(
+  table: Table,
+  spell: ReadiedCantrip | "Magic Missile",
+) {
   await table.act(
-    ({ summary }) => summary === `Ready ${cantrip} for an attack hit.`,
+    ({ summary }) => summary.startsWith(`Ready ${spell} for an attack hit.`),
     [],
   );
   await table.endTurn();
@@ -54,18 +58,43 @@ async function readiesForAHit(table: Table, cantrip: ReadiedCantrip) {
 }
 
 const ogreHits = (table: Table) =>
-  table.act(casts("Greatclub"), [attacksFrom(CASTER, 5), hits, ...isHurt]);
+  table.act(casts("Greatclub"), [attacksFrom(CASTER, 5), hits]);
+
+const ConcentratingSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        checkpoint: Schema.Struct({
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              concentrating: Schema.Boolean,
+            }),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
+async function casterConcentrates(table: Table) {
+  const { json } = await table.call("read_battle_state", {});
+  return Schema.decodeUnknownSync(ConcentratingSchema)(
+    json,
+  ).operation.result.envelope.checkpoint.combatants.some(
+    ({ combatantId, concentrating }) => combatantId === CASTER && concentrating,
+  );
+}
 
 /**
- * The caster still concentrates on the readied spell, which keeps the battle
- * open, until its turn starts. Then the turn and the battle end.
+ * The caster still concentrates on the readied spell until its turn starts.
+ * Then the turn and the battle end.
  */
 async function expectReadiedUntilTheCastersTurn(table: Table) {
   await table.endTurn();
-  const early = await table.call("end_battle", {});
-  expect(early.refused).toBe(true);
-  expect(early.text).toContain("Concentration");
+  expect(await casterConcentrates(table)).toBe(true);
   await table.endTurn();
+  expect(await casterConcentrates(table)).toBe(false);
   await table.goesOn();
 }
 
@@ -106,10 +135,9 @@ describe.each(SURFACES)(
             "releaseReadiedSpell",
             [
               castsAt(SECOND_OGRE, undefined, { distanceFeet: 5 }),
-              hits,
-              failsSave(SECOND_OGRE),
+              cantrip === "Fire Bolt" ? hits : failsSave(SECOND_OGRE),
               rollsSpellDamage(2, 2),
-              ...isHurt,
+              rollsTwos,
             ],
           );
           expect(reactionIsAvailable(released, CASTER)).toBe(false);
@@ -134,6 +162,52 @@ describe.each(SURFACES)(
         });
       },
     );
+
+    // spells.md:3655 (Magic Missile): "a creature of your choice that you can
+    // see within range".
+    it("Magic Missile with everybody behind Total Cover ends the release with no darts", async () => {
+      await Table.play(
+        surface,
+        casterAndTwoOgres("Fire Bolt"),
+        async (table) => {
+          const offered = await readiesForAHit(table, "Magic Missile");
+          await expect(
+            table.react(offered, "releaseReadiedSpell", [
+              sendsDartsAt(OGRE, { cover: "total" }),
+            ]),
+          ).rejects.toThrow(
+            "Total Cover prevents directly targeting this spell target.",
+          );
+
+          const open = await table.played("read_battle_state", {});
+          expect(reactionIsAvailable(open, CASTER)).toBe(false);
+          const questions: Json[] = [];
+          const ended = await table.settle(open, [
+            noting(questions),
+            sendsDartsAt(undefined),
+            ...isHurt,
+          ]);
+          const [target] = questions;
+          expect(Schema.is(EndsReactionIfImpossibleSchema)(target)).toBe(true);
+          expect(reactionIsAvailable(ended, CASTER)).toBe(true);
+          for (const ogre of [OGRE, SECOND_OGRE])
+            expect(hitPointsOf(ended, ogre)).toBe(hitPointsOf(open, ogre));
+
+          await table.endTurn();
+          const offeredAgain = await ogreHits(table);
+          const released = await table.react(
+            offeredAgain,
+            "releaseReadiedSpell",
+            [sendsDartsAt(OGRE), rollsSpellDamage(2, 2, 2), rollsTwos],
+          );
+          expect(reactionIsAvailable(released, CASTER)).toBe(false);
+          expect(hitPointsOf(released, OGRE)).toBeLessThan(
+            hitPointsOf(offeredAgain, OGRE) ?? 0,
+          );
+          await table.goesOn();
+        },
+      );
+    });
 
     it("a creature that isn't in the battle is refused, and the question stays open", async () => {
       await Table.play(

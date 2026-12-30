@@ -639,7 +639,7 @@ describe("battle tool payload boundaries", () => {
       details: {
         code: "INVALID_ARGUMENTS",
         message: expect.stringMatching(
-          /Stat Block.*complete statBlockDamageSelection.*omit attackAbility and attackDamageType/,
+          /Stat Block.*complete statBlockDamageSelection.*any statBlockAttackType and attackDamageType.*omit attackAbility\./,
         ),
       },
     });
@@ -663,7 +663,7 @@ describe("battle tool payload boundaries", () => {
           tag: "invalid",
           reason: "invalidFill",
           message: expect.stringMatching(
-            /Stat Block.*complete statBlockDamageSelection.*omit attackAbility and attackDamageType/,
+            /Stat Block.*complete statBlockDamageSelection.*any statBlockAttackType and attackDamageType.*omit attackAbility\./,
           ),
         },
         envelope: {

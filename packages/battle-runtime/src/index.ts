@@ -6,7 +6,13 @@ export type {
 
 export { RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS } from "./battle-state-execution.ts";
 export { D20_TEST_DIE_MINIMUM_EFFECT_KIND } from "./battle-state-execution.ts";
-export { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
+export {
+  ATTACK_DAMAGE_USE_LABEL,
+  isAttackDamageUseLabel,
+  namedAttackDamageUseLabel,
+} from "./battle-reducer/attack-damage-use-label.ts";
+export { frontierWithPresentedTriggeredUses } from "./battle-triggered-use-presentation.ts";
+export { spellCastingCost } from "./spell-casting-cost.ts";
 export { creatureSpellProcedure } from "./creature-spell-procedure.ts";
 export { characterSpellProcedure } from "./character-execution-queries.ts";
 export * from "./consumer-protocol.ts";
@@ -157,6 +163,8 @@ export {
 } from "./battle-trace-contract.ts";
 
 export { objectInvisibleBenefitDenied } from "./battle-reducer/attack-roll.ts";
+export { sameSpellAreaRivals } from "./battle-reducer/same-spell-area-overlap.ts";
+export { SameSpellAreaMembershipSchema } from "./battle-subjects.ts";
 
 export {
   BattleActPresentationSchema,
@@ -211,6 +219,17 @@ export {
 export type { BattleStatBlockActDiscovery } from "./battle-act-composition.ts";
 
 export {
+  battleDeparture,
+  battleWithCharacterAfterBattle,
+  type BattleAmmunitionLeft,
+  type BattleDeparture,
+  type BattleHitPointsCut,
+  type BattleLastingEffect,
+  type BattleParticipant,
+} from "./battle-departure.ts";
+export { cannotRightItselfAfterBattle } from "./battle-reducer/battle-departure.ts";
+
+export {
   BattlePresentedCheckpointFrontierEnvelopeSchema,
   battlePresentedCheckpointFrontierEnvelope,
   presentBattleCheckpointFrontierEnvelope,
@@ -236,6 +255,7 @@ export {
 
 export {
   battleHoleAcceptsFill,
+  battleHoleAcceptsNotTaken,
   battleHoleFamilyKind,
   climbingSkillCheck,
   temporaryAbilityCheckRollModeInfluenceSkillCheck,
@@ -292,6 +312,10 @@ export {
   type UnboundResourceFeatureProcedure,
 } from "./procedure-admission/resource-feature-admission.ts";
 
+export {
+  creatureReturnedToTrueForm,
+  trueFormOrigin,
+} from "./active-effect/assumed-form.ts";
 export { type DruidWildShapeClassLevelProjection } from "./procedure-admission/druid-wild-shape.ts";
 
 export {
@@ -376,6 +400,7 @@ export {
   type BattleObserverSenses,
   type ObserverLineOfSightDecision,
   type ObserverLocationDecision,
+  type ObserverLocationSpatialFacts,
   type ObserverSightDecision,
   type ObserverSightFacts,
   type ObserverSightLineFacts,
@@ -512,7 +537,6 @@ export {
   type BattleDamageRelationshipDecision,
   type BattleDamageRelationshipDecisionFill,
   type BattleDamageRelationshipDecisions,
-  type BattleFallDamageLandingResult,
   type BattleFallingCreatureMitigationLandingResult,
   type BattleGrappleLink,
   type BattleGrappleOutcomeHole,
@@ -643,12 +667,14 @@ export {
   ActiveOngoingFeatureOccurrenceSnapshotSchema,
   BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
+  type BattleFillCodec,
   BattleFillSchema,
   BattleHoleSchema,
   BattleOrdinaryHoleSchema,
   BattleObjectDamageOutcomeSchema,
   BattleObjectIgnitionOutcomeSchema,
   BattleShovePushOutcomeSchema,
+  BattleDivineSenseOutcomeSchema,
   BattleSnapshotSchema,
   BattlePresentedSnapshotSchema,
   StatBlockExecutionSnapshotSchema,
@@ -736,7 +762,6 @@ export {
   endTurn,
   openCreatureFallsInterruptWindow,
   resolveBattleInterrupt,
-  resolveFallDamageLanding,
   resolveFallingCreatureMitigationLanding,
   resolveFlySpeedGrantEndFallCleanup,
   snapshotBattle,
@@ -836,6 +861,9 @@ export {
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   type BattleFailedSavingThrowRerollDecision,
   type BattleFailedSavingThrowRerollOption,
+  FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+  type BattleFailedSavingThrowReactionRerollDecision,
+  type BattleFailedSavingThrowReactionRerollOption,
   FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
   type BattleFailedSavingThrowSuccessDecision,
   type BattleFailedSavingThrowSuccessOption,
@@ -947,7 +975,6 @@ export {
   passiveAbilityCheckRollModeProfileForUnit,
   creatureSpaceMovementPermissionProfileForUnit,
   hideActionObscurementPermissionProfileForUnit,
-  passiveDamageResistanceProfileForUnit,
   attackDamageDieFloorProfileForUnit,
   lightExtraAttackDamageAbilityModifierProfileForUnit,
   passiveRangedAttackRollBonusProfileForUnit,
@@ -1006,7 +1033,6 @@ export {
   type BattleZeroHitPointReplacementSupport,
   type D20TestFeatureDieProfile,
   type InitiativeProficiencyAndSwapProfile,
-  type PassiveArmorClassBonusProfile,
   type PassiveAbilityCheckRollModeProfile,
   type PassiveDamageResistanceProfile,
   type AttackRollMissToHitReplacementProfile,
@@ -1019,6 +1045,7 @@ export {
   type StunningStrikeProfile,
   type WeaponDamageDiceRollChoiceProfile,
 } from "./unit-feature-support.ts";
+export type { PassiveArmorClassBonusProfile } from "@dnd/surface/surface/passive-armor-class-bonus";
 
 export {
   activeDruidWildShapeEffect,

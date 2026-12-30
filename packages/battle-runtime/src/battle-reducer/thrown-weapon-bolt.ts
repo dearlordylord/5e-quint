@@ -29,15 +29,16 @@ import {
 } from "../battle-subjects.ts";
 import type { WeaponThrownBoltTemplateMagic } from "../character-weapon-execution-schema.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   combatantCanTakeActions,
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
-import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
+import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { itemMagicReaches } from "./item-area-save-damage.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { MAGIC_ITEM_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { battleObjectIsOnGround } from "./object-custody-queries.ts";
 import {
@@ -46,6 +47,7 @@ import {
   ownedWeaponIsHeld,
 } from "./owned-weapon-custody.ts";
 import { unitFeatureSavingThrowProjection } from "./unit-feature-saving-throw.ts";
+import { loadoutHasUsableHeldWeaponItem } from "./wild-shape-equipment.ts";
 
 export type WeaponBoltThrowSubject = Extract<
   BattleSubject,
@@ -76,7 +78,6 @@ export function boltThrower(
     state.currentTurnStart === "started" &&
     combatantCanTakeActions(state, thrower) &&
     canSpendAction(state.currentTurnResources, "attack") &&
-    combatantActiveDruidWildShape(state, thrower) === null &&
     !combatantInsideActiveMagicSuppressionEmanation(state, actorId)
     ? thrower
     : undefined;
@@ -84,7 +85,9 @@ export function boltThrower(
 
 /**
  * The weapon with a bolt left, held or drawn for the throw. SRD 5.2.1
- * equipment.md "Thrown": "you can draw that weapon as part of the attack".
+ * equipment.md "Thrown": "you can draw that weapon as part of the attack". A
+ * Wild Shape form throws only a weapon that it wields: classes.md, "Worn
+ * equipment functions as normal".
  */
 export function throwableWeapon(
   state: BattleState,
@@ -97,7 +100,13 @@ export function throwableWeapon(
   const { combatantId: actorId } = thrower;
   const { weaponObjectId: objectId } = attack;
   if (ownedWeaponIsHeld(state, thrower, objectId))
-    return { attack, bolt: magic.bolt, draw: null };
+    return loadoutHasUsableHeldWeaponItem({
+      loadout: thrower.origin.selectedLoadout,
+      activeWildShape: activeDruidWildShapeEffect(state, thrower),
+      itemId: objectId,
+    })
+      ? { attack, bolt: magic.bolt, draw: null }
+      : undefined;
   if (battleObjectIsOnGround(state, actorId, objectId)) return undefined;
   const draw = LOADOUT_WEAPON_SLOTS.map(
     (slot) => ({ kind: "equip", objectId, slot }) as const,
@@ -159,6 +168,9 @@ export function boltSaveHole(
   { attack, bolt }: ThrowableWeapon,
 ): BoltSaveHole {
   const { save, targetRangeFeet, lineWidthFeet } = bolt;
+  const targetIds = combatantIdsReachableBy(state, actorId).filter(
+    (targetId) => targetId !== actorId && itemMagicReaches(state, targetId),
+  );
   return {
     kind: "savingThrowOutcome",
     ...boltHoleKey(state, actorId, attack.weaponObjectId, "save"),
@@ -171,12 +183,15 @@ export function boltSaveHole(
     ...unitFeatureSavingThrowProjection({
       state,
       actorId,
-      targetIds: combatantIdsOnBattlefield(state).filter(
-        (targetId) => targetId !== actorId && itemMagicReaches(state, targetId),
-      ),
+      targetIds,
       ability: save.ability,
       dc: { kind: "fixed", dc: save.dc },
       against: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
+    }),
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: actorId,
+      damagedIds: targetIds,
+      distanceIsAsked: false,
     }),
   };
 }

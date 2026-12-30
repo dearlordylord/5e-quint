@@ -87,7 +87,7 @@ import {
 import {
   compatibleAttackActionResource,
   spendAttackActionResource,
-} from "./battle-reducer/attack-resolution.ts";
+} from "./battle-reducer/attack-action-resource.ts";
 
 describe("battle runtime: attack pipeline boundaries", () => {
   test("attack-roll holes omit unavailable feature choices and reject explicit empty choices", () => {

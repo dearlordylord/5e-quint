@@ -3,7 +3,6 @@ import {
   BattleFallingCreatureMitigationTriggerFactSchema,
   BattleSubjectSchema,
   combatantId,
-  type BattleAttackExecutionSelection,
   type BattleFill,
   type BattleSubject,
   type BattleFallingCreatureMitigationTriggerFact,
@@ -32,15 +31,41 @@ import {
 } from "./battle-lifecycle-tool-input.ts";
 
 import {
-  DAMAGE_TAKEN_REACTION_INSTRUCTION,
-  FORCED_MOVEMENT_INSTRUCTION,
-  IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
-  IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  attackTargetDistanceBranchMessage,
+  withOnlyAttackTargetDistance,
+} from "./attack-target-distance-message.ts";
+import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ARRIVAL_INSTRUCTIONS,
+  ATTACK_COVER_INSTRUCTION,
+  ATTACK_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
+  CASTER_AMONG_TARGETS_INSTRUCTION,
+  CASTER_SIGHT_INSTRUCTION,
+  CHOSEN_TARGET_FACT_INSTRUCTION,
+  DAMAGE_RELATIONSHIP_INSTRUCTION,
+  DAMAGE_REACTION_INSTRUCTIONS,
+  FORCED_MOVEMENT_INSTRUCTIONS,
+  IMPOSSIBLE_REACTION_INSTRUCTIONS,
+  NOT_TAKEN_INSTRUCTION,
+  KNOWN_WILLING_INSTRUCTION,
+  LINKED_EFFECT_INSTRUCTION,
+  NO_TARGET_INSTRUCTION,
+  OBJECT_INSTRUCTIONS,
+  ILLUSION_INSTRUCTIONS,
   PROJECTILE_DEFLECTION_INSTRUCTION,
-  STOPPED_WALK_INSTRUCTION,
+  SPELL_ATTACK_FACTS_INSTRUCTION,
+  SPELL_CAST_REACTION_INSTRUCTION,
+  SPELL_COVER_INSTRUCTION,
+  SPELL_LEAP_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  SUMMONED_CREATURES_INSTRUCTIONS,
+  SPELL_AREA_INSTRUCTIONS,
+  CHOSEN_CREATURES_INSTRUCTIONS,
+  WALK_INSTRUCTIONS,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
+import { AUTOMATIC_SUCCESS_FILL_INSTRUCTION } from "./automatic-save-success-instructions.ts";
 
 const CombatantIdTextSchema = Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
   Schema.annotate({
@@ -94,16 +119,38 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
     subject:
       "Copy the exact subject object returned by discover_battle_acts or the preceding needsHoles result. Only a report for one of an act's otherActorIds changes it: send that id as actorId.",
     fill: [
-      'Build one fill object from the current returned hole, preserving its kind and holeId. For an attack targetChoice, use the branch identified by hole.attack.selection: Character attacks require attackAbility and attackDamageType, copy weaponDelivery and ammunitionMagicBonus when the selection has them, and omit statBlockDamageSelection; Stat Block attacks require the complete statBlockDamageSelection, copy statBlockAttackType when the selection has it (the chosen type of a "Melee or Ranged" attack), and omit attackAbility and attackDamageType. Copy actorId from hole.attack.actorId and the branch fields from hole.attack.selection. For a ranged spell target hole whose spellTargetSpatialFactRequest.requiresExactDistance is true, include one spellTarget fact with distanceFeet set to the exact caster-to-target distance. A chained Spell Attack leap hole also requires the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest. When requiresEnemyProximityQualification is true, or an attack targetChoice\'s hole.attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact scoped by attackerId (casterId or hole.attack.actorId) and procedureRef (sourceProcedureRef or hole.attack.selection.procedureRef) with enemies entries {enemyId, distanceFeet, enemyCanSeeAttacker}. Check contextual enemies independently of the target, including object targets and sequence parts. Supply enemies: [] only after checking none qualify; omission is rejected. The engine checks Incapacitated. When hole.attack.requiresThrownWeaponLanding is true, the attack throws its weapon: include one thrownWeaponLanding fact {attackerId: hole.attack.actorId, procedureRef: hole.attack.selection.procedureRef, positionId} naming the table position where the weapon comes to rest, hit or miss; the weapon then lies on the ground there until its owner picks it up.',
+      "Build one fill object from the current returned hole, preserving its kind and holeId. Say only the table facts that the hole asks for: a fact or a field of one that it doesn't ask for is refused. For an attack targetChoice, use the branch identified by hole.attack.selection: Character attacks require attackAbility and attackDamageType, copy weaponDelivery and ammunitionMagicBonus when the selection has them, and omit statBlockDamageSelection; Stat Block attacks require the complete statBlockDamageSelection, copy statBlockAttackType (the chosen type of a \"Melee or Ranged\" attack) and attackDamageType (the chosen damage type) when the selection has them, and omit attackAbility. Copy actorId from hole.attack.actorId and the branch fields from hole.attack.selection. For a ranged spell target hole whose spellTargetSpatialFactRequest.requiresExactDistance is true, include one spellTarget fact with distanceFeet set to the exact caster-to-target distance. A chained Spell Attack leap hole also requires the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest. When requiresEnemyProximityQualification is true, or an attack targetChoice's hole.attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact scoped by attackerId (casterId or hole.attack.actorId) and procedureRef (sourceProcedureRef or hole.attack.selection.procedureRef) with enemies entries {enemyId, distanceFeet, enemyCanSeeAttacker}. Check contextual enemies independently of the target, including object targets and sequence parts. Supply enemies: [] only after checking none qualify; omission is rejected. The engine checks Incapacitated. When hole.attack.requiresThrownWeaponLanding is true, the attack throws its weapon: include one thrownWeaponLanding fact {attackerId: hole.attack.actorId, procedureRef: hole.attack.selection.procedureRef, positionId} naming the table position where the weapon comes to rest, hit or miss; the weapon then lies on the ground there until its owner picks it up.",
       STRAIGHT_MOVEMENT_INSTRUCTION,
       "An Opportunity Attack doesn't ask for that move: send the fact in choice.fills, as a targetSpatialFacts fill with holeId battle:attack:target.",
-      FORCED_MOVEMENT_INSTRUCTION,
+      ...FORCED_MOVEMENT_INSTRUCTIONS,
       PROJECTILE_DEFLECTION_INSTRUCTION,
-      DAMAGE_TAKEN_REACTION_INSTRUCTION,
-      IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
-      IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
-      "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
-      STOPPED_WALK_INSTRUCTION,
+      ALLY_BESIDE_TARGET_INSTRUCTION,
+      ATTACK_COVER_INSTRUCTION,
+      ATTACK_SIGHT_INSTRUCTION,
+      ...DAMAGE_REACTION_INSTRUCTIONS,
+      ...ILLUSION_INSTRUCTIONS,
+      AUTOMATIC_SUCCESS_FILL_INSTRUCTION,
+      ...OBJECT_INSTRUCTIONS,
+      DAMAGE_RELATIONSHIP_INSTRUCTION,
+      ...IMPOSSIBLE_REACTION_INSTRUCTIONS,
+      SPELL_ATTACK_FACTS_INSTRUCTION,
+      SPELL_COVER_INSTRUCTION,
+      CASTER_AMONG_TARGETS_INSTRUCTION,
+      CASTER_SIGHT_INSTRUCTION,
+      SPELL_CAST_REACTION_INSTRUCTION,
+      SPELL_LEAP_INSTRUCTION,
+      KNOWN_WILLING_INSTRUCTION,
+      LINKED_EFFECT_INSTRUCTION,
+      NO_TARGET_INSTRUCTION,
+      "Copy a hole's helperReachRequest, attachedMonsterReachRequest, mountReachRequest (with chosenBySummonerId, that creature lets the rider ride) or targetRangeFactRequest (Levitate's target is still within range) into spatialFacts when the table confirms it; without it the fill is refused.",
+      CHOSEN_TARGET_FACT_INSTRUCTION,
+      ...CHOSEN_CREATURES_INSTRUCTIONS,
+      CARRIED_CREATURE_INSTRUCTION,
+      ...WALK_INSTRUCTIONS,
+      ...SPELL_AREA_INSTRUCTIONS,
+      NOT_TAKEN_INSTRUCTION,
+      ...SUMMONED_CREATURES_INSTRUCTIONS,
+      ...ARRIVAL_INSTRUCTIONS,
     ].join(" "),
   },
 );
@@ -300,9 +347,7 @@ function decodeSelectStatBlockArgs(
     args,
     battleToolNames.selectStatBlock,
   );
-  return Result.map(record, (value) => ({
-    statBlockId: value.statBlockId,
-  }));
+  return Result.map(record, ({ statBlockId }) => ({ statBlockId }));
 }
 
 function decodeFillBattleHoleArgs(
@@ -314,7 +359,13 @@ function decodeFillBattleHoleArgs(
     battleToolNames.fillBattleHole,
   );
   if (Result.isFailure(record)) {
-    const branchMessage = attackTargetDistanceBranchMessage(args);
+    // Where the distance alone passes, another fact is wrong: its own message
+    // names it.
+    const branchMessage = Schema.is(FillBattleHoleArgsSchema)(
+      withOnlyAttackTargetDistance(args),
+    )
+      ? undefined
+      : attackTargetDistanceBranchMessage(args);
     return Result.fail(
       branchMessage === undefined
         ? record.failure
@@ -329,52 +380,6 @@ function decodeFillBattleHoleArgs(
   }
 
   return Result.succeed(record.success);
-}
-
-function attackTargetDistanceBranchMessage(args: unknown): string | undefined {
-  if (!isRecord(args)) return undefined;
-  const decodedSubject = Schema.decodeUnknownResult(
-    Schema.toType(BattleSubjectSchema),
-    { onExcessProperty: "error" },
-  )(args.subject);
-  if (Result.isFailure(decodedSubject)) return undefined;
-  const subject = decodedSubject.success;
-  const fill = args.fill;
-  if (
-    subject.tag !== "action" ||
-    subject.action !== "attack" ||
-    !isAttackTargetDistanceFill(fill)
-  ) {
-    return undefined;
-  }
-  return attackTargetDistanceMessageForSelection(subject);
-}
-
-export function attackTargetDistanceMessageForSelection(
-  selection: BattleAttackExecutionSelection,
-): string | undefined {
-  if (Array.isArray(selection.statBlockDamageSelection)) {
-    return "The supplied Stat Block attack target fill does not match its required branch. Copy fill.holeId from the current target hole; set value and targetId to the chosen combatantId; copy actorId from hole.attack.actorId and procedureRef, the complete statBlockDamageSelection, and any statBlockAttackType from hole.attack.selection; provide nonnegative distanceFeet; omit attackAbility and attackDamageType.";
-  }
-  if (
-    typeof selection.attackAbility === "string" &&
-    typeof selection.attackDamageType === "string"
-  ) {
-    return "The supplied Character attack target fill does not match its required branch. Copy fill.holeId from the current target hole; set value and targetId to the chosen combatantId; copy actorId from hole.attack.actorId and procedureRef, attackAbility, attackDamageType, and any weaponDelivery and ammunitionMagicBonus from hole.attack.selection; provide nonnegative distanceFeet; omit statBlockDamageSelection.";
-  }
-  return undefined;
-}
-
-function isAttackTargetDistanceFill(fill: unknown): boolean {
-  if (!isRecord(fill) || fill.kind !== "targetChoice") return false;
-  if (!Array.isArray(fill.spatialFacts)) return false;
-  return fill.spatialFacts.some(
-    (fact) => isRecord(fact) && fact.kind === "attackTargetDistance",
-  );
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function decodeResolveBattleActArgs(

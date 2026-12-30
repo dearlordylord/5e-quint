@@ -11,6 +11,8 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
   //   chosen creatures automatically succeed on their saving throws against
   //   the spell, and they take no damage if they would normally take half
   //   damage on a successful save."
+  // - .references/srd-5.2.1/playing-the-game.md:287: "If you don't want to
+  //   resist the effect, you can choose to fail the save without rolling."
   // - .references/srd-5.2.1/spells.md:105: a spell cast with a higher slot
   //   "takes on the higher level for that casting".
   // - UBIQUITOUS_LANGUAGE.md: Saving Throw, Damage, Spell Slot.
@@ -24,16 +26,32 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
     | HalfOnSuccess
     | NoneOnSuccess
 
+  // How a creature answers its save. A protected creature rolls nothing, so for
+  // it only a chosen failure differs from the others.
+  type SaveAnswer =
+    | RolledSuccess
+    | RolledFailure
+    | ChosenFailure
+
   // The feature names the school of the spells it protects creatures from.
   type ProtectedCreaturesFeature = { school: SpellSchool }
 
-  // One cast: its school, the level it is cast at, its caster, and the
-  // creatures it affects (the table rules which of them the caster sees).
+  // When the affected creatures are known: a single target is chosen before the
+  // caster protects anyone; an area's creatures are named with the save.
+  type SaveTargeting =
+    | SingleTarget
+    | AreaTargets
+
+  // One cast: its school, the level it is cast at, its caster, the creatures it
+  // affects, and those its caster could see as it is cast or released (decided
+  // in observer-sight.qnt).
   type SaveCast = {
     school: SpellSchool,
+    targeting: SaveTargeting,
     castLevel: int,
     caster: str,
     affected: Set[str],
+    couldBeSeen: Set[str],
     successDamage: SuccessDamage,
   }
 
@@ -48,8 +66,19 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
       i == j or chosen[i] != chosen[j]
     ))
 
-  // The caster may choose none; every chosen creature is another creature the
-  // spell affects, each named once, up to the count.
+  // "Other creatures that you can see": never the caster, and only one it could
+  // see. Only the target of a single-target spell can be protected. The caster
+  // of an area may name a creature that then isn't affected (ASSUMPTIONS A164).
+  pure def canBeChosen(cast: SaveCast, creature: str): bool =
+    creature != cast.caster and
+    cast.couldBeSeen.contains(creature) and
+    match cast.targeting {
+      | SingleTarget => cast.affected.contains(creature)
+      | AreaTargets => true
+    }
+
+  // The caster may choose none; every chosen creature is another creature, each
+  // named once, up to the count.
   pure def protectedChoiceLegal(
     feature: ProtectedCreaturesFeature,
     cast: SaveCast,
@@ -58,27 +87,35 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
     featureAdmitsCast(feature, cast) and
     chosen.length() <= maxProtectedCreatures(cast) and
     listHasNoRepeats(chosen) and
-    chosen.foldl(true, (legal, creature) =>
-      legal and creature != cast.caster and cast.affected.contains(creature)
-    )
+    chosen.foldl(true, (legal, creature) => legal and canBeChosen(cast, creature))
 
   pure def isProtected(chosen: List[str], creature: str): bool =
     chosen.foldl(false, (found, candidate) => found or candidate == creature)
 
-  // A protected creature succeeds without rolling; another keeps its roll.
-  pure def saveSucceeds(chosen: List[str], creature: str, rolledSuccess: bool): bool =
-    isProtected(chosen, creature) or rolledSuccess
+  // The creatures a lasting spell keeps protected for its later saves: the
+  // chosen ones that its casting affected.
+  pure def protectedForLaterSaves(cast: SaveCast, chosen: List[str]): Set[str] =
+    cast.affected.filter(creature => isProtected(chosen, creature))
+
+  // A protected creature succeeds without rolling; another keeps its roll. Any
+  // creature can choose to fail (ASSUMPTIONS A153, A164).
+  pure def saveSucceeds(chosen: List[str], creature: str, answer: SaveAnswer): bool =
+    match answer {
+      | ChosenFailure => false
+      | RolledSuccess => true
+      | RolledFailure => isProtected(chosen, creature)
+    }
 
   // The damage a creature takes from the spell's rolled damage.
   pure def damageTaken(
     cast: SaveCast,
     chosen: List[str],
     creature: str,
-    rolledSuccess: bool,
+    answer: SaveAnswer,
     rolledDamage: int,
   ): int =
-    if (isProtected(chosen, creature)) 0
-    else if (not(rolledSuccess)) rolledDamage
+    if (not(saveSucceeds(chosen, creature, answer))) rolledDamage
+    else if (isProtected(chosen, creature)) 0
     else match cast.successDamage {
       | HalfOnSuccess => rolledDamage / 2
       | NoneOnSuccess => 0

@@ -18,9 +18,14 @@ import type {
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
+import { awayFromBattlefieldPlace } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { combatantStateSenses } from "./observer-senses.ts";
-import { resolveObserverLineOfSight } from "./observer-sight.ts";
+import {
+  gatherObserverFacts,
+  resolveObserverLineOfSight,
+  seesIntoEtherealPlane,
+} from "./observer-sight.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 
 export function frightenedSourceIds(
@@ -44,6 +49,43 @@ export function frightenedSourceIds(
       ),
     ),
   ];
+}
+
+/** The sources of fear the table is asked about, before one of its rolls. */
+export function frightenedSourceIdsToSight(
+  state: BattleState,
+  rollerId: CombatantId,
+): readonly CombatantId[] {
+  return frightenedSourceIds(state, rollerId).filter((sourceId) =>
+    canBeWithinLineOfSight(state, rollerId, sourceId),
+  );
+}
+
+/**
+ * Whether a creature can have line of sight to another at all, which the table
+ * then settles. One that isn't on the battlefield is out of everyone's, except
+ * that a creature that sees the Ethereal Plane may see it there.
+ */
+export function canBeWithinLineOfSight(
+  state: BattleState,
+  observerId: CombatantId,
+  seenId: CombatantId,
+): boolean {
+  const observer = state.combatants.get(observerId);
+  const seen = state.combatants.get(seenId);
+  if (observer === undefined || seen === undefined) return false;
+  const place = awayFromBattlefieldPlace(seen);
+  return (
+    place === null ||
+    (place === "etherealPlane" &&
+      seesIntoEtherealPlane(
+        gatherObserverFacts(
+          state,
+          observer,
+          combatantStateSenses(state, observer),
+        ),
+      ))
+  );
 }
 
 export function frightenedSourceSightHole(
@@ -152,7 +194,7 @@ export function frightenedRollHasDisadvantage(
   rollerId: CombatantId,
   rollHoleId: BattleFrightenedSourceSightWitness["rollHoleId"],
 ): boolean {
-  const sources = frightenedSourceIds(state, rollerId);
+  const sources = frightenedSourceIdsToSight(state, rollerId);
   if (
     sources.length === 0 ||
     state.subjectResolutionPhase.kind !== "subjectContinuation"

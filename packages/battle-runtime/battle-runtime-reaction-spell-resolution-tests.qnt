@@ -94,7 +94,8 @@ module battleRuntimeReactionSpellResolutionTests {
     val awaiting = openReactionWindow(initialState, {
       request: AfterDamageHellishRebukeReactionRequest({
         damaged: Fighter,
-        slotLevel: 1,
+        castLevel: 1,
+        expendsSpellSlot: true,
       }),
     })
     all {

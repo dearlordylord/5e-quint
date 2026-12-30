@@ -26,13 +26,9 @@ import {
   extendSavingThrowOngoingFeatures,
   ongoingFeatureEnemyRelationshipDecisionRequired,
 } from "./attack-roll.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
-import {
-  featureTargetEvidenceIssue,
-  featureTargetFacts,
-} from "./feature-target-evidence.ts";
+import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
 import {
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictedByMagicSuppressionEmanation,
@@ -45,6 +41,7 @@ import {
   creatureChoiceSight,
   targetSightRequest,
 } from "./visible-creature-choice.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 /** An activation's save, by the creature holding the item. */
 export type HeldItemSavingThrow = {
@@ -72,7 +69,7 @@ function heldItemSavingThrowTargetIds({
   actorId,
   battleObserverSenses,
 }: HeldItemSavingThrow): readonly CombatantId[] {
-  return combatantsOnBattlefield(state).flatMap((target) => {
+  return combatantsReachableBy(state, actorId).flatMap((target) => {
     const { combatantId: targetId } = target;
     return !zeroHpLifecycleIsTerminal(target) &&
       creatureChoiceSight({
@@ -158,8 +155,6 @@ export function heldItemSavingThrowEffect(
     battleObserverSenses,
   });
   if (evidenceIssue !== null) return Result.fail(evidenceIssue);
-  if (statesTotalCover(hole, fill, targetId))
-    return Result.fail("The sightFacts put the target behind Total Cover.");
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     fill.relationshipFacts ?? [],
     actorId,
@@ -196,23 +191,6 @@ function saveOfOneListedCreature(
   return outcomes.length === 1
     ? outcomes.find(({ targetId }) => hole.targetIds.includes(targetId))
     : undefined;
-}
-
-/** Whether the holder sees the creature through something it can't target past. */
-function statesTotalCover(
-  hole: HeldItemSavingThrowHole,
-  { spatialFacts = [] }: SavingThrowFill,
-  targetId: CombatantId,
-): boolean {
-  return featureTargetFacts(
-    spatialFacts,
-    hole.targetSpatialFactRequest,
-    targetId,
-  ).some(
-    (fact) =>
-      fact.kind === "unitFeatureVisibleTargetWithinRange" &&
-      fact.sightFacts?.cover === "total",
-  );
 }
 
 /** Another failed save against the same item replaces its earlier condition. */

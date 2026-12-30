@@ -63,6 +63,7 @@ import {
   ongoingFeatureProfileForSourceKey,
 } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
+import { creatureTypeWardedAreaProtectsTarget } from "./creature-type-warded-area.ts";
 import {
   emanationAuraGrantsD20RollAdvantage,
   emanationAuraImposesAttackRollDisadvantage,
@@ -132,6 +133,7 @@ const ATTACK_ROLL_MODE_SOURCES = [
   "rangedCloseCombat",
   "outlinedObject",
   "emanationAura",
+  "creatureTypeWardedArea",
 ] as const;
 export type AttackRollModeSource = (typeof ATTACK_ROLL_MODE_SOURCES)[number];
 
@@ -263,9 +265,8 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     forCreatureTarget(facts, (target) =>
       advantageIf(
         facts.targetSeesWithBlindsight !== true &&
-          hasAttackSightFact(
+          tableDeniesTargetSight(
             facts.targetSpatialFacts,
-            "attackTargetCannotSeeAttacker",
             facts.attackerId,
             target.combatantId,
           ),
@@ -298,7 +299,8 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     forCreatureTarget(facts, (target) =>
       disadvantageIf(
         facts.attacker !== undefined &&
-          hasDodgeAttackRollBenefit(facts.state, target, facts.attacker),
+          hasDodgeBenefit(facts.state, target) &&
+          targetSeesAttacker(facts, target),
       ),
     ),
   targetCondition: (facts) =>
@@ -411,6 +413,16 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
             target.combatantId,
             facts.attackerId,
           ),
+        ),
+      ),
+    ),
+  creatureTypeWardedArea: (facts) =>
+    forCreatureTarget(facts, (target) =>
+      disadvantageIf(
+        creatureTypeWardedAreaProtectsTarget(
+          facts.state,
+          facts.attackerId,
+          target.combatantId,
         ),
       ),
     ),
@@ -590,6 +602,20 @@ function tableDeniesAttackerSight(
     "attackAttackerCannotSeeTarget",
     facts.attackerId,
     target.combatantId,
+  );
+}
+
+/** The table says that the target can't see the attacker. */
+export function tableDeniesTargetSight(
+  facts: readonly BattleTargetSpatialFact[],
+  attackerId: CombatantId,
+  targetId: CombatantId,
+): boolean {
+  return hasAttackSightFact(
+    facts,
+    "attackTargetCannotSeeAttacker",
+    attackerId,
+    targetId,
   );
 }
 
@@ -1091,14 +1117,28 @@ export function attackAbilityMatchesModifier(
   );
 }
 
-function hasDodgeAttackRollBenefit(
-  state: BattleState,
+/**
+ * Whether the target sees the attacker: by Blindsight, or by eyes that aren't
+ * Blinded, when the table doesn't say otherwise and the attacker isn't hidden
+ * or Invisible to it.
+ */
+function targetSeesAttacker(
+  facts: CollectorFacts,
   target: BattleCreatureState,
-  attacker: BattleCreatureState,
 ): boolean {
   return (
-    hasDodgeBenefit(state, target) &&
-    !hasCondition(combatantConditions(state, target), "blinded") &&
-    attacker.hidden === null
+    facts.targetSeesWithBlindsight === true ||
+    (!hasCondition(combatantConditions(facts.state, target), "blinded") &&
+      !tableDeniesTargetSight(
+        facts.targetSpatialFacts,
+        facts.attackerId,
+        target.combatantId,
+      ) &&
+      !combatantHasHiddenOrInvisibleAttackRollBenefit(
+        facts.state,
+        facts.attacker,
+        target,
+        facts.targetSeesInvisibleWithTruesight === true,
+      ))
   );
 }

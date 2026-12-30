@@ -151,6 +151,39 @@ describe("Sculpt Spells runtime", () => {
     );
   });
 
+  // ASSUMPTIONS.md A164: a protected creature may choose to fail.
+  test("a protected creature that chooses to fail takes full damage; another protected one takes none", () => {
+    const session = evokerBattle();
+    const { act, protection, save, awaitingDamage } = resolveBurningHands({
+      session,
+      slotLevel: 1,
+      protectedIds: [fighterId, skeletonId],
+      outcomes: [
+        { targetId: fighterId, succeeded: false, withoutRoll: true },
+        { targetId: skeletonId, succeeded: true, withoutRoll: true },
+      ],
+    });
+    const damage = requireHole(awaitingDamage, "rolledDice");
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          protection,
+          save,
+          damageRollFillWithGroups(damage, [[4, 3, 2]]),
+        ],
+      }),
+    );
+
+    expect(hpOf(resolved.state, fighterId)).toBe(
+      (hpOf(session.state, fighterId) ?? 0) - 9,
+    );
+    expect(hpOf(resolved.state, skeletonId)).toBe(
+      hpOf(session.state, skeletonId),
+    );
+  });
+
   test("protecting no creature leaves every save as rolled", () => {
     const session = evokerBattle();
     const { act, protection, save, saveHole, awaitingDamage } =
@@ -278,7 +311,7 @@ describe("Sculpt Spells runtime", () => {
     });
     expect(awaitingDamage).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      message: `${fighterId} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
     });
   });
 
@@ -337,7 +370,7 @@ describe("Sculpt Spells runtime", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Protected creatures require a caster feature that protects creatures from this spell's save.",
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
     });
   });
 
@@ -362,7 +395,7 @@ describe("Sculpt Spells runtime", () => {
     expect(result).toMatchObject({
       tag: "invalid",
       message:
-        "Protected creatures require a caster feature that protects creatures from this spell's save.",
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
     });
     expect(
       battleResolutionHolesForTest(

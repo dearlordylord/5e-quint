@@ -394,14 +394,6 @@ describe("ChatGPT newcomer battle recovery", () => {
         reactorCanSeeSource: false,
       },
       {
-        kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-        beneficiaryId: spellTargetId,
-        damageSourceId: request.casterId,
-        targetId: spellTargetId,
-        sourceProcedureRef: request.sourceProcedureRef,
-        rangeFeet: 10,
-      },
-      {
         kind: "attackTargetCannotSeeAttacker",
         attackerId: request.casterId,
         targetId: spellTargetId,

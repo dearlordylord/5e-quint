@@ -164,9 +164,16 @@ function savingThrowFeatureProtectionHoles(
     state.combatants.get(actorId),
     invocation,
   );
-  return protection === null
-    ? []
-    : [spellSaveProtectedCreaturesHole(state, actorId, invocation, protection)];
+  if (protection === null) return [];
+  const hole = spellSaveProtectedCreaturesHole({
+    state,
+    actorId,
+    invocation,
+    protection,
+    battleObserverSenses: undefined,
+    affects: { kind: "area" },
+  });
+  return hole === null ? [] : [hole];
 }
 
 export function discoverSavingThrowMetamagicCastActs(input: {

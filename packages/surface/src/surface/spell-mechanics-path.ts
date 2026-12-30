@@ -103,6 +103,16 @@ const SPELL_SPAWNED_CREATURE_BRANCH_COORDINATES = {
   dismissal: { role: "effect", ordinal: PositiveInteger(2) },
 } as const;
 
+const SPELL_REANIMATION_BRANCH_COORDINATES = {
+  remains: { role: "procedure", ordinal: PositiveInteger(1) },
+  creatures: { role: "effect", ordinal: PositiveInteger(1) },
+  control: { role: "procedure", ordinal: PositiveInteger(2) },
+  controlRenewal: { role: "effect", ordinal: PositiveInteger(2) },
+} as const;
+
+export type SpellReanimationBranch =
+  keyof typeof SPELL_REANIMATION_BRANCH_COORDINATES;
+
 const SPELL_GLYPH_BRANCH_COORDINATES = {
   occurrence: { role: "effect", ordinal: PositiveInteger(1) },
   trigger: { role: "procedure", ordinal: PositiveInteger(1) },
@@ -110,6 +120,16 @@ const SPELL_GLYPH_BRANCH_COORDINATES = {
   explosiveRelease: { role: "procedure", ordinal: PositiveInteger(2) },
   storedRelease: { role: "procedure", ordinal: PositiveInteger(3) },
 } as const;
+
+const SPELL_WARDED_CYLINDER_BRANCH_COORDINATES = {
+  occurrence: { role: "effect", ordinal: PositiveInteger(1) },
+  creatureTypeChoice: { role: "procedure", ordinal: PositiveInteger(1) },
+  defaultDirection: { role: "effect", ordinal: PositiveInteger(2) },
+  reversedDirection: { role: "effect", ordinal: PositiveInteger(3) },
+} as const;
+
+export type SpellWardedCylinderBranch =
+  keyof typeof SPELL_WARDED_CYLINDER_BRANCH_COORDINATES;
 
 const RECORD_MECHANICS_NODE = {
   kind: "singleton",
@@ -211,6 +231,13 @@ export function spellActivationEffectPath(
     occurrence("procedure", phaseOrdinal),
     occurrence("effect", effectOrdinal),
   );
+}
+
+/** One mode of a modal activation, with its casting time, area and effects. */
+export function spellModalActivationModePath(
+  modeOrdinal: PositiveInteger,
+): SpellMechanicsBranchPath {
+  return spellMechanicsPath(occurrence("procedure", modeOrdinal));
 }
 
 export function spellOngoingAttachmentPath(): SpellMechanicsBranchPath {
@@ -385,6 +412,13 @@ export function spellSpawnedCreatureDismissalPath(): SpellMechanicsBranchPath {
   return spellMechanicsPath(occurrence(dismissal.role, dismissal.ordinal));
 }
 
+export function spellReanimationPath(
+  branch: SpellReanimationBranch,
+): SpellMechanicsBranchPath {
+  const coordinate = SPELL_REANIMATION_BRANCH_COORDINATES[branch];
+  return spellMechanicsPath(occurrence(coordinate.role, coordinate.ordinal));
+}
+
 export function spellGlyphOccurrencePath(): SpellMechanicsBranchPath {
   const occurrenceCoordinate = SPELL_GLYPH_BRANCH_COORDINATES.occurrence;
   return spellMechanicsPath(
@@ -410,6 +444,13 @@ export function spellGlyphExplosiveReleasePath(): SpellMechanicsBranchPath {
 export function spellGlyphStoredReleasePath(): SpellMechanicsBranchPath {
   const stored = SPELL_GLYPH_BRANCH_COORDINATES.storedRelease;
   return spellMechanicsPath(occurrence(stored.role, stored.ordinal));
+}
+
+export function spellWardedCylinderPath(
+  branch: SpellWardedCylinderBranch,
+): SpellMechanicsBranchPath {
+  const coordinate = SPELL_WARDED_CYLINDER_BRANCH_COORDINATES[branch];
+  return spellMechanicsPath(occurrence(coordinate.role, coordinate.ordinal));
 }
 
 function spellDurationBranchPath(

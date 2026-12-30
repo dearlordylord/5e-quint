@@ -12,18 +12,17 @@
 // barrel import alone took a 0.6s spec to 85s).
 //
 // THE RULE
-// Simulated drivers must compose over small leaf modules (types + pure facts),
-// never over barrels or behavioural machines. We bound each driver's transitive
-// import file-count (a stable proxy: a stray barrel/behaviour import pulls in many
-// files, while line-count churns on every comment edit to a shared module). Pure
-// vocabulary leaves are counted separately: they are tiny shared domain type/fact
-// modules, and the checker validates that they have no imports, vars, actions, or
-// run blocks before discounting them from the behavioural closure budget.
-//   - A NEW driver must keep its closure <= BUDGET_FILES.
+//   - A driver may import a module if nothing that module reaches has
+//     `var`, `action` or `run`, or is the model file battle-runtime-model.qnt.
+//     The gate computes this from the sources; no module needs registering.
+//   - A driver's transitive imports stay <= BUDGET_FILES files (a stable proxy
+//     for compile cost: line count churns on every comment edit to a shared
+//     module). Pure vocabulary leaves are counted separately: they are tiny
+//     shared domain type/fact modules, and the checker validates that they have
+//     no imports, vars, actions, or run blocks before discounting them.
 //   - The heavy drivers that predate this gate are listed in ALLOWLIST as the
-//     migration backlog. Convert each to a leaf-based projection witness, then
-//     delete its entry. When an allowlisted driver drops to <= BUDGET_FILES the
-//     gate tells you to remove it, locking in the win.
+//     migration backlog. The list may only shrink. When a listed driver meets
+//     both rules the gate tells you to remove it, locking in the win.
 //
 // Run: node scripts/check-mbt-driver-closure.cjs
 
@@ -36,6 +35,7 @@ const {
   listQntFiles,
   pureVocabularyLeafIssues,
   repoPathToFile,
+  runtimeDeclarations,
   toRepoPath,
 } = require("./qnt-import-closure.cjs");
 
@@ -155,52 +155,11 @@ const FORBIDDEN_SCENARIO_OUTCOME_STORAGE = [
   },
 ];
 
-const AGGREGATION_BARRELS = {
-  "packages/battle-runtime/battle-runtime-model.qnt":
-    "battle-runtime type-model barrel",
-};
-
-const BATTLE_RUNTIME_LEAF_MODULES = new Set([
-  "battle-runtime-fill-kinds.qnt",
-  "battle-runtime-hole-kinds.qnt",
-  "battle-runtime-acid-arrow.qnt",
-  "battle-runtime-command-ordering.qnt",
-  "battle-runtime-compelled-next-turn-behavior.qnt",
-  "battle-runtime-duplicate-hit-interception.qnt",
-  "battle-runtime-held-item-charge-activation.qnt",
-  "battle-runtime-hit-point-restoration-ordering.qnt",
-  "battle-runtime-magic-missile-facts.qnt",
-  "battle-runtime-mirror-image-constants.qnt",
-  "battle-runtime-condition-rider-route-facts.qnt",
-  "battle-runtime-marked-damage-immunity-route-facts.qnt",
-  "battle-runtime-marked-secondary-damage.qnt",
-  "battle-runtime-mixed-target-outcome-route-facts.qnt",
-  "battle-runtime-movement-presentation-route-facts.qnt",
-  "battle-runtime-next-attack-roll-mode-route-facts.qnt",
-  "battle-runtime-object-light-rider-route-facts.qnt",
-  "battle-runtime-ordinary-object-attack.qnt",
-  "battle-runtime-opportunity-attack-denial-route-facts.qnt",
-  "battle-runtime-reaction-kinds.qnt",
-  "battle-runtime-reducer-route.qnt",
-  "battle-runtime-replay-equivalence.qnt",
-  "battle-runtime-route-choice-payloads.qnt",
-  "battle-runtime-save-gated-spell-ordering.qnt",
-  "battle-runtime-see-invisibility-constants.qnt",
-  "battle-runtime-spatial-effect-route-facts.qnt",
-  "battle-runtime-spatial-effect-route-surfaces.qnt",
-  "battle-runtime-spell-attack-ordering.qnt",
-  "battle-runtime-stat-block-action-ordering.qnt",
-  "battle-runtime-subject-kinds.qnt",
-  "battle-runtime-sorcerous-burst-damage-choice.qnt",
-  "battle-runtime-witness-protocol.qnt",
-  "battle-runtime-weapon-attack-ordering.qnt",
-  "battle-runtime-weapon-hosted-capability-facts.qnt",
-  "rule-core-component-route.qnt",
-]);
+const MODEL_FILE = "packages/battle-runtime/battle-runtime-model.qnt";
 
 // Grandfathered heavy drivers. These import a behavioural module / the type
-// model and pay its whole closure per trace. Do not add to this list. Two kinds
-// remain, by design:
+// model and pay its whole closure per trace. Do not add to this list. An entry
+// is one of two kinds, by design:
 //   - "computed oracle": the projection is computed from MUTABLE driver state via
 //     the rule reducer, so the reducer (the SRD formalization) is the oracle.
 //     Converting to literals would duplicate that rule logic into the witness and
@@ -212,108 +171,14 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
 const ALLOWLIST_CLASSIFICATIONS = new Set(["computed oracle", "convertible"]);
 
 const ALLOWLIST = {
-  "battle-runtime-direct-condition-lifecycle.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "condition source, duration, slot, and concentration projections depend on mutable lifecycle state",
-  },
-  "battle-runtime-flaming-sphere-hazard-ram.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "active sphere, bonus action, slot, ram movement, saving throw, and target vitals all mutate through the reducer",
-  },
-  "battle-runtime-insect-plague-area-hazard.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "multi-step traces compute active-area lifecycle, the shared per-turn trigger ledger, target vitals, duration, and concentration cleanup from mutable reducer state",
-  },
   "battle-runtime-blur-attack-roll-defense-lifecycle.mbt.qnt": {
     classification: "computed oracle",
     rationale: "attack-roll mode depends on mutable bypass/advantage state",
-  },
-  "battle-runtime-mirror-image-hit-interception.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "duplicate interception depends on mutable remaining-duplicate count and attack context",
-  },
-  "battle-runtime-moonbeam-movable-zone.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "zone lifecycle, saved-this-turn, reposition, vitals, and shapeshift projection depend on mutable reducer state",
-  },
-  "battle-runtime-warding-bond-damage-sharing.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "shared damage and cleanup outcomes depend on mutable source/ward hit points and bond presence",
   },
 };
 
 function listDrivers(dir) {
   return listQntFiles(dir).filter((file) => file.endsWith(".mbt.qnt"));
-}
-
-function validateNoRuntimeDeclarations(rel, text, label) {
-  const issues = [];
-  for (const [declaration, pattern] of [
-    ["var", /^\s*var\b/m],
-    ["action", /^\s*action\b/m],
-    ["run", /^\s*run\b/m],
-  ]) {
-    if (pattern.test(text)) {
-      issues.push(
-        `${rel}: ${label} must not contain ${declaration} declarations.`,
-      );
-    }
-  }
-  return issues;
-}
-
-function validatePureImportClosure(root, file, label, visited = new Set()) {
-  const rel = toRepoPath(root, file);
-  if (visited.has(file)) return [];
-  visited.add(file);
-  if (!fs.existsSync(file)) {
-    return [`${rel}: ${label} dependency does not exist.`];
-  }
-  const text = fs.readFileSync(file, "utf8");
-  const issues = validateNoRuntimeDeclarations(rel, text, label);
-  const barrelReason = AGGREGATION_BARRELS[rel];
-  if (barrelReason) {
-    issues.push(`${rel}: ${label} must not import ${barrelReason}.`);
-  }
-  if (rel.endsWith(".mbt.qnt")) {
-    issues.push(`${rel}: ${label} must not import MBT drivers.`);
-  }
-  if (rel.startsWith("packages/battle-runtime/")) {
-    const base = path.basename(file);
-    if (!BATTLE_RUNTIME_LEAF_MODULES.has(base)) {
-      issues.push(
-        `${rel}: ${label} imports a battle-runtime module that is not in BATTLE_RUNTIME_LEAF_MODULES.`,
-      );
-    }
-  }
-  for (const dep of depsOf(file)) {
-    issues.push(...validatePureImportClosure(root, dep, label, visited));
-  }
-  return issues;
-}
-
-function validateConfiguredBattleRuntimeLeaves(root) {
-  const failures = [];
-  for (const base of BATTLE_RUNTIME_LEAF_MODULES) {
-    const rel = `packages/battle-runtime/${base}`;
-    const file = repoPathToFile(root, rel);
-    if (!fs.existsSync(file)) {
-      failures.push(
-        `${rel}: configured battle-runtime leaf module does not exist.`,
-      );
-      continue;
-    }
-    failures.push(
-      ...validatePureImportClosure(root, file, "battle-runtime leaf module"),
-    );
-  }
-  return failures;
 }
 
 function validateAllowlistEntries() {
@@ -333,25 +198,11 @@ function validateAllowlistEntries() {
   return failures;
 }
 
-function forbiddenReason(root, file) {
-  const rel = toRepoPath(root, file);
-  if (rel in AGGREGATION_BARRELS) return AGGREGATION_BARRELS[rel];
-  if (!rel.startsWith("packages/battle-runtime/")) return undefined;
-  if (!rel.endsWith(".qnt") || rel.endsWith(".mbt.qnt")) return undefined;
-  const base = path.basename(file);
-  if (BATTLE_RUNTIME_LEAF_MODULES.has(base)) return undefined;
-  return "battle-runtime behavioral rule module";
-}
-
-function validatePureVocabularyLeaf(root, rel, rationale) {
-  return pureVocabularyLeafIssues(root, rel, rationale);
-}
-
 function validPureVocabularyLeaves(root) {
   const valid = new Set();
   const failures = [];
   for (const [rel, rationale] of PURE_VOCABULARY_LEAF_MODULES) {
-    const issues = validatePureVocabularyLeaf(root, rel, rationale);
+    const issues = pureVocabularyLeafIssues(root, rel, rationale);
     if (issues.length > 0) {
       failures.push(...issues);
     } else {
@@ -369,81 +220,85 @@ function importedFiles(start) {
 }
 
 function importedFileStats(start, pureVocabularyLeaves) {
-  const files = importedFiles(start);
-  let pureVocabularyLeafCount = 0;
-  for (const file of files) {
-    if (pureVocabularyLeaves.has(file)) pureVocabularyLeafCount += 1;
-  }
-  return {
-    counted: files.size - pureVocabularyLeafCount,
-    pureVocabularyLeafCount,
-    total: files.size,
-  };
+  const files = [...importedFiles(start)];
+  const counted = files.filter((file) => !pureVocabularyLeaves.has(file));
+  return { counted, pureVocabularyLeafCount: files.length - counted.length };
 }
 
-function formatImportStats(stats) {
-  if (stats.pureVocabularyLeafCount === 0) return `${stats.counted} files`;
-  return `${stats.counted} counted files plus ${stats.pureVocabularyLeafCount} pure vocabulary leaves (${stats.total} total)`;
-}
-
-function findForbiddenImportPaths(root, start) {
-  const found = [];
-  const stack = [{ file: start, chain: [start] }];
-  const visited = new Set();
-  while (stack.length) {
-    const { file, chain } = stack.pop();
-    if (visited.has(file) || !fs.existsSync(file)) continue;
-    visited.add(file);
-    for (const dep of depsOf(file)) {
-      const depChain = [...chain, dep];
-      const reason = forbiddenReason(root, dep);
-      if (reason) {
-        found.push({ chain: depChain, reason });
-        continue;
-      }
-      stack.push({ file: dep, chain: depChain });
-    }
-  }
-  return found;
+function formatImportStats({ counted, pureVocabularyLeafCount }) {
+  if (pureVocabularyLeafCount === 0) return `${counted.length} files`;
+  return `${counted.length} counted files plus ${pureVocabularyLeafCount} pure vocabulary leaves (${counted.length + pureVocabularyLeafCount} total)`;
 }
 
 function formatImportPath(root, chain) {
   return chain.map((file) => toRepoPath(root, file)).join(" -> ");
 }
 
+const MISSING_FILE = "does not exist";
+
+// Why a driver may not reach this file, or undefined.
+function impurityOf(root, file) {
+  if (toRepoPath(root, file) === MODEL_FILE) return "is the model file";
+  if (!fs.existsSync(file)) return MISSING_FILE;
+  const declarations = runtimeDeclarations(fs.readFileSync(file, "utf8"));
+  if (declarations.length === 0) return undefined;
+  return `has ${declarations.join(", ")}`;
+}
+
+// One finding, with the shortest import chain, for each impure file that the driver reaches.
+function findForbiddenImports(root, driver) {
+  const found = [];
+  const queue = [[driver]];
+  const visited = new Set([driver]);
+  for (const chain of queue) {
+    for (const dep of depsOf(chain[chain.length - 1])) {
+      if (visited.has(dep)) continue;
+      visited.add(dep);
+      const next = [...chain, dep];
+      const reason = impurityOf(root, dep);
+      if (reason) found.push({ chain: next, reason });
+      else queue.push(next);
+    }
+  }
+  return found;
+}
+
+function formatForbiddenImport(root, base, { chain, reason }) {
+  const culprit = toRepoPath(root, chain[chain.length - 1]);
+  const finding = `${base}: forbidden import: ${culprit} ${reason} (path: ${formatImportPath(root, chain)}).`;
+  if (reason === MISSING_FILE) return `${finding} Correct the import path.`;
+  return `${finding} A driver may import a module only if nothing it reaches has var, action or run, or is ${path.basename(MODEL_FILE)}. Move the rule you need into a module that meets this, and import it from both sides.`;
+}
+
+function formatOverBudget(root, base, stats) {
+  const counted = stats.counted.map((file) => toRepoPath(root, file)).sort();
+  return `${base}: imports ${formatImportStats(stats)} (counted budget ${BUDGET_FILES}). Import a smaller owner of the rule, or move the rule into a small core. These files count: ${counted.join(", ")}.`;
+}
+
 function checkMbtDriverClosure(root) {
   const pkgs = path.join(root, "packages");
   const { valid: pureVocabularyLeaves, failures: pureVocabularyFailures } =
     validPureVocabularyLeaves(root);
-  const failures = [
-    ...validateAllowlistEntries(),
-    ...pureVocabularyFailures,
-    ...validateConfiguredBattleRuntimeLeaves(root),
-  ];
+  const failures = [...validateAllowlistEntries(), ...pureVocabularyFailures];
   const graduated = [];
   const seenAllowed = new Set();
   for (const driver of listDrivers(pkgs)) {
     const base = path.basename(driver);
     const stats = importedFileStats(driver, pureVocabularyLeaves);
-    const forbiddenPaths = findForbiddenImportPaths(root, driver);
+    const overBudget = stats.counted.length > BUDGET_FILES;
+    const forbidden = findForbiddenImports(root, driver);
     if (base in ALLOWLIST) {
       seenAllowed.add(base);
-      if (stats.counted <= BUDGET_FILES && forbiddenPaths.length === 0) {
+      if (!overBudget && forbidden.length === 0) {
         graduated.push(
           `${base}: now imports ${formatImportStats(stats)} (counted budget ${BUDGET_FILES}) and has no forbidden imports. Remove it from ALLOWLIST to lock the win.`,
         );
       }
-    } else {
-      if (stats.counted > BUDGET_FILES) {
-        failures.push(
-          `${base}: imports ${formatImportStats(stats)} (counted budget ${BUDGET_FILES}). Compose over leaf modules, not barrels/behaviour. If unavoidable, add to ALLOWLIST with a classification and rationale.`,
-        );
-      }
-      for (const { chain, reason } of forbiddenPaths) {
-        failures.push(
-          `${base}: forbidden ${reason} import path: ${formatImportPath(root, chain)}. Compose over leaf modules, not barrels/behaviour. If unavoidable, add to ALLOWLIST with a classification and rationale.`,
-        );
-      }
+      continue;
+    }
+    if (overBudget) failures.push(formatOverBudget(root, base, stats));
+    for (const finding of forbidden) {
+      failures.push(formatForbiddenImport(root, base, finding));
     }
   }
   for (const base of Object.keys(ALLOWLIST)) {
@@ -509,18 +364,10 @@ function fixtureModuleName(rel) {
   return path.basename(rel, ".qnt").replace(/[^A-Za-z0-9]/g, "_");
 }
 
-function writeConfiguredLeafFixtures(root) {
-  const configuredLeaves = [
-    ...Array.from(PURE_VOCABULARY_LEAF_MODULES.keys()),
-    ...Array.from(
-      BATTLE_RUNTIME_LEAF_MODULES,
-      (base) => `packages/battle-runtime/${base}`,
-    ),
-  ];
-  for (const rel of configuredLeaves) {
+function writeVocabularyLeafFixtures(root) {
+  for (const rel of PURE_VOCABULARY_LEAF_MODULES.keys()) {
     const file = repoPathToFile(root, rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    if (fs.existsSync(file)) continue;
     fs.writeFileSync(
       file,
       `module ${fixtureModuleName(rel)} { type FixtureLeaf = FixtureLeaf }\n`,
@@ -528,43 +375,197 @@ function writeConfiguredLeafFixtures(root) {
   }
 }
 
+// Writes a battle-runtime fixture module that imports the named siblings.
+function writeBattleFixture(root, name, { imports = [], body = [] } = {}) {
+  fs.writeFileSync(
+    path.join(root, "packages/battle-runtime", `${name}.qnt`),
+    [
+      `module ${fixtureModuleName(name)} {`,
+      ...imports.map((dep) => `  import x.* from "./${dep}"`),
+      ...body.map((line) => `  ${line}`),
+      "}",
+      "",
+    ].join("\n"),
+  );
+}
+
+// Failures of a tree holding exactly these battle modules and one driver.
+function fixtureDriverFailures(modules, driverImports) {
+  let failures;
+  withFixtureRoot((root) => {
+    writeVocabularyLeafFixtures(root);
+    for (const [name, spec] of Object.entries(modules)) {
+      writeBattleFixture(root, name, spec);
+    }
+    writeBattleFixture(root, "fixture.mbt", { imports: driverImports });
+    failures = checkMbtDriverClosure(root).failures;
+  });
+  return failures;
+}
+
+function expectFailures(label, failures, expected) {
+  if (
+    failures.length !== expected.length ||
+    expected.some((prefix, index) => !failures[index].startsWith(prefix))
+  ) {
+    throw new Error(
+      `Self-test failed: ${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(failures)}`,
+    );
+  }
+}
+
+function runImportRuleSelfTest() {
+  const br = "packages/battle-runtime";
+  const forbidden = (culprit, reason, chain) =>
+    `fixture.mbt.qnt: forbidden import: ${br}/${culprit}.qnt ${reason} (path: ${["fixture.mbt", ...chain].map((name) => `${br}/${name}.qnt`).join(" -> ")}).`;
+  for (const declaration of ["var x: int", "action a = true", "run r = a"]) {
+    const keyword = declaration.split(" ")[0];
+    expectFailures(
+      `${keyword} reached directly`,
+      fixtureDriverFailures({ impure: { body: [declaration] } }, ["impure"]),
+      [forbidden("impure", `has ${keyword}`, ["impure"])],
+    );
+  }
+  expectFailures(
+    "declaration sharing a line with other code",
+    fixtureDriverFailures({ impure: { body: ["type T = T  var x: T"] } }, [
+      "impure",
+    ]),
+    [forbidden("impure", "has var", ["impure"])],
+  );
+  expectFailures(
+    "impure module reached through another module",
+    fixtureDriverFailures(
+      { middle: { imports: ["impure"] }, impure: { body: ["var x: int"] } },
+      ["middle"],
+    ),
+    [forbidden("impure", "has var", ["middle", "impure"])],
+  );
+  // Quint reads all of these as an import of ./impure.
+  for (const from of [
+    'from  "./impure"',
+    'from\t"./impure"',
+    'from\n    "./impure"',
+    'from /* here */ "./impure"',
+    'from"./impure"',
+    'from "impure"',
+  ]) {
+    expectFailures(
+      `import written as ${JSON.stringify(from)}`,
+      fixtureDriverFailures(
+        {
+          middle: { body: [`import x.* ${from}`] },
+          impure: { body: ["var x: int"] },
+        },
+        ["middle"],
+      ),
+      [forbidden("impure", "has var", ["middle", "impure"])],
+    );
+  }
+  expectFailures(
+    "path with a space and a plus sign",
+    fixtureDriverFailures({ "im pure+1": { body: ["var x: int"] } }, [
+      "im pure+1",
+    ]),
+    [forbidden("im pure+1", "has var", ["im pure+1"])],
+  );
+  expectFailures(
+    "impure module outside the battle package",
+    fixtureDriverFailures({ "../impure": { body: ["var x: int"] } }, [
+      "../impure",
+    ]),
+    [
+      `fixture.mbt.qnt: forbidden import: packages/impure.qnt has var (path: ${br}/fixture.mbt.qnt -> packages/impure.qnt).`,
+    ],
+  );
+  const [missing, ...others] = fixtureDriverFailures({}, ["absent"]);
+  expectFailures(
+    "missing file",
+    [missing, ...others],
+    [forbidden("absent", "does not exist", ["absent"])],
+  );
+  if (!missing.endsWith("Correct the import path.")) {
+    throw new Error(`Self-test failed: missing file advice: ${missing}`);
+  }
+  const model = { "battle-runtime-model": {} };
+  expectFailures(
+    "model file reached directly",
+    fixtureDriverFailures(model, ["battle-runtime-model"]),
+    [
+      forbidden("battle-runtime-model", "is the model file", [
+        "battle-runtime-model",
+      ]),
+    ],
+  );
+  expectFailures(
+    "model file reached through another module",
+    fixtureDriverFailures(
+      { ...model, middle: { imports: ["battle-runtime-model"] } },
+      ["middle"],
+    ),
+    [
+      forbidden("battle-runtime-model", "is the model file", [
+        "middle",
+        "battle-runtime-model",
+      ]),
+    ],
+  );
+  expectFailures(
+    "var, action and run in comments and strings",
+    fixtureDriverFailures(
+      {
+        pure: {
+          body: [
+            "// var x: int",
+            "/*",
+            "var y: int",
+            "action a = true",
+            "*/",
+            'pure val label = "// not a comment: var action run"',
+            'pure val multiline = "',
+            "run r",
+            '"',
+          ],
+        },
+      },
+      ["pure"],
+    ),
+    [],
+  );
+  expectFailures(
+    "comment opener inside a string does not hide a declaration",
+    fixtureDriverFailures(
+      { impure: { body: ['pure val s = "/*"', "var x: int", "// */"] } },
+      ["impure"],
+    ),
+    [forbidden("impure", "has var", ["impure"])],
+  );
+  // A chain of `size` modules, imported through its head.
+  const chainOf = (size) =>
+    Object.fromEntries(
+      Array.from({ length: size }, (_, index) => [
+        `link-${index}`,
+        { imports: index + 1 < size ? [`link-${index + 1}`] : [] },
+      ]),
+    );
+  expectFailures("8 files", fixtureDriverFailures(chainOf(8), ["link-0"]), []);
+  const overBudget = fixtureDriverFailures(chainOf(9), ["link-0"]);
+  expectFailures("9 files", overBudget, [
+    "fixture.mbt.qnt: imports 9 files (counted budget 8).",
+  ]);
+  for (let index = 0; index < 9; index += 1) {
+    if (!overBudget[0].includes(`${br}/link-${index}.qnt`)) {
+      throw new Error(
+        `Self-test failed: over-budget failure does not name link-${index}`,
+      );
+    }
+  }
+}
+
 function runSelfTest() {
+  runImportRuleSelfTest();
   withFixtureRoot((fixtureRoot) => {
-    writeConfiguredLeafFixtures(fixtureRoot);
     const runtimeDir = path.join(fixtureRoot, "packages/battle-runtime");
-    const ruleCoreDir = path.join(
-      fixtureRoot,
-      "packages/shared-algebras/proofs/rule-core",
-    );
-    fs.mkdirSync(ruleCoreDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(runtimeDir, "battle-runtime-model.qnt"),
-      "module battleRuntimeModel { type Fixture = Fixture }\n",
-    );
-    fs.writeFileSync(
-      path.join(runtimeDir, "fixture-forbidden-model.mbt.qnt"),
-      [
-        "module fixtureForbiddenModelMbt {",
-        '  import battleRuntimeModel.* from "./battle-runtime-model"',
-        "}",
-        "",
-      ].join("\n"),
-    );
-    const { failures } = checkMbtDriverClosure(fixtureRoot);
-    const expectedPath =
-      "fixture-forbidden-model.mbt.qnt: forbidden battle-runtime type-model barrel import path: packages/battle-runtime/fixture-forbidden-model.mbt.qnt -> packages/battle-runtime/battle-runtime-model.qnt.";
-    if (!failures.some((failure) => failure.startsWith(expectedPath))) {
-      throw new Error(
-        `Self-test failed: expected semantic forbidden import failure, got ${JSON.stringify(failures)}`,
-      );
-    }
-    if (
-      failures.some((failure) => failure.includes("imports 1 files (budget"))
-    ) {
-      throw new Error(
-        `Self-test failed: forbidden import fixture failed only by closure count, got ${JSON.stringify(failures)}`,
-      );
-    }
     fs.writeFileSync(
       path.join(runtimeDir, "fixture-forbidden-protocol-storage.mbt.qnt"),
       [
@@ -624,7 +625,7 @@ function runSelfTest() {
     }
   });
   withFixtureRoot((fixtureRoot) => {
-    writeConfiguredLeafFixtures(fixtureRoot);
+    writeVocabularyLeafFixtures(fixtureRoot);
     const runtimeDir = path.join(fixtureRoot, "packages/battle-runtime");
     const ruleCoreDir = path.join(
       fixtureRoot,
@@ -641,7 +642,7 @@ function runSelfTest() {
         "",
       ].join("\n"),
     );
-    for (let index = 0; index < 9; index += 1) {
+    for (let index = 0; index <= BUDGET_FILES; index += 1) {
       fs.writeFileSync(
         path.join(ruleCoreDir, `counted-${index}.qnt`),
         `module counted${index} { type Counted${index} = Counted${index} }\n`,
@@ -657,9 +658,12 @@ function runSelfTest() {
     ];
     fs.writeFileSync(
       path.join(runtimeDir, "fixture-pure-vocabulary-budget.mbt.qnt"),
-      ["module fixturePureVocabularyBudgetMbt {", ...imports(8), "}", ""].join(
-        "\n",
-      ),
+      [
+        "module fixturePureVocabularyBudgetMbt {",
+        ...imports(BUDGET_FILES),
+        "}",
+        "",
+      ].join("\n"),
     );
     const passingResult = checkMbtDriverClosure(fixtureRoot);
     if (passingResult.failures.length > 0) {
@@ -669,15 +673,18 @@ function runSelfTest() {
     }
     fs.writeFileSync(
       path.join(runtimeDir, "fixture-pure-vocabulary-budget.mbt.qnt"),
-      ["module fixturePureVocabularyBudgetMbt {", ...imports(9), "}", ""].join(
-        "\n",
-      ),
+      [
+        "module fixturePureVocabularyBudgetMbt {",
+        ...imports(BUDGET_FILES + 1),
+        "}",
+        "",
+      ].join("\n"),
     );
     const countedFailure = checkMbtDriverClosure(fixtureRoot);
     if (
       !countedFailure.failures.some((failure) =>
         failure.includes(
-          "imports 9 counted files plus 1 pure vocabulary leaves (10 total)",
+          `imports ${BUDGET_FILES + 1} counted files plus 1 pure vocabulary leaves (${BUDGET_FILES + 2} total)`,
         ),
       )
     ) {
@@ -707,42 +714,8 @@ function runSelfTest() {
       );
     }
   });
-  withFixtureRoot((fixtureRoot) => {
-    writeConfiguredLeafFixtures(fixtureRoot);
-    const runtimeDir = path.join(fixtureRoot, "packages/battle-runtime");
-    fs.writeFileSync(
-      path.join(runtimeDir, "battle-runtime-fill-kinds.qnt"),
-      [
-        "module battleRuntimeFillKinds {",
-        "  action notLeaf = true",
-        "}",
-        "",
-      ].join("\n"),
-    );
-    fs.writeFileSync(
-      path.join(runtimeDir, "fixture-impure-battle-leaf.mbt.qnt"),
-      [
-        "module fixtureImpureBattleLeafMbt {",
-        '  import battleRuntimeFillKinds.* from "./battle-runtime-fill-kinds"',
-        "}",
-        "",
-      ].join("\n"),
-    );
-    const impureBattleLeafResult = checkMbtDriverClosure(fixtureRoot);
-    if (
-      !impureBattleLeafResult.failures.some((failure) =>
-        failure.includes(
-          "packages/battle-runtime/battle-runtime-fill-kinds.qnt: battle-runtime leaf module must not contain action declarations",
-        ),
-      )
-    ) {
-      throw new Error(
-        `Self-test failed: expected invalid battle-runtime leaf to fail, got ${JSON.stringify(impureBattleLeafResult.failures)}`,
-      );
-    }
-  });
   console.log(
-    "MBT driver closure, leaf whitelist purity, and forbidden witness storage self-test OK.",
+    "MBT driver closure, import purity, and forbidden witness storage self-test OK.",
   );
 }
 

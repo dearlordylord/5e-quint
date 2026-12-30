@@ -20,7 +20,10 @@ import type {
 } from "./battle-state-execution.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
-import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
+import {
+  combatantStateSenses,
+  grantedSense,
+} from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
   gatherObserverFacts,
@@ -29,8 +32,9 @@ import {
   type BattleObserverSense,
   type BattleObserverSenses,
   type ObserverLocationDecision,
-  type ObserverSightSpatialFacts,
+  type ObserverLocationSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
+import { combatantStatBlockPresentation } from "./battle-runtime-context.ts";
 import type {
   BattleRuntimeContext,
   BattleRuntimeSession,
@@ -161,7 +165,7 @@ export function combatantSightOfTarget(input: {
   readonly session: BattleRuntimeSession;
   readonly observerId: CombatantId;
   readonly targetId: CombatantId;
-  readonly spatial?: ObserverSightSpatialFacts;
+  readonly spatial?: ObserverLocationSpatialFacts;
 }): ObserverLocationDecision {
   const { state } = input.session;
   const facts = gatherObserverSightFacts({
@@ -191,7 +195,7 @@ export function battleObserverSensesForContext(
 }
 
 function combatantSpecialSenses(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
@@ -227,6 +231,7 @@ function longestSenses(
         (other, otherIndex) =>
           other.kind === sense.kind &&
           other.qualifier === sense.qualifier &&
+          other.requiresContactWith === sense.requiresContactWith &&
           (other.rangeFeet > sense.rangeFeet ||
             (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
       ),
@@ -273,7 +278,7 @@ function passiveFeatureSenses(
   }
   return battleUnitPassiveGrants({ unit, speciesLineageId }).flatMap((grant) =>
     grant.kind === "grant_sense" && grant.rangeFeet > 0
-      ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
+      ? [grantedSense(grant)]
       : [],
   );
 }
@@ -295,7 +300,7 @@ function combatantCommunicationProjection(
       },
     };
   }
-  const presentation = context.statBlocks.get(combatant.combatantId);
+  const presentation = combatantStatBlockPresentation(context, combatant);
   if (presentation === undefined) {
     return {
       kind: "statBlockCommunicationText",

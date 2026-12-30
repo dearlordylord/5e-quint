@@ -44,18 +44,25 @@ module battleRuntimeHeldLightEmitterTests {
       goblin: { ...lit.goblin, reactionAvailable: false },
     }
     val hit = resolveProduceFlameHurl(nextTurn, 15, 10, 5, true)
+    val missed = resolveProduceFlameHurl(nextTurn, 5, 2, 5, true)
+    val again = resolveProduceFlameHurl({ ...hit, actionAvailable: true }, 15, 10, 3, true)
     all {
       assert(unlit == initialState),
+      assert(missed.goblin.hp == nextTurn.goblin.hp),
+      assert(not(missed.actionAvailable)),
+      assert(battleRuntimeLightEmitters(missed) == battleRuntimeLightEmitters(nextTurn)),
+      assert(again.goblin.hp == 2),
+      assert(battleRuntimeLightEmitters(again) == battleRuntimeLightEmitters(nextTurn)),
       assert(hit.goblin.hp == 5),
       assert(not(hit.actionAvailable)),
-      assert(not(activeEffectsContainProduceFlameHeldLight(hit.fighter.activeEffects))),
-      assert(not(battleRuntimeLightEmitters(hit).contains(produceFlameHeldLightEmitter(produceFlameDurationTicks)))),
+      assert(activeEffectsContainProduceFlameHeldLight(hit.fighter.activeEffects)),
+      assert(battleRuntimeLightEmitters(hit).contains(produceFlameHeldLightEmitter(produceFlameDurationTicks))),
       assert(spellAttackDamageType(ProduceFlameHurlSpellAttack) == Fire),
       assert(spellAttackDamageActiveEffects(ProduceFlameHurlSpellAttack) == Set()),
     }
   }
 
-  run test_produce_flame_hurl_attack_hit_reaction_window_ends_held_light = {
+  run test_produce_flame_hurl_attack_hit_reaction_window_retains_held_light = {
     val lit = resolveProduceFlameHeldLight(initialState)
     val nextTurn = {
       ...lit,
@@ -68,8 +75,8 @@ module battleRuntimeHeldLightEmitterTests {
       assert(pendingReactionFrame(awaiting.interruptStack[0]) == HasPendingReactionFrame({
         request: AttackHitShieldReactionRequest(ShieldResumesProduceFlameHurl),
       })),
-      assert(not(activeEffectsContainProduceFlameHeldLight(awaiting.fighter.activeEffects))),
-      assert(not(battleRuntimeLightEmitters(awaiting).contains(produceFlameHeldLightEmitter(produceFlameDurationTicks)))),
+      assert(activeEffectsContainProduceFlameHeldLight(awaiting.fighter.activeEffects)),
+      assert(battleRuntimeLightEmitters(awaiting).contains(produceFlameHeldLightEmitter(produceFlameDurationTicks))),
     }
   }
 

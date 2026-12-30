@@ -63,6 +63,7 @@ import {
   spendSpellCastResources,
 } from "./spells-resolve-resources.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollForDamageRoll,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -73,6 +74,7 @@ import {
   spellObjectDamageByType,
   objectDamageComponentsFromMap,
   objectDamageOutcomeFromComponents,
+  spellAttackIgnitesObject,
   spellObjectIgnitionFact,
   spellObjectTargetFact,
   admitSpellObjectTargetSight,
@@ -83,7 +85,6 @@ import {
   type RuntimeExecutableDamageSpellProcedure,
 } from "./spells-holes-fills.ts";
 import type { SpellFillSet } from "./spells-resolve-fill-set.ts";
-import { endHeldLightSpellEffect } from "./spells-holes-fills.ts";
 
 type SpellProcedureActionCostOverride = "magicAction" | "bonusAction";
 
@@ -136,16 +137,6 @@ type ObjectTargetSpellAttackCoreResult =
       readonly objectDamages: readonly BattleObjectDamageOutcome[];
       readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
     };
-
-export function stateAfterResolvedHeldLightHurl(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation,
-): BattleState {
-  return invocation.procedure === "heldLightHurl"
-    ? endHeldLightSpellEffect(state, actorId, invocation)
-    : state;
-}
 
 export function resolveDirectCastObjectTarget(
   input: DirectCastObjectTargetInput,
@@ -244,23 +235,21 @@ function resolveObjectTargetSpellAttackCore(
     );
   }
   const sightFact = sight.success;
-  const ignitionFact =
-    input.invocation.procedure === "spellAttackDamage" &&
-    input.invocation.objectHitEffect.kind === "igniteFlammableUnattended"
-      ? spellObjectIgnitionFact(
-          input.fillSet.objectTarget.spatialFacts.filter(
-            (
-              fact,
-            ): fact is Extract<
-              (typeof input.fillSet.objectTarget.spatialFacts)[number],
-              { readonly kind: "spellObjectIgnition" }
-            > => fact.kind === "spellObjectIgnition",
-          ),
-          input.actorId,
-          input.fillSet.objectTarget.objectId,
-          input.invocation,
-        )
-      : null;
+  const ignitionFact = spellAttackIgnitesObject(input.invocation)
+    ? spellObjectIgnitionFact(
+        input.fillSet.objectTarget.spatialFacts.filter(
+          (
+            fact,
+          ): fact is Extract<
+            (typeof input.fillSet.objectTarget.spatialFacts)[number],
+            { readonly kind: "spellObjectIgnition" }
+          > => fact.kind === "spellObjectIgnition",
+        ),
+        input.actorId,
+        input.fillSet.objectTarget.objectId,
+        input.invocation,
+      )
+    : null;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (objectTargetIgnitionFactIsMissing(input, ignitionFact)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -420,11 +409,7 @@ function resolveObjectTargetSpellAttackCore(
   if (!hit) {
     return {
       tag: "terminal",
-      state: stateAfterResolvedHeldLightHurl(
-        postAttackHitUsesState,
-        input.actorId,
-        input.invocation,
-      ),
+      state: postAttackHitUsesState,
       objectDamages: [],
       objectIgnitions: [],
     };
@@ -531,7 +516,10 @@ function resolveObjectTargetSpellAttackCore(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -576,11 +564,7 @@ function resolveObjectTargetSpellAttackCore(
 
   return {
     tag: "terminal",
-    state: stateAfterResolvedHeldLightHurl(
-      lit,
-      input.actorId,
-      input.invocation,
-    ),
+    state: lit,
     objectDamages: [objectDamage],
     objectIgnitions,
   };
@@ -607,11 +591,7 @@ function objectTargetIgnitionFactIsMissing(
   input: ObjectTargetSpellAttackCoreInput,
   ignitionFact: ReturnType<typeof spellObjectIgnitionFact>,
 ): boolean {
-  return (
-    input.invocation.procedure === "spellAttackDamage" &&
-    input.invocation.objectHitEffect.kind === "igniteFlammableUnattended" &&
-    ignitionFact === null
-  );
+  return spellAttackIgnitesObject(input.invocation) && ignitionFact === null;
 }
 
 function resolvedObjectTargetSpellAttackResult(input: {

@@ -51,6 +51,7 @@ import {
   statBlockTraitConstantConditions,
   statBlockTraitGivesAutomaticMagicDefense,
   statBlockTraitGivesOpportunityAttackReactionPerExtraHead,
+  statBlockTraitSummonerHealingLinkRangeFeet,
   statBlockTraitMultipleHeads,
   statBlockTraitGivesReactionOnEveryTurn,
   statBlockTraitSaveDamageReplacements,
@@ -325,8 +326,27 @@ function runtimeProjection(
   };
 }
 
-function runtimeStatBlockProjection(
-  source: StandaloneStatBlock,
+/** What a creature's Stat Block says about it, apart from what it does. */
+export type StatBlockFactsSource = Pick<
+  StandaloneStatBlock,
+  | "abilityScores"
+  | "ac"
+  | "creatureType"
+  | "hp"
+  | "immunities"
+  | "initiative"
+  | "passivePerception"
+  | "resistances"
+  | "saveProficiencies"
+  | "savingThrowModifiers"
+  | "senses"
+  | "skillModifiers"
+  | "traits"
+  | "vulnerabilities"
+>;
+
+export function runtimeStatBlockProjection(
+  source: StatBlockFactsSource,
   size: Size,
   speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>,
 ): BattleStatBlockExecutionSource["statBlock"] {
@@ -357,6 +377,10 @@ function runtimeStatBlockProjection(
     ),
     opportunityAttackReactionPerExtraHead:
       statBlockTraitGivesOpportunityAttackReactionPerExtraHead(source.traits),
+    ...optionalProperty(
+      "summonerHealingLinkRangeFeet",
+      statBlockTraitSummonerHealingLinkRangeFeet(source.traits),
+    ),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),
@@ -604,7 +628,7 @@ function presentationProjection(
   };
 }
 
-function authoredTraitPresentations(
+export function authoredTraitPresentations(
   traits: readonly NonNullable<StandaloneStatBlock["traits"]>[number][],
 ): readonly BattleStatBlockAuthoredTraitPresentation[] {
   return traits.map((trait) => ({

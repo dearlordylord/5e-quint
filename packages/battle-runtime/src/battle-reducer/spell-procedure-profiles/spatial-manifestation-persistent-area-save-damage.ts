@@ -188,6 +188,7 @@ function isUnconditionalSave(effect: SpatialManifestationSaveGate): boolean {
   return (
     effect.attachment === undefined &&
     effect.saveApplication === undefined &&
+    effect.target === undefined &&
     effect.targetVisibility === undefined
   );
 }
@@ -436,11 +437,9 @@ export function resolveSpatialManifestationPersistentArea(
   input: SpellProcedureProfileResolveInput<SpatialManifestationSpellInvocation>,
 ): BattleResolutionResult {
   return resolveSpatialManifestationPersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
+    ...input,
     invocation:
       input.invocation as BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
-    fillSet: input.fillSet,
   });
 }
 

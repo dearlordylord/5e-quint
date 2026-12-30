@@ -1,3 +1,4 @@
+import { isMovementNotTaken } from "./movement-holes.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
@@ -19,6 +20,7 @@ import { Match } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES BATTLE.COMMAND.OPTION_AND_NEXT_TURN BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
+import type { StatBlockId } from "@dnd/shared/game-facts";
 import type { Condition, MovementFeet } from "@dnd/shared/types";
 import type { Ability, Skill } from "@dnd/surface/surface/types";
 import {
@@ -44,6 +46,7 @@ import {
   type BattleTargetSpatialFact,
   type BattleState,
   type TriggeredUseFills,
+  type BattleNotTakenFill,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
@@ -90,6 +93,7 @@ import {
   spellAttackSequencePartTargetHoleId,
   compelledBehaviorOptionChoiceHoleId,
   spellCurseChoiceHoleId,
+  spellShapeShiftFormChoiceHoleId,
   isSpellDamageHoleIdFor,
   offersSpellDamageTypeChoice,
   spellDamageTypeChoiceHole,
@@ -118,6 +122,7 @@ import {
   spatialMeleeSpellAttackProxyPositionInvalidReason,
   spellTargetRequiresAttackRollRelationshipFact,
   spellAttackRequiresExactDistance,
+  isTargetNotTaken,
 } from "./spells-targeting.ts";
 import {
   qualifyRangedAttackEnemyProximity,
@@ -245,6 +250,11 @@ function isSpellAttackSequenceObjectTargetSpatialFact(
 
 export type SpellCastReactionFact = BattleSpellCastReactionFact;
 
+type TeleportationFill = Extract<
+  BattleFill,
+  { readonly kind: "teleportDestination" | "accompaniedTeleportation" }
+>;
+
 export type SpellFillSet =
   | {
       readonly tag: "ok";
@@ -329,6 +339,7 @@ export type SpellFillSet =
         | BattleCompelledBehaviorOption
         | undefined;
       readonly spellCurseChoice: SpellCurse | undefined;
+      readonly spellShapeShiftFormChoice: StatBlockId | undefined;
       readonly selfTransformationModeChoice:
         | SelfTransformationModeKind
         | undefined;
@@ -337,9 +348,6 @@ export type SpellFillSet =
         | MovementFeet
         | undefined;
       readonly areaChoice: BattleSpellAreaIdentityChoice | undefined;
-      readonly teleportDestination:
-        | Extract<BattleFill, { readonly kind: "teleportDestination" }>
-        | undefined;
       readonly spatialMeleeSpellAttackProxyPosition:
         | BattleSpatialMeleeSpellAttackProxyPosition
         | undefined;
@@ -369,6 +377,7 @@ export type SpellFillSet =
         | undefined;
       readonly movement:
         | Extract<BattleFill, { readonly kind: "movement" }>
+        | BattleNotTakenFill
         | undefined;
       readonly spellDamageReductionRolls: readonly Extract<
         BattleFill,
@@ -435,16 +444,30 @@ function partitionSpellTemporaryHitPointChoices(
 }
 
 // The procedures whose cast takes the table's area choice fill.
-function takesSpellAreaChoiceFill(invocation: RuntimeSpellProcedure) {
-  return (
-    invocation.procedure === "persistentAreaTrait" ||
-    invocation.procedure === "magicalDarknessPointOrigin" ||
-    invocation.procedure === "magicSuppressionEmanation" ||
-    invocation.procedure === "persistentAreaSaveDamage" ||
-    invocation.procedure === "areaMovementDistanceDamage" ||
-    invocation.procedure === "persistentAreaSaveComposite" ||
-    invocation.procedure === "persistentAreaSaveConditionEscape" ||
-    invocation.procedure === "repeatableAreaSaveDamage"
+const SPELL_AREA_CHOICE_PROCEDURES = [
+  "persistentAreaTrait",
+  "magicalDarknessPointOrigin",
+  "creatureTypeWardedArea",
+  "sunlightEmission",
+  "soundlessArea",
+  "movementCostArea",
+  "illusoryImage",
+  "magicSuppressionEmanation",
+  "persistentAreaSaveDamage",
+  "areaMovementDistanceDamage",
+  "persistentAreaSaveComposite",
+  "persistentAreaSaveConditionEscape",
+  "repeatableAreaSaveDamage",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+
+function takesSpellAreaChoiceFill(
+  invocation: RuntimeSpellProcedure,
+): invocation is Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof SPELL_AREA_CHOICE_PROCEDURES)[number] }
+> {
+  return SPELL_AREA_CHOICE_PROCEDURES.some(
+    (procedure) => procedure === invocation.procedure,
   );
 }
 
@@ -465,8 +488,47 @@ function castLeavesFillToItsStrike(
 
 type SpellActChoiceFill = Extract<
   BattleFill,
-  { readonly kind: "compelledBehaviorOptionChoice" | "spellCurseChoice" }
+  {
+    readonly kind:
+      | "compelledBehaviorOptionChoice"
+      | "spellCurseChoice"
+      | "spellShapeShiftFormChoice";
+  }
 >;
+
+type SpellActChoices = {
+  readonly [Fill in SpellActChoiceFill as Fill["kind"]]?: Fill["value"];
+};
+
+function isSpellActChoiceFill(fill: BattleFill): fill is SpellActChoiceFill {
+  return (
+    fill.kind === "compelledBehaviorOptionChoice" ||
+    fill.kind === "spellCurseChoice" ||
+    fill.kind === "spellShapeShiftFormChoice"
+  );
+}
+
+function withSpellActChoice(
+  choices: SpellActChoices,
+  fill: SpellActChoiceFill,
+): SpellActChoices {
+  return Match.value(fill).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      compelledBehaviorOptionChoice: ({ value }) => ({
+        ...choices,
+        compelledBehaviorOptionChoice: value,
+      }),
+      spellCurseChoice: ({ value }) => ({
+        ...choices,
+        spellCurseChoice: value,
+      }),
+      spellShapeShiftFormChoice: ({ value }) => ({
+        ...choices,
+        spellShapeShiftFormChoice: value,
+      }),
+    }),
+  );
+}
 
 /** The hole of one of these choices that the spell act asks, if it asks any. */
 function spellActChoiceHole(
@@ -476,6 +538,12 @@ function spellActChoiceHole(
     return {
       kind: "compelledBehaviorOptionChoice",
       holeId: compelledBehaviorOptionChoiceHoleId(invocation),
+    };
+  }
+  if (invocation.procedure === "saveGatedShapeShift") {
+    return {
+      kind: "spellShapeShiftFormChoice",
+      holeId: spellShapeShiftFormChoiceHoleId(invocation),
     };
   }
   return invocation.procedure === "saveGatedCurse"
@@ -492,6 +560,7 @@ function spellActChoiceFillIssue(
   const label = {
     compelledBehaviorOptionChoice: "Compelled-behavior option choice",
     spellCurseChoice: "Curse choice",
+    spellShapeShiftFormChoice: "Beast form choice",
   }[fill.kind];
   const hole = spellActChoiceHole(invocation);
   /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a wrong-kind or wrong-hole fill. */
@@ -503,6 +572,35 @@ function spellActChoiceFillIssue(
   }
   /* v8 ignore stop -- @preserve */
   return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
+}
+
+const isTeleportationFill = (fill: BattleFill): fill is TeleportationFill =>
+  fill.kind === "teleportDestination" ||
+  fill.kind === "accompaniedTeleportation";
+
+/** The blocked arrival checks the order, with everything else its damage asks. */
+const ordersBlockedArrivalDamage = (
+  { procedure }: RuntimeSpellProcedure,
+  { kind }: BattleFill,
+): boolean =>
+  procedure === "accompaniedTeleportation" &&
+  kind === "simultaneousDamageOrder";
+
+/** Why the fill can't be the teleport the spell act asks for. */
+function teleportationFillIssue(
+  invocation: RuntimeSpellProcedure,
+  fill: TeleportationFill,
+  earlierFill: TeleportationFill | undefined,
+): string | undefined {
+  const procedure =
+    fill.kind === "teleportDestination" ? "selfTeleport" : fill.kind;
+  /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a wrong-kind or duplicate fill. */
+  if (invocation.procedure !== procedure)
+    return "Teleport destination does not match this spell act.";
+  if (earlierFill !== undefined)
+    return "Teleport destination was filled twice.";
+  /* v8 ignore stop -- @preserve */
+  return undefined;
 }
 
 /** Whether a fill names the creatures this spell's caster protects from its save. */
@@ -518,6 +616,56 @@ function fillsSaveProtectedTargets(
       fill.holeId === spellSaveProtectedCreaturesHoleId(invocation))
   );
 }
+
+/**
+ * The answers of a spell's act that other steps of its procedure read: who is an
+ * enemy, whether a warded or suppressed cast fails, that a spectral force makes
+ * no attack, and which creatures a spell brings.
+ */
+function isReadElsewhere(
+  fill: BattleFill,
+  { procedure }: RuntimeSpellProcedure,
+): boolean {
+  return (
+    (fill.kind === "summonedCreaturePlacement" &&
+      procedure === "creatureSummoning") ||
+    (fill.kind === "reanimatedCreatures" &&
+      procedure === "creatureReanimation") ||
+    isDamageRelationshipAnswer(fill) ||
+    fill.kind === "turnConstraintSomaticSpellFailureOutcome" ||
+    fill.kind === "targetingSaveInterdictionOutcome" ||
+    isTargetNotTaken(fill)
+  );
+}
+
+/** Where a creature is made to move, or that it has nowhere to go. */
+function isMovementAnswer(
+  fill: BattleFill,
+): fill is
+  | Extract<BattleFill, { readonly kind: "movement" }>
+  | BattleNotTakenFill {
+  return fill.kind === "movement" || isMovementNotTaken(fill);
+}
+
+const PROCEDURES_THAT_CAN_TARGET_AN_OBJECT = [
+  "heldLightHurl",
+  "objectLight",
+  "objectContactDamage",
+  "curseRemoval",
+  "spellAttackDamage",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+
+type ObjectTargetingInvocation = Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof PROCEDURES_THAT_CAN_TARGET_AN_OBJECT)[number] }
+>;
+
+const canTargetAnObject = (
+  invocation: RuntimeSpellProcedure,
+): invocation is ObjectTargetingInvocation =>
+  PROCEDURES_THAT_CAN_TARGET_AN_OBJECT.some(
+    (procedure) => procedure === invocation.procedure,
+  );
 
 export function spellFillSet(
   fills: readonly BattleFill[],
@@ -622,15 +770,12 @@ export function spellFillSet(
         { readonly kind: "temporaryAbilityCheckRollModeActiveEffectCount" }
       >
     | undefined;
-  let compelledBehaviorOptionChoice: BattleCompelledBehaviorOption | undefined;
-  let spellCurseChoice: SpellCurse | undefined;
+  let actChoices: SpellActChoices = {};
   let selfTransformationModeChoice: SelfTransformationModeKind | undefined;
   let conditionChoice: Condition | undefined;
   let controlledVerticalSuspensionInitialRiseFeet: MovementFeet | undefined;
   let areaChoice: BattleSpellAreaIdentityChoice | undefined;
-  let teleportDestination:
-    | Extract<BattleFill, { readonly kind: "teleportDestination" }>
-    | undefined;
+  let teleportationFill: TeleportationFill | undefined;
   let spatialMeleeSpellAttackProxyPosition:
     | BattleSpatialMeleeSpellAttackProxyPosition
     | undefined;
@@ -658,7 +803,10 @@ export function spellFillSet(
   let duplicateHitInterceptionRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
-  let movement: Extract<BattleFill, { readonly kind: "movement" }> | undefined;
+  let movement:
+    | Extract<BattleFill, { readonly kind: "movement" }>
+    | BattleNotTakenFill
+    | undefined;
   const spellDamageReductionRolls: Extract<
     BattleFill,
     { readonly kind: "rolledDice" }
@@ -698,16 +846,7 @@ export function spellFillSet(
     });
     if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
 
-    if (isDamageRelationshipAnswer(fill)) {
-      continue;
-    }
-    if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
-      continue;
-    }
-
-    if (fill.kind === "targetingSaveInterdictionOutcome") {
-      continue;
-    }
+    if (isReadElsewhere(fill, invocation)) continue;
 
     const triggeredUse = admitSpellAttackOutcomeFill({
       received: triggeredUseFills,
@@ -899,10 +1038,7 @@ export function spellFillSet(
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (
-        (invocation.procedure !== "heldLightHurl" &&
-          invocation.procedure !== "objectLight" &&
-          invocation.procedure !== "objectContactDamage" &&
-          invocation.procedure !== "spellAttackDamage") ||
+        !canTargetAnObject(invocation) ||
         (invocation.targeting.kind !== "singleCreatureOrObject" &&
           invocation.targeting.kind !== "singleManufacturedMetalObject" &&
           invocation.targeting.kind !== "singleObject")
@@ -1094,26 +1230,10 @@ export function spellFillSet(
       continue;
     }
 
-    if (fill.kind === "teleportDestination") {
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (invocation.procedure !== "selfTeleport") {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Teleport destination does not match this spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (teleportDestination !== undefined) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Teleport destination was filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      teleportDestination = fill;
+    if (isTeleportationFill(fill)) {
+      const issue = teleportationFillIssue(invocation, fill, teleportationFill);
+      if (issue !== undefined) return { tag: "invalid", message: issue };
+      teleportationFill = fill;
       continue;
     }
 
@@ -1463,21 +1583,14 @@ export function spellFillSet(
       continue;
     }
 
-    if (fill.kind === "compelledBehaviorOptionChoice") {
+    if (isSpellActChoiceFill(fill)) {
       const issue = spellActChoiceFillIssue(
         invocation,
         fill,
-        compelledBehaviorOptionChoice,
+        actChoices[fill.kind],
       );
       if (issue !== undefined) return { tag: "invalid", message: issue };
-      compelledBehaviorOptionChoice = fill.value;
-      continue;
-    }
-
-    if (fill.kind === "spellCurseChoice") {
-      const issue = spellActChoiceFillIssue(invocation, fill, spellCurseChoice);
-      if (issue !== undefined) return { tag: "invalid", message: issue };
-      spellCurseChoice = fill.value;
+      actChoices = withSpellActChoice(actChoices, fill);
       continue;
     }
 
@@ -2166,6 +2279,8 @@ export function spellFillSet(
       continue;
     }
 
+    if (ordersBlockedArrivalDamage(invocation, fill)) continue;
+
     if (fill.kind === "attackDamageDisposition") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (
@@ -2182,7 +2297,7 @@ export function spellFillSet(
       continue;
     }
 
-    if (fill.kind === "movement") {
+    if (isMovementAnswer(fill)) {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (
         invocation.procedure !== "saveGatedDamage" ||
@@ -2287,13 +2402,13 @@ export function spellFillSet(
     abilityChoice,
     targetAbilityChoices,
     temporaryAbilityCheckRollModeActiveEffectCount,
-    compelledBehaviorOptionChoice,
-    spellCurseChoice,
+    compelledBehaviorOptionChoice: actChoices.compelledBehaviorOptionChoice,
+    spellCurseChoice: actChoices.spellCurseChoice,
+    spellShapeShiftFormChoice: actChoices.spellShapeShiftFormChoice,
     selfTransformationModeChoice,
     conditionChoice,
     controlledVerticalSuspensionInitialRiseFeet,
     areaChoice,
-    teleportDestination,
     spatialMeleeSpellAttackProxyPosition,
     movableLightPlacement,
     damageTypeChoice,
@@ -2337,7 +2452,8 @@ function spellAttackSequencePartIndexForDuplicateInterceptionRoll(
 
 /**
  * The Outcome Points a spell act offers triggered uses at: the hit of each of
- * its attack rolls.
+ * its attack rolls, and the damage dealt by the weapon attack that a spell
+ * makes (True Strike), where Slow and Hill's Tumble are offered.
  */
 function spellAttackOutcomePointsWithUses(
   invocation: RuntimeSpellProcedure,
@@ -2353,6 +2469,12 @@ function spellAttackOutcomePointsWithUses(
         outcome: "attackHit",
       }),
     );
+  }
+  if (invocation.procedure === "spellHostedWeaponAttack") {
+    return [
+      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" },
+      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackDamageDealt" },
+    ];
   }
   return spellInvocationMakesOneAttackRoll(invocation)
     ? [{ attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" }]

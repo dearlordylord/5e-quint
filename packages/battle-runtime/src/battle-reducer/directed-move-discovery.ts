@@ -37,11 +37,9 @@ import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { combatantCanTakeActions } from "./creature-state-leaves.ts";
-import { movementHole } from "./movement-holes.ts";
-import {
-  combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
-} from "./movement-speed.ts";
+import { directedMovementHole } from "./movement-holes.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
 import { subjectEndsTurn } from "./turn-ending-subject.ts";
 
 export type DirectedMoveSaveEffect = BattleActiveEffect &
@@ -151,8 +149,7 @@ function pendingDirectedMoves(
   actorId: CombatantId,
 ): readonly DesignatedDirectedMoveEffect[] {
   return combatantCanMoveInState(state, actorId) &&
-    canSpendMovement(state.currentTurnResources) &&
-    movementHoleHasRemainingBudget(movementHole(state, actorId))
+    canSpendMovement(state.currentTurnResources)
     ? designatedDirectedMovesThisTurn(state, actorId)
     : [];
 }
@@ -166,6 +163,7 @@ export function actsWithPendingDirectedMove(
   state: BattleState,
   actorId: CombatantId,
   acts: readonly BattleActDiscoveryCandidate[],
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const pending = pendingDirectedMoves(state, actorId);
   return pending.length === 0
@@ -185,7 +183,14 @@ export function actsWithPendingDirectedMove(
           return [
             {
               subject: { ...subject, route: "safestRoute" as const },
-              initialHoles: [movementHole(state, actorId)],
+              initialHoles: [
+                directedMovementHole(
+                  state,
+                  actorId,
+                  designatedMove.directionId,
+                  battleObserverSenses,
+                ),
+              ],
             },
             {
               subject: { ...subject, route: "nowhereToGo" as const },
@@ -223,11 +228,20 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   escapeGrappleWithMovement: false,
   standFromProne: false,
   dropProne: false,
+  mountCreature: false,
+  dismount: false,
+  moveMount: false,
+  directMount: false,
+  standMountFromProne: false,
+  saveToStayMounted: false,
+  takeStatBlockBonusAction: false,
+  shareRegainedHitPoints: false,
   interactWithObject: false,
   pickUpHeldWeapon: false,
   pickUpWeaponToCarry: false,
   changeWeaponAfterAttack: false,
   consumeHeldPotion: false,
+  endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
   throwWornItemCharges: false,
   throwWeaponAsBolt: false,
@@ -239,6 +253,9 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   reportReadyTrigger: false,
   reportEmanationAuraMembers: false,
   reportLightExposure: false,
+  reportCreatureTypeWardedAreaOccupants: false,
+  reportSoundlessAreaOccupants: false,
+  reportIllusoryImageDiscerners: false,
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,
@@ -263,12 +280,17 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   movableZoneRam: false,
   releaseSpellCreatedHeldObject: false,
   protectionRelevantEffectSave: false,
+  creatureTypeWardedAreaCrossingSave: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,
   endPersistentAreaTraitForEnvironment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
+  completeSuggestedActivity: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,
+  dealPhantasmDamage: false,
+  orderSummonedCreatures: false,
+  moveIllusoryImage: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

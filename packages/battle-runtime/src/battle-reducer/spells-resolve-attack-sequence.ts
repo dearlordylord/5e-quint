@@ -1,19 +1,29 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellHitTargetDamageRiders } from "./spell-emanation-target-damage.ts";
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
-import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
+import {
+  armorClassBehindCover,
+  type DirectTargetCover,
+} from "@dnd/shared-algebras/cover-algebra";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import type { SpellTargetDamageRider } from "../battle-state-execution.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
+import type { SpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
+import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-damage-type-substitution
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import {
   attackRollHits,
   attackRollResultIsValid,
@@ -21,6 +31,7 @@ import {
 import {
   holeId,
   holeInstanceKey,
+  type AttackRollMode,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   type ActionSpellBattleResolutionInput,
@@ -29,7 +40,9 @@ import {
   type BattleFill,
   type BattleObjectDamageOutcome,
   type BattleResolutionResult,
+  type BattleShovePushOutcome,
   type BattleSpellAttackSequenceProgress,
+  type BattleTargetSpatialFact,
   type BattleSpellDamageReductionRollHole,
   type BonusActionSpellBattleResolutionInput,
   type SpellDamageReductionRoll,
@@ -41,7 +54,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -51,7 +64,11 @@ import {
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
-import { Index, damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  Index,
+  damageAmount as toDamageAmount,
+  movementFeet,
+} from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import {
   damageDispositionFillFor,
@@ -60,7 +77,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   consumeSelfAttackRollEffects,
   recordAttackRollOngoingFeatures,
@@ -75,6 +93,16 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
+  cantripHitPushOfferFor,
+  distanceAfterCantripPushes,
+  NO_PUSH,
+  type NoPush,
+} from "./cantrip-hit-push.ts";
+import {
+  feetPushedAway,
+  spellTargetFactsAfterPushes,
+} from "./distance-after-push.ts";
+import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
@@ -84,6 +112,7 @@ import {
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
@@ -178,6 +207,8 @@ type ResolvedSpellAttackSequencePart = {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly usedExtraFillHoleIds: readonly BattleFill["holeId"][];
+  /** The creatures the part's hit pushed (Repelling Blast). */
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 export function resolveSpellAttackSequenceAct(input: {
@@ -218,24 +249,8 @@ export function resolveSpellAttackSequenceAct(input: {
     );
   }
 
-  const missingTargetIndex = input.fillSet.attackSequencePartFills.findIndex(
-    (partFill) => partFill.target === undefined,
-  );
-  if (missingTargetIndex >= 0) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      spellAttackSequencePartTargetHole(
-        input.input.state,
-        input.actorId,
-        input.invocation,
-        missingTargetIndex,
-      ),
-      spellAttackSequencePartObjectTargetHole(
-        input.actorId,
-        input.invocation,
-        missingTargetIndex,
-      ),
-    ]);
-  }
+  const targetNaming = spellAttackSequenceTargetNaming(input);
+  if (targetNaming !== undefined) return targetNaming;
 
   const spellCastReactionWindow = openSpellAttackSequenceCastWindow(input);
   if (spellCastReactionWindow !== null) {
@@ -245,6 +260,7 @@ export function resolveSpellAttackSequenceAct(input: {
   let state = input.input.state;
   const objectDamages = [...(progress?.objectDamages ?? [])];
   const afterDamageEvents = [...(progress?.afterDamageEvents ?? [])];
+  const shovePushes = [...shovePushesOf(progress)];
   const usedExtraFillHoleIds = new Set(
     progress?.completedDamageLifecycleFillHoleIds,
   );
@@ -261,6 +277,7 @@ export function resolveSpellAttackSequenceAct(input: {
       objectDamages,
       afterDamageEvents,
       completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
+      ...nonEmptyArrayProperty("shovePushes", [...shovePushes]),
     };
     const resolved = resolveSpellAttackSequencePart({
       ...input,
@@ -269,7 +286,7 @@ export function resolveSpellAttackSequenceAct(input: {
         input.invocation,
         input.metamagicApplications,
       ),
-      partFill,
+      partFill: withEnemiesAfterPushes(partFill, shovePushes),
       partIndex,
       completedDamageLifecycleFillHoleIds: usedExtraFillHoleIds,
       beforePart,
@@ -288,6 +305,7 @@ export function resolveSpellAttackSequenceAct(input: {
     state = resolved.state;
     objectDamages.push(...resolved.objectDamages);
     afterDamageEvents.push(...resolved.afterDamageEvents);
+    shovePushes.push(...shovePushesOf(resolved));
     for (const holeId of resolved.usedExtraFillHoleIds) {
       usedExtraFillHoleIds.add(holeId);
     }
@@ -316,7 +334,47 @@ export function resolveSpellAttackSequenceAct(input: {
     state,
     afterDamageEvents,
     objectDamages,
+    shovePushes,
   );
+}
+
+/**
+ * The part with each enemy an earlier beam pushed that much farther away, for
+ * the Disadvantage of an enemy within 5 feet (ASSUMPTIONS.md A193).
+ */
+function withEnemiesAfterPushes(
+  partFill: SpellAttackSequencePartFillSet,
+  pushes: readonly BattleShovePushOutcome[],
+): SpellAttackSequencePartFillSet {
+  const { target } = partFill;
+  const proximity = target?.enemyProximity;
+  if (target === undefined || proximity == null || pushes.length === 0)
+    return partFill;
+  const enemies = proximity.qualification.enemies.map((enemy) => ({
+    ...enemy,
+    distanceFeet: movementFeet(
+      enemy.distanceFeet + feetPushedAway(enemy.enemyId, pushes),
+    ),
+  }));
+  return {
+    ...partFill,
+    target: {
+      ...target,
+      enemyProximity: {
+        ...proximity,
+        qualification: { ...proximity.qualification, enemies },
+      },
+    },
+  };
+}
+
+/** The pushes a part or the sequence's progress has made so far. */
+function shovePushesOf(
+  from:
+    | { readonly shovePushes?: readonly BattleShovePushOutcome[] }
+    | undefined,
+): readonly BattleShovePushOutcome[] {
+  return from?.shovePushes ?? [];
 }
 
 type SpellAttackSequenceActInput = Parameters<
@@ -343,6 +401,7 @@ function settleSpellAttackSequenceCast(
   state: SpellAttackSequenceActInput["input"]["state"],
   afterDamageEvents: readonly BattleAfterDamageEvent[],
   objectDamages: readonly BattleObjectDamageOutcome[],
+  shovePushes: readonly BattleShovePushOutcome[],
 ): BattleResolutionResult {
   const spent = spendSpellCastResources({
     state,
@@ -379,11 +438,12 @@ function settleSpellAttackSequenceCast(
   const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
     state: granted.state,
     subject: input.input.subject,
-    events: afterDamageEvents,
+    events: withDistancesAfterPushes(input, afterDamageEvents, shovePushes),
     objectDamages,
     objectIgnitions: [],
     droppedObjects: [],
     handledInterruptTrigger: input.input.handledInterruptTrigger,
+    ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
   });
   if (afterDamageReactionWindow.tag !== "resolved") {
     return afterDamageReactionWindow;
@@ -396,7 +456,31 @@ function settleSpellAttackSequenceCast(
       "objectDamages",
       afterDamageReactionWindow.objectDamages,
     ),
+    ...optionalProperty("shovePushes", afterDamageReactionWindow.shovePushes),
   };
+}
+
+/**
+ * The damage events with where every beam's push left each creature: the
+ * Reactions to them come after the last beam.
+ */
+function withDistancesAfterPushes(
+  input: SpellAttackSequenceActInput,
+  events: readonly BattleAfterDamageEvent[],
+  pushes: readonly BattleShovePushOutcome[],
+): readonly BattleAfterDamageEvent[] {
+  const facts = input.fillSet.attackSequencePartFills.flatMap(({ target }) =>
+    target?.kind === "combatant" ? target.spatialFacts : [],
+  );
+  return events.map((event) => ({
+    ...event,
+    ...distanceAfterCantripPushes({
+      casterId: input.actorId,
+      damagedId: event.damagedId,
+      facts,
+      pushes,
+    }),
+  }));
 }
 
 /**
@@ -497,6 +581,65 @@ function hasUnindexedSpellAttackSequenceFill(
   ].some((fill) => fill !== undefined);
 }
 
+/**
+ * Every attack's target is named before the first attack roll. The target that
+ * was just named is refused if the spell can't target it, so that its question
+ * stays open for another creature or object: the same check at its attack roll
+ * would come when no question is left to answer differently.
+ */
+function spellAttackSequenceTargetNaming(
+  input: SpellAttackSequenceActInput,
+): BattleResolutionResult | undefined {
+  const { state, subject } = input.input;
+  const refused = refusedSpellAttackSequenceTarget(input);
+  if (refused !== undefined)
+    return invalidResult(state, "invalidFill", refused.message);
+  const missingTargetIndex = input.fillSet.attackSequencePartFills.findIndex(
+    ({ target }) => target === undefined,
+  );
+  return missingTargetIndex < 0
+    ? undefined
+    : needsHolesResult(state, subject, [
+        spellAttackSequencePartTargetHole(
+          state,
+          input.actorId,
+          input.invocation,
+          missingTargetIndex,
+        ),
+        spellAttackSequencePartObjectTargetHole(
+          input.actorId,
+          input.invocation,
+          missingTargetIndex,
+        ),
+      ]);
+}
+
+/** A replay after a Reaction has its targets named, in an earlier battle state. */
+function refusedSpellAttackSequenceTarget(
+  input: SpellAttackSequenceActInput,
+): SpatialQualificationIssue | undefined {
+  const { state, handledInterruptTrigger, spellAttackSequenceProgress } =
+    input.input;
+  if (
+    handledInterruptTrigger !== undefined ||
+    spellAttackSequenceProgress !== undefined
+  )
+    return undefined;
+  for (const [
+    partIndex,
+    { target },
+  ] of input.fillSet.attackSequencePartFills.entries()) {
+    if (target === undefined) continue;
+    const part = { ...input, state, partIndex };
+    const admission =
+      target.kind === "combatant"
+        ? admittedSequenceCreatureTarget({ ...part, target })
+        : admittedSequenceObjectTarget({ ...part, target });
+    if ("tag" in admission) return admission;
+  }
+  return undefined;
+}
+
 function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
   const targetIds = input.fillSet.attackSequencePartFills.flatMap((partFill) =>
     partFill.target?.kind === "combatant" ? [partFill.target.targetId] : [],
@@ -550,10 +693,18 @@ function resolveSpellAttackSequencePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (target.kind === "combatant") {
-    return resolveSpellAttackSequenceCreaturePart({ ...input, target });
-  }
-  return resolveSpellAttackSequenceObjectPart({ ...input, target });
+  if (target.kind === "object")
+    return resolveSpellAttackSequenceObjectPart({ ...input, target });
+  // A familiar or a summoned creature may have disappeared at an earlier attack.
+  return combatantOnBattlefield(input.state, target.targetId) === undefined
+    ? {
+        tag: "resolved",
+        state: input.state,
+        objectDamages: [],
+        afterDamageEvents: [],
+        usedExtraFillHoleIds: [],
+      }
+    : resolveSpellAttackSequenceCreaturePart({ ...input, target });
 }
 
 /**
@@ -570,6 +721,20 @@ export function spellAttackSequencePartHitWindowIsHandled(
     part.input.handledInterruptTrigger === "attackHit" &&
     (part.input.spellAttackSequenceProgress === undefined ||
       part.beforePart.hitWindowHandled)
+  );
+}
+
+/**
+ * Whether this part's roll was judged before the Reactions to its hit. In a
+ * replay from the sequence's start only its opening roll can have been.
+ */
+export function spellAttackSequencePartRollWasJudged(
+  part: Parameters<typeof spellAttackSequencePartHitWindowIsHandled>[0],
+): boolean {
+  return (
+    spellAttackSequencePartHitWindowIsHandled(part) &&
+    (part.input.spellAttackSequenceProgress !== undefined ||
+      part.beforePart.partIndex === 0)
   );
 }
 
@@ -595,9 +760,10 @@ function openSpellAttackSequencePartHitWindow(input: {
   if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
-  return maybeOpenSightReactionWindow(
-    attackRolledState,
-    {
+  return maybeOpenAttackHitReactionWindow({
+    stateBeforeRoll: part.state,
+    stateAfterRoll: attackRolledState,
+    frame: {
       trigger: "attackHit",
       attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
         part.invocation,
@@ -638,9 +804,9 @@ function openSpellAttackSequencePartHitWindow(input: {
         part.beforePart,
       ),
     },
-    undefined,
-    part.input.battleObserverSenses,
-  );
+    handledInterruptTrigger: undefined,
+    battleObserverSenses: part.input.battleObserverSenses,
+  });
 }
 
 export function spellAttackSequenceHitReplay(
@@ -690,23 +856,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const admission = admittedSequenceCreatureTarget(input);
   if ("tag" in admission)
     return invalidResult(input.input.state, "invalidFill", admission.message);
-  const { target, cover } = admission;
-  const requiredRollMode = requiredSpellAttackRollMode(
-    input.state,
-    input.actorId,
-    target,
-    input.invocation,
-    input.target.spatialFacts,
-    input.target.enemyProximity,
-    input.input.battleObserverSenses,
-    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
-  );
-  if (typeof requiredRollMode === "object")
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      requiredRollMode.message,
-    );
+  const { target, cover, targetSpatialFacts } = admission;
   const originalTargetHole = spellAttackSequencePartTargetHole(
     input.state,
     input.actorId,
@@ -767,7 +917,14 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        `Targeting-interdiction replacement Spell ${partName} target must be legal for the selected spell.`,
+        spellTargetRefusal(
+          `Targeting-interdiction replacement Spell ${partName} target must be legal for the selected spell.`,
+          input.state,
+          input.actorId,
+          interdictionCheck.targetId,
+          input.invocation,
+          interdictionCheck.spatialFacts,
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -794,7 +951,6 @@ function resolveSpellAttackSequenceCreaturePart(input: {
 
     const fills = fillsWithMovedTarget({
       fills: input.input.fills,
-      outcomeFill: interdictionCheck.outcomeFill,
       originalFill: originalTargetFill,
       movedFill: replacementTargetFill,
     });
@@ -824,14 +980,17 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.actorId,
         input.invocation,
         input.partIndex,
-        requiredRollMode,
+        admission.requiredRollMode,
       ),
     ]);
   }
-  const attackRollError = validateSpellAttackSequencePartAttackRoll(
-    input.partFill.attackRoll,
-    requiredRollMode,
-  );
+  const judgedRoll = {
+    roll: input.partFill.attackRoll,
+    requiredMode: admission.requiredRollMode,
+    hitReactionsAreDone: spellAttackSequencePartRollWasJudged(input),
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
+  const attackRollError = validateSpellAttackSequencePartAttackRoll(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackRollError !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -912,7 +1071,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     attackerId: input.actorId,
     target,
     invocation: input.invocation,
-    targetSpatialFacts: input.target.spatialFacts,
+    targetSpatialFacts,
   });
   const paidState = battleStateAfterAttackRollAfterRollUses(
     input.state,
@@ -959,10 +1118,18 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  // A hit on the target can push it; one on a duplicate can't.
+  const targetPush = cantripHitPushOfferFor({
+    invocation: input.invocation,
+    casterId: input.actorId,
+    targetId: target.combatantId,
+    targetSpatialFacts,
+  });
   const resolveHitUses = (
     state: typeof attackRolledState,
     meleeHit: MeleeHitOnCreature | null,
     criticalHit: boolean,
+    push: typeof targetPush | NoPush,
   ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
@@ -978,6 +1145,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       hit,
       criticalHit,
       fills: input.fillSet.triggeredUseFills,
+      ...push,
     });
   if (hit) {
     const duplicateInterceptionAttacker = attackRolledState.combatants.get(
@@ -1041,6 +1209,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           null,
           // The duplicate has none of the target's conditions.
           attackRollIsCriticalHit(effectiveAttackRoll),
+          NO_PUSH,
         ),
       ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
@@ -1084,12 +1253,14 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       attackKind: input.invocation.attackKind,
       casterId: input.actorId,
       targetId: target.combatantId,
-      targetSpatialFacts: input.target.spatialFacts,
+      targetSpatialFacts,
     }),
     critical,
+    targetPush,
   );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
+  const { shovePushes } = hitUses;
   const damageScale = spellAttackSequencePartDamageScale({
     hit,
     caster: postAttackHitUsesState.combatants.get(input.actorId),
@@ -1112,6 +1283,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       objectDamages: [],
       afterDamageEvents: [],
       usedExtraFillHoleIds: [],
+      shovePushes,
     };
   }
   const damageRollInput = {
@@ -1181,7 +1353,10 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1216,7 +1391,10 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      damageRollAdjustmentRefusal(
+        spellReduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1420,6 +1598,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     tag: "resolved",
     state: damaged,
     objectDamages: [],
+    shovePushes,
     afterDamageEvents:
       spellDamageAmount <= 0
         ? []
@@ -1591,57 +1770,13 @@ function resolveSpellAttackSequenceObjectPart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const objectFact = spellObjectTargetFact(
-    input.target.spatialFacts.filter(
-      (
-        fact,
-      ): fact is Extract<
-        (typeof input.target.spatialFacts)[number],
-        { readonly kind: "spellObjectTarget" }
-      > => fact.kind === "spellObjectTarget",
-    ),
-    input.actorId,
-    input.target.objectId,
-    input.invocation,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: an object sequence target must carry the range, Armor Class, and damage-disposition fact requested by its emitted hole. */
-  if (objectFact === null) {
-    const partName = spellAttackSequencePartName();
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      `Spell object ${partName} must include a matching table-supplied range and object Armor Class fact.`,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const sight = admitSpellObjectTargetSight({
-    facts: input.target.spatialFacts,
-    casterId: input.actorId,
-    objectId: input.target.objectId,
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-  });
-  if (Result.isFailure(sight)) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      spellObjectTargetSightFailureMessage(sight.failure),
-    );
-  }
-  const calculatedRollMode = requiredSpellObjectTargetAttackRollMode(
-    input.state,
-    input.actorId,
-    input.invocation,
-    {
-      fact: objectFact,
-      attackerCanSeeObject: sight.success.attackerCanSeeObject,
-    },
-    input.target.enemyProximity,
-    input.input.battleObserverSenses,
-    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
-  );
+  const admission = admittedSequenceObjectTarget(input);
+  if ("tag" in admission)
+    return invalidResult(input.input.state, "invalidFill", admission.message);
+  const { objectFact } = admission;
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,
-    requiredRollMode: calculatedRollMode,
+    requiredRollMode: admission.requiredRollMode,
     attackRoll: input.partFill.attackRoll,
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.state, input.input.subject, [
@@ -1656,10 +1791,12 @@ function resolveSpellAttackSequenceObjectPart(input: {
   });
   if (rollInput.tag === "result") return rollInput.result;
   const { requiredRollMode, attackRoll } = rollInput;
-  const attackRollError = validateSpellAttackSequencePartAttackRoll(
-    attackRoll,
-    requiredRollMode,
-  );
+  const attackRollError = validateSpellAttackSequencePartAttackRoll({
+    roll: attackRoll,
+    requiredMode: requiredRollMode,
+    // Nobody reacts to a hit on an object.
+    hitReactionsAreDone: false,
+  });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackRollError !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1816,7 +1953,10 @@ function resolveSpellAttackSequenceObjectPart(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1862,9 +2002,9 @@ function spellObjectPartHasDuplicateHitInterceptionRoll(
 }
 
 function validateSpellAttackSequencePartAttackRoll(
-  attackRoll: NonNullable<SpellAttackSequencePartFillSet["attackRoll"]>,
-  requiredRollMode: Parameters<typeof attackRollModeMatches>[1],
+  judgedRoll: Parameters<typeof attackRollModeStands>[0],
 ): string | null {
+  const { roll: attackRoll } = judgedRoll;
   /* v8 ignore start -- @preserve -- Malformed resolution input: decoded sequence attack rolls must satisfy the d20 result protocol attached to the emitted attack-roll hole. */
   if (!attackRollResultIsValid(attackRoll)) {
     return "Spell attack roll result is outside the d20 attack-roll protocol.";
@@ -1877,7 +2017,7 @@ function validateSpellAttackSequencePartAttackRoll(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: the roll mode must match the Advantage and Disadvantage facts used to emit this sequence attack-roll hole. */
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     return "Spell attack roll mode does not match the current attack-roll rule.";
   }
   /* v8 ignore stop -- @preserve */
@@ -1956,26 +2096,120 @@ function spellAttackSequencePartDamageDispositionHoleKey(
   };
 }
 
+type SequencePartTargeting = Pick<
+  Parameters<typeof resolveSpellAttackSequencePart>[0],
+  "state" | "input" | "actorId" | "invocation" | "partIndex"
+> & {
+  /** Absent while the targets are named: no attack has pushed anyone yet. */
+  readonly beforePart?: BattleSpellAttackSequenceProgress;
+};
+
+/**
+ * The creature an attack is made against and the roll for it, or why neither.
+ * Its range was measured when it was named. The roll and the hit go by where
+ * the cast's earlier pushes left it (ASSUMPTIONS.md A193).
+ */
 function admittedSequenceCreatureTarget(
-  input: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0],
+  part: SequencePartTargeting &
+    Pick<
+      Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0],
+      "target"
+    >,
 ):
   | {
       readonly target: BattleCreatureState;
-      readonly cover: import("@dnd/shared-algebras/cover-algebra").DirectTargetCover;
+      readonly cover: DirectTargetCover;
+      readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+      readonly requiredRollMode: AttackRollMode | undefined;
     }
-  | import("./ranged-attack-close-combat.ts").SpatialQualificationIssue {
-  const target = input.state.combatants.get(input.target.targetId);
+  | SpatialQualificationIssue {
+  const { targetId, spatialFacts, enemyProximity } = part.target;
+  const target = part.state.combatants.get(targetId);
   const admission = spellTargetAdmission(
-    input.state,
-    input.actorId,
-    input.target.targetId,
-    input.invocation,
-    input.target.spatialFacts,
+    part.state,
+    part.actorId,
+    targetId,
+    part.invocation,
+    spatialFacts,
   );
   if (target === undefined || admission === null)
     return {
       tag: "invalid",
-      message: `Spell ${spellAttackSequencePartName()} target must be a combatant within the selected spell's supported range.`,
+      message: spellTargetRefusal(
+        `Spell ${spellAttackSequencePartName()} target must be a combatant within the selected spell's supported range.`,
+        part.state,
+        part.actorId,
+        targetId,
+        part.invocation,
+        spatialFacts,
+      ),
     };
-  return { target, cover: admission.cover };
+  const targetSpatialFacts = spellTargetFactsAfterPushes(
+    spatialFacts,
+    targetId,
+    shovePushesOf(part.beforePart),
+  );
+  const requiredRollMode = requiredSpellAttackRollMode(
+    part.state,
+    part.actorId,
+    target,
+    part.invocation,
+    targetSpatialFacts,
+    enemyProximity,
+    part.input.battleObserverSenses,
+    spellAttackSequencePartAttackRollHoleId(part.invocation, part.partIndex),
+  );
+  return typeof requiredRollMode === "object"
+    ? requiredRollMode
+    : { target, cover: admission.cover, targetSpatialFacts, requiredRollMode };
+}
+
+/** The object an attack is made against and the roll for it, or why neither. */
+function admittedSequenceObjectTarget(
+  part: SequencePartTargeting &
+    Pick<Parameters<typeof resolveSpellAttackSequenceObjectPart>[0], "target">,
+):
+  | {
+      readonly objectFact: AdmittedSpellObjectTargetFact;
+      readonly requiredRollMode: AttackRollMode | undefined;
+    }
+  | SpatialQualificationIssue {
+  const { objectId, spatialFacts, enemyProximity } = part.target;
+  const objectFact = spellObjectTargetFact(
+    spatialFacts.filter((fact) => fact.kind === "spellObjectTarget"),
+    part.actorId,
+    objectId,
+    part.invocation,
+  );
+  if (objectFact === null)
+    return {
+      tag: "invalid",
+      message: `Spell object ${spellAttackSequencePartName()} must include a matching table-supplied range and object Armor Class fact.`,
+    };
+  const sight = admitSpellObjectTargetSight({
+    facts: spatialFacts,
+    casterId: part.actorId,
+    objectId,
+    sourceProcedureRef: part.invocation.sourceProcedureRef,
+  });
+  if (Result.isFailure(sight))
+    return {
+      tag: "invalid",
+      message: spellObjectTargetSightFailureMessage(sight.failure),
+    };
+  const requiredRollMode = requiredSpellObjectTargetAttackRollMode(
+    part.state,
+    part.actorId,
+    part.invocation,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sight.success.attackerCanSeeObject,
+    },
+    enemyProximity,
+    part.input.battleObserverSenses,
+    spellAttackSequencePartAttackRollHoleId(part.invocation, part.partIndex),
+  );
+  return typeof requiredRollMode === "object"
+    ? requiredRollMode
+    : { objectFact, requiredRollMode };
 }

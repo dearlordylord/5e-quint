@@ -22,6 +22,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CharacterUnitProcedureExecution } from "../character-execution-vocabulary.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import { Match } from "effect";
 
 export type BattleResolutionAdmission<
@@ -94,9 +95,15 @@ function admitSpellSubject(
   if (actor === undefined) {
     return { tag: "staleCharacterProcedure" };
   }
-  return creatureSpellProcedure(actor, subject.procedureRef) === undefined
-    ? { tag: "staleCharacterProcedure" }
-    : { tag: "admitted", input: asAdmitted(input) };
+  // An interrupted spell was bound when its Reaction window opened, and goes on
+  // though a Reaction ended the effect that bound it (ASSUMPTIONS.md A190).
+  const wasBound =
+    subjectContinuationPhaseFor(input.state, subject).acceptedActSource !==
+    undefined;
+  return wasBound ||
+    creatureSpellProcedure(actor, subject.procedureRef) !== undefined
+    ? { tag: "admitted", input: asAdmitted(input) }
+    : { tag: "staleCharacterProcedure" };
 }
 
 function admitUnitSubject(

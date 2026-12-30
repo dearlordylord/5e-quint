@@ -6,6 +6,7 @@ import {
   resolveObserverSight,
   resolveObserverSightBy,
   type BattleObserverSense,
+  type ObserverLocationSpatialFacts,
   type ObserverSightFacts,
   type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
@@ -19,7 +20,7 @@ const NEAR: ObserverSightSpatialFacts = {
 
 function facts(
   overrides: Partial<Omit<ObserverSightFacts, "spatial">> & {
-    readonly spatial?: ObserverSightSpatialFacts | undefined;
+    readonly spatial?: ObserverLocationSpatialFacts | undefined;
   } = {},
 ): ObserverSightFacts {
   return {
@@ -405,6 +406,41 @@ describe("combined sight cases", () => {
     expect(resolveObserverLocation(sensing)).toEqual({ tag });
     expect(resolveObserverSight(sensing)).toEqual(doesNotSee);
   });
+
+  // character-origins.md, Stonecunning: "You must be on a stone surface or
+  // touching a stone surface to use this Tremorsense."
+  test.each([
+    ["on stone", 60, { observerTouchingStone: true }, "byTremorsense"],
+    ["beyond its range", 65, { observerTouchingStone: true }, "notLocated"],
+    ["off stone", 20, { observerTouchingStone: false }, "notLocated"],
+    ["stone not reported", 20, {}, "notLocated"],
+    [
+      "a flier",
+      20,
+      { observerTouchingStone: true, sharedSurfaceContact: false },
+      "notLocated",
+    ],
+  ] as const)(
+    "a Tremorsense that needs stone, %s",
+    (_name, distance, place, tag) => {
+      const sensing = facts({
+        observerBlinded: true,
+        senses: [
+          {
+            kind: "tremorsense",
+            rangeFeet: 60,
+            requiresContactWith: "stone",
+          },
+        ],
+        spatial: {
+          ...away(distance, { sharedSurfaceContact: true }),
+          ...place,
+        },
+      });
+      expect(resolveObserverLocation(sensing)).toEqual({ tag });
+      expect(resolveObserverSight(sensing)).toEqual(doesNotSee);
+    },
+  );
 
   test("Tremorsense doesn't reach the Ethereal Plane", () => {
     expect(

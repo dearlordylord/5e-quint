@@ -1,0 +1,8 @@
+{
+ "about": "Other dice after a charge.",
+ "roster": [
+  {"id": "giant-seahorse", "sheet": "srd-giant-seahorse", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["ram fighter:charged-giant-seahorse", "d20 18", "dice 7 7"], "end", "end", ["ram fighter", "d20 18"], "dice 7 7", ["dice 4 5"], "end"]
+}

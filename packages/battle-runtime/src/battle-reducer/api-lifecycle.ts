@@ -57,6 +57,14 @@ import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
 import {
+  characterSummonableCreatures,
+  spellcastingWithRunnableStatBlocks,
+} from "../character-summonable-creatures.ts";
+import {
+  battleWithShapeShiftForms,
+  characterShapeShiftForms,
+} from "../character-shape-shift-forms.ts";
+import {
   admitCharacterSpellInvocationBindings,
   bindSpellScopedClassFeatures,
 } from "../character-execution-admission.ts";
@@ -86,14 +94,17 @@ import {
 } from "./domain-helpers.ts";
 
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
+import { battleWithoutEndedShapeShifts } from "./spell-shape-shift.ts";
 
 /**
  * The battle without these combatants. Removing an aura's Paladin ends its
  * cover of the creatures it shielded, so a stored Incapacitated it suppressed
- * ends their Concentration and grapples. The removal ends any open procedure,
+ * ends their Concentration and grapples. A creature that a removed caster's
+ * spell put in another form turns back. The removal ends any open procedure,
  * so damage its hits noted between the remaining creatures is due.
  */
 export function removeBattleCombatants(
@@ -101,15 +112,34 @@ export function removeBattleCombatants(
 ): ReturnType<typeof removeCombatantsFromBattle> {
   return Result.map(removeCombatantsFromBattle(input), (state) =>
     stateWithDueMeleeHitRetaliatoryDamage(
-      battleAfterEmanationAuraSuppressionLapses(input.state, state),
+      battleAfterEmanationAuraSuppressionLapses(
+        input.state,
+        battleWithinHitPointMaximums(battleWithoutEndedShapeShifts(state)),
+      ),
     ),
   );
 }
+
+/**
+ * Aid that a removed caster gave takes only the Hit Points above the creature's
+ * remaining maximum along: it isn't over, the battle just stops tracking it
+ * (ASSUMPTIONS A183).
+ */
+const battleWithinHitPointMaximums = (state: BattleState): BattleState => ({
+  ...state,
+  combatants: new Map(
+    [...state.combatants].map(([id, combatant]) => [
+      id,
+      creatureWithinHitPointMaximum(combatant),
+    ]),
+  ),
+});
 
 import type {
   BattleCreatureState,
   StatBlockBattleCreatureState,
   BattleExecutionScopeAllocation,
+  BattleShapeShiftForm,
   BattleState,
   BattleStateInitIssueFacts,
   BattleStateInitIssue,
@@ -1143,6 +1173,7 @@ function initialBattleState(
     helpAbilityChecks: [],
     grapples: [],
     emanationAuraMembers: [],
+    movementCostAreas: [],
     pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,
@@ -1231,8 +1262,9 @@ function initializeBattleSpellExecutions(input: {
   readonly battleInput: BattleStartInput;
   readonly characterContexts: Map<CombatantId, CharacterBattleRuntimeContext>;
   readonly initializationIssues: BattleInitializationLeafIssue[];
-}): Map<CombatantId, BattleCreatureState> {
+}): BattleState {
   const combatantsWithSpellExecutions = new Map(input.state.combatants);
+  const shapeShiftForms: BattleShapeShiftForm[] = [];
   for (const [combatantId, combatant] of input.state.combatants) {
     if (combatant.origin.kind === "statBlock") {
       initializeStatBlockSpellExecution(
@@ -1284,8 +1316,12 @@ function initializeBattleSpellExecutions(input: {
     }
     combatantsWithSpellExecutions.set(combatantId, spellAdmission.creature);
     input.characterContexts.set(combatantId, spellAdmission.runtimeContext);
+    shapeShiftForms.push(...spellAdmission.shapeShiftForms);
   }
-  return combatantsWithSpellExecutions;
+  return battleWithShapeShiftForms(
+    { ...input.state, combatants: combatantsWithSpellExecutions },
+    { shapeShiftForms },
+  );
 }
 
 /**
@@ -1306,7 +1342,7 @@ export const admitBattle: StartBattle = (input) => {
   appendInitialHidePrerequisiteIssues(input, admission);
   const state = initialBattleState(input, admission);
   if (Result.isFailure(state)) return Result.fail(state.failure);
-  const combatantsWithSpellExecutions = initializeBattleSpellExecutions({
+  const stateWithSpellExecutions = initializeBattleSpellExecutions({
     statBlockPresentations: admission.statBlockPresentations,
     statBlockSpellAdmissionPlans: admission.statBlockSpellAdmissionPlans,
     state: state.success,
@@ -1315,7 +1351,7 @@ export const admitBattle: StartBattle = (input) => {
     initializationIssues: admission.initializationIssues,
   });
   const initialHandGrapples = admitInitialHandGrapples(
-    { ...state.success, combatants: combatantsWithSpellExecutions },
+    stateWithSpellExecutions,
     input.initialHandGrapples,
   );
   admission.initializationIssues.push(
@@ -1335,8 +1371,7 @@ export const admitBattle: StartBattle = (input) => {
   return Result.succeed(
     battleRuntimeSessionFromAdmittedContext(
       {
-        ...state.success,
-        combatants: combatantsWithSpellExecutions,
+        ...stateWithSpellExecutions,
         grapples: initialHandGrapples.grapples,
       },
       battleRuntimeContextFromCharacterAdmission(
@@ -1572,6 +1607,8 @@ function admitCharacterSpellExecution(input: {
       readonly tag: "admitted";
       readonly creature: CharacterBattleCreatureState;
       readonly runtimeContext: CharacterBattleRuntimeContext;
+      /** The forms that the character's spells can give a creature. */
+      readonly shapeShiftForms: readonly BattleShapeShiftForm[];
     }
   | {
       readonly tag: "rejected";
@@ -1583,10 +1620,15 @@ function admitCharacterSpellExecution(input: {
         )[],
       ];
     } {
+  const spellcastingSource = spellcastingWithRunnableStatBlocks(
+    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
+  );
+  const shapeShift = characterShapeShiftForms(spellcastingSource);
   const admitted = admittedSpellActs(
     input.combatant,
     input.state,
-    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
+    spellcastingSource,
+    shapeShift.forms.length > 0,
   );
   if (admitted.tag === "rejected") return admitted;
   const spellBindings = admitCharacterSpellInvocationBindings(
@@ -1611,12 +1653,18 @@ function admitCharacterSpellExecution(input: {
     > => mechanics.procedure === "spawnedCompanionLifecycle",
   );
   const spellcasting = input.combatant.origin.spellcasting;
+  const summonable = characterSummonableCreatures({
+    summonerId: input.combatant.combatantId,
+    spells: spellBindings.spellPresentationSources,
+    spellcasting: spellcastingSource,
+  });
   const {
     attunementEndSpellcastingPresentationSource: _consumed,
     ...runtimeContext
   } = input.runtimeContext;
   return withAttunementEndSpellBindings(input, {
     tag: "admitted",
+    shapeShiftForms: shapeShift.forms,
     creature: {
       ...input.combatant,
       origin: {
@@ -1630,6 +1678,9 @@ function admitCharacterSpellExecution(input: {
                 spawnedCompanionLifecycle:
                   spawnedCompanionLifecycle?.facts.execution ??
                   spellcasting.spawnedCompanionLifecycle,
+                ...(summonable.summonableCreatures.length === 0
+                  ? {}
+                  : { summonableCreatures: summonable.summonableCreatures }),
               },
             }),
       },
@@ -1637,6 +1688,10 @@ function admitCharacterSpellExecution(input: {
     runtimeContext: {
       ...runtimeContext,
       spellPresentationSources: spellBindings.spellPresentationSources,
+      ...(summonable.presentations.length === 0
+        ? {}
+        : { summonableCreatures: summonable.presentations }),
+      ...shapeShift.presentations,
       unitProcedureOwnership: [
         ...input.runtimeContext.unitProcedureOwnership,
         ...unitProcedureOwnership,
@@ -1942,12 +1997,15 @@ function admitBattleCombatant(
   });
 
   return Result.succeed({
-    state: {
-      ...input.state,
-      initiative,
-      combatants: nextCombatants,
-      executionScopeCursors,
-    },
+    state: battleWithShapeShiftForms(
+      {
+        ...input.state,
+        initiative,
+        combatants: nextCombatants,
+        executionScopeCursors,
+      },
+      characterSpellAdmission,
+    ),
     ...characterContextProperty(characterSpellAdmission),
     ...optionalProperty("statBlockPresentation", statBlockPresentation),
   });

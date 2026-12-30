@@ -123,6 +123,7 @@ function readyNestedSelection(
         reactorId: _reactorId,
         targetId: _targetId,
         distanceFeet: _distanceFeet,
+        cover: _cover,
         ...selection
       }) => ({ kind: command, selection, fills: [] as const }),
       retaliationAttack: ({

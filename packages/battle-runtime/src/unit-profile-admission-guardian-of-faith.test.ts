@@ -374,6 +374,13 @@ describe("Guardian of Faith cast", () => {
       visibleSpace({ ...POINT_IN_PLAIN_VIEW, hasSightLine: false }),
     ],
     [
+      "a space more than 30 feet away",
+      visibleSpace({
+        ...POINT_IN_PLAIN_VIEW,
+        distanceFeet: movementFeet(35),
+      }),
+    ],
+    [
       "an area around the caster",
       { kind: "selfEmanationArea", areaId: guardianAreaId },
     ],

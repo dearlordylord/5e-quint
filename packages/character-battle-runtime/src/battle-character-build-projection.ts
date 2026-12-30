@@ -29,8 +29,7 @@ import {
   type BattleStateInitIssue,
   martialArtsAttackProjectionProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
-  passiveArmorClassBonusProfileForUnit,
-  unitIsSupportedClassFeatureSpellFreeCastResource,
+  spellBattleSupport,
   bindCharacterWeaponExecutionWeapon,
   admitVersatileMeleeDamage,
   battleObjectId,
@@ -49,8 +48,11 @@ import {
 import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtime";
 
 import {
+  AGONIZING_BLAST_INVOCATION_OPTION,
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   DEVILS_SIGHT_INVOCATION_OPTION,
+  ELDRITCH_SPEAR_INVOCATION_OPTION,
+  REPELLING_BLAST_INVOCATION_OPTION,
   characterBuildArmorTraining,
   characterBuildCastsSpells,
   characterBuildEquipmentLoadoutIssueMessage,
@@ -82,7 +84,6 @@ import {
   type CharacterBuildSpellcastingSource,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
-  characterSheetArmorClassState,
   druidCircleLandPreparedSpellAccessForBuild,
   type CharacterSheetDruidCircleLand,
   characterSheetSelectedEquipmentFacts,
@@ -91,11 +92,7 @@ import {
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
-import {
-  armorClassDelta,
-  type ArmorClassBaseSource,
-  type ArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+import type { ArmorClassBaseSource } from "@dnd/shared-algebras/armor-class-algebra";
 import { traverseValidation } from "@dnd/shared/validation";
 import { isMonkWeapon } from "@dnd/shared-algebras/martial-arts-algebra";
 import { weaponMatchesProficiency } from "@dnd/shared-algebras/weapon-proficiency-algebra";
@@ -133,7 +130,11 @@ import {
   spellcastingClassRecordForClassName,
   type MagicTemplateVariantResolution,
 } from "@dnd/surface/surface/unit-catalog-core";
+import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
+import { statBlockId } from "@dnd/shared/game-facts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
+import { battleFeaturePreparedSpellAccesses } from "./battle-feature-prepared-spell-accesses.ts";
 import {
   battleWeaponDefinitionAdmissionIssues,
   characterBattleWeaponMasterySelections,
@@ -519,30 +520,6 @@ export function battleCreatureInitIssueMessage(
     : issue.message;
 }
 
-export function characterArmorClassState(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-  readonly baseChoice?: CharacterSheetArmorClassBaseChoice;
-}): Result.Result<ArmorClassState, BattleCreatureInitIssue> {
-  const state = characterSheetArmorClassState(input);
-  if (Result.isFailure(state))
-    return battleCreatureInitIssue(state.failure.message);
-  const bonuses = [...state.success.bonuses];
-  for (const featureUnitId of characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  )) {
-    const unit = getRequiredUnit(input.unitLibrary, featureUnitId);
-    if (Result.isFailure(unit)) {
-      return battleCreatureInitIssue(
-        battleCreatureInitIssueMessage(unit.failure),
-      );
-    }
-    bonuses.push(...armorDefenseBonus(unit.success));
-  }
-  return Result.succeed({ ...state.success, bonuses });
-}
-
 export function characterUnarmoredArmorClassBases(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
@@ -586,22 +563,6 @@ export function characterUnarmoredArmorClassBases(input: {
         shielded: shielded.success,
         unshielded: unshielded.success,
       });
-}
-
-function armorDefenseBonus(
-  unit: Parameters<typeof passiveArmorClassBonusProfileForUnit>[0],
-): ArmorClassState["bonuses"] {
-  const profile = passiveArmorClassBonusProfileForUnit(unit);
-  return profile === null
-    ? []
-    : [
-        {
-          kind: "wearing_armor",
-          bonus: armorClassDelta(profile.bonus),
-          categories: profile.condition.categories,
-          sourceUnitId: unit.id,
-        },
-      ];
 }
 
 export type CharacterBattleWeaponAttackInitProjection = {
@@ -1725,6 +1686,7 @@ const PACT_OF_THE_CHAIN_INVOCATION_ID =
   eldritchInvocationId("pact_of_the_chain");
 const PACT_OF_THE_TOME_INVOCATION_ID = eldritchInvocationId("pact_of_the_tome");
 const ELDRITCH_MIND_INVOCATION_ID = eldritchInvocationId("eldritch_mind");
+const WARLOCK_CLASS_NAME = "warlock" as const satisfies ClassName;
 const PACT_OF_THE_CHAIN_SPELL_ID = "find_familiar";
 const PACT_OF_THE_BLADE_ADDITIONAL_DAMAGE_TYPE_CHOICES = [
   "necrotic",
@@ -1848,7 +1810,51 @@ export function characterInvocationFeatures(
           },
         ]
       : []),
+    ...cantripsTiedToInvocation(
+      build,
+      AGONIZING_BLAST_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripDamageAbilityModifier" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      ability: AGONIZING_BLAST_INVOCATION_OPTION.damageRollAbility,
+    })),
+    ...cantripsTiedToInvocation(
+      build,
+      ELDRITCH_SPEAR_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripRangeIncreasePerClassLevel" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      feetPerClassLevel:
+        ELDRITCH_SPEAR_INVOCATION_OPTION.rangeIncreaseFeetPerWarlockLevel,
+    })),
+    ...cantripsTiedToInvocation(
+      build,
+      REPELLING_BLAST_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripHitPush" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      largestTargetSize: REPELLING_BLAST_INVOCATION_OPTION.largestPushedSize,
+      upToFeet: REPELLING_BLAST_INVOCATION_OPTION.pushUpToFeet,
+    })),
   ];
+}
+
+/** The Warlock cantrips the build tied a repeatable invocation to. */
+function cantripsTiedToInvocation(
+  build: CharacterBuildProjection,
+  invocationId: ReturnType<typeof eldritchInvocationId>,
+): readonly UnitRecord["id"][] {
+  return build.features.flatMap((feature) =>
+    feature.kind === "selectedEldritchInvocation" &&
+    feature.selection.kind === "repeatable" &&
+    feature.selection.invocationId === invocationId &&
+    feature.selection.repeatableChoice.kind === "knownWarlockCantrip"
+      ? [feature.selection.repeatableChoice.cantripId]
+      : [],
+  );
 }
 
 function hasSelectedEldritchInvocation(
@@ -2106,6 +2112,7 @@ export function characterSpellcasting(input: {
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
+  readonly statBlockCatalog?: StatBlockCatalog;
 }): Result.Result<
   NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
   BattleCreatureInitIssue
@@ -2147,6 +2154,16 @@ export function characterSpellcasting(input: {
 
   return Result.succeed({
     ...classSpellcastingInitFields(classSpellcastings.success),
+    ...summonableStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
+    ...shapeShiftStatBlockFields(
+      classSpellcastings.success,
+      additionalSpellAccesses.success,
+      input.statBlockCatalog,
+    ),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
@@ -2172,6 +2189,93 @@ export function characterSpellcasting(input: {
       expended: slot.expended,
     })),
   });
+}
+
+/** The Stat Blocks named by the spells that its classes and their features prepare. */
+function summonableStatBlockFields(
+  classSpellcastings: Result.Result.Success<
+    ReturnType<typeof characterBattleClassSpellcastings>
+  >,
+  {
+    featurePreparedSpells,
+    circleSpellcasting,
+  }: Result.Result.Success<
+    ReturnType<typeof characterBattleAdditionalSpellAccesses>
+  >,
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly summonableStatBlocks?: readonly StatBlockRecord[] } {
+  const summonableStatBlocks = spellSummonableStatBlocks(
+    [
+      ...classSpellcastings.flatMap(({ preparedSpells }) => preparedSpells),
+      ...featurePreparedSpells.map(({ spell }) => spell),
+      ...(circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+    ],
+    statBlockCatalog,
+  );
+  return summonableStatBlocks.length === 0 ? {} : { summonableStatBlocks };
+}
+
+/** The Stat Blocks that these spells name for the creatures they make or bring. */
+function spellSummonableStatBlocks(
+  spells: readonly SpellRecord[],
+  statBlockCatalog: StatBlockCatalog | undefined,
+): readonly StatBlockRecord[] {
+  if (statBlockCatalog === undefined) return [];
+  const monsterIds = new Set(
+    spells.flatMap(({ mechanics }) => spellMonsterIds(mechanics)),
+  );
+  return [...monsterIds].flatMap((monsterId) =>
+    Option.toArray(statBlockCatalog.getStatBlock(statBlockId(monsterId))),
+  );
+}
+
+function spellMonsterIds(
+  mechanics: SpellRecord["mechanics"],
+): readonly string[] {
+  if (mechanics.family === "reanimated_creature")
+    return mechanics.menu.flatMap(({ options }) =>
+      options.map(({ monsterId }) => monsterId),
+    );
+  return mechanics.family === "spawned_creature" &&
+    mechanics.creature.kind === "catalog_ref"
+    ? [mechanics.creature.monsterId]
+    : [];
+}
+
+/** The Stat Blocks that a spell among these takes its forms from, if any does. */
+function shapeShiftStatBlockFields(
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+  additional: Pick<
+    NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+    "featurePreparedSpells"
+  > & {
+    readonly circleSpellcasting: Pick<
+      NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+      "druidCircleLandSpells"
+    >;
+  },
+  statBlockCatalog: StatBlockCatalog | undefined,
+): { readonly shapeShiftStatBlocks?: readonly StatBlockRecord[] } {
+  const spells: readonly SpellRecord[] = [
+    ...classes.flatMap(({ preparedSpells }) => preparedSpells),
+    ...(additional.featurePreparedSpells ?? []).map(({ spell }) => spell),
+    ...(additional.circleSpellcasting.druidCircleLandSpells?.spells ?? []),
+  ];
+  return statBlockCatalog !== undefined && spells.some(givesFormFromCatalog)
+    ? { shapeShiftStatBlocks: statBlockCatalog.listStatBlocks() }
+    : {};
+}
+
+function givesFormFromCatalog({ mechanics }: SpellRecord): boolean {
+  return (
+    mechanics.family === "activation" &&
+    mechanics.phases.some(
+      (phase) =>
+        phase.kind === "save_gate" &&
+        phase.onFail.kind === "transform_target" &&
+        phase.onFail.newForm.kind === "catalog_ref",
+    )
+  );
 }
 
 /** The Spell Slots the build gives after a Long Rest, from each slot pool. */
@@ -2296,13 +2400,11 @@ function characterBattleClassSpellcasting(input: {
   }
   const cantrips = battleProjectedSpellRecordsForIds({
     unitLibrary,
-    sourceClassName: className.success,
     spellIds: source.cantrips,
     selectionKind: "cantrip",
   });
   const preparedSpells = battleProjectedSpellRecordsForIds({
     unitLibrary,
-    sourceClassName: className.success,
     spellIds: source.preparedSpells,
     selectionKind: "leveledSpell",
   });
@@ -2624,23 +2726,14 @@ function spellbookRitualSpellAccess(input: {
 > {
   const projectSource = (
     source: CharacterBuildSpellcastingSource,
-  ): CharacterBuildSpellcastingSource => {
-    const sourceClassName = classUnitIdToClassName({
+  ): CharacterBuildSpellcastingSource => ({
+    ...source,
+    spellbook: omitRuntimeDetachedClassSpellChoices({
       unitLibrary: input.unitLibrary,
-      classUnitId: source.sourceUnitId,
-    });
-    return Result.isFailure(sourceClassName)
-      ? source
-      : {
-          ...source,
-          spellbook: omitRuntimeDetachedClassSpellChoices({
-            unitLibrary: input.unitLibrary,
-            sourceClassName: sourceClassName.success,
-            spellIds: source.spellbook,
-            choiceKind: "leveledSpell",
-          }),
-        };
-  };
+      spellIds: source.spellbook,
+      choiceKind: "leveledSpell",
+    }),
+  });
   const spellcasting = input.build.spellcasting;
   const ritualProjectionBuild =
     spellcasting === undefined
@@ -2933,42 +3026,28 @@ function featurePreparedSpellAccess(input: {
   BattleCreatureInitIssue
 > {
   const featurePreparedSpells: CharacterBattleFeaturePreparedSpellInit[] = [];
-  for (const featureUnitId of characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  )) {
-    const unit = input.unitLibrary.getUnit(featureUnitId);
-    if (Option.isNone(unit)) {
-      continue;
-    }
-    if (
-      unit.value.kind !== "class_feature" ||
-      unit.value.mechanics.family !== "passive" ||
-      !unitIsSupportedClassFeatureSpellFreeCastResource(unit.value)
-    ) {
-      continue;
-    }
-    for (const grant of unit.value.mechanics.grants) {
-      if (grant.kind !== "grant_spell_access" || grant.mode !== "prepared") {
-        continue;
-      }
-      const spell = getRequiredUnit(
-        input.unitLibrary,
-        authoredUnitId(grant.spellId),
-      );
+  for (const access of battleFeaturePreparedSpellAccesses(input)) {
+    for (const spellId of access.spellIds) {
+      const spell = getRequiredUnit(input.unitLibrary, spellId);
       if (Result.isFailure(spell)) {
         return battleCreatureInitIssue(spell.failure.message);
       }
       if (spell.success.kind !== "spell") {
-        return battleCreatureInitIssue(`Expected spell Unit: ${grant.spellId}`);
+        return battleCreatureInitIssue(`Expected spell Unit: ${spellId}`);
       }
-      featurePreparedSpells.push({
-        sourceUnitId: unit.value.id,
-        spell: spell.success,
-      });
+      if (battleCanAdmitSpell(spell.success)) {
+        featurePreparedSpells.push({
+          sourceUnitId: access.sourceUnitId,
+          spell: spell.success,
+        });
+      }
     }
   }
   return Result.succeed(featurePreparedSpells);
+}
+
+function battleCanAdmitSpell(spell: SpellRecord): boolean {
+  return spellBattleSupport(spell.mechanics).tag !== "rejected";
 }
 
 function characterBuildLevel(build: CharacterBuildProjection) {
@@ -3011,7 +3090,6 @@ function spellRecordsForIds<const UnitIds extends readonly UnitRecord["id"][]>(
 
 function battleProjectedSpellRecordsForIds(input: {
   readonly unitLibrary: UnitCatalog;
-  readonly sourceClassName: ClassName;
   readonly spellIds: readonly UnitRecord["id"][];
   readonly selectionKind: ClassSpellChoiceKind;
 }): Result.Result<readonly SpellRecord[], BattleCreatureInitIssue> {
@@ -3023,7 +3101,6 @@ function battleProjectedSpellRecordsForIds(input: {
       if (
         classSpellChoiceIsRuntimeDetached({
           unitLibrary: input.unitLibrary,
-          sourceClassName: input.sourceClassName,
           spellId,
           choiceKind: input.selectionKind,
         })

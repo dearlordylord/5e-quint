@@ -1,0 +1,32 @@
+{
+ "about": "A second creature grapples one that is held already. Each has its own grapple.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 18
+  },
+  {
+   "id": "barbarian",
+   "sheet": "barbarian1",
+   "init": 16
+  },
+  {
+   "id": "goblin",
+   "sheet": "goblin",
+   "init": 15
+  }
+ ],
+ "inputs": [
+  "grapple goblin",
+  "d20 2",
+  "end",
+  "grapple goblin",
+  "d20 2",
+  "end"
+ ],
+ "known": {
+  "finding": "F73",
+  "says": "at input 4 \"grapple goblin\": TS [rejected: bad-target; asks: command] Lean [accepted; asks: save by goblin str]"
+ }
+}

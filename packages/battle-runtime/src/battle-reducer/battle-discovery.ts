@@ -1,9 +1,14 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
+import { turnHasNoMoveOrAction } from "./compelled-behavior-halt.ts";
 import {
-  dashAwayMovementHole,
-  isDashAwayConditionEffect,
-} from "./dash-away-condition.ts";
+  fallSaveActs,
+  mountedCombatActs,
+} from "./mounted-combat-procedures.ts";
+import { mountedCombatSubjectIssue } from "./mounted-combat.ts";
+import { sharedHealingActs } from "./shared-spell-healing.ts";
+import { statBlockBonusActionEffectActs } from "./stat-block-bonus-action-effects.ts";
+import { isDashAwayConditionEffect } from "./dash-away-condition.ts";
 import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
@@ -11,9 +16,10 @@ import {
 import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
-  combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { mistCloudFormEndedBy } from "../active-effect/mist-cloud-form.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -119,6 +125,8 @@ import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { casterMovedPackRepositionActs } from "./caster-move-reposition.ts";
+import { sourceTurnStrikerRepositionActs } from "./source-turn-strike.ts";
+import { canRepositionWithMagicAction } from "./magic-action-reposition.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
 import {
   endTurnAdvance,
@@ -149,12 +157,13 @@ import {
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
   stanchWoundSkillCheck,
+  studyIllusoryImageSkillCheck,
+  studyPhantasmSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
 import {
   combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import {
@@ -167,7 +176,7 @@ import { discoverSupportedSpellInvocations } from "./spells-discovery.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   statBlockBonusActionOptionBindings,
   statBlockMultiattackBindings,
@@ -213,6 +222,7 @@ import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-bindin
 import {
   canonicalHeldObjectIdsForActor,
   compelledDropPositionHole,
+  compelledMovementHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
   pendingMoveAwayConditionEffectsForActor,
@@ -232,7 +242,12 @@ import {
   selfDetachableAttachments,
 } from "./detach-monster-policy.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
-import { movementHole, ordinaryMoveHole } from "./movement-holes.ts";
+import {
+  fixedCostMovementReplacementHole,
+  movementHole,
+  rollEnclosingBarrierMovementHole,
+  withCarriedCreature,
+} from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import {
@@ -249,12 +264,19 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
+import { completeSuggestedActivityActs } from "./suggested-activity.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 import {
-  strongWindEndsPersistentArea,
-  type StrongWindEndedPersistentAreaEffect,
-} from "./spell-effect-cleanup-procedures.ts";
+  creaturesSeenInsideWard,
+  creatureTypeWardedAreas,
+} from "./creature-type-warded-area.ts";
+import { creatureTypeWardedAreaCrossingSaveHoles } from "./creature-type-warded-area-commands.ts";
+import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
+import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
+import { soundlessAreas } from "./soundless-area.ts";
+import { creatureIsFooledByImage, illusoryImages } from "./illusory-image.ts";
+import { illusoryImageMoveFactsHole } from "./illusory-image-commands.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -281,8 +303,19 @@ import {
   fireCanGoOutOn,
 } from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
+import {
+  perceivedPhantasms,
+  phantasmReachFactsHole,
+  phantasmsThatCanDamage,
+} from "./phantasm.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
+import {
+  creatureWithoutOrdersSubjectIssue,
+  orderSummonedCreaturesActs,
+} from "./summoned-creature-orders.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
+import { enclosingBarrierSubjectIssue } from "./enclosing-barrier-acts.ts";
 
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
@@ -331,6 +364,8 @@ function discoverBattleActCandidatesInternal(
   const actorId = currentActorId(state);
   const standaloneAct = discoverStandaloneFrameAct(state, actorId);
   if (standaloneAct !== null) return standaloneAct;
+  const owedAtOnce = [...sharedHealingActs(state), ...fallSaveActs(state)];
+  if (owedAtOnce.length > 0) return owedAtOnce;
   if (state.interruptStack.length === 0) {
     if (
       participantTakesNoTurns(state, actorId) &&
@@ -348,7 +383,11 @@ function discoverBattleActCandidatesInternal(
     includeReady,
     battleObserverSenses,
   ).filter(
-    ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
+    ({ subject }) =>
+      awayFromBattlefieldSubjectIssue(state, subject) === null &&
+      mountedCombatSubjectIssue(state, subject) === null &&
+      mistCloudFormSubjectIssue(state, subject) === null &&
+      enclosingBarrierSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -359,7 +398,7 @@ function discoverStandaloneFrameAct(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
   const frame = currentInterruptFrame(state);
-  if (frame?.kind === "fallDamageLandingMitigation") {
+  if (frame?.kind === "fallDamageLanding") {
     return [
       {
         subject: {
@@ -368,8 +407,11 @@ function discoverStandaloneFrameAct(
           command: "resolveFallDamageLanding",
           targetId: frame.targetId,
         },
-        initialHoles: [fallDamageLandingHole(frame)],
+        initialHoles: [fallDamageLandingHole(frame.targetId)],
       },
+      // A fall can take the two of a Warding Bond too far apart, which ends the
+      // spell before they share the damage of the landing.
+      ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
     ];
   }
   if (frame?.kind === "grantedFlightEndFallCleanup") {
@@ -381,7 +423,7 @@ function discoverStandaloneFrameAct(
           command: "resolveGrantedFlightEnd",
           targetId: frame.targetId,
         },
-        initialHoles: [grantedFlightEndDispositionHole(frame)],
+        initialHoles: [grantedFlightEndDispositionHole(state, frame)],
       },
     ];
   }
@@ -400,6 +442,7 @@ function compelledBehaviorPendingActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleActDiscoveryCandidate[] | null {
   const pendingEffects = compelledNextTurnBehaviorEffectsForActor(
     input.state,
@@ -503,57 +546,43 @@ function compelledMovementActs(
     readonly state: BattleState;
     readonly actorId: CombatantId;
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
+    readonly battleObserverSenses: BattleObserverSenses | undefined;
   },
   effects: readonly (BattleActiveEffect & ReplayAddressableActiveEffect)[],
   option: "approach" | "flee",
 ): readonly BattleActDiscoveryCandidate[] {
   return [
     ...input.tableEventActs,
-    ...effects.map((effect) => ({
-      subject: {
-        tag: "runtimeCommand" as const,
-        actorId: input.actorId,
-        command:
-          option === "approach"
-            ? ("executeCompelledApproach" as const)
-            : ("executeCompelledFlee" as const),
-        effectRef: spellActiveEffectExecutionRef(effect),
-      },
-      initialHoles: compelledMovementHoles(input, effect, option),
-    })),
+    ...effects.map((effect) => {
+      const hole = compelledMovementHole(
+        input.state,
+        input.actorId,
+        effect,
+        option,
+        input.battleObserverSenses,
+      );
+      return {
+        subject: {
+          tag: "runtimeCommand" as const,
+          actorId: input.actorId,
+          command:
+            option === "approach"
+              ? ("executeCompelledApproach" as const)
+              : ("executeCompelledFlee" as const),
+          effectRef: spellActiveEffectExecutionRef(effect),
+        },
+        initialHoles: hole === null ? [] : [hole],
+      };
+    }),
   ];
 }
 
-function compelledMovementHoles(
-  input: { readonly state: BattleState; readonly actorId: CombatantId },
-  effect: BattleActiveEffect,
-  option: "approach" | "flee",
-): BattleActDiscoveryCandidate["initialHoles"] {
-  if (isDashAwayConditionEffect(effect)) {
-    const hole = dashAwayMovementHole(
-      input.state,
-      input.actorId,
-      effect.sourceCombatantId,
-    );
-    return hole === null ? [] : [hole];
-  }
-  return combatantCanMoveInState(input.state, input.actorId)
-    ? [
-        movementHole(
-          input.state,
-          input.actorId,
-          option === "flee" ? effect.sourceCombatantId : undefined,
-        ),
-      ]
-    : [];
-}
-
-function compelledHaltActs(input: {
+function turnWithoutMoveOrActionActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly acts: BattleActDiscoveryCandidate[];
 }): readonly BattleActDiscoveryCandidate[] | null {
-  if (input.state.currentTurnResources.compelledHalt === null) return null;
+  if (!turnHasNoMoveOrAction(input.state)) return null;
   input.acts.push(
     ...persistentAreaSaveConditionEndTurnActs(input.state, input.actorId),
   );
@@ -567,12 +596,13 @@ function compelledHaltActs(input: {
     ...movablePersistentAreaEndTurnSaveActs(input.state, input.actorId),
   );
   input.acts.push(
-    ...strongWindEndedPersistentAreaActs(input.state, input.actorId),
+    ...environmentEndedPersistentAreaActs(input.state, input.actorId),
   );
   input.acts.push(
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
   input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
+  input.acts.push(...completeSuggestedActivityActs(input.state, input.actorId));
   input.acts.push(...endAttachmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
@@ -852,18 +882,20 @@ function escapeGrappleWithMovementActs(
 }
 
 /**
- * What a creature under a compulsion can do on its turn, or null when none
- * binds it. Off the battlefield, it has nothing to obey one with.
+ * What a creature can do on a turn that a compulsion, or its rider's turn
+ * before it, has left it without a choice, or null when none did. Off the
+ * battlefield, it has nothing to obey one with.
  */
 function compelledTurnActs(
   input: Parameters<typeof compelledBehaviorPendingActs>[0] &
-    Parameters<typeof compelledHaltActs>[0],
+    Parameters<typeof turnWithoutMoveOrActionActs>[0],
 ): readonly BattleActDiscoveryCandidate[] | null {
   return combatantIsAwayFromBattlefield(
     input.state.combatants.get(input.actorId),
   )
     ? null
-    : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
+    : (compelledBehaviorPendingActs(input) ??
+        turnWithoutMoveOrActionActs(input));
 }
 
 function discoverBattleActsWithoutRouteEvents(
@@ -880,13 +912,18 @@ function discoverBattleActsWithoutRouteEvents(
   if (state.subjectResolutionPhase.kind === "subjectContinuation") {
     return interruptTableEventActs;
   }
-  // Aura members, the light a creature is in and what a standing area does to a
-  // creature are reported only between subjects: a report changes the bonuses,
-  // roll modes and creatures that holes already offered would show.
+  // Aura members, the light a creature is in, the creatures inside a ward or
+  // crossing it and what a standing area does to a creature are reported only
+  // between subjects: a report changes the bonuses, roll modes and creatures that
+  // holes already offered would show.
   const tableEventActs = [
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
     ...reportLightExposureActs(state, actorId),
+    ...reportCreatureTypeWardedAreaOccupantsActs(state, actorId),
+    ...creatureTypeWardedAreaCrossingSaveActs(state),
+    ...reportSoundlessAreaOccupantsActs(state, actorId),
+    ...reportIllusoryImageDiscernersActs(state, actorId),
     ...persistentAreaReportActs(state, battleObserverSenses),
   ];
   const acts: BattleActDiscoveryCandidate[] = [
@@ -903,6 +940,7 @@ function discoverBattleActsWithoutRouteEvents(
     actorId,
     acts,
     tableEventActs,
+    battleObserverSenses,
   });
   if (compelledActs !== null) return compelledActs;
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
@@ -910,10 +948,13 @@ function discoverBattleActsWithoutRouteEvents(
   if (!combatantInsideActiveMagicSuppressionEmanation(state, actorId)) {
     acts.push(...grantedAreaSaveDamageActionActs(state, actorId));
   }
+  acts.push(...dealPhantasmDamageActs(state, actorId));
+  acts.push(...orderSummonedCreaturesActs(state, actorId));
+  acts.push(...moveIllusoryImageActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
-    acts.push(...movementActs(state, actorId));
+    acts.push(...movementActs(state, actorId, battleObserverSenses));
     acts.push(...escapeGrappleWithMovementActs(state, actorId));
     acts.push(...proneTransitionActs(state, actor));
     acts.push(...detachFromCreatureActs(state, actorId));
@@ -927,7 +968,12 @@ function discoverBattleActsWithoutRouteEvents(
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
     });
-    return actsWithPendingDirectedMove(state, actorId, acts);
+    return actsWithPendingDirectedMove(
+      state,
+      actorId,
+      acts,
+      battleObserverSenses,
+    );
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
@@ -1019,8 +1065,11 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...studyIllusionActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
+  acts.push(...endMistCloudFormActs(state, actorId));
+  acts.push(...rollEnclosingBarrierActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -1056,6 +1105,9 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...bonusActionStandardActionActs(state, actorId));
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
+  acts.push(
+    ...statBlockBonusActionEffectActs(state, actorId, battleObserverSenses),
+  );
   acts.push(...supportedUnitFeatureActs(state, actorId, battleObserverSenses));
   acts.push(...heldPotionActs(state, actorId));
   acts.push(
@@ -1075,9 +1127,11 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...ramMovablePersistentAreaRamActs(state, actorId));
   acts.push(...movablePersistentAreaRepositionActs(state, actorId));
   acts.push(...casterMovedPackRepositionActs(state, actorId));
+  acts.push(...sourceTurnStrikerRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
   acts.push(...designateDirectedMoveActs(state, actorId));
-  acts.push(...movementActs(state, actorId));
+  acts.push(...movementActs(state, actorId, battleObserverSenses));
+  acts.push(...mountedCombatActs(state, actorId, battleObserverSenses));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
@@ -1093,7 +1147,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
-  acts.push(...strongWindEndedPersistentAreaActs(state, actorId));
+  acts.push(...environmentEndedPersistentAreaActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
   acts.push(...endAttachmentActs(state, actorId));
@@ -1103,6 +1157,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
+  acts.push(...completeSuggestedActivityActs(state, actorId));
   acts.push(...endConcentrationActs(state, actorId));
   acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);
@@ -1121,9 +1176,15 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return actsWithPendingDirectedMove(state, actorId, acts).filter(
+  return actsWithPendingDirectedMove(
+    state,
+    actorId,
+    acts,
+    battleObserverSenses,
+  ).filter(
     ({ subject }) =>
-      rolledTurnBehaviorSuppressionIssue(state, subject) === null,
+      rolledTurnBehaviorSuppressionIssue(state, subject) === null &&
+      creatureWithoutOrdersSubjectIssue(state, subject) === null,
   );
 }
 
@@ -1372,7 +1433,10 @@ function spawnedCompanionTouchSpellProxyAct(
           companionId: input.companionId,
           rangeFeet: input.lifecycle.touchSpellProxy.companionRangeFeet,
         }),
-        ...spawnedCompanionTouchDeliveryTargetHoles(act.initialHoles),
+        ...spawnedCompanionTouchDeliveryTargetHoles(
+          act.initialHoles,
+          input.companionId,
+        ),
       ],
     },
   ];
@@ -1423,7 +1487,7 @@ function controlledVerticalSuspensionAltitudeControlActs(
     actorId,
   ).flatMap(({ targetId, effect }) => {
     const sourceProcedure = spellProcedureBoundToActiveEffect(state, effect);
-    return sourceProcedure?.procedure === "controlledVerticalSuspension"
+    return sourceProcedure.procedure === "controlledVerticalSuspension"
       ? [
           {
             subject: {
@@ -1435,10 +1499,9 @@ function controlledVerticalSuspensionAltitudeControlActs(
             },
             initialHoles: [
               controlledVerticalSuspensionAltitudeChangeHole({
-                actorId,
                 targetId,
-                effectRef: effect.effectRef,
-                maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
+                effect,
+                sourceProcedure,
               }),
             ],
           },
@@ -1620,6 +1683,57 @@ function reportLightExposureActs(
       initialHoles: [],
     })),
   );
+}
+
+function reportCreatureTypeWardedAreaOccupantsActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return creatureTypeWardedAreas(state).map((ward) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportCreatureTypeWardedAreaOccupants" as const,
+      effectOwnerId: ward.sourceCombatantId,
+      effectRef: ward.effectRef,
+      insideIds: creaturesSeenInsideWard(state, ward),
+    },
+    initialHoles: [],
+  }));
+}
+
+function reportSoundlessAreaOccupantsActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return soundlessAreas(state).map((area) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportSoundlessAreaOccupants" as const,
+      effectOwnerId: area.sourceCombatantId,
+      effectRef: area.effectRef,
+      insideIds: area.insideIds,
+    },
+    initialHoles: [],
+  }));
+}
+
+function reportIllusoryImageDiscernersActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return illusoryImages(state).map((image) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportIllusoryImageDiscerners" as const,
+      effectOwnerId: image.sourceCombatantId,
+      effectRef: image.effectRef,
+      discernedByIds: image.discernedByIds,
+    },
+    initialHoles: [],
+  }));
 }
 
 function reportReadyTriggerActs(
@@ -1972,7 +2086,7 @@ function ramMovablePersistentAreaRamActs(
   }
   return activeRamMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
-      ? combatantIdsOnBattlefield(state).map((targetId) =>
+      ? combatantIdsReachableBy(state, actorId).map((targetId) =>
           ramMovablePersistentAreaRamAct(state, actorId, targetId, effect),
         )
       : [],
@@ -2155,13 +2269,7 @@ function movablePersistentAreaRepositionActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (
-    !canSpendAction(state.currentTurnResources, "magic") ||
-    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
-    combatantInsideActiveMagicSuppressionEmanation(state, actorId)
-  ) {
-    return [];
-  }
+  if (!canRepositionWithMagicAction(state, actorId)) return [];
   return activeMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
       ? [
@@ -2204,23 +2312,40 @@ function protectionRelevantEffectSaveActs(
   });
 }
 
-function strongWindEndedPersistentAreaActs(
+// A creature can try to cross on another's turn, for example with a readied spell.
+function creatureTypeWardedAreaCrossingSaveActs(
+  state: BattleState,
+): readonly BattleActDiscoveryCandidate[] {
+  return [...state.combatants.keys()].flatMap((actorId) =>
+    creatureTypeWardedAreaCrossingSaveHoles(state, actorId).map((hole) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "creatureTypeWardedAreaCrossingSave" as const,
+        effectRef: hole.creatureTypeWardedAreaCrossing.effectRef,
+      },
+      initialHoles: [hole],
+    })),
+  );
+}
+
+function environmentEndedPersistentAreaActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        strongWindEndsPersistentArea(state, effect)
-          ? [strongWindEndedPersistentAreaAct(actorId, effect)]
+        environmentEndsPersistentArea(state, effect)
+          ? [environmentEndedPersistentAreaAct(actorId, effect)]
           : [],
     ),
   );
 }
 
-function strongWindEndedPersistentAreaAct(
+function environmentEndedPersistentAreaAct(
   actorId: CombatantId,
-  effect: StrongWindEndedPersistentAreaEffect,
+  effect: EnvironmentEndedPersistentAreaEffect,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {
@@ -2330,20 +2455,24 @@ function linkedDefenseResistanceDamageShareSeparationAct(
 export function movementActs(
   state: BattleState,
   actorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  const movementHoleForActor = movementHole(state, actorId);
   if (
     !combatantCanMoveInState(state, actorId) ||
-    !canSpendMovement(state.currentTurnResources) ||
-    !movementHoleHasRemainingBudget(movementHoleForActor)
+    !canSpendMovement(state.currentTurnResources)
   ) {
     return [];
   }
+  const movementHoleForActor = movementHole(
+    state,
+    actorId,
+    battleObserverSenses,
+  );
 
   return [
     {
       subject: { tag: "runtimeCommand", actorId, command: "move" },
-      initialHoles: [ordinaryMoveHole(state, actorId)],
+      initialHoles: [withCarriedCreature(state, movementHoleForActor)],
     },
     ...fixedCostMovementReplacementActs(state, actorId, movementHoleForActor),
   ];
@@ -2352,7 +2481,7 @@ export function movementActs(
 function fixedCostMovementReplacementActs(
   state: BattleState,
   actorId: CombatantId,
-  movementHoleForActor: ReturnType<typeof movementHole>,
+  hole: ReturnType<typeof movementHole>,
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) {
@@ -2372,8 +2501,7 @@ function fixedCostMovementReplacementActs(
       );
       if (
         boundEffect === undefined ||
-        Number(movementHoleForActor.movementBudgetFeet) <
-          Number(boundEffect.movementCostFeet)
+        Number(hole.movementBudgetFeet) < Number(boundEffect.movementCostFeet)
       ) {
         return [];
       }
@@ -2385,7 +2513,9 @@ function fixedCostMovementReplacementActs(
             command: "fixedCostMovementReplacement" as const,
             effectRef: spellActiveEffectExecutionRef(effect),
           },
-          initialHoles: [movementHoleForActor],
+          initialHoles: [
+            fixedCostMovementReplacementHole(state, hole, boundEffect),
+          ],
         },
       ];
     },
@@ -2534,7 +2664,17 @@ export function actorHasClassFeatureExtraAttackActionResource(
   );
 }
 
+/** What a creature can do between the attacks of its own or another's Multiattack. */
+const ANY_CREATURES_COMMANDS_DURING_MULTIATTACK = [
+  // SRD Grappling, "Ending a Grapple": "the grappler can release the target
+  // at any time (no action required)."
+  "releaseGrapple",
+  // A creature can cross a ward on another's turn, for example with a Reaction.
+  "creatureTypeWardedAreaCrossingSave",
+] as const satisfies readonly BattleRuntimeCommand[];
+
 const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
+  ...ANY_CREATURES_COMMANDS_DURING_MULTIATTACK,
   "endTurn",
   "move",
   "executeDirectedMove",
@@ -2542,8 +2682,10 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "detachFromCreature",
   "dropProne",
   "escapeGrappleWithMovement",
-  // The table's report of a readied trigger, not an act of the monster.
+  // The table's reports, not acts of the monster. A hit can push a creature
+  // across a ward's edge between two of the attacks.
   "reportReadyTrigger",
+  "reportCreatureTypeWardedAreaOccupants",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 
@@ -2553,15 +2695,11 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
 ): boolean {
   const actorId = currentActorId(state);
   if (subject.tag === "runtimeCommand") {
-    // SRD Grappling, "Ending a Grapple": "the grappler can release the target
-    // at any time (no action required)."
-    if (subject.command === "releaseGrapple") return true;
-    return (
-      subject.actorId === actorId &&
-      STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS.some(
-        (command) => command === subject.command,
-      )
-    );
+    const commands: readonly BattleRuntimeCommand[] =
+      subject.actorId === actorId
+        ? STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS
+        : ANY_CREATURES_COMMANDS_DURING_MULTIATTACK;
+    return commands.includes(subject.command);
   }
   if (
     subject.tag !== "action" ||
@@ -2609,6 +2747,64 @@ function extinguishFireActs(
         {
           subject: { tag: "action", actorId, action: "extinguishFire" },
           initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The misty actor's Magic action or Bonus Action to end the form on itself. */
+function endMistCloudFormActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (!combatantCanTakeActions(state, actor)) return [];
+  const byMagicAction =
+    mistCloudFormEndedBy(actor, "magicAction") !== undefined &&
+    !actorHasStatBlockMultiattackActionResource(state, actorId) &&
+    canSpendAction(state.currentTurnResources, "magic");
+  const byBonusAction =
+    mistCloudFormEndedBy(actor, "bonusAction") !== undefined &&
+    canSpendBonusAction(state.currentTurnResources);
+  return [
+    ...(byMagicAction
+      ? [
+          {
+            subject: {
+              tag: "action" as const,
+              actorId,
+              action: "endMistCloudForm" as const,
+            },
+            initialHoles: [],
+          },
+        ]
+      : []),
+    ...(byBonusAction
+      ? [
+          {
+            subject: {
+              tag: "runtimeCommand" as const,
+              actorId,
+              command: "endMistCloudFormWithBonusAction" as const,
+            },
+            initialHoles: [],
+          },
+        ]
+      : []),
+  ];
+}
+
+/** The enclosed actor's action to roll the barrier around it. */
+function rollEnclosingBarrierActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const hole = rollEnclosingBarrierMovementHole(state, actorId);
+  return hole !== null && actorCanTakeEffectEndingAction(state, actorId)
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "rollEnclosingBarrier" },
+          initialHoles: [hole],
         },
       ]
     : [];
@@ -2725,6 +2921,89 @@ function stanchWoundActs(
       ],
     })),
   );
+}
+
+/** The actor's Study actions to see through the illusions that fool it. */
+function studyIllusionActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    !canSpendAction(state.currentTurnResources, "study")
+  ) {
+    return [];
+  }
+  return [
+    ...perceivedPhantasms(state, actor).map((phantasm) => ({
+      subject: {
+        tag: "action" as const,
+        actorId,
+        action: "studyPhantasm" as const,
+        effectRef: phantasm.effectRef,
+      },
+      initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
+    })),
+    ...illusoryImages(state)
+      .filter((image) => creatureIsFooledByImage(image, actorId))
+      .map((image) => ({
+        subject: {
+          tag: "action" as const,
+          actorId,
+          action: "studyIllusoryImage" as const,
+          effectOwnerId: image.sourceCombatantId,
+          effectRef: image.effectRef,
+        },
+        initialHoles: [
+          studyIllusoryImageSkillCheck(state, actorId, image).hole,
+        ],
+      })),
+  ];
+}
+
+/** The Magic action with which the actor moves an image of its own. */
+function moveIllusoryImageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    !canSpendAction(state.currentTurnResources, "magic") ||
+    combatantInsideActiveMagicSuppressionEmanation(state, actorId)
+  ) {
+    return [];
+  }
+  return illusoryImages(state)
+    .filter((image) => image.sourceCombatantId === actorId)
+    .map((image) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "moveIllusoryImage" as const,
+        areaId: image.areaId,
+        effectRef: image.effectRef,
+      },
+      initialHoles: [illusoryImageMoveFactsHole(image)],
+    }));
+}
+
+/** The damage the actor's phantasms can deal on its turn, which costs nothing. */
+function dealPhantasmDamageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return phantasmsThatCanDamage(state, actorId).map((damaging) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "dealPhantasmDamage" as const,
+      targetId: damaging.targetId,
+    },
+    initialHoles: [phantasmReachFactsHole(state, damaging)],
+  }));
 }
 
 export function hasTurnActionResource(state: ActionEconomyState): boolean {

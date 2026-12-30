@@ -2084,6 +2084,32 @@ type IndomitableMechanicsCodec = Schema.Struct<
 export const IndomitableMechanicsSchema: IndomitableMechanicsCodec =
   Schema.Struct(indomitableMechanicsFields);
 
+/**
+ * When the feature's owner, or a creature within range of it, fails a saving
+ * throw against an effect that applies one of the listed conditions, the owner
+ * can take a Reaction to have the save rerolled, and the new roll has
+ * Advantage (SRD 5.2.1 classes.md: Countercharm).
+ */
+const failedSavingThrowReactionRerollMechanicsFields = codecFields({
+  family: Schema.Literal("failed_saving_throw_reaction_reroll"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("reaction") }),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("creature_fails_saving_throw"),
+    creatures: Schema.Literal("self_or_creature_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    againstEffectApplyingAnyOf: ReadonlyNonEmptyArrayConditionSchema,
+  }),
+  reroll: Schema.Struct({
+    mustUseNewRoll: Schema.Literal(true),
+    rollMode: Schema.Literal("advantage"),
+  }),
+});
+type FailedSavingThrowReactionRerollMechanicsCodec = Schema.Struct<
+  typeof failedSavingThrowReactionRerollMechanicsFields
+>;
+export const FailedSavingThrowReactionRerollMechanicsSchema: FailedSavingThrowReactionRerollMechanicsCodec =
+  Schema.Struct(failedSavingThrowReactionRerollMechanicsFields);
+
 const tacticalMasterMechanicsFields = codecFields({
   family: Schema.Literal("weapon_mastery_property_replacement"),
   trigger: AttackMadeTriggerSchema,
@@ -2182,6 +2208,43 @@ type MagicActionSaveGatedConditionMechanicsCodec = Schema.Struct<
  */
 export const MagicActionSaveGatedConditionMechanicsSchema: MagicActionSaveGatedConditionMechanicsCodec =
   Schema.Struct(magicActionSaveGatedConditionMechanicsFields);
+
+const magicActionHealOrSaveDamageMechanicsFields = codecFields({
+  family: Schema.Literal("magic_action_heal_or_save_damage"),
+  activationCost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+  spends: ReferencedResourceSpendSchema,
+  targetSelection: Schema.Struct({
+    kind: Schema.Literal("another_visible_creature_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+  }),
+  amount: DiceAmountSchema,
+  healing: Schema.Struct({
+    kind: Schema.Literal("restore_hit_points"),
+  }),
+  save: Schema.Struct({
+    ability: AbilitySchema,
+    dc: Schema.Struct({
+      kind: Schema.Literal("class_spellcasting_spell_save_dc"),
+    }),
+  }),
+  damage: Schema.Struct({
+    damageTypeChoice: Schema.NonEmptyArray(DamageTypeSchema),
+    onSuccess: Schema.Literal("half_damage"),
+  }),
+});
+type MagicActionHealOrSaveDamageMechanicsCodec = Schema.Struct<
+  typeof magicActionHealOrSaveDamageMechanicsFields
+>;
+/**
+ * A class feature that spends a Magic action and a resource use on another
+ * creature the user can see: it either restores Hit Points or makes the
+ * creature save against damage of a type the user chooses.
+ */
+export const MagicActionHealOrSaveDamageMechanicsSchema: MagicActionHealOrSaveDamageMechanicsCodec =
+  Schema.Struct(magicActionHealOrSaveDamageMechanicsFields);
 
 /* v8 ignore start -- @preserve -- declarative mechanics-schema construction initializes before full-suite V8 attribution; the canonical Monk feature is decoded by the catalog tests */
 const acrobaticMovementMechanicsFields = codecFields({
@@ -2296,6 +2359,43 @@ type SacredWeaponMechanicsCodec = Schema.Struct<
 >;
 export const SacredWeaponMechanicsSchema: SacredWeaponMechanicsCodec =
   Schema.Struct(sacredWeaponMechanicsFields);
+
+/**
+ * Divine Sense: a Bonus Action and a Channel Divinity use tell the Paladin
+ * where Celestials, Fiends and Undead within 60 feet are, and their creature
+ * type, for 10 minutes or until it has the Incapacitated condition. It also
+ * detects consecrated and desecrated places.
+ */
+const divineSenseMechanicsFields = codecFields({
+  family: Schema.Literal("divine_sense"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
+  spends: Schema.Struct({
+    resourceUnitId: surfaceExactDependency(
+      "paladin_channel_divinity",
+      "resource-link",
+    ),
+    amount: Schema.Literal(1),
+  }),
+  duration: Schema.Struct({
+    unit: Schema.Literal("minute"),
+    amount: Schema.Literal(10),
+    endsOn: Schema.Tuple([Schema.Literal("incapacitated")]),
+  }),
+  sense: Schema.Struct({
+    creatureTypes: Schema.Tuple([
+      Schema.Literal("celestial"),
+      Schema.Literal("fiend"),
+      Schema.Literal("undead"),
+    ]),
+    radiusFeet: Schema.Literal(60),
+    places: Schema.Literal("consecrated_or_desecrated"),
+  }),
+});
+type DivineSenseMechanicsCodec = Schema.Struct<
+  typeof divineSenseMechanicsFields
+>;
+export const DivineSenseMechanicsSchema: DivineSenseMechanicsCodec =
+  Schema.Struct(divineSenseMechanicsFields);
 
 /**
  * Another attack with the same weapon against a different creature near the
@@ -2962,12 +3062,15 @@ const classFeatureMechanicsMembers = codecMembers(
   CunningStrikeMechanicsSchema,
   BrutalStrikeMechanicsSchema,
   IndomitableMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
   TacticalMasterMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
+  MagicActionHealOrSaveDamageMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  DivineSenseMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
   MarkedDamageSecondaryTargetMechanicsSchema,
@@ -3019,6 +3122,7 @@ const bardClassFeatureMechanicsMembers = codecMembers(
   PreparedSpellListExpansionMechanicsSchema,
   ResourceRecoveryMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
 );
 type BardClassFeatureMechanicsCodec = Schema.Union<
   typeof bardClassFeatureMechanicsMembers
@@ -3034,6 +3138,7 @@ const clericClassFeatureMechanicsMembers = codecMembers(
   SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
+  MagicActionHealOrSaveDamageMechanicsSchema,
   FeatureAugmentMechanicsSchema,
 );
 type ClericClassFeatureMechanicsCodec = Schema.Union<
@@ -3127,6 +3232,7 @@ const paladinClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  DivineSenseMechanicsSchema,
   EmanationAuraMechanicsSchema,
   FeatureAugmentMechanicsSchema,
 );
@@ -3248,10 +3354,19 @@ export const AttackDamageRiderDamageTypeSchema = Schema.Union([
   ChooseOneAttackDamageTypeSchema,
 ]);
 
+/** Extra attack damage of the one type the rule names (Radiant Strikes). */
+export const FixedAttackDamageTypeSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  damageType: DamageTypeSchema,
+});
+
 export const AddAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: Schema.Union([ClassLevelDamageDiceSchema, RageDamageBonusDiceSchema]),
-  damageType: AttackDamageRiderDamageTypeSchema,
+  damageType: Schema.Union([
+    AttackDamageRiderDamageTypeSchema,
+    FixedAttackDamageTypeSchema,
+  ]),
 });
 
 const ClassLevelAttackDamageDiceRiderSchema = Schema.Struct({
@@ -3264,6 +3379,12 @@ const RageAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: RageDamageBonusDiceSchema,
   damageType: Schema.Literal("same_as_attack"),
+});
+
+const FixedTypeAttackDamageDiceRiderSchema = Schema.Struct({
+  kind: Schema.Literal("add_attack_damage_dice"),
+  dice: ClassLevelDamageDiceSchema,
+  damageType: FixedAttackDamageTypeSchema,
 });
 /* v8 ignore stop -- @preserve */
 
@@ -3679,10 +3800,23 @@ export const RageAttackDamageRiderMechanicsSchema = Schema.Struct({
   usageLimit: OncePerTurnUsageLimitSchema,
 });
 
+/**
+ * Extra attack damage dice of one fixed type whose count comes from a class
+ * level table, dealt with every matching hit (Radiant Strikes).
+ */
+export const EveryHitAttackDamageRiderMechanicsSchema = Schema.Struct({
+  ...OnHitTriggerMechanicsBaseFields,
+  optional: Schema.Literal(false),
+  trigger: AttackHitTriggerSchema,
+  hitLimit: Schema.Literal("every_hit"),
+  effect: FixedTypeAttackDamageDiceRiderSchema,
+});
+
 /** An attack damage rider: extra damage dice on a matching hit. */
 export const AttackDamageRiderMechanicsSchema = Schema.Union([
   ClassLevelAttackDamageRiderMechanicsSchema,
   RageAttackDamageRiderMechanicsSchema,
+  EveryHitAttackDamageRiderMechanicsSchema,
 ]);
 
 export const WeaponDamageDiceRerollMechanicsSchema = Schema.Struct({
@@ -3880,7 +4014,10 @@ export const BackgroundAbilityScoreIncreaseSchema = Schema.Struct({
   ]),
 });
 
-export const STARTING_EQUIPMENT_SPELLCASTING_FOCUS_KINDS = ["arcane"] as const;
+export const STARTING_EQUIPMENT_SPELLCASTING_FOCUS_KINDS = [
+  "arcane",
+  "druidic",
+] as const;
 
 export const StartingEquipmentItemRefSchema = Schema.Union([
   Schema.Struct({
@@ -5613,6 +5750,144 @@ type FiendishLegacyMechanicsCodec = Schema.Struct<
 export const FiendishLegacyMechanicsSchema: FiendishLegacyMechanicsCodec =
   Schema.Struct(fiendishLegacyMechanicsFields);
 
+const giantAncestryOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+>(
+  id: Id,
+  displayName: DisplayName,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+  });
+
+const giantAncestryAfterHitOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+  const AfterHit extends Schema.Top,
+>(
+  id: Id,
+  displayName: DisplayName,
+  afterHit: AfterHit,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    afterHit,
+  });
+
+const giantAncestryDamageTakenOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+  const DamageTaken extends Schema.Top,
+>(
+  id: Id,
+  displayName: DisplayName,
+  damageTaken: DamageTaken,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    damageTaken,
+  });
+
+/** "When you hit a target with an attack roll and deal damage to it". */
+const GIANT_ANCESTRY_AFTER_HIT_TRIGGER = Schema.Literal(
+  "attack_roll_hit_dealing_damage",
+);
+
+const giantAncestryAfterHitDamageSchema = <
+  const DieSize extends number,
+  const DamageType extends string,
+>(
+  dieSize: DieSize,
+  damageType: DamageType,
+) =>
+  Schema.Struct({
+    dice: Schema.Struct({
+      dice: Schema.Literal(1),
+      dieSize: Schema.Literal(dieSize),
+    }),
+    damageType: Schema.Literal(damageType),
+  });
+
+/**
+ * A species trait whose benefit is chosen when the species is chosen, with
+ * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
+ * character-origins.md, Goliath). The benefits after a hit and Stone's
+ * Endurance carry their effect; the others carry only their identity.
+ */
+const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
+  family: Schema.Literal("species_ancestry_benefit_choice"),
+  choiceKey: speciesLineageChoiceKeySchema("giant_ancestry"),
+  timing: Schema.Literal("species_selection"),
+  resource: Schema.Struct({
+    kind: Schema.Literal("use_count"),
+    cap: Schema.Struct({ kind: Schema.Literal("proficiency_bonus") }),
+  }),
+  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  options: Schema.Tuple([
+    giantAncestryOptionSchema("clouds_jaunt", "Cloud's Jaunt"),
+    giantAncestryAfterHitOptionSchema(
+      "fires_burn",
+      "Fire's Burn",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        damage: giantAncestryAfterHitDamageSchema(10, "fire"),
+      }),
+    ),
+    giantAncestryAfterHitOptionSchema(
+      "frosts_chill",
+      "Frost's Chill",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        damage: giantAncestryAfterHitDamageSchema(6, "cold"),
+        speed: Schema.Struct({
+          change: Schema.Struct({
+            kind: Schema.Literal("reduce"),
+            feet: Schema.Literal(10),
+          }),
+          expires: Schema.Literal("start_of_your_next_turn"),
+        }),
+      }),
+    ),
+    giantAncestryAfterHitOptionSchema(
+      "hills_tumble",
+      "Hill's Tumble",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        condition: Schema.Struct({
+          condition: Schema.Literal("prone"),
+          targetSizeAtMost: Schema.Literal("large"),
+        }),
+      }),
+    ),
+    giantAncestryDamageTakenOptionSchema(
+      "stones_endurance",
+      "Stone's Endurance",
+      // "When you take damage, you can take a Reaction to roll 1d12. Add your
+      // Constitution modifier to the number rolled and reduce the damage".
+      Schema.Struct({
+        trigger: Schema.Literal("reaction_when_you_take_damage"),
+        reduction: Schema.Struct({
+          dice: Schema.Struct({
+            dice: Schema.Literal(1),
+            dieSize: Schema.Literal(12),
+          }),
+          abilityModifier: Schema.Literal("con"),
+        }),
+      }),
+    ),
+    giantAncestryOptionSchema("storms_thunder", "Storm's Thunder"),
+  ]),
+});
+type SpeciesAncestryBenefitChoiceMechanicsCodec = Schema.Struct<
+  typeof speciesAncestryBenefitChoiceMechanicsFields
+>;
+export const SpeciesAncestryBenefitChoiceMechanicsSchema: SpeciesAncestryBenefitChoiceMechanicsCodec =
+  Schema.Struct(speciesAncestryBenefitChoiceMechanicsFields);
+
 /**
  * A species trait that grants spells cast with the spellcasting ability chosen
  * for another trait of the same species: Otherworldly Presence's Thaumaturgy
@@ -5717,6 +5992,7 @@ const speciesTraitMechanicsMembers = codecMembers(
   GnomishLineageMechanicsSchema,
   ElvenLineageMechanicsSchema,
   FiendishLegacyMechanicsSchema,
+  SpeciesAncestryBenefitChoiceMechanicsSchema,
   SpeciesLineageAbilitySpellAccessMechanicsSchema,
   D20TestNaturalOneRerollMechanicsSchema,
   CreatureSpaceMovementPermissionMechanicsSchema,
@@ -5891,6 +6167,7 @@ export const DwarfSpeciesTraitsSchema = Schema.Struct({
   darkvision: Schema.Literal("dwarf_darkvision"),
   dwarvenResilience: Schema.Literal("dwarf_dwarven_resilience"),
   dwarvenToughness: Schema.Literal("dwarf_dwarven_toughness"),
+  stonecunning: Schema.Literal("species_dwarf_stonecunning"),
 });
 
 export const DwarfSpeciesRecordSchema = Schema.Struct({
@@ -5966,6 +6243,7 @@ export const HumanSpeciesRecordSchema = Schema.Struct({
 });
 
 export const GoliathSpeciesTraitsSchema = Schema.Struct({
+  giantAncestry: Schema.Literal("species_goliath_giant_ancestry"),
   largeForm: Schema.Literal("species_goliath_large_form"),
   powerfulBuild: Schema.Literal("species_goliath_powerful_build"),
 });
@@ -6446,10 +6724,19 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
     Schema.Struct({
       ...ItemTimedDurationSchema.fields,
       earlyEnd: exactOptional(
-        Schema.Tuple([
-          Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
-          Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
-          Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+        Schema.Union([
+          Schema.Tuple([
+            Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+            Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+            Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+          ]),
+          // "or until you end the effect as a Bonus Action"
+          Schema.Tuple([
+            Schema.Struct({
+              kind: Schema.Literal("dismissed_by_target"),
+              action: Schema.Literal("bonus_action"),
+            }),
+          ]),
         ]),
       ),
     }),
@@ -6676,6 +6963,8 @@ export const MagicItemVariantSchema: MagicItemVariantCodec = Schema.Struct(
 const MagicItemWithoutAttunementRecordSchema = Schema.Struct({
   ...UnitMetadataSchema.fields,
   kind: Schema.Literal("magic_item"),
+  /** Authored equipment purchase price, when the rules publish one. */
+  costGp: exactOptional(Schema.Finite),
   rarity: MagicItemRaritySchema,
   mechanics: MagicItemMechanicsSchema,
   destruction: ItemDestructionPolicySchema,

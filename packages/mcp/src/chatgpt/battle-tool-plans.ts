@@ -1,3 +1,5 @@
+import { LASTING_EFFECTS_LEFT_TO_TABLE } from "../character-departure.ts";
+
 export const CHATGPT_BATTLE_TOOLS = {
   add_combatant: {
     family: "battleLifecycle",
@@ -61,7 +63,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   disperse_spell_area: {
     family: "events",
     description:
-      "Use when the table reports an environmental event that ends an existing spell area. Record the offered event and update the affected game effect.",
+      "Use when the table reports an environmental event that ends an existing spell area, such as strong wind reaching fog or Daylight's sunlight reaching Darkness. Record the offered event and update the affected game effect.",
   },
   dodge: {
     family: "battleActions",
@@ -182,8 +184,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   remove_combatant: {
     family: "battleLifecycle",
-    description:
-      "Remove a selected combatant from an active Battle and return the updated roster, including any linked combatants removed with it.",
+    description: `Remove a selected combatant from an active Battle and return the updated roster, including any linked combatants removed with it. ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
   },
   report_area_departure: {
     family: "events",
@@ -203,7 +204,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   resolve_fall_damage_landing: {
     family: "events",
     description:
-      "Use when the table confirms the falling creature has landed. The result gives the damage after mitigation and whether the creature lands Prone.",
+      "Use when the table confirms the falling creature has landed. The creature takes the damage of the fall, and the result gives the damage it took and whether it lands Prone.",
   },
   resolve_granted_flight_end: {
     family: "events",
@@ -235,6 +236,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table reports that linked creatures have separated enough to end their shared defensive effect. Record the offered separation event.",
   },
+  report_suggested_activity_done: {
+    family: "events",
+    description:
+      "Use when the table rules that a creature has finished the activity a spell such as Suggestion told it to do. The spell ends for that creature. It costs no action.",
+  },
   report_possession_attempt: {
     family: "events",
     description:
@@ -243,12 +249,17 @@ export const CHATGPT_BATTLE_TOOLS = {
   report_aura_members: {
     family: "events",
     description:
-      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation.",
+      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several Auras of Protection reported for only the one it chooses, and a creature in several auras that all help it, such as Aura of Authority, reported for each; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation. Also use when the creatures inside a stationary area that wards against creature types change: report every creature inside it, whatever its type, its caster included. For a soundless area, such as Silence's, report every creature entirely inside it.",
   },
   report_light_exposure: {
     family: "events",
     description:
       "Use when a creature whose trait names a light enters or leaves that light: sunlight for a trait such as Sunlight Sensitivity, Bright Light for one such as Light Sensitivity. Report whether the creature is in the light the act names. A battle starts with no creature reported in either, so report it at the start when it already is. Report between actions, before a roll the light changes.",
+  },
+  report_revealed_illusion: {
+    family: "events",
+    description:
+      "Use when physical interaction reveals that an image such as Major Image's is an illusion, for things can pass through it, or when a creature with Truesight sees it. Report every creature that sees through it: those already reported, those that touched the image or saw something pass through it, and those whose Truesight reaches it. It costs no action.",
   },
   report_ready_trigger: {
     family: "events",
@@ -281,6 +292,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a burning combatant takes an action to extinguish the fire on itself by dropping Prone and rolling on the ground.",
   },
+  end_misty_form: {
+    family: "battleActions",
+    description:
+      "Use when a combatant in the form of a misty cloud ends the form on itself and returns to its own: with a Magic action when a spell gave it, or with a Bonus Action when a potion did.",
+  },
+  roll_enclosing_barrier: {
+    family: "battleActions",
+    description:
+      "Use when a combatant that a spell enclosed in a barrier takes an action to push against its walls and roll it, up to half the combatant's Speed.",
+  },
   detach_monster: {
     family: "battleActions",
     description:
@@ -291,10 +312,50 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a monster that is attached to a creature spends 5 feet of its movement to detach itself. It can't move in any other way before it does.",
   },
+  mount_or_dismount: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant gets on a mount within 5 feet that can carry it, or off the mount it rides. Either costs movement equal to half its Speed.",
+  },
+  direct_mount: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant directs the mount it rides, on its own turn: to move, to stand up from Prone, or to take its one action, which is Dash, Disengage or Dodge.",
+  },
+  stay_mounted: {
+    family: "battleActions",
+    description:
+      "Use when the battle's only act is a rider's saving throw against falling off its mount, after the mount was moved against its will or either of them was knocked Prone. Request the DC 10 Dexterity saving throw's roll.",
+  },
+  take_stat_block_bonus_action: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant, or the mount it directs, takes a Bonus Action of its Stat Block that has an effect of its own, such as the Healing Touch, Fey Step or Fell Glare of Find Steed's steed.",
+  },
+  share_regained_hit_points: {
+    family: "battleActions",
+    description:
+      "Use when the battle's only act is a summoned creature's share of the Hit Points that its summoner regained from a level 1+ spell, such as Life Bond. Report how far apart the two are.",
+  },
   stanch_wound: {
     family: "battleActions",
     description:
       "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
+  },
+  study_illusion: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes the Study action to examine an illusion that a spell made: a phantasm in its own mind, or an image that others see too. The check that the hole names, against the caster's spell save DC, sees through it. That ends a phantasm's spell; an image stays for the other creatures.",
+  },
+  deal_phantasm_damage: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant has the phantasm of its spell deal its damage to the creature that perceives it, once on each of the caster's turns. It takes no action. The table says whether the phantasm is a dangerous creature or a hazard, and how far the target is from it.",
+  },
+  order_creatures: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant takes a Bonus Action to give orders to the creatures that its spell made (Animate Dead). The orders are for their next turn, or stand until others replace them. Without orders such a creature Dodges and moves only to avoid harm.",
   },
   stand_up: {
     family: "battleActions",

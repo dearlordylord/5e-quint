@@ -1,6 +1,7 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+import { battleProcedureExecutionRefForSpellHoleForTest } from "./battle-runtime.test-support.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-independent-attack-sequence
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -12,19 +13,14 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import eldritchBlastInput from "../../surface/content/eldritch_blast.json";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -52,6 +48,11 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 // Production path: Eldritch Blast is admitted through the independent spell
 // attack sequence support profile selected by `cantripSpellInvocationRef`;
@@ -86,7 +87,6 @@ type EldritchBlastMbtProjection = {
 
 type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
 
-const eldritchBlastUnitId = "eldritch_blast";
 const eldritchBlastUnit = decodeUnitRecordSync(eldritchBlastInput);
 if (eldritchBlastUnit.kind !== "spell") {
   throw new Error("Expected Eldritch Blast spell Unit.");
@@ -96,6 +96,7 @@ const eldritchBlastSpell = eldritchBlastUnit satisfies SpellRecord;
 const eldritchBlastDriverSchema = {
   init: {},
   doFillTwoCreatureTargets: {},
+  doNameSecondTargetOutOfRange: {},
   doFillFirstAttackMiss: {},
   doFillFirstAttackHit: {},
   doFillFirstDamageLow: {},
@@ -103,7 +104,6 @@ const eldritchBlastDriverSchema = {
   doFillSecondAttackHit: {},
   doFillSecondDamageLow: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 function createEldritchBlastDriver() {
@@ -161,6 +161,20 @@ function createEldritchBlastDriver() {
           spellTargetChoiceFill(secondTarget),
         ]);
       },
+      doNameSecondTargetOutOfRange: () => {
+        const [firstTarget, secondTarget] =
+          twoEldritchBlastTargetChoiceHoles(holes);
+        recordResult(
+          resolveBattleSubject({
+            state,
+            subject,
+            fills: [
+              spellTargetChoiceFill(firstTarget),
+              spellTargetChoiceFill(secondTarget, 125),
+            ],
+          }),
+        );
+      },
       doFillFirstAttackMiss: () => {
         const attackRoll = requireEldritchBlastHole(holes, "attackRoll");
         submit([
@@ -200,7 +214,6 @@ function createEldritchBlastDriver() {
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectEldritchBlastMbtState({
           state: projectionState,
@@ -224,7 +237,7 @@ describe("Eldritch Blast MBT parity", () => {
   it(
     "replays Eldritch Blast beam sequencing",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-eldritch-blast.mbt.qnt",
@@ -232,9 +245,7 @@ describe("Eldritch Blast MBT parity", () => {
         init: "init",
         step: "step",
         driver: createEldritchBlastDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: eldritchBlastStateCheck,
       });
     },
@@ -453,7 +464,10 @@ function fillsWithEldritchBlastSpellCastReactionFacts(
 
 function spellTargetChoiceFill(
   hole: TargetChoiceHole,
+  distanceFeet = 30,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  const sourceProcedureRef =
+    battleProcedureExecutionRefForSpellHoleForTest(hole);
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
@@ -463,9 +477,14 @@ function spellTargetChoiceFill(
         kind: "spellTarget",
         casterId: fighterId,
         targetId: skeletonId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(eldritchBlastUnitId),
-        ),
+        sourceProcedureRef,
+        distanceFeet: movementFeet(distanceFeet),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: fighterId,
+        procedureRef: sourceProcedureRef,
+        enemies: [],
       },
     ],
   };
@@ -489,7 +508,7 @@ function projectEldritchBlastHole(
   if (hole.kind === "attackRoll") {
     return ["AttackRoll"];
   }
-  if (hole.kind === "rolledDice" && "spell" in hole) {
+  if (hole.kind === "rolledDice") {
     return ["SpellDamageRoll"];
   }
   if (hole.kind === "targetSpatialFacts") {

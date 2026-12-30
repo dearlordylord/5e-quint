@@ -9,6 +9,7 @@ import type {
   BattleState,
   CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
+  SourceTurnStrikePersistentAreaSaveDamageActiveEffect,
   SpatialManifestationPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, BattleEffectExecutionRef } from "../identity.ts";
@@ -19,6 +20,7 @@ import type {
   DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution,
   SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution,
+  SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution,
   SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution,
   StationaryPersistentAreaSaveDamageSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
@@ -81,6 +83,11 @@ type DirectedFacts = Extract<
   DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution
 >;
 
+type SourceTurnStrikeFacts = Extract<
+  RetainedPersistentAreaFacts,
+  SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution
+>;
+
 export type BoundPersistentAreaSaveDamageEffect =
   | {
       readonly kind: "stationary";
@@ -106,6 +113,11 @@ export type BoundPersistentAreaSaveDamageEffect =
       readonly kind: "casterMoveReposition";
       readonly effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect;
       readonly facts: CasterMoveFacts;
+    }
+  | {
+      readonly kind: "sourceTurnStrike";
+      readonly effect: SourceTurnStrikePersistentAreaSaveDamageActiveEffect;
+      readonly facts: SourceTurnStrikeFacts;
     }
   | {
       readonly kind: "collisionReposition";
@@ -192,6 +204,10 @@ export function boundPersistentAreaSaveDamageEffect(
         isCasterMoveFacts(facts)
           ? { kind: "casterMoveReposition" as const, effect: packEffect, facts }
           : undefined,
+      sourceTurnStrike: (strikeEffect) =>
+        isSourceTurnStrikeFacts(facts)
+          ? { kind: "sourceTurnStrike" as const, effect: strikeEffect, facts }
+          : undefined,
       collisionReposition: (collisionEffect) =>
         isCollisionFacts(facts)
           ? {
@@ -240,6 +256,12 @@ function isCasterMoveFacts(
   facts: RetainedPersistentAreaFacts,
 ): facts is CasterMoveFacts {
   return facts.lifecycle.kind === "casterMoveReposition";
+}
+
+function isSourceTurnStrikeFacts(
+  facts: RetainedPersistentAreaFacts,
+): facts is SourceTurnStrikeFacts {
+  return facts.lifecycle.kind === "sourceTurnStrike";
 }
 
 function isCollisionFacts(

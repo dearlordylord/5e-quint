@@ -166,6 +166,7 @@ import {
   guidingBoltUnitId,
   glyphOfWardingUnitId,
   holdPersonUnitId,
+  suggestionUnitId,
   hasteUnitId,
   heroismUnitId,
   saveGatedAreaControlDurationTicks,
@@ -194,6 +195,7 @@ import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness
 import {
   attackRollFill,
   interruptDecisionFill,
+  requireHole,
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -219,6 +221,7 @@ import {
   abilityCheckFill,
   damageRollFillWithGroups,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   empoweredEvocationUnitRef,
@@ -2035,6 +2038,101 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(placeAfterRounds(10)).toBe("anotherPlane");
   });
 
+  test("a stored Suggestion asks that its creature hears and understands, and the table still ends it", () => {
+    const storedInvocation = storedSpellInvocation(suggestionUnitId, 2);
+    const session = glyphBattleSession({
+      preparedSpells: [spellRecord(suggestionUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    });
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      session.state,
+    );
+    const sourceProcedureRef = storedSpellProcedureRefInState(
+      state,
+      storedInvocation,
+    );
+    const release = (
+      fills: readonly BattleFill[],
+      ...reports: readonly BattleTargetSpatialFact[]
+    ) =>
+      releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          fills,
+          spellTargetId,
+          [
+            ...storedSingleCreatureSpellTargetFacts(
+              spellTargetId,
+              sourceProcedureRef,
+            ),
+            ...reports,
+          ],
+        ),
+      });
+    // The fact that casting it asks for, about the casting in the glyph.
+    const { targetHearingFactRequest } = requireHole(
+      spellAct({ session, spellId: suggestionUnitId }).initialHoles,
+      "spellTargetList",
+    );
+    if (targetHearingFactRequest === undefined)
+      throw new Error("Expected the spell to ask whether its target hears.");
+    const hears = {
+      ...targetHearingFactRequest,
+      targetId: spellTargetId,
+      sourceProcedureRef,
+    };
+    expect(release([])).toMatchObject({
+      tag: "invalidWitness",
+      message: "The spell's target must hear and understand the caster.",
+    });
+    const save = requireReleaseHole(
+      expectNeedsReleaseHoles(release([], hears)),
+      "savingThrowOutcome",
+    );
+    const released = release(
+      [
+        savingThrowOutcomeFill(save, [
+          { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+        ]),
+      ],
+      hears,
+    );
+
+    if (released.tag !== "released") throw new Error("Expected the release.");
+    const [charm] = requireCombatant(
+      released.state,
+      spellTargetId,
+    ).activeEffects;
+    expect(charm).toMatchObject({
+      kind: "condition",
+      conditions: ["charmed"],
+      expiresAt: { kind: "duration" },
+    });
+    if (charm === undefined) return;
+    const done = resolveBattleSubject({
+      state: released.state,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "completeSuggestedActivity",
+        effectRef: charm.effectRef,
+        targetId: spellTargetId,
+      },
+      fills: [],
+    });
+    if (done.tag !== "resolved") throw new Error(done.tag);
+    expect(requireCombatant(done.state, spellTargetId).activeEffects).toEqual(
+      [],
+    );
+  });
+
   test("stored readied-compatible Concentration damage release lasts full duration without replacing Concentration", () => {
     const storedInvocation = storedSpellInvocation(mindSpikeUnitId, 2);
     expect(storedInvocation.procedure).toBe("saveGatedDamage");
@@ -2924,6 +3022,71 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     );
   });
 
+  test("stored Web records the turn of release rather than its earlier inscription", () => {
+    const releaseCase = GLYPH_STORED_AREA_ONGOING_RELEASE_CASES.find(
+      (candidate) => candidate.spellId === "web",
+    );
+    if (releaseCase === undefined) throw new Error("Expected stored Web.");
+    const storedInvocation = storedSpellInvocation("web", 2);
+    const session = sessionWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        sourceSpellLevel: glyphLevelStoring(2),
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      {
+        preparedSpells: [spellRecord("web")],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      },
+    );
+    const advanced = endTurn({ state: session.state, actorId: spellCasterId });
+    if (advanced.tag !== "resolved") throw new Error("Expected target's turn.");
+    const state = advanced.state;
+    const witness = (fills: readonly BattleFill[]) =>
+      storedAreaReleaseWitness({
+        effectRef: glyphEffectRef(state),
+        originAnchorId: spellTargetId,
+        fills,
+      });
+    const asked = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: witness([]),
+    });
+    if (asked.tag !== "needsHoles") throw new Error("Expected area question.");
+    const released = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: witness(releaseCase.fillsFromHoles(requireFrontierHoles(asked))),
+    });
+    if (released.tag !== "released") throw new Error("Expected released Web.");
+    const effect = requireCombatant(
+      released.state,
+      spellCasterId,
+    ).activeEffects.find(
+      (effect) => effect.kind === "persistentAreaSaveConditionEscape",
+    );
+    expect(effect).toMatchObject({
+      castOn: { actorId: spellTargetId, round: state.initiative.round },
+    });
+    const reports = discoverBattleActCandidates(released.state).filter(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "persistentAreaSaveConditionEscapeSave",
+    );
+    expect(reports.length).toBeGreaterThan(0);
+    expect(
+      reports.every(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "persistentAreaSaveConditionEscapeSave" &&
+          subject.trigger === "entersArea",
+      ),
+    ).toBe(true);
+  });
+
   test.each(GLYPH_STORED_AREA_ONGOING_RELEASE_CASES)(
     "stored area ongoing Concentration release for $label lasts full duration without slot spend or ordinary Concentration",
     (releaseCase) => {
@@ -3030,6 +3193,124 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       );
     },
   );
+
+  test("sunlight dispels stored Darkness and leaves its caster's Concentration", () => {
+    const daylightUnitId = "daylight";
+    const session = sessionWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        sourceSpellLevel: glyphLevelStoring(2),
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: {
+          kind: "spellGlyph",
+          storedInvocation: storedSpellInvocation(darknessUnitId, 2),
+        },
+      }),
+      {
+        preparedSpells: [
+          spellRecord(guidingBoltUnitId),
+          spellRecord(darknessUnitId),
+          spellRecord(daylightUnitId),
+        ],
+        spellSlots: [
+          { spellLevel: 1, count: 1 },
+          { spellLevel: 2, count: 1 },
+          { spellLevel: 3, count: 1 },
+        ],
+      },
+    );
+    const act = spellAct({ session, spellId: daylightUnitId, slotLevel: 3 });
+    const daylight = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        {
+          kind: "spellAreaChoice",
+          holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
+          value: {
+            kind: "sunlightArea",
+            origin: { kind: "point", areaId: battleAreaId("glyph-sunlight") },
+            spellCreatedDarknessOverlaps: [],
+          },
+        },
+      ],
+    });
+    if (daylight.tag !== "resolved") throw new Error("Expected Daylight.");
+    const sunlight = daylight.state.lightEmitters[0];
+    if (sunlight === undefined) throw new Error("Expected its light.");
+    const caster = requireCombatant(daylight.state, spellCasterId);
+    const concentration = {
+      sourceProcedureRef: glyphProcedureRef,
+      effectKind: "readiedSpell",
+    } as const;
+    const state: BattleState = {
+      ...daylight.state,
+      combatants: new Map(daylight.state.combatants).set(spellCasterId, {
+        ...caster,
+        concentration,
+      }),
+    };
+    const release = (overlaps: readonly BattleEffectExecutionRef[]) => {
+      const profile = requireGlyphStoredSpellProfile();
+      const releaseWith = (fills: readonly BattleFill[]) =>
+        releaseGlyphStoredSpell({
+          executionRegistry,
+          state,
+          profile,
+          witness: storedAreaReleaseWitness({
+            effectRef: glyphEffectRef(state),
+            originAnchorId: spellTargetId,
+            fills,
+          }),
+        });
+      const asked = releaseWith([]);
+      if (asked.tag !== "needsHoles") throw new Error("Expected its area.");
+      const released = releaseWith([
+        glyphStoredAreaChoiceFill(
+          requireReleaseHole(requireFrontierHoles(asked), "spellAreaChoice"),
+          {
+            kind: "magicalDarknessArea",
+            areaId: glyphStoredDarknessAreaId,
+            originAnchor: glyphStoredAreaOriginAnchor,
+            spellCreatedLightOverlaps: overlaps.map((effectRef) => ({
+              kind: "spellCreatedLightOverlapsArea",
+              effectRef,
+            })),
+          },
+        ),
+      ]);
+      if (released.tag !== "released") throw new Error("Expected a release.");
+      return released.state;
+    };
+    const darknessIn = (current: BattleState) =>
+      requireCombatant(current, spellCasterId).activeEffects.filter(
+        ({ kind }) => kind === "magicalDarknessPointOrigin",
+      );
+
+    const intoSunlight = release([sunlight.effectRef]);
+    expect(darknessIn(intoSunlight)).toEqual([]);
+    expect(intoSunlight.lightEmitters).toEqual([sunlight]);
+    expect(requireCombatant(intoSunlight, spellCasterId).concentration).toEqual(
+      concentration,
+    );
+
+    const apart = release([]);
+    expect(darknessIn(apart)).toHaveLength(1);
+    const ended = resolveBattleSubject({
+      state: apart,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "endPersistentAreaTraitForEnvironment",
+        areaId: glyphStoredDarknessAreaId,
+      },
+      fills: [],
+    });
+    if (ended.tag !== "resolved") throw new Error("Expected it to end.");
+    expect(darknessIn(ended.state)).toEqual([]);
+    expect(requireCombatant(ended.state, spellCasterId).concentration).toEqual(
+      concentration,
+    );
+  });
 
   test.each(GLYPH_STORED_SPELL_AREA_CHOICE_RELEASE_CASES)(
     "stored area ongoing Concentration release for $label rejects area fills not centered on the triggering creature",
@@ -3857,6 +4138,52 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(released.state.currentTurnResources.spellSlotUsesThisTurn).toEqual(
       priorTurnSpellSlotUses,
     );
+  });
+
+  test("a stored spell reaches past its enclosed caster's barrier, but not into its target's", () => {
+    // Nothing passes the barrier of Resilient Sphere, but the glyph releases
+    // the spell from where it is (ASSUMPTIONS A175).
+    const storedInvocation = storedSpellInvocation(
+      dissonantWhispersUnitId,
+      1,
+      "saveGatedDamage",
+      bardFiveGlyphCaster,
+    );
+    const inscribed = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      glyphBattle({
+        ...bardFiveGlyphCaster,
+        preparedSpells: [spellRecord(dissonantWhispersUnitId)],
+      }),
+    );
+    const releasedWithEnclosed = (enclosedId: CombatantId) => {
+      const state = withEnclosingBarrier(inscribed, enclosedId);
+      return releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          [],
+          spellTargetId,
+          storedSingleCreatureSpellTargetFacts(
+            spellTargetId,
+            storedSpellProcedureRefInState(state, storedInvocation),
+          ),
+        ),
+      });
+    };
+    expect(releasedWithEnclosed(spellCasterId)).toMatchObject({
+      tag: "needsHoles",
+      frontier: { holes: [{ kind: "savingThrowOutcome" }] },
+    });
+    expect(releasedWithEnclosed(spellTargetId)).toMatchObject({
+      tag: "invalidWitness",
+      reason: "storedSpellResolutionInvalid",
+    });
   });
 
   test("stored self-origin area release centers on the triggering creature", () => {
@@ -5448,6 +5775,60 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     ).toBeGreaterThan(
       Number(requireCombatant(declined.state, spellTargetId).hp),
     );
+  });
+
+  test("explosive-rune release refuses a decision for a creature that has none, and names who has one", () => {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+      }),
+      glyphBattle({
+        targetStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_balor"),
+        ),
+      }),
+    );
+    const effect = glyphEffects(state)[0];
+    if (effect === undefined) throw new Error("Expected the Glyph.");
+    const profile = requireGlyphExplosiveRuneProfile();
+    const failed = {
+      succeeded: false,
+      d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+    } as const;
+    const release = (
+      casterDecision?: BattleFailedSavingThrowSuccessDecision,
+    ): ReturnType<typeof releaseGlyphExplosiveRune> =>
+      releaseGlyphExplosiveRune({
+        state,
+        profile,
+        witness: glyphExplosiveRuneReleaseWitness({
+          effectRef: glyphEffectRef(state),
+          effect,
+          profile,
+          state,
+          targetIds: [spellTargetId, spellCasterId],
+          outcomes: [
+            { targetId: spellTargetId, ...failed },
+            {
+              targetId: spellCasterId,
+              ...failed,
+              ...(casterDecision === undefined
+                ? {}
+                : { failedSavingThrowSuccess: casterDecision }),
+            },
+          ],
+        }),
+      });
+
+    expect(release()).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ undecidedRollerIds: [spellTargetId] }],
+    });
+    expect(release({ kind: "decline" })).toMatchObject({
+      tag: "invalidWitness",
+      reason: "savingThrowOutcomeMismatch",
+    });
   });
 
   test("explosive-rune release can clean up a triggered glyph with no creatures in the area", () => {
@@ -7575,8 +7956,9 @@ function glyphExplosiveRuneReleaseWitness(input: {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >["value"]["outcomes"];
+  readonly targetIds?: readonly [CombatantId, ...CombatantId[]];
 }) {
-  const targetIds = [spellTargetId] as const;
+  const targetIds = input.targetIds ?? ([spellTargetId] as const);
   return {
     kind: "tableWitnessedGlyphExplosiveRuneRelease" as const,
     triggerOccurrence: glyphTriggerOccurrenceWitness(input.effectRef),

@@ -401,6 +401,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/enclosing-barrier-roll.ts",
+        "resolveRollEnclosingBarrier",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
@@ -410,12 +419,39 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "resolveEndMistCloudForm",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
       at(
         "packages/battle-runtime/src/battle-reducer/stanch-wound.ts",
         "resolveStanchWound",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
+        "resolveStudyIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
+        "resolveStudyPhantasm",
       ),
       REASONS.admittedSubject,
     ),
@@ -820,6 +856,42 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.completeSuggestedActivity": account(
+      "operation",
+      "runtimeCommand.completeSuggestedActivity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
+        "resolveCompleteSuggestedActivity",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.dealPhantasmDamage": account(
+      "operation",
+      "runtimeCommand.dealPhantasmDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/phantasm.ts",
+        "resolveDealPhantasmDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.orderSummonedCreatures": account(
+      "operation",
+      "runtimeCommand.orderSummonedCreatures",
+      at(
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-orders.ts",
+        "resolveOrderSummonedCreatures",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.moveIllusoryImage": account(
+      "operation",
+      "runtimeCommand.moveIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveMoveIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -835,6 +907,78 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
         "resolveDetachFromCreature",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.mountCreature": account(
+      "operation",
+      "runtimeCommand.mountCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveMountCreature",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.dismount": account(
+      "operation",
+      "runtimeCommand.dismount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveDismount",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.moveMount": account(
+      "operation",
+      "runtimeCommand.moveMount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "resolveMovementProcedure",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.directMount": account(
+      "operation",
+      "runtimeCommand.directMount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveDirectMount",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.standMountFromProne": account(
+      "operation",
+      "runtimeCommand.standMountFromProne",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveStandMountFromProne",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.saveToStayMounted": account(
+      "operation",
+      "runtimeCommand.saveToStayMounted",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveSaveToStayMounted",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.takeStatBlockBonusAction": account(
+      "operation",
+      "runtimeCommand.takeStatBlockBonusAction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "resolveStatBlockBonusActionEffect",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.shareRegainedHitPoints": account(
+      "operation",
+      "runtimeCommand.shareRegainedHitPoints",
+      at(
+        "packages/battle-runtime/src/battle-reducer/shared-spell-healing.ts",
+        "resolveSharedHealing",
       ),
       REASONS.admittedSubject,
     ),
@@ -943,6 +1087,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
         "resolvePersistentSpatialSpellProcedureCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.creatureTypeWardedAreaCrossingSave": account(
+      "operation",
+      "runtimeCommand.creatureTypeWardedAreaCrossingSave",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaCrossingSave",
       ),
       REASONS.admittedSubject,
     ),
@@ -1108,6 +1261,33 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.reportCreatureTypeWardedAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportCreatureTypeWardedAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/creature-type-warded-area-commands.ts",
+        "resolveCreatureTypeWardedAreaOccupantsReport",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportSoundlessAreaOccupants": account(
+      "operation",
+      "runtimeCommand.reportSoundlessAreaOccupants",
+      at(
+        "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
+        "resolveSoundlessAreaOccupantsReport",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportIllusoryImageDiscerners": account(
+      "operation",
+      "runtimeCommand.reportIllusoryImageDiscerners",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveIllusoryImageDiscernersReport",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.reportEmanationAuraMembers": account(
       "operation",
       "runtimeCommand.reportEmanationAuraMembers",
@@ -1216,6 +1396,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.endMistCloudFormWithBonusAction": account(
+      "operation",
+      "runtimeCommand.endMistCloudFormWithBonusAction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "resolveEndMistCloudFormWithBonusAction",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.consumeHeldPotion": account(
       "operation",
       "runtimeCommand.consumeHeldPotion",
@@ -1256,7 +1445,7 @@ export const OPERATION_ACCOUNTING = {
       "operation",
       "runtimeCommand.throwWeaponAsBolt",
       at(
-        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.ts",
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt-resolution.ts",
         "resolveWeaponBoltThrow",
       ),
       REASONS.admittedSubject,
@@ -1499,6 +1688,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
     ),
+    "action.rollEnclosingBarrier": account(
+      "operation",
+      "action.rollEnclosingBarrier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.extinguishFire": account(
       "operation",
       "action.extinguishFire",
@@ -1508,9 +1706,36 @@ export const OPERATION_ACCOUNTING = {
       ),
       "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
     ),
+    "action.endMistCloudForm": account(
+      "operation",
+      "action.endMistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.studyPhantasm": account(
+      "operation",
+      "action.studyPhantasm",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",
@@ -1677,6 +1902,15 @@ export const OPERATION_ACCOUNTING = {
     spellCurseChoice: account(
       "continuation",
       "spellCurseChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    spellShapeShiftFormChoice: account(
+      "continuation",
+      "spellShapeShiftFormChoice",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -1854,6 +2088,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    healingPoolTouch: account(
+      "continuation",
+      "healingPoolTouch",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     interruptDecision: account(
       "continuation",
       "interruptDecision",
@@ -1935,6 +2178,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    notTaken: account(
+      "continuation",
+      "notTaken",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     weaponDropPosition: account(
       "continuation",
       "weaponDropPosition",
@@ -1956,6 +2208,15 @@ export const OPERATION_ACCOUNTING = {
     ongoingSpellTargetChoice: account(
       "continuation",
       "ongoingSpellTargetChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    persistentAreaSourceTurnStrike: account(
+      "continuation",
+      "persistentAreaSourceTurnStrike",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -2070,6 +2331,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousDamageOrder: account(
+      "continuation",
+      "simultaneousDamageOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     endTurnOccurrenceOrder: account(
       "continuation",
       "endTurnOccurrenceOrder",
@@ -2136,6 +2406,42 @@ export const OPERATION_ACCOUNTING = {
     targetingSaveInterdictionOutcome: account(
       "continuation",
       "targetingSaveInterdictionOutcome",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    summonedCreaturePlacement: account(
+      "continuation",
+      "summonedCreaturePlacement",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    reanimatedCreatures: account(
+      "continuation",
+      "reanimatedCreatures",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    summonedCreatureOrders: account(
+      "continuation",
+      "summonedCreatureOrders",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    accompaniedTeleportation: account(
+      "continuation",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -2315,12 +2621,39 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitDecision,
     ),
+    necroticDamage: account(
+      "continuation",
+      "necroticDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
+      ),
+      REASONS.unitDecision,
+    ),
     push: account(
       "continuation",
       "push",
       at(
         "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
         "selectedWeaponMasteryProperty",
+      ),
+      REASONS.unitDecision,
+    ),
+    radiantDamage: account(
+      "continuation",
+      "radiantDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
+      ),
+      REASONS.unitDecision,
+    ),
+    restoreHitPoints: account(
+      "continuation",
+      "restoreHitPoints",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
       ),
       REASONS.unitDecision,
     ),
@@ -2757,6 +3090,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    turnEndEtherealPhase: account(
+      "dispatch",
+      "turnEndEtherealPhase",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     chosenDamageResistance: account(
       "dispatch",
       "chosenDamageResistance",
@@ -2778,6 +3120,24 @@ export const OPERATION_ACCOUNTING = {
     saveGatedCurse: account(
       "dispatch",
       "saveGatedCurse",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    saveGatedPhantasm: account(
+      "dispatch",
+      "saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    saveGatedShapeShift: account(
+      "dispatch",
+      "saveGatedShapeShift",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -2820,6 +3180,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    mistCloudForm: account(
+      "dispatch",
+      "mistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellDamageZeroHitPointProtection: account(
       "dispatch",
       "spellDamageZeroHitPointProtection",
@@ -2841,6 +3210,15 @@ export const OPERATION_ACCOUNTING = {
     controlledVerticalSuspension: account(
       "dispatch",
       "controlledVerticalSuspension",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    enclosingBarrier: account(
+      "dispatch",
+      "enclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3018,6 +3396,51 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    creatureTypeWardedArea: account(
+      "dispatch",
+      "creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    sunlightEmission: account(
+      "dispatch",
+      "sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    illusoryImage: account(
+      "dispatch",
+      "illusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    soundlessArea: account(
+      "dispatch",
+      "soundlessArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    movementCostArea: account(
+      "dispatch",
+      "movementCostArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     makeStable: account(
       "dispatch",
       "makeStable",
@@ -3030,6 +3453,15 @@ export const OPERATION_ACCOUNTING = {
     reviveDeadCreature: account(
       "dispatch",
       "reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    curseRemoval: account(
+      "dispatch",
+      "curseRemoval",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3255,6 +3687,33 @@ export const OPERATION_ACCOUNTING = {
     seeInvisibleObserverSight: account(
       "dispatch",
       "seeInvisibleObserverSight",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    creatureSummoning: account(
+      "dispatch",
+      "creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    creatureReanimation: account(
+      "dispatch",
+      "creatureReanimation",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    accompaniedTeleportation: account(
+      "dispatch",
+      "accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3506,6 +3965,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    turnEndEtherealPhase: account(
+      "operation",
+      "cast:turnEndEtherealPhase",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     chosenDamageResistance: account(
       "operation",
       "cast:chosenDamageResistance",
@@ -3527,6 +3995,24 @@ export const OPERATION_ACCOUNTING = {
     saveGatedCurse: account(
       "operation",
       "cast:saveGatedCurse",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedPhantasm: account(
+      "operation",
+      "cast:saveGatedPhantasm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedShapeShift: account(
+      "operation",
+      "cast:saveGatedShapeShift",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3569,6 +4055,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    mistCloudForm: account(
+      "operation",
+      "cast:mistCloudForm",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     spellDamageZeroHitPointProtection: account(
       "operation",
       "cast:spellDamageZeroHitPointProtection",
@@ -3590,6 +4085,15 @@ export const OPERATION_ACCOUNTING = {
     controlledVerticalSuspension: account(
       "operation",
       "cast:controlledVerticalSuspension",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    enclosingBarrier: account(
+      "operation",
+      "cast:enclosingBarrier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3767,6 +4271,51 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    creatureTypeWardedArea: account(
+      "operation",
+      "cast:creatureTypeWardedArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    sunlightEmission: account(
+      "operation",
+      "cast:sunlightEmission",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    illusoryImage: account(
+      "operation",
+      "cast:illusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    soundlessArea: account(
+      "operation",
+      "cast:soundlessArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    movementCostArea: account(
+      "operation",
+      "cast:movementCostArea",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     makeStable: account(
       "operation",
       "cast:makeStable",
@@ -3779,6 +4328,15 @@ export const OPERATION_ACCOUNTING = {
     reviveDeadCreature: account(
       "operation",
       "cast:reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    curseRemoval: account(
+      "operation",
+      "cast:curseRemoval",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -4031,6 +4589,33 @@ export const OPERATION_ACCOUNTING = {
     seeInvisibleObserverSight: account(
       "operation",
       "cast:seeInvisibleObserverSight",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    creatureSummoning: account(
+      "operation",
+      "cast:creatureSummoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    creatureReanimation: account(
+      "operation",
+      "cast:creatureReanimation",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    accompaniedTeleportation: account(
+      "operation",
+      "cast:accompaniedTeleportation",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -4308,7 +4893,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "acrobaticMovement",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "acrobaticMovementProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4398,7 +4983,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "creatureSpaceMovementPermission",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "creatureSpaceMovementPermissionProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4529,6 +5114,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    magicActionRestoreOrSaveDamage: account(
+      "operation",
+      "magicActionRestoreOrSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "resolveMagicActionRestoreOrSaveDamageUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     martialArtsAttackProjection: account(
       "internal",
       "martialArtsAttackProjection",
@@ -4565,6 +5159,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    paladinDivineSense: account(
+      "operation",
+      "paladinDivineSense",
+      at(
+        "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+        "resolvePaladinDivineSenseUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     paladinSacredWeapon: account(
       "operation",
       "paladinSacredWeapon",
@@ -4591,8 +5194,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveArmorClassBonus",
       at(
-        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "armorDefenseBonus",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "selectedFeatBonuses",
       ),
       REASONS.unitFact,
     ),
@@ -4695,6 +5298,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    touchHealingPool: account(
+      "operation",
+      "touchHealingPool",
+      at(
+        "packages/battle-runtime/src/battle-reducer/touch-healing-pool.ts",
+        "resolveTouchHealingPoolUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     spellSlotHealingModifier: account(
       "internal",
       "spellSlotHealingModifier",
@@ -4746,7 +5358,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "acrobaticMovement",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "acrobaticMovementProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4953,7 +5565,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "creatureSpaceMovementPermission",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "creatureSpaceMovementPermissionProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -5048,6 +5660,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    failedSavingThrowReactionReroll: account(
+      "continuation",
+      "failedSavingThrowReactionReroll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "failedSavingThrowReactionRerollIssue",
+      ),
+      REASONS.unitContinuation,
+    ),
     grappler: account(
       "internal",
       "grappler",
@@ -5074,6 +5695,32 @@ export const OPERATION_ACCOUNTING = {
         "resolveSeededSelfRestorationEndTurn",
       ),
       REASONS.unitContinuation,
+    ),
+    giantAncestryAfterHit: account(
+      "continuation",
+      "giantAncestryAfterHit",
+      at(
+        "packages/battle-runtime/src/battle-reducer/giant-ancestry-after-hit.ts",
+        "giantAncestryDamageRiders",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/hills-tumble.ts",
+        "hillsTumbleDamageDealtEntry",
+      ),
+    ),
+    giantAncestryDamageTaken: account(
+      "continuation",
+      "giantAncestryDamageTaken",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stones-endurance.ts",
+        "stonesEnduranceChoices",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+        "resolveReactionRollOrDamageReduction",
+      ),
     ),
     huntersPrey: account(
       "continuation",
@@ -5133,6 +5780,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    magicActionRestoreOrSaveDamage: account(
+      "operation",
+      "magicActionRestoreOrSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "resolveMagicActionRestoreOrSaveDamageUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     markedCreatureDefensesDisclosure: account(
       "internal",
       "markedCreatureDefensesDisclosure",
@@ -5173,6 +5829,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    paladinDivineSense: account(
+      "operation",
+      "paladinDivineSense",
+      at(
+        "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+        "resolvePaladinDivineSenseUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     paladinSacredWeapon: account(
       "operation",
       "paladinSacredWeapon",
@@ -5199,8 +5864,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveArmorClassBonus",
       at(
-        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "armorDefenseBonus",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "selectedFeatBonuses",
       ),
       REASONS.unitFact,
     ),
@@ -5213,12 +5878,30 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    passiveConditionImmunity: account(
+      "internal",
+      "passiveConditionImmunity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "characterFeatureConditionImmunities",
+      ),
+      REASONS.unitFact,
+    ),
     spellDamageRollAbilityModifier: account(
       "internal",
       "spellDamageRollAbilityModifier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
         "spellDamageRollAbilityModifierOptions",
+      ),
+      REASONS.unitFact,
+    ),
+    abilityCheckAbilitySubstitution: account(
+      "internal",
+      "abilityCheckAbilitySubstitution",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts",
+        "abilityCheckAbilitySubstitutionsField",
       ),
       REASONS.unitFact,
     ),
@@ -5406,8 +6089,8 @@ export const OPERATION_ACCOUNTING = {
       "continuation",
       "weaponMasteryPush",
       at(
-        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
-        "applyWeaponMasteryPushOnHit",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "pushUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -5473,6 +6156,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "resolveAttack",
+      ),
+      REASONS.statBlockBinding,
+    ),
+    bonusActionEffect: account(
+      "dispatch",
+      "bonusActionEffect",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "resolveStatBlockBonusActionEffect",
       ),
       REASONS.statBlockBinding,
     ),
@@ -5675,6 +6367,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.characterMutation,
     ),
+    giveMagicItem: account(
+      "operation",
+      "giveMagicItem",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyGiveMagicItemOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    passDawn: account(
+      "operation",
+      "passDawn",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyPassDawnOperation",
+      ),
+      REASONS.characterMutation,
+    ),
     replaceDruidWildShapeKnownForm: account(
       "operation",
       "replaceDruidWildShapeKnownForm",
@@ -5714,6 +6424,15 @@ export const OPERATION_ACCOUNTING = {
     spendSpellAccessFreeCast: account(
       "operation",
       "spendSpellAccessFreeCast",
+      at(
+        "packages/mcp/src/character-session-resource-operation.ts",
+        "applyCharacterSessionResourceOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    spendLimitedUse: account(
+      "operation",
+      "spendLimitedUse",
       at(
         "packages/mcp/src/character-session-resource-operation.ts",
         "applyCharacterSessionResourceOperation",

@@ -103,6 +103,7 @@ import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeAttackDamageComponent,
 } from "./creature-size-change-effects.ts";
+import { soundlessAreaPreventsDamageType } from "./soundless-area.ts";
 import {
   wornItemsPreventDamageType,
   wornItemsResistDamageType,
@@ -525,6 +526,9 @@ export function damageAmountByTypeMapEntries(
   }));
 }
 
+export const LOWERING_DIE_MISMATCH =
+  "A die that lowers the damage doesn't match its question.";
+
 const SPELL_DAMAGE_REDUCTION_ROLL_HOLE_PREFIX =
   "battle:spell-damage-reduction-roll";
 const SOURCE_DAMAGE_ROLL_PENALTY_ROLL_HOLE_PREFIX =
@@ -715,10 +719,19 @@ function availableSpellDamageReductionEffect(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): AvailableSpellDamageReduction | null {
+  // A creature benefits from Resistance once per turn, whichever casting gave
+  // it (spells.md:4632).
+  if (
+    target.activeEffects.some(
+      (candidate) =>
+        candidate.kind === "spellDamageReduction" && candidate.usedThisTurn,
+    )
+  ) {
+    return null;
+  }
   const effectIndex = target.activeEffects.findIndex(
     (candidate) =>
       candidate.kind === "spellDamageReduction" &&
-      !candidate.usedThisTurn &&
       (damageByType.get(candidate.damageType) ?? 0) > 0,
   );
   const effect = target.activeEffects[effectIndex];
@@ -757,12 +770,15 @@ export function spellDamageReductionRollForTarget(
   rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
+  rollHoleForReduction: (
+    reduction: SpellDamageReductionRoll,
+  ) => BattleSpellDamageReductionRollHole = spellDamageReductionRollHole,
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> | undefined {
   const reduction = availableSpellDamageReduction(target, damageByType);
   if (reduction === null) {
     return undefined;
   }
-  const expectedHoleId = spellDamageReductionRollHole(reduction).holeId;
+  const expectedHoleId = rollHoleForReduction(reduction).holeId;
   return rolls.find((roll) => roll.holeId === expectedHoleId);
 }
 
@@ -806,6 +822,73 @@ export function unexpectedSourceDamageRollPenaltyRoll(
   return rolls.find((roll) => !expectedHoleIds.has(roll.holeId));
 }
 
+/** Applies the source's penalty die if it is among the rolls, else asks for it. */
+export function applySourceDamageRollPenaltyFromRolls(
+  source: BattleCreatureState | undefined,
+  damageByType: ReadonlyMap<DamageType, number>,
+  damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"],
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+) {
+  const roll = sourceDamageRollPenaltyRollForDamageRoll(
+    rolls,
+    source,
+    damageByType,
+    damageRollHoleId,
+  );
+  return {
+    roll,
+    result: applyAvailableSourceDamageRollPenalty(
+      source,
+      damageByType,
+      damageRollHoleId,
+      roll,
+    ),
+  };
+}
+
+/** Applies the target's Resistance die if it is among the rolls, else asks for it. */
+export function applySpellDamageReductionFromRolls(
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+  rollHoleForReduction?: (
+    reduction: SpellDamageReductionRoll,
+  ) => BattleSpellDamageReductionRollHole,
+) {
+  const roll = spellDamageReductionRollForTarget(
+    rolls,
+    target,
+    damageByType,
+    rollHoleForReduction,
+  );
+  return {
+    roll,
+    result: applyAvailableSpellDamageReduction(
+      target,
+      damageByType,
+      roll,
+      rollHoleForReduction,
+    ),
+  };
+}
+
+export type DamageRollAdjustmentInvalid =
+  | { readonly tag: "invalid"; readonly reason: "noMatchingEffect" }
+  | {
+      readonly tag: "invalid";
+      readonly reason: "invalidDice";
+      readonly message: string;
+    };
+
+export function damageRollAdjustmentRefusal(
+  issue: DamageRollAdjustmentInvalid | { readonly tag: "needsHoles" },
+  fallback: string,
+): string {
+  return issue.tag === "invalid" && issue.reason === "invalidDice"
+    ? issue.message
+    : fallback;
+}
+
 export function applyAvailableSpellDamageReduction(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
@@ -824,7 +907,7 @@ export function applyAvailableSpellDamageReduction(
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
-  | { readonly tag: "invalid" } {
+  | DamageRollAdjustmentInvalid {
   const available = availableSpellDamageReductionEffect(target, damageByType);
   if (roll === undefined) {
     if (available === null) {
@@ -845,19 +928,19 @@ export function applyAvailableSpellDamageReduction(
     };
   }
   if (available === null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const reduction = spellDamageReductionRollForAvailable(target, available);
   const reductionHole = rollHoleForReduction(reduction);
   if (roll.holeId !== reductionHole.holeId) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const validation = validateRolledDiceFillForDiceExpr(roll, {
     dice: reduction.amount.dice,
     dieSize: reduction.amount.dieSize,
   });
   if (validation !== null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "invalidDice", message: validation };
   }
   const rolledReduction = DieRollResult(rolledDiceTotal(roll.value));
   const reducedDamageByType = new Map(damageByType).set(
@@ -900,7 +983,7 @@ export function applyAvailableSourceDamageRollPenalty(
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
-  | { readonly tag: "invalid" } {
+  | DamageRollAdjustmentInvalid {
   const penalty = availableSourceDamageRollPenalty(
     source,
     damageByType,
@@ -917,14 +1000,14 @@ export function applyAvailableSourceDamageRollPenalty(
     penaltyHole === null ||
     roll.holeId !== penaltyHole.holeId
   ) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "noMatchingEffect" };
   }
   const validation = validateRolledDiceFillForDiceExpr(roll, {
     dice: penalty.amount.dice,
     dieSize: penalty.amount.dieSize,
   });
   if (validation !== null) {
-    return { tag: "invalid" };
+    return { tag: "invalid", reason: "invalidDice", message: validation };
   }
   const reducedEntries = entriesAfterProportionalDamageReduction(
     damageAmountByTypeMapEntries(damageByType),
@@ -1259,7 +1342,8 @@ function combatantHasDamageImmunity(
   return (
     (target.origin.kind === "statBlock" &&
       target.origin.mechanics.immunities.damageTypes.includes(damageType)) ||
-    wornItemsPreventDamageType(state, target, damageType)
+    wornItemsPreventDamageType(state, target, damageType) ||
+    soundlessAreaPreventsDamageType(state, target.combatantId, damageType)
   );
 }
 

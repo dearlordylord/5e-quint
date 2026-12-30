@@ -14,14 +14,22 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { optionalProperty } from "../optional-property.ts";
+import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
+import { linkedDefenseCastFactRequests } from "./linked-defense-damage-share.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
-import { SIZES, type MovementFeet } from "@dnd/shared/types";
+import {
+  SIZES,
+  type MovementFeet,
+  type ReadonlyNonEmptyArray,
+  type Size,
+} from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
   type BattleObjectContactTargetsHole,
@@ -41,12 +49,19 @@ import {
   type BattleState,
   type BattleTeleportDestinationHole,
   type BattleWeaponEnhancementTargetItemHole,
+  type BattleObjectLightTargetFactRequest,
   type BattleObjectTargetChoiceHole,
   type BattleSpellObjectTargetSpatialFactRequest,
+  type BattleChosenTargetFactRequest,
+  type BattleForceTargetFactRequest,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   type BattleSpellCurseChoiceHole,
+  type BattleSpellShapeShiftFormChoice,
+  type BattleSpellShapeShiftFormChoiceHole,
   type TargetListSpellInvocation,
+  type BattleFill,
+  type BattleNotTakenFill,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_TARGET_HOLE_ID,
@@ -56,6 +71,7 @@ import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import { COMPELLED_BEHAVIOR_OPTIONS } from "./domain-constants.ts";
 import {
   distantSpellRangeModifierForApplications,
+  type DistantSpellRangeModifierFact,
   type SpellMetamagicApplicationFact,
 } from "./metamagic-support.ts";
 import {
@@ -72,7 +88,10 @@ import {
   type BattleTablePositionId,
   type CombatantId,
 } from "../identity.ts";
-import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
+import {
+  spellSpeaksToItsTarget,
+  spellTargetHasNonSpatialPrerequisites,
+} from "./spell-target-prerequisites.ts";
 import {
   singleTargetSpellRangeFeet,
   spellAttackSequencePartName,
@@ -81,6 +100,7 @@ import {
   SPELL_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 
@@ -116,7 +136,8 @@ type SingleObjectSpellInvocation =
       {
         readonly procedure: "objectLight";
       }
-    >;
+    >
+  | Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>;
 
 type MechanicalTargetListSpellInvocation =
   import("../battle-state-execution.ts").TargetListSpellInvocationOf<RuntimeSpellProcedure>;
@@ -128,11 +149,11 @@ type WeaponAttackDamageEnhancementSpellExecution = Extract<
 export type SpellTargetLegalityOptions = {
   readonly spatialMeleeSpellAttackProxyPositionId?: BattleTablePositionId;
   /**
-   * Where the spell's attack originates for cover. A chained leap originates
-   * at the previous target (A59), so the caster's `spellTarget` cover doesn't
-   * refuse it; the leap fact's own cover does.
+   * Where the spell's attack originates. A chained leap originates at the
+   * previous target (A59), so the caster's `spellTarget` distance and cover
+   * don't refuse it; the leap fact's own range and cover do.
    */
-  readonly coverOrigin?: "caster" | "previousTarget";
+  readonly attackOrigin?: "caster" | "previousTarget";
 };
 export type ObjectLightTargetFact = Extract<
   BattleTargetSpatialFact,
@@ -140,18 +161,6 @@ export type ObjectLightTargetFact = Extract<
     readonly kind:
       | "spellObjectLightTarget"
       | "spellDistantObjectLightTarget"
-      | "spellTouchedObjectTarget"
-      | "spellDistantTouchedObjectTarget";
-  }
->;
-type LightCantripObjectTargetFact = Extract<
-  ObjectLightTargetFact,
-  { readonly kind: "spellObjectLightTarget" | "spellDistantObjectLightTarget" }
->;
-type TouchedObjectTargetFact = Extract<
-  ObjectLightTargetFact,
-  {
-    readonly kind:
       | "spellTouchedObjectTarget"
       | "spellDistantTouchedObjectTarget";
   }
@@ -168,14 +177,59 @@ type ManufacturedMetalObjectTargetFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellManufacturedMetalObjectTarget" }
 >;
-type ObjectLightTargetSize = LightCantripObjectTargetFact["size"];
+type ObjectLightInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "objectLight" }>
+>;
+
+/** The answer that a spell's attack, which its caster needn't make, isn't made. */
+export function isTargetNotTaken(fill: BattleFill): fill is BattleNotTakenFill {
+  return fill.kind === "notTaken" && fill.holeId === ATTACK_TARGET_HOLE_ID;
+}
+
+function spellTargetFactRequest(
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): Pick<
+  BattleTargetChoiceHole,
+  | "spellTargetSpatialFactRequest"
+  | "targetSpatialFactRequest"
+  | "acceptsNotTaken"
+> {
+  if (invocation.procedure === "spatialMeleeSpellAttackProxy") {
+    // SRD 5.2.1 "Spiritual Weapon": "you can immediately make one melee spell
+    // attack against one creature within 5 feet of the force".
+    return {
+      acceptsNotTaken: true,
+      targetSpatialFactRequest: spatialMeleeSpellAttackProxyTargetFactRequest(
+        actorId,
+        invocation,
+      ),
+    };
+  }
+  if (invocation.procedure === "fallingCreatureMitigationReaction") return {};
+  const { spellTargetSpatialFactRequest: request } =
+    ordinarySpellTargetSpatialFactRequest(actorId, invocation);
+  return request === undefined
+    ? {}
+    : {
+        spellTargetSpatialFactRequest: {
+          ...request,
+          ...(spellInvocationRequiresKnownWillingTarget(invocation)
+            ? { requiresKnownWillingTarget: true as const }
+            : {}),
+          ...(spellSavesOnlyUnwillingTargets(invocation)
+            ? { asksWhetherTargetIsWilling: true as const }
+            : {}),
+        },
+      };
+}
 
 export function spellTargetHole(
   state: BattleState,
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): BattleTargetChoiceHole {
-  const choices = combatantIdsOnBattlefield(state).filter(
+  const choices = combatantIdsReachableBy(state, actorId).filter(
     (id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation) &&
       spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
@@ -187,10 +241,16 @@ export function spellTargetHole(
     label: `Spell target`,
     procedureRef: invocation.sourceProcedureRef,
     requiresTableSpatialFact: true,
-    ...(invocation.procedure === "spatialMeleeSpellAttackProxy" ||
-    invocation.procedure === "fallingCreatureMitigationReaction"
-      ? {}
-      : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellTargetFactRequest(actorId, invocation),
+    ...spellAttackFactRequests(state, actorId, invocation, choices),
+    ...(invocation.procedure === "linkedDefenseResistanceDamageShare"
+      ? {
+          linkedEffectFactRequests: linkedDefenseCastFactRequests(
+            actorId,
+            invocation,
+          ),
+        }
+      : {}),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -214,27 +274,41 @@ export function spellTargetHole(
   };
 }
 
-export function spellTargetInterdictionRequests(
+type InterdictionRequestField =
+  | "spellTargetSpatialFactRequest"
+  | "spellLeapTargetSpatialFactRequest"
+  | "spellAttackFactRequests"
+  | "damageTakenReactionRequests";
+
+/** What the question for a warded target's replacement asks as the first one did, and the creatures it offers. */
+export const spellTargetInterdictionRequests = (
   hole: Pick<
     BattleTargetChoiceHole,
-    "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
+    InterdictionRequestField | "targetSpatialFactRequest" | "choices"
   >,
-): Pick<
-  BattleTargetChoiceHole,
-  "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
-> {
-  return {
-    ...(hole.spellTargetSpatialFactRequest === undefined
-      ? {}
-      : { spellTargetSpatialFactRequest: hole.spellTargetSpatialFactRequest }),
-    ...(hole.spellLeapTargetSpatialFactRequest === undefined
-      ? {}
-      : {
-          spellLeapTargetSpatialFactRequest:
-            hole.spellLeapTargetSpatialFactRequest,
-        }),
-  };
-}
+): Pick<BattleTargetChoiceHole, InterdictionRequestField> & {
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly targetChoices: readonly CombatantId[];
+} => ({
+  targetChoices: hole.choices,
+  ...(hole.targetSpatialFactRequest?.kind ===
+  "spatialMeleeSpellAttackProxyTargetWithinReach"
+    ? { targetSpatialFactRequest: hole.targetSpatialFactRequest }
+    : {}),
+  ...optionalProperty(
+    "spellTargetSpatialFactRequest",
+    hole.spellTargetSpatialFactRequest,
+  ),
+  ...optionalProperty(
+    "spellLeapTargetSpatialFactRequest",
+    hole.spellLeapTargetSpatialFactRequest,
+  ),
+  ...optionalProperty("spellAttackFactRequests", hole.spellAttackFactRequests),
+  ...optionalProperty(
+    "damageTakenReactionRequests",
+    hole.damageTakenReactionRequests,
+  ),
+});
 
 export function spellTargetRequiresAttackRollRelationshipFact(
   invocation: RuntimeSpellProcedure,
@@ -335,7 +409,7 @@ export function spellAttackSequencePartTargetHole(
 ): BattleTargetChoiceHole {
   const holeKey = spellAttackSequencePartTargetHoleKey(invocation, partIndex);
   const partName = spellAttackSequencePartName();
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -353,6 +427,7 @@ export function spellAttackSequencePartTargetHole(
       requiresExactDistance: true,
       requiresEnemyProximityQualification: true,
     },
+    ...spellAttackFactRequests(state, actorId, invocation, choices),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,
@@ -398,6 +473,7 @@ function spellAttackSequencePartTargetHoleKey(
 export function spellObjectTargetHole(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation<SingleObjectSpellInvocation>,
+  distantRange: DistantSpellRangeModifierFact | null = null,
 ): BattleObjectTargetChoiceHole {
   const holeKey = `battle:spell:object-target:${invocation.procedure}`;
   return {
@@ -411,6 +487,34 @@ export function spellObjectTargetHole(
       ? {
           spellObjectTargetSpatialFactRequest:
             spellObjectAttackSpatialFactRequest(actorId, invocation),
+        }
+      : {}),
+    ...(invocation.procedure === "objectContactDamage"
+      ? {
+          targetSpatialFactRequest: {
+            kind: "spellManufacturedMetalObjectTarget",
+            casterId: actorId,
+            sourceProcedureRef: invocation.sourceProcedureRef,
+            rangeFeet: invocation.rangeFeet,
+            casterCanSeeObject: true,
+          },
+        }
+      : {}),
+    ...(invocation.procedure === "objectLight"
+      ? {
+          targetSpatialFactRequest: objectLightTargetFactRequest(
+            actorId,
+            invocation,
+            distantRange,
+          ),
+        }
+      : {}),
+    ...(invocation.procedure === "curseRemoval"
+      ? {
+          targetSpatialFactRequest: touchedObjectTargetFactRequest(
+            actorId,
+            invocation,
+          ),
         }
       : {}),
   };
@@ -434,6 +538,9 @@ function spellObjectAttackSpatialFactRequest(
     sourceProcedureRef: invocation.sourceProcedureRef,
     rangeFeet: invocation.rangeFeet,
     requiresAttackerSight: true,
+    ...(spellAttackIgnitesObject(invocation)
+      ? { requiresObjectIgnition: true as const }
+      : {}),
   } as const;
   return spellAttackRequiresExactDistance(invocation)
     ? {
@@ -546,8 +653,12 @@ export function spellObjectContactTargetsHole(input: {
           ? input.invocation.activeEffect.rangeFeet
           : input.invocation.rangeFeet,
       requiresObjectWithinRange: input.requiresObjectWithinRange,
+      requestsHoldingOrWearing: true,
     },
-    choices: combatantIdsOnBattlefield(input.state).filter(
+    choices: combatantIdsReachableBy(
+      input.state,
+      input.sourceCombatantId,
+    ).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state: input.state,
@@ -643,7 +754,7 @@ export function spellTargetAllocationHole(
   >,
 ): BattleSpellTargetAllocationHole {
   const holeKey = `battle:spell:target-allocation:${invocation.procedure}`;
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -661,6 +772,7 @@ export function spellTargetAllocationHole(
       sourceProcedureRef: invocation.sourceProcedureRef,
       rangeFeet: invocation.rangeFeet,
       visibility: "requiresSight",
+      asksForCover: true,
     },
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
@@ -684,7 +796,7 @@ export function spellTargetListHole(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): BattleSpellTargetListHole {
   const holeKey = `battle:spell:target-list:${invocation.procedure}`;
-  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -703,9 +815,7 @@ export function spellTargetListHole(
           }
         : { kind: "individualTargets" },
     requiresTableSpatialFact: true,
-    ...(invocation.targeting.kind === "pointOriginSphereTargetList"
-      ? {}
-      : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellTargetListFactRequest(actorId, invocation),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -714,6 +824,17 @@ export function spellTargetListHole(
     }),
     ...(spellInvocationRequiresKnownWillingTarget(invocation)
       ? { requiresKnownWillingTargets: true as const }
+      : {}),
+    ...(spellSpeaksToItsTarget(invocation)
+      ? {
+          targetHearingFactRequest: targetHearingFactRequest(
+            actorId,
+            invocation,
+          ),
+        }
+      : {}),
+    ...(targetListTargetingRequiresCaster(invocation.targeting)
+      ? { requiresCasterAmongTargets: true as const }
       : {}),
     ...("saveRollModeRule" in invocation &&
     invocation.saveRollModeRule?.kind === "hostileTarget"
@@ -728,6 +849,53 @@ export function spellTargetListHole(
     choices,
   };
 }
+
+/** The spell speaks to its target, which must hear and understand the caster. */
+const targetHearingFactRequest = (
+  casterId: CombatantId,
+  { sourceProcedureRef }: BattleExecutableSpellInvocation,
+): BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster"> => ({
+  kind: "spellTargetHearsAndUnderstandsCaster",
+  casterId,
+  sourceProcedureRef,
+});
+
+function spellTargetListFactRequest(
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
+): Pick<
+  BattleSpellTargetListHole,
+  | "spellTargetSpatialFactRequest"
+  | "targetSpatialFactRequest"
+  | "sphereTargetsFactRequest"
+> {
+  if (invocation.targeting.kind === "pointOriginSphereTargetList")
+    return {
+      sphereTargetsFactRequest: {
+        kind: "spellTargetsInPointOriginSphere",
+        casterId: actorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+        radiusFeet: invocation.targeting.area.radiusFeet,
+      },
+    };
+  return invocation.procedure === "fallingCreatureMitigationReaction"
+    ? {
+        targetSpatialFactRequest: fallingCreatureTargetFactRequest(
+          actorId,
+          invocation,
+        ),
+      }
+    : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
+}
+
+/** The spells whose text says that their caster can see the target. */
+const spellTargetMustBeSeen = (
+  invocation: BattleExecutableSpellInvocation,
+): boolean =>
+  ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
+  invocation.procedure === "compositeTargetBuffWithAftermath" ||
+  spellSavesOnlyUnwillingTargets(invocation) ||
+  spellSpeaksToItsTarget(invocation);
 
 function ordinarySpellTargetSpatialFactRequest(
   actorId: CombatantId,
@@ -744,11 +912,12 @@ function ordinarySpellTargetSpatialFactRequest(
           casterId: actorId,
           sourceProcedureRef: invocation.sourceProcedureRef,
           rangeFeet,
-          visibility:
-            "visibility" in invocation &&
-            invocation.visibility === "caster_can_see"
-              ? ("requiresSight" as const)
-              : ("notSpecifiedByProcedure" as const),
+          visibility: spellTargetMustBeSeen(invocation)
+            ? ("requiresSight" as const)
+            : ("notSpecifiedByProcedure" as const),
+          ...("attackKind" in invocation
+            ? {}
+            : { asksForCover: true as const }),
           ...(spellAttackRequiresExactDistance(invocation)
             ? {
                 requiresExactDistance: true as const,
@@ -878,6 +1047,36 @@ export function spellCurseChoiceHoleId(
   return holeId(`battle:spell:curse-choice:${invocation.procedure}`);
 }
 
+export function spellShapeShiftFormChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    Extract<
+      RuntimeSpellProcedure,
+      { readonly procedure: "saveGatedShapeShift" }
+    >
+  >,
+  choices: ReadonlyNonEmptyArray<BattleSpellShapeShiftFormChoice>,
+): BattleSpellShapeShiftFormChoiceHole {
+  return {
+    kind: "spellShapeShiftFormChoice",
+    holeId: spellShapeShiftFormChoiceHoleId(invocation),
+    holeInstanceKey: holeInstanceKey(
+      `battle:spell:shape-shift-form-choice:${invocation.procedure}`,
+    ),
+    label: "Beast form",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    choices,
+  };
+}
+
+export function spellShapeShiftFormChoiceHoleId(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "saveGatedShapeShift" }
+  >,
+): BattleHoleId {
+  return holeId(`battle:spell:shape-shift-form-choice:${invocation.procedure}`);
+}
+
 export function selfTransformationModeChoiceHole(
   invocation: BattleExecutableSpellInvocation<
     Extract<
@@ -916,6 +1115,11 @@ export function spellAreaChoiceHole(
         readonly procedure:
           | "persistentAreaTrait"
           | "magicalDarknessPointOrigin"
+          | "creatureTypeWardedArea"
+          | "sunlightEmission"
+          | "soundlessArea"
+          | "movementCostArea"
+          | "illusoryImage"
           | "magicSuppressionEmanation"
           | "magicSuppressionOngoingSpellEffect"
           | "persistentAreaSaveDamage"
@@ -929,6 +1133,7 @@ export function spellAreaChoiceHole(
       }
     >
   >,
+  chosenBy: "caster" | "triggeredGlyph" = "caster",
 ): BattleSpellAreaChoiceHole {
   const holeKey = `battle:spell:area-choice:${invocation.procedure}`;
   return {
@@ -937,8 +1142,39 @@ export function spellAreaChoiceHole(
     holeInstanceKey: holeInstanceKey(holeKey),
     label: `Spell area`,
     sourceProcedureRef: invocation.sourceProcedureRef,
-    area: invocation.targeting,
+    area:
+      invocation.procedure === "creatureTypeWardedArea" ||
+      invocation.procedure === "illusoryImage"
+        ? { ...invocation.targeting, rangeFeet: invocation.rangeFeet }
+        : invocation.targeting,
+    ...(spellAreaNeedsCasterSight(invocation, chosenBy)
+      ? { requiresCasterSight: true as const }
+      : {}),
+    ...(invocation.procedure === "movementCostArea"
+      ? { casterMayExcludeAreas: true as const }
+      : {}),
   };
+}
+
+/**
+ * Whether the caster picks a point or a space that it must see: Call Lightning
+ * "at a point you can see", Major Image "at a spot that you can see", Black
+ * Tentacles "on ground that you can see", Guardian of Faith "in an unoccupied
+ * space that you can see". A glyph centers its spell on the creature that
+ * triggered it, and nobody picks.
+ */
+export function spellAreaNeedsCasterSight(
+  invocation: Parameters<typeof spellAreaChoiceHole>[0],
+  chosenBy: "caster" | "triggeredGlyph",
+): boolean {
+  return (
+    invocation.procedure === "repeatableAreaSaveDamage" ||
+    invocation.procedure === "creatureTypeWardedArea" ||
+    invocation.procedure === "illusoryImage" ||
+    invocation.targeting.kind === "unoccupiedSpaceOriginEmanation" ||
+    (invocation.targeting.kind === "pointOriginGroundSquare" &&
+      chosenBy === "caster")
+  );
 }
 
 export function spellAreaChoiceHoleId(
@@ -948,6 +1184,11 @@ export function spellAreaChoiceHoleId(
       readonly procedure:
         | "persistentAreaTrait"
         | "magicalDarknessPointOrigin"
+        | "creatureTypeWardedArea"
+        | "sunlightEmission"
+        | "soundlessArea"
+        | "movementCostArea"
+        | "illusoryImage"
         | "magicSuppressionEmanation"
         | "magicSuppressionOngoingSpellEffect"
         | "persistentAreaSaveDamage"
@@ -978,6 +1219,7 @@ export function spellTeleportDestinationHole(
     label: `Spell destination`,
     sourceProcedureRef: invocation.sourceProcedureRef,
     actorId,
+    destinationKind: "unoccupiedVisibleDestination",
     maxDistanceFeet: invocation.maxDistanceFeet,
     requiresTableSpatialFact: true,
   };
@@ -1034,6 +1276,44 @@ export function spellTargetIsLegal(
   return spellTargetAdmission(...args) !== null;
 }
 
+/**
+ * Why a target that {@link spellTargetAdmission} refuses is refused: its answer
+ * doesn't say that it is willing, Total Cover blocks it, or the procedure's reason.
+ */
+export function spellTargetRefusal(
+  otherwise: string,
+  ...args: Parameters<typeof spellTargetAdmission>
+): string {
+  const [state, actorId, targetId, invocation, facts, options] = args;
+  if (
+    spellInvocationRequiresKnownWillingTarget(invocation) &&
+    spellTargetSatisfiesNonDispositionRequirements(...args)
+  )
+    return "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.";
+  if (
+    spellTargetNonDispositionAdmission(...args) === null &&
+    spellTargetNonDispositionAdmission(
+      state,
+      actorId,
+      targetId,
+      invocation,
+      facts.map((fact) => {
+        if (
+          (fact.kind !== "spellTarget" &&
+            fact.kind !== "spatialMeleeSpellAttackProxyTargetWithinReach") ||
+          fact.cover !== "total"
+        )
+          return fact;
+        const { cover: _cover, ...withoutCover } = fact;
+        return withoutCover;
+      }),
+      options,
+    ) !== null
+  )
+    return "Total Cover prevents directly targeting this spell target.";
+  return otherwise;
+}
+
 function spellTargetNonDispositionAdmission(
   state: BattleState,
   actorId: CombatantId,
@@ -1052,7 +1332,7 @@ function spellTargetNonDispositionAdmission(
   );
   if (fact === undefined) return null;
   const cover =
-    options.coverOrigin === "previousTarget"
+    options.attackOrigin === "previousTarget"
       ? "none"
       : directTargetCover("cover" in fact ? fact.cover : undefined);
   return cover === null ? null : { cover };
@@ -1073,13 +1353,14 @@ function spellTargetFactAdmitsTarget(
   actorId: CombatantId,
   targetId: CombatantId,
   sourceProcedureRef: BattleExecutableSpellInvocation["sourceProcedureRef"],
-  coverOrigin: SpellTargetLegalityOptions["coverOrigin"],
+  attackOrigin: SpellTargetLegalityOptions["attackOrigin"],
 ): boolean {
   return (
     fact.casterId === actorId &&
     fact.targetId === targetId &&
     fact.sourceProcedureRef === sourceProcedureRef &&
-    (coverOrigin === "previousTarget" || directTargetCover(fact.cover) !== null)
+    (attackOrigin === "previousTarget" ||
+      directTargetCover(fact.cover) !== null)
   );
 }
 
@@ -1096,7 +1377,6 @@ export function spellTargetSpatialFactMatches(
       fact,
       actorId,
       targetId,
-      sourceProcedureRef,
       invocation,
       options,
     );
@@ -1106,7 +1386,6 @@ export function spellTargetSpatialFactMatches(
       fact,
       actorId,
       targetId,
-      sourceProcedureRef,
       invocation,
     );
   }
@@ -1119,17 +1398,37 @@ export function spellTargetSpatialFactMatches(
       actorId,
       targetId,
       sourceProcedureRef,
-      options.coverOrigin,
+      options.attackOrigin,
     )
   ) {
     return false;
   }
-  return spellTargetFactMatchesProcedureRange(fact, invocation);
+  return spellTargetFactMatchesProcedureRange(fact, invocation, options);
+}
+
+/** Whether a distance that the table states has to be within the spell's range. */
+function spellReadsStatedDistance(
+  invocation: BattleExecutableSpellInvocation,
+): invocation is Extract<
+  BattleExecutableSpellInvocation,
+  {
+    readonly procedure:
+      | "spellDamageZeroHitPointProtection"
+      | "saveGatedPhantasm"
+      | "saveGatedShapeShift";
+  }
+> {
+  return (
+    invocation.procedure === "spellDamageZeroHitPointProtection" ||
+    invocation.procedure === "saveGatedPhantasm" ||
+    invocation.procedure === "saveGatedShapeShift"
+  );
 }
 
 function spellTargetFactMatchesProcedureRange(
   fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
   invocation: BattleExecutableSpellInvocation,
+  { attackOrigin }: SpellTargetLegalityOptions,
 ): boolean {
   if (
     spellAttackRequiresExactDistance(invocation) ||
@@ -1137,13 +1436,11 @@ function spellTargetFactMatchesProcedureRange(
   ) {
     return (
       fact.distanceFeet !== undefined &&
-      fact.distanceFeet <= invocation.rangeFeet
+      (attackOrigin === "previousTarget" ||
+        fact.distanceFeet <= invocation.rangeFeet)
     );
   }
-  if (
-    invocation.procedure === "spellDamageZeroHitPointProtection" &&
-    fact.distanceFeet !== undefined
-  ) {
+  if (spellReadsStatedDistance(invocation) && fact.distanceFeet !== undefined) {
     return fact.distanceFeet <= invocation.rangeFeet;
   }
   return !(
@@ -1152,46 +1449,74 @@ function spellTargetFactMatchesProcedureRange(
   );
 }
 
+type SpatialMeleeSpellAttackProxyInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "spatialMeleeSpellAttackProxy" }
+>;
+
+/**
+ * What the table has to confirm of the force's target. The fact adds the
+ * target and the position that the table gave the force.
+ */
+function spatialMeleeSpellAttackProxyTargetFactRequest(
+  casterId: CombatantId,
+  invocation: SpatialMeleeSpellAttackProxyInvocation,
+): BattleForceTargetFactRequest {
+  return {
+    kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    reachFeet: invocation.forceReachFeet,
+  };
+}
+
 function spatialMeleeSpellAttackProxyTargetFactMatches(
   fact: BattleTargetSpatialFact,
   actorId: CombatantId,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "spatialMeleeSpellAttackProxy" }
-  >,
+  invocation: SpatialMeleeSpellAttackProxyInvocation,
   options: SpellTargetLegalityOptions,
 ): boolean {
   const forcePositionId = options.spatialMeleeSpellAttackProxyPositionId;
   return (
-    fact.kind === "spatialMeleeSpellAttackProxyTargetWithinReach" &&
-    fact.casterId === actorId &&
+    factAnswersRequest(
+      fact,
+      spatialMeleeSpellAttackProxyTargetFactRequest(actorId, invocation),
+    ) &&
     fact.targetId === targetId &&
-    fact.sourceProcedureRef === sourceProcedureRef &&
     directTargetCover(fact.cover) !== null &&
-    (forcePositionId === undefined ||
-      fact.forcePositionId === forcePositionId) &&
-    fact.reachFeet === invocation.forceReachFeet
+    (forcePositionId === undefined || fact.forcePositionId === forcePositionId)
   );
+}
+
+type FallingCreatureMitigationInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "fallingCreatureMitigationReaction" }
+>;
+
+function fallingCreatureTargetFactRequest(
+  casterId: CombatantId,
+  invocation: FallingCreatureMitigationInvocation,
+): BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange"> {
+  return {
+    kind: "fallingCreatureTargetWithinRange",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    rangeFeet: invocation.rangeFeet,
+  };
 }
 
 function fallingCreatureTargetFactMatches(
   fact: BattleTargetSpatialFact,
   actorId: CombatantId,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "fallingCreatureMitigationReaction" }
-  >,
+  invocation: FallingCreatureMitigationInvocation,
 ): boolean {
   return (
-    fact.kind === "fallingCreatureTargetWithinRange" &&
-    fact.casterId === actorId &&
-    fact.targetId === targetId &&
-    fact.sourceProcedureRef === sourceProcedureRef &&
-    fact.rangeFeet === invocation.rangeFeet
+    factAnswersRequest(
+      fact,
+      fallingCreatureTargetFactRequest(actorId, invocation),
+    ) && fact.targetId === targetId
   );
 }
 
@@ -1298,13 +1623,22 @@ export function spellObjectTargetSightFailureMessage(
   );
 }
 
+type IgnitingSpellAttack = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "spellAttackDamage" }>
+>;
+
+/** Whether the spell's hit sets a flammable object on fire that nobody wears or carries. */
+export const spellAttackIgnitesObject = (
+  invocation: BattleExecutableSpellInvocation,
+): invocation is IgnitingSpellAttack =>
+  invocation.procedure === "spellAttackDamage" &&
+  invocation.objectHitEffect.kind === "igniteFlammableUnattended";
+
 export function spellObjectIgnitionFact(
   facts: readonly ObjectIgnitionFact[],
   actorId: CombatantId,
   objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<
-    Extract<RuntimeSpellProcedure, { readonly procedure: "spellAttackDamage" }>
-  >,
+  invocation: IgnitingSpellAttack,
 ): ObjectIgnitionFact | null {
   return (
     facts.find(
@@ -1343,49 +1677,88 @@ export function spellObjectLightTargetFact(
   facts: readonly ObjectLightTargetFact[],
   actorId: CombatantId,
   objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<
-    Extract<RuntimeSpellProcedure, { readonly procedure: "objectLight" }>
-  >,
+  invocation: ObjectLightInvocation,
   applications?: readonly SpellMetamagicApplicationFact[],
 ): ObjectLightTargetFact | null {
-  const distantRange = distantSpellRangeModifierForApplications(applications);
-  if (invocation.targeting.object.kind === "touchedObject") {
-    return (
-      facts.find(
-        (fact): fact is TouchedObjectTargetFact =>
-          fact.casterId === actorId &&
-          fact.objectId === objectId &&
-          fact.sourceProcedureRef === invocation.sourceProcedureRef &&
-          (distantRange === null
-            ? fact.kind === "spellTouchedObjectTarget"
-            : fact.kind === "spellDistantTouchedObjectTarget" &&
-              fact.rangeFeet === distantRange.rangeFeet),
-      ) ?? null
-    );
-  }
-  const objectTargeting = invocation.targeting.object;
-  const fact =
+  const { maxSize, ...request } = {
+    maxSize: undefined,
+    ...objectLightTargetFactRequest(
+      actorId,
+      invocation,
+      distantSpellRangeModifierForApplications(applications),
+    ),
+  };
+  return (
     facts.find(
-      (candidate): candidate is LightCantripObjectTargetFact =>
-        candidate.casterId === actorId &&
-        candidate.objectId === objectId &&
-        candidate.sourceProcedureRef === invocation.sourceProcedureRef &&
-        (distantRange === null
-          ? candidate.kind === "spellObjectLightTarget"
-          : candidate.kind === "spellDistantObjectLightTarget" &&
-            candidate.rangeFeet === distantRange.rangeFeet),
-    ) ?? null;
-  return fact !== null &&
-    objectSizeIsAtMost(fact.size, objectTargeting.maxSize) &&
-    fact.wornOrCarried.kind !== "someoneElse"
-    ? fact
-    : null;
+      (fact) =>
+        factAnswersRequest(fact, request) &&
+        fact.objectId === objectId &&
+        (maxSize === undefined ||
+          ("size" in fact &&
+            objectSizeIsAtMost(fact.size, maxSize) &&
+            fact.wornOrCarried.kind !== "someoneElse")),
+    ) ?? null
+  );
 }
 
-function objectSizeIsAtMost(
-  objectSize: ObjectLightTargetSize,
-  maxSize: ObjectLightTargetSize,
+type CurseRemovalInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>
+>;
+
+/** What the table has to confirm of an object that the caster touches. */
+function touchedObjectTargetFactRequest(
+  casterId: CombatantId,
+  { sourceProcedureRef }: CurseRemovalInvocation | ObjectLightInvocation,
+): BattleChosenTargetFactRequest<"spellTouchedObjectTarget"> {
+  return { kind: "spellTouchedObjectTarget", casterId, sourceProcedureRef };
+}
+
+/** Whether the table confirmed that the caster touches the object. */
+export function casterTouchesObjectTarget(
+  facts: readonly BattleTargetSpatialFact[],
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  invocation: CurseRemovalInvocation,
 ): boolean {
+  const request = touchedObjectTargetFactRequest(actorId, invocation);
+  return facts.some(
+    (fact) => factAnswersRequest(fact, request) && fact.objectId === objectId,
+  );
+}
+
+/**
+ * What the table has to confirm of the object that Light or Continual Flame
+ * makes glow. Light's fact adds the size, up to `maxSize`, and who wears or
+ * carries the object. `distantRange` is set when Distant Spell changes the cast.
+ */
+function objectLightTargetFactRequest(
+  casterId: CombatantId,
+  invocation: ObjectLightInvocation,
+  distantRange: DistantSpellRangeModifierFact | null,
+): BattleObjectLightTargetFactRequest {
+  const { object } = invocation.targeting;
+  const { sourceProcedureRef } = invocation;
+  const about = { casterId, sourceProcedureRef };
+  if (object.kind === "touchedObject")
+    return distantRange === null
+      ? touchedObjectTargetFactRequest(casterId, invocation)
+      : {
+          kind: "spellDistantTouchedObjectTarget",
+          ...about,
+          rangeFeet: distantRange.rangeFeet,
+        };
+  const { maxSize } = object;
+  return distantRange === null
+    ? { kind: "spellObjectLightTarget", ...about, maxSize }
+    : {
+        kind: "spellDistantObjectLightTarget",
+        ...about,
+        rangeFeet: distantRange.rangeFeet,
+        maxSize,
+      };
+}
+
+function objectSizeIsAtMost(objectSize: Size, maxSize: Size): boolean {
   return SIZES.indexOf(objectSize) <= SIZES.indexOf(maxSize);
 }
 
@@ -1429,7 +1802,14 @@ export function validateSpellTargetAllocation(
         facts,
       )
     ) {
-      return "Spell target allocation entries must be combatants within the selected spell's supported range.";
+      return spellTargetRefusal(
+        "Spell target allocation entries must be combatants within the selected spell's supported range.",
+        state,
+        actorId,
+        allocation.targetId,
+        invocation,
+        facts,
+      );
     }
     /* v8 ignore stop -- @preserve */
   }
@@ -1555,13 +1935,32 @@ function validateSpellTargetListEntry(
       facts,
     )
   ) {
-    return "Spell targets must be combatants within the selected spell's supported range.";
+    return spellTargetRefusal(
+      "Spell targets must be combatants within the selected spell's supported range.",
+      state,
+      actorId,
+      targetId,
+      invocation,
+      facts,
+    );
   }
   if (
     spellInvocationRequiresKnownWillingTarget(invocation) &&
     !spellTargetIsKnownWilling(actorId, targetId, invocation, facts)
   ) {
-    return "Spell targets must be known willing combatants.";
+    return "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.";
+  }
+  if (
+    spellSpeaksToItsTarget(invocation) &&
+    !facts.some(
+      (fact) =>
+        factAnswersRequest(
+          fact,
+          targetHearingFactRequest(actorId, invocation),
+        ) && fact.targetId === targetId,
+    )
+  ) {
+    return "The spell's target must hear and understand the caster.";
   }
   return null;
 }
@@ -1621,6 +2020,23 @@ export function sameCombatantIdSet(
   }
   return left.every((id) => rightIds.has(id));
 }
+
+/** Enlarge/Reduce, Levitate and Resilient Sphere: a willing creature makes no saving throw. */
+const SAVES_ONLY_UNWILLING_TARGETS = [
+  "creatureSizeIncrease",
+  "creatureSizeDecrease",
+  "controlledVerticalSuspension",
+  "enclosingBarrier",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+export type UnwillingTargetSaveInvocation = Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof SAVES_ONLY_UNWILLING_TARGETS)[number] }
+>;
+
+const spellSavesOnlyUnwillingTargets = ({
+  procedure,
+}: RuntimeSpellProcedure): boolean =>
+  SAVES_ONLY_UNWILLING_TARGETS.some((spared) => spared === procedure);
 
 export function spellInvocationRequiresKnownWillingTarget(
   invocation: RuntimeSpellProcedure,

@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
@@ -113,6 +114,7 @@ import {
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
   attackDamageComponents,
+  statBlockUnarmedStrikeDamageTypeOptions,
   unarmedStrikeDamageTypeOptions,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
@@ -128,8 +130,12 @@ import {
 } from "./domain-constants.ts";
 import { activeSelfTransformationNaturalWeaponsEffect } from "./spells-active-effects.ts";
 import { scoreModifier } from "./domain-helpers.ts";
+import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 import { statBlockAttackActionOptions } from "./statblock.ts";
-import { statBlockProcedureResourcesAvailable } from "../stat-block-execution-state.ts";
+import {
+  statBlockProcedureBinding,
+  statBlockProcedureResourcesAvailable,
+} from "../stat-block-execution-state.ts";
 import {
   acceptedAttackAmmunitionWasSpent,
   ammunitionForAttackIsReady,
@@ -137,21 +143,31 @@ import {
   weaponAttackAmmunitionOptions,
 } from "../battle-ammunition.ts";
 import { sameBattleSubject } from "../battle-subjects.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import {
   activeDruidWildShape,
   activeDruidWildShapeEffect,
 } from "./druid-wild-shape.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
+  monkWeaponAttackOfForm,
+  unarmedStrikeOfForm,
   unarmedStrikeWithRaisedStrength,
   weaponAttackWithAbilityScoresInEffect,
   weaponAttackWithRaisedStrength,
 } from "./character-attack-ability-scores.ts";
 import {
+  wildShapeEquipmentDispositionWearsKind,
+  wildShapeFormLimbsCanHandleObjects,
   wildShapeWornLoadoutObjectForUse,
+  type WildShapeEffectiveLoadoutWornKind,
   type WildShapeLoadoutObjectRef,
   type WildShapeWornLoadoutObjectRef,
 } from "./wild-shape-equipment.ts";
 import { battleObjectIsOnGround } from "./object-custody-queries.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
+import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import {
   combatantHandUses,
   weaponIsHeldWithTwoHands,
@@ -213,7 +229,15 @@ export function attackDamageHole(
       holeInstanceKey: holeInstanceKey(
         `battle:attack:damage-result:${expression}`,
       ),
-      label: `${name} damage (${expression})`,
+      label: `${name} damage (${weaponAttackDamageExpression(
+        attack,
+        critical,
+        attackRoll,
+        attackDamageRiders,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
+        ongoingDamageModifier,
+      )})`,
       attack: unboundAttackActionOption(attack),
       critical,
       damageDice: attackDamageDiceRequest({
@@ -315,6 +339,7 @@ export function zeroHitPointReplacementDispositionHole({
 }): BattleAttackDamageDispositionHole | null {
   return zeroHitPointReplacementDispositionHoleForProjection({
     ...input,
+    target: creatureTakingDamage(input.target, damageAmount),
     projection: hpDamageProjection(input.target, damageAmount),
   });
 }
@@ -470,7 +495,7 @@ export function zeroHitPointReplacementChoices(
 ): readonly BattleAttackDamageDisposition[] {
   return zeroHitPointReplacementChoicesForProjection(
     state,
-    target,
+    creatureTakingDamage(target, damageAmount),
     hpDamageProjection(target, damageAmount),
   );
 }
@@ -534,6 +559,7 @@ export function attackDamageHoleId(
   );
 }
 
+/** The attack that the subject makes, also once what gave it has ended. */
 export function attackActionOptionForSubject(
   state: BattleState,
   subject: Extract<
@@ -546,15 +572,18 @@ export function attackActionOptionForSubject(
     subject,
     subject.actorId,
   );
-  return attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
-    (attack) =>
-      boundAttackExecutionSelectionMatchesOption(subject, attack) &&
-      (wasAlreadyFired(attack) ||
-        loadingWeaponFireAllowedForAttackAction(
-          state.currentTurnResources,
-          subject.actorId,
-          attack,
-        )),
+  return (
+    subjectContinuationPhaseFor(state, subject).acceptedAttack ??
+    attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
+      (attack) =>
+        boundAttackExecutionSelectionMatchesOption(subject, attack) &&
+        (wasAlreadyFired(attack) ||
+          loadingWeaponFireAllowedForAttackAction(
+            state.currentTurnResources,
+            subject.actorId,
+            attack,
+          )),
+    )
   );
 }
 
@@ -611,14 +640,28 @@ function attackActionOptions(
     const wildShape = activeDruidWildShape(state, actor);
     if (wildShape !== null) {
       return [
-        ...statBlockAttackActionOptions(wildShape.admission.execution).filter(
-          (option) =>
+        ...statBlockAttackActionOptions(wildShape.admission.execution)
+          .filter((option) =>
             statBlockProcedureResourcesAvailable(
               wildShape.admission.execution,
               option.procedureRef,
             ),
+          )
+          .flatMap((option): readonly BoundSupportedAttackActionOption[] =>
+            statBlockProcedureBinding(
+              wildShape.admission.execution,
+              option.procedureRef,
+            )?.procedure.kind === "unarmedStrike"
+              ? (monkUnarmedStrikesInForm(state, actor, wildShape) ??
+                statBlockUnarmedStrikeDamageTypeOptions(
+                  option,
+                  actor.origin.unarmedStrike.alternateDamageType,
+                ))
+              : [option],
+          ),
+        ...uniqueAttackExecutionSelectionOptions(
+          wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
         ),
-        ...wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
       ].filter(ammunitionReady);
     }
     return characterAttackActionOptions(state, actor, state).filter(
@@ -847,7 +890,7 @@ export function offHandAttackActionOptionsForActor(
   const offHandAttack =
     activeWildShapeEffect === null
       ? offHand
-      : weaponAttackWithAbilityScoresInEffect(state, actor, offHand);
+      : weaponAttackOfForm(state, actor, offHand);
   return weaponAttackOptionsForActor(
     state,
     actor,
@@ -888,7 +931,7 @@ export function offHandWeaponOrdinaryAttackOption(
     actor,
     activeWildShapeEffect === null
       ? offHand
-      : weaponAttackWithAbilityScoresInEffect(state, actor, offHand),
+      : weaponAttackOfForm(state, actor, offHand),
     offHandWeaponItemIdForAttack(state, actor, offHand),
   ).find((attack) =>
     boundAttackExecutionSelectionMatchesOption(selection, attack),
@@ -937,14 +980,22 @@ function wildShapeWornWeaponAttackOption(input: {
         ...weaponAttackOptionsForActor(
           input.state,
           input.actor,
-          weaponAttackWithAbilityScoresInEffect(
-            input.state,
-            input.actor,
-            input.attack,
-          ),
+          weaponAttackOfForm(input.state, input.actor, input.attack),
           item.objectId,
         ),
       ];
+}
+
+/** The weapon's attack with the scores of its attacker's Wild Shape form. */
+function weaponAttackOfForm(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+  attack: BoundCharacterWeaponAttackActionOption,
+): BoundCharacterWeaponAttackActionOption {
+  return isMonkWeapon(attack.weapon) &&
+    martialArtsInEffect(state, actor) !== undefined
+    ? monkWeaponAttackOfForm(state, actor, attack)
+    : weaponAttackWithAbilityScoresInEffect(state, actor, attack);
 }
 
 function wildShapeWornLoadoutWeaponObjectForAttack(
@@ -1113,16 +1164,21 @@ function offHandFlatDamageExtraAttack(
 }
 
 function weaponAttackWithMeleeGripAndMartialArtsDamage(
-  state: BattleObjectCustodyQuery,
+  state: MartialArtsGearQuery,
   actor: CharacterBattleCreatureState,
   attack: BoundCharacterWeaponAttackActionOption,
 ): BoundCharacterWeaponAttackActionOption {
   const gripDamage = meleeGripDamageForAttack(state, actor, attack);
-  const martialArts = martialArtsWeaponDamageReplacement(state, actor, attack);
+  const martialArts = isMonkWeapon(attack.weapon)
+    ? martialArtsInEffect(state, actor)
+    : undefined;
   const damage =
     martialArts === undefined
       ? gripDamage
-      : weaponDamageWithMartialArtsDie(gripDamage, martialArts);
+      : weaponDamageWithMartialArtsDie(
+          gripDamage,
+          martialArts.damageReplacement,
+        );
   return damage === attack.weapon.damage
     ? attack
     : { ...attack, weapon: { ...attack.weapon, damage } };
@@ -1150,28 +1206,9 @@ function meleeGripDamageForAttack(
     : attack.weapon.damage;
 }
 
-function martialArtsWeaponDamageReplacement(
-  state: BattleObjectCustodyQuery,
-  actor: CharacterBattleCreatureState,
-  attack: BoundCharacterWeaponAttackActionOption,
-):
-  | NonNullable<
-      ReturnType<typeof martialArtsAttackProjectionForActor>
-    >["damageReplacement"]
-  | undefined {
-  const profile = martialArtsAttackProjectionForActor(actor);
-  return profile !== undefined &&
-    isMonkWeapon(attack.weapon) &&
-    martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
-    ? profile.damageReplacement
-    : undefined;
-}
-
 function weaponDamageWithMartialArtsDie(
   damage: CharacterWeaponAttackActionOption["weapon"]["damage"],
-  replacement: NonNullable<
-    ReturnType<typeof martialArtsWeaponDamageReplacement>
-  >,
+  replacement: MartialArtsAttackProjection["damageReplacement"],
 ): CharacterWeaponAttackActionOption["weapon"]["damage"] {
   return damage.kind === "dice" &&
     damage.dice === 1 &&
@@ -1202,6 +1239,8 @@ function weaponAttackWithActiveSpellEffects(
     state,
     actor.combatantId,
     weaponAttackWithMagicHitDamageType(
+      state,
+      actor.combatantId,
       weaponAttackWithActiveSacredWeapon(
         actor,
         weaponAttackWithActiveSpellOverride(
@@ -1216,18 +1255,32 @@ function weaponAttackWithActiveSpellEffects(
   );
 }
 
-/** The magic weapon's own damage type joins the types its hit can deal. */
+/**
+ * The magic weapon's own damage type joins the types its hit can deal, unless
+ * its wielder is inside an Antimagic Field. For the target, see
+ * `attackMayTarget`.
+ */
 function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
   attack: BoundCharacterWeaponAttackActionOption,
 ): BoundCharacterWeaponAttackActionOption;
 function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
   attack: CharacterWeaponAttackActionOption,
 ): CharacterWeaponAttackActionOption;
 function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
   attack: CharacterWeaponAttackActionOption,
 ): CharacterWeaponAttackActionOption {
   const { damage } = attack.weapon;
-  if (damage.kind !== "dice") return attack;
+  if (
+    damage.kind !== "dice" ||
+    combatantInsideActiveMagicSuppressionEmanation(state, attackerId)
+  )
+    return attack;
   const choices = attack.damageTypeChoices ?? [damage.damageType];
   const offered = damageTypesWithMagicHitDamageType(attack.weapon, choices);
   const [first, second, ...others] = offered;
@@ -1867,12 +1920,58 @@ export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   const actor = state.combatants.get(actorId);
   if (
     !isCharacterBattleCreatureState(actor) ||
-    martialArtsAttackProjectionForActor(actor) === undefined ||
-    !martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
+    martialArtsInEffect(state, actor) === undefined
   ) {
     return [];
   }
-  return unarmedStrikeOptions(state, actor);
+  const wildShape = activeDruidWildShape(state, actor);
+  return wildShape === null
+    ? unarmedStrikeOptions(state, actor)
+    : (monkUnarmedStrikesInForm(state, actor, wildShape) ?? []);
+}
+
+/**
+ * The Unarmed Strikes that a character with Martial Arts makes in a Wild Shape
+ * form, where it keeps its class features (classes.md:3580): its own strikes
+ * with the form's scores (ASSUMPTIONS.md A198). Null for any other character,
+ * whose form makes the Unarmed Strike of its stat block.
+ */
+function monkUnarmedStrikesInForm(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+  wildShape: ActiveDruidWildShape,
+): readonly BoundCharacterUnarmedStrikeActionOption[] | null {
+  const proficiencyBonus = formProficiencyBonus(wildShape);
+  if (
+    proficiencyBonus === null ||
+    martialArtsAttackProjectionForActor(actor) === undefined
+  ) {
+    return null;
+  }
+  const martialArtsDie = martialArtsInEffect(state, actor)?.damageReplacement;
+  return unarmedStrikeOptions(state, actor).map((strike) =>
+    unarmedStrikeOfForm(state, actor, strike, {
+      proficiencyBonus,
+      martialArtsDie,
+    }),
+  );
+}
+
+/**
+ * The form's Proficiency Bonus. The form's own Unarmed Strike adds it to the
+ * form's Strength modifier, as its stat block's attacks do.
+ */
+function formProficiencyBonus(wildShape: ActiveDruidWildShape): number | null {
+  const { execution, statBlock } = wildShape.admission;
+  for (const { procedure } of execution.procedureBindings) {
+    if (procedure.kind === "unarmedStrike") {
+      return (
+        procedure.attack.attackBonus.value -
+        abilityScoreToMod(statBlock.statBlock.abilityScores.str)
+      );
+    }
+  }
+  return null;
 }
 
 function unarmedStrikeWithActiveSelfTransformationOverride(
@@ -1930,7 +2029,9 @@ export function offHandAttackPrerequisiteMet(
 /**
  * The Nick Weapon Mastery that lets the off-hand weapon's Light extra attack
  * be made as part of the Attack action: the off-hand weapon's own mastery
- * property is Nick, and the attacker's Nick procedure is bound.
+ * property is Nick, and the attacker's Nick procedure is bound. A slowed
+ * creature "can make only one attack if it takes the Attack action" (SRD 5.2.1
+ * spells.md, "Slow"), so it has no extra attack as part of that action.
  */
 export function offHandAttackNickProcedureRef(
   state: BattleState,
@@ -1941,7 +2042,8 @@ export function offHandAttackNickProcedureRef(
   if (
     !isCharacterBattleCreatureState(actor) ||
     !("masteryProperty" in offHand.weapon) ||
-    offHand.weapon.masteryProperty !== "nick"
+    offHand.weapon.masteryProperty !== "nick" ||
+    combatantHasSaveGatedTurnConstraintAttackCap(state, actor)
   )
     return undefined;
   return actor.origin.execution.procedureBindings.find(
@@ -1997,14 +2099,33 @@ export function isLightMeleeWeapon(
   );
 }
 
+type MartialArtsAttackProjection = Extract<
+  UnitFeatureProcedureExecution,
+  { readonly kind: "martialArtsAttackProjection" }
+>["martialArts"];
+
+/** What decides whether a character's gear lets it use Martial Arts. */
+type MartialArtsGearQuery = BattleObjectCustodyQuery &
+  CombatantConditionsBattle;
+
+/**
+ * The character's Martial Arts while its gear allows them. This is the one
+ * answer for its Unarmed Strikes in a Wild Shape form, its Bonus Unarmed Strike
+ * and the Monk weapons it wields.
+ */
+function martialArtsInEffect(
+  state: MartialArtsGearQuery,
+  actor: CharacterBattleCreatureState,
+): MartialArtsAttackProjection | undefined {
+  const martialArts = martialArtsAttackProjectionForActor(actor);
+  return martialArts !== undefined && gearAllowsMartialArts(state, actor)
+    ? martialArts
+    : undefined;
+}
+
 function martialArtsAttackProjectionForActor(
   actor: BattleCreatureState,
-):
-  | Extract<
-      UnitFeatureProcedureExecution,
-      { readonly kind: "martialArtsAttackProjection" }
-    >["martialArts"]
-  | undefined {
+): MartialArtsAttackProjection | undefined {
   if (actor.origin.kind !== "character") return undefined;
   for (const binding of actor.origin.execution.procedureBindings) {
     const procedure = binding.procedure;
@@ -2018,25 +2139,45 @@ function martialArtsAttackProjectionForActor(
   return undefined;
 }
 
-function martialArtsLoadoutEligible(
-  state: BattleObjectCustodyQuery,
-  actorId: CombatantId,
-  origin: CharacterBattleCreatureState["origin"],
+/**
+ * classes.md, "Martial Arts": "while you are unarmed or wielding only Monk
+ * weapons and you aren't wearing armor or wielding a Shield." In a Wild Shape
+ * form only what the form wears counts, and a weapon only where the form's
+ * limbs can wield it: "Equipment that merges with the form has no effect while
+ * you're in that form" (classes.md, "Wild Shape").
+ */
+function gearAllowsMartialArts(
+  state: MartialArtsGearQuery,
+  actor: CharacterBattleCreatureState,
 ): boolean {
-  const loadout = characterEffectiveLoadoutFromOrigin(state, actorId, origin);
-  if (loadout.armor !== undefined || loadout.shield !== undefined) {
-    return false;
-  }
-  const mainWeaponEligible =
-    loadout.weapon === undefined ||
-    (origin.attack !== null &&
-      loadout.weapon.itemId === origin.attack.weaponObjectId &&
-      isMonkWeapon(origin.attack.weapon));
-  const offHandWeaponEligible =
-    loadout.offHandWeapon === undefined ||
-    (origin.offHandAttack !== undefined &&
-      loadout.offHandWeapon.itemId === origin.offHandAttack.weaponObjectId &&
-      isMonkWeapon(origin.offHandAttack.weapon));
-  return mainWeaponEligible && offHandWeaponEligible;
+  const { origin } = actor;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actor.combatantId,
+    origin,
+  );
+  const form = activeDruidWildShapeEffect(state, actor);
+  const formWears = (kind: WildShapeEffectiveLoadoutWornKind) =>
+    form === null ||
+    wildShapeEquipmentDispositionWearsKind(form.equipmentDisposition, kind);
+  const formHandlesObjects =
+    form === null || wildShapeFormLimbsCanHandleObjects(form.formLimbs);
+  const noOtherWeapon = (
+    kind: "mainWeapon" | "offHandWeapon",
+    held: { readonly itemId: BattleObjectId } | undefined,
+    attack: BoundCharacterWeaponAttackActionOption | null | undefined,
+  ) =>
+    held === undefined ||
+    !formHandlesObjects ||
+    !formWears(kind) ||
+    (attack != null &&
+      held.itemId === attack.weaponObjectId &&
+      isMonkWeapon(attack.weapon));
+  return (
+    (loadout.armor === undefined || !formWears("armor")) &&
+    (loadout.shield === undefined || !formWears("shield")) &&
+    noOtherWeapon("mainWeapon", loadout.weapon, origin.attack) &&
+    noOtherWeapon("offHandWeapon", loadout.offHandWeapon, origin.offHandAttack)
+  );
 }
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE

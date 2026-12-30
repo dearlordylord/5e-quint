@@ -1,0 +1,1580 @@
+{
+  "status": "PASS_DIAGNOSTIC_WITH_REPRODUCED_FORMAL_GAP",
+  "sourceRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "engineSha256": "65a8e9eb93ebbea8f88319033e0ee3a96b636596620844ae055465c422f26c26",
+  "nativeSha256": "cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061",
+  "fixtureSha256": "40d7ced8dfa3c566da7955b98e2bee0ccd054aae49b12d789e2d31517f2e520e",
+  "counts": {
+    "histories": 6,
+    "completedHistories": 6,
+    "actualAgreements": 5,
+    "exactHistoricalFaultReproductions": 1,
+    "fullStateRefusalRetryControls": 1,
+    "completedBattles": 0,
+    "productionDefects": 0,
+    "repairs": 0,
+    "proofChanges": 0,
+    "mbtRuns": 0,
+    "mcpCalls": 0
+  },
+  "cases": [
+    {
+      "name": "stable-heroism-exact18",
+      "status": "PASS",
+      "inputs": 18,
+      "comparison": "DIFF",
+      "text": "at input 18 \"end\": TS [fighter.tempHp: 0 -> 3] Lean []",
+      "actualDeathSaves": 3,
+      "deathSaveAnswerAttempts": 3
+    },
+    {
+      "name": "quiet-stable-absent",
+      "status": "PASS",
+      "inputs": 17,
+      "comparison": "ok",
+      "text": null,
+      "actualDeathSaves": 3,
+      "deathSaveAnswerAttempts": 3
+    },
+    {
+      "name": "quiet-stable-ended",
+      "status": "PASS",
+      "inputs": 22,
+      "comparison": "ok",
+      "text": null,
+      "actualDeathSaves": 3,
+      "deathSaveAnswerAttempts": 3
+    },
+    {
+      "name": "unstable-unsuccessful-third",
+      "status": "PASS",
+      "inputs": 19,
+      "comparison": "ok",
+      "text": null,
+      "actualDeathSaves": 4,
+      "deathSaveAnswerAttempts": 4
+    },
+    {
+      "name": "natural20-command",
+      "status": "PASS",
+      "inputs": 20,
+      "comparison": "ok",
+      "text": null,
+      "actualDeathSaves": 4,
+      "deathSaveAnswerAttempts": 4
+    },
+    {
+      "name": "unstable-refusal-retry",
+      "status": "PASS",
+      "inputs": 20,
+      "comparison": "ok",
+      "text": null,
+      "actualDeathSaves": 4,
+      "deathSaveAnswerAttempts": 5
+    }
+  ],
+  "formalRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "sourceRevisionAfter": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "method": "One sequential execution of six fixed histories through the actual production adapter and the published old native. One row per input plus opening. No random generation.",
+  "frozenFiles": 937,
+  "hashesUnchanged": true,
+  "rawEvidenceDirectory": "/tmp/lean-day29/stable/run-4",
+  "script": "oracle/fuzz/stable-turn-probe.mjs",
+  "scriptSha256": "87352ad61d171ae5a2eca9aca1945f4b39a92228b34a3a3adb93ece1fa8b8bfc",
+  "fixture": "oracle/fuzz/test-support/stable-heroism.json",
+  "nativeProvenance": {
+    "modelRevision": "f39ac1ba5225213c5f757ea10939be6ef5ff9821",
+    "publishedRevision": "822b65e5d7f3d407da07ce1b04589af0aa1dac74",
+    "publishedReport": "oracle/reports/2026-12-29-stable-probe.json",
+    "nativeSourceDeltaToCurrent": "none in tracked Dnd/, Dnd.lean, lakefile.toml, lean-toolchain, oracle/OracleRun.lean"
+  },
+  "histories": [
+    {
+      "name": "stable-heroism-exact18",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "DIFF",
+        "text": "at input 18 \"end\": TS [fighter.tempHp: 0 -> 3] Lean []",
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "heroism fighter",
+        "end",
+        "end"
+      ],
+      "sdkRows": 19,
+      "nativeRows": 19,
+      "prefixComparison": "ok",
+      "actualGrant": {
+        "kind": "turnStartTemporaryHitPoints",
+        "sourceCombatantId": "bard",
+        "amount": 3,
+        "expiresAt": {
+          "kind": "concentration",
+          "combatantId": "bard"
+        },
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+        "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":1}"
+      },
+      "actualWillingRequestAndAnswer": {
+        "asked": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "holeInstanceKey": "battle:attack:target",
+          "label": "Spell target",
+          "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+          "requiresTableSpatialFact": true,
+          "spellTargetSpatialFactRequest": {
+            "casterId": "bard",
+            "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+            "rangeFeet": 5,
+            "visibility": "notSpecifiedByProcedure",
+            "asksForCover": true,
+            "requiresKnownWillingTarget": true
+          },
+          "choices": [
+            "bard",
+            "hostile",
+            "fighter",
+            "friend"
+          ]
+        },
+        "answered": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "value": "fighter",
+          "spatialFacts": [
+            {
+              "kind": "spellTarget",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+              "cover": "none"
+            },
+            {
+              "kind": "spellTargetKnownWilling",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}"
+            }
+          ]
+        }
+      },
+      "observedStableTraversal": [
+        {
+          "inputIndex": 17,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "hostile",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "hostile",
+          "afterActor": "fighter",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        },
+        {
+          "inputIndex": 17,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "fighter",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "fighter",
+          "afterActor": "friend",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        }
+      ],
+      "refusals": [],
+      "final": {
+        "actor": "friend",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 0,
+          "tempHp": 3,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          },
+          "conditions": [
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "dodging": false
+        },
+        "bard": {
+          "hp": 10,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [
+            "concentrating"
+          ],
+          "slots": [
+            1
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            35220,
+            1,
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "hp": 0,
+          "life": "dying",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 0,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "91e3650f8edee1ff7603d7cd2a73370a36dd2d68cf5bec19e8f27984e579a542"
+    },
+    {
+      "name": "quiet-stable-absent",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end"
+      ],
+      "sdkRows": 18,
+      "nativeRows": 18,
+      "prefixComparison": null,
+      "actualGrant": null,
+      "actualWillingRequestAndAnswer": null,
+      "observedStableTraversal": [
+        {
+          "inputIndex": 16,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "hostile",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "hostile",
+          "afterActor": "fighter",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        },
+        {
+          "inputIndex": 16,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "fighter",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "fighter",
+          "afterActor": "friend",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        }
+      ],
+      "refusals": [],
+      "final": {
+        "actor": "friend",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 0,
+          "tempHp": 0,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          },
+          "conditions": [
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "dodging": false
+        },
+        "bard": {
+          "hp": 10,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [],
+          "slots": [
+            2
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            1,
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "hp": 0,
+          "life": "dying",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 0,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "37ee5c89212f3e4614455d006c2f69e11816be31b1f13e879f678dd08c1cd486"
+    },
+    {
+      "name": "quiet-stable-ended",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "heroism fighter",
+        "end",
+        "attack bard",
+        "d20 15",
+        "dice 1",
+        "d20 1",
+        "end"
+      ],
+      "sdkRows": 23,
+      "nativeRows": 23,
+      "prefixComparison": null,
+      "actualGrant": {
+        "kind": "turnStartTemporaryHitPoints",
+        "sourceCombatantId": "bard",
+        "amount": 3,
+        "expiresAt": {
+          "kind": "concentration",
+          "combatantId": "bard"
+        },
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+        "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":1}"
+      },
+      "actualWillingRequestAndAnswer": {
+        "asked": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "holeInstanceKey": "battle:attack:target",
+          "label": "Spell target",
+          "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+          "requiresTableSpatialFact": true,
+          "spellTargetSpatialFactRequest": {
+            "casterId": "bard",
+            "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+            "rangeFeet": 5,
+            "visibility": "notSpecifiedByProcedure",
+            "asksForCover": true,
+            "requiresKnownWillingTarget": true
+          },
+          "choices": [
+            "bard",
+            "hostile",
+            "fighter",
+            "friend"
+          ]
+        },
+        "answered": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "value": "fighter",
+          "spatialFacts": [
+            {
+              "kind": "spellTarget",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+              "cover": "none"
+            },
+            {
+              "kind": "spellTargetKnownWilling",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}"
+            }
+          ]
+        }
+      },
+      "observedStableTraversal": [
+        {
+          "inputIndex": 21,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "hostile",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "hostile",
+          "afterActor": "fighter",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        },
+        {
+          "inputIndex": 21,
+          "operation": {
+            "kind": "ordinarySubject",
+            "subject": {
+              "tag": "runtimeCommand",
+              "actorId": "fighter",
+              "command": "endTurn"
+            },
+            "fills": []
+          },
+          "beforeActor": "fighter",
+          "afterActor": "friend",
+          "beforeTurnStart": "started",
+          "afterTurnStart": "started"
+        }
+      ],
+      "refusals": [],
+      "final": {
+        "actor": "friend",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 0,
+          "tempHp": 0,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "stable"
+            }
+          },
+          "conditions": [
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "dodging": false
+        },
+        "bard": {
+          "hp": 6,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [],
+          "slots": [
+            1
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            1,
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "hp": 0,
+          "life": "dying",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 0,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "1eccfd79b100442cfc2dc26b016446cb12c8a3bc460644fc69fccb33b23bd01b"
+    },
+    {
+      "name": "unstable-unsuccessful-third",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 9",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 9",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 2
+              }
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 9",
+        "end",
+        "heroism fighter",
+        "end",
+        "end",
+        "d20 9"
+      ],
+      "sdkRows": 20,
+      "nativeRows": 20,
+      "prefixComparison": null,
+      "actualGrant": {
+        "kind": "turnStartTemporaryHitPoints",
+        "sourceCombatantId": "bard",
+        "amount": 3,
+        "expiresAt": {
+          "kind": "concentration",
+          "combatantId": "bard"
+        },
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+        "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":1}"
+      },
+      "actualWillingRequestAndAnswer": {
+        "asked": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "holeInstanceKey": "battle:attack:target",
+          "label": "Spell target",
+          "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+          "requiresTableSpatialFact": true,
+          "spellTargetSpatialFactRequest": {
+            "casterId": "bard",
+            "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+            "rangeFeet": 5,
+            "visibility": "notSpecifiedByProcedure",
+            "asksForCover": true,
+            "requiresKnownWillingTarget": true
+          },
+          "choices": [
+            "bard",
+            "hostile",
+            "fighter",
+            "friend"
+          ]
+        },
+        "answered": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "value": "fighter",
+          "spatialFacts": [
+            {
+              "kind": "spellTarget",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+              "cover": "none"
+            },
+            {
+              "kind": "spellTargetKnownWilling",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}"
+            }
+          ]
+        }
+      },
+      "observedStableTraversal": [],
+      "refusals": [],
+      "final": {
+        "actor": "friend",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 0,
+          "tempHp": 3,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 2
+              }
+            }
+          },
+          "conditions": [
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "dodging": false
+        },
+        "bard": {
+          "hp": 10,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [
+            "concentrating"
+          ],
+          "slots": [
+            1
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            35220,
+            1,
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "hp": 0,
+          "life": "dying",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 3,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "9760a3422d534d7966dcc99b2f7db7f465fb5f9785ece892d02ef31dbb193034"
+    },
+    {
+      "name": "natural20-command",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 9",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 20",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 9",
+        "end",
+        "heroism fighter",
+        "end",
+        "end",
+        "d20 20",
+        "dodge"
+      ],
+      "sdkRows": 21,
+      "nativeRows": 21,
+      "prefixComparison": null,
+      "actualGrant": {
+        "kind": "turnStartTemporaryHitPoints",
+        "sourceCombatantId": "bard",
+        "amount": 3,
+        "expiresAt": {
+          "kind": "concentration",
+          "combatantId": "bard"
+        },
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+        "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":1}"
+      },
+      "actualWillingRequestAndAnswer": {
+        "asked": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "holeInstanceKey": "battle:attack:target",
+          "label": "Spell target",
+          "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+          "requiresTableSpatialFact": true,
+          "spellTargetSpatialFactRequest": {
+            "casterId": "bard",
+            "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+            "rangeFeet": 5,
+            "visibility": "notSpecifiedByProcedure",
+            "asksForCover": true,
+            "requiresKnownWillingTarget": true
+          },
+          "choices": [
+            "bard",
+            "hostile",
+            "fighter",
+            "friend"
+          ]
+        },
+        "answered": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "value": "fighter",
+          "spatialFacts": [
+            {
+              "kind": "spellTarget",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+              "cover": "none"
+            },
+            {
+              "kind": "spellTargetKnownWilling",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}"
+            }
+          ]
+        }
+      },
+      "observedStableTraversal": [],
+      "refusals": [],
+      "final": {
+        "actor": "fighter",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 1,
+          "tempHp": 3,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "conditions": [
+            "prone"
+          ],
+          "dodging": true
+        },
+        "bard": {
+          "hp": 10,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [
+            "concentrating"
+          ],
+          "slots": [
+            1
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            10,
+            35220,
+            1,
+            "prone"
+          ],
+          "hp": 1,
+          "life": "alive",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 3,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "a3d0391bf3bf6a45cb234a49b8baac2c85d30cf155e202b700ee757417fee18c"
+    },
+    {
+      "name": "unstable-refusal-retry",
+      "actualDeathSaves": [
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 0,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 15",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 1,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 9",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 0
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          }
+        },
+        {
+          "input": "d20 9",
+          "before": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 1
+              }
+            }
+          },
+          "after": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 2
+              }
+            }
+          }
+        }
+      ],
+      "comparison": {
+        "status": "ok",
+        "text": null,
+        "error": null
+      },
+      "openingComparison": "ok",
+      "inputs": [
+        "end",
+        "attack fighter",
+        "d20 15",
+        "dice 1",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 15",
+        "end",
+        "end",
+        "end",
+        "d20 9",
+        "end",
+        "heroism fighter",
+        "end",
+        "end",
+        "d20 15 15",
+        "d20 9"
+      ],
+      "sdkRows": 21,
+      "nativeRows": 21,
+      "prefixComparison": null,
+      "actualGrant": {
+        "kind": "turnStartTemporaryHitPoints",
+        "sourceCombatantId": "bard",
+        "amount": 3,
+        "expiresAt": {
+          "kind": "concentration",
+          "combatantId": "bard"
+        },
+        "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+        "effectRef": "{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":1}"
+      },
+      "actualWillingRequestAndAnswer": {
+        "asked": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "holeInstanceKey": "battle:attack:target",
+          "label": "Spell target",
+          "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+          "requiresTableSpatialFact": true,
+          "spellTargetSpatialFactRequest": {
+            "casterId": "bard",
+            "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+            "rangeFeet": 5,
+            "visibility": "notSpecifiedByProcedure",
+            "asksForCover": true,
+            "requiresKnownWillingTarget": true
+          },
+          "choices": [
+            "bard",
+            "hostile",
+            "fighter",
+            "friend"
+          ]
+        },
+        "answered": {
+          "kind": "targetChoice",
+          "holeId": "battle:attack:target",
+          "value": "fighter",
+          "spatialFacts": [
+            {
+              "kind": "spellTarget",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}",
+              "cover": "none"
+            },
+            {
+              "kind": "spellTargetKnownWilling",
+              "casterId": "bard",
+              "targetId": "fighter",
+              "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"bard\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":2}"
+            }
+          ]
+        }
+      },
+      "observedStableTraversal": [],
+      "refusals": [
+        {
+          "inputIndex": 18,
+          "input": "d20 15 15",
+          "reason": "bad-roll-shape",
+          "fullStateUnchanged": true,
+          "rawBeforeEqualsAfter": true
+        }
+      ],
+      "final": {
+        "actor": "friend",
+        "ask": {
+          "kind": "command"
+        },
+        "fighter": {
+          "hp": 0,
+          "tempHp": 3,
+          "zeroHpLifecycle": {
+            "policy": "usesDeathSavingThrows",
+            "deathSaves": {
+              "tag": "dying",
+              "deathSaves": {
+                "successes": 2,
+                "failures": 2
+              }
+            }
+          },
+          "conditions": [
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "dodging": false
+        },
+        "bard": {
+          "hp": 10,
+          "maxHp": 10,
+          "tempHp": 0,
+          "ac": 12,
+          "life": "alive",
+          "reaction": true,
+          "effects": [
+            "concentrating"
+          ],
+          "slots": [
+            1
+          ],
+          "uses": {
+            "bardic-inspiration": 3
+          }
+        },
+        "nativeFighter": {
+          "ac": 16,
+          "concentrating": false,
+          "effects": [
+            35220,
+            1,
+            "incapacitated",
+            "prone",
+            "unconscious"
+          ],
+          "hp": 0,
+          "life": "dying",
+          "maxHp": 12,
+          "reaction": true,
+          "slots": [],
+          "tempHp": 3,
+          "uses": {
+            "second-wind": 2
+          }
+        }
+      },
+      "acceptedLedgerCoverage": {
+        "resource": "opening:unsupported-context",
+        "cast": "opening:unique-cleric3-bless-required"
+      },
+      "artifactSha256": "82937b572b0bfb731b32ad5f529d9df45d6d4c9d91a47acb34a70dc6b6e7c0d4"
+    }
+  ],
+  "limits": [
+    "Quint MBT and MCP play not replaced or run by this probe",
+    "Native public state does not expose Death Save counters or internal turn dispatch counts",
+    "Quiet-state parity does not prove native visited the Stable Initiative slot",
+    "Willing same-party Heroism target is an explicit caller premise, not inferred from Unconscious",
+    "Observed actor entry/end submissions do not prove hidden same-amount grant multiplicity"
+  ],
+  "productionDefects": 0,
+  "proofChanges": 0,
+  "modelRepairs": 0,
+  "independentReview": {
+    "task": "evidence_review",
+    "scriptSha256": "87352ad61d171ae5a2eca9aca1945f4b39a92228b34a3a3adb93ece1fa8b8bfc",
+    "receiptSha256": "608f300867fd581afd4168d4f0e6265578269a1b394532226c5f2c3ae3a06bfa",
+    "directory": "/tmp/lean-day29/stable/independent-evidence-review-final",
+    "exit": 0,
+    "completedHistories": 6,
+    "actualAgreements": 5,
+    "exactHistoricalFaultReproductions": 1,
+    "frozenFiles": 937
+  }
+}

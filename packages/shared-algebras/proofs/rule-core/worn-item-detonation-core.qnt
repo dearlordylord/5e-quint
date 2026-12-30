@@ -24,7 +24,9 @@ module wornItemDetonationCore {
     charges: int,
     // On its wearer: not on the ground, and not merged with a Wild Shape form.
     worn: bool,
-    wearerInOwnForm: bool,
+    // Its own limbs can, and those of some Wild Shape forms. A creature in
+    // Gaseous Form "can't talk or manipulate objects" (spells.md).
+    wearerCanHandleObjects: bool,
     wearerInsideAntimagic: bool,
     magicActionAvailable: bool,
   }
@@ -48,6 +50,9 @@ module wornItemDetonationCore {
   type AreaCreature = {
     hitPoints: int,
     insideAntimagic: bool,
+    // Exactly one of the wearer and this creature is inside a Resilient Sphere,
+    // or each is inside its own.
+    behindBarrier: bool,
   }
 
   type AreaObject = { flammable: bool, wornOrCarried: bool, burning: bool }
@@ -63,7 +68,7 @@ module wornItemDetonationCore {
 
   pure def canThrowCharges(necklace: ThrowingItem, count: int): bool = all {
     necklace.worn,
-    necklace.wearerInOwnForm,
+    necklace.wearerCanHandleObjects,
     not(necklace.wearerInsideAntimagic),
     necklace.magicActionAvailable,
     count >= 1,
@@ -96,7 +101,11 @@ module wornItemDetonationCore {
   pure def detonationDamage(print: Detonation, rolled: int, saveTotal: int): int =
     if (saveTotal >= print.saveDc) rolled / 2 else rolled
 
-  // The item's magic doesn't reach into an Antimagic Field.
+  // The item's magic doesn't reach into an Antimagic Field, and "Nothing ... can
+  // pass through the barrier, in or out" (spells.md#Resilient Sphere).
+  pure def detonationReaches(creature: AreaCreature): bool =
+    not(creature.insideAntimagic) and not(creature.behindBarrier)
+
   pure def afterDetonation(
     print: Detonation,
     rolled: int,
@@ -104,7 +113,7 @@ module wornItemDetonationCore {
     saveTotal: int,
   ): AreaCreature = {
     val damage = detonationDamage(print, rolled, saveTotal)
-    if (creature.insideAntimagic) creature
+    if (not(detonationReaches(creature))) creature
     else {
       ...creature,
       hitPoints: if (creature.hitPoints > damage) creature.hitPoints - damage else 0,

@@ -40,21 +40,16 @@ import { describe, expect, it } from "vitest";
 import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -100,6 +95,11 @@ import {
   targetAbilityChoicesFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const thaumaturgyUnitId = "thaumaturgy";
 const secondTargetId = combatantId("roll-modifier-active-effects-target-2");
@@ -242,7 +242,6 @@ const driverSchema = {
   doCastThaumaturgyCancelled: {},
   doBreakConcentration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createRollModifierActiveEffectsDriver() {
@@ -298,7 +297,6 @@ function createRollModifierActiveEffectsDriver() {
         state = breakRollModifierConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => rollModifierActiveEffectsProjection(state),
     };
   });
@@ -357,7 +355,6 @@ function createRollModifierRouteReplayDriver() {
         state = routeBreakConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => rollModifierRouteProjection(state),
     };
   });
@@ -475,7 +472,7 @@ describe("roll-modifier active effects MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-roll-modifier-active-effects.mbt.qnt",
@@ -483,9 +480,7 @@ describe("roll-modifier active effects MBT parity", () => {
         init: "init",
         step: "step",
         driver: createRollModifierActiveEffectsDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: rollModifierActiveEffectsStateCheck,
       });
     },
@@ -495,7 +490,7 @@ describe("roll-modifier active effects MBT parity", () => {
   it(
     "replays roll-modifier active-effect qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-roll-modifier-active-effects.route.mbt.qnt",
@@ -503,9 +498,7 @@ describe("roll-modifier active effects MBT parity", () => {
         init: "init",
         step: "step",
         driver: createRollModifierRouteReplayDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(16),
+        maxSteps: 16,
         stateCheck: rollModifierRouteStateCheck,
       });
     },
@@ -566,7 +559,6 @@ function routeDiscoverBaneSave(
   }
   return routeState({
     state,
-    battle: result.state,
     holes: battleResolutionHolesForTest(result),
     lastResult: "needsBaneSave",
     surface: "baneSaveFrontier",

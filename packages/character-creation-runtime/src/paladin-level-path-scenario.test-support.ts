@@ -36,16 +36,19 @@ const preparedByLevelEight = [
   "magic_weapon",
 ];
 const preparedAtLevelNine = ["revivify", "magic_circle"];
+const preparedAtLevelEleven = ["daylight"];
 
-/** Picks for a Paladin of any level up to 10: none is a spell it always has prepared. */
+/** Picks for a Paladin of any level up to 11: none is a spell it always has prepared. */
 export const paladinPreparedSpellPreference: PreferredSupportedFillOptionIdsBySource =
   {
     [testUnitChoiceSourceKey(
       paladinClassUnitId,
       CLASS_PREPARED_SPELL_CHOICE_KEY,
-    )]: [...preparedByLevelEight, ...preparedAtLevelNine].map(
-      creationChoiceOptionId,
-    ),
+    )]: [
+      ...preparedByLevelEight,
+      ...preparedAtLevelNine,
+      ...preparedAtLevelEleven,
+    ].map(creationChoiceOptionId),
   };
 
 const paladinResourceUnitIds = [
@@ -57,6 +60,11 @@ const paladinSpellSlots = [
   { spellLevel: 1, count: 4 },
   { spellLevel: 2, count: 3 },
   { spellLevel: 3, count: 2 },
+];
+const paladinElevenSpellSlots = [
+  { spellLevel: 1, count: 4 },
+  { spellLevel: 2, count: 3 },
+  { spellLevel: 3, count: 3 },
 ];
 
 export const paladinLevelPathScenario = {
@@ -107,8 +115,9 @@ export const paladinLevelPathScenario = {
     },
     9: { choices: [paladinPreparedSpells(preparedAtLevelNine)] },
     10: { choices: [] },
+    11: { choices: [paladinPreparedSpells(preparedAtLevelEleven)] },
   },
-  // SRD 5.2.1 Paladin table (classes.md:5473-5494), d10 Hit Die, fixed gains,
+  // SRD 5.2.1 Paladin table (classes.md:5473-5508), d10 Hit Die, fixed gains,
   // Constitution 14 (+2).
   table: {
     9: {
@@ -135,6 +144,19 @@ export const paladinLevelPathScenario = {
         cantripCount: 0,
         preparedSpellCount: 9,
         spellSlots: paladinSpellSlots,
+      },
+    },
+    11: {
+      hitPointMaximum: 92,
+      hitDice: 11,
+      expertiseCount: 0,
+      gainedFeatureUnitIds: [unitId("paladin_radiant_strikes")],
+      resourceUnitIds: paladinResourceUnitIds,
+      spellcasting: {
+        kind: "listPrepared",
+        cantripCount: 0,
+        preparedSpellCount: 10,
+        spellSlots: paladinElevenSpellSlots,
       },
     },
   },

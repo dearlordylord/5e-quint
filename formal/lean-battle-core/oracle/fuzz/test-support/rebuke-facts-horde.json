@@ -1,0 +1,114 @@
+{
+  "about": "Exact discarded seed3755: Horde follow-up hit must expose the damaged Warlock\u2019s Hellish Rebuke choice.",
+  "leanDeclines": [
+    69059,
+    128340,
+    128341,
+    70540,
+    72940,
+    73359,
+    76340,
+    80740,
+    84740,
+    122340,
+    122341,
+    123140,
+    123141,
+    86040,
+    87440,
+    92940,
+    93640,
+    96740
+  ],
+  "roster": [
+    {
+      "id": "ranger",
+      "sheet": "caster-ranger",
+      "with": {
+        "content": true,
+        "class": "ranger",
+        "level": 11,
+        "abilities": [
+          10,
+          14,
+          14,
+          16,
+          16,
+          16
+        ],
+        "saves": [
+          "str",
+          "dex"
+        ],
+        "ac": 12,
+        "uses": {},
+        "speed": 30,
+        "maxHp": 92,
+        "features": [
+          "extra-attack",
+          "roving",
+          "hunters-prey/horde-breaker",
+          "defensive-tactics/escape-the-horde"
+        ],
+        "spells": [
+          "enhance-ability",
+          "fog-cloud",
+          "jump",
+          "barkskin",
+          "gust-of-wind"
+        ],
+        "cantrips": [],
+        "slots": [
+          4,
+          3,
+          3
+        ],
+        "subclass": "ranger_hunter",
+        "answers": [],
+        "huntersPrey": "nearbyDifferentTargetSameWeaponAttack",
+        "defense": {
+          "kind": "attackRollDefense",
+          "selection": "opportunityAttackDisadvantage"
+        },
+        "weaponUse": "dex",
+        "without": [
+          "stunning-strike",
+          "divine-smite",
+          "deflect-attacks",
+          "uncanny-dodge",
+          "hellish-rebuke",
+          "cutting-words",
+          "cutting-words.damage",
+          "sneak-attack"
+        ],
+        "items": [
+          "bracers-of-defense"
+        ]
+      },
+      "init": 25,
+      "team": "party"
+    },
+    {
+      "id": "warlock",
+      "sheet": "warlock1",
+      "init": 20,
+      "team": "foes"
+    },
+    {
+      "id": "adultgreendragon",
+      "sheet": "srd-adult-green-dragon",
+      "init": 15,
+      "team": "foes"
+    }
+  ],
+  "inputs": [
+    "jump/3 ranger",
+    [
+      "attack adultgreendragon",
+      "d20 12",
+      "hunters-prey.horde @warlock:near-horde-breaker",
+      "d20 12",
+      "dice 1"
+    ]
+  ]
+}

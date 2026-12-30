@@ -12,11 +12,6 @@ import {
   type PositiveElapsedTimeTicks,
 } from "@dnd/shared/elapsed-time";
 import {
-  EMPTY_CONDITION_STATE,
-  applyCondition,
-  isIncapacitated,
-} from "@dnd/shared-algebras/conditions-algebra";
-import {
   characterSheetCompanion,
   settleWizardSpellbookFamiliar,
 } from "./companions.ts";
@@ -25,6 +20,7 @@ import { characterSheetTopLevelSpellCastingTime } from "./spell-profile-shape.ts
 import {
   RITUAL_ADDITIONAL_CASTING_TIME_MINUTES,
   CharacterSheetIdSchema,
+  characterSheetIsIncapacitated,
   characterSheetIssue,
   type CharacterSheet,
   type CharacterSheetIssue,
@@ -113,25 +109,11 @@ type RitualInterval = {
     }
 );
 
-function casterCannotConcentrate(
-  sheet: CharacterSheet<SheetBuildHistory>,
-): boolean {
-  return (
-    sheet.hitPoints.tag !== "positive" ||
-    isIncapacitated(
-      sheet.conditions.reduce(
-        (state, condition) => applyCondition(state, condition),
-        EMPTY_CONDITION_STATE,
-      ),
-    )
-  );
-}
-
 export function reconcileFindFamiliarRitualConcentration(
   sheet: CharacterSheet<SheetBuildHistory>,
   casting: RetainedFindFamiliarRitual,
 ): RetainedFindFamiliarRitual {
-  return casting.active !== undefined && casterCannotConcentrate(sheet)
+  return casting.active !== undefined && characterSheetIsIncapacitated(sheet)
     ? { nextOrdinal: casting.nextOrdinal }
     : casting;
 }
@@ -194,7 +176,7 @@ function boundRitualContract(
 export function characterSheetFindFamiliarRitualContract(
   owner: Pick<RitualOwner<SheetBuildHistory>, "sheet" | "unitLibrary">,
 ) {
-  if (casterCannotConcentrate(owner.sheet))
+  if (characterSheetIsIncapacitated(owner.sheet))
     return characterSheetIssue(
       "Find Familiar Ritual requires a caster who can concentrate.",
     );
@@ -270,7 +252,7 @@ export function startFindFamiliarRitual<History extends SheetBuildHistory>(
     return characterSheetIssue(
       "The caster already has an active Find Familiar Ritual.",
     );
-  if (casterCannotConcentrate(owner.sheet))
+  if (characterSheetIsIncapacitated(owner.sheet))
     return characterSheetIssue(
       "Find Familiar Ritual requires a caster who can concentrate.",
     );
@@ -328,7 +310,7 @@ export function advanceFindFamiliarRitual<History extends SheetBuildHistory>(
   if (Result.isFailure(current)) return Result.fail(current.failure);
   const active = current.success;
   const nextOrdinal = ritualAttemptOrdinal(active.progress.ordinal + 1);
-  if (casterCannotConcentrate(owner.sheet))
+  if (characterSheetIsIncapacitated(owner.sheet))
     return Result.succeed({
       tag: "interrupted",
       cause: "casterIncapacitated",
@@ -464,7 +446,7 @@ export function restoreFindFamiliarRitual<History extends SheetBuildHistory>(
     );
   const contract = boundRitualContract(owner, active);
   if (Result.isFailure(contract)) return Result.fail(contract.failure);
-  if (casterCannotConcentrate(owner.sheet))
+  if (characterSheetIsIncapacitated(owner.sheet))
     return characterSheetIssue(
       "Stored Find Familiar Ritual caster cannot concentrate.",
     );

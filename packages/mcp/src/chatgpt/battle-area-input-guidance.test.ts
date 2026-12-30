@@ -13,6 +13,7 @@ import {
   BattleInputGuidanceSchema,
   battleInputGuidance,
 } from "./battle-input-guidance.ts";
+import { PHANTASM_REACH_INSTRUCTION } from "../battle-table-fact-instructions.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import {
   difficultyClass,
@@ -200,20 +201,23 @@ describe("Battle area input guidance", () => {
     );
   });
 
-  it("pins the reach answer to the creature and the attached monster", () => {
-    const attachedMonsterReachRequest = {
-      kind: "monsterDetacherWithin5Feet",
+  it.each([
+    ["attachedMonsterReachRequest", "monsterDetacherWithin5Feet"],
+    ["mountReachRequest", "mountWithin5Feet"],
+  ] as const)("pins the answer to the creatures in %s", (field, kind) => {
+    const fact = {
+      kind,
       actorId,
-      targetId: combatantId("synthetic-attached-monster"),
+      targetId: combatantId("synthetic-reached-creature"),
     } as const;
     const hole = {
       kind: "targetSpatialFacts",
       holeId: holeBase.holeId,
       holeInstanceKey: holeBase.holeInstanceKey,
-      label: "Synthetic reach of an attached monster",
+      label: "Synthetic reach of another creature",
       requiresTableSpatialFact: true,
-      attachedMonsterReachRequest,
-    } satisfies BattleHole;
+      [field]: fact,
+    } as BattleHole;
     expect(
       Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
     ).toBe(true);
@@ -227,7 +231,6 @@ describe("Battle area input guidance", () => {
       holeId: hole.holeId,
       spatialFacts,
     });
-    const fact = attachedMonsterReachRequest;
 
     expect(validate(fill([fact])).valid).toBe(true);
     expect(validate(fill([])).valid).toBe(false);
@@ -235,9 +238,7 @@ describe("Battle area input guidance", () => {
     expect(
       validate(fill([{ ...fact, targetId: "another-monster" }])).valid,
     ).toBe(false);
-    expect(guidance.instructions.join(" ")).toContain(
-      "matching attachedMonsterReachRequest",
-    );
+    expect(guidance.instructions.join(" ")).toContain(`matching ${field}`);
   });
 
   it.each([
@@ -341,6 +342,49 @@ describe("Battle area input guidance", () => {
     expect(guidance.instructions.join(" ")).toContain(
       "matching meleeAttackerDistanceRequest",
     );
+  });
+
+  it("takes the damage Reactions' facts beside where the phantasm is", () => {
+    const targetId = combatantId("synthetic-phantasm-target");
+    const phantasmReachRequest = {
+      kind: "phantasmReach",
+      casterId: actorId,
+      targetId,
+      sourceProcedureRef,
+    } as const;
+    const reactionFact = {
+      kind: "damageSourceWithinReactionRange",
+      reactorId: targetId,
+      damageSourceId: actorId,
+      sourceProcedureRef,
+      rangeFeet: movementFeet(60),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic phantasm reach",
+      requiresTableSpatialFact: true,
+      phantasmReachRequest,
+      damageTakenReactionRequests: [
+        { ...reactionFact, requiresVisibleSource: true },
+      ],
+    } satisfies BattleHole;
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined) throw new Error("Expected phantasm guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Phantasm reach fill"),
+    );
+    const accepts = (...spatialFacts: readonly unknown[]) =>
+      validate({ kind: hole.kind, holeId: hole.holeId, spatialFacts }).valid;
+    const reach = { ...phantasmReachRequest, dangerous: true, distanceFeet: 5 };
+    expect(accepts(reach)).toBe(true);
+    expect(accepts(reach, { ...reactionFact, reactorCanSeeSource: true })).toBe(
+      true,
+    );
+    expect(accepts()).toBe(false);
+    expect(accepts({ ...reach, targetId: actorId })).toBe(false);
+    expect(guidance.instructions).toContain(PHANTASM_REACH_INSTRUCTION);
   });
 
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {
@@ -453,7 +497,7 @@ describe("Battle area input guidance", () => {
       },
     } satisfies BattleHole);
     expect(guidance?.instructions).toContain(
-      "The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.",
+      "The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add one entry matching targetHearingFactRequest with the target's targetId, and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.",
     );
   });
 
@@ -617,6 +661,28 @@ describe("Battle area input guidance", () => {
       );
       expect(validate(fill).valid).toBe(accepted);
     }
+  });
+
+  it("asks the table for the Sphere of a thrown item, and none in an Antimagic Field", () => {
+    const {
+      sourceProcedureRef: _spell,
+      areaChoices: _areas,
+      ...save
+    } = holeBase;
+    const [input] = battleInputGuidance({
+      ...save,
+      targetIds: [actorId],
+      areaInput: {
+        kind: "pointOriginSphereSaveDamageArea",
+        rangeFeet: movementFeet(60),
+        radiusFeet: movementFeet(20),
+      },
+    });
+    const told = input?.instructions.join(" ");
+    expect(told).toContain(
+      "a point within areaInput.rangeFeet of the acting creature, computes the Sphere of areaInput.radiusFeet around it",
+    );
+    expect(told).toContain("inside an Antimagic Field, nothing detonates");
   });
 
   it("rejects single-target requests with area requirements and areas without requirements", () => {

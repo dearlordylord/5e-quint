@@ -3,7 +3,6 @@ import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import * as path from "node:path";
 
 import {
   type AvailableBattleAct,
@@ -84,10 +83,15 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { Result } from "effect";
 import type { SimpleActionMap, SimpleDriver } from "@firfi/quint-connect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   appendCharacterBattleFeatureResourceHandoffRoute,
@@ -171,8 +175,6 @@ function startBattleFromTestRoster(input: {
     ),
   });
 }
-
-const MBT_TEST_TIMEOUT_MS = 120_000;
 const CRIMINAL_BACKGROUND_UNIT_ID = "background_criminal";
 
 const SUBJECT_BY_TAG = {
@@ -275,14 +277,12 @@ const battleInitRouteDriverSchema = {
   doProjectMixedSpellAndPactSlots: {},
   doRejectBuildMaximumAboveBuildMaximum: {},
   doRejectStableRecoveryProgressDuringInit: {},
-  step: {},
 } as const;
 
 const originFeatRouteDriverSchema = {
   init: {},
   doFinalizeCriminalAlertOriginFeat: {},
   doProjectAlertInitiativeHandoff: {},
-  step: {},
 } as const;
 
 const encounterCompositionRouteDriverSchema = {
@@ -292,14 +292,12 @@ const encounterCompositionRouteDriverSchema = {
   doComposeSubjectProfiles: {},
   doComposeInitiativeCurrentActor: {},
   doEnterComposedBattleRuntime: {},
-  step: {},
 } as const;
 
 const sheetDerivedBattleActsRouteDriverSchema = {
   init: {},
   doEnterSheetDerivedSessionBattle: {},
   doSettleSheetDerivedSpellSlot: {},
-  step: {},
 } as const;
 
 const settlementRouteDriverSchema = {
@@ -308,14 +306,13 @@ const settlementRouteDriverSchema = {
   doSettlePurePactMagicSlotExpenditure: {},
   doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
-  doRejectAmbiguousCreatedSpellSlotSource: {},
+  doSettleOrdinarySpellSlotBeforeCreated: {},
   doRejectMismatchedCharacterIdentity: {},
   doRejectMaximumHpDrift: {},
   doRejectActiveWildShapeHandoff: {},
   doRejectActiveBattleStateHandoff: {},
   doRejectStableRecoveryProgressHandoff: {},
   doSettleZeroHpStableLifecycle: {},
-  step: {},
 } as const;
 
 const lifecycleRouteDriverSchema = {
@@ -325,7 +322,6 @@ const lifecycleRouteDriverSchema = {
   doProjectSheetToBattleInit: {},
   doResolveSkeletonShortswordAttack: {},
   doSettleBattleToSheet: {},
-  step: {},
 } as const;
 
 const featureResourceRouteDriverSchema = {
@@ -344,7 +340,6 @@ const featureResourceRouteDriverSchema = {
   doUncannyMetabolismRecoversFocusAndHeals: {},
   doRejectUncannyMetabolismRepeatUse: {},
   doMetamagicBridgeUsesSharedPointPool: {},
-  step: {},
 } as const;
 
 const routeStateCheck = stateCheck(
@@ -1940,10 +1935,6 @@ function createIndexedRouteDriver<const Schema extends RouteDriverSchema>(
         };
         continue;
       }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
-        continue;
-      }
       const routeForAction = actionRoutes[actionName];
       handlers[actionName] =
         routeForAction === undefined
@@ -1967,27 +1958,14 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
 }): Promise<void> {
-  await run({
-    spec: path.resolve(import.meta.dirname, "..", input.specFileName),
+  await runMbt({
+    spec: mbtSpecPath(import.meta.dirname, input.specFileName),
     init: "init",
     step: "step",
     driver: input.driver,
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
     maxSteps: input.maxSteps,
     stateCheck: routeStateCheck,
   });
-}
-
-function mbtTraceCount(): number {
-  return numberFromEnv("MBT_TRACES", 1);
-}
-
-function numberFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (raw === undefined) return fallback;
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function normalizeCharacterBattleRouteQuintState(

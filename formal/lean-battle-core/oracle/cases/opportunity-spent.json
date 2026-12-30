@@ -1,0 +1,8 @@
+{
+  "about": "One Reaction per round.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["leave-reach goblin", "opportunity-attack", "d20 2", "leave-reach goblin", "end"]
+}

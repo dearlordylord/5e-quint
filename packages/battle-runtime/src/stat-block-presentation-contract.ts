@@ -12,6 +12,7 @@ export const STAT_BLOCK_PROCEDURE_PRESENTATION_KINDS = [
   "attack",
   "multiattack",
   "bonusActionOption",
+  "bonusActionEffect",
   "spellcasting",
   "textOnly",
 ] as const;
@@ -26,6 +27,7 @@ export const STAT_BLOCK_EXECUTABLE_PROCEDURE_KINDS = [
   "attack",
   "multiattack",
   "bonusActionOption",
+  "bonusActionEffect",
   "spellcasting",
 ] as const;
 export type StatBlockExecutableProcedureKind =

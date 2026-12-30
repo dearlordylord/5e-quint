@@ -20,11 +20,16 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
-import type { CombatantId } from "../identity.ts";
+import {
+  isBattleStatBlockProcedureExecutionRef,
+  type CombatantId,
+} from "../identity.ts";
+import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isAttachedMonsterEffect } from "./attachments.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import { reducedExhaustionLevel } from "./exhaustion.ts";
 
 type MonsterHoldEffect = (
@@ -186,10 +191,22 @@ function creatureWithoutMonsterHold(
       };
 }
 
+/** The creature once no monster holds on to it any more. */
+export function creatureWithoutMonsterHolds(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  const hold = creature.activeEffects.find(isMonsterHoldEffect);
+  return hold === undefined
+    ? creature
+    : creatureWithoutMonsterHolds(creatureWithoutMonsterHold(creature, hold));
+}
+
 /**
  * The battle without the attachments whose monster, or the creature it is on,
- * is dead, gone or off the battlefield, and without the smothering whose grapple has ended. Ended
- * grapples must be cleared away first.
+ * is dead, gone, off the battlefield or behind a barrier, or whose monster is
+ * in a form without the attack that attached it, and without the
+ * smothering whose grapple has ended. Ended grapples must be cleared away
+ * first.
  */
 export function normalizeBattleMonsterHolds(state: BattleState): BattleState {
   return battleWithoutMonsterHoldsWhere(state, ({ hostId, effect }) =>
@@ -201,11 +218,32 @@ export function normalizeBattleMonsterHolds(state: BattleState): BattleState {
             link.grapplerId === effect.sourceCombatantId &&
             link.targetId === hostId,
         )
-      : [hostId, effect.sourceCombatantId].some(
+      : barrierSeparates(state, hostId, effect.sourceCombatantId) ||
+        monsterIsInFormWithoutAttack(state, effect) ||
+        [hostId, effect.sourceCombatantId].some(
           (id) =>
             !isAliveInBattle(state, id) ||
             combatantIsAwayFromBattlefield(state.combatants.get(id)),
         ),
+  );
+}
+
+/** Whether a spell's form took the attack that attached the monster. */
+function monsterIsInFormWithoutAttack(
+  state: BattleState,
+  { sourceCombatantId, sourceProcedureRef }: MonsterHoldEffect,
+): boolean {
+  const monster = state.combatants.get(sourceCombatantId);
+  return (
+    monster?.trueForm !== undefined &&
+    !(
+      monster.origin.kind === "statBlock" &&
+      isBattleStatBlockProcedureExecutionRef(sourceProcedureRef) &&
+      statBlockProcedureBinding(
+        monster.origin.execution,
+        sourceProcedureRef,
+      ) !== undefined
+    )
   );
 }
 

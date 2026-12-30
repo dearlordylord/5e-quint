@@ -1573,6 +1573,7 @@ export function unitFeatureProcedureExecution(
         damageModifiers: value.damageModifiers,
         resistances: value.resistances,
         speedGrants: value.speedGrants,
+        ...optionalProperty("senseGrants", value.senseGrants),
         ...optionalProperty("sizeSetting", value.sizeSetting),
         abilityCheckRollModes: value.abilityCheckRollModes,
         savingThrowRollModes: value.savingThrowRollModes,
@@ -1591,7 +1592,7 @@ export function unitFeatureProcedureExecution(
             dice: variant.dice,
             damageType: variant.damageType,
           })),
-          Match.when({ optional: false }, (variant) => ({
+          Match.when({ hitLimit: "firstTargetHitThisTurn" }, (variant) => ({
             kind: variant.kind,
             optional: variant.optional,
             usageLimit: variant.usageLimit,
@@ -1600,6 +1601,16 @@ export function unitFeatureProcedureExecution(
             hitLimit: variant.hitLimit,
             classLevel: variant.classLevel,
             dice: variant.dice,
+          })),
+          Match.when({ hitLimit: "everyHit" }, (variant) => ({
+            kind: variant.kind,
+            optional: variant.optional,
+            usageLimit: variant.usageLimit,
+            trigger: variant.trigger,
+            hitLimit: variant.hitLimit,
+            classLevel: variant.classLevel,
+            dice: variant.dice,
+            damageType: variant.damageType,
           })),
           Match.exhaustive,
         ),
@@ -1816,6 +1827,11 @@ export function unitFeatureProcedureExecution(
               spends: { resourcePoolRef, amount: value.spends.amount },
             };
       },
+      touchHealingPool: (value) => ({
+        kind: value.kind,
+        rangeFeet: value.rangeFeet,
+        conditionRemovals: value.conditionRemovals,
+      }),
       druidWildShapeKnownForm: (value) => ({
         kind: value.kind,
         classLevel: value.classLevel,
@@ -1931,6 +1947,23 @@ export function unitFeatureProcedureExecution(
               },
             };
       },
+      magicActionRestoreOrSaveDamage: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.restoreOrDamage.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              restoreOrDamage: {
+                ...value.restoreOrDamage,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.restoreOrDamage.spends.amount,
+                },
+              },
+            };
+      },
       enemyZeroHitPointTemporaryHitPoints: (value) => ({
         kind: value.kind,
         className: value.className,
@@ -2011,6 +2044,26 @@ export function unitFeatureProcedureExecution(
               },
             };
       },
+      paladinDivineSense: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.divineSense.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              divineSense: {
+                activationCost: value.divineSense.activationCost,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.divineSense.spends.amount,
+                },
+                duration: value.divineSense.duration,
+                creatureTypes: value.divineSense.creatureTypes,
+                radiusFeet: value.divineSense.radiusFeet,
+              },
+            };
+      },
       rogueSteadyAim: (value) => ({
         kind: value.kind,
         steadyAim: value.steadyAim,
@@ -2073,6 +2126,16 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         breath: value.breath,
       }),
+      giantAncestryAfterHit: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        afterHit: value.afterHit,
+      }),
+      giantAncestryDamageTaken: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        reduction: value.reduction,
+      }),
       d20TestNaturalOneReroll: (value) => ({
         kind: value.kind,
         reroll: value.reroll,
@@ -2089,6 +2152,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      passiveConditionImmunity: (value) => ({
+        kind: value.kind,
+        conditions: value.conditions,
+      }),
       spellDamageRollAbilityModifier: (value) => ({
         kind: value.kind,
         spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,
@@ -2096,6 +2163,26 @@ export function unitSupportProcedureExecution(
       spellSaveProtectedCreatures: (value) => ({
         kind: value.kind,
         spellSaveProtectedCreatures: value.spellSaveProtectedCreatures,
+      }),
+      abilityCheckAbilitySubstitution: (value) => {
+        const whileOngoingFeatureRef =
+          context.unitFeatureProcedureRefsByUnitId.get(
+            value.substitution.whileActiveFeatureUnitId,
+          );
+        return whileOngoingFeatureRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              substitution: {
+                ability: value.substitution.ability,
+                skills: value.substitution.skills,
+                whileOngoingFeatureRef,
+              },
+            };
+      },
+      failedSavingThrowReactionReroll: (value) => ({
+        kind: value.kind,
+        failedSavingThrowReactionReroll: value.failedSavingThrowReactionReroll,
       }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
@@ -2381,6 +2468,23 @@ export function unitSupportProcedureExecution(
               },
             };
       },
+      magicActionRestoreOrSaveDamage: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.restoreOrDamage.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              restoreOrDamage: {
+                ...value.restoreOrDamage,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.restoreOrDamage.spends.amount,
+                },
+              },
+            };
+      },
       openHandTechnique: (value) => ({
         kind: value.kind,
         technique: value.technique,
@@ -2477,6 +2581,26 @@ export function unitSupportProcedureExecution(
                 attackRollBonus: value.sacredWeapon.attackRollBonus,
                 hitDamageTypeChoice: value.sacredWeapon.hitDamageTypeChoice,
                 light: value.sacredWeapon.light,
+              },
+            };
+      },
+      paladinDivineSense: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.divineSense.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              divineSense: {
+                activationCost: value.divineSense.activationCost,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.divineSense.spends.amount,
+                },
+                duration: value.divineSense.duration,
+                creatureTypes: value.divineSense.creatureTypes,
+                radiusFeet: value.divineSense.radiusFeet,
               },
             };
       },

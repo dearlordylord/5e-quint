@@ -1,0 +1,157 @@
+{
+  "testPath": "packages/mcp/src/magic-item-tools-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "cure_wounds",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "fireball",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "potion_of_healing",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_armor_1_2_or_3",
+      "place": "battle",
+      "withRecord": {
+        "taken": 0
+      },
+      "withoutRecord": {
+        "taken": 8
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_ring_of_protection",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.worn-armor-class-bonus"
+      ],
+      "withRecord": {
+        "hitPoints": 14
+      },
+      "withoutRecord": {
+        "hitPoints": 6
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_ring_of_resistance",
+      "place": "battle",
+      "withRecord": {
+        "damage": 4
+      },
+      "withoutRecord": {
+        "damage": 8
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_shield_1_2_or_3",
+      "place": "battle",
+      "withRecord": {
+        "taken": 0
+      },
+      "withoutRecord": {
+        "taken": 8
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_staff_of_healing",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "withRecord": {
+        "cureWoundsHealing": 4
+      },
+      "withoutRecord": {
+        "cureWounds": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_wand_of_fireballs",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "withRecord": {
+        "fireballDamage": 8
+      },
+      "withoutRecord": {
+        "fireballs": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "magic_item_weapon_1_2_or_3",
+      "place": "battle",
+      "withRecord": {
+        "attackBonus": 6,
+        "dealt": 6
+      },
+      "withoutRecord": {
+        "attackBonus": 5,
+        "dealt": 5
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

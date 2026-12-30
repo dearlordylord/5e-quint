@@ -25,6 +25,7 @@ import {
   type CharacterBuild,
   type CharacterBuildWarlockEldritchInvocationSelectionInput,
   type CharacterDraft,
+  type CharacterProgression,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -155,13 +156,16 @@ function preferences(
 
 function warlockCreationInput(input: {
   readonly level: number;
+  /** The classes the character takes, when it isn't a Warlock alone. */
+  readonly progression?: CharacterProgression;
   readonly decisions: WarlockDecisions;
   readonly unitLibrary?: UnitCatalog;
   readonly onHole?: (hole: CreationHole) => CreationFill | undefined;
 }) {
   const library = input.unitLibrary ?? unitLibrary;
   const classPath = progressionFillClassPath(
-    testProgression(library, warlockClassUnitId, input.level),
+    input.progression ??
+      testProgression(library, warlockClassUnitId, input.level),
   );
   const preferredOptionIdsBySource = preferences(input.decisions);
   return {
@@ -234,8 +238,13 @@ function isInvocationHole(hole: CreationHole): boolean {
 function draftAskingOnlyInvocations(
   level: number,
   decisions: WarlockDecisions,
+  progression?: CharacterProgression,
 ) {
-  const creation = warlockCreationInput({ level, decisions });
+  const creation = warlockCreationInput({
+    level,
+    decisions,
+    ...(progression === undefined ? {} : { progression }),
+  });
   let draft = createCharacterDraft({
     unitLibrary,
     draftId: characterDraftId(creation.draftId),
@@ -439,7 +448,7 @@ function catalogWithUnit(replacement: UnitRecord): UnitCatalog {
 }
 
 // SRD 5.2.1 classes.md:9034-9235, Eldritch Invocation Options: the Warlock level
-// that each invocation needs, through level 8. Lessons of the First Ones (level
+// that each invocation needs, through level 10. Lessons of the First Ones (level
 // 2) is left out on purpose.
 const OFFERED_FROM_WARLOCK_LEVEL: Readonly<Record<number, readonly string[]>> =
   {
@@ -471,6 +480,7 @@ const OFFERED_FROM_WARLOCK_LEVEL: Readonly<Record<number, readonly string[]>> =
       "thirsting_blade",
     ],
     7: ["whispers_of_the_grave"],
+    9: ["gift_of_the_protectors", "lifedrinker", "visions_of_distant_realms"],
   };
 
 const levelFourDecisions: WarlockDecisions = {
@@ -481,7 +491,7 @@ const levelFourDecisions: WarlockDecisions = {
 };
 
 describe("Warlock creation Eldritch Invocations", () => {
-  // SRD 5.2.1 classes.md:8756-8838, the Invocations column of Warlock Features.
+  // SRD 5.2.1 classes.md:8756-8858, the Invocations column of Warlock Features.
   test.each([
     { level: 1, count: 1 },
     { level: 2, count: 3 },
@@ -491,12 +501,19 @@ describe("Warlock creation Eldritch Invocations", () => {
     { level: 6, count: 5 },
     { level: 7, count: 6 },
     { level: 8, count: 6 },
+    { level: 9, count: 7 },
+    { level: 10, count: 7 },
   ])(
     "offers a Warlock created at level $level what the SRD allows there",
     ({ level, count }) => {
       const hole = openInvocationHole(
         draftAskingOnlyInvocations(level, {
-          [cantripsKey]: ["eldritch_blast", "mage_hand", "minor_illusion"],
+          [cantripsKey]: [
+            "eldritch_blast",
+            "mage_hand",
+            "minor_illusion",
+            "prestidigitation",
+          ],
         }),
       );
 
@@ -631,6 +648,7 @@ describe("Warlock creation Eldritch Invocations", () => {
   test("offers a Repeatable invocation once per known cantrip that fits it", () => {
     // SRD 5.2.1 classes.md:9040, :9081 and :9205. True Strike deals damage with a
     // weapon attack but has no range of 10+ feet; Mage Hand deals no damage.
+    // A battle gives True Strike's weapon attack neither of its two.
     const { options } = openInvocationHole(
       draftAskingOnlyInvocations(5, {
         [cantripsKey]: ["eldritch_blast", "true_strike", "mage_hand"],
@@ -644,7 +662,7 @@ describe("Warlock creation Eldritch Invocations", () => {
       },
       {
         optionId: "agonizing_blast:true_strike",
-        label: "Agonizing Blast (True Strike)",
+        label: "Agonizing Blast (True Strike; no effect in battle yet)",
       },
       {
         optionId: "eldritch_spear:eldritch_blast",
@@ -656,8 +674,50 @@ describe("Warlock creation Eldritch Invocations", () => {
       },
       {
         optionId: "repelling_blast:true_strike",
-        label: "Repelling Blast (True Strike)",
+        label: "Repelling Blast (True Strike; no effect in battle yet)",
       },
+    ]);
+  });
+
+  test("ties a Repeatable invocation only to the Warlock's own cantrips, not another class's", () => {
+    // SRD 5.2.1 classes.md:9040, Agonizing Blast: "Choose one of your known
+    // Warlock cantrips that deals damage."
+    const sorcererOne = testProgression(
+      unitLibrary,
+      unitId("class_sorcerer"),
+      1,
+    );
+    const warlockFour = testProgression(unitLibrary, warlockClassUnitId, 4);
+    const { options } = openInvocationHole(
+      draftAskingOnlyInvocations(
+        4,
+        {
+          [sourceKey(unitId("class_sorcerer"), CLASS_CANTRIP_CHOICE_KEY)]: [
+            "fire_bolt",
+            "ray_of_frost",
+            "acid_splash",
+            "light",
+          ],
+          [cantripsKey]: ["eldritch_blast", "mage_hand", "minor_illusion"],
+        },
+        {
+          startingClass: sorcererOne.startingClass,
+          advancements: [
+            ...warlockFour.advancements,
+            ...warlockFour.advancements.slice(0, 1),
+          ],
+        },
+      ),
+    );
+
+    expect(
+      options
+        .map(({ optionId }) => optionId)
+        .filter((optionId) => optionId.includes(":")),
+    ).toEqual([
+      "agonizing_blast:eldritch_blast",
+      "eldritch_spear:eldritch_blast",
+      "repelling_blast:eldritch_blast",
     ]);
   });
 

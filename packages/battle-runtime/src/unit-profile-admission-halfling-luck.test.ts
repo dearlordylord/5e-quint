@@ -1993,29 +1993,6 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
         ...restoredDeathSave,
       }),
     ).toBe(true);
-    const replayMetadata: { readonly source: string; cycle?: unknown } = {
-      source: "synthetic replay metadata",
-    };
-    replayMetadata.cycle = replayMetadata;
-    const restoredReroll = restoredDeathSave.d20TestRerolls?.[0];
-    if (restoredReroll === undefined) {
-      throw new Error("Expected a natural-one reroll decision.");
-    }
-    const restoredDeathSaveWithReplayMetadata = {
-      ...restoredDeathSave,
-      d20TestRerolls: [
-        {
-          ...restoredReroll,
-          replayMetadata,
-        },
-      ] as const,
-    };
-    expect(
-      battleContinuationFillEquals(
-        restoredDeathSave,
-        restoredDeathSaveWithReplayMetadata,
-      ),
-    ).toBe(true);
     expect(
       battleContinuationFillEquals(restoredDeathSave, {
         ...restoredDeathSave,

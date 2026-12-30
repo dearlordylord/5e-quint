@@ -1401,6 +1401,13 @@ describe("battle runtime transaction completion unwind", () => {
       "Creature Falls Reaction window",
     );
     expect(opened.frontier.kind).toBe("interruptDecision");
+    // The table reported the fall. Nobody chose it, so nobody can cancel it.
+    expect(
+      battlePendingActionCancellationForSession(
+        opened.transaction,
+        opened.resolution.session,
+      ),
+    ).toEqual({ kind: "unavailable", reason: "runtimeProcedure" });
 
     const retained = Result.getOrThrow(
       retainBattleRuntimeContinuation(
@@ -1428,7 +1435,10 @@ describe("battle runtime transaction completion unwind", () => {
     expect(restoredDecline.resolution.envelope).toEqual(
       declined.resolution.envelope,
     );
-    expect(declined.resolution.session.state.interruptStack).toEqual([]);
+    // Nobody lowered the damage, and the landing is what is left to resolve.
+    expect(declined.resolution.session.state.interruptStack).toEqual([
+      { kind: "fallDamageLanding", targetId: fighterId, reductionAmount: 0 },
+    ]);
     expect(declined.resolution.envelope.frontier.kind).toBe("acts");
   });
 

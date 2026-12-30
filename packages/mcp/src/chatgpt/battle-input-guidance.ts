@@ -1,6 +1,7 @@
 import {
   BattleFillSchema,
   BattleHoleIdSchema,
+  type BattleFill,
   ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY,
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
@@ -11,10 +12,12 @@ import {
   jsonSchemaRecord as record,
   jsonSchemaAlternatives as alternatives,
   jsonSchemaHasKind as hasKind,
-  resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import { abilityCheckAbilityInstructions } from "./ability-check-input-instructions.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
+import { declineAlternatives } from "./decline-at-target-input-schema.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
@@ -31,11 +34,22 @@ import {
   requestedSavingThrowValue,
 } from "./battle-saving-throw-input-schema.ts";
 import {
+  FALL_DAMAGE_LANDING_INSTRUCTION,
+  GRANTED_FLIGHT_END_INSTRUCTION,
+} from "../battle-table-fact-instructions.ts";
+import {
   battleAreaInputInstructions,
   battleFeatureAreaInstructions,
 } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
+import {
+  attackDiceInstructions,
+  candidateDiceInstructions,
+  damageDiceInstructions,
+  heroicInspirationDamageInstructions,
+} from "./dice-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
+import { requestedSpatialFacts } from "./spatial-fact-input-schema.ts";
 
 export const BattleInputGuidanceSchema = Schema.Struct({
   holeId: BattleHoleIdSchema,
@@ -90,48 +104,6 @@ function allocatedDamageDiceValue(
   );
 }
 
-function attackDiceInstructions(hole: BattleHole): readonly string[] {
-  if (hole.kind !== "attackRoll" || hole.rollMode === undefined) return [];
-  return [
-    `The current attack roll mode is ${hole.rollMode}. Normal uses one natural d20; advantage/disadvantage uses two ordered natural d20 faces with that rollMode. Include the total after the attack bonus. Optional feature activations can change the mode; choose them before rolling.`,
-  ];
-}
-function damageDiceInstructions(hole: BattleHole): readonly string[] {
-  if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
-  return [
-    "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and the damage riders this hit gets (required ones and optional ones taken at the hit), and already leave out the Sneak Attack dice a chosen Cunning Strike effect removes: do not double them again, remove dice yourself, or add modifiers to faces.",
-    "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
-  ];
-}
-function candidateDiceInstructions(hole: BattleHole): readonly string[] {
-  if (
-    hole.kind !== "rolledDice" ||
-    !("weaponDamageDiceRollChoiceProcedureRefs" in hole) ||
-    hole.weaponDamageDiceRollChoiceProcedureRefs === undefined
-  )
-    return [];
-  return [
-    "The weapon damage dice-roll choice was taken at the hit, so supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
-  ];
-}
-
-function heroicInspirationDamageInstructions(
-  hole: BattleHole,
-): readonly string[] {
-  return [
-    ...(hole.kind === "heroicInspirationDamageDieDecision"
-      ? [
-          "Choose keep to use the accepted damage roll. To reroll one die, copy that die’s groupIndex and dieIndex from the offered dice. Wait for the replacement roll request before rolling.",
-        ]
-      : []),
-    ...(hole.kind === "heroicInspirationDamageDieReplacement"
-      ? [
-          `Roll one d${hole.dieSize} and submit its natural face as the value. Use that face even if it is lower or unchanged.`,
-        ]
-      : []),
-  ];
-}
-
 function contextualInputInstructions(
   hole: BattleHole,
   context: {
@@ -158,14 +130,10 @@ function contextualInputInstructions(
         ]),
     ...heroicInspirationDamageInstructions(hole),
     ...(hole.kind === "fallDamageLanding"
-      ? [
-          "Supply the table's raw fall damage before applying any mitigation. The result reports the effective damage.",
-        ]
+      ? [FALL_DAMAGE_LANDING_INSTRUCTION]
       : []),
     ...(hole.kind === "grantedFlightEndDisposition"
-      ? [
-          "Use notAloft if the creature was on the ground, or canStopFall with the reason if the table confirms it can stop the fall. For cannotStopFall, include reactionSpellTargetFacts, using [] if there are no eligible Reaction targets.",
-        ]
+      ? [GRANTED_FLIGHT_END_INSTRUCTION]
       : []),
     ...(isAllocatedSpellDamageRollHole(hole)
       ? [
@@ -174,64 +142,6 @@ function contextualInputInstructions(
       : []),
   ];
 }
-/** The spatial fact a hole asks for, and how many answers it takes. */
-function spatialFactRequest(hole: BattleHole) {
-  const exactly = (n: number) => ({ minItems: n, maxItems: n });
-  if ("sphereFactRequest" in hole)
-    return { request: hole.sphereFactRequest, count: exactly(1) };
-  if ("sizeChangeSpaceRequest" in hole)
-    return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
-  if ("meleeAttackerDistanceRequest" in hole)
-    return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
-  if ("attachedMonsterReachRequest" in hole)
-    return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
-  if (hole.kind === "abilityCheck")
-    return { request: hole.helperReachRequest, count: exactly(1) };
-
-  return {
-    request:
-      "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined,
-    count: { minItems: 1 },
-  };
-}
-
-function requestedSpatialFacts(
-  schema: McpOutputSchema,
-  hole: BattleHole,
-  definitions: McpOutputSchema,
-): McpOutputSchema | undefined {
-  const { request, count } = spatialFactRequest(hole);
-  if (request === undefined) return undefined;
-  const array = resolveLocalSchemaReference(schema, definitions);
-  const facts = alternatives(record(array.items), definitions).filter((fact) =>
-    hasKind(fact, request.kind, definitions),
-  );
-  if (facts.length === 0)
-    throw new Error(
-      "The canonical spatial fill must contain its requested fact.",
-    );
-  return {
-    ...array,
-    ...count,
-    items: {
-      anyOf: facts.map((fact) => ({
-        ...fact,
-        properties: {
-          ...record(fact.properties),
-          ...Object.fromEntries(
-            Object.entries(request).map(([key, value]) => [
-              key,
-              { const: value },
-            ]),
-          ),
-        },
-      })),
-    },
-  };
-}
-
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
@@ -245,23 +155,74 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     return [
       "Supply exactly one spatialFacts entry matching attachedMonsterReachRequest, confirming that the creature is within 5 feet of the attached monster. Without that the creature can't detach it.",
     ];
+  if ("mountReachRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching mountReachRequest, confirming that the rider is within 5 feet of the creature it mounts, and that the creature in chosenBySummonerId, when the request has one, lets it ride. Without that it can't mount.",
+    ];
+  if ("targetRangeFactRequest" in hole)
+    return [
+      `Supply exactly one spatialFacts entry matching targetRangeFactRequest, confirming that the target is within ${hole.targetRangeFactRequest.rangeFeet} feet of the caster. Without that the caster can't move it.`,
+    ];
   if ("meleeAttackerDistanceRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
     ];
+  return chosenTargetFactInstructions(hole);
+}
+
+/** What the table says of each chosen target, or of a saving throw's area. */
+function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
   if (
     "targetSpatialFactRequest" in hole &&
     hole.targetSpatialFactRequest !== undefined
   )
     return [
-      `Supply one spatialFacts entry matching targetSpatialFactRequest for each selected Saving Throw target, confirming that ${Match.value(
+      `Supply one spatialFacts entry matching targetSpatialFactRequest for each ${hole.kind === "savingThrowOutcome" ? "selected Saving Throw" : "chosen"} target, confirming that ${Match.value(
         hole.targetSpatialFactRequest,
       ).pipe(
         Match.discriminatorsExhaustive("kind")({
           unitFeatureVisibleTargetWithinRange: () =>
-            "it is visible and within range",
+            "it is visible, within range and not behind Total Cover (a window it is seen through can give Total Cover)",
           unitFeatureTargetWithinRange: () =>
             "it is within range; it need not be visible",
+          magicActionHealingPoolTargetWithinRange: () =>
+            "it is within range; it need not be visible",
+          bardicInspirationTargetWithinRange: () => "it is within range",
+          fallingCreatureTargetWithinRange: () =>
+            "it is within rangeFeet as it falls",
+          ongoingSpellTargetWithinRange: () =>
+            "it is within rangeFeet; target is a copy of value",
+          spellManufacturedMetalObjectTarget: () =>
+            "it is a manufactured metal object that the caster can see within rangeFeet; objectId is its id",
+          spatialMeleeSpellAttackProxyTargetWithinReach: () =>
+            "it is within reachFeet of the force; forcePositionId is the positionId that you gave the force, and cover is measured from there",
+          spellObjectLightTarget: lightedObject,
+          spellDistantObjectLightTarget: (request) =>
+            `it is within ${request.rangeFeet} feet and ${lightedObject(request)}`,
+          spellTouchedObjectTarget: () =>
+            "the caster touches it; objectId is its id",
+          spellDistantTouchedObjectTarget: ({ rangeFeet }) =>
+            `it is within ${rangeFeet} feet; objectId is its id`,
+          grappleTargetWithinReach: () => "it is within reach",
+          shoveTargetWithinReach: () => "it is within reach",
+          stagedConditionShakeAwakeActorWithin5Feet: () =>
+            "it is within 5 feet of the acting creature",
+          areaControlShakeAwakePhysicalReachability: () =>
+            "the acting creature can reach it",
+          heightenedStepOfTheWindCarryEligible: () =>
+            "it is willing and within 5 feet; carriedCreatureId is its id",
+          cleaveSecondTargetWithin5FeetOfFirstTarget: () =>
+            "it is within 5 feet of the first target; secondTargetId is its id",
+          attackTargetDistance: () =>
+            "distanceFeet is its distance from the attacker now, after the move since the hit; a distance out of reach is an answer too",
+          meleeRedirectTargetWithin5Feet: () =>
+            "it is within 5 feet of sourceId",
+          rangedRedirectTargetWithin60FeetWithoutTotalCover: () =>
+            "it is within 60 feet of sourceId and not behind Total Cover from it",
+          spawnedCompanionTouchSpellTarget: () =>
+            "the familiar can deliver the touch to it; cover, if any, is the cover between the familiar and it",
+          hordeBreakerSecondTargetEligible: () =>
+            "it is within 5 feet of the original target and the attacker hasn't attacked it this turn; secondTargetId is its id",
         }),
       )}.`,
     ];
@@ -269,6 +230,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     ? savingThrowSpatialInstructions(hole)
     : [];
 }
+
+/** SRD 5.2.1 "Light". */
+const lightedObject = ({ maxSize }: { readonly maxSize: string }): string =>
+  `it is no larger than ${maxSize} and nobody but the caster wears or carries it; objectId is its id`;
 
 function savingThrowSpatialInstructions(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
@@ -322,9 +287,15 @@ function requestedSpatialFill(
   };
 }
 
+type AnsweredHole = Exclude<BattleHole, { readonly kind: "interruptDecision" }>;
+
+/** The kind of answer a question takes, which is its own except for the check of Dispel Magic. */
+const fillKindFor = ({ kind }: AnsweredHole): BattleFill["kind"] =>
+  kind === "spellcastingAbilityCheck" ? "abilityCheck" : kind;
+
 function narrowRequestedFill(
   requested: McpOutputSchema,
-  hole: BattleHole,
+  hole: AnsweredHole,
   definitions: McpOutputSchema,
   requestedRelationship: boolean,
 ): McpOutputSchema {
@@ -334,7 +305,7 @@ function narrowRequestedFill(
     ...spatial,
     properties: {
       ...properties,
-      kind: { const: hole.kind },
+      kind: { const: fillKindFor(hole) },
       holeId: { const: hole.holeId },
       ...requestedFillValue(properties, hole, definitions),
       ...("relationshipFacts" in properties && !requestedRelationship
@@ -364,7 +335,7 @@ export function battleInputGuidance(hole: BattleHole) {
   const canonical = mcpOutputJsonSchema(BattleFillSchema);
   const canonicalDefinitions = record(canonical.$defs);
   const members = alternatives(canonical, canonicalDefinitions).filter(
-    (branch) => hasKind(branch, hole.kind, canonicalDefinitions),
+    (branch) => hasKind(branch, fillKindFor(hole), canonicalDefinitions),
   );
   if (members.length === 0)
     throw new Error("The canonical fill must contain the requested hole kind.");
@@ -378,16 +349,25 @@ export function battleInputGuidance(hole: BattleHole) {
       ? targetInputSchemas(members, hole, canonicalDefinitions)
       : { members, definitions: canonicalDefinitions, distanceFirst: false };
   const { members: requestedMembers, definitions, distanceFirst } = target;
-  const narrowed = requestedMembers.map((requested) =>
-    narrowRequestedFill(requested, hole, definitions, requestedRelationship),
-  );
+  const narrowed = [
+    ...requestedMembers.map((requested) =>
+      narrowRequestedFill(requested, hole, definitions, requestedRelationship),
+    ),
+    ...notTakenInputSchemas(hole),
+  ];
   return [
     {
       holeId: hole.holeId,
       valuePath: "fill" as const,
       fillSchema: omitUnreferencedDefinitions({
         type: "object",
-        ...fillAlternatives(narrowed, distanceFirst),
+        ...fillAlternatives(
+          [
+            ...narrowed,
+            ...declineAlternatives(hole, canonical, canonicalDefinitions),
+          ],
+          distanceFirst,
+        ),
         $defs: definitions,
       }),
       instructions: [
@@ -398,6 +378,7 @@ export function battleInputGuidance(hole: BattleHole) {
         }),
         ...attackDiceInstructions(hole),
         ...d20RollModifierInstructions(hole),
+        ...abilityCheckAbilityInstructions(hole),
         ...damageDiceInstructions(hole),
         ...candidateDiceInstructions(hole),
         ...battleAreaInputInstructions(hole),
@@ -414,6 +395,7 @@ function replacementTargetNeedsFreshProximity(hole: BattleHole): boolean {
   return (
     hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll" &&
+    hole.choices.length > 0 &&
     (hole.attack?.targetConstraint.kind === "rangedRange" ||
       hole.spellTargetSpatialFactRequest
         ?.requiresEnemyProximityQualification === true)

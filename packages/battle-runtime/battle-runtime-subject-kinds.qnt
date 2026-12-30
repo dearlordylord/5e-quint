@@ -41,6 +41,7 @@ module battleRuntimeSubjectKinds {
     | RuntimeSpellCastingProgressSubjectKind
     | RuntimeLinkReleaseSubjectKind
     | RuntimeSavingThrowSubjectKind
+    | RuntimeStatBlockBonusActionSubjectKind
     | RuntimeEffectCleanupSubjectKind
     | RuntimeEffectControlSubjectKind
     | RuntimeHeldObjectReleaseSubjectKind

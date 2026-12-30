@@ -1,0 +1,7 @@
+grant 0 srd-white-dragon-wyrmling
+grant 1 srd-ogre
+grant 2 srd-ogre
+srd-white-dragon-wyrmling.cold-breath 1 2
+dice 20
+d20 9
+d20 8

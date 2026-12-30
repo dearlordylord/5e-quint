@@ -5,7 +5,6 @@
 module battleRuntimeDamageTypeAdjustment {
   import damageComponentAdjustments.* from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
-  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
 
   pure def damageAfterAdjustments(
     damage: int,
@@ -79,12 +78,18 @@ module battleRuntimeDamageTypeAdjustment {
       immunities,
     )
 
-  pure def resistanceDamageReductionAvailable(effects: Set[ActiveEffect], damageType: DamageType): bool =
+  /// A creature benefits from Resistance once per turn, whichever casting gave
+  /// it (.references/srd-5.2.1/spells.md:4632).
+  pure def resistanceDamageReductionAvailable(effects: Set[ActiveEffect], damageType: DamageType): bool = and {
     effects.exists(effect => match effect {
-      | ResistanceDamageReduction(data) =>
-          data.damageType == damageType and not(data.usedThisTurn)
+      | ResistanceDamageReduction(data) => data.damageType == damageType
       | _ => false
-    })
+    }),
+    effects.forall(effect => match effect {
+      | ResistanceDamageReduction(data) => not(data.usedThisTurn)
+      | _ => true
+    }),
+  }
 
   pure def damageAfterResistanceSpellReduction(damage: int, damageType: DamageType, effects: Set[ActiveEffect], reductionRoll: int): int =
     if (
@@ -96,39 +101,15 @@ module battleRuntimeDamageTypeAdjustment {
       damage
 
   pure def activeEffectsAfterResistanceSpellReduction(effects: Set[ActiveEffect], damageType: DamageType): Set[ActiveEffect] =
-    effects.map(effect => match effect {
-      | ResistanceDamageReduction(data) =>
-          if (data.damageType == damageType and not(data.usedThisTurn))
-            ResistanceDamageReduction({ ...data, usedThisTurn: true })
-          else
-            effect
-      | _ => effect
-    })
-
-  pure def applyResistanceSpellReductionToFighter(
-    state: BattleState,
-    damageType: DamageType,
-    damage: int,
-    reductionRoll: int,
-  ): BattleState = {
-    val reducedDamage = damageAfterResistanceSpellReduction(
-      damage,
-      damageType,
-      state.fighter.activeEffects,
-      reductionRoll,
-    )
-    val updatedEffects = activeEffectsAfterResistanceSpellReduction(
-      state.fighter.activeEffects,
-      damageType,
-    )
-    {
-      ...state,
-      fighter: applyDamage(
-        { ...state.fighter, activeEffects: updatedEffects },
-        reducedDamage,
-        1,
-        true,
-      ),
-    }
-  }
+    if (resistanceDamageReductionAvailable(effects, damageType))
+      effects.map(effect => match effect {
+        | ResistanceDamageReduction(data) =>
+            if (data.damageType == damageType)
+              ResistanceDamageReduction({ ...data, usedThisTurn: true })
+            else
+              effect
+        | _ => effect
+      })
+    else
+      effects
 }

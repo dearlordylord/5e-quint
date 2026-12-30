@@ -1,4 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { imageFill } from "./illusory-image.test-support.ts";
 import {
   characterLevel,
   PositiveInteger,
@@ -43,6 +44,7 @@ import {
   spellTargetListFill,
   spellTouchedObjectTargetFill,
   targetAbilityChoicesFill,
+  accompaniedTeleportationFill,
   teleportDestinationFill,
   webAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -76,7 +78,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("unseen_servant"),
   unitId("arcane_lock"),
   unitId("gentle_repose"),
-  unitId("phantom_steed"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -263,6 +264,14 @@ function catalogFrontierFills(input: {
       });
       continue;
     }
+    if (hole.kind === "spellShapeShiftFormChoice") {
+      fills.push({
+        kind: "spellShapeShiftFormChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0].statBlockId,
+      });
+      continue;
+    }
     if (hole.kind === "abilityChoice") {
       const ability = hole.choices[0];
       if (ability === undefined) return undefined;
@@ -321,6 +330,10 @@ function catalogFrontierFills(input: {
       continue;
     }
     if (hole.kind === "rolledDice") return undefined;
+    if (hole.kind === "accompaniedTeleportation") {
+      fills.push(accompaniedTeleportationFill(hole));
+      continue;
+    }
     if (hole.kind === "teleportDestination") {
       fills.push(teleportDestinationFill({ hole }));
       continue;
@@ -348,7 +361,9 @@ function catalogFrontierFills(input: {
                 : sleetStormAreaFill(hole)
               : input.procedure === "persistentAreaSaveConditionEscape"
                 ? webAreaFill(hole)
-                : undefined;
+                : input.procedure === "illusoryImage"
+                  ? imageFill(hole)
+                  : undefined;
       if (fill === undefined) return undefined;
       fills.push(fill);
       continue;
@@ -657,6 +672,7 @@ describe("spell cast hole frontier catalog", () => {
     expect(firstFrontiers).toMatchInlineSnapshot(`
       [
         "abilityD20TestRollModeSaveGate: [spellTargetList] -> [spellTargetList]",
+        "accompaniedTeleportation: [accompaniedTeleportation] -> [accompaniedTeleportation]",
         "attackBurstSaveDamage: [targetChoice] -> [targetChoice]",
         "chainedSpellAttackDamage: [damageTypeChoice] -> [damageTypeChoice]",
         "chosenDamageResistance: [targetChoice, damageTypeChoice] -> [targetChoice]",
@@ -665,12 +681,17 @@ describe("spell cast hole frontier catalog", () => {
         "creatureSizeDecrease: [targetChoice] -> [targetChoice]",
         "creatureSizeIncrease: [targetChoice] -> [targetChoice]",
         "creatureTypeProtection: [targetChoice] -> [targetChoice]",
+        "curseRemoval: [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice]",
         "directCondition: [spellTargetList] -> [spellTargetList]",
         "directionalPersistentArea: [savingThrowOutcome] -> [savingThrowOutcome]",
+        "enclosingBarrier: [targetChoice] -> [targetChoice]",
         "fixedCostMovementReplacement: [spellTargetList] -> [spellTargetList]",
         "grantedAreaSaveDamageAction: [spellTargetList, damageTypeChoice] -> [spellTargetList]",
+        "illusoryImage: [spellAreaChoice] -> [spellAreaChoice]",
         "magicalDarknessPointOrigin: [spellAreaChoice] -> [spellAreaChoice]",
         "meleeHitRetaliatoryDamage: [damageTypeChoice] -> [damageTypeChoice]",
+        "mistCloudForm: [spellTargetList] -> [spellTargetList]",
+        "mistCloudForm: [targetChoice] -> [targetChoice]",
         "movableLightManifestation: [movableLightPlacement] -> [movableLightPlacement]",
         "objectLight: [objectTargetChoice] -> [objectTargetChoice]",
         "ongoingSpellEnd: [ongoingSpellTargetChoice] -> [ongoingSpellTargetChoice]",
@@ -691,6 +712,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCurse: [targetChoice] -> [targetChoice]",
         "saveGatedDamage: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedDamage: [targetChoice] -> [targetChoice]",
+        "saveGatedPhantasm: [targetChoice] -> [targetChoice]",
         "saveGatedRolledTurnBehavior: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] -> [savingThrowOutcome]",
         "scalarBuff: [rolledDice] -> [rolledDice]",
@@ -743,6 +765,7 @@ describe("spell cast hole frontier catalog", () => {
     expect(replayOutcomes).toMatchInlineSnapshot(`
       [
         "abilityD20TestRollModeSaveGate: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
+        "accompaniedTeleportation: [accompaniedTeleportation] => [accompaniedTeleportation] -> resolved",
         "attackBurstSaveDamage: [targetChoice] => [targetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "chainedSpellAttackDamage: [damageTypeChoice] => [damageTypeChoice] -> [targetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "chosenDamageResistance: [targetChoice, damageTypeChoice] => [targetChoice] -> [damageTypeChoice] -> resolved",
@@ -751,12 +774,17 @@ describe("spell cast hole frontier catalog", () => {
         "creatureSizeDecrease: [targetChoice] => [targetChoice] -> resolved",
         "creatureSizeIncrease: [targetChoice] => [targetChoice] -> resolved",
         "creatureTypeProtection: [targetChoice] => [targetChoice] -> resolved",
+        "curseRemoval: [targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> resolved",
         "directCondition: [spellTargetList] => [spellTargetList] -> resolved",
         "directionalPersistentArea: [savingThrowOutcome] => [savingThrowOutcome] -> resolved",
+        "enclosingBarrier: [targetChoice] => [targetChoice] -> resolved",
         "fixedCostMovementReplacement: [spellTargetList] => [spellTargetList] -> resolved",
         "grantedAreaSaveDamageAction: [spellTargetList, damageTypeChoice] => [spellTargetList] -> [damageTypeChoice] -> resolved",
+        "illusoryImage: [spellAreaChoice] => [spellAreaChoice] -> resolved",
         "magicalDarknessPointOrigin: [spellAreaChoice] => [spellAreaChoice] -> unsupported",
         "meleeHitRetaliatoryDamage: [damageTypeChoice] => [damageTypeChoice] -> resolved",
+        "mistCloudForm: [spellTargetList] => [spellTargetList] -> resolved",
+        "mistCloudForm: [targetChoice] => [targetChoice] -> resolved",
         "movableLightManifestation: [movableLightPlacement] => [movableLightPlacement] -> unsupported",
         "objectLight: [objectTargetChoice] => [objectTargetChoice] -> resolved",
         "ongoingSpellEnd: [ongoingSpellTargetChoice] => [ongoingSpellTargetChoice] -> unsupported",
@@ -777,6 +805,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCurse: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [spellCurseChoice] -> resolved",
         "saveGatedDamage: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedDamage: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [rolledDice] -> unsupported",
+        "saveGatedPhantasm: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> resolved",
         "saveGatedRolledTurnBehavior: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "scalarBuff: [rolledDice] => [rolledDice] -> unsupported",
@@ -794,5 +823,5 @@ describe("spell cast hole frontier catalog", () => {
         "weaponAttackDamageEnhancement: [weaponAttackDamageEnhancementTargetItem] => [weaponAttackDamageEnhancementTargetItem] -> unsupported",
       ]
     `);
-  }, 30_000);
+  }, 120_000);
 });

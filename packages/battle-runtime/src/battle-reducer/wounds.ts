@@ -26,6 +26,7 @@ import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { applyHpHealing } from "./damage-apply.ts";
+import { creatureWithSpellHitPointsToShare } from "./summoner-healing-link.ts";
 
 function isWoundEffect(
   effect: BattleActiveEffect,
@@ -105,14 +106,19 @@ export function battleWithWoundClosed(
 
 /**
  * The creature after a spell restores Hit Points to it, which closes its
- * wounds. A spell that restores none leaves them open.
+ * wounds. A spell that restores none leaves them open. A creature that shares
+ * its summoner's healing gets as much once the spell is done.
  */
 export function applySpellHpHealing(
   battle: CombatantConditionsBattle,
   creature: BattleCreatureState,
   healingAmount: number,
 ): BattleCreatureState {
-  const healed = applyHpHealing(battle, creature, healingAmount);
+  const healed = creatureWithSpellHitPointsToShare(
+    battle,
+    creature,
+    applyHpHealing(battle, creature, healingAmount),
+  );
   return healed === creature || woundEffects(healed).length === 0
     ? healed
     : {

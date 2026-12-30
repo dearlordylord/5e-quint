@@ -676,8 +676,10 @@
           "unitId": "weapon_sickle"
         },
         {
-          "itemName": "Druidic Focus (Quarterstaff)",
-          "kind": "draft_owned_item"
+          "authoredItemId": "Druidic Focus (Quarterstaff)",
+          "kind": "unit_ref_with_spellcasting_focus",
+          "spellcastingFocusKind": "druidic",
+          "unitId": "weapon_quarterstaff"
         },
         {
           "itemName": "Explorer's Pack",

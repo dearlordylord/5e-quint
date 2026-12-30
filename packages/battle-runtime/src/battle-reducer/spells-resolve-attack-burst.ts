@@ -1,3 +1,4 @@
+import { spellTargetRefusal } from "./spells-targeting.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { attackBurstProgressIssue } from "./attack-burst-progress.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
@@ -63,7 +64,7 @@ import {
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -78,7 +79,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   requiredSpellAttackRollMode,
@@ -97,6 +99,7 @@ import {
   damageRelationshipFillBelongsToEvent,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -136,7 +139,7 @@ import {
   resolvedSpellDamageApplication,
   spellDamageApplication,
   spellAttackRollHole,
-  spellBurstDamageByTypeForTarget,
+  spellBurstDamageByType,
   spellBurstDamageHole,
   spellDamageByTypeForTarget,
   spellDamageHole,
@@ -519,6 +522,22 @@ function burstHitReactionsAreDone(
   );
 }
 
+function attackBurstTargetRefusal(
+  input: Parameters<typeof resolveAttackBurstSaveDamageSpellAct>[0],
+  targetId: CombatantId,
+): string {
+  return input.release.kind === "storedGlyphRelease"
+    ? "Spell target must be a combatant within the selected spell's supported range."
+    : spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        input.input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      );
+}
+
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -592,7 +611,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      attackBurstTargetRefusal(input, input.fillSet.targetId),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -688,7 +707,6 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
 
       const fills = fillsWithMovedTarget({
         fills: input.input.fills,
-        outcomeFill: interdictionCheck.outcomeFill,
         originalFill: originalTargetFill,
         movedFill: replacementTargetFill,
       });
@@ -761,7 +779,13 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       ]),
   });
   if (rollInput.tag === "result") return rollInput.result;
-  const { requiredRollMode, attackRoll } = rollInput;
+  const { attackRoll } = rollInput;
+  const judgedRoll = {
+    roll: attackRoll,
+    requiredMode: rollInput.requiredRollMode,
+    hitReactionsAreDone,
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackRollResultIsValid(attackRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -784,7 +808,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
@@ -967,9 +991,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const spellTargetDamageRiders = targetDamage.riders;
 
   if (hitTarget && !hitReactionsAreDone) {
-    const reactionWindow = maybeOpenSightReactionWindow(
-      attackResolvedState,
-      {
+    const reactionWindow = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: input.input.state,
+      stateAfterRoll: attackResolvedState,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         attackRollDependentFillHoleIds: input.input.fills
@@ -997,9 +1022,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         ],
         continuation: spellReplayContinuation(input.input),
       },
-      input.input.handledInterruptTrigger,
-      input.input.battleObserverSenses,
-    );
+      handledInterruptTrigger: input.input.handledInterruptTrigger,
+      battleObserverSenses: input.input.battleObserverSenses,
+    });
     if (reactionWindow !== null) {
       return reactionWindow;
     }
@@ -1112,7 +1137,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        attackSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1466,13 +1494,6 @@ function prepareAttackBurstContinuation(
     progress.completedLifecycleFillHoleIds,
   );
   const damagedByAttack = state;
-  const target = state.combatants.get(progress.targetId);
-  if (target === undefined)
-    return invalidResult(
-      state,
-      "missingCombatant",
-      "The burst's retained center is no longer in battle.",
-    );
   const caster = state.combatants.get(input.actorId);
   // The burst is an emanation from the primary target, so the cover ruled
   // between the caster and that target for the attack isn't cover against the
@@ -1483,7 +1504,7 @@ function prepareAttackBurstContinuation(
     state,
     input,
     damagedByAttack,
-    target,
+    targetId: progress.targetId,
     caster,
   };
 }
@@ -1494,7 +1515,7 @@ function resolveAttackBurstSaves(
     { tag: "continue" }
   >,
 ) {
-  const { input, damagedByAttack, target } = context;
+  const { input, damagedByAttack, targetId } = context;
   const savingThrowHole = spellSavingThrowOutcomeHole(
     damagedByAttack,
     input.actorId,
@@ -1512,7 +1533,7 @@ function resolveAttackBurstSaves(
     invocation: input.invocation,
     state: damagedByAttack,
     actorId: input.actorId,
-    targetId: target.combatantId,
+    targetId,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -1553,7 +1574,7 @@ function resolveAttackBurstDamageRoll(
     { tag: "continue" }
   >,
 ) {
-  const { input, target, caster, failedTargets, damagedByAttack } = context;
+  const { input, caster, failedTargets, damagedByAttack } = context;
   // The burst is a second damage roll of the spell, so a creature the attack
   // and the burst both damage takes the curse's extra damage from each.
   const burstCurseRiders = spellCurseDamageRidersForTargets(
@@ -1597,8 +1618,7 @@ function resolveAttackBurstDamageRoll(
   }
   const burstDamageByType =
     failedTargets.length > 0 && burstDamageRollResolution.ownRoll !== undefined
-      ? spellBurstDamageByTypeForTarget(
-          target,
+      ? spellBurstDamageByType(
           burstDamageRollResolution.invocation,
           burstDamageRollResolution.ownRoll,
           "full",
@@ -1660,7 +1680,10 @@ function resolveAttackBurstSourcePenalty(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        burstSourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

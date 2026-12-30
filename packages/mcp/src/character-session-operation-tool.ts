@@ -1,17 +1,16 @@
 import { characterId } from "@dnd/battle-runtime";
 import { battleCreatureInitIssueMessage } from "@dnd/character-battle-runtime";
 import {
-  advanceCharacterBuildClassLevel,
   characterBuildDruidWildShapeFacts,
   replaceDruidWildShapeKnownForm,
 } from "@dnd/character-creation-runtime";
 import { type CharacterSheetId } from "@dnd/character-sheet-runtime";
-import type { StatBlockId } from "@dnd/shared/game-facts";
 import { Result, Match } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type { AvailableCharacterSession } from "./session-store.ts";
 import { CharacterSessionOperationOutputSchema } from "./character-tool-output.ts";
+import { characterSessionOperationInvalid } from "./character-session-operation-invalid.ts";
 import type { ApplyCharacterSessionOperationToolInput } from "./character-session-operation-tool-input.ts";
 import {
   applyCompleteLongRestOperation,
@@ -20,6 +19,10 @@ import {
   applyInterruptShortRestOperation,
 } from "./character-session-rest-operation.ts";
 import { applyHealingCharacterSessionOperation } from "./character-session-healing-operation.ts";
+import {
+  applyGiveMagicItemOperation,
+  applyPassDawnOperation,
+} from "./character-session-magic-item-operation.ts";
 import { applySetEquipmentLoadoutOperation } from "./character-session-equipment-operation.ts";
 import { applyRetainOneAtATimeCompanionOperation } from "./character-session-companion-operation.ts";
 import { applyFindFamiliarRitualOperation } from "./character-session-ritual-operation.ts";
@@ -30,9 +33,10 @@ import {
 } from "./character-session-resource-operation.ts";
 import {
   characterBuildClassLevelGainFromTool,
+  openClassLevelChoices,
   runtimeIssueMessage,
 } from "./character-session-class-level-gain.ts";
-import { rebuildCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
+import { advanceCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
 import {
   characterSessionDetailForAvailableSheet,
   characterSessionDetailOutput,
@@ -127,6 +131,20 @@ export function applyCharacterSessionOperation(
         commitAvailableCharacterSheetOperation,
       ),
     ),
+    Match.when({ kind: "giveMagicItem" }, (operation) =>
+      applyGiveMagicItemOperation(root, {
+        characterId: input.characterId,
+        session,
+        operation,
+      }),
+    ),
+    Match.when({ kind: "passDawn" }, (operation) =>
+      applyPassDawnOperation(root, {
+        characterId: input.characterId,
+        session,
+        operation,
+      }),
+    ),
     Match.when({ kind: "completeShortRest" }, (operation) =>
       applyCompleteShortRestOperation(root, {
         characterId: input.characterId,
@@ -193,22 +211,21 @@ function applyAdvanceClassLevelOperation(
       levelGain.failure,
     );
   }
-  const build = advanceCharacterBuildClassLevel({
-    build: input.session.build,
-    unitLibrary: root.unitLibrary,
+  const sheet = advanceCharacterSheetForOperation(root, {
+    ...input.operation,
+    sheet: input.session,
     levelGain: levelGain.success,
-    supportProfile: root.characterCreationSupportProfile,
   });
-  if (Result.isFailure(build)) {
+  if (Result.isFailure(sheet)) {
     return characterSessionOperationInvalid(
       input.characterId,
-      runtimeIssueMessage(build.failure),
+      runtimeIssueMessage(sheet.failure),
+      openClassLevelChoices(sheet.failure),
     );
   }
   return commitAvailableCharacterSheetOperation(root, {
     characterId: input.characterId,
-    sheet: input.session,
-    build: build.success,
+    sheet: sheet.success,
   });
 }
 
@@ -260,9 +277,10 @@ function applyReplaceDruidWildShapeKnownFormOperation(
   }
   return commitAvailableCharacterSheetOperation(root, {
     characterId: input.characterId,
-    sheet: input.session,
-    build: input.session.build,
-    druidWildShapeKnownFormStatBlockIds: replaced.success,
+    sheet: {
+      ...input.session,
+      druidWildShapeKnownForms: { statBlockIds: replaced.success },
+    },
   });
 }
 
@@ -271,45 +289,20 @@ function commitAvailableCharacterSheetOperation(
   input: {
     readonly characterId: CharacterSheetId;
     readonly sheet: AvailableCharacterSession;
-    readonly build: AvailableCharacterSession["build"];
-    readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockId[];
   },
 ) {
-  const rebuilt = rebuildCharacterSheetForOperation(root, {
-    sheet: input.sheet,
-    build: input.build,
-    ...(input.druidWildShapeKnownFormStatBlockIds === undefined
-      ? {}
-      : {
-          druidWildShapeKnownFormStatBlockIds:
-            input.druidWildShapeKnownFormStatBlockIds,
-        }),
-  });
-  if (Result.isFailure(rebuilt)) {
-    return characterSessionOperationInvalid(input.characterId, rebuilt.failure);
-  }
-  const detail = characterSessionDetailForAvailableSheet(root, rebuilt.success);
+  const sheet = input.sheet;
+  const detail = characterSessionDetailForAvailableSheet(root, sheet);
   if (Result.isFailure(detail)) {
     return characterSessionOperationProjectionInvalid(
       input.characterId,
       detail.failure,
     );
   }
-  root.sessionStore.characters.set(rebuilt.success);
+  root.sessionStore.characters.set(sheet);
   return schemaJsonContent(CharacterSessionOperationOutputSchema, {
     detail: characterSessionDetailOutput(detail.success),
     session: mcpSessionSummary(root.sessionStore.snapshot()),
-  });
-}
-
-function characterSessionOperationInvalid(
-  characterId: CharacterSheetId,
-  message: string,
-) {
-  return errorContent("Character session operation failed.", {
-    code: "CHARACTER_SESSION_OPERATION_INVALID",
-    characterId,
-    message,
   });
 }
 

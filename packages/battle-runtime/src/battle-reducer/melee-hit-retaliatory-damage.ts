@@ -5,12 +5,8 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import {
-  damageAmount as toDamageAmount,
-  type MovementFeet,
-} from "@dnd/shared/types";
+import type { MovementFeet } from "@dnd/shared/types";
 import type {
-  BattleCreatureState,
   BattleFill,
   BattleHoleId,
   BattleInterruptFrame,
@@ -22,39 +18,21 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  isTableFallResolutionFrame,
-  snapshotBattle,
-} from "./battle-snapshot.ts";
-import {
-  applyAvailableSourceDamageRollPenalty,
-  applyAvailableSpellDamageReduction,
-  damageAmountByTypeEntriesToMap,
-  damageByTypeWithCurseDamage,
-  sourceDamageRollPenaltyRollForDamageRoll,
-  spellDamageReductionRollForTarget,
-  damageTakenByTarget,
-  type DamageTaken,
-} from "./damage-helpers.ts";
-import {
-  damageLifecycleAnswers,
-  fillsAnswerDistinctHoles,
-} from "./damage-lifecycle-answers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
+import { isTableFallResolutionFrame } from "./falling-creature.ts";
+import { fillsAnswerDistinctHoles } from "./damage-lifecycle-answers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
+import { laterSpellDamageRollHole } from "./later-spell-damage.ts";
 import {
-  type LaterSpellDamageRoll,
-  laterSpellDamageRollHole,
-  laterSpellDamageRollIssue,
-  laterSpellRolledDamage,
-} from "./later-spell-damage.ts";
+  type LaterSpellDamageRollOnCreature,
+  resolveLaterSpellDamageRoll,
+} from "./later-spell-damage-application.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
 
 /**
  * The state after a melee attack roll's hit, with the damage the target's
@@ -226,7 +204,7 @@ function meleeAttackerDistanceHole(
 
 function retaliatoryDamageRoll(
   frame: BattleMeleeHitRetaliatoryDamageFrame,
-): LaterSpellDamageRoll {
+): LaterSpellDamageRollOnCreature {
   return { source: frame, damage: frame.damage, targetIds: [frame.attackerId] };
 }
 
@@ -261,7 +239,8 @@ type RetaliatoryDamageInput = {
   readonly fills: readonly BattleFill[];
 };
 
-type RolledDiceFill = Extract<BattleFill, { readonly kind: "rolledDice" }>;
+const UNEXPECTED_FILL =
+  "Fills must answer the questions of the damage dealt back for the melee hit.";
 
 /**
  * Deals the damage a spell deals back for a melee hit: a damage roll of the
@@ -282,23 +261,13 @@ export function resolveMeleeHitRetaliatoryDamage(
       "Resolve the damage dealt back for the current melee hit.",
     );
   }
-  const attacker = state.combatants.get(frame.attackerId);
-  /* v8 ignore start -- @preserve -- Malformed internal state: a creature stays in the battle once it is in it, so the creature that hit is still present. */
-  if (attacker === undefined) {
-    return invalidResult(
-      state,
-      "missingCombatant",
-      "The creature that hit is no longer in the battle.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const distance = attackerDistanceAnswer(frame, fills);
   if (distance.tag === "invalid")
     return invalidResult(state, "invalidFill", distance.message);
   if (distance.tag === "needsHoles")
     return needsHolesResult(state, subject, [distance.hole]);
   if (!distance.within) return resolvedWithoutDamage(input, distance.holeIds);
-  return resolveRolledRetaliatoryDamage(input, attacker, distance.holeIds);
+  return resolveRolledRetaliatoryDamage(input, distance.holeIds);
 }
 
 type AttackerDistanceAnswer =
@@ -354,193 +323,25 @@ function resolvedWithoutDamage(
   expected: readonly BattleHoleId[],
 ): BattleResolutionResult {
   if (!fillsAnswerDistinctHoles(input.fills, expected))
-    return unexpectedFill(input.state);
+    return invalidResult(input.state, "invalidFill", UNEXPECTED_FILL);
   const state = withoutCurrentFrame(input.state);
   return { tag: "resolved", state, snapshot: snapshotBattle(state) };
 }
 
 function resolveRolledRetaliatoryDamage(
   input: RetaliatoryDamageInput,
-  attacker: BattleCreatureState,
   distanceHoleIds: readonly BattleHoleId[],
 ): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
-  const rolls = fills.filter(
-    (fill): fill is RolledDiceFill => fill.kind === "rolledDice",
-  );
-  const damageHole = meleeHitRetaliatoryDamageRollHole(state, frame);
-  const damageRoll = rolls.find((roll) => roll.holeId === damageHole.holeId);
-  if (damageRoll === undefined)
-    return needsHolesResult(state, subject, [damageHole]);
-  const rollIssue = laterSpellDamageRollIssue(
-    state,
-    retaliatoryDamageRoll(frame),
-    damageRoll,
-  );
-  if (rollIssue !== null) return invalidResult(state, "invalidFill", rollIssue);
-  const adjusted = adjustedDamage(input, attacker, rolls, damageRoll);
-  if (adjusted.tag !== "ok") return adjusted.result;
-  return applyRetaliatoryDamage(input, {
-    ...adjusted,
-    damageRoll,
-    holeIds: [...distanceHoleIds, damageRoll.holeId, ...adjusted.holeIds],
-  });
-}
-
-type AdjustedRetaliatoryDamage = DamageTaken & {
-  readonly target: BattleCreatureState;
-  /** The holes of the rolls that changed the damage. */
-  readonly holeIds: readonly BattleHoleId[];
-};
-
-/** The damage the attacker takes, after what changes the roll and what it resists. */
-function adjustedDamage(
-  input: RetaliatoryDamageInput,
-  attacker: BattleCreatureState,
-  rolls: readonly RolledDiceFill[],
-  damageRoll: RolledDiceFill,
-):
-  | ({ readonly tag: "ok" } & AdjustedRetaliatoryDamage)
-  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const { state, frame } = input;
-  const source = state.combatants.get(frame.sourceCombatantId);
-  const { rolledDamage, curseDamage } = laterSpellRolledDamage(
-    state,
-    retaliatoryDamageRoll(frame),
-    damageRoll,
-  );
-  const rolled = damageAmountByTypeEntriesToMap([
-    { damageType: frame.damage.damageType, amount: rolledDamage },
-  ]);
-  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    rolls,
-    source,
-    rolled,
-    damageRoll.holeId,
-  );
-  const penalized = applyAvailableSourceDamageRollPenalty(
-    source,
-    rolled,
-    damageRoll.holeId,
-    penaltyRoll,
-  );
-  if (penalized.tag !== "ok")
-    return { tag: "result", result: damageChangeResult(input, penalized) };
-  const withCurses = damageByTypeWithCurseDamage(
-    state,
-    penalized.damageByType,
-    curseDamage,
-  );
-  const reductionRoll = spellDamageReductionRollForTarget(
-    rolls,
-    attacker,
-    withCurses,
-  );
-  const reduced = applyAvailableSpellDamageReduction(
-    attacker,
-    withCurses,
-    reductionRoll,
-  );
-  if (reduced.tag !== "ok")
-    return { tag: "result", result: damageChangeResult(input, reduced) };
-  return {
-    tag: "ok",
-    target: reduced.target,
-    ...damageTakenByTarget(state, reduced.target, reduced.damageByType),
-    holeIds: [penaltyRoll, reductionRoll].flatMap((roll) =>
-      roll === undefined ? [] : [roll.holeId],
-    ),
-  };
-}
-
-/** The roll that changes the damage, asked, or a roll its die can't make, refused. */
-function damageChangeResult(
-  { state, subject }: RetaliatoryDamageInput,
-  change: Exclude<
-    ReturnType<
-      | typeof applyAvailableSourceDamageRollPenalty
-      | typeof applyAvailableSpellDamageReduction
-    >,
-    { readonly tag: "ok" }
-  >,
-): BattleResolutionResult {
-  return change.tag === "needsHoles"
-    ? needsHolesResult(state, subject, change.holes)
-    : unexpectedFill(state);
-}
-
-function applyRetaliatoryDamage(
-  input: RetaliatoryDamageInput,
-  damage: AdjustedRetaliatoryDamage & { readonly damageRoll: RolledDiceFill },
-): BattleResolutionResult {
-  const { state, subject, frame, fills } = input;
-  const { target, damageAmount, damageTypes, damageRoll } = damage;
-  const lifecycle = damageLifecycleAnswers({
+  return resolveLaterSpellDamageRoll({
     state,
     subject,
     fills,
-    target,
-    damageAmount,
-    damageRollHoleId: damageRoll.holeId,
-    damageSourceId: frame.sourceCombatantId,
+    damageRoll: retaliatoryDamageRoll(frame),
+    rollHole: meleeHitRetaliatoryDamageRollHole(state, frame),
+    stateToDamage: withoutCurrentFrame(state),
+    answeredHoleIds: distanceHoleIds,
+    reactionSpellTargetFacts: frame.reactionSpellTargetFacts,
+    unexpectedFillMessage: UNEXPECTED_FILL,
   });
-  if (lifecycle.tag !== "ok") return lifecycle.result;
-  const applied = resolveDamageRelationshipApplication({
-    application: {
-      state: stateWithLaterSpellDamageRollAbilityModifierUses(
-        withoutCurrentFrame(state),
-        frame,
-        damageRoll,
-      ),
-      target,
-      damageAmount,
-      damageTypes,
-      deathFailuresAtZeroHp: 1,
-      damageSourceId: frame.sourceCombatantId,
-      ...lifecycle.answers,
-    },
-    damageEventHoleId: damageRoll.holeId,
-    fills,
-  });
-  if (applied.tag === "needsHoles")
-    return needsHolesResult(state, subject, applied.holes);
-  if (applied.tag === "invalid")
-    return invalidResult(state, "invalidFill", applied.message);
-  if (
-    !fillsAnswerDistinctHoles(fills, [
-      ...damage.holeIds,
-      ...lifecycle.holeIds,
-      ...applied.consumedFills.map((fill) => fill.holeId),
-    ])
-  ) {
-    return unexpectedFill(state);
-  }
-  return openAfterDamageSequenceInterruptWindow({
-    subject,
-    state: applied.state,
-    events: [
-      {
-        damageSourceId: frame.sourceCombatantId,
-        damagedId: frame.attackerId,
-        damageAmount: toDamageAmount(damageAmount),
-        reactionSpellTargetFacts: frame.reactionSpellTargetFacts,
-      },
-    ],
-    objectDamages: [],
-    objectIgnitions: [],
-    droppedObjects: [],
-    handledInterruptTrigger: undefined,
-  });
-}
-
-function withoutCurrentFrame(state: BattleState): BattleState {
-  return { ...state, interruptStack: state.interruptStack.slice(0, -1) };
-}
-
-function unexpectedFill(state: BattleState): BattleResolutionResult {
-  return invalidResult(
-    state,
-    "invalidFill",
-    "Fills must answer the questions of the damage dealt back for the melee hit.",
-  );
 }

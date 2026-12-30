@@ -301,8 +301,6 @@ describe("battle runtime: Ranged Attacks in Close Combat", () => {
         },
       ],
       [{ ...scoped, attackerId: fighterId }],
-      [{ ...scoped, enemies: [fighterWithin5Feet(), fighterWithin5Feet()] }],
-      [{ ...scoped, enemies: [fighterWithin5Feet({ enemyId: goblinId })] }],
     ]) {
       expect(shortbowAttack({ state, proximity })).toMatchObject({
         tag: "invalid",
@@ -311,6 +309,48 @@ describe("battle runtime: Ranged Attacks in Close Combat", () => {
       });
     }
   });
+
+  test.each([
+    {
+      name: "duplicate",
+      enemies: [fighterWithin5Feet(), fighterWithin5Feet()],
+      message: `Ranged attack enemy proximity list repeats combatant ${fighterId}.`,
+    },
+    {
+      name: "self",
+      enemies: [fighterWithin5Feet({ enemyId: goblinId })],
+      message: `Ranged attacker ${goblinId} cannot be listed as its own nearby enemy.`,
+    },
+    {
+      name: "unknown",
+      enemies: [
+        fighterWithin5Feet({ enemyId: combatantId("unknown-nearby-enemy") }),
+      ],
+      message:
+        "Ranged attack enemy proximity list names unknown combatant unknown-nearby-enemy.",
+    },
+  ])(
+    "names the $name enemy-list error and accepts a correction",
+    ({ enemies, message }) => {
+      const state = goblinTurn();
+      const valid = () =>
+        shortbowAttack({ state, proximity: [shortbowProximity(state, [])] });
+      const before = valid();
+      const refused = shortbowAttack({
+        state,
+        proximity: [shortbowProximity(state, enemies)],
+      });
+      expect(refused).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message,
+        snapshot: before.snapshot,
+      });
+      const corrected = valid();
+      requireHole(corrected, "attackRoll");
+      expect(corrected).toEqual(before);
+    },
+  );
 
   test("a melee weapon attack needs no proximity fact", () => {
     const state = fighterVsGoblinBattle();

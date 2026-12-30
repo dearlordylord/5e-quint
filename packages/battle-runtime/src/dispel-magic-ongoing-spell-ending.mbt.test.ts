@@ -27,19 +27,14 @@ import { movementFeet, Round } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { parseBattleSpellEffectLevel } from "./battle-reducer/spells-effective-level.ts";
@@ -76,6 +71,11 @@ import {
   type BattleProcedureExecutionRef,
   type CharacterBattleCreatureState,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 type LastResult =
   | "init"
   | "needsHigherLevelCheck"
@@ -161,7 +161,6 @@ const driverSchema = {
   doUpcastAutoEnd: {},
   doTargetAntimagicAura: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createDispelMagicOngoingSpellEndingDriver() {
@@ -195,7 +194,6 @@ function createDispelMagicOngoingSpellEndingDriver() {
         state = targetAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => dispelProjection(state),
     };
   });
@@ -299,7 +297,7 @@ describe("Dispel Magic ongoing spell ending MBT parity", () => {
   it(
     "matches the focused ongoing spell ending slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
@@ -307,9 +305,7 @@ describe("Dispel Magic ongoing spell ending MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDispelMagicOngoingSpellEndingDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: dispelMagicStateCheck,
       });
     },
@@ -437,11 +433,8 @@ function requestHigherLevelCheck(
       contestedSpellLevel: HIGHER_LEVEL_SOURCE_SPELL_LEVEL,
     },
   });
-  return {
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
+  const pending: DispelMagicPendingHigherLevelCheckState = {
+    battle: state.battle,
     pendingHigherLevelCheck: {
       subject: act.subject,
       targetFill,
@@ -449,6 +442,16 @@ function requestHigherLevelCheck(
     },
     lastResult: "needsHigherLevelCheck",
   };
+  // The paused battle offers no new act, so the replay goes on from the battle
+  // before the question. The question itself must not have spent or ended anything.
+  const paused = battleRuntimeSessionForTest({
+    ...state.battle,
+    state: result.state,
+  });
+  expect(dispelProjection({ ...pending, battle: paused })).toEqual(
+    dispelProjection(pending),
+  );
+  return pending;
 }
 
 function resolveHigherLevelCheck(

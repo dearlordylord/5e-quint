@@ -28,7 +28,11 @@ import { characterBattleSpellSupportOutput } from "./character-battle-spell-supp
 type McpRoot = ReturnType<typeof createMcpPlaySessionRoot>;
 
 /** Stores a complete Cleric 5 draft whose prepared spells include these. */
-function clericFiveDraft(root: McpRoot, spellIds: readonly string[]) {
+function clericFiveDraft(
+  root: McpRoot,
+  spellIds: readonly string[],
+  unchosenSpellIds: readonly string[] = [],
+) {
   const complete = completeSupportedProgressionDraft({
     draftId: "draft:cleric-spell-support",
     unitLibrary: root.unitLibrary,
@@ -49,7 +53,9 @@ function clericFiveDraft(root: McpRoot, spellIds: readonly string[]) {
                   unitRef: { unitId: unitId(spellId) },
                 })),
                 ...choice.options.filter(
-                  ({ optionId }) => !spellIds.includes(optionId),
+                  ({ optionId }) =>
+                    !spellIds.includes(optionId) &&
+                    !unchosenSpellIds.includes(optionId),
                 ),
               ].slice(0, choice.options.length),
             }
@@ -112,10 +118,14 @@ function rootWithRefusedCureWounds(): {
   };
 }
 
-test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle, which runs none of them", () => {
+test("a Cleric with Silence, Remove Curse and Water Walk prepared starts a battle, which runs Silence and Remove Curse", () => {
   const root = createMcpPlaySessionRoot();
-  const spellIds = ["silence", "daylight", "remove_curse"];
-  const draft = clericFiveDraft(root, spellIds);
+  const unrunSpellIds = ["water_walk"];
+  const draft = clericFiveDraft(root, [
+    ...unrunSpellIds,
+    "silence",
+    "remove_curse",
+  ]);
   handleToolCall(root, "finalize_character", { draftId: draft.draftId });
   const detail = Schema.decodeUnknownSync(CharacterSessionDetailOutputSchema)(
     jsonContentPayload(
@@ -126,14 +136,19 @@ test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle,
   );
   assert(detail.detail.tag === "available");
   expect(detail.detail.sheetProjection.classSpellBattleSupport).toEqual(
-    expect.arrayContaining(
-      spellIds.map((spellId) => ({
+    expect.arrayContaining([
+      ...unrunSpellIds.map((spellId) => ({
         spellId,
         tag: "notBattleOwned",
         reason: { kind: "noMatchingBattleProcedure" },
         nextStep: "planWithoutBattleCasting",
       })),
-    ),
+      ...["silence", "remove_curse"].map((spellId) => ({
+        spellId,
+        tag: "admitted",
+        nextStep: "discoverBattleActs",
+      })),
+    ]),
   );
 
   expect(startClericBattle(root, draft)).not.toHaveProperty("isError", true);
@@ -267,4 +282,30 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
       unitLibrary: root.unitLibrary,
     }),
   ).toEqual([]);
+});
+
+test("a domain spell Battle refuses is not reported as blocking the battle", () => {
+  const { root } = rootWithRefusedCureWounds();
+  const draft = clericFiveDraft(
+    root,
+    ["speak_with_dead", "guiding_bolt", "create_or_destroy_water"],
+    ["cure_wounds"],
+  );
+  handleToolCall(root, "finalize_character", { draftId: draft.draftId });
+  const detail = Schema.decodeUnknownSync(CharacterSessionDetailOutputSchema)(
+    jsonContentPayload(
+      handleToolCall(root, "inspect_character_session", {
+        characterId: characterIdFromDraftId(draft.draftId),
+      }),
+    ),
+  );
+  assert(detail.detail.tag === "available");
+  const support = detail.detail.sheetProjection.classSpellBattleSupport;
+  expect(support.map(({ spellId }) => spellId)).not.toContain("cure_wounds");
+  expect(support).toContainEqual({
+    spellId: "bless",
+    tag: "admitted",
+    nextStep: "discoverBattleActs",
+  });
+  expect(startClericBattle(root, draft)).not.toHaveProperty("isError", true);
 });

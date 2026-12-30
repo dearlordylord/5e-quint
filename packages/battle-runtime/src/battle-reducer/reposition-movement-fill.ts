@@ -5,6 +5,16 @@ import type {
   BattleFill,
   BattleMovableZoneRepositionMovementHole,
 } from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+
+/** The command that moves an area its caster controls. */
+export type MovableZoneRepositionSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: "movableZoneReposition";
+  }
+>;
 
 export type MovableZoneRepositionFill = Extract<
   BattleFill,
