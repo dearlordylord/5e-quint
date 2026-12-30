@@ -21,6 +21,7 @@ import {
   creatureSizeChangeProfile,
   creatureSizeDecreaseProfile,
 } from "../battle-reducer/spell-procedure-profiles/creature-size-change.ts";
+import { mistCloudFormProfile } from "../battle-reducer/spell-procedure-profiles/mist-cloud-form.ts";
 import type { HeldConsumableTimedEffect } from "../held-consumable.ts";
 import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
 import { projectSpellDefinitionRuleFacts } from "./spell-definition-rule-facts.ts";
@@ -124,6 +125,20 @@ function compositeBuffEffectsWithoutAftermath(
   ]);
 }
 
+/** Everything the misty form does. The item says how its creature ends it. */
+function mistCloudFormSpellEffects(
+  spell: SpellRecord,
+): Option.Option<SpellEffects> {
+  const inspection = mistCloudFormProfile.admitMechanics(
+    spellMechanicsSource(spell),
+  );
+  return inspection.tag === "supported"
+    ? Option.some([
+        { kind: "mistCloudForm", ...inspection.admitted.facts.benefits },
+      ])
+    : Option.none();
+}
+
 /**
  * What the grant gives, or none when Battle can't give it without a casting. A
  * spell whose caster picks a mode needs one, a spell that does something as it
@@ -143,7 +158,9 @@ export function spellEffectsWithoutCasting(
           ? sizeChangeEffects(unit, modeId)
           : Option.none();
       return aftermath === undefined
-        ? rollModifierEffects(unit)
+        ? Option.orElse(rollModifierEffects(unit), () =>
+            mistCloudFormSpellEffects(unit),
+          )
         : compositeBuffEffectsWithoutAftermath(unit);
     }),
   );

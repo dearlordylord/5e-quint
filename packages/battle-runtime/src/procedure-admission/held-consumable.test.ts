@@ -203,6 +203,22 @@ describe("held consumable admission", () => {
     });
   });
 
+  test("a Potion of Gaseous Form gives the spell's form for an hour", () => {
+    expect(admit("magic_item_potion_of_gaseous_form").outcome).toEqual({
+      kind: "timedEffects",
+      duration: { kind: "fixed", ticks: 600 },
+      effects: [
+        {
+          kind: "mistCloudForm",
+          hoverSpeedFeet: 10,
+          damageResistances: ["bludgeoning", "piercing", "slashing"],
+          conditionImmunities: ["prone"],
+          savingThrowAdvantages: ["str", "dex", "con"],
+        },
+      ],
+    });
+  });
+
   test.each([
     ["Enlarge/Reduce without a mode", { spellId: "enlarge_reduce" }],
     [
@@ -217,6 +233,7 @@ describe("held consumable admission", () => {
     ["Haste with a mode", { spellId: "haste", modeId: "enlarge" }],
     ["Bless with a mode", { spellId: "bless", modeId: "enlarge" }],
     ["Bless without an aftermath", { spellId: "bless", aftermath: "none" }],
+    ["Gaseous Form with a mode", { spellId: "gaseous_form", modeId: "mist" }],
   ])("%s is refused", (_, grant) => {
     expect(
       admitRecord(
@@ -264,23 +281,29 @@ describe("held consumable admission", () => {
     ).toEqual(Result.fail({ tag: "spellEffectUnsupported", spellId }));
   });
 
-  test("only Invisible ends with its target's action, and it always does", () => {
+  const durationOf = (potion: string) => {
     const { mechanics } = {
       mechanics: {},
-      ...catalog.requireUnit("magic_item_potion_of_invisibility"),
+      ...catalog.requireUnit(`magic_item_potion_of_${potion}`),
     };
-    const { duration } = { duration: {}, ...mechanics };
-    const unsupported = Result.fail({ tag: "earlyEndUnsupported" });
-    expect(
-      admitRecord(changed("magic_item_potion_of_heroism", { duration })),
-    ).toEqual(unsupported);
+    return { duration: {}, ...mechanics }.duration;
+  };
+
+  test.each([
+    ["heroism", "invisibility"],
+    ["heroism", "gaseous_form"],
+    ["invisibility", "heroism"],
+    ["invisibility", "gaseous_form"],
+    ["gaseous_form", "heroism"],
+    ["gaseous_form", "invisibility"],
+  ])("a Potion of %s doesn't end early as one of %s does", (potion, other) => {
     expect(
       admitRecord(
-        changed("magic_item_potion_of_invisibility", {
-          duration: { kind: "timed", value: { amount: 1, unit: "hour" } },
+        changed(`magic_item_potion_of_${potion}`, {
+          duration: durationOf(other),
         }),
       ),
-    ).toEqual(unsupported);
+    ).toEqual(Result.fail({ tag: "earlyEndUnsupported" }));
   });
 
   test("a duration that is not a whole number of rounds is refused", () => {
@@ -336,7 +359,7 @@ describe("held consumable admission", () => {
     expect(messages).toEqual([
       "this copy needs one of its damage types",
       "its duration is not a whole number of rounds",
-      "only the Invisible condition can end with its target's action",
+      "its effects do not end early in the way it says",
       "Battle cannot give the effect of the spell bless without a casting",
     ]);
   });

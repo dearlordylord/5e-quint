@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "ce0a5fb27d011bc87508a9e72cc542e8c660e21fc41f049712f15013ac734891",
+  "schemaSha256": "3c0c4e2cb5ab00e6665257b3a117eb6bba6a23f3fd368b08dde0e68186e95c3c",
   "dependencyContractSha256": "5793732cecf912436f90c2e05d37d25dc66ce64757c913c40c7f478af5f3245d",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "af75c80a62b8073a21f350ee430ff20ab8b8f574274c57aded2ea4177ccbc482",
+      "inputSha256": "a1f20bb470cc850c2e940045466cd234ea62f450309aeee1b41a2b262f92baf7",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "adb58570920d615301d78dc653bf94a14b7d1671e65aa1573b7b6d2308c9fe80",
+      "inputSha256": "967fc899f48b6a50d89b4845ed065d2038bb289604fbc2ccf2f4c8a746f279c4",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1388,7 +1388,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[85].mechanics.creature.monsterId",
+            "path": "$.units[86].mechanics.creature.monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_riding_horse",
             "relation": "monster-reference"
@@ -2326,56 +2326,63 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[80].mechanics.castings[0].spellId",
+            "path": "$.units[80].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "magic_missile",
+            "targetId": "gaseous_form",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[81].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "fireball",
+            "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[82].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "lightning_bolt",
+            "targetId": "fireball",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "command",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[83].mechanics.castings[1].spellId",
-            "targetKind": "unit",
-            "targetId": "fear",
+            "targetId": "lightning_bolt",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[84].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "cure_wounds",
+            "targetId": "command",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[84].mechanics.castings[1].spellId",
             "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.castings[1].spellId",
+            "targetKind": "unit",
             "targetId": "lesser_restoration",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[84].mechanics.castings[2].spellId",
+            "path": "$.units[85].mechanics.castings[2].spellId",
             "targetKind": "unit",
             "targetId": "mass_cure_wounds",
             "relation": "spell-reference"

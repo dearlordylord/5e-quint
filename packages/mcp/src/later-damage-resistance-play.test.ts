@@ -4,7 +4,10 @@
 // A Cleric or a Druid casts Resistance on an Ogre, and a spell later deals it
 // damage of that type: Ensnaring Strike's vines as its turn starts, Acid
 // Arrow's acid as its turn ends, and Moonbeam or Spirit Guardians as it ends
-// its turn in them. The table answers only what the tools ask, to end_battle.
+// its turn in them. Under two castings, the Ogre gets one die in a turn: for
+// the first of two dagger hits, and as it ends its turn in Spirit Guardians and
+// then in Moonbeam (spells.md:254, castings of one spell don't combine). The
+// table answers only what the tools ask, to end_battle.
 import { combatantId } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
 import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
@@ -21,6 +24,7 @@ import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-
 import {
   attacksFrom,
   castsAt,
+  declines,
   failsSave,
   hits,
   rollsTwos,
@@ -42,6 +46,7 @@ import {
   wards,
 } from "./lowering-dice-play.test-support.ts";
 import {
+  type Answer,
   OGRE,
   SURFACES,
   Table,
@@ -50,10 +55,10 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 
 const CLERIC = "cleric";
-const cleric = (initiative: number) =>
+const cleric = (initiative: number, id = CLERIC) =>
   characterSheet({
-    characterIdText: "character:cleric",
-    combatantId: combatantId(CLERIC),
+    characterIdText: `character:${id}`,
+    combatantId: combatantId(id),
     build: createClassLevelPathBuild(clericLevelPathScenario, unitLibrary, 8),
     initiative,
     unitLibrary,
@@ -103,10 +108,10 @@ const ranger = (initiative: number) =>
 
 const DRUID = "druid";
 /** A Druid 8 who knows Resistance in place of Guidance. */
-const druid = (initiative: number) =>
+const druid = (initiative: number, id = DRUID) =>
   characterSheet({
-    characterIdText: "character:druid",
-    combatantId: combatantId(DRUID),
+    characterIdText: `character:${id}`,
+    combatantId: combatantId(id),
     build: createClassLevelPathBuild(
       {
         ...druidLevelPathScenario,
@@ -234,6 +239,83 @@ describe.each(SURFACES)(
         ]);
         // 68, less 9 radiant lowered by 3.
         expect(hitPointsOf(guarded, OGRE)).toBe(62);
+        await table.goesOn();
+      });
+    }, 120_000);
+
+    it("two castings of Resistance give the Ogre one die in a turn", async () => {
+      const battle = battleOf({
+        battleIdText: "battle:two-castings",
+        characters: [cleric(20), druid(18), ranger(15)],
+        monsters: [ogre(OGRE, 5)],
+      });
+      await Table.play(surface, battle, async (table) => {
+        for (let caster = 0; caster < 2; caster++) {
+          await table.act(casts("Resistance"), wards(OGRE, "piercing"));
+          await table.endTurn();
+        }
+        const stabbed = (answers: readonly Answer[]) =>
+          table.act(
+            ({ summary }) =>
+              summary.startsWith("Take the Attack action with Dagger."),
+            [
+              attacksFrom(OGRE, 5),
+              hits,
+              ordersAsListed,
+              declines,
+              ...answers,
+              rollsTwos,
+            ],
+          );
+        const first = await stabbed([rollsFor(RESISTANCE_DIE, [1])]);
+        const second = await stabbed([]);
+        // 68, less 5 piercing lowered by 1, then 5 piercing with no die.
+        expect(hitPointsOf(first, OGRE)).toBe(64);
+        expect(hitPointsOf(second, OGRE)).toBe(59);
+        await table.goesOn();
+      });
+    }, 120_000);
+
+    it("two castings of Resistance give one die as the Ogre ends its turn in two areas", async () => {
+      const battle = battleOf({
+        battleIdText: "battle:two-castings-two-areas",
+        characters: [
+          cleric(20),
+          druid(19),
+          cleric(18, "second-cleric"),
+          druid(17, "second-druid"),
+        ],
+        monsters: [ogre(OGRE, 5)],
+      });
+      await Table.play(surface, battle, async (table) => {
+        for (let caster = 0; caster < 2; caster++) {
+          await table.act(casts("Resistance"), wards(OGRE, "radiant"));
+          await table.endTurn();
+        }
+        await table.act(casts("Spirit Guardians"), [
+          guardiansAroundTheCaster,
+          dealsDamageOfType("radiant"),
+        ]);
+        await table.endTurn();
+        await table.act(casts("Moonbeam"), [moonbeamAtAPoint]);
+        await table.endTurn();
+        expect(
+          await actsUpTo(
+            table,
+            ({ label }) => label === "ogre Ends Its Turn in Spirit Guardians",
+            [
+              failsSave(OGRE),
+              rollsFor("end-turn radiant damage (3d8)", [3, 3, 3]),
+            ],
+          ),
+        ).toBe(RESISTANCE_DIE);
+        await answersRest(table, [rollsFor(RESISTANCE_DIE, [3])]);
+        const lit = await table.act(
+          ({ summary }) => summary.includes("Moonbeam"),
+          [failsSave(OGRE), rollsFor("ends-turn-in-area damage", [5, 5])],
+        );
+        // 68, less 9 radiant lowered by 3, then 10 radiant with no die.
+        expect(hitPointsOf(lit, OGRE)).toBe(52);
         await table.goesOn();
       });
     }, 120_000);

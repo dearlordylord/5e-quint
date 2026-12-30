@@ -65,7 +65,7 @@ export function heldConsumableAdmissionIssueMessage(
     ),
     Match.when(
       { tag: "earlyEndUnsupported" },
-      () => "only the Invisible condition can end with its target's action",
+      () => "its effects do not end early in the way it says",
     ),
     Match.when(
       { tag: "spellEffectUnsupported" },
@@ -132,17 +132,30 @@ function timedEffects(
   );
 }
 
-// An early end closes the whole duration, so it must be there exactly when
-// every effect is one that ends with its target's action.
-function earlyEndIsSupported({
-  duration,
-  effects,
-}: ConsumableEffectsMechanics): boolean {
-  const endsEarly =
-    duration.kind === "timed" && duration.earlyEnd !== undefined;
-  return effects.every(
-    ({ kind }) => (kind === "apply_condition") === endsEarly,
-  );
+type EarlyEndTrigger = NonNullable<
+  Extract<
+    ConsumableEffectsMechanics["duration"],
+    { readonly kind: "timed" }
+  >["earlyEnd"]
+>[number]["kind"];
+
+/** The first of the triggers that end the effect early, if anything does. */
+function earlyEndOfEffect({
+  kind,
+}: HeldConsumableTimedEffect): EarlyEndTrigger | undefined {
+  if (kind === "invisibleUntilTargetAction") return "target_makes_attack_roll";
+  return kind === "mistCloudForm" ? "dismissed_by_target" : undefined;
+}
+
+// An early end closes the whole duration, so every effect must be one that ends
+// in the way it says.
+function earlyEndIsSupported(
+  duration: ConsumableEffectsMechanics["duration"],
+  effects: TimedEffects,
+): boolean {
+  const earlyEnd =
+    duration.kind === "timed" ? duration.earlyEnd?.[0].kind : undefined;
+  return effects.every((effect) => earlyEndOfEffect(effect) === earlyEnd);
 }
 
 type SetDuration = Extract<
@@ -179,22 +192,24 @@ function timedOutcome(
   source: HeldConsumableSource,
   unitCatalog: Pick<UnitCatalog, "getUnit">,
 ): Result.Result<HeldConsumableOutcome, HeldConsumableAdmissionIssue> {
-  if (!earlyEndIsSupported(mechanics))
-    return Result.fail({ tag: "earlyEndUnsupported" });
   const duration = admittedDuration(mechanics.duration);
   if (Result.isFailure(duration)) return Result.fail(duration.failure);
-  return Result.map(
+  const effects = Result.map(
     Result.all(
       EffectArray.map(mechanics.effects, (effect) =>
         timedEffects(effect, source, unitCatalog),
       ),
     ),
-    (effects) => ({
-      kind: "timedEffects" as const,
-      duration: duration.success,
-      effects: EffectArray.flatten(effects),
-    }),
+    EffectArray.flatten,
   );
+  if (Result.isFailure(effects)) return Result.fail(effects.failure);
+  return earlyEndIsSupported(mechanics.duration, effects.success)
+    ? Result.succeed({
+        kind: "timedEffects",
+        duration: duration.success,
+        effects: effects.success,
+      })
+    : Result.fail({ tag: "earlyEndUnsupported" });
 }
 
 /**

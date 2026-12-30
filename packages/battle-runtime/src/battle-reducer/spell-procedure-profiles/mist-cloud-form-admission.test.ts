@@ -72,7 +72,7 @@ describe("mist cloud form admission", () => {
       admitted: {
         facts: {
           durationTicks: 100,
-          mistCloud: { movement: { speedKind: "fly", feet: 10, hover: true } },
+          benefits: { hoverSpeedFeet: 10 },
           targetCount: { base: 1, baseLevel: 3, perSlotAboveBase: 1 },
         },
       },

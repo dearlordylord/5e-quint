@@ -1396,6 +1396,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.endMistCloudFormWithBonusAction": account(
+      "operation",
+      "runtimeCommand.endMistCloudFormWithBonusAction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+        "resolveEndMistCloudFormWithBonusAction",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.consumeHeldPotion": account(
       "operation",
       "runtimeCommand.consumeHeldPotion",

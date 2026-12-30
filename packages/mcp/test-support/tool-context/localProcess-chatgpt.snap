@@ -1,4 +1,4 @@
-{"toolCount":165,"totalBytes":300277,"definitionCount":177,"responseBytes":300311}
+{"toolCount":165,"totalBytes":300323,"definitionCount":177,"responseBytes":300357}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":5114,"inputBytes":4731,"outputBytes":0,"descriptionBytes":114,"definitionCount":3,"sha256":"bb819f7e6b532e0a64fefdc726e2cd734a487206ffe46d727c671335d82a619d"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -43,7 +43,7 @@
 {"name":"drop_prone","totalBytes":1249,"inputBytes":651,"outputBytes":0,"descriptionBytes":335,"definitionCount":0,"sha256":"a66062b7d7ab2411a2b986c62b939e3f0233db88536d9e9666f3d4abaddacac6"}
 {"name":"end_battle","totalBytes":1786,"inputBytes":368,"outputBytes":0,"descriptionBytes":1156,"definitionCount":0,"sha256":"a2b40bbd78a34a814bcff00fcf9631761d48b6766404c3d185556c2394e259ff"}
 {"name":"end_concentration","totalBytes":1251,"inputBytes":651,"outputBytes":0,"descriptionBytes":323,"definitionCount":0,"sha256":"e9aaffd517cfb0c0a31356a4608ea6f4530cde8469205301076e9b2a30e3112f"}
-{"name":"end_misty_form","totalBytes":2277,"inputBytes":1666,"outputBytes":0,"descriptionBytes":340,"definitionCount":2,"sha256":"2d07de480dc6353d471a3beb0fc9cfb10def70f2e20d24ea93dffab3ae186335"}
+{"name":"end_misty_form","totalBytes":2323,"inputBytes":1666,"outputBytes":0,"descriptionBytes":386,"definitionCount":2,"sha256":"c4043ca253cbe435b63eef609c2ae404cbc5c550a8909d4d1a867803247b103a"}
 {"name":"end_ongoing_feature","totalBytes":1283,"inputBytes":651,"outputBytes":0,"descriptionBytes":351,"definitionCount":0,"sha256":"7a094c51716741370c0616352e478f1dac106b47b36bdfa3eedb90cbd0715b2b"}
 {"name":"end_ongoing_spell","totalBytes":1264,"inputBytes":651,"outputBytes":0,"descriptionBytes":336,"definitionCount":0,"sha256":"e94065ef390404fb0858e5d5fa6d86b53f8cd2f6bc253a501995e6ac68cceed1"}
 {"name":"end_turn","totalBytes":1278,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"26b2038c7288d2543e0d7de48632375bf11182a6b449ce96bbe8436a08e65957"}

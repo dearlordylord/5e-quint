@@ -24,7 +24,6 @@ import type {
 import type {
   BattleActForm,
   BattleCreatureState,
-  BattleCreatureTrueForm,
   BattleShapeShiftForm,
   BattleState,
   BattleTurnResources,
@@ -49,7 +48,6 @@ import { statBlockCombatantFromTemplate } from "../stat-block-combatant-template
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { applyTemporaryHitPoints } from "./damage-apply.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import { battleWithoutMistCloudForms } from "./mist-cloud-form-end.ts";
 import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "./spell-condition-effects-helpers.ts";
@@ -91,6 +89,7 @@ export function battleWithShapeShiftedCreature(input: {
   });
   const { initialization, origin } = admission;
   const formHitPoints = initialization.maxHp;
+  const formGaveTemporaryHitPoints = target.tempHp <= formHitPoints;
   const { inLights, ...shared } = owner;
   const shifted: BattleCreatureState = {
     ...shared,
@@ -106,15 +105,14 @@ export function battleWithShapeShiftedCreature(input: {
     size: initialization.size,
     ammunitionStocks: [],
     activeOngoingFeatureOccurrences: new Map(),
-    tempHp: applyTemporaryHitPoints(target, formHitPoints).tempHp,
+    tempHp: formGaveTemporaryHitPoints ? formHitPoints : target.tempHp,
     trueForm: {
       origin: owner.origin,
       armorClass: owner.armorClass,
       size: owner.size,
       ammunitionStocks: owner.ammunitionStocks,
       ...optionalProperty("inLights", inLights),
-      formTemporaryHitPoints:
-        target.tempHp > formHitPoints ? null : formHitPoints,
+      formGaveTemporaryHitPoints,
     },
   };
   return battleWithTurnResourcesOfCurrentForm({
@@ -255,21 +253,27 @@ export function battleWithShapeShiftOfAct(
       ...shared,
       ...statistics,
       activeEffects: [...creature.activeEffects, effect],
-      trueForm: { ...formStatistics(creature), formTemporaryHitPoints: null },
+      trueForm: {
+        ...formStatistics(creature),
+        formGaveTemporaryHitPoints: false,
+      },
     },
   );
 }
 
 /**
- * The battle without the forms that are over: their creature died or has no
- * Temporary Hit Points left, or their effect ended with the casting. Any
- * procedure can do either, so this runs whenever one stops.
+ * The battle without the forms that are over: their creature died, or a Beast's
+ * has no Temporary Hit Points left, or their effect ended with the casting. Any
+ * procedure can do these, so this runs whenever one stops.
  */
 export function battleWithoutEndedShapeShifts(state: BattleState): BattleState {
   let current = state;
-  for (const { combatantId, trueForm } of state.combatants.values()) {
-    if (trueForm === undefined) continue;
-    current = battleWithSettledShapeShift(current, combatantId);
+  for (const creature of state.combatants.values()) {
+    const { combatantId, trueForm } = creature;
+    if (zeroHpLifecycleIsTerminal(creature))
+      current = battleWithoutMistCloudForms(current, combatantId);
+    if (trueForm !== undefined)
+      current = battleWithSettledShapeShift(current, combatantId);
   }
   return battleWithTurnResourcesOfCurrentForm(
     battleWithGrapplesOfCurrentForms(
@@ -333,33 +337,7 @@ function battleWithSettledShapeShift(
   }
   if (creature.tempHp === 0 || zeroHpLifecycleIsTerminal(creature))
     return battleWithoutSpellShapeShift(state, creatureId);
-  return battleWithFormTemporaryHitPointsLeft(
-    state,
-    creature,
-    creature.trueForm,
-  );
-}
-
-function battleWithFormTemporaryHitPointsLeft(
-  state: BattleState,
-  creature: BattleCreatureState,
-  trueForm: BattleCreatureTrueForm,
-): BattleState {
-  const { formTemporaryHitPoints } = trueForm;
-  if (
-    formTemporaryHitPoints === null ||
-    formTemporaryHitPoints === creature.tempHp
-  )
-    return state;
-  // Temporary Hit Points only go up when others replace them.
-  return battleWithCreature(state, {
-    ...creature,
-    trueForm: {
-      ...trueForm,
-      formTemporaryHitPoints:
-        creature.tempHp > formTemporaryHitPoints ? null : creature.tempHp,
-    },
-  });
+  return state;
 }
 
 /**

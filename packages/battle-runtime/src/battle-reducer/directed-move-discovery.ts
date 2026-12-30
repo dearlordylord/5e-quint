@@ -241,6 +241,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   pickUpWeaponToCarry: false,
   changeWeaponAfterAttack: false,
   consumeHeldPotion: false,
+  endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
   rollHeldItemDestruction: false,
   changeWeaponGrip: false,

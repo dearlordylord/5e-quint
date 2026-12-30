@@ -138,6 +138,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   // With no action there is no attack, so no weapon change after one.
   changeWeaponAfterAttack: true,
   consumeHeldPotion: true,
+  endMistCloudFormWithBonusAction: true,
   activateHeldItemCharge: true,
   // The item rolls, not the creature.
   rollHeldItemDestruction: false,

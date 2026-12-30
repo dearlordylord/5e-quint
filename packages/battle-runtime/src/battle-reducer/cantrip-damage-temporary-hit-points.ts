@@ -16,6 +16,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
+import { creatureWithOtherTemporaryHitPoints } from "../active-effect/assumed-form.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
   BattleCantripDamageTemporaryHitPointsRecipientFill,
@@ -33,6 +34,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../character-class-level.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -323,17 +325,14 @@ function grantToRecipient(
   recipient: BattleCreatureState,
   answered: Set<string>,
 ): CantripDamageTemporaryHitPointsSettlement {
-  const granted = (tempHp: Hp): CantripDamageTemporaryHitPointsSettlement => ({
+  const granted = (): CantripDamageTemporaryHitPointsSettlement => ({
     tag: "settled",
-    state: {
-      ...cast.state,
-      combatants: new Map(cast.state.combatants).set(recipient.combatantId, {
-        ...recipient,
-        tempHp,
-      }),
-    },
+    state: battleWithCreature(
+      cast.state,
+      creatureWithOtherTemporaryHitPoints(recipient, grant.temporaryHitPoints),
+    ),
   });
-  if (recipient.tempHp === 0) return granted(grant.temporaryHitPoints);
+  if (recipient.tempHp === 0) return granted();
   const hole = temporaryHitPointChoiceHole(cast, grant, recipient);
   const choice = cast.fills.choices.find(
     (candidate) => candidate.holeId === hole.holeId,
@@ -345,11 +344,9 @@ function grantToRecipient(
     };
   }
   answered.add(String(hole.holeId));
-  return granted(
-    choice.value === "replaceWithGranted"
-      ? grant.temporaryHitPoints
-      : recipient.tempHp,
-  );
+  return choice.value === "replaceWithGranted"
+    ? granted()
+    : { tag: "settled", state: cast.state };
 }
 
 function temporaryHitPointChoiceHole(
