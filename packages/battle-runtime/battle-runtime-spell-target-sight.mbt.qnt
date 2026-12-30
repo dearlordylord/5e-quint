@@ -77,9 +77,10 @@ module battleRuntimeSpellTargetSightMbt {
     nondet hasSpatialFacts = Set(true, false).oneOf()
     nondet distanceFeet = Set(5, 30, 35, 65, 125).oneOf()
     nondet totalCover = Set(true, false).oneOf()
-    nondet hasSightLine = Set(true, false).oneOf()
-    nondet illumination = Set("brightLight", "dimLight", "darkness").oneOf()
-    nondet obscuredBy = Set("none", "magicalDarkness", "heavyObscurement").oneOf()
+    // What lies between the two, or the light at the target: one at a time, so
+    // that short random traces reach a plain view at each distance too. The
+    // combinations belong to battle-runtime-observer-sight-decision.mbt.qnt.
+    nondet view = Set("plain", "wall", "dimLight", "darkness", "magicalDarkness", "heavyObscurement").oneOf()
     val facts: ObserverSightFacts = {
       observerBlinded: casterBlinded,
       observerUnconscious: false,
@@ -98,9 +99,9 @@ module battleRuntimeSpellTargetSightMbt {
       spatial: {
         distanceFeet: distanceFeet,
         totalCover: totalCover,
-        hasSightLine: hasSightLine,
-        illumination: illumination,
-        obscuredBy: obscuredBy,
+        hasSightLine: view != "wall",
+        illumination: if (view == "dimLight" or view == "darkness") view else "brightLight",
+        obscuredBy: if (view == "magicalDarkness" or view == "heavyObscurement") view else "none",
         sharedSurfaceContact: false,
         observerTouchingStone: false,
       },

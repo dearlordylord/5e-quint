@@ -25,6 +25,7 @@ import {
   quintVariantValue,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import {
   senseFeature,
@@ -66,8 +67,24 @@ type Projection =
       readonly answer: Answer;
     };
 
-const ILLUMINATIONS = ["brightLight", "dimLight", "darkness"] as const;
-const OBSCURERS = ["none", "magicalDarkness", "heavyObscurement"] as const;
+/** What lies between the two, or the light at the target. */
+const VIEWS = {
+  plain: { hasSightLine: true, illumination: "brightLight" },
+  wall: { hasSightLine: false, illumination: "brightLight" },
+  dimLight: { hasSightLine: true, illumination: "dimLight" },
+  darkness: { hasSightLine: true, illumination: "darkness" },
+  magicalDarkness: {
+    hasSightLine: true,
+    illumination: "brightLight",
+    obscuredBy: "magicalDarkness",
+  },
+  heavyObscurement: {
+    hasSightLine: true,
+    illumination: "brightLight",
+    obscuredBy: "heavyObscurement",
+  },
+} satisfies Readonly<Record<string, ObserverSightLineFacts>>;
+type View = keyof typeof VIEWS;
 
 const driverSchema = {
   init: {},
@@ -82,9 +99,14 @@ const driverSchema = {
     hasSpatialFacts: mbtPickSchemas.bool,
     distanceFeet: mbtPickSchemas.int,
     totalCover: mbtPickSchemas.bool,
-    hasSightLine: mbtPickSchemas.bool,
-    illumination: mbtPickSchemas.stringLiteral(...ILLUMINATIONS),
-    obscuredBy: mbtPickSchemas.stringLiteral(...OBSCURERS),
+    view: mbtPickSchemas.stringLiteral(
+      "plain",
+      "wall",
+      "dimLight",
+      "darkness",
+      "magicalDarkness",
+      "heavyObscurement",
+    ),
   },
 } as const;
 
@@ -99,9 +121,7 @@ type Picks = {
   readonly hasSpatialFacts: boolean;
   readonly distanceFeet: number;
   readonly totalCover: boolean;
-  readonly hasSightLine: boolean;
-  readonly illumination: (typeof ILLUMINATIONS)[number];
-  readonly obscuredBy: (typeof OBSCURERS)[number];
+  readonly view: View;
 };
 
 /** The battle in which the picks hold, on the caster's turn. */
@@ -192,13 +212,7 @@ function chosenTarget(picks: Picks): Projection {
                   cover: picks.totalCover
                     ? ("total" as const)
                     : ("none" as const),
-                  targetSightFacts: {
-                    hasSightLine: picks.hasSightLine,
-                    illumination: picks.illumination,
-                    ...(picks.obscuredBy === "none"
-                      ? {}
-                      : { obscuredBy: picks.obscuredBy }),
-                  },
+                  targetSightFacts: VIEWS[picks.view],
                 }
               : {}),
           },
@@ -270,9 +284,7 @@ const PLAIN: Picks = {
   hasSpatialFacts: false,
   distanceFeet: 30,
   totalCover: false,
-  hasSightLine: true,
-  illumination: "brightLight",
-  obscuredBy: "none",
+  view: "plain",
 };
 
 describe("spell target sight MBT parity", () => {
@@ -298,9 +310,9 @@ describe("spell target sight MBT parity", () => {
       "OfferedFactsRequired",
       "AsksForFacts",
     ]);
-    expect(
-      chosen({ hasSpatialFacts: true, obscuredBy: "heavyObscurement" }),
-    ).toEqual(["OfferedFactsOptional", "NotSeen"]);
+    expect(chosen({ hasSpatialFacts: true, view: "heavyObscurement" })).toEqual(
+      ["OfferedFactsOptional", "NotSeen"],
+    );
     expect(chosen({ hasSpatialFacts: true, distanceFeet: 125 })).toEqual([
       "OfferedFactsOptional",
       "OutOfReach",
