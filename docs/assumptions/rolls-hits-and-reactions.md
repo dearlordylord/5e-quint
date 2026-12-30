@@ -796,3 +796,34 @@ smother after the hit settles and before damage is rolled:
 "Tarrasque" do not specify smother-choice timing, off-turn attack availability
 while grappling, or whether a creature barred from teleporting can still spend a
 slot on a failing teleport.
+
+## A216: The turn's owner orders one damage to several creatures only when the order matters
+
+**Assumption:** When one damage hurts several creatures, each is damaged on what
+the damage before it left, and what it owes for that damage (a Concentration
+save, a repeated save, a drop to 0 Hit Points, the share of a Warding Bond)
+belongs to it. The battle asks the creature whose turn it is for the order, also
+when a Reaction dealt the damage. It asks only if, for some way in which the dice
+and choices fall, another order ends differently, and it names only the creatures
+for which it does. The others keep their place in the table's list.
+
+- Each creature still makes its own save. A save with another DC or another added
+  die counts as another roll, so a Bless that the first save can end makes the
+  order matter for a creature that saves with it.
+- Two saves of one creature, for its own damage and for what it shares, don't
+  raise the question: its Concentration lasts only if both succeed.
+- A creature that the damage drops makes no save to keep its Concentration. If it
+  can choose to stay up instead (Relentless Endurance), the save is asked first.
+- Dimension Door's blocked arrival always asks (A172).
+
+**Rules basis / gap:** `rules-glossary.md`, "Simultaneous Effects" gives the order
+to the person whose turn it is, and says nothing of an order without consequence.
+"Concentration" ends it "if you have the Incapacitated condition or you die".
+`playing-the-game.md`, "Damage against Multiple Targets" rolls the damage once and
+doesn't say whether what the damage to one creature ends still protects the next.
+
+**Implementation limit:** The battle compares what it knows. A bonus that only the
+table adds to a save, such as an Aura of Protection that ends when its Paladin
+drops, doesn't raise the question. The Resistance cantrip's die is tried at 1 and
+4, and a chain of more than one creature's damage before the pair isn't searched.
+Reactions to the damage follow in the order of the damages.

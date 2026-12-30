@@ -28,6 +28,8 @@
 // Out of scope: Warding Bond, Protection from Energy and Relentless Endurance,
 // which battle-runtime-damage-to-several-creatures.mbt.qnt has.
 module battleRuntimeDamageOrderMbt {
+  import battleRuntimeLinkedDefenseDamageShare.* from "./battle-runtime-linked-defense-damage-share"
+
   type Who = Blesser | Holder | Bystander
   type Hit = { who: Who, damage: int }
 
@@ -78,9 +80,7 @@ module battleRuntimeDamageOrderMbt {
   }
 
   pure def afterHit(table: Table, hit: Hit, keepsSpell: bool): Table = {
-    val left =
-      if (hit.damage >= hitPoints(table, hit.who)) 0
-      else hitPoints(table, hit.who) - hit.damage
+    val left = hitPointsAfterLinkedDamage(hitPoints(table, hit.who), hit.damage)
     val still = concentrates(table, hit.who) and keepsSpell and left > 0
     match hit.who {
       | Blesser => { ...table, blesserHitPoints: left, blesserConcentrates: still }

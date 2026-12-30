@@ -2853,6 +2853,12 @@
           "ownerPath": "packages/battle-runtime/src/damage-to-several-creatures.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-damage-to-several-creatures.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/damage-order.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-damage-order.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-warding-bond-linked-effect"],
@@ -2870,7 +2876,8 @@
         "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-damage-to-several-creatures.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-damage-to-several-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-event.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Warding Bond"],
@@ -13659,19 +13666,21 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
-        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+        "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING"
       ],
       "followUpTaskIds": [],
       "holeKind": "simultaneousDamageOrder",
       "id": "BattleSimultaneousDamageOrderHole",
-      "reason": "When one effect damages several creatures at the same time, the player whose turn it is orders the damages. Dimension Door's blocked arrival asks it for its two travellers; its obligation owns what each order comes to.",
+      "reason": "When one effect damages several creatures at the same time, the player whose turn it is orders the damages. Dimension Door's blocked arrival asks it for its two travellers; its obligation owns what each order comes to. Other damage of one roll asks it only when the order changes how the damage ends, and the linked-damage obligation owns that.",
       "subject": "battle-hole-family"
     },
     {
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
-        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"
+        "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
+        "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING"
       ],
       "fillKind": "simultaneousDamageOrder",
       "followUpTaskIds": [],

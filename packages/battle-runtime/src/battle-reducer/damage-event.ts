@@ -1,9 +1,10 @@
 // One event that damages creatures: who takes it first, and what each owes for it.
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING
 //
 // SRD 5.2.1, rules-glossary.md, "Simultaneous Effects": "If two or more things
 // happen at the same time on a turn, the person at the game table—player or
 // GM—whose turn it is decides the order in which those things happen." Each
-// creature is damaged on what the damage before it left (ASSUMPTIONS.md A172).
+// creature is damaged on what the damage before it left (ASSUMPTIONS.md A216).
 import {
   holeId,
   holeInstanceKey,
@@ -153,10 +154,12 @@ function creaturesWhoseOrderMatters<Creature extends Damaged, Result>(
 ): readonly Creature[] {
   const { state, creatures } = event;
   const linkedIn = (battle: BattleState, among: readonly Creature[]) =>
-    among.filter((one) =>
-      among.some(
-        (other) => other !== one && !endAlike(event, battle, one, other),
-      ),
+    among.flatMap((one, index) =>
+      among
+        .slice(index + 1)
+        .flatMap((other) =>
+          endAlike(event, battle, one, other) ? [] : [one, other],
+        ),
     );
   const linked = new Set(linkedIn(state, creatures));
   // What one of them ends can make the order of two others matter.

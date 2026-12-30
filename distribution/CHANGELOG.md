@@ -46,6 +46,16 @@
   the hole's `damagedIds` in the order they take the damage. The first hole's
   `damageTakenReactionRequests` ask for what the companion needs to react to
   that damage, with Retaliation for example.
+- Fixed: when one damage hurts several creatures and the order can change how it
+  ends, the battle asks for it with `simultaneousDamageOrder`. Before, the order
+  in which the table listed the creatures decided, and nobody was told. An
+  example is a Cleric who concentrates on Bless and an ally who saves with it. It
+  can come after the damage roll of any spell or Breath Weapon that damages
+  several creatures. `actorId` is the creature whose turn it is. `damagedIds`
+  names only the creatures for whom the order matters (ASSUMPTIONS A216).
+- Changed: a creature that the damage drops to 0 Hit Points is no longer asked for
+  a Concentration save, whose result changed nothing. It still is if it can choose
+  to stay up, for example with Relentless Endurance.
 - Breaking: the result's `teleports` can hold a second kind of outcome,
   `accompaniedTeleportation`, with `casterId`, `travellerId` and `destinationId`.
   `selfTeleport` is unchanged.

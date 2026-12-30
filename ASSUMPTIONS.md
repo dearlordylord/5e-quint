@@ -61,6 +61,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A145](docs/assumptions/rolls-hits-and-reactions.md#a145-when-the-attack-a-hit-grants-can-be-made): When the attack a hit grants can be made
 - [A154](docs/assumptions/rolls-hits-and-reactions.md#a154-how-an-attached-monster-moves-comes-off-and-suffocates-its-target): How an attached monster moves, comes off and suffocates its target
 - [A158](docs/assumptions/rolls-hits-and-reactions.md#a158-when-a-rug-smothers-its-target-and-what-a-grapple-against-teleporting-stops): When a rug smothers its target, and what a grapple against teleporting stops
+- [A216](docs/assumptions/rolls-hits-and-reactions.md#a216-the-turns-owner-orders-one-damage-to-several-creatures-only-when-the-order-matters): The turn's owner orders one damage to several creatures only when the order matters
 
 ## [Space, Sight, Movement, and Areas](docs/assumptions/space-sight-movement-and-areas.md)
 
