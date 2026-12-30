@@ -417,6 +417,7 @@ type PendingTransactionOperation =
   | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput);
 
 type PendingTransactionReplay<Session> = {
+  readonly ordinaryAttackCore?: true;
   readonly rootSession: Session;
   readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
 };
@@ -642,6 +643,7 @@ export function retainBattleRuntimeContinuation(
     return Result.fail("The pending Battle transaction has no owning inputs.");
   const pending = layer(data);
   const pendingReplay = {
+    ...optionalProperty("ordinaryAttackCore", replay.ordinaryAttackCore),
     rootSession: sessionIndex(replay.rootSession),
     operations: replay.operations,
   };
@@ -2157,9 +2159,7 @@ export function restoreBattleRuntimeContinuation(
         );
       return Result.succeed(built.success.data);
     }
-    function restoreLayer(
-      retained: RetainedTransactionLayer,
-    ): Result.Result<BattlePendingTransactionData, string> {
+    function restoreLayerHeader(retained: RetainedTransactionLayer) {
       return Result.gen(function* () {
         const { baseSession, currentSession } =
           yield* restoreLayerSessions(retained);
@@ -2179,6 +2179,24 @@ export function restoreBattleRuntimeContinuation(
             "Saved paid extra attack checkpoint differs from its owning attack transaction.",
           );
 
+        return { baseSession, currentSession };
+      });
+    }
+    function validateLayerChain(
+      retained: RetainedTransactionLayer,
+    ): Result.Result<void, string> {
+      return Result.gen(function* () {
+        yield* restoreLayerHeader(retained);
+        if (retained.completion.parent !== null)
+          yield* validateLayerChain(retained.completion.parent);
+      });
+    }
+    function restoreLayer(
+      retained: RetainedTransactionLayer,
+    ): Result.Result<BattlePendingTransactionData, string> {
+      return Result.gen(function* () {
+        const { baseSession, currentSession } =
+          yield* restoreLayerHeader(retained);
         const completion = yield* restoreLayerCompletion(retained.completion);
         const frontier = yield* restoreLayerFrontier(
           retained,
@@ -2195,11 +2213,26 @@ export function restoreBattleRuntimeContinuation(
       });
     }
     if (continuation.pending !== null) {
-      const { rootSession, operations } = yield* restorePendingReplayRoot(
-        continuation.pendingReplay,
-        sessions,
-        session,
-      );
+      const { rootSession, operations, ordinaryAttackCore } =
+        yield* restorePendingReplayRoot(
+          continuation.pendingReplay,
+          sessions,
+          session,
+        );
+      if (ordinaryAttackCore === true) {
+        yield* validateLayerChain(continuation.pending);
+        if (sessions[continuation.pending.currentSession] !== session)
+          return yield* Result.fail(
+            "The saved pending transaction belongs to a different session.",
+          );
+        return yield* replayPendingTransaction({
+          continuation,
+          rootSession,
+          operations,
+          ordinaryAttackCore,
+          ...optionalProperty("statBlockCatalog", statBlockCatalog),
+        });
+      }
       const pending = yield* restoreLayer(continuation.pending);
       if (pending.currentSession !== session)
         return yield* Result.fail(
@@ -2243,10 +2276,20 @@ function restorePendingReplayRoot(
     return Result.fail(
       "Saved pending Battle transaction did not start at a settled point.",
     );
-  return Result.succeed({ rootSession, operations: replay.operations });
+  if (
+    replay.ordinaryAttackCore !== undefined &&
+    replay.ordinaryAttackCore !== true
+  )
+    return Result.fail("Saved transaction implementation is unavailable.");
+  return Result.succeed({
+    rootSession,
+    operations: replay.operations,
+    ...optionalProperty("ordinaryAttackCore", replay.ordinaryAttackCore),
+  });
 }
 
 function replayPendingTransaction(input: {
+  readonly ordinaryAttackCore?: true;
   readonly continuation: BattleRuntimeContinuation;
   readonly rootSession: BattleRuntimeSession;
   readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
@@ -2275,6 +2318,7 @@ function replayPendingTransaction(input: {
             session,
             transaction,
             isReplay: true,
+            ...optionalProperty("ordinaryAttackCore", input.ordinaryAttackCore),
             ...catalog,
           });
     if (step.tag !== "needsHoles")
@@ -2631,6 +2675,7 @@ function sameOwnedPendingReplay(
     (left !== undefined &&
       right !== undefined &&
       left.rootSession === right.rootSession &&
+      left.ordinaryAttackCore === right.ordinaryAttackCore &&
       sameReplayInputs(left.operations, right.operations))
   );
 }
@@ -2894,6 +2939,7 @@ function completionForSubject(
 
 function rememberPendingTransactionStep(
   input: {
+    readonly ordinaryAttackCore?: true;
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
   },
@@ -2912,6 +2958,7 @@ function rememberPendingTransactionStep(
     input.session,
     input.transaction,
     operation,
+    input.ordinaryAttackCore,
   );
   if (replay !== undefined) pendingTransactionReplay.set(next, replay);
   return result;
@@ -2921,6 +2968,7 @@ function appendPendingReplayOperation(
   session: BattleRuntimeSession,
   transaction: BattlePendingTransaction | null,
   operation: PendingTransactionOperation,
+  ordinaryAttackCore?: true,
 ): PendingTransactionReplay<BattleRuntimeSession> | undefined {
   const previous =
     transaction === null
@@ -2931,6 +2979,10 @@ function appendPendingReplayOperation(
   const operations: ReadonlyNonEmptyArray<PendingTransactionOperation> =
     previous === undefined ? [owned] : [...previous.operations, owned];
   return {
+    ...optionalProperty(
+      "ordinaryAttackCore",
+      previous?.ordinaryAttackCore ?? ordinaryAttackCore,
+    ),
     rootSession: previous?.rootSession ?? session,
     operations: Object.freeze(operations),
   };
@@ -2986,23 +3038,42 @@ function settleTransactionOperation(
       );
     }
   }
+  const ordinaryAttackCore =
+    input.transaction === null
+      ? input.ordinaryAttackCore
+      : (pendingTransactionReplay.get(input.transaction)?.ordinaryAttackCore ??
+        input.ordinaryAttackCore);
+  const ownedInput = {
+    ...input,
+    ...optionalProperty("ordinaryAttackCore", ordinaryAttackCore),
+  };
   const resolution = rebaseResolutionToSession(
     resolveOperation({
-      ...input,
+      ...ownedInput,
       operation: operationAdmission.operation,
       pendingData: transactionValidation.success,
     }),
     input.session,
   );
-  return rememberPendingTransactionStep(
-    input,
+  const result = rememberPendingTransactionStep(
+    ownedInput,
     operationAdmission.operation,
     settleValidatedBattleRuntimeResolution({
-      ...input,
+      ...ownedInput,
       resolution,
       pendingData: transactionValidation.success,
     }),
   );
+  if (
+    ordinaryAttackCore === true &&
+    input.transaction !== null &&
+    (result.tag === "settled" ||
+      ((result.tag === "needsHoles" || result.tag === "invalid") &&
+        result.transaction !== null &&
+        result.transaction !== input.transaction))
+  )
+    battlePendingTransactionData.delete(input.transaction);
+  return result;
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */

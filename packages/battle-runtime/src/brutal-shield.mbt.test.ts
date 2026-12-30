@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import * as orderedHit from "./ordered-hit.ts";
 import * as attackResolution from "./battle-reducer/attack-resolution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
@@ -11,7 +12,11 @@ import {
 import { expect, test, vi, afterEach } from "vitest";
 import * as brutal from "./battle-reducer/brutal-strike-attack-roll.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import {
+  settleBattleRuntimeTransaction,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import {
   castReactionSpell,
   reopenedCast,
@@ -486,49 +491,125 @@ test("D1 client copy cannot corrupt the original Core continuation", () => {
   ).not.toContain("ordinaryAttackExecution");
 });
 
-test("D2 foreign Core token cannot answer the original Shield window", () => {
-  const original = table(false, true);
-  const foreign = table(false, true);
-  original.roll(15);
-  foreign.roll(15);
-  const pending = original.pending();
-  const result = settleBattleRuntimeTransaction({
-    ...pending,
-    transaction: foreign.pending().transaction,
-    operation: original.shieldOperation(),
-    ordinaryAttackCore: true,
-  });
-  expect(result).toMatchObject({
-    tag: "defect",
-    issue: { tag: "transactionSessionMismatch" },
-  });
-  original.shield();
-  original.damage();
-  expect(original.project()).toMatchObject({ phase: "done", hp: 191, slot: 1 });
-});
+test.each([false, true])(
+  "D2 foreign Core token cannot answer the original Shield window, restored=%s",
+  (saved) => {
+    const original = table(saved, true);
+    const foreign = table(saved, true);
+    original.roll(15);
+    foreign.roll(15);
+    const pending = original.pending();
+    const result = settleBattleRuntimeTransaction({
+      ...pending,
+      transaction: foreign.pending().transaction,
+      operation: original.shieldOperation(),
+      ordinaryAttackCore: true,
+    });
+    expect(result).toMatchObject({
+      tag: "defect",
+      issue: { tag: "transactionSessionMismatch" },
+    });
+    original.shield();
+    original.damage();
+    expect(original.project()).toMatchObject({
+      phase: "done",
+      hp: 191,
+      slot: 1,
+    });
+  },
+);
 
-test("D2 consumed Shield return cannot run again on its original Core owner", () => {
-  const battle = table(false, true);
-  battle.roll(15);
-  const pending = battle.pending();
-  const operation = battle.shieldOperation();
-  battle.shield();
-  battle.damage();
-  const result = settleBattleRuntimeTransaction({
-    ...pending,
-    operation,
-    ordinaryAttackCore: true,
-  });
-  expect(result).toMatchObject({
-    tag: "defect",
-    issue: { tag: "foreignTransaction" },
-  });
-  expect(battle.project()).toMatchObject({
-    phase: "done",
-    hp: 191,
-    slot: 1,
-    reaction: false,
-    brutal: "spent",
-    actionSpent: true,
-  });
-});
+test.each([false, true])(
+  "D2 consumed Shield return cannot run again on its original Core owner, restored=%s",
+  (saved) => {
+    const battle = table(saved, true);
+    battle.roll(15);
+    const pending = battle.pending();
+    const operation = battle.shieldOperation();
+    battle.shield();
+    battle.damage();
+    const result = settleBattleRuntimeTransaction({
+      ...pending,
+      operation,
+      ordinaryAttackCore: true,
+    });
+    expect(result).toMatchObject({
+      tag: "defect",
+      issue: { tag: "foreignTransaction" },
+    });
+    expect(battle.project()).toMatchObject({
+      phase: "done",
+      hp: 191,
+      slot: 1,
+      reaction: false,
+      brutal: "spent",
+      actionSpent: true,
+    });
+  },
+);
+
+test.each(["accepted-roll", "reaction-cost"] as const)(
+  "D2 Core restoration rejects changed %s in the owning history",
+  (changed) => {
+    const battle = table(false, true);
+    battle.roll(15);
+    battle.shield();
+    const pending = battle.pending();
+    const retained = retainBattleRuntimeContinuation(
+      pending.session,
+      pending.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const saved = retained.success;
+    if (saved.pending === null)
+      throw new Error("Expected the attack's damage question.");
+    let changedSave = saved;
+    if (changed === "accepted-roll") {
+      expect(
+        saved.pending.fills.some((fill) => fill.kind === "attackRoll"),
+      ).toBe(true);
+      changedSave = {
+        ...saved,
+        pending: {
+          ...saved.pending,
+          fills: saved.pending.fills.filter(
+            (fill) => fill.kind !== "attackRoll",
+          ),
+        },
+      };
+    } else {
+      changedSave = {
+        ...saved,
+        sessions: saved.sessions.map((session, index) => {
+          if (index !== saved.currentSession) return session;
+          const caster = session.state.combatants.get(wizardId);
+          if (caster === undefined) throw new Error("Expected Shield caster.");
+          expect(caster.reactionAvailable).toBe(false);
+          return {
+            ...session,
+            state: {
+              ...session.state,
+              combatants: new Map(session.state.combatants).set(wizardId, {
+                ...caster,
+                reactionAvailable: true,
+              }),
+            },
+          };
+        }),
+      };
+    }
+    expect(
+      Result.isFailure(restoreBattleRuntimeContinuation(changedSave)),
+    ).toBe(true);
+    expect(Result.isSuccess(restoreBattleRuntimeContinuation(saved))).toBe(
+      true,
+    );
+    battle.damage();
+    expect(battle.project()).toMatchObject({
+      phase: "done",
+      hp: 191,
+      slot: 1,
+      reaction: false,
+    });
+  },
+);
