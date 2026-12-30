@@ -91,11 +91,10 @@ export function triggeredReactionSpellChoices(
         : frame.trigger === "creatureFalls"
           ? fallingCreatureMitigationTriggerReactors(frame)
           : spellCastTriggerReactors(frame);
-  // A published rule says by itself whom the event concerns.
-  const reactorIds =
-    rules === undefined ? nativeReactorIds : [...state.combatants.keys()];
-  return reactorIds.flatMap(
-    (reactorId): readonly BattleInterruptProcedureChoice[] => {
+  const answering = answeringReactionSpells(frame, nativeReactorIds, rules);
+  return answering
+    .reactorIds(state)
+    .flatMap((reactorId): readonly BattleInterruptProcedureChoice[] => {
       const reactor = state.combatants.get(reactorId);
       if (
         !isCharacterBattleCreatureState(reactor) ||
@@ -115,15 +114,7 @@ export function triggeredReactionSpellChoices(
               reactorId,
               executableInvocation,
             ) ||
-            !(rules?.publishes(executableInvocation) === true
-              ? rules.answer(frame, reactorId, executableInvocation) !==
-                undefined
-              : nativeReactorIds.includes(reactorId) &&
-                triggeredReactionSpellMatchesTrigger(
-                  executableInvocation,
-                  frame,
-                  reactorId,
-                ))
+            !answering.answers(executableInvocation, reactorId)
           ) {
             return [];
           }
@@ -189,8 +180,30 @@ export function triggeredReactionSpellChoices(
           ];
         },
       );
-    },
-  );
+    });
+}
+
+/**
+ * Which spells answer this window. A published rule says by itself whom the
+ * event concerns. Runtime says it for every other spell.
+ */
+function answeringReactionSpells(
+  frame: BattleInterruptCheckpointInput,
+  nativeReactorIds: readonly CombatantId[],
+  rules: RuleReactions | undefined,
+) {
+  return {
+    reactorIds: (state: BattleState): readonly CombatantId[] =>
+      rules === undefined ? nativeReactorIds : [...state.combatants.keys()],
+    answers: (
+      invocation: Parameters<typeof triggeredReactionSpellMatchesTrigger>[0],
+      reactorId: CombatantId,
+    ): boolean =>
+      rules?.publishes(invocation) === true
+        ? rules.answer(frame, reactorId, invocation) !== undefined
+        : nativeReactorIds.includes(reactorId) &&
+          triggeredReactionSpellMatchesTrigger(invocation, frame, reactorId),
+  };
 }
 
 /**

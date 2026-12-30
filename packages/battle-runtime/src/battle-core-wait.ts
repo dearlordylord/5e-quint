@@ -132,8 +132,9 @@ export function matchesCoreWaitWindow(
 /** The published rules that answer here, if this is the window they opened. */
 export function coreWaitWindowRules(
   checkpoint: BattleInterruptCheckpoint | null,
-  binding: CoreWaitBinding | undefined,
+  route: BattleProcedureRoute | undefined,
 ): RuleReactions | undefined {
+  const binding = route?.coreWaitBinding;
   return checkpoint !== null &&
     binding !== undefined &&
     matchesCoreWaitWindow(checkpoint, binding)

@@ -2136,7 +2136,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
               "rules",
               coreWaitWindowRules(
                 currentInterruptCheckpoint(input.state),
-                options.procedureRoute?.coreWaitBinding,
+                options.procedureRoute,
               ),
             ),
           },

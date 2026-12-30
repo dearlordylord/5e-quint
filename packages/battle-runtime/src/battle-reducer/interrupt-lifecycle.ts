@@ -606,10 +606,7 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
     input.state,
     input.frame,
     input.execution.battleObserverSenses,
-    coreWaitWindowRules(
-      input.frame,
-      input.execution.procedureRoute?.coreWaitBinding,
-    ),
+    coreWaitWindowRules(input.frame, input.execution.procedureRoute),
   ).filter(
     (choice) => !offeredResponders.has(interruptChoiceResponderId(choice)),
   );
