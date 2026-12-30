@@ -3929,6 +3929,14 @@ describe("Find Familiar lifecycle", () => {
             ],
           };
         }
+        // The touch drops the enemy, and is a melee attack: it could spare it.
+        if (hole.kind === "attackDamageDisposition") {
+          return {
+            kind: "attackDamageDisposition",
+            holeId: hole.holeId,
+            value: { kind: "ordinaryDamage" },
+          };
+        }
         return hole.kind === "attackRoll"
           ? rolledAttackFill(hole, { total: 20, naturalD20: 15 })
           : damageRollFillWithGroups(hole, [[1]]);
