@@ -61,12 +61,15 @@ type Battle = {
   /** A digest of the world this action began in and every accepted answer. */
   history: string;
   reading: Save["concentration"];
+  settings: HostOptions;
   tell: (fact: Fact) => void;
   kernel: Kernel<Question>;
 };
 export type HostOptions = Readonly<{
   /** Control: the kernel reads the rules as they were before this action. */
   readsOnlyWhatIsSaved?: boolean;
+  /** Control: a question is named by its cause alone. */
+  forgetsHistory?: boolean;
 }>;
 
 /** A battle whose rules this kernel applies, with the face of the prototype. */
@@ -79,7 +82,14 @@ export function battleWith(kernelOf: KernelOf, settings: HostOptions = {}) {
     const saved = structuredClone(world.rules);
     const decoded = decodeAll(rules);
     const battle: Battle = {
-      ...{ world, history, tell, rules: decoded, reading: concentration },
+      ...{
+        world,
+        history,
+        tell,
+        rules: decoded,
+        reading: concentration,
+        settings,
+      },
       kernel: kernelOf(
         decoded,
         hostOf(
@@ -223,8 +233,8 @@ function hostOf(
 }
 
 /** What was accepted before it, then its cause and its decider. */
-const idOf = ({ history }: Battle, cause: Path, decider: Id) =>
-  text([history, ...cause, ["of", decider]]);
+const idOf = ({ history, settings }: Battle, cause: Path, decider: Id) =>
+  text([settings.forgetsHistory ? "" : history, ...cause, ["of", decider]]);
 const unless = (problem: string | undefined) => {
   if (problem !== undefined) throw new Refused(problem);
 };

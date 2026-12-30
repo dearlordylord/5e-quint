@@ -111,6 +111,9 @@ const asked: readonly Control[] = [
   },
 ];
 
+/** Then a question says only which clause of which rule asks it. */
+const NO_CAUSE: Patch = ["path: [...event.path, [", "path: [["];
+
 /** One law less in each. */
 const laws: readonly Control[] = [
   kernel("ordered-hit's own order: every order is asked", "uncanny-dodge", [
@@ -185,10 +188,12 @@ const laws: readonly Control[] = [
     "(isOver(instance) && onlyEndsItself(operations))",
     "false",
   ]),
-  kernel("a question does not say what caused it", "frozen wrong answers", [
-    "path: [...event.path, [",
-    "path: [[",
-  ]),
+  {
+    what: "neither the battle's history nor the event names a question",
+    noticedBy: "frozen wrong answers",
+    core: () =>
+      asCore(brokenKernel("no cause", [NO_CAUSE]), { forgetsHistory: true }),
+  },
 ];
 
 /** What a control changes: every scene and check that notices. */
@@ -235,6 +240,15 @@ export function checkControls(
       `${what}. Noticed by ${noticedBy} and ${seen.length - 1} more, ${ids.length} of them law scenes`,
     );
   }
+  // Either half of a name is enough to refuse the frozen wrong answers.
+  for (const [what, core] of [
+    ["the event", asCore(brokenKernel("no cause", [NO_CAUSE]))],
+    ["the history", asCore(kernelOf, { forgetsHistory: true })],
+  ] as const)
+    report(
+      others[0].judge(core),
+      `questions without ${what} are noticed only by ${noticing(core).join(", ") || "nothing"}`,
+    );
   const scenes = [...needed].toSorted();
   report(
     undefined,
