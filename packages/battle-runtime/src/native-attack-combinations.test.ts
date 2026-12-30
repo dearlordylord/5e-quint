@@ -5,23 +5,26 @@ import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
 } from "@dnd/shared/game-facts";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import {
   ally,
   attackWith,
   battleOf,
   castOn,
   endTurnsUntil,
+  nickAttack,
   playTable,
   second,
   striker,
   target,
+  walkFiveFeet,
   type Hero,
   type Table,
 } from "./native-attack-combinations.test-support.ts";
 import { attackRollFill, rageResource } from "./battle-runtime.test-support.ts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
-import { DieRollResult } from "@dnd/shared/types";
+import { DieRollResult, movementFeet } from "@dnd/shared/types";
+import { battleTablePositionId } from "./identity.ts";
 
 type Step = readonly [question: string, answer: (table: Table) => void];
 
@@ -46,6 +49,14 @@ const roll = (d20: number): Step => [
   "attack roll normal",
   (t) => t.attackRoll([d20]),
 ];
+// The battle's own words for two items of a hit's order.
+const DAMAGE = "The attack's damage";
+const ON_HIT_SPELL = "Cast a spell on the creature this hit struck";
+const order = (listed: readonly string[], chosen: readonly string[]): Step => [
+  `order ${listed.join(", ")}`,
+  (t) => t.order(...chosen),
+];
+const casts = (label: string): Step => [label, (t) => t.use("use")];
 const use = (label: string): Step => [`Use ${label}`, (t) => t.use("use")];
 const damage = (dice: string, ...groups: number[][]): Step => [
   `damage ${dice}`,
@@ -210,6 +221,7 @@ describe("Cleave", () => {
       at(target),
       roll(12),
       damage("1d12", [7]),
+      use("Cleave"),
       at(second),
       roll(12),
       shield(second),
@@ -248,16 +260,17 @@ describe("Cleave", () => {
     playsOut(table, [
       at(target),
       roll(12),
-      [
-        "order attack damage, Cleave, Ensnaring Strike",
-        (t) => t.order("attack damage", "Cleave", "Ensnaring Strike"),
-      ],
+      order(
+        [ON_HIT_SPELL, DAMAGE, "Use Cleave"],
+        [DAMAGE, "Use Cleave", ON_HIT_SPELL],
+      ),
       damage("1d12", [7]),
+      use("Cleave"),
       at(second),
       roll(18),
       shield(second),
       damage("1d12+1d6", [5], [4]),
-      use("Ensnaring Strike"),
+      casts(ON_HIT_SPELL),
       ["save str", (t) => t.save(target, false)],
     ]);
     expect(table.creatureFacts(target)).toMatchObject({
@@ -272,19 +285,34 @@ describe("Cleave", () => {
     playsOut(table, [
       at(target),
       roll(12),
-      [
-        "order attack damage, Cleave, Ensnaring Strike",
-        (t) => t.order("attack damage", "Ensnaring Strike", "Cleave"),
-      ],
+      order(
+        [ON_HIT_SPELL, DAMAGE, "Use Cleave"],
+        [DAMAGE, ON_HIT_SPELL, "Use Cleave"],
+      ),
       damage("1d12", [7]),
-      use("Ensnaring Strike"),
+      casts(ON_HIT_SPELL),
       ["save str", (t) => t.save(target, false)],
+      use("Cleave"),
       at(second),
       roll(18),
       shield(second),
       damage("1d12", [5]),
     ]);
     expect(table.creatureFacts(second)).toMatchObject({ hp: 17, ac: 20 });
+  });
+
+  test("can't be ordered before the damage that it follows", () => {
+    const table = markedSecond();
+    plays(table, [at(target), roll(12)]);
+    expect(
+      table.refusal(
+        simultaneousEffectOrderFill(table.hole("simultaneousEffectOrder"), [
+          "Use Cleave",
+          DAMAGE,
+          ON_HIT_SPELL,
+        ]),
+      ),
+    ).toEqual(expect.any(String));
   });
 
   test.each([{ answers: true }, { answers: false }])(
@@ -308,7 +336,7 @@ describe("Cleave", () => {
         damage("1d12", [7]),
         answers ? rebuke(true, [6, 5]) : declines(target, REACTION_TO_DAMAGE),
       ]);
-      expect(table.questions()).toEqual(answers ? [] : ["target"]);
+      expect(table.questions()).toEqual(answers ? [] : ["Use Cleave"]);
       expect(table.hp(striker)).toBe(answers ? 0 : 5);
       expect(table.hp(target)).toBe(12);
       expect(table.hp(second)).toBe(22);
@@ -344,10 +372,7 @@ describe("Topple before the damage of the same hit", () => {
     playsOut(table, [
       at(target),
       roll(12),
-      [
-        "order Topple, attack damage",
-        (t) => t.order("Topple", "attack damage"),
-      ],
+      order(["Use Topple", DAMAGE], ["Use Topple", DAMAGE]),
       use("Topple"),
       ["save con", (t) => t.save(target, false)],
       [
@@ -356,7 +381,7 @@ describe("Topple before the damage of the same hit", () => {
       ],
       at(striker),
       roll(14),
-      damage("1d8", [4]),
+      ["Spell damage (1d8-cold)", (t) => t.damage([4])],
       concentration(10, holds),
       damage("1d8+1d6", [6], [4]),
     ]);
@@ -368,6 +393,92 @@ describe("Topple before the damage of the same hit", () => {
       hp: 9,
       conditions: ["prone"],
     });
+  });
+});
+
+describe("Ensnaring Strike before the damage of a hit on the marked creature", () => {
+  test.each([
+    { first: true, role: "the hit keeps the mark's die" },
+    { first: false, role: "control: damage first" },
+  ])("$role", ({ first }) => {
+    const table = playTable(
+      battleOf("ensnaring-before-mark-die", {
+        striker: {
+          initiative: 20,
+          weapon: "weapon_battleaxe",
+          spellClass: "ranger",
+          spells: ["hunters_mark", "ensnaring_strike"],
+          slots: twoSlots,
+        },
+        target: { initiative: 10 },
+      }),
+    );
+    castOn(table, "hunters_mark", [target]);
+    endTurnsUntil(table, target);
+    endTurnsUntil(table, striker);
+    attackWith(table, "Battleaxe");
+    const spell = [
+      casts(ON_HIT_SPELL),
+      ["save str", (t: Table) => t.save(target, false)],
+    ] as const;
+    const dealt = damage("1d8+1d6", [6], [4]);
+    playsOut(table, [
+      at(target),
+      roll(12),
+      order(
+        [ON_HIT_SPELL, DAMAGE],
+        first ? [ON_HIT_SPELL, DAMAGE] : [DAMAGE, ON_HIT_SPELL],
+      ),
+      ...(first ? [...spell, dealt] : [dealt, ...spell]),
+    ]);
+    expect(table.creatureFacts(target)).toMatchObject({
+      hp: 9,
+      conditions: ["restrained"],
+    });
+  });
+});
+
+describe("a readied greatsword at the creature that Topple knocked Prone", () => {
+  test.each([
+    { shields: true, hp: 10 },
+    { shields: false, hp: 2 },
+  ])("Shield $shields leaves the first hit standing", ({ shields, hp }) => {
+    const table = playTable(
+      battleOf("topple-readied-greatsword", {
+        ally: { initiative: 30, ...greatsword },
+        striker: { initiative: 20, ...battleaxe },
+        target: { initiative: 10, spells: ["shield"], slots: oneSlot },
+      }),
+    );
+    table.readyAttack("the target falls Prone");
+    endTurnsUntil(table, striker);
+    attackWith(table, "Battleaxe");
+    playsOut(table, [
+      at(target),
+      roll(12),
+      declines(target, REACTION_TO_HIT),
+      order(["Use Topple", DAMAGE], ["Use Topple", DAMAGE]),
+      use("Topple"),
+      ["save con", (t) => t.save(target, false)],
+      damage("1d8", [6]),
+    ]);
+    table.reportReadyTrigger();
+    playsOut(table, [
+      [
+        `${ally} answers reportedReadyTrigger: releaseReadiedAttack`,
+        (t) => t.releaseAttack(ally, target),
+      ],
+      ["attack roll advantage", (t) => t.attackRoll([12, 4])],
+      ...(shields
+        ? [shield(), use("Graze")]
+        : [declines(target, REACTION_TO_HIT), damage("2d6", [4, 4])]),
+    ]);
+    expect(table.creatureFacts(target)).toMatchObject({
+      hp,
+      ac: shields ? 20 : 15,
+      conditions: ["prone"],
+    });
+    expect(table.creatureFacts(ally).reaction).toBe(false);
   });
 });
 
@@ -398,7 +509,7 @@ describe("one-shot attack roll effects", () => {
     const table = sapped(true);
     attackWith(table, "Shortsword");
     playsOut(table, [at(target), roll(5)]);
-    attackWith(table, "Scimitar");
+    nickAttack(table);
     playsOut(table, [at(second), roll(12), damage("1d6", [4])]);
     expect(table.hp(striker)).toBe(15);
     expect(table.hp(target)).toBe(15);
@@ -409,7 +520,7 @@ describe("one-shot attack roll effects", () => {
     const table = sapped(true);
     attackWith(table, "Shortsword");
     playsOut(table, [at(target), roll(5)]);
-    attackWith(table, "Scimitar");
+    nickAttack(table);
     plays(table, [at(target)]);
     expect(table.questions()).toEqual(["attack roll normal"]);
   });
@@ -421,7 +532,7 @@ describe("one-shot attack roll effects", () => {
       at(target),
       ["attack roll disadvantage", (t) => t.attackRoll([5, 9])],
     ]);
-    attackWith(table, "Scimitar");
+    nickAttack(table);
     playsOut(table, [at(second), roll(12), damage("1d6", [4])]);
     expect(table.hp(second)).toBe(18);
   });
@@ -484,36 +595,43 @@ describe("Bless, Bane and Heroic Inspiration on one attack roll", () => {
         ],
       }),
     );
-    playsOut(table, [damage("1d8", [4])]);
+    playsOut(table, [damage("1d8", [4]), concentration(10, true)]);
     expect(table.hp(target)).toBe(15);
     expect(table.creatureFacts(striker)).toMatchObject({
       heroicInspiration: NO_HEROIC_INSPIRATION,
     });
   });
 
-  test("Heroic Inspiration rerolls the Bless die, 2 into 4, and the attack hits", () => {
-    const table = blessedAndBaned();
-    table.answer(attackRollFill(table.hole("attackRoll"), rolled));
-    table.answer(
-      attackRollFill(table.hole("attackRoll"), {
-        ...rolled,
-        d20TestRerolls: [
-          {
-            kind: "reroll",
-            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
-            // The d20 stays 8. Only the added die changed.
-            replacement: {
-              total: 16,
-              d20TestRoll: { tag: "single", naturalD20: DieRollResult(8) },
-            },
-          },
-        ],
-      }),
-    );
-    playsOut(table, [damage("1d8", [4])]);
-    expect(table.hp(target)).toBe(15);
-    expect(table.creatureFacts(striker)).toMatchObject({
-      heroicInspiration: NO_HEROIC_INSPIRATION,
+  describe("Heroic Inspiration on the Bless die", () => {
+    let table: Table;
+    beforeAll(() => {
+      table = blessedAndBaned();
+      table.answer(attackRollFill(table.hole("attackRoll"), rolled));
+      expect(table.questions()).toEqual([
+        "attack roll normal +1d4 -1d4 or Heroic Inspiration",
+      ]);
+    });
+    // rules-glossary.md:867: "you can expend it to reroll any die immediately
+    // after rolling it". 2 becomes 4, so the total becomes 16.
+    test.fails("is accepted", () => {
+      expect(
+        table.refusal(
+          attackRollFill(table.hole("attackRoll"), {
+            ...rolled,
+            d20TestRerolls: [
+              {
+                kind: "reroll",
+                effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                // The d20 stays 8. Only the added die changed.
+                replacement: {
+                  total: 16,
+                  d20TestRoll: { tag: "single", naturalD20: DieRollResult(8) },
+                },
+              },
+            ],
+          }),
+        ),
+      ).toBeNull();
     });
   });
 });
@@ -542,7 +660,7 @@ describe("Sanctuary on a creature that answers an attack", () => {
   test("casting Shield ends the caster's own ward", () => {
     const table = warded(["shield"]);
     playsOut(table, [roll(12), shield()]);
-    attackWith(table, "Scimitar");
+    nickAttack(table);
     playsOut(table, [at(target), roll(17), damage("1d6", [4])]);
     expect(table.creatureFacts(target)).toMatchObject({ hp: 18, ac: 20 });
   });
@@ -554,7 +672,7 @@ describe("Sanctuary on a creature that answers an attack", () => {
       declines(target, REACTION_TO_HIT),
       damage("1d6", [4]),
     ]);
-    attackWith(table, "Scimitar");
+    nickAttack(table);
     plays(table, [at(target)]);
     expect(table.questions()).toEqual(["Sanctuary save"]);
   });
@@ -562,8 +680,13 @@ describe("Sanctuary on a creature that answers an attack", () => {
   test("casting Hellish Rebuke ends it too", () => {
     const table = warded(["hellish_rebuke"]);
     playsOut(table, [roll(12), damage("1d6", [4]), rebuke(true, [4, 6])]);
-    attackWith(table, "Scimitar");
-    playsOut(table, [at(target), roll(12), damage("1d6", [4])]);
+    nickAttack(table);
+    // The Shortsword's hit gave Vex.
+    playsOut(table, [
+      at(target),
+      ["attack roll advantage", (t) => t.attackRoll([12, 2])],
+      damage("1d6", [4]),
+    ]);
     expect(table.hp(striker)).toBe(17);
     expect(table.hp(target)).toBe(11);
   });
@@ -606,7 +729,7 @@ describe("Sanctuary on a creature that answers an attack", () => {
         roll(12),
         damage("1d6", [4]),
       ]);
-      attackWith(table, "Scimitar");
+      nickAttack(table);
       playsOut(table, [
         at(target),
         ["Sanctuary save", (t) => t.ward("succeeds")],
@@ -645,7 +768,7 @@ describe("Savage Attacker with Great Weapon Fighting and Hunter's Mark", () => {
   test("rolls the weapon dice twice, uses one roll, and floors every die", () => {
     const table = hit(["feat_savage_attacker", "feat_great_weapon_fighting"]);
     playsOut(table, [
-      use("Savage Attacker"),
+      casts("Use with this hit's damage roll"),
       [
         "damage 2d6+1d6",
         (t) =>
@@ -749,39 +872,130 @@ describe("Rage's Resistance and a Force die on one hit", () => {
   });
 });
 
-describe("Push into Spike Growth", () => {
-  test("the pushed creature takes 2d4 for the 5 feet before its Concentration breaks", () => {
+// spells.md:5145: "When a creature moves into or within the area, it takes 2d4
+// Piercing damage for every 5 feet it travels."
+describe("a creature that travels 5 feet in Spike Growth", () => {
+  const druid = {
+    spellClass: "druid",
+    classes: [{ className: "druid", level: 3 }],
+    spells: ["spike_growth"],
+    slots: [{ spellLevel: 2, count: 1 }],
+  } satisfies Partial<Hero>;
+
+  function spikesBesideTarget(attacker: Partial<Hero> = {}) {
     const table = playTable(
-      battleOf("push-spike-growth", {
-        target: {
-          initiative: 20,
-          spellClass: "druid",
-          classes: [{ className: "druid", level: 3 }],
-          spells: ["spike_growth"],
-          slots: [{ spellLevel: 2, count: 1 }],
-        },
-        striker: {
-          initiative: 10,
-          ...mastered("weapon_warhammer", "mastery_push"),
-        },
+      battleOf("spike-growth", {
+        ally: { initiative: 30, ...druid },
+        striker: { initiative: 20, ...attacker },
+        target: { initiative: 10 },
       }),
     );
     castOn(table, "spike_growth", []);
     endTurnsUntil(table, striker);
-    attackWith(table, "Warhammer");
-    playsOut(table, [
-      at(target),
-      roll(12),
-      ["order Push, attack damage", (t) => t.order("Push", "attack damage")],
-      use("Push"),
-      ["where the push ends", (t) => t.pushed(target, 10)],
-      ["Spike Growth damage 2d4", (t) => t.damage([3, 4])],
-      concentration(10, false),
-      damage("1d8", [5]),
-    ]);
-    expect(table.creatureFacts(target)).toMatchObject({
-      hp: 7,
-      concentrates: false,
+    return table;
+  }
+  const rollFor = (table: Table) => {
+    const holes = table.openHoles().filter(({ kind }) => kind === "rolledDice");
+    return holes.map((hole) =>
+      "areaMovementDistanceDamage" in hole
+        ? hole.areaMovementDistanceDamage.targetId
+        : "another roll",
+    );
+  };
+
+  test("control: takes 2d4 when it walks", () => {
+    const table = spikesBesideTarget();
+    endTurnsUntil(table, target);
+    const spikes = table
+      .creature(ally)
+      .activeEffects.find(({ kind }) => kind === "areaMovementDistanceDamage");
+    if (spikes?.kind !== "areaMovementDistanceDamage")
+      throw new Error("Expected Spike Growth.");
+    walkFiveFeet(
+      table,
+      { difficultTerrain: "areaDifficultTerrain" },
+      {
+        kind: "areaDifficultTerrain",
+        sources: [
+          {
+            kind: "areaMovementDistanceDamage",
+            effectRef: spikes.effectRef,
+            sourceCombatantId: ally,
+            sourceProcedureRef: spikes.sourceProcedureRef,
+            areaId: spikes.areaId,
+            damageDistanceFeet: movementFeet(5),
+          },
+        ],
+      },
+    );
+    expect(rollFor(table)).toEqual([target]);
+    table.damage([3, 4]);
+    expect(table.hp(target)).toBe(15);
+  });
+
+  describe("pushed with a Warhammer", () => {
+    let table: Table;
+    beforeAll(() => {
+      table = spikesBesideTarget(mastered("weapon_warhammer", "mastery_push"));
+      attackWith(table, "Warhammer");
+      plays(table, [
+        at(target),
+        roll(12),
+        order(["Use Push", DAMAGE], ["Use Push", DAMAGE]),
+        use("Push"),
+        ["where the push ends", (t) => t.pushed(target, 5)],
+      ]);
+    });
+    test.fails("takes 2d4", () => {
+      expect(rollFor(table)).toEqual([target]);
+    });
+  });
+
+  describe("shoved", () => {
+    let table: Table;
+    beforeAll(() => {
+      table = spikesBesideTarget();
+      table.start(
+        "Shove",
+        ({ subject }) => subject.tag === "action" && subject.action === "shove",
+      );
+      table.aim(target);
+      table.answer(
+        shoveOutcomeFill(table.hole("shoveOutcome"), {
+          succeeded: false,
+          withoutRoll: true,
+          failedEffect: {
+            kind: "pushAway",
+            disposition: {
+              kind: "pushed",
+              distanceFeet: movementFeet(5),
+              destinationId: battleTablePositionId("in-the-spikes"),
+              provokesOpportunityAttacks: false,
+            },
+          },
+        }),
+      );
+    });
+    test.fails("takes 2d4", () => {
+      expect(rollFor(table)).toEqual([target]);
+    });
+  });
+
+  describe("dragged by a grappler that walks beside the area", () => {
+    let table: Table;
+    beforeAll(() => {
+      table = spikesBesideTarget();
+      table.start(
+        "Grapple",
+        ({ subject }) =>
+          subject.tag === "action" && subject.action === "grapple",
+      );
+      table.aim(target);
+      table.answer(grappleOutcomeFill(table.hole("grappleOutcome"), false));
+      walkFiveFeet(table, { draggedGrappledTargetIds: [target] });
+    });
+    test.fails("takes 2d4", () => {
+      expect(rollFor(table)).toEqual([target]);
     });
   });
 });

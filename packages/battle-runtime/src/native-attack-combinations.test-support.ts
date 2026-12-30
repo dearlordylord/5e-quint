@@ -5,20 +5,23 @@ import {
   loadoutHandUses,
 } from "@dnd/shared-algebras/armor-class-algebra";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
+import { attackBonus, DieRollResult, movementFeet } from "@dnd/shared/types";
 import type { WeaponProficiency } from "@dnd/surface/surface/types";
 import {
   admittedWeaponMasteryUnitRef,
+  attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetDistanceSpatialFact,
   battleId,
+  characterAttackSubjectForTest,
   characterSeed,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
   findHole,
   interruptDecisionFill,
+  movementFill,
   pushedTargetFill,
-  rolledDiceGroup,
+  readyDeclarationFillForTest,
   savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
   spellRecord,
@@ -27,10 +30,13 @@ import {
   targetFill,
   testCharacterD20Statistics,
   testLibraryWeaponAttack,
+  testMovementPath,
   triggeredUseDecisionFill,
+  unitFeatureDecisionFill,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
   settleBattleRuntimeTransaction,
@@ -43,6 +49,7 @@ import {
   type BattleDamageTakenReactionRequest,
   type BattleInterruptProcedureSelection,
 } from "./battle-state-execution.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
 import {
   battleObjectId,
   battleTablePositionId,
@@ -106,13 +113,16 @@ const WEAPON_PROFICIENCIES = [
 
 /** 22 Hit Points, AC 15, +5 to hit and +3 damage with Strength, spell save DC 13. */
 function hero(id: CombatantId, input: Hero) {
-  const weapon =
-    input.weapon === undefined ? null : testLibraryWeaponAttack(input.weapon);
+  const proficient = (weaponUnitId: string) => ({
+    ...testLibraryWeaponAttack(weaponUnitId),
+    attackBonus: attackBonus(5),
+  });
+  const weapon = input.weapon === undefined ? null : proficient(input.weapon);
   const offHand =
     input.offHand === undefined
       ? undefined
       : {
-          ...testLibraryWeaponAttack(input.offHand),
+          ...proficient(input.offHand),
           weaponObjectId: battleObjectId(`off:${input.offHand}`),
         };
   const className = input.spellClass ?? "wizard";
@@ -124,7 +134,10 @@ function hero(id: CombatantId, input: Hero) {
     maxHp: 22,
     classLevels: input.classes ?? [
       {
-        className: input.spells === undefined ? "fighter" : className,
+        className:
+          input.spells === undefined && input.cantrips === undefined
+            ? "fighter"
+            : className,
         level: 1,
       },
     ],
@@ -238,6 +251,7 @@ function describeTerms(
 
 /** The question in table words, with the facts these scenes turn on. */
 function describeHole(hole: BattleHole): string {
+  const { kind, label } = hole;
   switch (hole.kind) {
     case "targetChoice":
       return "pushRequest" in hole && hole.pushRequest !== undefined
@@ -252,23 +266,25 @@ function describeHole(hole: BattleHole): string {
       )}${asksAgain ? " or Heroic Inspiration" : ""}`;
     }
     case "rolledDice":
-      return "damageDice" in hole
+      // A spell's damage question names its dice only in its label.
+      return "damageDice" in hole && hole.damageDice !== undefined
         ? `damage ${hole.damageDice.groups
             .map(({ dice, dieSize }) => `${dice}d${dieSize}`)
             .join("+")}`
-        : `damage ${hole.label}`;
+        : hole.label;
     case "concentrationSavingThrow":
       return `Concentration DC ${hole.dc}`;
     case "targetingSaveInterdictionOutcome":
       return "Sanctuary save";
     case "triggeredUseDecision":
+    case "unitFeatureDecision":
       return hole.label;
     case "simultaneousEffectOrder":
       return `order ${hole.effects.map(({ label }) => label).join(", ")}`;
     case "savingThrowOutcome":
       return `save ${"ability" in hole ? hole.ability : hole.label}`;
     default:
-      return `${hole.kind}: ${hole.label}`;
+      return `${kind}: ${label}`;
   }
 }
 
@@ -293,16 +309,21 @@ export function playTable(initial: BattleRuntimeSession) {
     const next = frontier();
     if (next === null) return [];
     if (next.kind === "interruptDecision")
-      return next.choices.map(
-        (choice) =>
-          `${interruptChoiceResponderId(choice)} answers ${next.trigger}: ${
-            choice.kind === "nestedProcedure"
-              ? choice.subject.command
-              : choice.modifier.kind
-          }`,
-      );
+      // A readied attack is offered once for each weapon change it allows.
+      return [
+        ...new Set(
+          next.choices.map(
+            (choice) =>
+              `${interruptChoiceResponderId(choice)} answers ${next.trigger}: ${
+                choice.kind === "nestedProcedure"
+                  ? choice.subject.command
+                  : choice.modifier.kind
+              }`,
+          ),
+        ),
+      ];
     if (next.kind !== "holes") return [];
-    return next.holes.map(describeHole);
+    return next.holes.map((hole) => describeHole(hole));
   }
 
   function submit(operation: BattleRuntimeTransactionOperation) {
@@ -345,6 +366,22 @@ export function playTable(initial: BattleRuntimeSession) {
     });
   }
 
+  /** Why the battle refuses an answer, which leaves it where it was. */
+  function refusal(...fills: readonly BattleFill[]) {
+    const next = frontier();
+    if (next?.kind !== "holes") throw new Error("Expected questions.");
+    const result = settleBattleRuntimeTransaction({
+      session,
+      transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject: next.replaySubject,
+        fills,
+      },
+    });
+    return result.tag === "invalid" ? result.resolution.message : null;
+  }
+
   const acts = () => discoverBattleActs(session);
   function start(
     description: string,
@@ -382,6 +419,7 @@ export function playTable(initial: BattleRuntimeSession) {
     hole,
     holes,
     answer,
+    refusal,
     acts,
     start,
     session: () => session,
@@ -442,11 +480,59 @@ export function playTable(initial: BattleRuntimeSession) {
         fills: [],
       });
     },
+    /** Readies an attack with the main weapon. */
+    readyAttack(trigger: string) {
+      start(
+        "Ready",
+        ({ subject }) => subject.tag === "action" && subject.action === "ready",
+      );
+      const question = hole("readyDeclaration");
+      const response = question.responseChoices.find(
+        ({ kind }) => kind === "attack",
+      );
+      if (response === undefined) throw new Error("Expected a readied attack.");
+      answer(readyDeclarationFillForTest(question, trigger, response));
+    },
+    reportReadyTrigger() {
+      start(
+        "report the readied trigger",
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "reportReadyTrigger",
+      );
+    },
+    releaseAttack(reactor: CombatantId, at: CombatantId) {
+      const attack = attackExecutionSelectionForSubjectForTest(
+        characterAttackSubjectForTest(session.state, reactor, "Greatsword"),
+      );
+      this.decide(reactor, {
+        kind: "releaseReadiedAttack",
+        targetId: at,
+        procedureRef: attack.procedureRef,
+        fills: [
+          {
+            kind: "targetSpatialFacts",
+            holeId: ATTACK_TARGET_HOLE_ID,
+            spatialFacts: [
+              attackTargetDistanceSpatialFact(
+                reactor,
+                at,
+                attack,
+                movementFeet(5),
+              ),
+            ],
+          },
+        ],
+      });
+    },
     /** The damage dice with Savage Attacker's two rolls and the die floor. */
     damageWithFeats(
       groups: readonly (readonly number[])[],
       feats: {
-        readonly candidates?: readonly [readonly number[], readonly number[]];
+        readonly candidates?: readonly [
+          readonly [number, number],
+          readonly [number, number],
+        ];
         readonly uses?: "first" | "second";
         readonly floor?: boolean;
       },
@@ -476,8 +562,8 @@ export function playTable(initial: BattleRuntimeSession) {
                 procedureRef: savage,
                 selection: feats.uses ?? "first",
                 candidates: [
-                  rolledDiceGroup(feats.candidates[0]),
-                  rolledDiceGroup(feats.candidates[1]),
+                  twoDice(feats.candidates[0]),
+                  twoDice(feats.candidates[1]),
                 ],
               },
             }),
@@ -514,12 +600,10 @@ export function playTable(initial: BattleRuntimeSession) {
         `${mode} ${spell}`,
         (act) =>
           battleActSpellPresentation(act)?.invocation.spellId === spell &&
-          (!("mode" in act.subject) ||
-            act.subject.mode === undefined ||
-            (mode === "cast"
-              ? act.subject.mode.tag === "cast"
-              : act.subject.mode.tag === "ready" &&
-                act.subject.mode.trigger === mode)),
+          (act.subject.tag !== "actionSpell" ||
+            (act.subject.mode.tag === "ready"
+              ? act.subject.mode.trigger
+              : act.subject.mode.tag) === mode),
       );
     },
     endTurn() {
@@ -550,14 +634,19 @@ export function playTable(initial: BattleRuntimeSession) {
     },
     reaction: (responder: CombatantId) => decision(responder).choices[0]!,
     use(value: "use" | "decline") {
-      answer(triggeredUseDecisionFill(hole("triggeredUseDecision"), value));
+      const [question] = holes();
+      answer(
+        question?.kind === "unitFeatureDecision"
+          ? unitFeatureDecisionFill(question, value)
+          : triggeredUseDecisionFill(hole("triggeredUseDecision"), value),
+      );
     },
     damage(...groups: readonly (readonly number[])[]) {
       answer(damageRollFillWithGroups(hole("rolledDice"), groups));
     },
-    openKinds() {
+    openHoles(): readonly BattleHole[] {
       const next = frontier();
-      return next?.kind === "holes" ? next.holes.map(({ kind }) => kind) : [];
+      return next?.kind === "holes" ? next.holes : [];
     },
     chooseTargets(spell: string, targets: readonly CombatantId[]) {
       const question = hole("spellTargetList");
@@ -650,7 +739,10 @@ export function playTable(initial: BattleRuntimeSession) {
         choice.subject.command !== "castTriggeredReactionSpell"
       )
         throw new Error(`Expected a Reaction spell, got ${questions().join()}`);
-      return choice;
+      return {
+        procedureRef: choice.subject.procedureRef,
+        initialHoles: choice.initialHoles,
+      };
     },
     /** Casts Hellish Rebuke at the creature that dealt the damage. */
     rebuke(
@@ -663,7 +755,7 @@ export function playTable(initial: BattleRuntimeSession) {
       const save = findHole(choice.initialHoles, "savingThrowOutcome");
       this.decide(responder, {
         kind: "castTriggeredReactionSpell",
-        procedureRef: choice.subject.procedureRef,
+        procedureRef: choice.procedureRef,
         fills: [
           {
             ...savingThrowOutcomeFill(save, [
@@ -681,22 +773,37 @@ export function playTable(initial: BattleRuntimeSession) {
     shield(responder: CombatantId) {
       this.decide(responder, {
         kind: "castTriggeredReactionSpell",
-        procedureRef: this.castReaction(responder).subject.procedureRef,
+        procedureRef: this.castReaction(responder).procedureRef,
         fills: [],
       });
     },
   };
 }
 
+const twoDice = ([first, other]: readonly [number, number]) => ({
+  results: [DieRollResult(first), DieRollResult(other)] as const,
+});
+
 export type Table = ReturnType<typeof playTable>;
 
+/** The current creature's attack with its main weapon. */
 export function attackWith(table: Table, weapon: string) {
+  const { state } = table.session();
+  const subject = characterAttackSubjectForTest(
+    state,
+    snapshotBattle(state).currentActorId,
+    weapon,
+  );
+  table.start(`attack with ${weapon}`, (act) =>
+    sameBattleSubject(act.subject, subject),
+  );
+}
+
+/** The Light property's extra attack, part of the Attack action with Nick. */
+export function nickAttack(table: Table) {
   table.start(
-    `attack with ${weapon}`,
-    ({ subject, label }) =>
-      (subject.tag === "action" || subject.tag === "bonusAction") &&
-      /attack/i.test(subject.action) &&
-      label.includes(weapon),
+    "the Nick extra attack",
+    ({ subject }) => subject.tag === "attackActionOffHandAttack",
   );
 }
 
@@ -720,7 +827,7 @@ export function castOn(
 ) {
   table.cast(spell);
   for (let asked = 0; asked < 6 && !table.settled(); asked += 1) {
-    const kinds = table.openKinds();
+    const kinds = table.openHoles().map(({ kind }) => kind);
     if (kinds.includes("targetChoice")) table.aim(targets[0]!);
     else if (kinds.includes("spellTargetList"))
       table.chooseTargets(spell, targets);
@@ -732,6 +839,28 @@ export function castOn(
       table.damage(...damage);
     else return;
   }
+}
+
+/** Moves the current creature 5 feet, with what the table says of the way. */
+export function walkFiveFeet(
+  table: Table,
+  segment: Omit<Parameters<typeof testMovementPath>[0], "distanceFeet"> = {},
+  areaDifficultTerrain?: Parameters<
+    typeof movementFill
+  >[1]["areaDifficultTerrain"],
+) {
+  table.start(
+    "move",
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" && subject.command === "move",
+  );
+  table.answer(
+    movementFill(table.hole("movement"), {
+      path: testMovementPath({ distanceFeet: 5, ...segment }),
+      provokedOpportunityAttacks: [],
+      areaDifficultTerrain,
+    }),
+  );
 }
 
 type DamageSourceRequests = {
