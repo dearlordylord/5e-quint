@@ -93,6 +93,7 @@ import {
 } from "./interrupt-execution.ts";
 import {
   resolveMoveAfterMovement,
+  resolveMoveCutShort,
   stateAfterCanceledMovement,
 } from "./movement-procedures.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
@@ -622,17 +623,17 @@ function resumeMovementContinuation(input: {
 }): BattleResolutionResult {
   const { continuation } = input;
   const state = stateForSubjectContinuation(input.state, continuation);
-  const goesOn = declaredMovementStillFits(state, continuation);
-  if (!goesOn && Number(walkedMovementCostFeet(continuation.movement)) === 0)
-    return resolvedResult(
-      stateAfterCanceledMovement(state, continuation.subject),
-    );
+  if (!declaredMovementStillFits(state, continuation)) {
+    const { subject, movement } = continuation;
+    // A walk that has begun ends where a Reaction leaves it, and tells how far.
+    return Number(walkedMovementCostFeet(movement)) > 0
+      ? resolveMoveCutShort({ state, subject, movement })
+      : resolvedResult(stateAfterCanceledMovement(state, subject));
+  }
   const result = resolveMoveAfterMovement({
     state,
     subject: continuation.subject,
     movement: continuation.movement,
-    // A walk that has begun ends where a Reaction leaves it, and tells how far.
-    goesOn,
     remainingFills: [],
     // The Reaction left no answers, so this only asks for the damage roll.
     moveDamageRoute: input.moveDamageRoute.of(continuation.subject),

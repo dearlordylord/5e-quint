@@ -26,7 +26,6 @@ import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { snapshotBattle } from "./battle-snapshot.ts";
 import * as Match from "effect/Match";
 
 const DECISION_PROTOCOL = "battle:bonus-action-healing:movement-decision";

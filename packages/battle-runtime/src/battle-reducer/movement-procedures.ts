@@ -45,6 +45,7 @@ import {
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type {
   AdmittedBattleResolutionInput,
+  BattleAfterDamageEvent,
   BattleHealingMovement,
   BattleAcrobaticMovementFact,
   BattleAreaDifficultTerrainMovementFact,
@@ -898,12 +899,7 @@ export function parseBattleMovement(
       speedKind: fill.value.speedKind,
       movementCostFeet,
       answeredHoleIds: [],
-      legs: movementLegs(state, mover, fill.value, {
-        movementCostFeet,
-        paidAtOnce:
-          mode.kind === "fixedCostMovementReplacement" ||
-          mode.kind === "rollOfBarrier",
-      }),
+      legs: movementLegs(state, mover, fill.value, mode, movementCostFeet),
       ...(battleMovementPathIsCrawled(fill.value.path)
         ? { crawled: true as const }
         : {}),
@@ -958,74 +954,73 @@ function movementLegs(
   state: BattleState,
   mover: BattleCreatureState,
   value: BattleMovementFillValue,
-  cost: {
-    readonly movementCostFeet: MovementFeet;
-    /**
-     * The feet have no price of their own: the Jump spell's jump costs its 10
-     * feet however far it goes, and a barrier carries whom it encloses.
-     */
-    readonly paidAtOnce: boolean;
-  },
+  mode: BattleMovementParseMode,
+  movementCostFeet: MovementFeet,
 ): readonly BattleMovementLeg[] {
-  const crossing = value.carriedCreaturePlacement?.areaCrossing;
-  const carriedHurts =
-    value.carriedCreaturePlacement === undefined ||
-    crossing === undefined ||
-    crossing === "none"
-      ? []
-      : hurtsForEvery5Feet(
-          state,
-          value.carriedCreaturePlacement.combatantId,
-          crossing.sources,
-        ).map(({ hurt }) => hurt);
   const moverHurts = hurtsForEvery5Feet(
     state,
     mover.combatantId,
     value.areaDifficultTerrain?.sources ?? [],
   );
-  const paidUpTo = (
-    stopsAtFoot: number,
-    areaGround: "difficult" | "plain",
-  ): number => {
+  const carriedHurts = hurtsForEvery5Feet(
+    state,
+    value.carriedCreaturePlacement?.combatantId ?? mover.combatantId,
+    carriedCreatureCrossedAreas(value),
+  ).map(({ hurt }) => hurt);
+  const wholeCostFeet = Number(movementCostFeet);
+  const whole = { costFeet: wholeCostFeet, plainCostFeet: wholeCostFeet };
+  const pricedUpTo = (stopsAtFoot: number) =>
+    movementCostUpTo(state, mover, value, stopsAtFoot);
+  // The Jump spell's jump costs its 10 feet however far it goes, and a barrier
+  // carries whom it encloses: neither pays for each foot.
+  const paidAtOnce =
+    mode.kind === "fixedCostMovementReplacement" ||
+    mode.kind === "rollOfBarrier";
+  const hurting = moverHurts.map(({ hurt, areaFoot }, index) => ({
+    paid: paidAtOnce
+      ? whole
+      : pricedUpTo(pathFootAtAreaFoot(value.path, areaFoot)),
+    hurts: [hurt, ...carriedHurts.slice(index, index + 1)],
+  }));
+  const last = {
+    paid:
+      paidAtOnce || moverHurts.length === 0
+        ? whole
+        : { ...pricedUpTo(Number.POSITIVE_INFINITY), costFeet: wholeCostFeet },
+    hurts: carriedHurts.slice(moverHurts.length),
+  };
+  return [...hurting, last].flatMap(({ paid, hurts }, index) => {
+    const before = hurting[index - 1]?.paid ?? NOTHING_PAID;
+    const leg = {
+      costFeet: movementFeet(paid.costFeet - before.costFeet),
+      plainCostFeet: movementFeet(paid.plainCostFeet - before.plainCostFeet),
+      hurts,
+    };
+    return Number(leg.costFeet) > 0 || hurts.length > 0 ? [leg] : [];
+  });
+}
+
+const NOTHING_PAID = { costFeet: 0, plainCostFeet: 0 };
+
+/** The cost of the path's first feet, as it is and without its areas' terrain. */
+function movementCostUpTo(
+  state: BattleState,
+  mover: BattleCreatureState,
+  value: BattleMovementFillValue,
+  stopsAtFoot: number,
+): { readonly costFeet: number; readonly plainCostFeet: number } {
+  const costFeet = (areaGround: "difficult" | "plain") => {
     const priced = priceBattleMovementPath(state, mover, value, {
       stopsAtFoot,
       areaGround,
     });
+    /* v8 ignore next -- @preserve -- Internal invariant: the whole path was priced before its legs. */
     return priced.tag === "ok" ? Number(battleMovementPathCostFeet(priced)) : 0;
   };
-  const wholeCostFeet = Number(cost.movementCostFeet);
-  const paid = moverHurts.map(({ areaFoot }) => {
-    const foot = pathFootAtAreaFoot(value.path, areaFoot);
-    return cost.paidAtOnce
-      ? { costFeet: wholeCostFeet, plainCostFeet: wholeCostFeet }
-      : {
-          costFeet: paidUpTo(foot, "difficult"),
-          plainCostFeet: paidUpTo(foot, "plain"),
-        };
-  });
-  const whole = {
-    costFeet: wholeCostFeet,
-    plainCostFeet:
-      cost.paidAtOnce || moverHurts.length === 0
-        ? wholeCostFeet
-        : paidUpTo(Number.POSITIVE_INFINITY, "plain"),
+  return {
+    costFeet: costFeet("difficult"),
+    plainCostFeet: costFeet("plain"),
   };
-  const legs = [...paid, whole].map((upTo, index) => {
-    const before = paid[index - 1] ?? { costFeet: 0, plainCostFeet: 0 };
-    const hurt = moverHurts[index]?.hurt;
-    const carried =
-      hurt === undefined
-        ? carriedHurts.slice(index)
-        : carriedHurts.slice(index, index + 1);
-    return {
-      costFeet: movementFeet(upTo.costFeet - before.costFeet),
-      plainCostFeet: movementFeet(upTo.plainCostFeet - before.plainCostFeet),
-      hurts: [...(hurt === undefined ? [] : [hurt]), ...carried],
-    };
-  });
-  return legs.filter(
-    ({ costFeet, hurts }) => Number(costFeet) > 0 || hurts.length > 0,
-  );
 }
 
 /** Every damage that these areas deal to a creature that goes this far in them. */
@@ -1321,19 +1316,27 @@ function areaMovementDistanceDamageRequest(
   movement: BattleResolvedMovement,
   { targetId, effectRef, travelledFeet }: BattleMovementHurt,
 ): AreaMovementDistanceDamageRequest | undefined {
-  const crossing = movement.carriedCreaturePlacement?.areaCrossing;
   const sources =
     targetId === movement.moverId
-      ? (movement.areaDifficultTerrain?.sources ?? [])
-      : crossing === undefined || crossing === "none"
-        ? []
-        : crossing.sources;
-  const source = sources.find((candidate) => candidate.effectRef === effectRef);
-  const effect =
-    source?.kind === "areaMovementDistanceDamage"
-      ? areaMovementDistanceDamageEffectFor(state, source)
-      : undefined;
+      ? movement.areaDifficultTerrain?.sources
+      : carriedCreatureCrossedAreas(movement);
+  const source = sources?.find(
+    (candidate) => candidate.effectRef === effectRef,
+  );
+  if (source?.kind !== "areaMovementDistanceDamage") return undefined;
+  const effect = areaMovementDistanceDamageEffectFor(state, source);
   return effect && { targetId, effect, travelledFeet };
+}
+
+/** The damaging areas that the creature taken along is carried through. */
+function carriedCreatureCrossedAreas({
+  carriedCreaturePlacement,
+}: Pick<
+  BattleResolvedMovement,
+  "carriedCreaturePlacement"
+>): BattleAreaDifficultTerrainMovementFact["sources"] {
+  const crossing = carriedCreaturePlacement?.areaCrossing ?? "none";
+  return crossing === "none" ? [] : crossing.sources;
 }
 
 function areaMovementDistanceDamageRoll(
@@ -1630,6 +1633,14 @@ function movementDamageConcentration(
   return { tag: "answered", answers: concentration.answers };
 }
 
+function movementDamageDispositionHole(
+  damage: Parameters<typeof zeroHitPointReplacementDispositionHole>[0],
+  damageHoleId: BattleHoleId,
+) {
+  const hole = zeroHitPointReplacementDispositionHole(damage);
+  return hole && { ...hole, ...movementDamageHoleKey(hole, damageHoleId) };
+}
+
 /** What the mover, and whoever shares the damage, choose for a drop to 0. */
 function movementDamageDispositions(
   {
@@ -1655,16 +1666,15 @@ function movementDamageDispositions(
       >;
     }
   | MovementDamagePending {
-  const unnamed = zeroHitPointReplacementDispositionHole({
-    state: damagedState,
-    damageSourceId,
-    target,
-    damageAmount,
-  });
-  const hole = unnamed && {
-    ...unnamed,
-    ...movementDamageHoleKey(unnamed, damageHoleId),
-  };
+  const hole = movementDamageDispositionHole(
+    {
+      state: damagedState,
+      damageSourceId,
+      target,
+      damageAmount,
+    },
+    damageHoleId,
+  );
   const holes = hole === null ? [] : [hole];
   const fills = unconsumedMovementFills(dispositionFills, consumedFills).filter(
     ({ holeId }) => holeId === hole?.holeId,
@@ -2007,12 +2017,9 @@ type MoveAfterMovement = {
  */
 export function resolveMoveAfterMovement({
   moveDamageRoute,
-  goesOn = true,
   ...move
 }: MoveAfterMovement & {
   readonly moveDamageRoute: MoveDamageRoute;
-  /** Whether a Reaction on the way left the rest of the walk possible. */
-  readonly goesOn?: boolean;
 }): BattleResolutionResult {
   const callee = moveDamageRoute.selected?.callee;
   const { walk, completion } = walkAndItsCompletion(move.movement);
@@ -2022,9 +2029,7 @@ export function resolveMoveAfterMovement({
     position: MovementPosition,
     calleeHasActed: boolean,
   ): BattleResolutionResult => {
-    const progress: ReturnType<typeof walkToNextDamage> = goesOn
-      ? walkToNextDamage(input, position, consumedFills)
-      : { tag: "over", ...position };
+    const progress = walkToNextDamage(input, position, consumedFills);
     if (progress.tag === "needsHoles" || progress.tag === "invalid")
       return progress;
     const { movement, owedHurts } = progress;
@@ -2032,16 +2037,9 @@ export function resolveMoveAfterMovement({
     if (progress.tag === "over")
       return (
         repeatedFillIssue(move.state, remainingFills, consumedFills) ??
-        completedMoveResult(
-          settledMoveResult({
-            state: move.state,
-            movementEffects: {
-              state: progress.state,
-              movement,
-              remainingFills,
-            },
-          }),
-          move.subject,
+        endedMoveResult(
+          { ...move, movement, remainingFills },
+          progress.state,
           completion,
         )
       );
@@ -2091,11 +2089,15 @@ function walkAndItsCompletion(
 }
 
 /** The end of a walk, with the healing that was still to come after it. */
-function completedMoveResult(
-  walked: BattleResolutionResult,
-  subject: BattleSubject,
+function endedMoveResult(
+  { state: initial, subject, movement, remainingFills }: MoveAfterMovement,
+  state: BattleState,
   completion: BattleHealingMovement["completion"] | undefined,
 ): BattleResolutionResult {
+  const walked = settledMoveResult({
+    state: initial,
+    movementEffects: { state, movement, remainingFills },
+  });
   if (walked.tag !== "resolved" || completion === undefined) return walked;
   const healed = finishBonusActionHealingMovement(
     walked.state,
@@ -2105,6 +2107,18 @@ function completedMoveResult(
   return healed.tag === "resolved"
     ? { ...healed, ...optionalProperty("movements", walked.movements) }
     : healed;
+}
+
+/** The end of a walk whose rest a Reaction on the way left impossible. */
+export function resolveMoveCutShort(
+  move: Omit<MoveAfterMovement, "remainingFills">,
+): BattleResolutionResult {
+  const { walk, completion } = walkAndItsCompletion(move.movement);
+  return endedMoveResult(
+    { ...move, movement: walk, remainingFills: [] },
+    move.state,
+    completion,
+  );
 }
 
 /**
@@ -2252,40 +2266,50 @@ function openMoveDamageResponse(
       ? singleSourcedMovementDamageEvent(damageResult, movement.moverId)
       : undefined;
   if (event === undefined) return undefined;
-  const issue = remainingMoveFillIssue(initial, remainingFills);
-  // The window of the walk's last damage tells the table of the whole walk.
-  if (movement.legs.length === 0) {
-    const [completedMovement] = settledMoveOutcomes(state, movement) ?? [];
-    return (
-      issue ??
-      openAfterDamageSequenceInterruptWindow({
-        state,
-        subject,
-        ...optionalProperty("completedMovement", completedMovement),
-        ...optionalProperty("completion", completion),
-        events: [event],
-        objectDamages: [],
-        objectIgnitions: [],
-        droppedObjects: [],
-        handledInterruptTrigger: undefined,
-      })
-    );
-  }
-  const window = maybeOpenInterruptWindow(
+  const window =
+    movement.legs.length === 0
+      ? openLastMoveDamageWindow(subject, state, movement, event, completion)
+      : maybeOpenInterruptWindow(
+          state,
+          {
+            trigger: "afterDamage",
+            ...event,
+            continuation: {
+              kind: "movement",
+              subject,
+              movement: {
+                ...movement,
+                ...optionalProperty("completion", completion),
+              },
+            },
+          },
+          undefined,
+        );
+  return window === null
+    ? undefined
+    : (remainingMoveFillIssue(initial, remainingFills) ?? window);
+}
+
+/** The window of the walk's last damage tells the table of the whole walk. */
+function openLastMoveDamageWindow(
+  subject: BattleSubject,
+  state: BattleState,
+  movement: BattleResolvedMovement,
+  event: BattleAfterDamageEvent,
+  completion: BattleHealingMovement["completion"] | undefined,
+): BattleResolutionResult {
+  const [completedMovement] = settledMoveOutcomes(state, movement) ?? [];
+  return openAfterDamageSequenceInterruptWindow({
     state,
-    {
-      trigger: "afterDamage",
-      ...event,
-      continuation: {
-        kind: "movement",
-        subject,
-        movement:
-          completion === undefined ? movement : { ...movement, completion },
-      },
-    },
-    undefined,
-  );
-  return window === null ? undefined : (issue ?? window);
+    subject,
+    ...optionalProperty("completedMovement", completedMovement),
+    ...optionalProperty("completion", completion),
+    events: [event],
+    objectDamages: [],
+    objectIgnitions: [],
+    droppedObjects: [],
+    handledInterruptTrigger: undefined,
+  });
 }
 
 function isOrdinaryMoveOfItsOwn(
