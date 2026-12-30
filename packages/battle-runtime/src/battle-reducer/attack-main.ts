@@ -120,6 +120,7 @@ import {
 } from "./weapon-mastery-uses.ts";
 import {
   FOLLOW_UP_ATTACK_PROCEDURES,
+  NO_REACTION_WINDOWS,
   resolveTriggeredUseBodiesAfterAttackDamage,
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsAtPointIssue,
@@ -4279,6 +4280,11 @@ export function resolveAttackHitWorkAfterDamage(input: {
   >;
   /** The pushes of the hit's order before its damage. */
   readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
+  /**
+   * `false` for a Reaction attack's hit: its procedure opens no Reaction
+   * window at a step of its hit's order, as before the damage.
+   */
+  readonly stepReactionWindows?: false;
 }):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
@@ -4291,7 +4297,7 @@ export function resolveAttackHitWorkAfterDamage(input: {
   // A step after the damage whose result can be reacted to opens its window
   // there (ASSUMPTIONS.md A90). Its continuation is the hit's work from the
   // step after it, as a Reaction to the damage resumes it.
-  const reactionWindows: TriggeredUseReactionWindows<
+  const stepReactionWindow: TriggeredUseReactionWindows<
     TriggeredUseReactionWindow
   > = (step) => {
     const result = hitOrderStepReactionWindow({
@@ -4318,6 +4324,10 @@ export function resolveAttackHitWorkAfterDamage(input: {
     });
     return result === null ? null : { tag: "reactionWindow", result };
   };
+  const reactionWindows =
+    input.stepReactionWindows === false
+      ? NO_REACTION_WINDOWS
+      : stepReactionWindow;
   for (;;) {
     const ran = weaponMasteryUsesAfterDamage(uses, reactionWindows);
     if (ran.tag === "result") {

@@ -2730,6 +2730,7 @@ function reactionAttackDamageDealtUses(
       battleObserverSenses: resolutionInput.battleObserverSenses,
     },
     shovePushesBeforeDamage: input.shovePushesBeforeDamage,
+    stepReactionWindows: false,
   });
   return work.tag === "done"
     ? { tag: "ok", state: work.state, shovePushes: work.shovePushes }
