@@ -91,6 +91,8 @@ import { loadoutWeaponIsStowed } from "./battle-reducer/character-effective-load
 import type { CombatantId } from "./identity.ts";
 import type { BattleRuntimeSession } from "./index.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { admittedWeaponMasteryUnitRef, testLibraryWeaponAttack, triggeredUseDecisionFill } from "./battle-runtime.test-support.ts";
+import { savingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const dropPositionId = battleTablePositionId("dropped-after-readied-attack");
 const offHandDaggerId = battleObjectId("off:weapon_dagger");
@@ -1739,4 +1741,103 @@ defineSelectedIdentityReplayWitness({
       ],
     },
   ],
+});
+
+
+test.each([
+  { rebuke: false, useSlow: false },
+  { rebuke: false, useSlow: true },
+  { rebuke: true, useSlow: false },
+  { rebuke: true, useSlow: true },
+])("master native Ready cleanup probe: %j", ({ rebuke, useSlow }) => {
+  const targetId = secondWizardId;
+  const driver = transactionDriver(startBattleSessionRight({
+    battleId: battleId("native-readied-club-cleanup-probe"),
+    combatants: [
+      characterSeed({
+        combatantId: fighterId, initiative: 20, currentHp: 30, maxHp: 30,
+        attack: testLibraryWeaponAttack("weapon_club"),
+        characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_slow")],
+        weaponMasteries: [{ weaponUnitId: unitId("weapon_club") }],
+      }),
+      characterSeed({
+        combatantId: targetId, initiative: 10, currentHp: 30, maxHp: 30, attack: null,
+        spellcasting: wizardSpellcasting({ cantrips: [],
+          preparedSpells: [spellRecord("hellish_rebuke")],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+      }),
+    ],
+  }));
+  const readied = readyAttackAndReportTrigger(driver, [fighterId], targetId);
+  const target = releaseTargetQuestion(driver, readied, targetId);
+  const distance = targetSpatialFactsFill(targetId, readied.response.selection, 5);
+  const roll = releaseReadiedAttack(driver, readied, targetId, {
+    ...distance,
+    spatialFacts: [...distance.spatialFacts, ...damageSourceFactsAsAsked(target, {
+      nearSourceId: fighterId, reactorIds: [targetId], reactorSeesSource: true,
+    })],
+  });
+  const damage = pendingFrontier(driver.subject(roll.replaySubject, [
+    attackRollFill(findHole(roll.holes, "attackRoll"), { total: 14, naturalD20: 9 }),
+  ]));
+  if (damage.kind !== "holes") throw new Error("Expected Club damage.");
+  const afterDamage = pendingFrontier(driver.subject(damage.replaySubject, [
+    damageRollFillWithGroups(findHole(damage.holes, "rolledDice"), [[2]]),
+  ]));
+  if (afterDamage.kind !== "interruptDecision" || afterDamage.trigger !== "afterDamage")
+    throw new Error("Expected the actual afterDamage offer.");
+  let slowResult: BattleRuntimeTransactionResult;
+  if (rebuke) {
+    const choice = afterDamage.choices.find((choice) => choice.kind !== "reactionModifier" &&
+      choice.subject.command === "castTriggeredReactionSpell");
+    if (choice === undefined || choice.kind === "reactionModifier" ||
+      choice.subject.command !== "castTriggeredReactionSpell")
+      throw new Error("Expected the actual Rebuke choice.");
+    const save = pendingFrontier(driver.settle({ kind: "interruptDecision",
+      fill: interruptDecisionFill(afterDamage.decisionHole, {
+        kind: "resolve", responderId: targetId,
+        choice: { kind: "castTriggeredReactionSpell", procedureRef: choice.subject.procedureRef, fills: [] },
+      }),
+    }));
+    if (save.kind !== "holes") throw new Error("Expected Rebuke save.");
+    const rebukeDamage = pendingFrontier(driver.subject(save.replaySubject, [
+      savingThrowOutcomeFill(findHole(save.holes, "savingThrowOutcome"), [
+        { targetId: fighterId, succeeded: false, withoutRoll: true },
+      ]),
+    ]));
+    if (rebukeDamage.kind !== "holes") throw new Error("Expected Rebuke damage.");
+    slowResult = driver.subject(rebukeDamage.replaySubject, [
+      damageRollFillWithGroups(findHole(rebukeDamage.holes, "rolledDice"), [[5, 6]]),
+    ]);
+  } else {
+    slowResult = driver.settle({ kind: "interruptDecision",
+      fill: interruptDecisionFill(afterDamage.decisionHole, { kind: "decline", responderId: targetId }),
+    });
+  }
+  const slow = pendingFrontier(slowResult);
+  if (slow.kind !== "holes") throw new Error("Expected Slow after the Reaction.");
+  const question = findHole(slow.holes, "triggeredUseDecision");
+  expect(question.label).toBe("Use Slow");
+  const finished = driver.subject(slow.replaySubject, [
+    triggeredUseDecisionFill(question, useSlow ? "use" : "decline"),
+  ]);
+  expect(finished.tag).toBe("settled");
+  const state = driver.session().state;
+  const a = state.combatants.get(fighterId);
+  const b = state.combatants.get(targetId);
+  if (a === undefined || b?.origin.kind !== "character") throw new Error("Expected both characters.");
+  expect([a.hp, b.hp, a.reactionAvailable, b.reactionAvailable]).toEqual([
+    rebuke ? 19 : 30, 25, false, !rebuke,
+  ]);
+  expect(b.origin.spellcasting?.spellSlots.reduce((n, slot) => n + slot.expended, 0))
+    .toBe(rebuke ? 1 : 0);
+  expect(b.activeEffects.filter((effect) => effect.kind === "speedModifier" &&
+    effect.sourceCombatantId === fighterId)).toHaveLength(useSlow ? 1 : 0);
+  console.info("master native Ready cleanup", { rebuke, useSlow,
+    readyRemains: state.readiedResponses.has(fighterId),
+    pendingPhase: state.subjectResolutionPhase.kind,
+  });
+  expect(driver.subject({ tag: "runtimeCommand", actorId: targetId, command: "endTurn" }).tag)
+    .toBe("settled");
 });
