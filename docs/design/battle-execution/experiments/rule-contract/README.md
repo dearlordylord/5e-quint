@@ -47,6 +47,8 @@ The five kinds of statement stay fixed. The words inside them do not. A [count o
 
 [A third author with twelve randomly drawn Units](third-author/README.md) confirms the cost. One can be written whole, two in part, and nine do not decode, for want of 31 new words. That raises the estimate for the catalog to about 320–490. The laws of Core and the kinds of statement held. An outside author cannot work with this vocabulary yet, and a second vocabulary beside Surface would have to grow to the size of Surface. The next question is therefore whether the kernel can read what Surface already publishes.
 
+[It can for a rule and not for the catalog](from-surface/README.md). Nineteen of 31 records give the handwritten statements without a second description. But half of the 231 battle Units would need about 112 further pieces, and most pieces serve one Unit. Native readers have the same long tail. A split may shorten it: Core reads only who may answer, when, at what price and for how long, and hands the rest to the host unread. Counted by hand, 91 Units would then need nothing new and 13 pieces would reach half. That count is a classification and has not been played.
+
 Two questions follow and are open. Is "you may do this at a price" a `give`? Twelve of 63 Units need it. May a `change` have a decider? If either counts as a sixth kind, the overturn condition below is met.
 
 ## What would overturn this
