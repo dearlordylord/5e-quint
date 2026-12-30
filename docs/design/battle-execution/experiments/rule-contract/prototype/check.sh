@@ -1,25 +1,32 @@
 #!/usr/bin/env bash
-# Every check of this prototype. Heavy, so run it on the server.
-# Usage: check.sh [COMMIT]   COMMIT holds the frozen fight if this tree does not.
+# The checks of this prototype. Heavy, so run each part on the server, all of
+# them side by side.
+# Usage: check.sh rules|orders|restarts|controls|parts
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-contract=docs/design/battle-execution/experiments/rule-contract
-here=$contract/prototype
-if [ $# -gt 0 ]; then
-  frozen=$PWD/node_modules/.cache/rule-contract/frozen-$1
-  mkdir -p "$frozen"
-  git cat-file -e "$1^{commit}" || git fetch -q origin "$1"
-  git archive "$1" "$contract/expectations" | tar -x -C "$frozen"
-  export EXPECTATIONS=$frozen/$contract/expectations
-fi
+here=docs/design/battle-execution/experiments/rule-contract/prototype
 run() { pnpm exec tsx "$here/run.ts" "$@"; }
 export -f run
 export here
-"$here/check-types.sh"
-pnpm exec tsx "$here/decoding.ts"
-run scenes
-run scenes | sed -n 's/^ok   \([^ ]*\)\(,.*\| (own)\)$/\1/p' |
-  xargs -P 8 -I{} bash -c 'run orders {}'
-run restarts
-run controls
-echo "rule contract: all checks pass"
+# One process for each line of the input.
+each() { xargs -P 8 -I{} bash -c "run $1 {}"; }
+case ${1:-} in
+rules)
+  "$here/check-types.sh"
+  pnpm exec tsx "$here/decoding.ts"
+  run scenes
+  run identity
+  run judge
+  ;;
+orders)
+  run scenes | sed -n 's/^ok   \([^ ]*\)\(,.*\| (own)\)$/\1/p' | each orders
+  ;;
+restarts) run scenes | sed -n 's/^ok   \([^ ]*\),.*$/\1/p' | each restarts ;;
+controls) run controls cores ;;
+parts) run controls list | grep -v '^cores$' | each controls ;;
+*)
+  sed -n '4p' "$0"
+  exit 64
+  ;;
+esac
+echo "rule contract: $1 passes"

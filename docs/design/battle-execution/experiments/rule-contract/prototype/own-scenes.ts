@@ -419,7 +419,10 @@ export function playOwn(
       if (question) return problem("the open question", question.id, "none");
       if ("uses" in step) {
         const { who, uses, among } = step;
-        const options = core.options(now.world, save.rules, who);
+        const options = core.options(
+          { world: now.world, rules: save.rules },
+          who,
+        );
         const names = options.map(({ name }) => name).toSorted();
         if (!isDeepStrictEqual(names, among))
           return problem(`what ${who} may use`, names, among);

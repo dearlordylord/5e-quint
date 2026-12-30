@@ -2,7 +2,8 @@
 // Core and on broken ones.
 import { isDeepStrictEqual } from "node:util";
 import type { Action, Answer, Instance, Opened, Question, Save } from "./core";
-import { play, scenes } from "./frozen";
+import { play } from "./frozen";
+import { scenes } from "./settings";
 import { battle, documents, held, inputs, read, saved, take } from "./table";
 import type { Core } from "./table";
 

@@ -1,6 +1,6 @@
 // The judge of the judge. It changes one declared value of a frozen scene at a
 // time. A judge that still passes the scene does not read that value.
-import type { Scene } from "./frozen";
+import type { Scene } from "./settings";
 
 type Json = any;
 const TEXT = ["id", "text", "question", "purpose", "criticalBecause"];
