@@ -1,3 +1,4 @@
+import { carryOrdinaryAttackExecution } from "./ordinary-attack-core.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
@@ -732,7 +733,7 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
     : result;
 }
 
-function battleRuntimeResolutionFromMechanical(
+export function battleRuntimeResolutionFromMechanical(
   session: BattleRuntimeSession,
   result: BattleResolutionResult,
   checkpointMode: "ordinary" | "interrupt",
@@ -791,7 +792,7 @@ function battleRuntimeResolutionFromMechanical(
                   ? "runtimeOwnedInterrupt"
                   : "ordinaryReplay",
               );
-        return {
+        return carryOrdinaryAttackExecution(result, {
           tag: "needsHoles" as const,
           session: checkpointSession,
           envelope,
@@ -800,7 +801,7 @@ function battleRuntimeResolutionFromMechanical(
             "markedSecondaryOutcome",
             outcome.markedSecondaryOutcome,
           ),
-        };
+        });
       },
     ),
     byBattleResolutionTag("invalid", ({ snapshot: _snapshot, ...outcome }) => {

@@ -1,3 +1,11 @@
+import { battleResolutionWithExecutionSnapshot } from "./battle-execution-composition.ts";
+import {
+  ordinaryAttackExecutionOf,
+  startOrdinaryAttackCore,
+  type OrdinaryAttackExecution,
+} from "./ordinary-attack-core.ts";
+import { resolveOrdinaryAttackWithAcceptedRoll } from "./battle-reducer/attack-main.ts";
+import { battleRuntimeResolutionFromMechanical } from "./battle-session-execution.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
 import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
@@ -341,6 +349,7 @@ function actionCancellation(
 }
 
 type BattlePendingTransactionData = {
+  readonly ordinaryExecution?: OrdinaryAttackExecution;
   /** The token that owns this canonical data record. */
   readonly transaction: BattlePendingTransaction;
   readonly baseSession: BattleRuntimeSession;
@@ -2764,6 +2773,7 @@ function lookupBattleRuntimeTransaction(
 }
 
 function createBattlePendingTransaction(input: {
+  readonly ordinaryExecution?: OrdinaryAttackExecution;
   readonly baseSession: BattleRuntimeSession;
   readonly currentSession: BattleRuntimeSession;
   readonly subject: BattleSubject;
@@ -2780,6 +2790,7 @@ function createBattlePendingTransaction(input: {
     // runtime check that rejects tokens from another transaction owner.
     const transaction = BattlePendingTransactionToken.create();
     const data: BattlePendingTransactionData = {
+      ...optionalProperty("ordinaryExecution", input.ordinaryExecution),
       transaction,
       baseSession: input.baseSession,
       currentSession: input.currentSession,
@@ -2925,6 +2936,7 @@ function appendPendingReplayOperation(
 }
 
 export function settleBattleRuntimeTransaction(input: {
+  readonly ordinaryAttackCore?: true;
   readonly session: BattleRuntimeSession;
   readonly ordinaryProcedureReturn?: ResumeInterruptContinuation;
   readonly transaction: BattlePendingTransaction | null;
@@ -3206,6 +3218,7 @@ function acceptedOperationBeforeInvalid(
 }
 
 type OperationToResolve = {
+  readonly ordinaryAttackCore?: true;
   readonly session: BattleRuntimeSession;
   readonly ordinaryProcedureReturn?: ResumeInterruptContinuation;
   readonly transaction: BattlePendingTransaction | null;
@@ -3534,7 +3547,8 @@ function resolveOperationAnswers(
       resolveBattleRuntimeInterrupt({
         session: input.session,
         fill,
-        ...(input.ordinaryProcedureReturn === undefined
+        ...((input.pendingData?.ordinaryExecution?.returnFromInterrupt ??
+          input.ordinaryProcedureReturn) === undefined
           ? {}
           : {
               returnToOwner: (
@@ -3553,7 +3567,10 @@ function resolveOperationAnswers(
                   )
                 )
                   return undefined;
-                return input.ordinaryProcedureReturn?.(returned);
+                return (
+                  owner.ordinaryExecution?.returnFromInterrupt ??
+                  input.ordinaryProcedureReturn
+                )?.(returned);
               },
             }),
       }),
@@ -3592,6 +3609,10 @@ function resolveOperationAnswers(
             }
             return resolvePendingTransactionSubject({
               transaction: pending,
+              ...optionalProperty(
+                "ordinaryAttackCore",
+                input.ordinaryAttackCore,
+              ),
               subject: pending.subject,
               acceptedFills: pending.fills,
               answer: { submitted: fills, frontier: pending.frontier },
@@ -3615,9 +3636,10 @@ function resolveOperationAnswers(
 }
 
 function resolvePendingTransactionSubject(input: {
+  readonly ordinaryAttackCore?: true;
   readonly transaction: Pick<
     BattlePendingTransactionData,
-    "baseSession" | "currentSession"
+    "baseSession" | "currentSession" | "ordinaryExecution"
   >;
   readonly subject: BattleSubject;
   readonly acceptedFills: readonly BattleFill[];
@@ -3637,14 +3659,39 @@ function resolvePendingTransactionSubject(input: {
           submitted,
           input.answer.frontier,
         );
+  const fills = preparePendingSubjectFills({ session, accepted, submitted });
+  if (input.transaction.ordinaryExecution !== undefined)
+    return battleRuntimeResolutionFromMechanical(
+      input.transaction.currentSession,
+      battleResolutionWithExecutionSnapshot(
+        input.transaction.currentSession.state,
+        input.transaction.ordinaryExecution.answer(fills),
+      ),
+      "interrupt",
+    );
+  if (
+    input.ordinaryAttackCore === true &&
+    input.subject.tag === "action" &&
+    input.subject.action === "attack"
+  ) {
+    const result = resolveOrdinaryAttackWithAcceptedRoll(
+      {
+        state: session.state,
+        subject: input.subject,
+        fills,
+      },
+      (attack) => startOrdinaryAttackCore(attack, fills),
+    );
+    return battleRuntimeResolutionFromMechanical(
+      session,
+      battleResolutionWithExecutionSnapshot(session.state, result),
+      "interrupt",
+    );
+  }
   return resolveBattleRuntimeSubjectForReplay({
     session,
     subject: input.subject,
-    fills: preparePendingSubjectFills({
-      session,
-      accepted,
-      submitted,
-    }),
+    fills,
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
 }
@@ -3875,6 +3922,14 @@ function transactionForNeedsHoles(
   resolution: NeedsHolesResolution,
   subject: BattleSubject,
 ): BattlePendingTransactionBuildResult {
+  const create = (data: Parameters<typeof createBattlePendingTransaction>[0]) =>
+    createBattlePendingTransaction({
+      ...data,
+      ...optionalProperty(
+        "ordinaryExecution",
+        ordinaryAttackExecutionOf(resolution),
+      ),
+    });
   const frontier = battlePendingTransactionFrontierForResolution(resolution);
   return Result.flatMap(frontier, (frontier) =>
     Match.value(input.operation).pipe(
@@ -3891,7 +3946,7 @@ function transactionForNeedsHoles(
                     subject,
                   );
             if (ancestor !== null) {
-              return createBattlePendingTransaction({
+              return create({
                 baseSession: ancestor.baseSession,
                 currentSession: resolution.session,
                 subject: ancestor.subject,
@@ -3908,7 +3963,7 @@ function transactionForNeedsHoles(
           }
           const pending = input.pendingData;
           if (pending === null) {
-            return createBattlePendingTransaction({
+            return create({
               baseSession: input.session,
               currentSession: resolution.session,
               subject: requestedSubject,
@@ -3918,7 +3973,7 @@ function transactionForNeedsHoles(
             });
           }
           if (sameBattleSubject(pending.subject, requestedSubject)) {
-            return createBattlePendingTransaction({
+            return create({
               baseSession: pending.baseSession,
               currentSession: resolution.session,
               subject: requestedSubject,
@@ -3931,7 +3986,7 @@ function transactionForNeedsHoles(
               completion: pending.completion,
             });
           }
-          return createBattlePendingTransaction({
+          return create({
             baseSession: resolution.session,
             currentSession: resolution.session,
             subject: requestedSubject,
@@ -3944,7 +3999,7 @@ function transactionForNeedsHoles(
       Match.when({ kind: "interruptDecision" }, ({ fill }) => {
         return Option.match(Option.fromNullishOr(input.pendingData), {
           onNone: () =>
-            createBattlePendingTransaction({
+            create({
               baseSession: resolution.session,
               currentSession: resolution.session,
               subject,
@@ -3964,7 +4019,7 @@ function transactionForNeedsHoles(
               // attached to the continuation. Nested choice fills have already
               // been consumed by the reducer and must not become a new ancestor
               // replay prefix.
-              return createBattlePendingTransaction({
+              return create({
                 baseSession: ancestor.baseSession,
                 currentSession: resolution.session,
                 subject: ancestor.subject,
@@ -3974,7 +4029,7 @@ function transactionForNeedsHoles(
               });
             }
             return sameBattleSubject(pending.subject, subject)
-              ? createBattlePendingTransaction({
+              ? create({
                   baseSession: pending.baseSession,
                   currentSession: resolution.session,
                   subject: pending.subject,
@@ -3982,7 +4037,7 @@ function transactionForNeedsHoles(
                   frontier,
                   completion: pending.completion,
                 })
-              : createBattlePendingTransaction({
+              : create({
                   baseSession: resolution.session,
                   currentSession: resolution.session,
                   subject,

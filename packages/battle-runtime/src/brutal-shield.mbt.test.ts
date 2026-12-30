@@ -1,3 +1,4 @@
+import * as orderedHit from "./ordered-hit.ts";
 import * as attackResolution from "./battle-reducer/attack-resolution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
@@ -117,7 +118,7 @@ function session() {
   });
 }
 
-function table(saved: boolean) {
+function table(saved: boolean, core = false) {
   let current = session();
   let transaction: Parameters<
     typeof settleBattleRuntimeTransaction
@@ -140,6 +141,7 @@ function table(saved: boolean) {
       session: current,
       transaction,
       operation,
+      ...(core ? { ordinaryAttackCore: true as const } : {}),
       ...(ordinaryProcedureReturn === undefined
         ? {}
         : { ordinaryProcedureReturn }),
@@ -178,9 +180,12 @@ function table(saved: boolean) {
     const activation = asked.ongoingFeatureActivations?.[0];
     if (activation === undefined)
       throw new Error("Reckless must be available to this first roll.");
+    const natural = value - Number(asked.attackBonus);
+    expect(natural).toBeGreaterThan(1);
+    expect(natural).toBeLessThan(20);
     return attackRollFill(asked, {
       total: value,
-      naturalD20: 9,
+      naturalD20: natural,
       rollMode: mode,
       activatedOngoingFeatureProcedureRef: activation.procedureRef,
     });
@@ -191,6 +196,7 @@ function table(saved: boolean) {
       const result = settleBattleRuntimeTransaction({
         session: current,
         transaction,
+        ...(core ? { ordinaryAttackCore: true as const } : {}),
         operation: {
           kind: "ordinarySubject",
           subject,
@@ -300,13 +306,17 @@ const check = stateCheck(
 );
 
 test.each(
-  [false, true].flatMap((saved) =>
-    [false, true].map((hit) => ({ saved, hit })),
+  [false, true].flatMap((core) =>
+    (core ? [false] : [false, true]).flatMap((saved) =>
+      [false, true].map((hit) => ({ core, saved, hit })),
+    ),
   ),
 )(
   "C1 Quint ordinary Brutal Strike through Shield %j",
-  async ({ saved, hit }) => {
+  async ({ core, saved, hit }) => {
+    const shared = vi.spyOn(orderedHit, "resolveOrderedHit");
     const validator = vi.spyOn(brutal, "brutalStrikeAttackRollIssue");
+    const selection = vi.spyOn(brutal, "brutalStrikeOnAttackRoll");
     const driver = defineDriver(
       {
         init: {},
@@ -320,7 +330,7 @@ test.each(
         let battle: ReturnType<typeof table>;
         return {
           init: () => {
-            battle = table(saved);
+            battle = table(saved, core);
           },
           doInvalid: () => battle.invalid(),
           doHitRoll: () => battle.roll(15),
@@ -343,6 +353,14 @@ test.each(
       driver,
       stateCheck: check,
     });
+    if (core) {
+      expect(shared).toHaveBeenCalled();
+      expect(
+        selection.mock.calls.some(
+          ([input]) => input.state.currentTurnResources.attackRollMadeThisTurn,
+        ),
+      ).toBe(false);
+    } else expect(shared).not.toHaveBeenCalled();
     expect(validator).toHaveBeenCalled();
     const inputs = validator.mock.calls.map(([input]) => ({
       pending: input.state.currentTurnResources.brutalStrike.kind,

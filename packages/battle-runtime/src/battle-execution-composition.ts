@@ -476,7 +476,7 @@ export function snapshotBattle(
   return snapshotBattleFromState(state);
 }
 
-function battleResolutionWithExecutionSnapshot(
+export function battleResolutionWithExecutionSnapshot(
   inputState: BattleState,
   mechanicalResult: BattleResolutionResult,
   handledInterruptTrigger?: BattleInterruptTrigger,

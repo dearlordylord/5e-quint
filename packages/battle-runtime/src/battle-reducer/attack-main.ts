@@ -421,6 +421,32 @@ import {
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 
+export type AcceptedOrdinaryAttack = {
+  readonly state: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly roll: BattleAttackRollRecord["attackRoll"];
+  readonly wouldHit: (state: BattleState) => boolean;
+  readonly defend: (state: BattleState) => BattleResolutionResult | null;
+  readonly finish: (
+    state: BattleState,
+    fills: readonly BattleFill[],
+    hit: boolean,
+  ) => BattleResolutionResult;
+};
+
+type AcceptOrdinaryAttack = (
+  attack: AcceptedOrdinaryAttack,
+) => BattleResolutionResult;
+
+export function resolveOrdinaryAttackWithAcceptedRoll(
+  input: AttackBattleResolutionInput,
+  accept: AcceptOrdinaryAttack,
+): BattleResolutionResult {
+  return resolveAttackWithWeaponChange(input, (changed) =>
+    resolveAttackAfterWeaponChange(changed, accept),
+  );
+}
+
 export function resolveAttack(
   input: AttackBattleResolutionInput,
 ): BattleResolutionResult {
@@ -429,6 +455,7 @@ export function resolveAttack(
 
 function resolveAttackAfterWeaponChange(
   input: AttackBattleResolutionInput,
+  accept?: AcceptOrdinaryAttack,
 ): BattleResolutionResult {
   const attack = attackActionOptionForSubject(input.state, input.subject);
   if (attack == null) {
@@ -481,6 +508,7 @@ function resolveAttackAfterWeaponChange(
         timing,
         targetId,
       ),
+    accept,
   );
 }
 
@@ -1250,6 +1278,7 @@ export function resolveSelectedAttackProcedure<
   input: AttackProcedureResolutionInput,
   selectedAttack: Attack,
   spendSelectedAttackProcedure: SpendAttackProcedure<Attack>,
+  accept?: AcceptOrdinaryAttack,
 ): BattleResolutionResult {
   if (
     attackSubjectSupportsMarkedDamage(input.subject) &&
@@ -1262,6 +1291,7 @@ export function resolveSelectedAttackProcedure<
         selectedAttack,
         spendSelectedAttackProcedure,
         settle,
+        accept,
       ),
     );
   return resolveSelectedAttackBeforeDamage(
@@ -1285,6 +1315,7 @@ export function resolveSelectedAttackProcedure<
         consumedRelationships: resolved.consumedFills,
       };
     },
+    accept,
   );
 }
 
@@ -1977,6 +2008,7 @@ function resolveSelectedAttackBeforeDamage<
   selectedAttack: Attack,
   spendSelectedAttackProcedure: SpendAttackProcedure<Attack>,
   settleDamage: SettleAttackDamage,
+  accept?: AcceptOrdinaryAttack,
 ): BattleResolutionResult {
   let attack = selectedAttack;
   const pendingAttackDamageReductions =
@@ -1985,8 +2017,11 @@ function resolveSelectedAttackBeforeDamage<
 
   const attackerId = battleAttackHostParticipantId(input.subject);
   const grantedBy = attackGrantForHostSubject(input.subject);
-  const { heroicDamageFills, allowsHeroicDamage, parsedFillSet } =
-    selectedAttackFillsWithHeroicInspiration(input, attack, attackerId);
+  const { parsedFillSet } = selectedAttackFillsWithHeroicInspiration(
+    input,
+    attack,
+    attackerId,
+  );
   const targetBranch = Match.value(parsedFillSet).pipe(
     Match.when({ tag: "invalid" }, (invalid) => ({
       tag: "result" as const,
@@ -2423,542 +2458,621 @@ function resolveSelectedAttackBeforeDamage<
     spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
     spellTargetDamageRiders,
   } = settled;
-  if (
-    hit &&
-    input.attackHitOrderProgress === undefined &&
-    input.handledInterruptTrigger !== "attackHit"
-  ) {
-    const reactionWindow = maybeOpenAttackHitReactionWindow({
-      stateBeforeRoll: input.state,
-      stateAfterRoll: stateWithThrownWeaponReleasedPendingContinuation({
-        state: attackRolledState,
-        attackerId,
-        attack,
-        facts: fillSet.targetSpatialFacts,
-        subject: input.subject,
-      }),
-      frame: {
-        trigger: "attackHit",
-        attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-        attackRollDependentFillHoleIds: [],
-        attackerId: attackerId,
-        targetId: target.combatantId,
-        attackRoll: effectiveAttackRoll,
-        attackKind: attackKindForDeflectRedirect(attack),
-        attackOutcomeFacts: attackOutcomeFactsForAttack(
-          attackRolledState,
+  const defend = (state: BattleState): BattleResolutionResult | null => {
+    if (
+      hit &&
+      input.attackHitOrderProgress === undefined &&
+      input.handledInterruptTrigger !== "attackHit"
+    ) {
+      const reactionWindow = maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: input.state,
+        stateAfterRoll: stateWithThrownWeaponReleasedPendingContinuation({
+          state,
           attackerId,
           attack,
-          CREATURE_ATTACK_TARGET,
-          grantedBy,
-        ),
-        damageTypes: prospectiveAttackDamageTypes(
-          attackRolledState,
-          attackRolledState.combatants.get(attackerId),
-          attack,
-          critical,
-          effectiveAttackRoll,
-          eligibleDamageRiders,
-          settledSpellWeaponDamageRiders,
-          spellTargetDamageRiders,
-        ),
-        continuation: {
-          kind: "replay",
+          facts: fillSet.targetSpatialFacts,
           subject: input.subject,
-          fills: attackFillsForAttackHitReplay(input.fills),
-        },
-      },
-      handledInterruptTrigger: input.handledInterruptTrigger,
-      battleObserverSenses: input.battleObserverSenses,
-    });
-    if (reactionWindow !== null) {
-      return reactionWindow;
-    }
-  }
-  const hitUses = resolveAttackHitUsesWithFollowUpAttacks({
-    state: attackRolledState,
-    attacker: requireCurrentAttackParticipant(attackRolledState, attacker),
-    target: requireCurrentAttackParticipant(attackRolledState, target),
-    attack,
-    grantedBy,
-    hit,
-    criticalHit: critical,
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    targetSpatialFacts: fillSet.targetSpatialFacts,
-    fills: fillSet.triggeredUseFills,
-    brutalStrike: brutalStrikeSelected ? brutalStrikeSupportSelection : null,
-    attackAction:
-      input.subject.tag === "action" && input.subject.action === "attack",
-    subject: input.subject,
-    fillSet,
-    damageRiders: eligibleDamageRiders,
-    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
-    damageSpellUses: settled.damageSpellUses,
-    hitEffectSpellUses: settled.hitEffectSpellUses,
-    hitSpellCastReactionFacts: fillSet.hitSpellCastReactionFacts,
-    spellCastResume: hitEffectSpellCastResume(
-      input.attackHitOrderProgress,
-      settled.hitEffectSpellUses,
-    ),
-    order: primaryAttackHitOrder({
-      input,
-      attack,
-      attackerId,
-      hit,
-      settled,
-      targetSpatialFacts: fillSet.targetSpatialFacts,
-    }),
-  });
-  if (hitUses.tag === "reactionWindow") return hitUses.result;
-  if (hitUses.tag === "invalid") {
-    return invalidResult(input.state, "invalidFill", hitUses.message);
-  }
-  if (hitUses.tag === "needsHoles") {
-    return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
-  }
-  const hitOrderShovePushes = hitOrderShovePushesSoFar(
-    input.attackHitOrderProgress,
-    hitUses.shovePushes,
-  );
-  const damageSpellCast = primaryAttackHitDamageSpellCast({
-    input,
-    state: hitUses.state,
-    attack,
-    attackerId,
-    target: requireCurrentAttackParticipant(hitUses.state, target),
-    settled,
-    damageSpellUse: hitUses.damageSpellUse,
-    shovePushes: hitOrderShovePushes,
-    relocatedCreatureIds: [...hitUses.afterDamage.earlier.relocatedCreatureIds],
-    targetSpatialFacts: fillSet.targetSpatialFacts,
-    reactionFacts: fillSet.hitSpellCastReactionFacts,
-  });
-  if (damageSpellCast.tag === "result") return damageSpellCast.result;
-  const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
-    settledSpellWeaponDamageRiders,
-    damageSpellCast.damage,
-  );
-  const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
-  const cunningStrikeOption = cunningStrikeOptionAtHit({
-    fill: fillSet.cunningStrikeOption,
-    attackerId,
-    targetId: target.combatantId,
-    hit,
-    hitDamageRiders: hitUses.damageRiders,
-    hiddenBeforeAttack,
-    attackRolledState,
-    invalidState: input.state,
-    subject: input.subject,
-  });
-  if (cunningStrikeOption.tag === "result") return cunningStrikeOption.result;
-  const selectedCunningStrike = cunningStrikeOption.cunningStrike;
-  /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
-  const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
-  const hitRiders = attackHitRiders({
-    state: damageSpellCast.state,
-    invalidState: input.state,
-    attackRolledState,
-    subject: input.subject,
-    attackerId,
-    targetId: target.combatantId,
-    attack,
-    smotheringDecision: fillSet.smotheringDecision,
-    attackRoll: effectiveAttackRoll,
-    hit,
-    targetSpatialFacts: fillSet.targetSpatialFacts,
-  });
-  if (hitRiders.tag === "result") return hitRiders.result;
-  attack = hitRiders.attack;
-  const hitAppliedState = hitRiders.state;
-  /**
-   * Ends an attack that was rolled. The attack its hit grants comes only now:
-   * a question before this can apply the hit again, but an attack ends once.
-   */
-  const spendRolledAttack = (state: BattleState) =>
-    spendAttackProcedure(
-      hit
-        ? battleWithHitGrantedAttack({
-            state,
+        }),
+        frame: {
+          trigger: "attackHit",
+          attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+          attackRollDependentFillHoleIds: [],
+          attackerId: attackerId,
+          targetId: target.combatantId,
+          attackRoll: effectiveAttackRoll,
+          attackKind: attackKindForDeflectRedirect(attack),
+          attackOutcomeFacts: attackOutcomeFactsForAttack(
+            attackRolledState,
             attackerId,
-            targetId: target.combatantId,
             attack,
-          })
-        : state,
-      attackerId,
-      attack,
-      { kind: "acceptedAttack" },
-    );
-  const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
-  const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
-  // A miss deals damage only through Graze, whose fixed amount takes no riders.
-  const fixedDamageByTypeBeforeTargetAdjustments = hit
-    ? fixedHitDamageByType({
-        state: attackRolledState,
-        attackerId,
-        attack,
-        attackRoll: effectiveAttackRoll,
-        riders: {
-          attackDamageRiders: hitDamageRiders,
-          spellTargetDamageRiders,
-          spellWeaponDamageRiders,
-        },
-      })
-    : rollStage.grazeMissDamage;
-  if (fixedDamageByTypeBeforeTargetAdjustments !== null) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      fillSet.damageRoll != null ||
-      primaryAttackSourceDamageRollPenaltyRolls(input.fills).length > 0
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Fixed attack damage does not use a damage roll or a source damage roll penalty.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const damageEvent = {
-      kind: "aggregateDamage" as const,
-      damageByTypeBeforeTargetAdjustments:
-        fixedDamageByTypeBeforeTargetAdjustments,
-    } satisfies BattleAttackDamageEvent;
-    const reducedDamageEvent = attackDamageEventAfterPendingReductions(
-      damageEvent,
-      pendingAttackDamageReductions,
-    );
-    const reductionDice = attackAndRedirectSpellDamageReductionRolls({
-      target: damageTarget,
-      damageByType: damageAmountByTypeEntriesToMap(
-        attackDamageEventEntries(reducedDamageEvent),
-      ),
-      first: fillSet.spellDamageReductionRoll,
-      second: fillSet.attackDamageReductionRedirectReductionRoll,
-      redirectTargetChosen:
-        fillSet.attackDamageReductionRedirectTarget !== undefined,
-    });
-    const spellReduction = applyAvailableSpellDamageReduction(
-      damageTarget,
-      damageAmountByTypeEntriesToMap(
-        attackDamageEventEntries(reducedDamageEvent),
-      ),
-      reductionDice.target,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (spellReduction.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageRollAdjustmentRefusal(
-          spellReduction,
-          "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
-        ),
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (spellReduction.tag === "needsHoles") {
-      return needsHolesResult(hitAppliedState, input.subject, [
-        ...spellReduction.holes,
-      ]);
-    }
-    const reducedDamageEventAfterSpellReduction = attackDamageEventWithEntries(
-      reducedDamageEvent,
-      damageAmountByTypeMapEntries(spellReduction.damageByType),
-    );
-    const spellReducedState = {
-      ...hitAppliedState,
-      combatants: new Map(hitAppliedState.combatants).set(
-        target.combatantId,
-        spellReduction.target,
-      ),
-    };
-    const {
-      damageAmount: reducedFixedDamageAmount,
-      damageTypes: reducedFixedDamageTypes,
-    } = attackDamageEventTakenByTarget(
-      spellReducedState,
-      spellReduction.target,
-      reducedDamageEventAfterSpellReduction,
-    );
-    const reducedFixedDamageBeforeTargetAdjustments =
-      attackDamageEventAmountBeforeTargetAdjustments(
-        reducedDamageEventAfterSpellReduction,
-      );
-    const redirectState =
-      resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
-        state: spellReducedState,
-        reductions: pendingAttackDamageReductions,
-        originalDamageEvent: damageEvent,
-        reducedDamageBeforeTargetAdjustments:
-          reducedFixedDamageBeforeTargetAdjustments,
-        redirectDamageType:
-          attackDamageReductionRedirectDamageTypeValue(fillSet),
-        redirectDecision: fillSet.attackDamageReductionRedirectDecision,
-        redirectTarget: fillSet.attackDamageReductionRedirectTarget,
-        redirectSave: fillSet.attackDamageReductionRedirectSave,
-        redirectDamage: fillSet.attackDamageReductionRedirectDamage,
-        redirectLoweringDice: {
-          penalty: redirectSourceDamageRollPenaltyRolls(
-            fillSet.sourceDamageRollPenaltyRolls,
+            CREATURE_ATTACK_TARGET,
+            grantedBy,
           ),
-          reduction: reductionDice.redirect,
+          damageTypes: prospectiveAttackDamageTypes(
+            attackRolledState,
+            attackRolledState.combatants.get(attackerId),
+            attack,
+            critical,
+            effectiveAttackRoll,
+            eligibleDamageRiders,
+            settledSpellWeaponDamageRiders,
+            spellTargetDamageRiders,
+          ),
+          continuation: {
+            kind: "replay",
+            subject: input.subject,
+            fills: attackFillsForAttackHitReplay(input.fills),
+          },
         },
-        saveGatedConditionWithRepeatDamageRepeatSaves:
-          fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-        damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+        handledInterruptTrigger: input.handledInterruptTrigger,
         battleObserverSenses: input.battleObserverSenses,
       });
-    if ("message" in redirectState) {
-      return invalidResult(
-        input.state,
-        redirectRejectionReasons[redirectState.tag],
-        redirectState.message,
-      );
+      if (reactionWindow !== null) {
+        return reactionWindow;
+      }
     }
-    if (redirectState.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.subject, [
-        ...redirectState.holes,
-      ]);
-    }
-    const sapRedirectState = redirectState.state;
-    const redirectDamageRepeatSaveHoleIds = new Set(
-      redirectState.damageRepeatSaveHoleIds,
-    );
-    const primaryDamageRepeatSaveFills =
-      fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
-        (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
-      );
-    const damageDispositionHole = attackDamageDispositionHole({
-      state: sapRedirectState,
-      attack,
-      attackerId: attackerId,
-      target: spellReduction.target,
-      damageAmount: reducedFixedDamageAmount,
-    });
-    const damageDispositionValidation = damageDispositionFillValidation({
-      hole: damageDispositionHole,
-      filled: primaryDamageDispositionFilled(fillSet),
-      value: fillSet.damageDisposition,
-    });
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (damageDispositionValidation !== null) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return null;
+  };
+  const originalInput = input;
+  const acceptedAttack = attack;
+  const finishAccepted = (
+    input: AttackProcedureResolutionInput,
+    attackRolledState: BattleState,
+    hit: boolean,
+    settleDamage: SettleAttackDamage,
+  ): BattleResolutionResult => {
+    let attack = acceptedAttack;
+    const { heroicDamageFills, allowsHeroicDamage, parsedFillSet } =
+      selectedAttackFillsWithHeroicInspiration(input, attack, attackerId);
+    if (parsedFillSet.tag !== "ok")
       return invalidResult(
         input.state,
         "invalidFill",
-        damageDispositionValidation,
+        "The accepted attack requires its creature target and answers.",
       );
+    const fillSet = parsedFillSet;
+    const hitUses = resolveAttackHitUsesWithFollowUpAttacks({
+      state: attackRolledState,
+      attacker: requireCurrentAttackParticipant(attackRolledState, attacker),
+      target: requireCurrentAttackParticipant(attackRolledState, target),
+      attack,
+      grantedBy,
+      hit,
+      criticalHit: critical,
+      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+      fills: fillSet.triggeredUseFills,
+      brutalStrike: brutalStrikeSelected ? brutalStrikeSupportSelection : null,
+      attackAction:
+        input.subject.tag === "action" && input.subject.action === "attack",
+      subject: input.subject,
+      fillSet,
+      damageRiders: eligibleDamageRiders,
+      weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
+      damageSpellUses: settled.damageSpellUses,
+      hitEffectSpellUses: settled.hitEffectSpellUses,
+      hitSpellCastReactionFacts: fillSet.hitSpellCastReactionFacts,
+      spellCastResume: hitEffectSpellCastResume(
+        input.attackHitOrderProgress,
+        settled.hitEffectSpellUses,
+      ),
+      order: primaryAttackHitOrder({
+        input,
+        attack,
+        attackerId,
+        hit,
+        settled,
+        targetSpatialFacts: fillSet.targetSpatialFacts,
+      }),
+    });
+    if (hitUses.tag === "reactionWindow") return hitUses.result;
+    if (hitUses.tag === "invalid") {
+      return invalidResult(input.state, "invalidFill", hitUses.message);
     }
-    /* v8 ignore stop -- @preserve */
-    if (damageDispositionHole !== null) {
-      if (!primaryDamageDispositionFilled(fillSet)) {
+    if (hitUses.tag === "needsHoles") {
+      return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
+    }
+    const hitOrderShovePushes = hitOrderShovePushesSoFar(
+      input.attackHitOrderProgress,
+      hitUses.shovePushes,
+    );
+    const damageSpellCast = primaryAttackHitDamageSpellCast({
+      input,
+      state: hitUses.state,
+      attack,
+      attackerId,
+      target: requireCurrentAttackParticipant(hitUses.state, target),
+      settled,
+      damageSpellUse: hitUses.damageSpellUse,
+      shovePushes: hitOrderShovePushes,
+      relocatedCreatureIds: [
+        ...hitUses.afterDamage.earlier.relocatedCreatureIds,
+      ],
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+      reactionFacts: fillSet.hitSpellCastReactionFacts,
+    });
+    if (damageSpellCast.tag === "result") return damageSpellCast.result;
+    const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
+      settledSpellWeaponDamageRiders,
+      damageSpellCast.damage,
+    );
+    const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
+    const cunningStrikeOption = cunningStrikeOptionAtHit({
+      fill: fillSet.cunningStrikeOption,
+      attackerId,
+      targetId: target.combatantId,
+      hit,
+      hitDamageRiders: hitUses.damageRiders,
+      hiddenBeforeAttack,
+      attackRolledState,
+      invalidState: input.state,
+      subject: input.subject,
+    });
+    if (cunningStrikeOption.tag === "result") return cunningStrikeOption.result;
+    const selectedCunningStrike = cunningStrikeOption.cunningStrike;
+    /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
+    const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
+    const hitRiders = attackHitRiders({
+      state: damageSpellCast.state,
+      invalidState: input.state,
+      attackRolledState,
+      subject: input.subject,
+      attackerId,
+      targetId: target.combatantId,
+      attack,
+      smotheringDecision: fillSet.smotheringDecision,
+      attackRoll: effectiveAttackRoll,
+      hit,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    });
+    if (hitRiders.tag === "result") return hitRiders.result;
+    attack = hitRiders.attack;
+    const hitAppliedState = hitRiders.state;
+    /**
+     * Ends an attack that was rolled. The attack its hit grants comes only now:
+     * a question before this can apply the hit again, but an attack ends once.
+     */
+    const spendRolledAttack = (state: BattleState) =>
+      spendAttackProcedure(
+        hit
+          ? battleWithHitGrantedAttack({
+              state,
+              attackerId,
+              targetId: target.combatantId,
+              attack,
+            })
+          : state,
+        attackerId,
+        attack,
+        { kind: "acceptedAttack" },
+      );
+    const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
+    const damageTarget = requireCurrentAttackParticipant(
+      hitAppliedState,
+      target,
+    );
+    // A miss deals damage only through Graze, whose fixed amount takes no riders.
+    const fixedDamageByTypeBeforeTargetAdjustments = hit
+      ? fixedHitDamageByType({
+          state: attackRolledState,
+          attackerId,
+          attack,
+          attackRoll: effectiveAttackRoll,
+          riders: {
+            attackDamageRiders: hitDamageRiders,
+            spellTargetDamageRiders,
+            spellWeaponDamageRiders,
+          },
+        })
+      : rollStage.grazeMissDamage;
+    if (fixedDamageByTypeBeforeTargetAdjustments !== null) {
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (
+        fillSet.damageRoll != null ||
+        primaryAttackSourceDamageRollPenaltyRolls(input.fills).length > 0
+      ) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          "Fixed attack damage does not use a damage roll or a source damage roll penalty.",
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const damageEvent = {
+        kind: "aggregateDamage" as const,
+        damageByTypeBeforeTargetAdjustments:
+          fixedDamageByTypeBeforeTargetAdjustments,
+      } satisfies BattleAttackDamageEvent;
+      const reducedDamageEvent = attackDamageEventAfterPendingReductions(
+        damageEvent,
+        pendingAttackDamageReductions,
+      );
+      const reductionDice = attackAndRedirectSpellDamageReductionRolls({
+        target: damageTarget,
+        damageByType: damageAmountByTypeEntriesToMap(
+          attackDamageEventEntries(reducedDamageEvent),
+        ),
+        first: fillSet.spellDamageReductionRoll,
+        second: fillSet.attackDamageReductionRedirectReductionRoll,
+        redirectTargetChosen:
+          fillSet.attackDamageReductionRedirectTarget !== undefined,
+      });
+      const spellReduction = applyAvailableSpellDamageReduction(
+        damageTarget,
+        damageAmountByTypeEntriesToMap(
+          attackDamageEventEntries(reducedDamageEvent),
+        ),
+        reductionDice.target,
+      );
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (spellReduction.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageRollAdjustmentRefusal(
+            spellReduction,
+            "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+          ),
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      if (spellReduction.tag === "needsHoles") {
         return needsHolesResult(hitAppliedState, input.subject, [
-          damageDispositionHole,
+          ...spellReduction.holes,
         ]);
       }
-    }
-    const primaryConcentrationSavingThrows =
-      primaryAttackConcentrationSavingThrows(input.fills);
-    const concentrationSave = concentrationSavingThrowHole(
-      sapRedirectState,
-      spellReduction.target,
-      reducedFixedDamageAmount,
-    );
-    const primaryConcentrationSavingThrow =
-      concentrationSave === null
-        ? undefined
-        : concentrationSavingThrowFillFor(
-            primaryConcentrationSavingThrows,
-            concentrationSave,
-          );
-    const concentrationSaveCheck =
-      damageLifecycleConcentrationSavingThrowFillCheck({
-        state: sapRedirectState,
-        target: spellReduction.target,
-        damageAmount: reducedFixedDamageAmount,
-        fills: primaryConcentrationSavingThrows,
-      });
-    if (concentrationSaveCheck.tag === "needsHoles") {
-      const pendingConcentrationSave = concentrationSaveCheck.holes[0];
-      if (pendingConcentrationSave !== undefined) {
-        return needsAttackDamageConcentrationResult({
-          state: sapRedirectState,
-          subject: input.subject,
-          spendAcceptedAttack: spendRolledAttack,
-          continuation: attackDamageInterruptionFrame({
-            participant: input.subject,
-            targetId: target.combatantId,
-            targetSpatialFacts: fillSet.targetSpatialFacts,
-            attackResult: effectiveAttackRoll,
-            damageInput: reducedDamageEventAfterSpellReduction,
-            critical,
-            continuation: {
-              kind: "primaryAttackDamage",
-              concentrationSavingThrows: primaryConcentrationSavingThrows,
-              saveGatedConditionWithRepeatDamageRepeatSaves:
-                primaryDamageRepeatSaveFills,
-              damageDisposition: primaryAttackDamageDisposition(fillSet),
-              attackDamageRiders: [],
-              attack,
-              fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-              ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
-              hitAfterDamage: attackHitAfterDamage({
-                afterDamage: hitUses.afterDamage,
-                hitEffectSpellUses: hitUses.hitEffectSpellUses,
-                criticalHit: critical,
-                brutalStrikeChosen: brutalStrikeSelected,
-                targetSpatialFacts: fillSet.targetSpatialFacts,
-              }),
-              damageRelationships: {
-                damageEventHoleId: ATTACK_ROLL_HOLE_ID,
-                fills: input.fills,
-              },
-            },
-          }),
-          concentrationSave: pendingConcentrationSave,
-        });
-      }
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (concentrationSaveCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        concentrationSaveCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const saveGatedConditionWithRepeatSaveCheck =
-      damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-        state: sapRedirectState,
-        target: spellReduction.target,
-        damageAmount: reducedFixedDamageAmount,
-        fills: primaryDamageRepeatSaveFills,
-        damageOccurrenceKey:
-          saveGatedConditionDamageOccurrenceKeyForHole(ATTACK_ROLL_HOLE_ID),
-      });
-    if (saveGatedConditionWithRepeatSaveCheck.tag === "needsHoles") {
-      return needsHolesResult(sapRedirectState, input.subject, [
-        ...saveGatedConditionWithRepeatSaveCheck.holes,
-      ]);
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (saveGatedConditionWithRepeatSaveCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        saveGatedConditionWithRepeatSaveCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const fixedDamage = settleDamage(
-      {
-        state: sapRedirectState,
-        attackerId,
-        targetId: target.combatantId,
-        damageAmount: toDamageAmount(reducedFixedDamageAmount),
-        damageTypes: reducedFixedDamageTypes,
-        deathFailuresAtZeroHp: critical ? 2 : 1,
-        hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
-          spellReducedState,
+      const reducedDamageEventAfterSpellReduction =
+        attackDamageEventWithEntries(
+          reducedDamageEvent,
+          damageAmountByTypeMapEntries(spellReduction.damageByType),
+        );
+      const spellReducedState = {
+        ...hitAppliedState,
+        combatants: new Map(hitAppliedState.combatants).set(
+          target.combatantId,
           spellReduction.target,
-          attack,
-          reducedDamageEventAfterSpellReduction,
         ),
-        timedConditions: attackTimedConditions(attack),
-        limit: attackLimit(attack),
-        damageDisposition: fillSet.damageDisposition,
-        attackDamageRiders: [],
-        concentrationSavingThrow: primaryConcentrationSavingThrow,
-        saveGatedConditionDamageRepeatSave: {
-          kind: "repeatSave",
+      };
+      const {
+        damageAmount: reducedFixedDamageAmount,
+        damageTypes: reducedFixedDamageTypes,
+      } = attackDamageEventTakenByTarget(
+        spellReducedState,
+        spellReduction.target,
+        reducedDamageEventAfterSpellReduction,
+      );
+      const reducedFixedDamageBeforeTargetAdjustments =
+        attackDamageEventAmountBeforeTargetAdjustments(
+          reducedDamageEventAfterSpellReduction,
+        );
+      const redirectState =
+        resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
+          state: spellReducedState,
+          reductions: pendingAttackDamageReductions,
+          originalDamageEvent: damageEvent,
+          reducedDamageBeforeTargetAdjustments:
+            reducedFixedDamageBeforeTargetAdjustments,
+          redirectDamageType:
+            attackDamageReductionRedirectDamageTypeValue(fillSet),
+          redirectDecision: fillSet.attackDamageReductionRedirectDecision,
+          redirectTarget: fillSet.attackDamageReductionRedirectTarget,
+          redirectSave: fillSet.attackDamageReductionRedirectSave,
+          redirectDamage: fillSet.attackDamageReductionRedirectDamage,
+          redirectLoweringDice: {
+            penalty: redirectSourceDamageRollPenaltyRolls(
+              fillSet.sourceDamageRollPenaltyRolls,
+            ),
+            reduction: reductionDice.redirect,
+          },
+          saveGatedConditionWithRepeatDamageRepeatSaves:
+            fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+          damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+          battleObserverSenses: input.battleObserverSenses,
+        });
+      if ("message" in redirectState) {
+        return invalidResult(
+          input.state,
+          redirectRejectionReasons[redirectState.tag],
+          redirectState.message,
+        );
+      }
+      if (redirectState.tag === "needsHoles") {
+        return needsHolesResult(attackRolledState, input.subject, [
+          ...redirectState.holes,
+        ]);
+      }
+      const sapRedirectState = redirectState.state;
+      const redirectDamageRepeatSaveHoleIds = new Set(
+        redirectState.damageRepeatSaveHoleIds,
+      );
+      const primaryDamageRepeatSaveFills =
+        fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
+          (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
+        );
+      const damageDispositionHole = attackDamageDispositionHole({
+        state: sapRedirectState,
+        attack,
+        attackerId: attackerId,
+        target: spellReduction.target,
+        damageAmount: reducedFixedDamageAmount,
+      });
+      const damageDispositionValidation = damageDispositionFillValidation({
+        hole: damageDispositionHole,
+        filled: primaryDamageDispositionFilled(fillSet),
+        value: fillSet.damageDisposition,
+      });
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (damageDispositionValidation !== null) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageDispositionValidation,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      if (damageDispositionHole !== null) {
+        if (!primaryDamageDispositionFilled(fillSet)) {
+          return needsHolesResult(hitAppliedState, input.subject, [
+            damageDispositionHole,
+          ]);
+        }
+      }
+      const primaryConcentrationSavingThrows =
+        primaryAttackConcentrationSavingThrows(input.fills);
+      const concentrationSave = concentrationSavingThrowHole(
+        sapRedirectState,
+        spellReduction.target,
+        reducedFixedDamageAmount,
+      );
+      const primaryConcentrationSavingThrow =
+        concentrationSave === null
+          ? undefined
+          : concentrationSavingThrowFillFor(
+              primaryConcentrationSavingThrows,
+              concentrationSave,
+            );
+      const concentrationSaveCheck =
+        damageLifecycleConcentrationSavingThrowFillCheck({
+          state: sapRedirectState,
+          target: spellReduction.target,
+          damageAmount: reducedFixedDamageAmount,
+          fills: primaryConcentrationSavingThrows,
+        });
+      if (concentrationSaveCheck.tag === "needsHoles") {
+        const pendingConcentrationSave = concentrationSaveCheck.holes[0];
+        if (pendingConcentrationSave !== undefined) {
+          return needsAttackDamageConcentrationResult({
+            state: sapRedirectState,
+            subject: input.subject,
+            spendAcceptedAttack: spendRolledAttack,
+            continuation: attackDamageInterruptionFrame({
+              participant: input.subject,
+              targetId: target.combatantId,
+              targetSpatialFacts: fillSet.targetSpatialFacts,
+              attackResult: effectiveAttackRoll,
+              damageInput: reducedDamageEventAfterSpellReduction,
+              critical,
+              continuation: {
+                kind: "primaryAttackDamage",
+                concentrationSavingThrows: primaryConcentrationSavingThrows,
+                saveGatedConditionWithRepeatDamageRepeatSaves:
+                  primaryDamageRepeatSaveFills,
+                damageDisposition: primaryAttackDamageDisposition(fillSet),
+                attackDamageRiders: [],
+                attack,
+                fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+                ...nonEmptyArrayProperty(
+                  "shovePushesBeforeDamage",
+                  shovePushes,
+                ),
+                hitAfterDamage: attackHitAfterDamage({
+                  afterDamage: hitUses.afterDamage,
+                  hitEffectSpellUses: hitUses.hitEffectSpellUses,
+                  criticalHit: critical,
+                  brutalStrikeChosen: brutalStrikeSelected,
+                  targetSpatialFacts: fillSet.targetSpatialFacts,
+                }),
+                damageRelationships: {
+                  damageEventHoleId: ATTACK_ROLL_HOLE_ID,
+                  fills: input.fills,
+                },
+              },
+            }),
+            concentrationSave: pendingConcentrationSave,
+          });
+        }
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (concentrationSaveCheck.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          concentrationSaveCheck.message,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const saveGatedConditionWithRepeatSaveCheck =
+        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
+          state: sapRedirectState,
+          target: spellReduction.target,
+          damageAmount: reducedFixedDamageAmount,
           fills: primaryDamageRepeatSaveFills,
-          occurrenceKey:
+          damageOccurrenceKey:
             saveGatedConditionDamageOccurrenceKeyForHole(ATTACK_ROLL_HOLE_ID),
-        },
-        linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-          primaryConcentrationSavingThrows,
-        spatialFacts: fillSet.targetSpatialFacts,
-      },
-      ATTACK_ROLL_HOLE_ID,
-    );
-    if (fixedDamage.tag === "invalid")
-      return invalidResult(input.state, "invalidFill", fixedDamage.message);
-    if (fixedDamage.tag === "needsHoles")
-      return needsHolesResult(input.state, input.subject, fixedDamage.holes);
-    const fixedDamageAppliedState = fixedDamage.state;
-    const spent = spendRolledAttack(
-      battleStateAfterBrutalStrikeAttackCompletion(
-        fixedDamageAppliedState,
-        brutalStrikePending,
-      ),
-    );
-    if (spent.tag === "invalid") {
-      return spent;
-    }
-    // A weapon has one mastery property per attack, so Slow never applies to
-    // Graze miss damage.
-    return resolvePrimaryAttackAfterDamage({
-      state: spent.state,
-      subject: input.subject,
-      fills: input.fills,
-      fillSet,
-      handledInterruptTrigger: input.handledInterruptTrigger,
-      battleObserverSenses: input.battleObserverSenses,
-      firstTargetId: target.combatantId,
-      attack,
-      event: {
-        damageSourceId: attackerId,
-        damagedId: target.combatantId,
-        damageAmount: toDamageAmount(reducedFixedDamageAmount),
-        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-          facts: fillSet.targetSpatialFacts,
-          damagedId: target.combatantId,
-          damageSourceId: attackerId,
-        }),
-        ...distanceAfterPushField({
+        });
+      if (saveGatedConditionWithRepeatSaveCheck.tag === "needsHoles") {
+        return needsHolesResult(sapRedirectState, input.subject, [
+          ...saveGatedConditionWithRepeatSaveCheck.holes,
+        ]);
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (saveGatedConditionWithRepeatSaveCheck.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          saveGatedConditionWithRepeatSaveCheck.message,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const fixedDamage = settleDamage(
+        {
+          state: sapRedirectState,
           attackerId,
           targetId: target.combatantId,
-          facts: fillSet.targetSpatialFacts,
-          pushes: shovePushes,
-          relocatedCreatureIds:
-            hitUses.afterDamage.earlier.relocatedCreatureIds,
-        }),
-      },
-      deferredMarkedSecondary: fixedDamage.deferredMarkedSecondary,
-      saveFailedAtDamage: null,
-      shovePushes,
-      usesAfterDamage: {
-        invalidFillState: input.state,
+          damageAmount: toDamageAmount(reducedFixedDamageAmount),
+          damageTypes: reducedFixedDamageTypes,
+          deathFailuresAtZeroHp: critical ? 2 : 1,
+          hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+            spellReducedState,
+            spellReduction.target,
+            attack,
+            reducedDamageEventAfterSpellReduction,
+          ),
+          timedConditions: attackTimedConditions(attack),
+          limit: attackLimit(attack),
+          damageDisposition: fillSet.damageDisposition,
+          attackDamageRiders: [],
+          concentrationSavingThrow: primaryConcentrationSavingThrow,
+          saveGatedConditionDamageRepeatSave: {
+            kind: "repeatSave",
+            fills: primaryDamageRepeatSaveFills,
+            occurrenceKey:
+              saveGatedConditionDamageOccurrenceKeyForHole(ATTACK_ROLL_HOLE_ID),
+          },
+          linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+            primaryConcentrationSavingThrows,
+          spatialFacts: fillSet.targetSpatialFacts,
+        },
+        ATTACK_ROLL_HOLE_ID,
+      );
+      if (fixedDamage.tag === "invalid")
+        return invalidResult(input.state, "invalidFill", fixedDamage.message);
+      if (fixedDamage.tag === "needsHoles")
+        return needsHolesResult(input.state, input.subject, fixedDamage.holes);
+      const fixedDamageAppliedState = fixedDamage.state;
+      const spent = spendRolledAttack(
+        battleStateAfterBrutalStrikeAttackCompletion(
+          fixedDamageAppliedState,
+          brutalStrikePending,
+        ),
+      );
+      if (spent.tag === "invalid") {
+        return spent;
+      }
+      // A weapon has one mastery property per attack, so Slow never applies to
+      // Graze miss damage.
+      return resolvePrimaryAttackAfterDamage({
+        state: spent.state,
         subject: input.subject,
-        preDamageState: sapRedirectState,
-        afterDamage: hitUses.afterDamage,
-        attacker,
-        target,
+        fills: input.fills,
+        fillSet,
+        handledInterruptTrigger: input.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
+        firstTargetId: target.combatantId,
         attack,
-        grantedBy,
-        damageAmount: Number(reducedFixedDamageAmount),
-        fills: fillSet.triggeredUseFills,
-      },
-      criticalHit: critical,
-      brutalStrikeChosen: brutalStrikeSelected,
-      hitEffectSpellUses: hitUses.hitEffectSpellUses,
-    });
-  }
-  if (hit && fillSet.damageRoll == null) {
-    const damageDealtUseIssue = triggeredUseFillsAtPointIssue(
-      fillSet.triggeredUseFills,
-      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackDamageDealt" },
-      [],
-    );
-    if (damageDealtUseIssue !== null) {
-      return invalidResult(input.state, "invalidFill", damageDealtUseIssue);
+        event: {
+          damageSourceId: attackerId,
+          damagedId: target.combatantId,
+          damageAmount: toDamageAmount(reducedFixedDamageAmount),
+          reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+            facts: fillSet.targetSpatialFacts,
+            damagedId: target.combatantId,
+            damageSourceId: attackerId,
+          }),
+          ...distanceAfterPushField({
+            attackerId,
+            targetId: target.combatantId,
+            facts: fillSet.targetSpatialFacts,
+            pushes: shovePushes,
+            relocatedCreatureIds:
+              hitUses.afterDamage.earlier.relocatedCreatureIds,
+          }),
+        },
+        deferredMarkedSecondary: fixedDamage.deferredMarkedSecondary,
+        saveFailedAtDamage: null,
+        shovePushes,
+        usesAfterDamage: {
+          invalidFillState: input.state,
+          subject: input.subject,
+          preDamageState: sapRedirectState,
+          afterDamage: hitUses.afterDamage,
+          attacker,
+          target,
+          attack,
+          grantedBy,
+          damageAmount: Number(reducedFixedDamageAmount),
+          fills: fillSet.triggeredUseFills,
+        },
+        criticalHit: critical,
+        brutalStrikeChosen: brutalStrikeSelected,
+        hitEffectSpellUses: hitUses.hitEffectSpellUses,
+      });
+    }
+    if (hit && fillSet.damageRoll == null) {
+      const damageDealtUseIssue = triggeredUseFillsAtPointIssue(
+        fillSet.triggeredUseFills,
+        { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackDamageDealt" },
+        [],
+      );
+      if (damageDealtUseIssue !== null) {
+        return invalidResult(input.state, "invalidFill", damageDealtUseIssue);
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (fillSet.sourceDamageRollPenaltyRolls.length > 0) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          "Attack damage can only be filled after a hit.",
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      return needsHolesResult(
+        stateWithThrownWeaponReleasedPendingContinuation({
+          state: spendAmmunitionForAcceptedAttackPendingContinuation({
+            state: hitAppliedState,
+            actorId: attackerId,
+            attack,
+            subject: input.subject,
+          }),
+          attackerId,
+          attack,
+          facts: fillSet.targetSpatialFacts,
+          subject: input.subject,
+        }),
+        input.subject,
+        [
+          attackDamageHole(
+            attack,
+            critical,
+            effectiveAttackRoll,
+            hitDamageRiders,
+            spellWeaponDamageRiders,
+            spellTargetDamageRiders,
+            ongoingFeatureDamageModifier(
+              attackRolledState,
+              attackRolledState.combatants.get(attackerId),
+              attack,
+            ),
+            hitWeaponDamageDiceRollChoices,
+            eligibleDamageDieFloorChoiceUnitIds,
+            { tag: "offered", state: attackRolledState },
+          ),
+        ],
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillSet.sourceDamageRollPenaltyRolls.length > 0) {
+    if (
+      !hit &&
+      (fillSet.damageRoll != null ||
+        fillSet.damageDispositionFilled ||
+        fillSet.sourceDamageRollPenaltyRolls.length > 0)
+    ) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
       return invalidResult(
         input.state,
@@ -2967,428 +3081,301 @@ function resolveSelectedAttackBeforeDamage<
       );
     }
     /* v8 ignore stop -- @preserve */
-    return needsHolesResult(
-      stateWithThrownWeaponReleasedPendingContinuation({
-        state: spendAmmunitionForAcceptedAttackPendingContinuation({
-          state: hitAppliedState,
-          actorId: attackerId,
-          attack,
-          subject: input.subject,
-        }),
-        attackerId,
-        attack,
-        facts: fillSet.targetSpatialFacts,
-        subject: input.subject,
-      }),
-      input.subject,
-      [
-        attackDamageHole(
-          attack,
-          critical,
-          effectiveAttackRoll,
-          hitDamageRiders,
-          spellWeaponDamageRiders,
-          spellTargetDamageRiders,
-          ongoingFeatureDamageModifier(
-            attackRolledState,
-            attackRolledState.combatants.get(attackerId),
-            attack,
-          ),
-          hitWeaponDamageDiceRollChoices,
-          eligibleDamageDieFloorChoiceUnitIds,
-          { tag: "offered", state: attackRolledState },
-        ),
-      ],
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !hit &&
-    (fillSet.damageRoll != null ||
-      fillSet.damageDispositionFilled ||
-      fillSet.sourceDamageRollPenaltyRolls.length > 0)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack damage can only be filled after a hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (!hit) {
-    const damageDealtUseIssue = weaponMasteryDamageDealtUsesWithoutDamageIssue(
-      fillSet.triggeredUseFills,
-      ATTACK_ROLL_HOLE_ID,
-    );
-    if (damageDealtUseIssue !== null) {
-      return invalidResult(input.state, "invalidFill", damageDealtUseIssue);
+    if (!hit) {
+      const damageDealtUseIssue =
+        weaponMasteryDamageDealtUsesWithoutDamageIssue(
+          fillSet.triggeredUseFills,
+          ATTACK_ROLL_HOLE_ID,
+        );
+      if (damageDealtUseIssue !== null) {
+        return invalidResult(input.state, "invalidFill", damageDealtUseIssue);
+      }
+      const relationshipIssue =
+        fillSet.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
+          ATTACK_ROLL_HOLE_ID,
+        );
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (relationshipIssue !== null) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(input.state, "invalidFill", relationshipIssue);
+      }
+      /* v8 ignore stop -- @preserve */
     }
-    const relationshipIssue =
-      fillSet.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
-        ATTACK_ROLL_HOLE_ID,
-      );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (relationshipIssue !== null) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(input.state, "invalidFill", relationshipIssue);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  if (hit && fillSet.damageRoll != null) {
-    const damageValidation = validateAttackDamageFill(
-      fillSet.damageRoll,
-      attack,
-      critical,
-      effectiveAttackRoll,
-      hitDamageRiders,
-      spellWeaponDamageRiders,
-      spellTargetDamageRiders,
-      ongoingFeatureDamageModifier(
-        attackRolledState,
-        attackRolledState.combatants.get(attackerId),
-        attack,
-      ),
-      hitWeaponDamageDiceRollChoices,
-      eligibleDamageDieFloorChoiceUnitIds,
-      { tag: "offered", state: attackRolledState },
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (Result.isFailure(damageValidation)) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageValidation.failure,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const {
-      abilityModifierChoice,
-      weaponDamageDiceRollChoice: selectedDamageDiceChoice,
-    } = damageValidation.success;
-    const selectedCunningStrikeContinuation = cunningStrikeDamageContinuation(
-      selectedCunningStrike,
-    );
-    const heroicDamage = primaryAttackDamageReroll({
-      originalState: input.state,
-      hitAppliedState,
-      attackRolledState,
-      subject: input.subject,
-      attackerId,
-      allowsHeroicDamage,
-      heroicDamageFills,
-      components: [
+    if (hit && fillSet.damageRoll != null) {
+      const damageValidation = validateAttackDamageFill(
+        fillSet.damageRoll,
         attack,
         critical,
         effectiveAttackRoll,
         hitDamageRiders,
         spellWeaponDamageRiders,
         spellTargetDamageRiders,
-      ],
-      roll: fillSet.damageRoll,
-    });
-    if (heroicDamage.tag === "result") return heroicDamage.result;
-    // The casting of each spell roll the damage took a modifier on uses it.
-    const damageState = stateWithAttackSpellDamageRollAbilityModifierUses(
-      heroicDamage.state,
-      damageValidation.success.components,
-      fillSet.damageRoll,
-    );
-    const damageSource = attackRolledState.combatants.get(attackerId);
-    const damageRollByType = attackDamageByTypeEntries(
-      attackRolledState,
-      damageSource,
-      attack,
-      attack.procedureRef,
-      heroicDamage.roll,
-      abilityModifierChoice,
-      critical,
-      effectiveAttackRoll,
-      hitDamageRiders,
-      spellWeaponDamageRiders,
-      spellTargetDamageRiders,
-    );
-    const expectedSourcePenaltyHole =
-      sourceDamageRollPenaltyRollHoleForDamageRoll(
-        damageSource,
-        damageAmountByTypeEntriesToMap(damageRollByType),
-        fillSet.damageRoll.holeId,
-      );
-    const primarySourceDamageRollPenaltyRolls =
-      primaryAttackSourceDamageRollPenaltyRolls(input.fills);
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      unexpectedPrimaryAttackSourceDamageRollPenalty(
-        primarySourceDamageRollPenaltyRolls,
-        expectedSourcePenaltyHole,
-      ) !== undefined
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const sourcePenalty = applyAvailableSourceDamageRollPenalty(
-      damageSource,
-      damageAmountByTypeEntriesToMap(damageRollByType),
-      fillSet.damageRoll.holeId,
-      sourceDamageRollPenaltyRollForDamageRoll(
-        primarySourceDamageRollPenaltyRolls,
-        damageSource,
-        damageAmountByTypeEntriesToMap(damageRollByType),
-        fillSet.damageRoll.holeId,
-      ),
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (sourcePenalty.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageRollAdjustmentRefusal(
-          sourcePenalty,
-          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ongoingFeatureDamageModifier(
+          attackRolledState,
+          attackRolledState.combatants.get(attackerId),
+          attack,
         ),
+        hitWeaponDamageDiceRollChoices,
+        eligibleDamageDieFloorChoiceUnitIds,
+        { tag: "offered", state: attackRolledState },
       );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (sourcePenalty.tag === "needsHoles") {
-      return needsHolesResult(damageState, input.subject, [
-        ...sourcePenalty.holes,
-      ]);
-    }
-    const damageEvent = {
-      kind: "rolledDamage" as const,
-      damageRollByType: damageAmountByTypeMapEntries(
-        sourcePenalty.damageByType,
-      ),
-    } satisfies BattleAttackDamageEvent;
-    const reducedDamageEvent = attackDamageEventAfterPendingReductions(
-      damageEvent,
-      pendingAttackDamageReductions,
-    );
-    const reductionDice = attackAndRedirectSpellDamageReductionRolls({
-      target: damageTarget,
-      damageByType: damageAmountByTypeEntriesToMap(
-        attackDamageEventEntries(reducedDamageEvent),
-      ),
-      first: fillSet.spellDamageReductionRoll,
-      second: fillSet.attackDamageReductionRedirectReductionRoll,
-      redirectTargetChosen:
-        fillSet.attackDamageReductionRedirectTarget !== undefined,
-    });
-    const spellReduction = applyAvailableSpellDamageReduction(
-      damageTarget,
-      damageAmountByTypeEntriesToMap(
-        attackDamageEventEntries(reducedDamageEvent),
-      ),
-      reductionDice.target,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (spellReduction.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageRollAdjustmentRefusal(
-          spellReduction,
-          "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
-        ),
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (Result.isFailure(damageValidation)) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageValidation.failure,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const {
+        abilityModifierChoice,
+        weaponDamageDiceRollChoice: selectedDamageDiceChoice,
+      } = damageValidation.success;
+      const selectedCunningStrikeContinuation = cunningStrikeDamageContinuation(
+        selectedCunningStrike,
       );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (spellReduction.tag === "needsHoles") {
-      return needsHolesResult(damageState, input.subject, [
-        ...spellReduction.holes,
-      ]);
-    }
-    const reducedDamageEventAfterSpellReduction = attackDamageEventWithEntries(
-      reducedDamageEvent,
-      damageAmountByTypeMapEntries(spellReduction.damageByType),
-    );
-    const spellReducedState = {
-      ...damageState,
-      combatants: new Map(damageState.combatants).set(
-        target.combatantId,
-        spellReduction.target,
-      ),
-    };
-    const {
-      damageAmount: reducedDamageAmount,
-      damageTypes: reducedDamageTypes,
-    } = attackDamageEventTakenByTarget(
-      spellReducedState,
-      spellReduction.target,
-      reducedDamageEventAfterSpellReduction,
-    );
-    const reducedDamageBeforeTargetAdjustments =
-      attackDamageEventAmountBeforeTargetAdjustments(
-        reducedDamageEventAfterSpellReduction,
-      );
-    const redirectState =
-      resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
-        state: spellReducedState,
-        reductions: pendingAttackDamageReductions,
-        originalDamageEvent: damageEvent,
-        reducedDamageBeforeTargetAdjustments,
-        redirectDamageType:
-          attackDamageReductionRedirectDamageTypeValue(fillSet),
-        redirectDecision: fillSet.attackDamageReductionRedirectDecision,
-        redirectTarget: fillSet.attackDamageReductionRedirectTarget,
-        redirectSave: fillSet.attackDamageReductionRedirectSave,
-        redirectDamage: fillSet.attackDamageReductionRedirectDamage,
-        redirectLoweringDice: {
-          penalty: redirectSourceDamageRollPenaltyRolls(
-            fillSet.sourceDamageRollPenaltyRolls,
-          ),
-          reduction: reductionDice.redirect,
-        },
-        saveGatedConditionWithRepeatDamageRepeatSaves:
-          fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-        damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
-        battleObserverSenses: input.battleObserverSenses,
+      const heroicDamage = primaryAttackDamageReroll({
+        originalState: input.state,
+        hitAppliedState,
+        attackRolledState,
+        subject: input.subject,
+        attackerId,
+        allowsHeroicDamage,
+        heroicDamageFills,
+        components: [
+          attack,
+          critical,
+          effectiveAttackRoll,
+          hitDamageRiders,
+          spellWeaponDamageRiders,
+          spellTargetDamageRiders,
+        ],
+        roll: fillSet.damageRoll,
       });
-    if ("message" in redirectState) {
-      return invalidResult(
-        input.state,
-        redirectRejectionReasons[redirectState.tag],
-        redirectState.message,
+      if (heroicDamage.tag === "result") return heroicDamage.result;
+      // The casting of each spell roll the damage took a modifier on uses it.
+      const damageState = stateWithAttackSpellDamageRollAbilityModifierUses(
+        heroicDamage.state,
+        damageValidation.success.components,
+        fillSet.damageRoll,
       );
-    }
-    if (redirectState.tag === "needsHoles") {
-      return needsHolesResult(heroicDamage.redirectReplayState, input.subject, [
-        ...redirectState.holes,
-      ]);
-    }
-    const sapRedirectState = redirectState.state;
-    const redirectDamageRepeatSaveHoleIds = new Set(
-      redirectState.damageRepeatSaveHoleIds,
-    );
-    const primaryDamageRepeatSaveFills =
-      fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
-        (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
+      const damageSource = attackRolledState.combatants.get(attackerId);
+      const damageRollByType = attackDamageByTypeEntries(
+        attackRolledState,
+        damageSource,
+        attack,
+        attack.procedureRef,
+        heroicDamage.roll,
+        abilityModifierChoice,
+        critical,
+        effectiveAttackRoll,
+        hitDamageRiders,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
       );
-    const damageDispositionHole = attackDamageDispositionHole({
-      state: sapRedirectState,
-      attack,
-      attackerId: attackerId,
-      target: spellReduction.target,
-      damageAmount: reducedDamageAmount,
-    });
-    const damageDispositionValidation = damageDispositionFillValidation({
-      hole: damageDispositionHole,
-      filled: primaryDamageDispositionFilled(fillSet),
-      value: fillSet.damageDisposition,
-    });
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (damageDispositionValidation !== null) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageDispositionValidation,
+      const expectedSourcePenaltyHole =
+        sourceDamageRollPenaltyRollHoleForDamageRoll(
+          damageSource,
+          damageAmountByTypeEntriesToMap(damageRollByType),
+          fillSet.damageRoll.holeId,
+        );
+      const primarySourceDamageRollPenaltyRolls =
+        primaryAttackSourceDamageRollPenaltyRolls(input.fills);
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (
+        unexpectedPrimaryAttackSourceDamageRollPenalty(
+          primarySourceDamageRollPenaltyRolls,
+          expectedSourcePenaltyHole,
+        ) !== undefined
+      ) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const sourcePenalty = applyAvailableSourceDamageRollPenalty(
+        damageSource,
+        damageAmountByTypeEntriesToMap(damageRollByType),
+        fillSet.damageRoll.holeId,
+        sourceDamageRollPenaltyRollForDamageRoll(
+          primarySourceDamageRollPenaltyRolls,
+          damageSource,
+          damageAmountByTypeEntriesToMap(damageRollByType),
+          fillSet.damageRoll.holeId,
+        ),
       );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (damageDispositionHole !== null) {
-      if (!primaryDamageDispositionFilled(fillSet)) {
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (sourcePenalty.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageRollAdjustmentRefusal(
+            sourcePenalty,
+            "Source damage roll penalty does not match an active source-side damage penalty.",
+          ),
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      if (sourcePenalty.tag === "needsHoles") {
         return needsHolesResult(damageState, input.subject, [
-          damageDispositionHole,
+          ...sourcePenalty.holes,
         ]);
       }
-    }
-    const primaryConcentrationSavingThrows =
-      primaryAttackConcentrationSavingThrows(input.fills);
-    const attackDamageReactionWindow = maybeOpenSightReactionWindow(
-      sapRedirectState,
-      {
-        trigger: "attackDamage",
-        continuation: attackDamageInterruptionFrame({
-          participant: input.subject,
-          targetId: target.combatantId,
-          targetSpatialFacts: fillSet.targetSpatialFacts,
-          attackResult: effectiveAttackRoll,
-          damageInput: reducedDamageEventAfterSpellReduction,
-          critical,
-          continuation: {
-            kind: "primaryAttackDamage",
-            concentrationSavingThrows: primaryConcentrationSavingThrows,
-            saveGatedConditionWithRepeatDamageRepeatSaves:
-              primaryDamageRepeatSaveFills,
-            damageDisposition: primaryAttackDamageDisposition(fillSet),
-            attackDamageRiders: hitDamageRiders,
-            attack,
-            fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-            ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
-            hitAfterDamage: attackHitAfterDamage({
-              afterDamage: hitUses.afterDamage,
-              hitEffectSpellUses: hitUses.hitEffectSpellUses,
-              criticalHit: critical,
-              brutalStrikeChosen: brutalStrikeSelected,
-              targetSpatialFacts: fillSet.targetSpatialFacts,
-            }),
-            damageRelationships: {
-              damageEventHoleId: fillSet.damageRoll.holeId,
-              fills: input.fills,
-            },
-            ...(selectedDamageDiceChoice === null
-              ? {}
-              : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
-            ...optionalProperty(
-              "cunningStrike",
-              selectedCunningStrikeContinuation,
-            ),
-          },
-        }),
-      },
-      input.handledInterruptTrigger,
-      input.battleObserverSenses,
-    );
-    if (attackDamageReactionWindow !== null) {
-      const spent = spendRolledAttack(
-        battleStateAfterBrutalStrikeAttackCompletion(
-          attackDamageReactionWindow.state,
-          brutalStrikePending,
+      const damageEvent = {
+        kind: "rolledDamage" as const,
+        damageRollByType: damageAmountByTypeMapEntries(
+          sourcePenalty.damageByType,
         ),
+      } satisfies BattleAttackDamageEvent;
+      const reducedDamageEvent = attackDamageEventAfterPendingReductions(
+        damageEvent,
+        pendingAttackDamageReductions,
       );
-      return spent.tag === "invalid"
-        ? spent
-        : {
-            ...attackDamageReactionWindow,
-            state: spent.state,
-            snapshot: snapshotBattle(spent.state),
-          };
-    }
-    const concentrationSave = concentrationSavingThrowHole(
-      sapRedirectState,
-      spellReduction.target,
-      reducedDamageAmount,
-    );
-    const primaryConcentrationSavingThrow =
-      concentrationSave === null
-        ? undefined
-        : concentrationSavingThrowFillFor(
-            primaryConcentrationSavingThrows,
-            concentrationSave,
-          );
-    const concentrationSaveCheck =
-      damageLifecycleConcentrationSavingThrowFillCheck({
+      const reductionDice = attackAndRedirectSpellDamageReductionRolls({
+        target: damageTarget,
+        damageByType: damageAmountByTypeEntriesToMap(
+          attackDamageEventEntries(reducedDamageEvent),
+        ),
+        first: fillSet.spellDamageReductionRoll,
+        second: fillSet.attackDamageReductionRedirectReductionRoll,
+        redirectTargetChosen:
+          fillSet.attackDamageReductionRedirectTarget !== undefined,
+      });
+      const spellReduction = applyAvailableSpellDamageReduction(
+        damageTarget,
+        damageAmountByTypeEntriesToMap(
+          attackDamageEventEntries(reducedDamageEvent),
+        ),
+        reductionDice.target,
+      );
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (spellReduction.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageRollAdjustmentRefusal(
+            spellReduction,
+            "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+          ),
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      if (spellReduction.tag === "needsHoles") {
+        return needsHolesResult(damageState, input.subject, [
+          ...spellReduction.holes,
+        ]);
+      }
+      const reducedDamageEventAfterSpellReduction =
+        attackDamageEventWithEntries(
+          reducedDamageEvent,
+          damageAmountByTypeMapEntries(spellReduction.damageByType),
+        );
+      const spellReducedState = {
+        ...damageState,
+        combatants: new Map(damageState.combatants).set(
+          target.combatantId,
+          spellReduction.target,
+        ),
+      };
+      const {
+        damageAmount: reducedDamageAmount,
+        damageTypes: reducedDamageTypes,
+      } = attackDamageEventTakenByTarget(
+        spellReducedState,
+        spellReduction.target,
+        reducedDamageEventAfterSpellReduction,
+      );
+      const reducedDamageBeforeTargetAdjustments =
+        attackDamageEventAmountBeforeTargetAdjustments(
+          reducedDamageEventAfterSpellReduction,
+        );
+      const redirectState =
+        resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
+          state: spellReducedState,
+          reductions: pendingAttackDamageReductions,
+          originalDamageEvent: damageEvent,
+          reducedDamageBeforeTargetAdjustments,
+          redirectDamageType:
+            attackDamageReductionRedirectDamageTypeValue(fillSet),
+          redirectDecision: fillSet.attackDamageReductionRedirectDecision,
+          redirectTarget: fillSet.attackDamageReductionRedirectTarget,
+          redirectSave: fillSet.attackDamageReductionRedirectSave,
+          redirectDamage: fillSet.attackDamageReductionRedirectDamage,
+          redirectLoweringDice: {
+            penalty: redirectSourceDamageRollPenaltyRolls(
+              fillSet.sourceDamageRollPenaltyRolls,
+            ),
+            reduction: reductionDice.redirect,
+          },
+          saveGatedConditionWithRepeatDamageRepeatSaves:
+            fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+          damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+          battleObserverSenses: input.battleObserverSenses,
+        });
+      if ("message" in redirectState) {
+        return invalidResult(
+          input.state,
+          redirectRejectionReasons[redirectState.tag],
+          redirectState.message,
+        );
+      }
+      if (redirectState.tag === "needsHoles") {
+        return needsHolesResult(
+          heroicDamage.redirectReplayState,
+          input.subject,
+          [...redirectState.holes],
+        );
+      }
+      const sapRedirectState = redirectState.state;
+      const redirectDamageRepeatSaveHoleIds = new Set(
+        redirectState.damageRepeatSaveHoleIds,
+      );
+      const primaryDamageRepeatSaveFills =
+        fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(
+          (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
+        );
+      const damageDispositionHole = attackDamageDispositionHole({
         state: sapRedirectState,
+        attack,
+        attackerId: attackerId,
         target: spellReduction.target,
         damageAmount: reducedDamageAmount,
-        fills: primaryConcentrationSavingThrows,
       });
-    if (concentrationSaveCheck.tag === "needsHoles") {
-      const pendingConcentrationSave = concentrationSaveCheck.holes[0];
-      if (pendingConcentrationSave !== undefined) {
-        return needsAttackDamageConcentrationResult({
-          state: sapRedirectState,
-          subject: input.subject,
-          spendAcceptedAttack: spendRolledAttack,
+      const damageDispositionValidation = damageDispositionFillValidation({
+        hole: damageDispositionHole,
+        filled: primaryDamageDispositionFilled(fillSet),
+        value: fillSet.damageDisposition,
+      });
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (damageDispositionValidation !== null) {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          damageDispositionValidation,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      if (damageDispositionHole !== null) {
+        if (!primaryDamageDispositionFilled(fillSet)) {
+          return needsHolesResult(damageState, input.subject, [
+            damageDispositionHole,
+          ]);
+        }
+      }
+      const primaryConcentrationSavingThrows =
+        primaryAttackConcentrationSavingThrows(input.fills);
+      const attackDamageReactionWindow = maybeOpenSightReactionWindow(
+        sapRedirectState,
+        {
+          trigger: "attackDamage",
           continuation: attackDamageInterruptionFrame({
             participant: input.subject,
             targetId: target.combatantId,
@@ -3426,197 +3413,311 @@ function resolveSelectedAttackBeforeDamage<
               ),
             },
           }),
-          concentrationSave: pendingConcentrationSave,
-        });
+        },
+        input.handledInterruptTrigger,
+        input.battleObserverSenses,
+      );
+      if (attackDamageReactionWindow !== null) {
+        const spent = spendRolledAttack(
+          battleStateAfterBrutalStrikeAttackCompletion(
+            attackDamageReactionWindow.state,
+            brutalStrikePending,
+          ),
+        );
+        return spent.tag === "invalid"
+          ? spent
+          : {
+              ...attackDamageReactionWindow,
+              state: spent.state,
+              snapshot: snapshotBattle(spent.state),
+            };
       }
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (concentrationSaveCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        concentrationSaveCheck.message,
+      const concentrationSave = concentrationSavingThrowHole(
+        sapRedirectState,
+        spellReduction.target,
+        reducedDamageAmount,
       );
-    }
-    /* v8 ignore stop -- @preserve */
-    const saveGatedConditionWithRepeatSaveCheck =
-      damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-        state: sapRedirectState,
-        target: spellReduction.target,
-        damageAmount: reducedDamageAmount,
-        fills: primaryDamageRepeatSaveFills,
-        damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-          fillSet.damageRoll.holeId,
-        ),
-      });
-    if (saveGatedConditionWithRepeatSaveCheck.tag === "needsHoles") {
-      return needsHolesResult(sapRedirectState, input.subject, [
-        ...saveGatedConditionWithRepeatSaveCheck.holes,
-      ]);
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (saveGatedConditionWithRepeatSaveCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        saveGatedConditionWithRepeatSaveCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const rolledDamage = settleDamage(
-      {
-        state: sapRedirectState,
-        attackerId,
-        targetId: target.combatantId,
-        damageAmount: toDamageAmount(reducedDamageAmount),
-        damageTypes: reducedDamageTypes,
-        deathFailuresAtZeroHp: critical ? 2 : 1,
-        hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
-          spellReducedState,
-          spellReduction.target,
-          attack,
-          reducedDamageEventAfterSpellReduction,
-        ),
-        timedConditions: attackTimedConditions(attack),
-        limit: attackLimit(attack),
-        damageDisposition: fillSet.damageDisposition,
-        attackDamageRiders: hitDamageRiders,
-        weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
-        concentrationSavingThrow: primaryConcentrationSavingThrow,
-        saveGatedConditionDamageRepeatSave: {
-          kind: "repeatSave",
+      const primaryConcentrationSavingThrow =
+        concentrationSave === null
+          ? undefined
+          : concentrationSavingThrowFillFor(
+              primaryConcentrationSavingThrows,
+              concentrationSave,
+            );
+      const concentrationSaveCheck =
+        damageLifecycleConcentrationSavingThrowFillCheck({
+          state: sapRedirectState,
+          target: spellReduction.target,
+          damageAmount: reducedDamageAmount,
+          fills: primaryConcentrationSavingThrows,
+        });
+      if (concentrationSaveCheck.tag === "needsHoles") {
+        const pendingConcentrationSave = concentrationSaveCheck.holes[0];
+        if (pendingConcentrationSave !== undefined) {
+          return needsAttackDamageConcentrationResult({
+            state: sapRedirectState,
+            subject: input.subject,
+            spendAcceptedAttack: spendRolledAttack,
+            continuation: attackDamageInterruptionFrame({
+              participant: input.subject,
+              targetId: target.combatantId,
+              targetSpatialFacts: fillSet.targetSpatialFacts,
+              attackResult: effectiveAttackRoll,
+              damageInput: reducedDamageEventAfterSpellReduction,
+              critical,
+              continuation: {
+                kind: "primaryAttackDamage",
+                concentrationSavingThrows: primaryConcentrationSavingThrows,
+                saveGatedConditionWithRepeatDamageRepeatSaves:
+                  primaryDamageRepeatSaveFills,
+                damageDisposition: primaryAttackDamageDisposition(fillSet),
+                attackDamageRiders: hitDamageRiders,
+                attack,
+                fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+                ...nonEmptyArrayProperty(
+                  "shovePushesBeforeDamage",
+                  shovePushes,
+                ),
+                hitAfterDamage: attackHitAfterDamage({
+                  afterDamage: hitUses.afterDamage,
+                  hitEffectSpellUses: hitUses.hitEffectSpellUses,
+                  criticalHit: critical,
+                  brutalStrikeChosen: brutalStrikeSelected,
+                  targetSpatialFacts: fillSet.targetSpatialFacts,
+                }),
+                damageRelationships: {
+                  damageEventHoleId: fillSet.damageRoll.holeId,
+                  fills: input.fills,
+                },
+                ...(selectedDamageDiceChoice === null
+                  ? {}
+                  : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
+                ...optionalProperty(
+                  "cunningStrike",
+                  selectedCunningStrikeContinuation,
+                ),
+              },
+            }),
+            concentrationSave: pendingConcentrationSave,
+          });
+        }
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (concentrationSaveCheck.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          concentrationSaveCheck.message,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const saveGatedConditionWithRepeatSaveCheck =
+        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
+          state: sapRedirectState,
+          target: spellReduction.target,
+          damageAmount: reducedDamageAmount,
           fills: primaryDamageRepeatSaveFills,
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+          damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
             fillSet.damageRoll.holeId,
           ),
-        },
-        linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-          primaryConcentrationSavingThrows,
-        spatialFacts: fillSet.targetSpatialFacts,
-      },
-      fillSet.damageRoll.holeId,
-    );
-    if (rolledDamage.tag === "invalid")
-      return invalidResult(input.state, "invalidFill", rolledDamage.message);
-    if (rolledDamage.tag === "needsHoles")
-      return needsHolesResult(
-        retainAcceptedHeroicInspirationDamageReroll(
+        });
+      if (saveGatedConditionWithRepeatSaveCheck.tag === "needsHoles") {
+        return needsHolesResult(sapRedirectState, input.subject, [
+          ...saveGatedConditionWithRepeatSaveCheck.holes,
+        ]);
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (saveGatedConditionWithRepeatSaveCheck.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(
           input.state,
-          damageState,
-          input.subject,
-        ),
-        input.subject,
-        rolledDamage.holes,
+          "invalidFill",
+          saveGatedConditionWithRepeatSaveCheck.message,
+        );
+      }
+      /* v8 ignore stop -- @preserve */
+      const rolledDamage = settleDamage(
+        {
+          state: sapRedirectState,
+          attackerId,
+          targetId: target.combatantId,
+          damageAmount: toDamageAmount(reducedDamageAmount),
+          damageTypes: reducedDamageTypes,
+          deathFailuresAtZeroHp: critical ? 2 : 1,
+          hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+            spellReducedState,
+            spellReduction.target,
+            attack,
+            reducedDamageEventAfterSpellReduction,
+          ),
+          timedConditions: attackTimedConditions(attack),
+          limit: attackLimit(attack),
+          damageDisposition: fillSet.damageDisposition,
+          attackDamageRiders: hitDamageRiders,
+          weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
+          concentrationSavingThrow: primaryConcentrationSavingThrow,
+          saveGatedConditionDamageRepeatSave: {
+            kind: "repeatSave",
+            fills: primaryDamageRepeatSaveFills,
+            occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+              fillSet.damageRoll.holeId,
+            ),
+          },
+          linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+            primaryConcentrationSavingThrows,
+          spatialFacts: fillSet.targetSpatialFacts,
+        },
+        fillSet.damageRoll.holeId,
       );
-    const damageAppliedState = rolledDamage.state;
-    const cunningStrike = resolveCunningStrikeAfterAttackDamage({
-      state: damageAppliedState,
-      selected: selectedCunningStrike,
-      savingThrow: fillSet.cunningStrikeSavingThrow,
-      movement: fillSet.cunningStrikeMovement,
-      toolPossession: fillSet.cunningStrikeToolPossession,
-      endTurnCover: fillSet.cunningStrikeEndTurnCover,
-    });
-    if (cunningStrike.tag === "needsHoles") {
-      return needsHolesResult(sapRedirectState, input.subject, [
-        ...cunningStrike.holes,
-      ]);
+      if (rolledDamage.tag === "invalid")
+        return invalidResult(input.state, "invalidFill", rolledDamage.message);
+      if (rolledDamage.tag === "needsHoles")
+        return needsHolesResult(
+          retainAcceptedHeroicInspirationDamageReroll(
+            input.state,
+            damageState,
+            input.subject,
+          ),
+          input.subject,
+          rolledDamage.holes,
+        );
+      const damageAppliedState = rolledDamage.state;
+      const cunningStrike = resolveCunningStrikeAfterAttackDamage({
+        state: damageAppliedState,
+        selected: selectedCunningStrike,
+        savingThrow: fillSet.cunningStrikeSavingThrow,
+        movement: fillSet.cunningStrikeMovement,
+        toolPossession: fillSet.cunningStrikeToolPossession,
+        endTurnCover: fillSet.cunningStrikeEndTurnCover,
+      });
+      if (cunningStrike.tag === "needsHoles") {
+        return needsHolesResult(sapRedirectState, input.subject, [
+          ...cunningStrike.holes,
+        ]);
+      }
+      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+      if (cunningStrike.tag === "invalid") {
+        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+        return invalidResult(input.state, "invalidFill", cunningStrike.message);
+      }
+      /* v8 ignore stop -- @preserve */
+      const spent = spendRolledAttack(
+        battleStateAfterBrutalStrikeAttackCompletion(
+          cunningStrike.state,
+          brutalStrikePending,
+        ),
+      );
+      if (spent.tag === "invalid") {
+        return spent;
+      }
+      return resolvePrimaryAttackAfterDamage({
+        state: spent.state,
+        subject: input.subject,
+        fills: input.fills,
+        fillSet,
+        handledInterruptTrigger: input.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
+        firstTargetId: target.combatantId,
+        attack,
+        event: {
+          damageSourceId: attackerId,
+          damagedId: target.combatantId,
+          damageAmount: toDamageAmount(reducedDamageAmount),
+          reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+            facts: fillSet.targetSpatialFacts,
+            damagedId: target.combatantId,
+            damageSourceId: attackerId,
+          }),
+          ...distanceAfterPushField({
+            attackerId,
+            targetId: target.combatantId,
+            facts: fillSet.targetSpatialFacts,
+            pushes: shovePushes,
+            relocatedCreatureIds:
+              hitUses.afterDamage.earlier.relocatedCreatureIds,
+          }),
+        },
+        deferredMarkedSecondary: rolledDamage.deferredMarkedSecondary,
+        saveFailedAtDamage: cunningStrikeFailedSave(cunningStrike),
+        shovePushes,
+        usesAfterDamage: {
+          invalidFillState: input.state,
+          subject: input.subject,
+          preDamageState: sapRedirectState,
+          afterDamage: hitUses.afterDamage,
+          attacker,
+          target,
+          attack,
+          grantedBy,
+          damageAmount: Number(reducedDamageAmount),
+          fills: fillSet.triggeredUseFills,
+        },
+        criticalHit: critical,
+        brutalStrikeChosen: brutalStrikeSelected,
+        hitEffectSpellUses: hitUses.hitEffectSpellUses,
+      });
     }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (cunningStrike.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(input.state, "invalidFill", cunningStrike.message);
-    }
-    /* v8 ignore stop -- @preserve */
+
     const spent = spendRolledAttack(
       battleStateAfterBrutalStrikeAttackCompletion(
-        cunningStrike.state,
+        attackRolledState,
         brutalStrikePending,
       ),
     );
     if (spent.tag === "invalid") {
       return spent;
     }
-    return resolvePrimaryAttackAfterDamage({
-      state: spent.state,
+    const missWork: BattlePrimaryAttackFollowUp = {
       subject: input.subject,
-      fills: input.fills,
-      fillSet,
-      handledInterruptTrigger: input.handledInterruptTrigger,
-      battleObserverSenses: input.battleObserverSenses,
       firstTargetId: target.combatantId,
       attack,
-      event: {
-        damageSourceId: attackerId,
-        damagedId: target.combatantId,
-        damageAmount: toDamageAmount(reducedDamageAmount),
-        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-          facts: fillSet.targetSpatialFacts,
-          damagedId: target.combatantId,
-          damageSourceId: attackerId,
+      fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    };
+    return withOpenHandTechniqueShovePushes(
+      withPrimaryAttackFollowUpFrameAfterHandledWindow(
+        resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
+          ...missWork,
+          battleObserverSenses: input.battleObserverSenses,
+          state: spent.state,
+          handledInterruptTrigger: input.handledInterruptTrigger,
         }),
-        ...distanceAfterPushField({
-          attackerId,
-          targetId: target.combatantId,
-          facts: fillSet.targetSpatialFacts,
-          pushes: shovePushes,
-          relocatedCreatureIds:
-            hitUses.afterDamage.earlier.relocatedCreatureIds,
-        }),
-      },
-      deferredMarkedSecondary: rolledDamage.deferredMarkedSecondary,
-      saveFailedAtDamage: cunningStrikeFailedSave(cunningStrike),
+        {
+          state: spent.state,
+          work: missWork,
+          handledInterruptTrigger: input.handledInterruptTrigger,
+        },
+      ),
       shovePushes,
-      usesAfterDamage: {
-        invalidFillState: input.state,
-        subject: input.subject,
-        preDamageState: sapRedirectState,
-        afterDamage: hitUses.afterDamage,
-        attacker,
-        target,
-        attack,
-        grantedBy,
-        damageAmount: Number(reducedDamageAmount),
-        fills: fillSet.triggeredUseFills,
-      },
-      criticalHit: critical,
-      brutalStrikeChosen: brutalStrikeSelected,
-      hitEffectSpellUses: hitUses.hitEffectSpellUses,
-    });
-  }
-
-  const spent = spendRolledAttack(
-    battleStateAfterBrutalStrikeAttackCompletion(
-      attackRolledState,
-      brutalStrikePending,
-    ),
-  );
-  if (spent.tag === "invalid") {
-    return spent;
-  }
-  const missWork: BattlePrimaryAttackFollowUp = {
-    subject: input.subject,
-    firstTargetId: target.combatantId,
-    attack,
-    fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    );
   };
-  return withOpenHandTechniqueShovePushes(
-    withPrimaryAttackFollowUpFrameAfterHandledWindow(
-      resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
-        ...missWork,
-        battleObserverSenses: input.battleObserverSenses,
-        state: spent.state,
-        handledInterruptTrigger: input.handledInterruptTrigger,
-      }),
-      {
-        state: spent.state,
-        work: missWork,
-        handledInterruptTrigger: input.handledInterruptTrigger,
-      },
-    ),
-    shovePushes,
+  if (accept !== undefined)
+    return accept({
+      state: attackRolledState,
+      subject: input.subject,
+      roll: effectiveAttackRoll,
+      wouldHit: (state) =>
+        !targetAdmission.projectileDeflected &&
+        attackRollHitsWithCriticalThreshold(
+          effectiveAttackRoll,
+          armorClassAgainstAttack(
+            state,
+            requireCurrentAttackParticipant(state, target),
+            targetAdmission.cover,
+          ),
+          criticalThresholdForAttack(attacker, acceptedAttack),
+        ),
+      defend,
+      finish: (state, fills, hit) =>
+        withMarkedAttackDamage(
+          { ...originalInput, state, fills },
+          (host, settle) => finishAccepted(host, state, hit, settle),
+        ),
+    });
+  const window = defend(attackRolledState);
+  return (
+    window ??
+    finishAccepted(originalInput, attackRolledState, hit, settleDamage)
   );
 }
 
