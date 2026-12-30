@@ -9,8 +9,10 @@ import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetSpatialFact,
+  battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterSeed,
+  concentrationSavingThrowFill,
   damageRollFill,
   fighterAttackSubject,
   fighterId,
@@ -111,6 +113,23 @@ function cleaveTargetFill(
       secondTargetId: skeletonId,
     },
   ]);
+}
+
+function concentratingGoblin(state: BattleState): BattleState {
+  const goblin = state.combatants.get(goblinId);
+  if (goblin === undefined) throw new Error("Expected the Goblin.");
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(goblinId, {
+      ...goblin,
+      concentration: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic-goblin-concentration",
+        ),
+        effectKind: "spellEffect",
+      },
+    }),
+  };
 }
 
 const hp = (state: BattleState, id: typeof goblinId) =>
@@ -248,6 +267,65 @@ describe("Cleave after a Reaction attack", () => {
           hit.resolve([unitFeatureDecisionFill(decision, "decline")]),
         ).state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn,
       ).toEqual([]);
+    },
+  );
+
+  test.each(KINDS)(
+    "%s keeps the first creature's Concentration save out of Cleave's attack",
+    (kind) => {
+      const battle = concentratingGoblin(cleaveBattle(kind));
+      const reaction = beginReaction(
+        kind,
+        undefined,
+        false,
+        "Greataxe",
+        battle,
+      );
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: reaction.started.state,
+          subject: reaction.subject,
+          fills,
+        });
+      const roll = requireHole(reaction.started, "attackRoll");
+      const rolled = [reaction.facts, attackRollFill(roll, HIT)];
+      const damaged = [
+        ...rolled,
+        damageRollFill(requireHole(resolve(rolled), "rolledDice"), 4),
+      ];
+      const saved = [
+        ...damaged,
+        concentrationSavingThrowFill(
+          requireHole(resolve(damaged), "concentrationSavingThrow"),
+          true,
+        ),
+      ];
+      const use = unitFeatureDecisionFill(
+        requireHole(resolve(saved), "unitFeatureDecision"),
+        "use",
+      );
+      const aimed = [
+        ...saved,
+        use,
+        cleaveTargetFill(
+          battle,
+          requireHole(resolve([...saved, use]), "targetChoice"),
+        ),
+      ];
+      const cleaveRolled = [
+        ...aimed,
+        attackRollFill(requireHole(resolve(aimed), "attackRoll"), HIT),
+      ];
+      const resolved = requireResolved(
+        resolve([
+          ...cleaveRolled,
+          damageRollFill(requireHole(resolve(cleaveRolled), "rolledDice"), 4),
+        ]),
+      );
+      expect(hp(resolved.state, skeletonId)).toBe(6);
+      expect(
+        resolved.state.combatants.get(goblinId)?.concentration,
+      ).toMatchObject({ effectKind: "spellEffect" });
     },
   );
 });
