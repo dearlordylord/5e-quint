@@ -381,7 +381,8 @@ describe.each(SURFACES)(
               noting(questions),
               attacksFrom(OGRE, 5),
               rolls(25),
-              // The Paladin's Savage Attacker is asked first.
+              // The Paladin's Savage Attacker is asked first. Once this smite is
+              // taken, nobody asks about one with another slot.
               inTurn(declines, takesSmite),
               ...(near
                 ? [seesTheCasting]
@@ -390,7 +391,6 @@ describe.each(SURFACES)(
                       seesTheCasting(hole) && { spatialFacts: [] },
                     rollsTwos,
                   ]),
-              declines,
             ],
           );
           expect(questions).toContainEqual(
