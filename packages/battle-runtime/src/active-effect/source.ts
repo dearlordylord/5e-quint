@@ -19,7 +19,7 @@ export function activeEffectSourceMatches(
 /**
  * Marks an effect that by its own rule doesn't depend on the creature that
  * caused it, so it goes on after that creature has left the battle: a wound, a
- * fire, a magic item's condition. Whatever asks the table about such an effect
+ * fire, a magic item's condition, what a potion gives. Whatever asks the table about such an effect
  * must not name its source, which may be gone.
  */
 export type OutlivesSource = { readonly outlivesSource: true };

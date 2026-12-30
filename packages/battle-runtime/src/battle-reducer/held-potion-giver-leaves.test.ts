@@ -10,6 +10,9 @@ import {
   savingThrowOutcomeFill,
   snapshotBattle,
 } from "../battle-runtime.test-support.ts";
+import { battleDeparture } from "../battle-departure.ts";
+import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
+import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import type { BattleState } from "../battle-state-execution.ts";
 import { snapshotRoundTrip } from "../stat-block-attack-rider.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
@@ -122,7 +125,32 @@ describe("a potion whose giver leaves the battle", () => {
         ({ source }) => source === "spellEffect",
       );
 
+    const [actionEffect] = effectsOn(battle.state, battle).flatMap((effect) =>
+      effect.kind === "spellGrantedActionResource" ? [effect] : [],
+    );
+    if (actionEffect === undefined)
+      throw new Error("Expected Speed to add an action.");
+
     expect(granted(battle.state)).toEqual([]);
-    expect(granted(giverLeft(battle))).toHaveLength(1);
+    expect(granted(giverLeft(battle))).toEqual([
+      expect.objectContaining({
+        sourceEffectRef: spellActiveEffectExecutionRef(actionEffect),
+      }),
+    ]);
+  });
+
+  test("the table is told all that the potion still does", () => {
+    const battle = given("magic_item_potion_of_invulnerability");
+    const state = giverLeft(battle);
+    const { lastingEffects } = battleDeparture({
+      session: battleRuntimeSessionWithState(battle.session, state),
+      itemName: () => undefined,
+    });
+
+    expect(lastingEffects).toHaveLength(1);
+    const [{ name = "", timeLeft } = {}] = lastingEffects;
+    expect(timeLeft).toBe("1 minute");
+    expect(name.split(", ")).toHaveLength(effectsOn(state, battle).length);
+    expect(name).toContain("resistance to psychic damage");
   });
 });

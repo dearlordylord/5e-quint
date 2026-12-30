@@ -228,7 +228,7 @@ module battleRuntimeMistCloudFormMbt {
     }),
   }
 
-  // On its own turn the next creature's turn begins. Nothing about a potion's text
+  // On its own turn the next creature acts. Nothing about a potion's text
   // ties what it gives to whoever administered it: "for 1 hour".
   action doCasterLeaves = all {
     not(qState.qHoldsPotion),

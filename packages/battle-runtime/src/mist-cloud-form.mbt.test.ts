@@ -5,6 +5,7 @@
 // The model says whom a casting can turn to mist, what a misty creature is
 // offered, how fast it is, and on whom each way back ends the form; the driver
 // plays each step through the acts that the battle offers.
+import { Result } from "effect";
 import {
   canSpendAction,
   canSpendBonusAction,
@@ -50,12 +51,12 @@ import {
 import {
   abilityCheckFill,
   characterSeed,
-  removeBattleCombatantsRight,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   combatantId,
   discoverBattleActs,
+  removeBattleRuntimeCombatants,
   type AvailableBattleAct,
   type CombatantId,
 } from "./index.ts";
@@ -297,10 +298,9 @@ const createMistCloudFormDriver = () =>
       doCasterLeaves: () =>
         plays(
           openedPlay(
-            sessionWithState(
-              play.session,
-              removeBattleCombatantsRight({
-                state: play.session.state,
+            Result.getOrThrow(
+              removeBattleRuntimeCombatants({
+                session: play.session,
                 combatantIds: [casterId],
               }),
             ),

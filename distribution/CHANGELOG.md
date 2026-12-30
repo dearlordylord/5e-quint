@@ -24,9 +24,11 @@
 - Fixed: what a potion gives a creature goes on for the potion's own time when
   whoever administered it leaves the battle. It used to end at once, for every
   potion with a lasting effect and for the Potion of Poison's condition. These
-  effects have `outlivesSource: true`. When the creature whose turn it is leaves,
-  the creature that acts next has the action that Haste or a Potion of Speed adds
-  to its turn (ASSUMPTIONS A123, A183).
+  effects have `outlivesSource: true` (ASSUMPTIONS A123, A183).
+- Fixed: when the creature whose turn it is leaves, the creature that acts next
+  has the action that Haste or a Potion of Speed adds to its turn.
+- An effect that nothing in the battle names any more, such as a potion's whose
+  giver left, is listed by all that it does, not by its first part alone.
 - Giant Insect runs in battle, through the `creatureSummoning` procedure of Find
   Steed. Druids can prepare it, and it is in the SRD unit catalog
   (`giant_insect`). The cast asks `summonedCreaturePlacement`: each of the hole's
@@ -915,11 +917,12 @@
   `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
   who is behind it, and the gases and flyers it stops.
 - An effect that by its own rule doesn't depend on the creature that caused it
-  stays when that creature leaves the battle: an infernal wound, Burning, and the
-  Wand of Paralysis's condition. Such an effect has `outlivesSource: true`. The
-  questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
-  whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
-  the `effectRef` instead. Every other effect still ends with its source.
+  stays when that creature leaves the battle: an infernal wound, Burning, the
+  Wand of Paralysis's condition, and what a potion gives. Such an effect has
+  `outlivesSource: true`. The questions about it name no source:
+  `woundHitPointLoss`, a `spellTurnStartDamage` whose `trigger` is `burning`,
+  and the wand's `conditionEndTurnSave`, which has the `effectRef` instead.
+  Every other effect still ends with its source.
 - Fixed: a push, a pull or a straight move that the attack can't make is refused
   with the target, where it can be corrected. A wrong distance used to be
   accepted there and then refused every roll that hit, and a straight move

@@ -480,6 +480,7 @@ describe.each(SURFACES)(
           const quick = await usesPotion(table, swallows(givesTo(OGRE)));
           expect(speedOf(quick, OGRE)).toBe(80);
           expect(await sorcererLeaves(surface, table)).toEqual([]);
+          await table.reopen();
 
           const clubs = () =>
             table.act(casts("Greatclub"), [
@@ -499,7 +500,7 @@ describe.each(SURFACES)(
               .leftToTable.effects,
           ).toEqual([
             {
-              name: "Changed Speed",
+              name: "Changed Speed, changed Armor Class, advantage on saving throws, extra action",
               on: { combatantId: OGRE, displayName: "Ogre" },
               from: { combatantId: CASTER },
               timeLeft: "1 minute",

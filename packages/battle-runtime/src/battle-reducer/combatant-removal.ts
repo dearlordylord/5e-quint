@@ -42,8 +42,7 @@ import {
 } from "./falling-creature.ts";
 import { creaturesLeavingWithSummoners } from "./summoned-creatures.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
-import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-resource.ts";
-import { resetBattleTurnResources } from "./turn-resource-reset.ts";
+import { startingTurnResources } from "./spell-granted-action-resource.ts";
 
 function retiredExecutionScopeOwnership(
   combatant: BattleCreatureState,
@@ -184,8 +183,8 @@ export function removeCombatantsFromBattle(input: {
           ),
       ),
       currentTurnResources: currentRemoved
-        ? spellGrantedActionResourceTurnResources(
-            resetBattleTurnResources(input.state.currentTurnResources),
+        ? startingTurnResources(
+            input.state.currentTurnResources,
             combatants.get(currentActing(initiativeOption.value)),
           )
         : turnResourcesAfterRemoval(
