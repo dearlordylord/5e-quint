@@ -13,6 +13,7 @@ import type {
   Statement,
   Who,
 } from "../prototype/schema";
+import { amountName } from "./host";
 import type {
   Cause,
   Clause,
@@ -29,13 +30,6 @@ import type {
   Procedure,
   Work,
 } from "./host";
-
-/** The name of an amount that one work reads and another can change. */
-export const amountName = (
-  amount: "damage_taken" | "damage_dice",
-  happening: string,
-  creature: Id,
-) => text([amount, happening, creature]);
 
 /** On whose behalf something is done, and what the rule calls everybody. */
 type Doing = Cause &
@@ -179,6 +173,7 @@ export function kernelOf<Step>(
             path: doing.path,
             label: `${ruleOf(instance).name} (${instance.on})`,
             waits: statement.wait !== undefined,
+            onlyGivesOptions: onlyGivesOptions(operations),
             isReaction: !!may && may.pay.includes("reaction"),
             changes: amountsChanged(operations, who, event.happening),
             isIdle: () =>
@@ -382,6 +377,30 @@ export function kernelOf<Step>(
     }
   }
 
+  /** What this creature may start. It answers no event. */
+  function optionsOf(who: Id, path: Path) {
+    const seen = new Set<string>();
+    return inForce(who).flatMap(({ instance, index, statement }) => {
+      if (statement.kind !== "give" || statement.effect.kind !== "option")
+        return [];
+      const { effect } = statement;
+      const { id, rule, at, item = "" } = instance;
+      const doing: Doing = {
+        ...{ instance, who: peopleOf(instance) },
+        path: [...path, ["option", id, at, index]],
+        at: `${at}/statements/${index}/effect`,
+      };
+      // The same option from two attacks of a turn is one option.
+      const same = text([rule, at, index, item]);
+      if (seen.has(same)) return [];
+      if (!host.canPay(who, effect, instance) || !canDo(doing, effect.do))
+        return [];
+      seen.add(same);
+      const { name } = effect;
+      return [{ id: text([id, at, index]), name, effect, doing }];
+    });
+  }
+
   /** With which weapon, and whom it could be made against now. */
   function attackFrom(
     { who, event, instance }: Doing,
@@ -497,8 +516,12 @@ export function kernelOf<Step>(
         yield* next.run();
       }
     },
-    options: () => [],
-    *use() {},
+    options: (who) => optionsOf(who, []).map(({ id, name }) => ({ id, name })),
+    *use(who, option, path) {
+      const chosen = optionsOf(who, path).find(({ id }) => id === option);
+      if (chosen)
+        yield* payAndDo(chosen.doing, who, chosen.effect, chosen.effect.do);
+    },
   };
 }
 
@@ -565,6 +588,16 @@ const onlyEndsItself = (operations: readonly Operation[]): boolean =>
     ({ kind }) => kind === "end_this" || kind === "save",
   );
 
+/** Giving somebody a choice for later changes nothing until it is taken. */
+const onlyGivesOptions = (operations: readonly Operation[]): boolean =>
+  operations.every(
+    (one) =>
+      one.kind === "begin" &&
+      one.statements.every(
+        (statement) =>
+          statement.kind === "give" && statement.effect.kind === "option",
+      ),
+  );
 /**
  * The amounts of this attack that these operations can change. What lasts
  * longer than the attack is no change to this attack in particular.
@@ -597,6 +630,9 @@ function comesFirst<Step>(one: Work<Step>, other: Work<Step>): boolean {
   if (one.changes?.some((amount) => other.reads?.includes(amount))) return true;
   if (other.changes?.some((amount) => one.reads?.includes(amount)))
     return false;
+  // An option for later changes nothing now, so nobody needs to place it.
+  if (one.onlyGivesOptions || other.onlyGivesOptions)
+    return one.onlyGivesOptions === true && !other.onlyGivesOptions;
   // A ruling of the owner places its own work before or after a Reaction.
   if (one.ruled && other.isReaction) return one.ruled === "before_reactions";
   if (other.ruled && one.isReaction) return other.ruled === "after_reactions";

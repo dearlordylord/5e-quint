@@ -2,6 +2,7 @@
 // `OrderedHitOperations` in packages/battle-runtime/src/ordered-hit.ts: every
 // answer comes back through a generator, so an owner can stop at any question
 // and replay from its own accepted answers. The kernel gets nothing else.
+import { text } from "../prototype/identity";
 import type { Path } from "../prototype/identity";
 import type {
   Ability,
@@ -159,8 +160,18 @@ export type Host<Step> = Readonly<{
   ) => void;
 }>;
 
-/** An order that the owner of its own work has settled by a ruling. */
-export type Ruled = "before_reactions" | "after_reactions";
+/** The name of an amount that one work reads and another can change. */
+export const amountName = (
+  amount: "damage_taken" | "damage_dice",
+  happening: string,
+  creature: Id,
+) => text([amount, happening, creature]);
+
+/** How a ruling of the owner places its own work and a Reaction. */
+export type Ruled =
+  | "before_reactions"
+  | "after_reactions"
+  | "tied_with_reactions";
 /** Something that has become due: from a rule, or from the owner itself. */
 export type Work<Step> = Readonly<{
   path: Path;

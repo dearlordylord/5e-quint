@@ -42,8 +42,8 @@ for (const [group, scenes] of Object.entries(groups)) {
   for (const { id, judge } of scenes) {
     const problem = judge(core);
     if (!problem) passed.push(id);
-    else if (problem.includes("TypeError") || problem.includes("Reference"))
-      console.log(problem);
+    else console.log(problem);
+    console.log(problem);
   }
   void UNWRITTEN;
   console.log(

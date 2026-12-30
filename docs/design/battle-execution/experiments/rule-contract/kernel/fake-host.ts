@@ -37,6 +37,7 @@ import type {
   Worked,
   World,
 } from "../prototype/world";
+import { amountName } from "./host";
 import type {
   Cause,
   Damage,
@@ -501,8 +502,8 @@ function* attack(battle: Battle, within: Path, given: Attack): Play {
       path: [...hit.path, "damage"],
       label: "the attack's damage",
       reads: [
-        text(["damage_dice", id, attacker]),
-        text(["damage_taken", id, target]),
+        amountName("damage_dice", id, attacker),
+        amountName("damage_taken", id, target),
       ],
       isIdle: () => world.creatures[target].dead,
       *run() {
@@ -1228,7 +1229,7 @@ function* fateOf(
 const RULED = {
   save_first: { ruled: "before_reactions" },
   reaction_first: { ruled: "after_reactions" },
-  turn_owner_orders: {},
+  turn_owner_orders: { ruled: "tied_with_reactions" },
 } as const;
 function concentrationSave(
   battle: Battle,
