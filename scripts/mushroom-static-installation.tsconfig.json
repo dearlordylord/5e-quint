@@ -1,4 +1,7 @@
 {
   "extends": "../tsconfig.workspace.json",
-  "include": ["mushroom-static-installation.test.ts"]
+  "include": [
+    "mushroom-static-installation.test.ts",
+    "mushroom-earned-edge-battle.test.ts"
+  ]
 }
