@@ -114,8 +114,66 @@ function fighterEndsTurn(state: BattleState): BattleState {
   ).state;
 }
 
+export type ReactionAttackKind =
+  | "opportunityAttack"
+  | "releaseReadiedAttack"
+  | "retaliationAttack";
+
+/** The Goblin's Scimitar hits the Fighter beside it, with a 4 on its die. */
+export function goblinHitsFighter(state: BattleState) {
+  const subject = goblinAttackSubject(state, "Scimitar");
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills });
+  const targeted = targetFill(
+    requireHole(resolve([]), "targetChoice"),
+    fighterId,
+    [
+      attackTargetDistanceSpatialFact(
+        goblinId,
+        fighterId,
+        attackExecutionSelectionForSubjectForTest(subject),
+        movementFeet(5),
+      ),
+    ],
+  );
+  const rolled = [
+    targeted,
+    attackRollFill(requireHole(resolve([targeted]), "attackRoll"), HIT),
+  ];
+  return resolve([
+    ...rolled,
+    damageRollFill(requireHole(resolve(rolled), "rolledDice"), 4),
+  ]);
+}
+
+/** The mover, on its turn, provokes an Opportunity Attack of the reactor's. */
+export function leavesReach(
+  state: BattleState,
+  actorId: typeof goblinId,
+  reactorId: typeof goblinId,
+  selection: ReturnType<typeof attackExecutionSelectionForSubjectForTest>,
+) {
+  const subject = { tag: "runtimeCommand", actorId, command: "move" } as const;
+  const movement = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "movement",
+  );
+  return resolveBattleSubject({
+    state,
+    subject,
+    fills: [
+      movementFill(movement, {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [
+          { reactorId, distanceFeet: movementFeet(5), ...selection },
+        ],
+      }),
+    ],
+  });
+}
+
 export function beginReaction(
-  kind: "opportunityAttack" | "releaseReadiedAttack" | "retaliationAttack",
+  kind: ReactionAttackKind,
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
   weapon: string = WEAPON,
@@ -161,33 +219,7 @@ export function beginReaction(
   };
   const awaiting = ((): ReturnType<typeof resolveBattleSubject> => {
     if (kind === "retaliationAttack") {
-      const subject = goblinAttackSubject(state, "Scimitar");
-      const target = requireHole(
-        resolveBattleSubject({ state, subject, fills: [] }),
-        "targetChoice",
-      );
-      const targeted = targetFill(target, fighterId, [
-        attackTargetDistanceSpatialFact(
-          goblinId,
-          fighterId,
-          attackExecutionSelectionForSubjectForTest(subject),
-          movementFeet(5),
-        ),
-      ]);
-      const roll = requireHole(
-        resolveBattleSubject({ state, subject, fills: [targeted] }),
-        "attackRoll",
-      );
-      const rolled = attackRollFill(roll, HIT);
-      const damage = requireHole(
-        resolveBattleSubject({ state, subject, fills: [targeted, rolled] }),
-        "rolledDice",
-      );
-      return resolveBattleSubject({
-        state,
-        subject,
-        fills: [targeted, rolled, damageRollFill(damage, 4)],
-      });
+      return goblinHitsFighter(state);
     } else if (kind === "releaseReadiedAttack") {
       const subject = {
         tag: "action",
@@ -230,34 +262,24 @@ export function beginReaction(
         fills: [],
       });
     } else {
-      const next = fighterEndsTurn(state);
-      const subject = {
-        tag: "runtimeCommand",
-        actorId: goblinId,
-        command: "move",
-      } as const;
-      const movement = requireHole(
-        resolveBattleSubject({ state: next, subject, fills: [] }),
-        "movement",
+      return leavesReach(
+        fighterEndsTurn(state),
+        goblinId,
+        fighterId,
+        selection,
       );
-      return resolveBattleSubject({
-        state: next,
-        subject,
-        fills: [
-          movementFill(movement, {
-            distanceFeet: 5,
-            provokedOpportunityAttacks: [
-              {
-                reactorId: fighterId,
-                distanceFeet: movementFeet(5),
-                ...selection,
-              },
-            ],
-          }),
-        ],
-      });
     }
   })();
+  return { ...reactionTaken(kind, awaiting, facts, selection), initial: state };
+}
+
+/** The Fighter takes the Reaction that `awaiting` offers it on the Goblin. */
+export function reactionTaken(
+  kind: ReactionAttackKind,
+  awaiting: ReturnType<typeof resolveBattleSubject>,
+  facts: BattleFill,
+  selection: ReturnType<typeof attackExecutionSelectionForSubjectForTest>,
+) {
   if (awaiting.tag !== "needsHoles")
     throw new Error("Expected reaction interrupt.");
   const pending = battleFrontierInterruptDecisionForState(awaiting.state);
@@ -291,5 +313,5 @@ export function beginReaction(
   });
   if (started.tag !== "needsHoles")
     throw new Error("Expected reaction attack roll.");
-  return { started, subject: choice.subject, facts, initial: state };
+  return { started, subject: choice.subject, facts };
 }
