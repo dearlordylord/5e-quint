@@ -5,18 +5,13 @@
 -- The Otherworldly Steed stat block ships inline with the spell; AC,
 -- HP, and Slam damage all scale with the spell's level. Creature type
 -- is a cast-time choice (Celestial/Fey/Fiend) that also selects the
--- Slam damage type (Radiant/Psychic/Necrotic respectively), so each
--- mode option supplies the actions.
+-- Slam damage type (Radiant/Psychic/Necrotic respectively) and the
+-- one Bonus Action the steed has, so each mode option supplies both.
 --
 -- PARTIAL — left out, because no field can state them truly:
--- * The steed also disappears if you die. `caster0Hp` would end it
---   when you merely drop to 0 Hit Points.
 -- * Only while you have the Incapacitated condition does it take its
 --   turn immediately after yours and act independently. `turnOrder`
 --   and `defaultBehavior` have no condition.
--- * It is a controlled mount while you ride it.
--- * Fell Glare, Fey Step and Healing Touch, the Bonus Action of each
---   creature type, with their recharge after a Long Rest.
 
 let slamDealing =
       \(damageType : Text) ->
@@ -43,6 +38,118 @@ let slamDealing =
               }
             ]
         }
+
+-- Dhall wants one type for the Bonus Action of every creature type.
+let LimitedUse = { kind : Text }
+
+let BonusAction =
+      < HealingTouch :
+          { supports :
+              List
+                { name : Text
+                , target : Text
+                , rangeFeet : Natural
+                , effect :
+                    { kind : Text
+                    , amount :
+                        { kind : Text
+                        , axis : Text
+                        , base : { dice : Natural, dieSize : Natural, flat : Natural }
+                        , perLevel : { flat : Natural }
+                        , startingAtLevel : Natural
+                        }
+                    , target : Text
+                    }
+                , limitedUse : LimitedUse
+                }
+          }
+      | FeyStep :
+          { supports :
+              List
+                { name : Text
+                , target : Text
+                , effect :
+                    { kind : Text
+                    , maxFeet : Natural
+                    , destination : Text
+                    , transports : Text
+                    }
+                , limitedUse : LimitedUse
+                }
+          }
+      | FellGlare :
+          { saves :
+              List
+                { name : Text
+                , ability : Text
+                , dc : { kind : Text }
+                , target : { kind : Text, rangeFeet : Natural, visibility : Text }
+                , onFail : { kind : Text, condition : Text, duration : Text }
+                , onSuccess : { kind : Text }
+                , limitedUse : LimitedUse
+                }
+          }
+      >
+
+let afterLongRest = { kind = "recharge_after_long_rest" }
+
+let healingTouch =
+      { supports =
+          [ { name = "Healing Touch"
+            , target = "creature_in_range"
+            , rangeFeet = 5
+            , effect =
+                { kind = "heal_hp"
+                , amount =
+                    -- 2d8 plus the spell's level
+                    { kind = "linear_per_level"
+                    , axis = "slot"
+                    , base = { dice = 2, dieSize = 8, flat = 2 }
+                    , perLevel = { flat = 1 }
+                    , startingAtLevel = 2
+                    }
+                , target = "target_creature"
+                }
+            , limitedUse = afterLongRest
+            }
+          ]
+      }
+
+let feyStep =
+      { supports =
+          [ { name = "Fey Step"
+            , target = "self"
+            , effect =
+                { kind = "teleport"
+                , maxFeet = 60
+                , destination = "unoccupied_space"
+                , transports = "rider"
+                }
+            , limitedUse = afterLongRest
+            }
+          ]
+      }
+
+let fellGlare =
+      { saves =
+          [ { name = "Fell Glare"
+            , ability = "wis"
+            , dc = { kind = "caster_spell_save_dc" }
+            , target =
+                { kind = "one_creature_in_range"
+                , rangeFeet = 60
+                , visibility = "creature_can_see"
+                }
+            , onFail =
+                { kind = "apply_condition"
+                , condition = "frightened"
+                , duration = "end_of_caster_next_turn"
+                }
+            , onSuccess = { kind = "none" }
+            , limitedUse = afterLongRest
+            }
+          ]
+      }
 
 let findSteed =
       { kind = "spell"
@@ -115,20 +222,30 @@ let findSteed =
                   [ { id = "celestial"
                     , displayName = "Celestial"
                     , overrides =
-                        { creatureType = "celestial", actions = slamDealing "radiant" }
+                        { creatureType = "celestial"
+                        , actions = slamDealing "radiant"
+                        , bonusActions = BonusAction.HealingTouch healingTouch
+                        }
                     }
                   , { id = "fey"
                     , displayName = "Fey"
                     , overrides =
-                        { creatureType = "fey", actions = slamDealing "psychic" }
+                        { creatureType = "fey"
+                        , actions = slamDealing "psychic"
+                        , bonusActions = BonusAction.FeyStep feyStep
+                        }
                     }
                   , { id = "fiend"
                     , displayName = "Fiend"
                     , overrides =
-                        { creatureType = "fiend", actions = slamDealing "necrotic" }
+                        { creatureType = "fiend"
+                        , actions = slamDealing "necrotic"
+                        , bonusActions = BonusAction.FellGlare fellGlare
+                        }
                     }
                   ]
               }
+          , mount = { controlledWhileRiddenBy = "caster" }
           , control =
               { initiative = "shared_with_caster"
               , commandCost = { kind = "no_action_required" }
@@ -137,6 +254,7 @@ let findSteed =
               }
           , dismissal =
               { onZeroHp = "disappears"
+              , casterDies = "disappears"
               , onSpellEnd = "persists"
               , leavesBehind = "equipment"
               }

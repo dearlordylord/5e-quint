@@ -29,7 +29,6 @@ import {
 } from "../battle-subjects.ts";
 import type { WeaponThrownBoltTemplateMagic } from "../character-weapon-execution-schema.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   combatantCanTakeActions,
   currentActorId,
@@ -37,8 +36,9 @@ import {
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { itemMagicReaches } from "./item-area-save-damage.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { MAGIC_ITEM_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { battleObjectIsOnGround } from "./object-custody-queries.ts";
 import {
@@ -168,7 +168,7 @@ export function boltSaveHole(
   { attack, bolt }: ThrowableWeapon,
 ): BoltSaveHole {
   const { save, targetRangeFeet, lineWidthFeet } = bolt;
-  const targetIds = combatantIdsOnBattlefield(state).filter(
+  const targetIds = combatantIdsReachableBy(state, actorId).filter(
     (targetId) => targetId !== actorId && itemMagicReaches(state, targetId),
   );
   return {

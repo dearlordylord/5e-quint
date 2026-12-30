@@ -1,0 +1,8 @@
+{
+  "about": "Resistance to the chosen type only.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["protection-from-energy", "fireball"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-fire-giant", "init": 5}
+  ],
+  "inputs": ["protection-from-energy/fire wizard", "end", "flame-sword wizard", "d20 15", "dice 1 1 1 1 1 3 3", "d20 20"]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "A Grapple takes the place of one attack, so Extra Attack still owes the other.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25},
+    {"id": "rogue", "sheet": "rogue5", "init": 18, "team": "foes"}
+  ],
+  "inputs": ["grapple rogue", "d20 13", "attack-again rogue", "d20 12", "decline", "dice 5", "end"]
+}

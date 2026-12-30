@@ -2,6 +2,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.marked-secondary-damage
 import { invalidResult } from "./result-helpers.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../effect-execution-ref.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 // SRD 5.2.1 classes.md:6833–6835; spells.md:3231–3244; rules-glossary.md:553.
 import {
@@ -23,6 +25,7 @@ import {
   type BattleHoleId,
   type BattleOrdinaryHole,
   type BattleState,
+  type BattleSecondaryDamageTargetRequest,
   type BattleTargetSpatialFact,
   type SpellMarkedDamageRider,
 } from "../battle-state-execution.ts";
@@ -56,11 +59,14 @@ import {
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
   isDamageRelationshipAnswer,
+  type DamageRelationshipApplicationInput,
 } from "./damage-relationship-decisions.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   currentActorId,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 import type {
   BattleObserverSenses,
   ObserverSightSpatialFacts,
@@ -241,7 +247,7 @@ function selectMarkedSecondaryDamage(input: {
 }): MarkedSecondaryDamageSelection {
   const { offer, occurrence, stateAfterPrimary: state, fills } = input;
   const { battleObserverSenses } = input;
-  const choices = [...state.combatants.values()]
+  const choices = combatantsReachableBy(state, offer.owner.combatantId)
     .filter(
       (candidate) =>
         candidate.combatantId !== offer.originalTargetId &&
@@ -266,10 +272,6 @@ function selectMarkedSecondaryDamage(input: {
     kind: "unitFeatureDecision",
     choices: ["use", "decline"],
     label: "Deal the mark’s extra damage to another creature?",
-    participants: {
-      actorId: offer.owner.combatantId,
-      targetIds: [offer.originalTargetId],
-    },
   } as const satisfies BattleOrdinaryHole;
   const [answer, ...remaining] = fills;
   if (answer === undefined) return { tag: "needsHoles", holes: [decision] };
@@ -325,6 +327,7 @@ function selectMarkedSecondaryTarget(input: {
     label: "Choose a visible creature within range of the marked creature",
     procedureRef: offer.featureRef,
     choices,
+    acceptsDecline: true,
     requiresTableSpatialFact: true,
     targetSightRequest: targetSightRequest({
       kind: "actorSeesTarget",
@@ -333,13 +336,18 @@ function selectMarkedSecondaryTarget(input: {
       targetIds: choices,
       battleObserverSenses,
     }),
-    visibleSecondaryDamageTargetRequest: {
-      observerId: offer.owner.combatantId,
-      originalTargetId: offer.originalTargetId,
-      rangeFromOriginalTargetFeet: movementFeet(offer.rangeFeet),
-    },
+    visibleSecondaryDamageTargetRequest: secondaryDamageTargetRequest({
+      ...offer,
+      ownerId: offer.owner.combatantId,
+    }),
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: offer.owner.combatantId,
+      damagedIds: choices,
+      distanceIsAsked: false,
+    }),
   } as const satisfies BattleOrdinaryHole;
   if (selected === undefined) return { tag: "needsHoles", holes: [targetHole] };
+  if (findsNoSecondaryTarget(fills, targetHole.holeId)) return { tag: "pass" };
   if (
     selected.kind !== "targetChoice" ||
     selected.holeId !== targetHole.holeId ||
@@ -367,6 +375,19 @@ function selectMarkedSecondaryTarget(input: {
     reactionSpellTargetFacts: placed.reactionSpellTargetFacts,
     fills: remaining,
   });
+}
+
+/** Whether the table says that nobody can be the target, which ends the use unspent. */
+function findsNoSecondaryTarget(
+  [selected, ...remaining]: readonly BattleFill[],
+  targetHoleId: BattleHoleId,
+): boolean {
+  return (
+    selected?.kind === "unitFeatureDecision" &&
+    selected.holeId === targetHoleId &&
+    selected.value === "decline" &&
+    remaining.length === 0
+  );
 }
 
 /** The chosen creature, when the table places it within range and the Hunter sees it. */
@@ -427,26 +448,51 @@ function markedSecondaryTargetFacts(
     duplicate !== undefined ||
     secondaryFacts.length !== 1 + reactionSpellTargetFacts.length ||
     fact === undefined ||
-    !markedSecondarySpatialFactMatches(fact, offer, selected.value)
+    !answersSecondaryDamageTarget(
+      fact,
+      secondaryDamageTargetRequest({
+        ...offer,
+        ownerId: offer.owner.combatantId,
+      }),
+      selected.value,
+    )
   )
     return undefined;
   return { sightFacts: fact.sightFacts, reactionSpellTargetFacts };
 }
 
-function markedSecondarySpatialFactMatches(
-  fact: Extract<
-    BattleTargetSpatialFact,
-    { kind: "visibleSecondaryDamageTarget" }
-  >,
-  offer: MarkedSecondaryDamageOffer,
+type SecondaryDamageTargetFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "visibleSecondaryDamageTarget" }
+>;
+
+/** What the table is asked about the second creature. */
+function secondaryDamageTargetRequest(input: {
+  readonly ownerId: CombatantId;
+  readonly originalTargetId: CombatantId;
+  readonly featureRef: BattleProcedureExecutionRef;
+  readonly rangeFeet: number;
+}): BattleSecondaryDamageTargetRequest {
+  return {
+    kind: "visibleSecondaryDamageTarget",
+    observerId: input.ownerId,
+    originalTargetId: input.originalTargetId,
+    sourceProcedureRef: input.featureRef,
+    rangeFromOriginalTargetFeet: movementFeet(input.rangeFeet),
+  };
+}
+
+/** Whether the table's fact answers the request and places this creature in range. */
+function answersSecondaryDamageTarget(
+  fact: SecondaryDamageTargetFact,
+  request: BattleSecondaryDamageTargetRequest,
   targetId: CombatantId,
 ): boolean {
+  const { rangeFromOriginalTargetFeet, ...asked } = request;
   return (
-    fact.observerId === offer.owner.combatantId &&
-    fact.originalTargetId === offer.originalTargetId &&
+    factAnswersRequest(fact, asked) &&
     fact.targetId === targetId &&
-    fact.sourceProcedureRef === offer.featureRef &&
-    !(fact.distanceFromOriginalTargetFeet > offer.rangeFeet)
+    fact.distanceFromOriginalTargetFeet <= rangeFromOriginalTargetFeet
   );
 }
 
@@ -550,6 +596,13 @@ export function deferredMarkedDamageAnswerOffset(
     : null;
 }
 
+/** An answer that the damage itself asks for, and not a mark's extra damage. */
+export function isPrimaryDamageRelationshipAnswer(fill: BattleFill): boolean {
+  return (
+    !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill)
+  );
+}
+
 // Hosts replay from their original state until all damage consequences have been answered.
 export function settleAttributedCreatureDamage(
   primary: PrimaryDamage,
@@ -559,6 +612,7 @@ export function settleAttributedCreatureDamage(
   fills: readonly BattleFill[],
   battleObserverSenses: BattleObserverSenses | undefined,
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
+  scope?: DamageRelationshipApplicationInput["scope"],
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
   const prepared =
@@ -577,6 +631,7 @@ export function settleAttributedCreatureDamage(
     application: prepared.primary,
     damageEventHoleId: event,
     fills,
+    ...optionalProperty("scope", scope),
   });
   if (related.tag !== "ok") return related;
   const consumedRelationships = related.consumedFills;
@@ -698,10 +753,7 @@ export function withMarkedAttackDamage<
   resolve: (input: Input, settle: SettleAttackDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
-  const relatedFills = input.fills.filter(
-    (fill) =>
-      !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill),
-  );
+  const relatedFills = input.fills.filter(isPrimaryDamageRelationshipAnswer);
   const consumedRelationships = new Set<BattleFill>();
   const relationshipEvents = new Set<BattleHoleId>();
   let reachedDamage = false;
@@ -886,11 +938,11 @@ function retainedMarkedSelectionFactMatches(
   return (
     fact !== undefined &&
     duplicate === undefined &&
-    fact.observerId === work.ownerId &&
-    fact.originalTargetId === work.originalTargetId &&
-    fact.targetId === selected.value &&
-    fact.sourceProcedureRef === work.featureRef &&
-    fact.distanceFromOriginalTargetFeet <= rangeFeet
+    answersSecondaryDamageTarget(
+      fact,
+      secondaryDamageTargetRequest({ ...work, rangeFeet }),
+      selected.value,
+    )
   );
 }
 

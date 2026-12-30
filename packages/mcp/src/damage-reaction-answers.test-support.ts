@@ -5,6 +5,7 @@ import {
   type Answer,
   BARBARIAN,
   CASTER,
+  ifAsked,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
 
@@ -65,29 +66,39 @@ const ReactionRequestsSchema = Schema.Struct({
   ),
 });
 
+const reportsSources =
+  (seen: boolean) =>
+  (hole: Json): readonly Json[] =>
+    Schema.decodeUnknownSync(ReactionRequestsSchema)(
+      hole,
+    ).damageTakenReactionRequests.map(
+      ({ requiresVisibleSource: _asked, ...fact }) => ({
+        ...fact,
+        reactorCanSeeSource: seen,
+      }),
+    );
+
 /** Reports every damage source the question asks about as near and seen. */
 export function reportsAsAsked(hole: Json): readonly Json[] {
-  return Schema.decodeUnknownSync(ReactionRequestsSchema)(
-    hole,
-  ).damageTakenReactionRequests.map(
-    ({ requiresVisibleSource: _asked, ...fact }) => ({
-      ...fact,
-      reactorCanSeeSource: true,
-    }),
-  );
+  return reportsSources(true)(hole);
 }
+
+/** Reports every damage source the question asks about as near, but unseen. */
+export const reportsAsUnseen = reportsSources(false);
 
 const SpellTargetHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,
     sourceProcedureRef: Schema.String,
     requiresEnemyProximityQualification: Schema.optionalKey(Schema.Boolean),
+    requiresKnownWillingTarget: Schema.optionalKey(Schema.Boolean),
+    asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Boolean),
   }),
 });
 
 /**
- * Chooses a spell's target within its range, or where `place` puts it, and
- * reports what `reports` says.
+ * Chooses a spell's target within its range, or where `place` puts it. A
+ * creature that has to be willing is, if the question asks. Reports what `reports` says.
  */
 export const castsAt =
   (
@@ -101,16 +112,11 @@ export const castsAt =
     const { casterId, sourceProcedureRef, ...asked } = Schema.decodeUnknownSync(
       SpellTargetHoleSchema,
     )(hole).spellTargetSpatialFactRequest;
+    const chosen = { casterId, targetId, sourceProcedureRef };
     return {
       value: targetId,
       spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId,
-          targetId,
-          sourceProcedureRef,
-          ...place,
-        },
+        { kind: "spellTarget", ...chosen, ...place },
         ...(asked.requiresEnemyProximityQualification === true
           ? [
               {
@@ -121,47 +127,37 @@ export const castsAt =
               },
             ]
           : []),
+        ...(asked.requiresKnownWillingTarget === true && targetId !== casterId
+          ? [{ kind: "spellTargetKnownWilling", ...chosen }]
+          : []),
         ...reports(hole),
       ],
     };
   };
 
-/** The target fails the save, with Advantage where the question lists it. */
-export const failsSave =
-  (targetId: string, area?: Json): Answer =>
-  (hole) =>
-    hole.kind === "savingThrowOutcome"
-      ? {
-          value: {
-            ...(area === undefined ? {} : { area }),
-            outcomes: [
-              {
-                targetId,
-                succeeded: false,
-                d20TestRoll: hasAdvantage(hole, targetId)
-                  ? {
-                      tag: "multiple",
-                      first: 2,
-                      second: 2,
-                      rollMode: "advantage",
-                    }
-                  : { tag: "single", naturalD20: 2 },
-              },
-            ],
+/** Casts at a creature that wants the spell, which the table says if it is asked. */
+export const castsAtWilling = (targetId: string): Answer =>
+  castsAt(targetId, (hole) => {
+    const { casterId, sourceProcedureRef, asksWhetherTargetIsWilling } =
+      Schema.decodeUnknownSync(SpellTargetHoleSchema)(
+        hole,
+      ).spellTargetSpatialFactRequest;
+    return asksWhetherTargetIsWilling === true
+      ? [
+          {
+            kind: "spellTargetKnownWilling",
+            casterId,
+            targetId,
+            sourceProcedureRef,
           },
-        }
-      : undefined;
+        ]
+      : [];
+  });
 
-const hasAdvantage = (hole: Json, targetId: string): boolean =>
-  Schema.decodeUnknownSync(
-    Schema.Struct({
-      targetRollModes: Schema.Array(
-        Schema.Struct({ targetId: Schema.String, rollMode: Schema.String }),
-      ),
-    }),
-  )(hole).targetRollModes.some(
-    (mode) => mode.targetId === targetId && mode.rollMode === "advantage",
-  );
+export {
+  failsSave,
+  succeedsOnSave,
+} from "./damage-saving-throw-answers.test-support.ts";
 
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
@@ -279,59 +275,29 @@ export const declines: Answer = (hole) =>
     ? { value: "decline" }
     : undefined;
 
-export const keepsConcentration: Answer = (hole) =>
-  hole.kind === "concentrationSavingThrow"
-    ? {
-        value: {
-          succeeded: true,
-          d20TestRoll: { tag: "single", naturalD20: 15 },
-        },
-      }
-    : undefined;
+/** The Concentration save, with two equal dice where it has Advantage. */
+const concentrationSave =
+  (succeeded: boolean, face: number): Answer =>
+  (hole) =>
+    hole.kind === "concentrationSavingThrow"
+      ? {
+          value: {
+            succeeded,
+            d20TestRoll: rolled(hole, face, face).d20TestRoll,
+          },
+        }
+      : undefined;
 
-const ObjectTargetHoleSchema = Schema.Struct({
-  spellObjectTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
-    rangeFeet: Schema.Number,
-  }),
-});
+export const keepsConcentration = concentrationSave(true, 15);
+export const losesConcentration = concentrationSave(false, 2);
 
-/** Chooses a door in reach of the spell attack, or where `place` puts it. */
-export const castsAtDoor =
-  (place: { readonly cover?: string } = {}): Answer =>
-  (hole) => {
-    if (hole.kind !== "objectTargetChoice") return undefined;
-    const { spellObjectTargetSpatialFactRequest: asked } =
-      Schema.decodeUnknownSync(ObjectTargetHoleSchema)(hole);
-    const { casterId, sourceProcedureRef, rangeFeet } = asked;
-    const aboutDoor = { casterId, sourceProcedureRef, objectId: "door" };
-    return {
-      value: "door",
-      spatialFacts: [
-        {
-          kind: "spellObjectTarget",
-          ...aboutDoor,
-          rangeFeet,
-          distanceFeet: 30,
-          armorClass: 15,
-          damageDisposition: { kind: "hitPoints", hitPoints: 18 },
-          ...place,
-        },
-        {
-          kind: "spellObjectTargetSight",
-          ...aboutDoor,
-          attackerCanSeeObject: true,
-        },
-        {
-          kind: "rangedAttackEnemyProximity",
-          attackerId: casterId,
-          procedureRef: sourceProcedureRef,
-          enemies: [],
-        },
-      ],
-    };
-  };
+/** The creature that fell lands, and the fall deals it this much. */
+export const landsFor =
+  (amount: number): Answer =>
+  (hole) =>
+    hole.kind === "fallDamageLanding"
+      ? { value: { kind: "rawFallDamage", amount } }
+      : undefined;
 
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
@@ -372,14 +338,17 @@ export const leapsToNobody: Answer = (hole) =>
 /** Gives each answer once, in this order. */
 export function inTurn(...answers: readonly Answer[]): Answer {
   const left = [...answers];
-  return (hole) => {
-    const fill = left[0]?.(hole);
-    if (fill !== undefined) left.shift();
-    return fill;
-  };
+  return Object.assign(
+    (hole: Json) => {
+      const fill = left[0]?.(hole);
+      if (fill !== undefined) left.shift();
+      return fill;
+    },
+    { isWaiting: () => left.length > 0 },
+  );
 }
 
-const AllocationHoleSchema = Schema.Struct({
+export const AllocationHoleSchema = Schema.Struct({
   allocationCount: Schema.Number,
   spellTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,
@@ -414,33 +383,56 @@ export const sendsDartsAt =
     };
   };
 
+/** Teleports to an unoccupied space as far away as the spell allows. */
+export const teleportsFarOff: Answer = (hole) =>
+  hole.kind === "teleportDestination"
+    ? {
+        value: {
+          kind: "unoccupiedVisibleDestination",
+          actorId: hole.actorId,
+          sourceProcedureRef: hole.sourceProcedureRef,
+          destinationId: "across-the-room",
+          distanceFeet: hole.maxDistanceFeet,
+          magicSuppressionTransit: [],
+        },
+      }
+    : undefined;
+
+/** A trait that could leave the creature 1 Hit Point isn't used. */
+export const dealsOrdinaryDamage: Answer = (hole) =>
+  hole.kind === "attackDamageDisposition"
+    ? { value: { kind: "ordinaryDamage" } }
+    : undefined;
+
 /** The questions of these answers' game, for what an attack offered. */
-export const noting =
-  (questions: Json[]): Answer =>
-  (hole) => {
+export const noting = (questions: Json[]): Answer =>
+  ifAsked((hole) => {
     questions.push(hole);
     return undefined;
-  };
+  });
 
-/** Thunderwave catches the Barbarian and pushes it 10 feet away. */
-export const THUNDERWAVE_AREA = {
+/** Thunderwave catches these creatures and pushes each 10 feet away. */
+export const thunderwaveArea = (
+  originAnchorId: string,
+  targetIds: readonly string[],
+) => ({
   kind: "selfOriginCubePushArea",
-  originAnchorId: CASTER,
-  affectedTargetIds: [BARBARIAN],
-  creaturePushes: [
-    {
-      targetId: BARBARIAN,
-      disposition: {
-        kind: "pushed",
-        distanceFeet: 10,
-        destinationId: "ten-feet-away",
-        provokesOpportunityAttacks: false,
-      },
+  originAnchorId,
+  affectedTargetIds: targetIds,
+  creaturePushes: targetIds.map((targetId) => ({
+    targetId,
+    disposition: {
+      kind: "pushed",
+      distanceFeet: 10,
+      destinationId: "ten-feet-away",
+      provokesOpportunityAttacks: false,
     },
-  ],
+  })),
   unsecuredObjectPushes: [],
   audibleBoom: { sound: "thunderous boom", audibleRadiusFeet: 300 },
-};
+});
+
+export const THUNDERWAVE_AREA = thunderwaveArea(CASTER, [BARBARIAN]);
 
 export const FIREBALL_AREA = {
   kind: "pointOriginSphereSaveDamageArea",

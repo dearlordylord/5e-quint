@@ -1,9 +1,12 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // Prepared-slot repeated-damage-allocation spell resolution extracted from spells-resolve.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   resolveSpellDamageRollWithCurses,
   spellCurseDamageRidersForTargets,
@@ -34,7 +37,10 @@ import {
   maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
-import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  goesOffAsReaction,
+  spellReplayContinuation,
+} from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { CombatantId } from "../identity.ts";
 import {
@@ -56,6 +62,7 @@ import {
   pendingDamageRelationshipResult,
 } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -70,7 +77,10 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
+import {
+  spellCastInterruptFrame,
+  spellCastMetamagicApplicationsInput,
+} from "./spell-cast-interrupt-frame.ts";
 import {
   allocationsWithMovedTarget,
   fillsWithMovedTarget,
@@ -113,7 +123,7 @@ export function resolvePreparedSlotSpellRelease(input: {
     ...input,
     opensSpellCastReactionWindow: false,
     spendsCastResources: false,
-    opensAfterDamageReactionWindow: false,
+    opensAfterDamageReactionWindow: goesOffAsReaction(input.input),
   });
 }
 
@@ -127,6 +137,7 @@ export function resolvePreparedSlotSpellAct(input: {
     { readonly procedure: "repeatedDamageAllocation" }
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly opensSpellCastReactionWindow?: boolean;
   readonly spendsCastResources?: boolean;
   readonly opensAfterDamageReactionWindow?: boolean;
@@ -184,7 +195,14 @@ export function resolvePreparedSlotSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: allocation.targetId,
       triggeringTargetEventId: allocationHole.holeId,
+      targetChoices: allocationHole.choices,
       replacementTargetKind: "nonAttack",
+      spellTargetSpatialFactRequest:
+        allocationHole.spellTargetSpatialFactRequest,
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        allocationHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "notWarded") {
@@ -214,11 +232,9 @@ export function resolvePreparedSlotSpellAct(input: {
             state: input.input.state,
             snapshot: snapshotBattle(input.input.state),
           }
-        : spendSpellCastResources({
+        : spendConfiguredSpellCastResources({
+            resolution: input,
             state: input.input.state,
-            actorId: input.actorId,
-            invocation: input.invocation,
-            errorState: input.input.state,
           });
     }
 
@@ -279,7 +295,6 @@ export function resolvePreparedSlotSpellAct(input: {
     ];
     const fills = fillsWithMovedTarget({
       fills: input.input.fills,
-      outcomeFill: interdictionCheck.outcomeFill,
       originalFill: originalAllocationFill,
       movedFill: {
         ...originalAllocationFill,
@@ -319,6 +334,7 @@ export function resolvePreparedSlotSpellAct(input: {
         castingResource: spellCastingTimeResourceForSpellCast({
           invocation: input.invocation,
         }),
+        ...spellCastMetamagicApplicationsInput(input.metamagicApplications),
         continuation: spellReplayContinuation(input.input),
       }),
       input.input,
@@ -457,7 +473,10 @@ export function resolvePreparedSlotSpellAct(input: {
       return invalidResult(
         input.input.state,
         "invalidFill",
-        "Source damage roll penalty does not match an active source-side damage penalty.",
+        damageRollAdjustmentRefusal(
+          sourcePenalty,
+          "Source damage roll penalty does not match an active source-side damage penalty.",
+        ),
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -756,20 +775,7 @@ export function resolvePreparedSlotSpellAct(input: {
       subject: input.input.subject,
     });
   const damaged = related.state;
-  if (input.spendsCastResources === false) {
-    return {
-      tag: "resolved",
-      state: damaged,
-      snapshot: snapshotBattle(damaged),
-    };
-  }
-
-  const spent = spendSpellCastResources({
-    state: damaged,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-  });
+  const spent = paidPreparedSlotSpell(input, damaged);
   if (spent.tag === "invalid") {
     return spent;
   }
@@ -818,6 +824,16 @@ export function resolvePreparedSlotSpellAct(input: {
     state: nextState,
     snapshot: snapshotBattle(nextState),
   };
+}
+
+/** The battle once the spell is paid for. A released spell was paid for when it was readied. */
+function paidPreparedSlotSpell(
+  input: Parameters<typeof resolvePreparedSlotSpellAct>[0],
+  damaged: BattleState,
+): ReturnType<typeof spendSpellCastResources> {
+  return input.spendsCastResources === false
+    ? { tag: "resolved", state: damaged, snapshot: snapshotBattle(damaged) }
+    : spendConfiguredSpellCastResources({ resolution: input, state: damaged });
 }
 
 function spellAllocationSpatialFacts(

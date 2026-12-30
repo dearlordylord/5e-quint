@@ -24,6 +24,10 @@ import {
   resolveBattleInterrupt,
   endTurn,
 } from "./index.ts";
+import {
+  battleActSpellPresentation,
+  discoverBattleActs,
+} from "./battle-act-composition.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import {
   longCastingActorId,
@@ -72,6 +76,38 @@ describe("long spellcasting through catalog admission and public battle executio
     expect(state.combatants.get(longCastingActorId)?.concentration).toBeNull();
   });
 
+  it("names the spell in the acts of its casting", () => {
+    const started = longCastingBattle();
+    const casting = (session: typeof started) =>
+      discoverBattleActs(session).flatMap((act) => {
+        const spell = battleActSpellPresentation(act);
+        return spell === undefined
+          ? []
+          : [{ label: act.label, summary: act.summary, kind: spell.kind }];
+      });
+    expect(casting(started)).toEqual([
+      {
+        label: "Start Casting Synthetic Slow Vitality",
+        summary:
+          "Start casting Synthetic Slow Vitality with this turn's Magic action.",
+        kind: "spell",
+      },
+    ]);
+    const nextTurn = resolved(
+      endTurn({ state: advance(started.state), actorId: longCastingActorId }),
+    );
+    expect(
+      casting(battleRuntimeSessionForTest({ ...started, state: nextTurn })),
+    ).toEqual([
+      {
+        label: "Continue Casting Synthetic Slow Vitality",
+        summary:
+          "Continue casting Synthetic Slow Vitality with this turn's Magic action.",
+        kind: "spell",
+      },
+    ]);
+  });
+
   it("rejects repeated progress atomically and fails after a skipped required Magic action", () => {
     let state = longCastingBattle().state;
     const first = castingAction(state);
@@ -103,12 +139,13 @@ describe("long spellcasting through catalog admission and public battle executio
     const actor = state.combatants.get(longCastingActorId);
     if (
       actor?.origin.kind !== "statBlock" ||
-      actor.concentration?.effectKind !== "castingSpell"
+      actor.concentration?.effectKind !== "castingSpell" ||
+      actor.concentration.invocationRef === undefined
     )
       throw new Error("Expected an admitted pending Stat Block cast.");
     const concentration = actor.concentration;
     const otherChild = statBlockSpellInvocationProcedureRef(
-      concentration.invocationRef,
+      actor.concentration.invocationRef,
       "damageReduction",
     );
     expect(otherChild).not.toBe(concentration.sourceProcedureRef);

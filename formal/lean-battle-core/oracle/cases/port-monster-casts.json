@@ -1,0 +1,9 @@
+{
+  "about": "A lich casts Fireball at level 5 with its DC of 20. A mage has its spells twice a day each.",
+  "roster": [
+    {"id": "mage", "sheet": "srd-mage", "init": 25},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "party"},
+    {"id": "b", "sheet": "srd-frost-giant", "init": 4, "team": "party"}
+  ],
+  "inputs": [["fireball ogre b", "dice 1 1 1 1 1 1 1 1 1", "d20 15", "d20 16"], "end", "end", "end", ["fireball ogre b", "dice 1 1 1 1 1 1 1 1 1", "d20 15", "d20 16"], "end", "end", "end", "fireball ogre b"]
+}

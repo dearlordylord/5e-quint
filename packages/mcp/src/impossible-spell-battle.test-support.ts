@@ -11,12 +11,12 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
-import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
+import { pactOfTheChainSpawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
   buildStatBlockCatalog,
   srdStatBlockCollection,
 } from "@dnd/surface/surface/stat-block-catalog";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { expect } from "vitest";
 import { spawnedCompanionCurrentHitPoints } from "../../battle-runtime/src/companion-lifecycle-execution.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
@@ -71,6 +71,7 @@ function levelFiveCaster(
   choices: {
     readonly cantrips: readonly string[];
     readonly prepared: readonly string[];
+    readonly metamagic?: readonly string[];
   },
 ) {
   const casterClass = classUnitId(unitId(className));
@@ -88,7 +89,7 @@ function levelFiveCaster(
         [testUnitChoiceSourceKey(
           unitId("sorcerer_metamagic"),
           SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
-        )]: optionIds(["sorcerer_quickened_spell", "sorcerer_careful_spell"]),
+        )]: optionIds(choices.metamagic ?? []),
       },
     }),
     unitLibrary,
@@ -97,9 +98,16 @@ function levelFiveCaster(
   return finalized.build;
 }
 
-/** Knows Chromatic Orb, Scorching Ray and Quickened Spell. */
-export const sorcerer = () =>
+/** Knows Chromatic Orb, Scorching Ray and Quickened Spell, or this Metamagic and these spells too. */
+export const sorcerer = (
+  metamagic: readonly string[] = [
+    "sorcerer_quickened_spell",
+    "sorcerer_careful_spell",
+  ],
+  alsoPrepared: readonly string[] = [],
+) =>
   levelFiveCaster("class_sorcerer", {
+    metamagic,
     cantrips: [
       "fire_bolt",
       "light",
@@ -111,6 +119,7 @@ export const sorcerer = () =>
       "poison_spray",
     ],
     prepared: [
+      ...alsoPrepared,
       "chromatic_orb",
       "scorching_ray",
       "magic_missile",
@@ -119,7 +128,7 @@ export const sorcerer = () =>
       "thunderwave",
       "sleep",
       "misty_step",
-      "blur",
+      "phantasmal_force",
       "fireball",
       "haste",
       "false_life",
@@ -208,12 +217,33 @@ export function casterAgainst(
   });
 }
 
-/** The battle once a Cat, with 2 Hit Points, is there as the creature's familiar. */
+/** A Cat, or an Imp from Pact of the Chain. */
+const FAMILIARS = {
+  cat: {
+    statBlock: "stat_block_cat",
+    protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
+    form: {
+      formAccess: "spawnedCompanion",
+      formSelection: { tag: "normalNamedForm", formId: "cat" },
+    },
+  },
+  imp: {
+    statBlock: "stat_block_imp",
+    protocol: { tag: "attackExceptionFamiliarLikeOneAtATime" },
+    form: {
+      formAccess: "pactOfTheChain",
+      formSelection: { tag: "pactOfTheChainSpecialForm", formId: "imp" },
+    },
+  },
+} as const;
+
+/** The battle once this familiar of the creature, with 2 Hit Points, is there. */
 export function withFamiliarOf(
   ownerId: string,
   { session, sheets }: Battle,
+  familiar: keyof typeof FAMILIARS = "cat",
 ): Battle {
-  const eligibility = spawnedCompanionFormEligibilityForSpell(
+  const eligibility = pactOfTheChainSpawnedCompanionFormEligibilityForSpell(
     spellRecord("find_familiar"),
   );
   const statBlocks = buildStatBlockCatalog({
@@ -225,12 +255,11 @@ export function withFamiliarOf(
     statBlocks.tag !== "ok" ||
     typeof battleHitPoints === "string"
   )
-    throw new Error("Expected a Cat as a familiar.");
-  const protocol = { tag: "ordinaryFamiliarLikeOneAtATime" } as const;
-  const formSelection = { tag: "normalNamedForm", formId: "cat" } as const;
-  const resolvedStatBlockId = statBlockId("stat_block_cat");
+    throw new Error(`Expected this familiar: ${familiar}.`);
+  const { statBlock, protocol, form } = FAMILIARS[familiar];
+  const resolvedStatBlockId = statBlockId(statBlock);
   const companionId = Result.getOrThrow(
-    parseCharacterSheetRetainedCompanionId("durable:cat"),
+    parseCharacterSheetRetainedCompanionId(`durable:${familiar}`),
   );
   const admitted = admitCompanionToBattleRuntime({
     session,
@@ -242,14 +271,10 @@ export function withFamiliarOf(
     },
     protocol,
     catalog: statBlocks.catalog,
-    formEligibility: { formAccess: "spawnedCompanion", eligibility },
+    formEligibility: { formAccess: form.formAccess, eligibility },
     manifestation: {
       tag: "embodiedOutsideBattle",
-      storedForm: {
-        formAccess: "spawnedCompanion",
-        formSelection,
-        resolvedStatBlockId,
-      },
+      storedForm: { ...form, resolvedStatBlockId },
       creatureTypeOverride: "fey",
       hitPoints: { currentHp: battleHitPoints, tempHp: Hp(0) },
       ammunitionStocks: [],
@@ -264,7 +289,7 @@ export function withFamiliarOf(
       protocol,
       manifestation: {
         tag: "embodiedOutsideBattle",
-        selectedForm: formSelection,
+        selectedForm: form.formSelection,
         creatureTypeOverride: "fey",
         resolvedStatBlockId,
         hitPoints: {
@@ -292,8 +317,34 @@ export const castsSpell =
   ({ summary }: { readonly summary: string }) =>
     summary.startsWith(`Use ${spell}.`);
 
+/** The spell's second act: a level 5 caster has slots of levels 1 to 3. */
+export const withLevelTwoSlot = (spell: string) => {
+  let slotLevel = 0;
+  return (act: { readonly summary: string }) =>
+    castsSpell(spell)(act) && ++slotLevel === 2;
+};
+
 export const choosesFire: Answer = (hole) =>
   hole.kind === "damageTypeChoice" ? { value: "fire" } : undefined;
+
+const RelationshipHoleSchema = Schema.Struct({
+  kind: Schema.Literal("damageRelationshipDecisions"),
+  questions: Schema.Array(Schema.Struct({ questionId: Schema.String })),
+});
+
+/**
+ * Everything the damage asks about its source and target holds, such as a source
+ * as near, and seen, as Hellish Rebuke asks.
+ */
+export const confirmsEachRelationship: Answer = (hole) =>
+  Schema.is(RelationshipHoleSchema)(hole)
+    ? {
+        answers: hole.questions.map(({ questionId }) => ({
+          questionId,
+          answer: true,
+        })),
+      }
+    : undefined;
 
 /** Hits for 15 with two equal dice, so that the orb leaps. */
 export const orbHits = (

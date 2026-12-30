@@ -29,7 +29,10 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { optionalProperty } from "./optional-property.ts";
-import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
+import {
+  castThroughReactions,
+  nobodyReacts,
+} from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   chromaticOrbUnitId,
@@ -298,6 +301,7 @@ function redirect({
     session,
     subject: subject(session),
     answer: redirected(damageDice, alsoAtReplacement),
+    decide: nobodyReacts,
   });
   const damageTo = (id: CombatantId) =>
     Number(requireCombatant(session.state, id).hp) -

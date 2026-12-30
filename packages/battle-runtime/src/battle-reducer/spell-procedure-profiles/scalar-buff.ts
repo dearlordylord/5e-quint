@@ -410,6 +410,7 @@ type ScalarBuffFailedFact =
   | "stateFilter"
   | "visibility"
   | "creatureSizeFilter"
+  | "maxCreatureSize"
   | "relativePosition"
   | "objectFilter"
   | "creatureDisposition"
@@ -1024,6 +1025,7 @@ function scalarBuffAttachmentFailedFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",
@@ -2367,7 +2369,6 @@ function resolveScalarBuff(
   return completeSpellActiveEffectCast({
     resolution: input,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (state) =>
       applyScalarBuffEffect(
         state,

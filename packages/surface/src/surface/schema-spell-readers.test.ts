@@ -52,8 +52,12 @@ describe("Surface spell schema readers", () => {
     }
   });
 
-  test("checks spell-slot levels and creature counts in reanimation menu rows", () => {
-    const option = { monsterId: "synthetic_undead", count: 1 };
+  test("checks spell-slot levels, creature counts and remains in reanimation menu rows", () => {
+    const option = {
+      monsterId: "synthetic_undead",
+      count: 1,
+      remains: "corpse",
+    };
     const entry = { slotLevel: 1, options: [option] };
     expect(decode(ReanimationSlotEntrySchema, entry)).toEqual(entry);
     const levelNineEntry = { ...entry, slotLevel: 9 };
@@ -76,6 +80,12 @@ describe("Surface spell schema readers", () => {
         }),
       ).toThrow();
     }
+    expect(() =>
+      decode(ReanimationSlotEntrySchema, {
+        ...entry,
+        options: [{ ...option, remains: "ashes" }],
+      }),
+    ).toThrow();
   });
 
   test.each([animateDeadInput, createUndeadInput])(
@@ -88,8 +98,10 @@ describe("Surface spell schema readers", () => {
     },
   );
 
-  test("checks the spell level of light dispelled by magical Darkness", () => {
-    const kind = "end_overlapping_spell_created_bright_or_dim_light";
+  test.each([
+    "end_overlapping_spell_created_bright_or_dim_light",
+    "end_overlapping_spell_created_darkness",
+  ])("checks the spell level of %s", (kind) => {
     for (const maxSpellLevel of [0, 2, 9]) {
       const effect = { kind, maxSpellLevel };
       expect(decode(EffectAtomSchema, effect)).toEqual(effect);

@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import type {
   BattleCompanionPresentState,
@@ -11,11 +12,13 @@ export function retainedStoredFormForPresentCompanion(input: {
   readonly companion: BattleCompanionPresentState;
 }): BattleCompanionStoredForm | string {
   const combatant = input.state.combatants.get(input.companionId);
-  if (combatant?.origin.kind !== "statBlock") {
+  const origin =
+    combatant === undefined ? undefined : trueFormOrigin(combatant);
+  if (origin?.kind !== "statBlock") {
     return "Present companion Stat Block combatant is missing.";
   }
   return {
     formAccess: input.companion.formAccess,
-    resolvedStatBlockId: combatant.origin.statBlockId,
+    resolvedStatBlockId: origin.statBlockId,
   };
 }

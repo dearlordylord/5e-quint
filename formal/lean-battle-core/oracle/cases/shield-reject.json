@@ -1,0 +1,9 @@
+{
+  "about": "No offer without a hit, none without a Reaction left.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "skeleton", "sheet": "skeleton", "init": 22},
+    {"id": "wizard", "sheet": "wizard5", "init": 18}
+  ],
+  "inputs": ["shield", "attack wizard", "d20 2", "end", "attack wizard", "d20 10", "decline", "dice 1", "end", "shield", "end"]
+}

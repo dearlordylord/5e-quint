@@ -317,16 +317,18 @@ function glyphStoredOrdinaryRelease(
   };
 }
 
-// An Emanation that moves with its caster (Spirit Guardians) and a pack its
-// caster moves as they move (Conjure Animals) have no caster at the glyph to
-// move with, so the glyph can't store them.
-function glyphStoredAreaMovesWithCaster(
+// An Emanation that moves with its caster (Spirit Guardians), a pack its caster
+// moves as they move (Conjure Animals) and a manifestation that strikes on its
+// caster's turns (Faithful Hound) have no caster at the glyph, so the glyph
+// can't store them.
+function glyphStoredAreaNeedsItsCaster(
   storedProcedure: GlyphStoredProcedureFor<GlyphStoredAreaOngoingProcedure>,
 ): boolean {
   return (
     storedProcedure.procedure === "persistentAreaSaveDamage" &&
     (storedProcedure.lifecycle.kind === "originAttached" ||
-      storedProcedure.lifecycle.kind === "casterMoveReposition")
+      storedProcedure.lifecycle.kind === "casterMoveReposition" ||
+      storedProcedure.lifecycle.kind === "sourceTurnStrike")
   );
 }
 
@@ -335,7 +337,7 @@ function glyphStoredAreaOngoingRelease(
 ): GlyphStoredSpellRelease | null {
   if (!glyphStoredProcedureRequiresConcentration(storedProcedure)) return null;
   if (!glyphStoredProcedureTargetsArea(storedProcedure)) return null;
-  if (glyphStoredAreaMovesWithCaster(storedProcedure)) return null;
+  if (glyphStoredAreaNeedsItsCaster(storedProcedure)) return null;
   return { kind: "spellGlyph", executionKind: "areaOngoing", storedProcedure };
 }
 

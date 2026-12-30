@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-sense-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // One observer-to-target sight decision. Gathering the facts (conditions,
 // effects, senses, the table's spatial facts), resolving sight from them, and
@@ -41,6 +42,7 @@ import type {
   ObserverSightSpatialFactsSchema,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { combatantIsOnEtherealPlane } from "./away-from-battlefield.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -48,17 +50,25 @@ import {
 
 /** A special sense an observer has, with its range. */
 export type BattleObserverSense = {
-  readonly kind:
-    | "blindsight"
-    | "darkvision"
-    /** Sees normally in Darkness of any kind, magical included. */
-    | "normalSightInTheDark"
-    | "tremorsense"
-    | "truesight";
   readonly rangeFeet: number;
   /** A Stat Block's Darkvision that magical Darkness doesn't impede. */
   readonly qualifier?: "unimpeded_by_magical_darkness";
-};
+} & (
+  | {
+      readonly kind:
+        | "blindsight"
+        | "darkvision"
+        /** Sees normally in Darkness of any kind, magical included. */
+        | "normalSightInTheDark"
+        | "truesight";
+      readonly requiresContactWith?: never;
+    }
+  | {
+      readonly kind: "tremorsense";
+      /** It works only while the observer is on or touching this. */
+      readonly requiresContactWith?: "stone";
+    }
+);
 
 /**
  * Every special sense the observer has now, from its Stat Block or form and,
@@ -76,6 +86,15 @@ export type BattleObserverSenses = (
  */
 export type ObserverSightSpatialFacts =
   typeof ObserverSightSpatialFactsSchema.Type;
+
+/**
+ * The spatial facts that place a target, seen or not. No question asks about
+ * the stone, because every rule that takes these facts asks about sight.
+ */
+export type ObserverLocationSpatialFacts = ObserverSightSpatialFacts & {
+  /** Whether the observer is on or touching stone. */
+  readonly observerTouchingStone?: boolean;
+};
 
 /** The spatial facts left where a rule already has the range and cover. */
 export type ObserverSightLineFacts = typeof ObserverSightLineFactsSchema.Type;
@@ -110,7 +129,7 @@ export type ObserverSightFacts = {
    */
   readonly observerSeesInvisibleAndEthereal: boolean;
   readonly senses: readonly BattleObserverSense[];
-  readonly spatial: ObserverSightSpatialFacts | undefined;
+  readonly spatial: ObserverLocationSpatialFacts | undefined;
 };
 
 const OBSERVER_SIGHT_MEANS = [
@@ -410,6 +429,19 @@ export function resolveObserverSight(
   return resolveObserverSightBy(facts, OBSERVER_SIGHT_MEANS);
 }
 
+/** Whether the observer's senses reach from its plane to the Ethereal Plane. */
+export function seesIntoEtherealPlane(
+  facts: Pick<
+    ObserverSightFacts,
+    "observerSeesInvisibleAndEthereal" | "senses"
+  >,
+): boolean {
+  return (
+    facts.observerSeesInvisibleAndEthereal ||
+    observerSenseRangeFeet(facts.senses, "truesight") !== undefined
+  );
+}
+
 /**
  * Whether the target is within the observer's line of sight: an open line with
  * no Darkness its senses can't see through. Neither Blinded nor an Invisible
@@ -441,7 +473,23 @@ function tremorsenseVerdict(facts: ObserverSightFacts): MeansVerdict {
   if (spatial === undefined) return "undecided";
   return verdict(
     spatial.sharedSurfaceContact === true &&
-      withinSense(facts.senses, "tremorsense", spatial.distanceFeet),
+      withinSense(
+        usableContactSenses(facts.senses, spatial),
+        "tremorsense",
+        spatial.distanceFeet,
+      ),
+  );
+}
+
+/** The senses that work where the observer is: some need it to touch stone. */
+function usableContactSenses(
+  senses: readonly BattleObserverSense[],
+  spatial: ObserverLocationSpatialFacts,
+): readonly BattleObserverSense[] {
+  return senses.filter(
+    ({ requiresContactWith }) =>
+      requiresContactWith === undefined ||
+      spatial.observerTouchingStone === true,
   );
 }
 
@@ -521,7 +569,7 @@ export function gatherObserverSightFacts(input: {
   readonly observer: BattleCreatureState | undefined;
   readonly target: BattleCreatureState | undefined;
   readonly senses: readonly BattleObserverSense[];
-  readonly spatial: ObserverSightSpatialFacts | undefined;
+  readonly spatial: ObserverLocationSpatialFacts | undefined;
 }): ObserverSightFacts | undefined {
   const { observer, target } = input;
   if (observer === undefined || target === undefined) return undefined;
@@ -532,8 +580,7 @@ export function gatherObserverSightFacts(input: {
     targetInvisible:
       hasCondition(combatantConditions(input.state, target), "invisible") &&
       !benefitDenied,
-    // No effect puts a combatant on the Ethereal Plane yet.
-    targetEthereal: false,
+    targetEthereal: combatantIsOnEtherealPlane(target),
     spatial: input.spatial,
   };
 }

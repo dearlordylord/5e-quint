@@ -36,6 +36,7 @@ import { stateWithHeldItemPool } from "./held-item-spell-charges.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { subjectEndsTurn } from "./turn-ending-subject.ts";
+import { subjectIsInProgress } from "./subject-in-progress.ts";
 
 export type BattleHeldItemDestructionRollSubject = Extract<
   BattleSubject,
@@ -159,14 +160,6 @@ function subjectCanEndTurn(state: BattleState, subject: BattleSubject) {
     ? subject.command !== "executeCompelledFlee" ||
         !subjectAnswersDashAwayCondition(state, subject)
     : subjectEndsTurn(subject, battleSubjectActorId(subject));
-}
-
-/** A subject that has begun, or a Reaction to it, goes on before any roll. */
-function subjectIsInProgress(state: BattleState): boolean {
-  return (
-    state.interruptStack.length > 0 ||
-    state.subjectResolutionPhase.kind === "subjectContinuation"
-  );
 }
 
 /** The turn's options, whose end waits for any destruction roll that is owed. */

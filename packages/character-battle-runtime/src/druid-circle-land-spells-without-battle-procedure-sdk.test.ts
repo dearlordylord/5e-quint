@@ -14,6 +14,8 @@ import {
 } from "@dnd/character-creation-runtime/test-support";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { expect, test } from "vitest";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { druidLevelPathScenario } from "../../character-creation-runtime/src/druid-level-path-scenario.test-support.ts";
 import {
   battleSessionFromSheets,
   characterSheet,
@@ -25,16 +27,11 @@ import {
 
 const druidId = combatantId("druid:circle-land-spells");
 
-/** The Druid's prepared spells in battle, and the ones its first turn offers. */
-function landDruidBattleSpellIds(
-  land: "temperate" | "tropical",
-  level: 5 | 7,
-): {
-  readonly prepared: readonly string[];
-  readonly offered: ReadonlySet<string>;
-} {
+function druidBuild(level: 5 | 7 | 9) {
+  if (level === 9)
+    return createClassLevelPathBuild(druidLevelPathScenario, unitLibrary, 9);
   const draft = completeSupportedProgressionDraft({
-    draftId: `draft:circle-land-spells-${land}-${level}`,
+    draftId: `draft:circle-land-spells-${level}`,
     unitLibrary,
     progression: testProgression(unitLibrary, unitId("class_druid"), level),
     fixtureOptionIds: (source) =>
@@ -44,17 +41,37 @@ function landDruidBattleSpellIds(
   });
   const finalized = finalizeCharacterDraft({ draft, unitLibrary });
   if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+  return finalized.build;
+}
+
+/** The forms a Druid of this level knows: classes.md, "Beast Shapes". */
+const knownForms = (level: 5 | 7 | 9) =>
+  level === 9
+    ? [
+        ...levelFiveDruidWildShapeKnownFormStatBlockIds,
+        statBlockId("stat_block_frog"),
+        statBlockId("stat_block_weasel"),
+      ]
+    : levelFiveDruidWildShapeKnownFormStatBlockIds;
+
+/** The Druid's prepared spells in battle, and the ones its first turn offers. */
+function landDruidBattleSpellIds(
+  land: "arid" | "temperate" | "tropical",
+  level: 5 | 7 | 9,
+): {
+  readonly prepared: readonly string[];
+  readonly offered: ReadonlySet<string>;
+} {
   const session = battleSessionFromSheets({
     battleIdText: `battle:circle-land-spells-${land}-${level}`,
     characters: [
       characterSheet({
         characterIdText: `character:circle-land-spells-${land}-${level}`,
         combatantId: druidId,
-        build: finalized.build,
+        build: druidBuild(level),
         initiative: 20,
         druidCircleLand: { land },
-        druidWildShapeKnownFormStatBlockIds:
-          levelFiveDruidWildShapeKnownFormStatBlockIds,
+        druidWildShapeKnownFormStatBlockIds: knownForms(level),
       }),
     ],
     monsters: [
@@ -94,8 +111,14 @@ test.each([
   {
     land: "tropical",
     level: 7,
-    castable: "web",
-    withoutProcedure: ["polymorph"],
+    castable: "polymorph",
+    withoutProcedure: [],
+  },
+  {
+    land: "arid",
+    level: 9,
+    castable: "blight",
+    withoutProcedure: ["wall_of_stone"],
   },
 ] as const)(
   "a $land Circle of the Land Druid $level enters battle, is offered $castable and has no act for $withoutProcedure",

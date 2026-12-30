@@ -265,6 +265,7 @@ function persistentAreaSaveConditionEscapeOperationRole(
       "on_caster_spends_action",
       "on_attached_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,
@@ -811,12 +812,7 @@ function isPersistentAreaSaveConditionEscapeEscapeOperation(
 function resolvePersistentAreaSaveConditionEscape(
   input: PersistentAreaSaveConditionEscapeResolveInput,
 ): BattleResolutionResult {
-  return resolvePersistentAreaSaveConditionEscapeSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolvePersistentAreaSaveConditionEscapeSpellAct(input);
 }
 
 const PersistentAreaSaveConditionEscapeInvocationSchema =

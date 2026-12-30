@@ -12,8 +12,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 export {
   longCastingCompletionResource,
-  statBlockLongCastingTime,
-  sameInvocationRef,
+  invocationLongCastingTime,
 } from "./long-casting-readiness.ts";
 
 export function completeLongCastingSpellState(

@@ -14,6 +14,8 @@
 // ability you use for your Fiendish Legacy trait."
 // RAW: .references/srd-5.2.1/spells.md, "Spell Slots": "When you cast a
 // spell, you expend a slot of that spell's level or higher".
+// RAW: .references/srd-5.2.1/spells.md, "One Spell with a Spell Slot per
+// Turn": "On a turn, you can expend only one spell slot to cast a spell."
 // RAW: .references/srd-5.2.1/character-creation.md, "Multiclassing",
 // "Spellcasting": "Each spell you prepare is associated with one of your
 // classes, and you use the spellcasting ability of that class when you cast
@@ -173,6 +175,29 @@ module battleRuntimeSpellAccessCasting {
           slotIsAvailable(state.pactSlotUsesRemaining, data.slotLevel),
         }
     },
+  }
+
+  pure def paymentExpendsSpellSlot(payment: SpellAccessPayment): bool = match payment {
+    | NoSlotPayment => false
+    | FreeLongRestPayment => false
+    | OrdinarySlotPayment(_) => true
+    | PactSlotPayment(_) => true
+  }
+
+  // The limit of one slot a turn doesn't hold back a cast that expends none.
+  pure def paymentAllowedThisTurn(
+    payment: SpellAccessPayment,
+    canExpendSpellSlotThisTurn: bool
+  ): bool =
+    not(paymentExpendsSpellSlot(payment)) or canExpendSpellSlotThisTurn
+
+  // A prepared spell takes the level of its slot. Without one it is cast at its
+  // own level.
+  pure def paymentCastLevel(payment: SpellAccessPayment, spellLevel: int): int = match payment {
+    | NoSlotPayment => 0
+    | FreeLongRestPayment => spellLevel
+    | OrdinarySlotPayment(data) => data.slotLevel
+    | PactSlotPayment(data) => data.slotLevel
   }
 
   pure def spendSpellAccessFreeCast(

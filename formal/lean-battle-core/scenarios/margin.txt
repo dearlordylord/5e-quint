@@ -1,0 +1,18 @@
+grant 0 srd-ogre
+grant 2 srd-homunculus
+grant 3 srd-invisible-stalker
+end
+attack 0
+d20 5 6
+dice 9
+end
+attack 0
+d20 18
+d20 2
+end
+end
+attack 2
+end
+end
+end
+end

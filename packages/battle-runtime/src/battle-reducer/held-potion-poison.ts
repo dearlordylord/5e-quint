@@ -18,18 +18,18 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
+  damageRollAdjustmentRefusal,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
   damageTakenByTarget,
   type DamageTaken,
   spellDamageReductionRollForTarget,
 } from "./damage-helpers.ts";
+import { appliedDamage } from "./applied-damage.ts";
 import {
-  damageLifecycleAnswers,
   fillsAnswerDistinctHoles,
   fillsOfKind,
 } from "./damage-lifecycle-answers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
@@ -144,7 +144,14 @@ function reducedPoisonDamage(
     return potionOutcomeResult(
       needsHolesResult(opening, subject, reduced.holes),
     );
-  if (reduced.tag === "invalid") return unexpectedPoisonFill(input);
+  if (reduced.tag === "invalid")
+    return invalidPotionFill(
+      input,
+      damageRollAdjustmentRefusal(
+        reduced,
+        "Fills must answer the questions of the potion's damage and saving throw.",
+      ),
+    );
   return {
     tag: "ok",
     target: reduced.target,
@@ -175,43 +182,19 @@ function appliedPoisonDamage(
   roll: RolledDiceFill,
 ): Resolved<PoisonDamaged> {
   const { opening, used, subject, fills } = input;
-  const lifecycle = damageLifecycleAnswers({
+  const applied = appliedDamage({
     state: opening,
+    damagedState: used,
     subject,
     fills,
     target,
-    damageAmount: damage.damageAmount,
+    ...damage,
     damageRollHoleId: roll.holeId,
     ...optionalProperty("damageSourceId", poisonGiver(input)),
   });
-  if (lifecycle.tag !== "ok") return lifecycle;
-  const applied = resolveDamageRelationshipApplication({
-    application: {
-      state: used,
-      target,
-      ...damage,
-      deathFailuresAtZeroHp: 1,
-      ...optionalProperty("damageSourceId", poisonGiver(input)),
-      ...lifecycle.answers,
-    },
-    damageEventHoleId: roll.holeId,
-    fills,
-  });
-  if (applied.tag === "needsHoles")
-    return potionOutcomeResult(
-      needsHolesResult(opening, subject, applied.holes),
-    );
-  if (applied.tag === "invalid")
-    return invalidPotionFill(input, applied.message);
-  return {
-    tag: "ok",
-    state: applied.state,
-    holeIds: [
-      ...holeIds,
-      ...lifecycle.holeIds,
-      ...applied.consumedFills.map((fill) => fill.holeId),
-    ],
-  };
+  return applied.tag === "ok"
+    ? { ...applied, holeIds: [...holeIds, ...applied.holeIds] }
+    : applied;
 }
 
 function poisonSavingThrowHole(

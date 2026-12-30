@@ -1,0 +1,8 @@
+{
+  "about": "A Bonus Action and a slot.",
+  "roster": [
+    {"id": "ranger", "sheet": "ranger1", "init": 20},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["hunters-mark skeleton", "hunters-mark skeleton", "end", "end"]
+}

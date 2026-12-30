@@ -31,17 +31,18 @@ import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 
 import {
   type BattleActDiscoveryCandidate,
-  type BattleFill,
   type BattleResolutionResult,
-  type BattleExecutableSpellInvocation,
   type BattleState,
   type BattleTeleportDestination,
   type BattleTeleportDestinationFact,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
+import { battleWithoutEnclosingBarrier } from "../enclosing-barrier-end.ts";
 import { snapshotBattle } from "../interrupt-execution.ts";
 import { type CombatantId } from "../../identity.ts";
 
+import { arrivalSpaceIssue } from "../arrival-space-issue.ts";
+import { fillsOfKind } from "../damage-lifecycle-answers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
@@ -99,7 +100,7 @@ type SelfTeleportMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly maxDistanceFeet: ReturnType<typeof movementFeet>;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SelfTeleportFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SelfTeleportFailedFact.
 const SELF_TELEPORT_FAILED_FACTS = [
   "level",
   "school",
@@ -142,15 +143,22 @@ function selfTeleportMechanicsIssue(
   };
 }
 
-/**
- * Dimension Door's header: a teleport cast as an action, to a point at range.
- * It has no battle procedure, so this one doesn't claim it.
- */
-function isActionCastAtPoint(
-  mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
-): boolean {
+type DirectEffect = NonNullable<SelfTeleportDirectPhase["effects"]>[number];
+type VisibleSpaceTeleportationEffect = Extract<
+  DirectEffect,
+  {
+    readonly kind: "teleport";
+    readonly destination: "unoccupied_visible_space";
+  }
+>;
+
+/** Misty Step's teleport, not one that can bring a creature (Dimension Door). */
+function isVisibleSpaceTeleportation(
+  effect: DirectEffect,
+): effect is VisibleSpaceTeleportationEffect {
   return (
-    mechanics.castingTime.kind === "action" && mechanics.range.kind === "point"
+    effect.kind === "teleport" &&
+    effect.destination === "unoccupied_visible_space"
   );
 }
 
@@ -158,7 +166,6 @@ function selfTeleportMechanicsRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is Extract<SpellMechanics, { readonly family: "activation" }> {
   if (mechanics.family !== "activation") return false;
-  if (isActionCastAtPoint(mechanics)) return false;
   const hasDistinctiveHeaders =
     mechanics.level === 2 &&
     mechanics.school === "conjuration" &&
@@ -170,7 +177,7 @@ function selfTeleportMechanicsRepresentation(
     mechanics.phases.some(
       (phase) =>
         phase.kind === "direct" &&
-        phase.effects?.some((effect) => effect.kind === "teleport") === true,
+        phase.effects?.some(isVisibleSpaceTeleportation) === true,
     )
   );
 }
@@ -433,9 +440,8 @@ function selfTeleportPhaseIssues(
   const firstEffect = effects[0];
   const teleportIsSupported =
     firstEffect !== undefined &&
-    firstEffect.kind === "teleport" &&
+    isVisibleSpaceTeleportation(firstEffect) &&
     [
-      firstEffect.destination === "unoccupied_visible_space",
       firstEffect.maxFeet === 30,
       spellMechanicsObjectHasOnlyKeys(firstEffect, SELF_TELEPORT_EFFECT_FIELDS),
     ].every(Boolean);
@@ -473,13 +479,13 @@ function selfTeleportPhaseInspection(
   const phaseIndex = mechanics.phases.findIndex(
     (candidate) =>
       candidate.kind === "direct" &&
-      candidate.effects?.some((effect) => effect.kind === "teleport") === true,
+      candidate.effects?.some(isVisibleSpaceTeleportation) === true,
   );
   const inspectedPhase = mechanics.phases[phaseIndex];
   const phase = inspectedPhase?.kind === "direct" ? inspectedPhase : undefined;
   const phaseOrdinal = PositiveInteger(Math.max(0, phaseIndex) + 1);
-  const effects = phase?.effects ?? [];
-  const teleport = effects.find((effect) => effect.kind === "teleport");
+  const effects: readonly DirectEffect[] = phase?.effects ?? [];
+  const teleport = effects.find(isVisibleSpaceTeleportation);
   return { phaseIndex, phase, phaseOrdinal, effects, teleport };
 }
 
@@ -488,16 +494,13 @@ function supportedSelfTeleportPhase(
 ):
   | {
       readonly phase: SelfTeleportDirectPhase;
-      readonly teleport: Extract<
-        NonNullable<SelfTeleportDirectPhase["effects"]>[number],
-        { readonly kind: "teleport" }
-      >;
+      readonly teleport: VisibleSpaceTeleportationEffect;
     }
   | undefined {
   if (
     inspection.phase === undefined ||
     inspection.effects.length !== 1 ||
-    inspection.teleport?.kind !== "teleport"
+    inspection.teleport === undefined
   ) {
     return undefined;
   }
@@ -621,19 +624,15 @@ function resolveSelfTeleport(
   }
   /* v8 ignore stop -- @preserve */
 
-  if (input.fillSet.teleportDestination === undefined) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      spellTeleportDestinationHole(input.invocation, input.actorId),
-    ]);
-  }
-  const destinationFill = input.fillSet.teleportDestination;
-  const destination = destinationFill.value;
-  const validation = validateSelfTeleportDestination(
-    input.invocation,
-    input.actorId,
-    destinationFill,
-    destination,
+  const hole = spellTeleportDestinationHole(input.invocation, input.actorId);
+  const [destinationFill] = fillsOfKind(
+    input.input.fills,
+    "teleportDestination",
   );
+  if (destinationFill === undefined)
+    return needsHolesResult(input.input.state, input.input.subject, [hole]);
+  const destination = destinationFill.value;
+  const validation = arrivalSpaceIssue(hole, destination);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation !== null) {
     return invalidResult(input.input.state, "invalidFill", validation);
@@ -667,24 +666,27 @@ function resolveSelfTeleport(
     resolution,
     state: input.input.state,
   });
-  return resourced.tag === "invalid"
-    ? resourced
-    : {
-        tag: "resolved",
-        state: resourced.state,
-        snapshot: snapshotBattle(resourced.state),
-        teleports: [
-          {
-            kind: "selfTeleport",
-            actorId: input.actorId,
-            sourceProcedureRef: input.invocation.sourceProcedureRef,
-            destination: selfTeleportOutcomeDestination(destination),
-            spendsMovement: false,
-            provokesOpportunityAttacks: false,
-            transportsWornAndCarriedEquipment: true,
-          },
-        ],
-      };
+  if (resourced.tag === "invalid") return resourced;
+  const arrivedState = battleWithoutEnclosingBarrier(
+    resourced.state,
+    input.actorId,
+  );
+  return {
+    tag: "resolved",
+    state: arrivedState,
+    snapshot: snapshotBattle(arrivedState),
+    teleports: [
+      {
+        kind: "selfTeleport",
+        actorId: input.actorId,
+        sourceProcedureRef: input.invocation.sourceProcedureRef,
+        destination: selfTeleportOutcomeDestination(destination),
+        spendsMovement: false,
+        provokesOpportunityAttacks: false,
+        transportsWornAndCarriedEquipment: true,
+      },
+    ],
+  };
 }
 
 function selfTeleportOutcomeDestination(
@@ -696,32 +698,6 @@ function selfTeleportOutcomeDestination(
     distanceFeet: destination.distanceFeet,
   };
 }
-
-/* v8 ignore start -- @preserve -- Malformed teleport witness: discovery binds the destination hole to this caster and spell and offers only nonzero destinations within the invocation range. */
-function validateSelfTeleportDestination(
-  invocation: BattleExecutableSpellInvocation<SelfTeleportInvocation>,
-  actorId: CombatantId,
-  fill: Extract<BattleFill, { readonly kind: "teleportDestination" }>,
-  destination: BattleTeleportDestinationFact,
-): string | null {
-  if (fill.holeId !== spellTeleportDestinationHoleId(invocation, actorId)) {
-    return "Teleport destination must use the selected spell act destination hole.";
-  }
-  if (destination.actorId !== actorId) {
-    return "Teleport destination table fact must match the caster.";
-  }
-  if (destination.sourceProcedureRef !== invocation.sourceProcedureRef) {
-    return "Teleport destination table fact must match the spell.";
-  }
-  if (destination.distanceFeet <= 0) {
-    return "Teleport destination must be more than 0 feet away.";
-  }
-  if (destination.distanceFeet > invocation.maxDistanceFeet) {
-    return `Spell destination must be within ${invocation.maxDistanceFeet} feet.`;
-  }
-  return null;
-}
-/* v8 ignore stop -- @preserve */
 
 const SelfTeleportInvocationSchema = spellProcedureExecutionSchema(
   Schema.Struct({

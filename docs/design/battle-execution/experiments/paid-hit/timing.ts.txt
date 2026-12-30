@@ -1,0 +1,90 @@
+import { writeFileSync } from "node:fs";
+
+type RecordedStep = {
+  input: Parameters<typeof settleBattleRuntimeTransaction>[0];
+  result: BattleRuntimeTransactionResult;
+};
+let lastStep: RecordedStep | undefined;
+
+type Timing = {
+  name: string;
+  history: number;
+  stackFrames: number;
+  run: () => unknown;
+  validate: (output: any) => void;
+  ms: number[];
+};
+const timings: Timing[] = [];
+const recordedArchives = new Set<string>();
+
+function recordArchive(label: string, result: Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>) {
+  const name = "restore " + label;
+  if (recordedArchives.has(name)) return;
+  recordedArchives.add(name);
+  const expectedSession = result.resolution.session;
+  const retained = retainBattleRuntimeContinuation(expectedSession, result.transaction);
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  const archive = structuredClone(retained.success);
+  const operations = archive.pendingReplay?.operations;
+  if (!operations) throw new Error("Expected accepted operations.");
+  timings.push({
+    name,
+    history: operations.length,
+    stackFrames: expectedSession.state.interruptStack.length,
+    run: () => restoreBattleRuntimeContinuation(archive),
+    validate: (output) => {
+      if (Result.isFailure(output)) throw new Error(String(output.failure));
+      const restored = output.success as { session: BattleRuntimeSession; transaction: unknown };
+      expect(restored.session.state).toEqual(expectedSession.state);
+      expect(restored.transaction).not.toBeNull();
+    },
+    ms: [],
+  });
+}
+
+function recordLive(name: string, { input, result }: RecordedStep) {
+  const retained = retainBattleRuntimeContinuation(input.session, input.transaction);
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  const expectedState = result.tag === "settled" ? result.session.state : result.resolution.session.state;
+  timings.push({
+    name,
+    history: retained.success.pendingReplay?.operations.length ?? 0,
+    stackFrames: input.session.state.interruptStack.length,
+    run: () => settleBattleRuntimeTransaction(input),
+    validate: (output) => {
+      expect(output.tag).toBe(result.tag);
+      const state = output.tag === "settled" ? output.session.state : output.resolution.session.state;
+      expect(state).toEqual(expectedState);
+      if (result.tag === "needsHoles")
+        expect(output.resolution.envelope.frontier).toEqual(result.resolution.envelope.frontier);
+    },
+    ms: [],
+  });
+}
+
+test("phase 0 timing of paid Vampiric Touch and readied Ray", () => {
+  prepareTimingFixture(true, false);
+  prepareTimingFixture(false, false);
+  prepareTimingFixture(true, true);
+  const warmup = 5;
+  const sampleCount = 25;
+  for (let sample = -warmup; sample < sampleCount; sample += 1) {
+    const order = sample % 2 === 0 ? timings : [...timings].reverse();
+    for (const timing of order) {
+      const start = performance.now();
+      const output = timing.run();
+      const elapsed = performance.now() - start;
+      timing.validate(output);
+      if (sample >= 0) timing.ms.push(elapsed);
+    }
+  }
+  expect(timings).toHaveLength(10);
+  for (const timing of timings) expect(timing.ms).toHaveLength(sampleCount);
+  const samples = timings.map(({ run, validate, ...data }) => ({
+    ...data,
+    warmup,
+    sampleCount,
+    errors: 0,
+  }));
+  writeFileSync(process.env.PAID_HIT_SAMPLES!, JSON.stringify(samples, null, 2) + "\n", { flag: "wx" });
+}, 60_000);

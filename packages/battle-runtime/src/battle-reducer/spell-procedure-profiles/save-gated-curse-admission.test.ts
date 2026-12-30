@@ -93,7 +93,8 @@ describe("spell curse admission", () => {
       kind: "extraDamageFromCaster",
       damage: { expr: { dice: 1, dieSize: 8 }, damageType: "necrotic" },
     });
-    expect(evidence.unowned).toEqual([curseEffectPath]);
+    expect(evidence.consumed).toContainEqual(curseEffectPath);
+    expect(evidence.unowned).toEqual([]);
   });
 
   test("offers only the abilities the record lists", () => {

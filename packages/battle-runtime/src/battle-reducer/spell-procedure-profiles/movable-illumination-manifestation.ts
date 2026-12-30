@@ -1,4 +1,5 @@
 import { cantripSpellInvocationFacts } from "./profile.ts";
+import { spellEffectProcedureExecutionSchema } from "./execution-profile.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dancing-lights-movable-dim-light
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
@@ -80,6 +81,8 @@ import {
 import {
   CantripSpellAccessSchema,
   CantripSpellInvocationResourceSchema,
+  NoSpellInvocationResourceSchema,
+  SpellEffectSpellAccessSchema,
 } from "../codec-building-blocks.ts";
 import {
   spellConsumedMaterialEvidencePaths,
@@ -234,7 +237,7 @@ type MovableLightMechanics = Extract<
 >;
 type MovableLightMechanicsFacts = SpellProcedureMechanicsFacts &
   MovableLightSpellProfile;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for MovableLightFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for MovableLightFailedFact.
 const MOVABLE_LIGHT_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -987,21 +990,34 @@ const MovableLightCombinedCastInvocationSchema = spellProcedureExecutionSchema(
   }),
 );
 
-const MovableLightRepositionInvocationSchema = spellProcedureExecutionSchema(
-  Schema.Struct({
-    access: CantripSpellAccessSchema,
-    resource: CantripSpellInvocationResourceSchema,
-    procedure: Schema.Literal("movableLightManifestation"),
-    operation: Schema.Literal("reposition"),
-    spellRuleFacts: SpellRuleExecutionFactsSchema,
-    actionCost: Schema.Literal("bonusAction"),
-    activeEffectRef: BattleEffectExecutionRef,
-    sourceManifestationProcedureRef: BattleProcedureExecutionRef,
-    maxMoveFeet: MovementFeet,
-    rangeFeet: MovementFeet,
-    spacingFeet: MovementFeet,
-  }),
-);
+const RepositionExecutionShape = Schema.Struct({
+  procedure: Schema.Literal("movableLightManifestation"),
+  operation: Schema.Literal("reposition"),
+  spellRuleFacts: SpellRuleExecutionFactsSchema,
+  actionCost: Schema.Literal("bonusAction"),
+  activeEffectRef: BattleEffectExecutionRef,
+  sourceManifestationProcedureRef: BattleProcedureExecutionRef,
+  maxMoveFeet: MovementFeet,
+  rangeFeet: MovementFeet,
+  spacingFeet: MovementFeet,
+});
+
+const MovableLightRepositionInvocationSchema = Schema.Union([
+  spellProcedureExecutionSchema(
+    Schema.Struct({
+      ...RepositionExecutionShape.fields,
+      access: CantripSpellAccessSchema,
+      resource: CantripSpellInvocationResourceSchema,
+    }),
+  ),
+  spellEffectProcedureExecutionSchema(
+    Schema.Struct({
+      ...RepositionExecutionShape.fields,
+      access: SpellEffectSpellAccessSchema,
+      resource: NoSpellInvocationResourceSchema,
+    }),
+  ),
+]);
 export const movableLightManifestationProfile: SpellProcedureDeclaration<
   "movableLightManifestation",
   | MovableLightSeparateCastInvocation

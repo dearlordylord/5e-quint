@@ -5,12 +5,12 @@ import {
   battleStateWithAllocatedEffectOccurrencesForTest,
 } from "./battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
 
 import {
   battleShapeShiftedRuntimeState,
-  battleSpellEffectOccurrenceId,
+  BattleSpellEffectLevel,
   revertShapeShiftedCombatantToTrueForm,
   revertShapeShiftedRuntimeState,
   removeBattleRuntimeCombatants,
@@ -63,18 +63,19 @@ const syntheticSpellShapeShiftEffect = {
   sourceProcedureRef: battleProcedureExecutionRefForTest(
     String("synthetic_shape_spell"),
   ),
-  sourceEffectId: battleSpellEffectOccurrenceId("synthetic-shape-spell-effect"),
+  sourceSpellLevel: Schema.decodeUnknownSync(BattleSpellEffectLevel)(4),
   replacementForm: {
     kind: "runtimeCreatureForm",
     creatureSize: "large",
   },
-  expiresAt: { kind: "concentration", combatantId: spellShapeCasterId },
+  expiresAt: {
+    kind: "concentration",
+    combatantId: spellShapeCasterId,
+    durationTicks: elapsedTimeTicks(600),
+  },
 } as const satisfies BattleActiveEffectOccurrenceTemplate;
 const replacementSpellShapeShiftEffect = {
   ...syntheticSpellShapeShiftEffect,
-  sourceEffectId: battleSpellEffectOccurrenceId(
-    "replacement-synthetic-shape-spell-effect",
-  ),
   replacementForm: {
     kind: "runtimeCreatureForm",
     creatureSize: "medium",
@@ -130,7 +131,8 @@ test("spell-effect shape-shift runtime state derives replacement and true-form f
   const spellShapeEffect = target.activeEffects.find(
     (effect) =>
       effect.kind === "spellShapeShiftedForm" &&
-      effect.sourceEffectId === syntheticSpellShapeShiftEffect.sourceEffectId,
+      effect.replacementForm.creatureSize ===
+        syntheticSpellShapeShiftEffect.replacementForm.creatureSize,
   );
   if (
     spellShapeEffect === undefined ||
@@ -211,7 +213,8 @@ test("spell-effect shape-shift reversion removes the active effect and returns t
     target.activeEffects.some(
       (effect) =>
         effect.kind === "spellShapeShiftedForm" &&
-        effect.sourceEffectId === syntheticSpellShapeShiftEffect.sourceEffectId,
+        effect.replacementForm.creatureSize ===
+          syntheticSpellShapeShiftEffect.replacementForm.creatureSize,
     ),
   ).toBe(false);
   expect(battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, target)).toEqual(

@@ -294,6 +294,19 @@ const druidLevels = [{ className: "druid", level: classLevel(3) }] as const;
 test.each([
   { feature: "Turn Undead", className: "cleric", seed: turnUndeadSeed },
   {
+    feature: "Divine Spark",
+    className: "cleric",
+    seed: {
+      ...turnUndeadSeed,
+      unitFeatures: [
+        characterBattleFeatureInitForTest(
+          unitLibrary.requireUnit("cleric_divine_spark"),
+          clericLevels,
+        ),
+      ],
+    },
+  },
+  {
     feature: "Abjure Foes",
     className: "paladin",
     seed: {
@@ -673,4 +686,28 @@ test("a class can't give spells twice", () => {
     Result.isFailure(started) &&
       battleInitializationIssueMessage(started.failure),
   ).toContain("Battle spellcasting source classes must be distinct.");
+});
+
+test("Divine Spark's save DC is the Cleric's beside a Wizard's", () => {
+  const divineSpark = unitLibrary.requireUnit("cleric_divine_spark");
+  const session = startBattleSessionRight(
+    twoClassCaster(casterClass("cleric", 1), casterClass("wizard", 3), {
+      ...turnUndeadSeed,
+      unitFeatures: [
+        characterBattleFeatureInitForTest(divineSpark, clericLevels),
+      ],
+    }),
+  );
+
+  expect(
+    spellSaveDcForCaster(
+      session.state,
+      fighterId,
+      requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        divineSpark.id,
+      ),
+    ),
+  ).toBe(11);
 });

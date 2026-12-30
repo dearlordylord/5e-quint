@@ -3,6 +3,7 @@
 // of the target itself. Its imports stay below the spell routes, so the
 // saving throw modifier collector can read it.
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleCreatureState,
@@ -11,9 +12,13 @@ import type {
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import type { SpellRevival } from "../procedure-execution/spell-execution-vocabulary.ts";
+import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { creatureDiedWithin } from "./creature-death.ts";
 import { combatantWearingArmor } from "./creature-state-leaves.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
+import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { combatantIsEnclosed } from "./enclosing-barrier.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import {
   SPELL_MAGICAL_EFFECT_SOURCE,
@@ -28,7 +33,7 @@ export function spellTargetHasNonSpatialPrerequisites(
   targetId: CombatantId,
   invocation: RuntimeSpellProcedure,
 ): boolean {
-  const target = combatantOnBattlefield(state, targetId);
+  const target = targetNoBarrierKeeps(state, actorId, targetId);
   if (target === undefined) return false;
   if (
     magicalEffectTargetsInterdictionMessage({
@@ -58,22 +63,89 @@ export function spellTargetHasNonSpatialPrerequisites(
   ) {
     return false;
   }
+  if (invocation.procedure === "enclosingBarrier") {
+    return creatureSizeIsAtMost(
+      combatantEffectiveSize(state, target),
+      invocation.maxTargetSize,
+    );
+  }
   if (invocation.procedure === "makeStable") {
     return combatantCanBeMadeStable(target);
   }
   if (invocation.procedure === "reviveDeadCreature") {
     return combatantCanBeRevived(state, target, invocation.revival);
   }
-  const targetCreatureType = battleCreatureType(target);
-  if (
+  return (
+    invocation.procedure !== "saveGatedCondition" ||
+    targetSuitsTheSpellsCondition(state, target, invocation)
+  );
+}
+
+type SaveGatedConditionProcedure = Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: "saveGatedCondition" }
+>;
+
+function targetSuitsTheSpellsCondition(
+  state: BattleState,
+  target: BattleCreatureState,
+  invocation: SaveGatedConditionProcedure,
+): boolean {
+  return (
+    targetMayHearTheSpell(state, target, invocation) &&
+    targetHasTheSpellsCreatureType(target, invocation)
+  );
+}
+
+/** A Deafened creature "can't hear" (SRD 5.2.1 rules glossary). */
+function targetMayHearTheSpell(
+  state: BattleState,
+  target: BattleCreatureState,
+  invocation: SaveGatedConditionProcedure,
+): boolean {
+  return (
+    !spellSpeaksToItsTarget(invocation) ||
+    !hasCondition(combatantConditions(state, target), "deafened")
+  );
+}
+
+function targetHasTheSpellsCreatureType(
+  target: BattleCreatureState,
+  { targetCreatureTypes }: SaveGatedConditionProcedure,
+): boolean {
+  const creatureType = battleCreatureType(target);
+  return (
+    targetCreatureTypes === null ||
+    (creatureType !== null && targetCreatureTypes.includes(creatureType))
+  );
+}
+
+/** Whether the target must hear and understand what the caster says to it. */
+export function spellSpeaksToItsTarget(
+  invocation: RuntimeSpellProcedure,
+): boolean {
+  return (
     invocation.procedure === "saveGatedCondition" &&
-    invocation.targetCreatureTypes !== null &&
-    (targetCreatureType === null ||
-      !invocation.targetCreatureTypes.includes(targetCreatureType))
-  ) {
-    return false;
-  }
-  return true;
+    invocation.addressee !== undefined
+  );
+}
+
+/**
+ * The target, unless a barrier around it is in the way. A barrier around the
+ * caster doesn't count here, because a glyph releases its stored spell from
+ * where it is: the target choices and enclosing-barrier-acts.ts stop the spells
+ * that the caster casts itself.
+ */
+function targetNoBarrierKeeps(
+  state: BattleState,
+  actorId: CombatantId,
+  targetId: CombatantId,
+): BattleCreatureState | undefined {
+  const target = combatantOnBattlefield(state, targetId);
+  return target === undefined ||
+    (targetId !== actorId && combatantIsEnclosed(state, targetId))
+    ? undefined
+    : target;
 }
 
 function combatantCanBeRevived(

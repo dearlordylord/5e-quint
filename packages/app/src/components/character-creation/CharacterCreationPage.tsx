@@ -32,12 +32,14 @@ function issueKey(issue: CreationBatchFillIssue): string {
   return `${issue.tag}-${issue.code}-${issue.message}`
 }
 
-function characterSheetResourceSourceUnitId(resource: CharacterSheetSummary["resources"][number]): string {
+function characterSheetResourceLabel(resource: CharacterSheetSummary["resources"][number]): string {
   return Match.value(resource).pipe(
     Match.when({ tag: "layOnHandsHealingPool" }, ({ unitId }) => unitId),
     Match.when({ tag: "spellAccessFreeCast" }, ({ sourceUnitId }) => sourceUnitId),
     Match.when({ tag: "useCountResource" }, ({ unitId }) => unitId),
     Match.when({ tag: "pointPoolResource" }, ({ unitId }) => unitId),
+    // Natural Recovery has a use-count row of its own as well.
+    Match.when({ tag: "resourceRecovery" }, ({ unitId }) => `${unitId} (recovery)`),
     Match.exhaustive
   )
 }
@@ -327,7 +329,7 @@ export function CharacterCreationPage() {
                             : summary.success.resources
                                 .map(
                                   (resource) =>
-                                    `${characterSheetResourceSourceUnitId(resource)}: ${resource.expended}/${resource.count}`
+                                    `${characterSheetResourceLabel(resource)}: ${resource.expended}/${resource.count}`
                                 )
                                 .join(", ")}
                         </dd>

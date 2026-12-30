@@ -1,12 +1,13 @@
+import { trueFormOrigin } from "@dnd/battle-runtime";
 import type {
   BattleId,
   BattleRuntimeSession,
   CombatantId,
 } from "@dnd/battle-runtime";
-import { settleCharacterSheetFromBattle } from "@dnd/character-battle-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { Result, Match } from "effect";
 
+import { settleDepartingCharacter } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
   AvailableCharacterSession,
@@ -51,9 +52,10 @@ export function settleCharacterSessionsFromBattle(
   const state = battleSession.state;
   const settlements: BattleCharacterSessionSettlement[] = [];
   for (const combatant of state.combatants.values()) {
-    if (combatant.origin.kind !== "character") continue;
+    const origin = trueFormOrigin(combatant);
+    if (origin.kind !== "character") continue;
 
-    const characterId = combatant.origin.characterId;
+    const characterId = origin.characterId;
     const session = root.sessionStore.characters.get(characterId);
     if (session == null) {
       return Result.fail({
@@ -77,7 +79,7 @@ export function settleCharacterSessionsFromBattle(
         actualBattleId: session.battleId,
       });
     }
-    const settledSession = settleCharacterSheetFromBattle({
+    const settledSession = settleDepartingCharacter({
       battleSession,
       combatantId: combatant.combatantId,
       sheet: session.sheet,

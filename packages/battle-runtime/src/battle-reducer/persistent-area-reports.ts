@@ -29,6 +29,7 @@ import { persistentAreaSaveConditionEscapeSavingThrowOutcomeHole } from "./persi
 import {
   isPersistentAreaSubjectAllowedOutsideCurrentActorTurn,
   persistentAreaSaveCompositeReportHole,
+  persistentAreaEntryOrStartSaveNotDueReason,
 } from "./persistent-spatial-spell-procedures.ts";
 import { boundPersistentAreaSaveConditionEscapeEffect } from "./persistent-spell-area-binding.ts";
 import { participantTakesNoTurns } from "./turn-order-advance.ts";
@@ -130,6 +131,8 @@ function areaDamageReports(
         spatialManifestationReport(reported(kind)),
       ),
     ),
+    // It strikes at the start of its caster's turn, which asks for the creature.
+    Match.when("sourceTurnStrike", () => []),
     Match.when("collisionReposition", () => []),
     Match.when("directedReposition", () => []),
     Match.exhaustive,
@@ -167,7 +170,15 @@ function areaReports(
   const area = boundPersistentAreaSaveConditionEscapeEffect(state, effect);
   if (area === undefined || area.savedThisTurn.includes(actorId)) return [];
   const { areaId, effectRef } = area;
-  return ESCAPABLE_AREA_TRIGGERS.map((trigger) => ({
+  return ESCAPABLE_AREA_TRIGGERS.filter(
+    (trigger) =>
+      persistentAreaEntryOrStartSaveNotDueReason(
+        state,
+        area,
+        actorId,
+        trigger,
+      ) === null,
+  ).map((trigger) => ({
     subject: {
       tag: "runtimeCommand",
       actorId,

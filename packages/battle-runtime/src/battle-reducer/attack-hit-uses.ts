@@ -11,6 +11,7 @@ import type {
   BattleHitSpellCastResumePoint,
   BattleHoleId,
   BattleResolutionResult,
+  BattleShovePushOutcome,
   BattleSpellCastReactionFact,
   BattleState,
   BattleTargetSpatialFact,
@@ -18,6 +19,7 @@ import type {
   TriggeredUseDecisionChoices,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
+import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
@@ -31,6 +33,10 @@ import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
+import {
+  cantripHitPushUseEntry,
+  type CantripHitPushOffer,
+} from "./cantrip-hit-push.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
 import { statBlockAttackHitSaveEntry } from "./stat-block-hit-saving-throw.ts";
@@ -72,6 +78,7 @@ import {
 
 /** The input of the uses at a weapon attack's hit point. */
 export type AttackHitUsesInput = WeaponMasteryUseInput & {
+  readonly attack: BoundSupportedAttackActionOption;
   readonly hit: boolean;
   readonly criticalHit: boolean;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
@@ -178,12 +185,13 @@ function offeredAttackDamageUse(
   useRef: BattleProcedureExecutionRef,
   actorId: CombatantId,
   targetId: CombatantId,
+  label: string = ATTACK_DAMAGE_USE_LABEL,
 ): OfferedTriggeredUse {
   return offeredTriggeredUse({
     useRef,
     actorId,
     actsOn: [targetId],
-    label: ATTACK_DAMAGE_USE_LABEL,
+    label,
   });
 }
 
@@ -198,7 +206,12 @@ function offeredAttackDamageRiderUses(
   return damageRiders
     .filter((rider) => rider.optional)
     .map((rider) => ({
-      ...offeredAttackDamageUse(rider.procedureRef, rider.attackerId, targetId),
+      ...offeredAttackDamageUse(
+        rider.procedureRef,
+        rider.attackerId,
+        targetId,
+        rider.useLabel,
+      ),
       choices: attackDamageRiderUseChoices(rider),
     }));
 }
@@ -250,7 +263,8 @@ function takenAttackDamageRider(
   chosen: ChosenAttackDamageUse | undefined,
 ): readonly AttackDamageRider[] {
   if (rider.damageTypeOptions === undefined) {
-    return !rider.optional || chosen !== undefined ? [rider] : [];
+    const { useLabel: _useLabel, ...taken } = rider;
+    return !rider.optional || chosen !== undefined ? [taken] : [];
   }
   // The decision offered only the rider's damage types (or decline).
   const damageType = rider.damageTypeOptions.find(
@@ -621,21 +635,29 @@ type AnyAttackHitUseInput = {
   readonly fills: TriggeredUseFills;
   /** The hit on a creature, if it is a melee attack roll's. */
   readonly meleeHit: MeleeHitOnCreature | null;
+  /** The push the cast cantrip's hit on a creature offers (Repelling Blast). */
+  readonly cantripHitPush?: CantripHitPushOffer;
 };
 
 /**
  * The uses at a hit whose trigger admits any attack roll, not only a weapon
  * attack: Remarkable Athlete ("immediately after you score a Critical Hit"),
- * and the saving throw a spell's aura gives an attacker whose melee attack
- * roll hits one of its members (Holy Aura).
+ * the saving throw a spell's aura gives an attacker whose melee attack roll
+ * hits one of its members (Holy Aura), and the push of a cantrip's hit
+ * (Repelling Blast).
  */
 function anyAttackHitUseEntries(
   input: AnyAttackHitUseInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseBodyEntry[] {
   const entry = remarkableAthleteHitUseEntry(input, point);
+  const push =
+    input.cantripHitPush === undefined
+      ? null
+      : cantripHitPushUseEntry({ ...input, push: input.cantripHitPush }, point);
   return [
     ...(entry === null ? [] : [entry]),
+    ...(push === null ? [] : [push]),
     ...(input.meleeHit === null
       ? []
       : emanationAuraMeleeHitSaveEntries(
@@ -787,10 +809,14 @@ function subjectAttackHitUseQuestion(
 export function resolveAnyAttackHitUsesForSubject(
   input: SubjectAttackHitUseInput,
 ):
-  | { readonly tag: "ok"; readonly state: BattleState }
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly shovePushes: readonly BattleShovePushOutcome[];
+    }
   | SubjectAttackHitUseQuestion {
   const uses = resolveAnyAttackHitUses(input);
   return uses.tag === "ok"
-    ? { tag: "ok", state: uses.state }
+    ? { tag: "ok", state: uses.state, shovePushes: uses.shovePushes }
     : subjectAttackHitUseQuestion(input, uses);
 }

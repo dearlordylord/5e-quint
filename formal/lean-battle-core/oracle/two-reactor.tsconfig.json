@@ -1,0 +1,4 @@
+{
+  "extends": "../../../packages/battle-runtime/tsconfig.json",
+  "include": ["two-reactor.test.ts"]
+}

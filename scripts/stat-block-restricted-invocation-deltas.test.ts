@@ -16,7 +16,7 @@ describe("restricted Stat Block invocation delta evidence", () => {
 
     expect(result.evidence).toMatchObject({
       reconciliation: {
-        occurrenceCount: 2712,
+        occurrenceCount: 2728,
         familyCount: 34,
         residualRowCount: 19,
         residualRecordCount: 18,
@@ -87,7 +87,7 @@ describe("restricted Stat Block invocation delta evidence", () => {
         ),
     };
     const reconciliation = {
-      reconciliationOccurrenceCount: 2712,
+      reconciliationOccurrenceCount: 2728,
       reconciliationFamilyCount: 34,
       tableWorldContinuationFamily: {
         state: "tableWorldContinuation",
@@ -109,6 +109,18 @@ describe("restricted Stat Block invocation delta evidence", () => {
         memberRowIds: [oniRowId],
       },
     };
+
+    const staleDenominator = validateRestrictedInvocationDeltaEvidence({
+      ...reconciliation,
+      reconciliationOccurrenceCount: 2712,
+      rows,
+    });
+    expect(staleDenominator).toMatchObject({
+      tag: "invalid",
+      issues: expect.arrayContaining([
+        { kind: "reconciliationOccurrenceCountMismatch", actual: 2712 },
+      ]),
+    });
 
     const wrongContinuation = validateRestrictedInvocationDeltaEvidence({
       ...reconciliation,

@@ -995,7 +995,6 @@ function resolveDirectHitPointRestoration(
       input.input.subject.tag === "bonusActionSpell"
       ? { kind: "bonusAction" }
       : { kind: "magicAction" },
-    input.metamagicApplications ?? [],
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;

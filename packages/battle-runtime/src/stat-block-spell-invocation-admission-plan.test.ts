@@ -27,9 +27,9 @@ describe("Stat Block invocation candidate admission plan", () => {
     const authoredUnrestricted = authoredReferences.filter(
       (reference) => reference.restriction === undefined,
     );
-    expect(authoredUnrestricted).toHaveLength(286);
+    expect(authoredUnrestricted).toHaveLength(296);
     expect(plans).toHaveLength(authoredReferences.length);
-    expect(unrestricted).toHaveLength(285);
+    expect(unrestricted).toHaveLength(295);
     expect(
       plans.some(
         (candidate) => candidate.definitionJoin.kind === "missingDefinition",

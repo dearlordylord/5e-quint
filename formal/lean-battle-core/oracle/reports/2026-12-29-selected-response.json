@@ -1,0 +1,764 @@
+{
+  "reportVersion": 1,
+  "date": "2026-12-29",
+  "status": "PASS-bounded-selected-response-contract",
+  "scope": {
+    "qualifiedCommit": "81f6e0d18107df6133f0ea292936f0ea7c12346d",
+    "integrationCommit": "dbecb37f3d864822ce392af11fc214747ba56494",
+    "runtimeReceiptFormalBase": "46482baefaf1141c26cfa4c3f936bb870998ba22",
+    "note": "Receipt was recorded before commit; all16 owned file bytes match the qualified commit. Combined integration replay and Rebuke facts qualification are outside this report.",
+    "productionChanges": 0,
+    "poolExclusionChanged": false,
+    "suppressionChanges": 0
+  },
+  "sources": {
+    "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+    "node": "v24.22.3",
+    "tsEngineSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "nativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "oldNativeSha256": "5e1d1b111af442a6b9eb8570557344cd6f5a7b40eaacf2330abb28e80d58e566",
+    "qualifiedFileSha256": {
+      "formal/lean-battle-core/Dnd/Core.lean": "8a9eafb69c552f244034c486bc4c5fc3b7abd71986d14b52c0d70c3592fde132",
+      "formal/lean-battle-core/Dnd/Fuel.lean": "550703a90eca5f25da04156000065cf0d45cc259bd91df514681dab27cebfa89",
+      "formal/lean-battle-core/Dnd/Invariant.lean": "82db7f73ffb97cd22a85d86a84f9f1b9ff4de88eff79c7125a7b7304d067004c",
+      "formal/lean-battle-core/Dnd/Laws.lean": "32c41c8117fdb4e6e3d1a3a72dd3dd4df2e6ce3ce4207cad3dbf44410259f627",
+      "formal/lean-battle-core/Dnd/Library.lean": "e318a41bb25def982698c075a2a63c3931da081330917de32d4a561aba166528",
+      "formal/lean-battle-core/Dnd/Semantics.lean": "5573f7ce67fc641606e934071542e094fdc6f0da011e1e579fb5997ae1a3013e",
+      "formal/lean-battle-core/Dnd/Step.lean": "83cd2ff83764bf8463f866161c70ba6758cf3cab3369ec8852a9f1f80736ede0",
+      "formal/lean-battle-core/Dnd/WellFormed.lean": "d37cfa2c3ed84704b9787b6fada1e6709271bd9802a8ab5390806b3c7d7d8295",
+      "formal/lean-battle-core/PORTING.md": "c9f1ef64aff94ec15b1c696555f13e07cdd0e511c481b4d3e4f682877404ddce",
+      "formal/lean-battle-core/oracle/SelectedResponseContract.lean": "5f8bd5aa92375262a810ae61d1153031a01c09fb38d6236ff7d60fa532d6cffc",
+      "formal/lean-battle-core/oracle/SelectedResponseStateProbe.lean": "f9ef9c978fad85e5b91ebd37123d8d616dc78627f5f460a7601e20defa621fc3",
+      "formal/lean-battle-core/oracle/fuzz/selected-response.test.mjs": "f7cb68806e051ab8be57aac8cd9143f0db27f2e80e512019b70850ce8c750e6e",
+      "formal/lean-battle-core/oracle/fuzz/test-support/selected-response-cases.mjs": "91f9e48a744f5de0ed4ebdcd389eb6af364eb6a2c2a62bdcf240b91b1d9a0770",
+      "formal/lean-battle-core/tools/port/kinds/feature_hunter.py": "3ccd70396d79f8b6eb2be3db6eb6e66677e77524429a5c335fd82876f99337ae",
+      "formal/lean-battle-core/tools/port/kinds/feature_on_hit_trigger.py": "71b937a0cefbb53feddefef726c41343fddf692178557ee4f9a9ce510630f243",
+      "formal/lean-battle-core/tools/port/test_selected_response.py": "da19865b531bc3d07ecbd93533935abf04b2a20752c1204fa4cb9322548fbab0"
+    }
+  },
+  "counts": {
+    "pairedTruthfulHistories": 6,
+    "nativeRefusalRecoveryControls": 21,
+    "oldNativeReachedBadAcceptances": 12,
+    "directModelRefusalRecoveryControls": 6,
+    "frozenInputFiles": 29,
+    "normalBuildTargets": 2456,
+    "kernelExamples": 11,
+    "translatorTests": 4,
+    "completedBattles": 0,
+    "mcpPlays": 0,
+    "mbtRuns": 0,
+    "randomCampaigns": 0
+  },
+  "inputHashes": {
+    "beforeEqualsAfter": true,
+    "sha256": {
+      "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/oracle/fuzz/selected-response.test.mjs": "f7cb68806e051ab8be57aac8cd9143f0db27f2e80e512019b70850ce8c750e6e",
+      "oracle/fuzz/test-support/selected-response-cases.mjs": "91f9e48a744f5de0ed4ebdcd389eb6af364eb6a2c2a62bdcf240b91b1d9a0770",
+      "oracle/HordeRoutingProbe.lean": "2fe787df764603cbad787daf224598982c1740223fb24f6cf26e0eccf48b5bb1",
+      "oracle/SelectedResponseStateProbe.lean": "f9ef9c978fad85e5b91ebd37123d8d616dc78627f5f460a7601e20defa621fc3",
+      "oracle/OracleRun.lean": "330b28efa1a80968b7e8617ac9560ce7494f2dc58f45efac39239b5407287646",
+      "oracle/adapters/ts.mjs": "23c956b2bb56bdc7c158fbca95d29d484bb14ce83efc93dc7e8effa34125a7f1",
+      "oracle/fuzz/duel.mjs": "1d6e271567a8ff12b75d84d5899efd5f43784112fcb476c82fb14faf77adf490",
+      "Dnd/Core.lean": "8a9eafb69c552f244034c486bc4c5fc3b7abd71986d14b52c0d70c3592fde132",
+      "Dnd/Step.lean": "83cd2ff83764bf8463f866161c70ba6758cf3cab3369ec8852a9f1f80736ede0",
+      "Dnd/WellFormed.lean": "d37cfa2c3ed84704b9787b6fada1e6709271bd9802a8ab5390806b3c7d7d8295",
+      "Dnd/Invariant.lean": "82db7f73ffb97cd22a85d86a84f9f1b9ff4de88eff79c7125a7b7304d067004c",
+      "Dnd/Fuel.lean": "550703a90eca5f25da04156000065cf0d45cc259bd91df514681dab27cebfa89",
+      "Dnd/Laws.lean": "32c41c8117fdb4e6e3d1a3a72dd3dd4df2e6ce3ce4207cad3dbf44410259f627",
+      "Dnd/Library.lean": "e318a41bb25def982698c075a2a63c3931da081330917de32d4a561aba166528",
+      "Dnd/Semantics.lean": "5573f7ce67fc641606e934071542e094fdc6f0da011e1e579fb5997ae1a3013e",
+      "Dnd/Content/RangerHuntersPrey.lean": "cbe43f5fd90347210e4af9d294066f1c8a2353a5dad700ef9b0ab5572885ae0b",
+      "Dnd/Content/MasteryCleave.lean": "c44eb4dde58fb2603931329723e62193a93fc0a529f9960e1001ac84596c71ac",
+      "tools/port/kinds/feature_hunter.py": "3ccd70396d79f8b6eb2be3db6eb6e66677e77524429a5c335fd82876f99337ae",
+      "tools/port/kinds/feature_on_hit_trigger.py": "71b937a0cefbb53feddefef726c41343fddf692178557ee4f9a9ce510630f243",
+      "oracle/SelectedResponseContract.lean": "5f8bd5aa92375262a810ae61d1153031a01c09fb38d6236ff7d60fa532d6cffc",
+      "oracle/cases/port-horde-breaker.json": "5de3f46d1b96e99d518b95c0dcd6fbedef1363ce8975d215b2acf3944fea3392",
+      "oracle/cases/port-cleave.json": "ffaa85b566d363e2d92ca54298517553961e2b989eb651e3c7f2703de0b48f9a",
+      "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+      "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+      "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+      "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+      "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+      "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+      "/tmp/lean1229/hunter-routing/identity-oracle-lean": "5e1d1b111af442a6b9eb8570557344cd6f5a7b40eaacf2330abb28e80d58e566"
+    }
+  },
+  "contract": {
+    "consumers": [
+      "Horde Breaker after a hit",
+      "Horde Breaker after a miss",
+      "Cleave after a hit"
+    ],
+    "allowedShape": "optional paid nonrepeating .each (.told fact)",
+    "checksBeforePayment": [
+      "nonempty distinct submitted target set",
+      "maximum target count",
+      "known roster identity",
+      "permitted living-or-dying life state",
+      "exclude reactor",
+      "exclude original target",
+      "existing eachRequires and explicit contradictory range facts"
+    ],
+    "selectionOrder": "All submitted fact IDs are checked before roster filtering or most truncation; successful volley uses the checked asserted list itself. Repeated identical facts denote one selected creature.",
+    "offerAndDecline": "Offer is exposed before target facts; decline needs no target facts.",
+    "unchangedOnRefusal": "All21 reached textual refusals preserve full native State, pending offer, budgets and marks; every valid retry is accepted.",
+    "trustedCallerFacts": [
+      "distances and reach/weapon range",
+      "Horde Breaker target not attacked this turn"
+    ],
+    "attackHistoryLedger": false,
+    "geometryInferred": false,
+    "defaultAbsentResponseBehavior": "preserved"
+  },
+  "proofs": {
+    "unchangedStatements": [
+      "Library.react_asks",
+      "answer_accepted",
+      "Need.exists_answer",
+      "step_ok_iff",
+      "existing fuel and safety theorems"
+    ],
+    "newLaws": [
+      "selected_response_exact",
+      "selected_response_invalid_no_need",
+      "selected_response_refused",
+      "ResponseSelection.checked_spec",
+      "State.responseSelection_sub"
+    ],
+    "method": "Normal lake build Dnd oracle-lean and kernel examples; no skipped imports, weakened theorem hypotheses, admitted proofs or driver-owned game predicate."
+  },
+  "pairedHistories": [
+    {
+      "name": "horde-hit-decline",
+      "comparison": "ok"
+    },
+    {
+      "name": "horde-hit-use",
+      "comparison": "ok"
+    },
+    {
+      "name": "horde-miss-decline",
+      "comparison": "ok"
+    },
+    {
+      "name": "horde-miss-use",
+      "comparison": "ok"
+    },
+    {
+      "name": "cleave-hit-decline",
+      "comparison": "ok"
+    },
+    {
+      "name": "cleave-hit-use",
+      "comparison": "ok"
+    }
+  ],
+  "nativeControls": [
+    {
+      "name": "horde-hit-empty",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-original",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-self",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-overfull",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-wrong-fact",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-contradictory-range",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-empty",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-original",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-self",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-overfull",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-wrong-fact",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-contradictory-range",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-empty",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-original",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-self",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-overfull",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-wrong-fact",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-contradictory-range",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-hit-dead-target-dead",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "horde-miss-dead-target-dead",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    },
+    {
+      "name": "cleave-hit-dead-target-dead",
+      "rejection": "rejected",
+      "recovery": "accepted"
+    }
+  ],
+  "oldNativeControls": [
+    {
+      "name": "horde-hit-empty",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    },
+    {
+      "name": "horde-hit-original",
+      "result": "accepted",
+      "ask": {
+        "against": "ogre",
+        "by": "ranger",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "horde-hit-overfull",
+      "result": "accepted",
+      "ask": {
+        "against": "bear",
+        "by": "ranger",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "horde-miss-empty",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    },
+    {
+      "name": "horde-miss-original",
+      "result": "accepted",
+      "ask": {
+        "against": "ogre",
+        "by": "ranger",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "horde-miss-overfull",
+      "result": "accepted",
+      "ask": {
+        "against": "bear",
+        "by": "ranger",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "cleave-hit-empty",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    },
+    {
+      "name": "cleave-hit-original",
+      "result": "accepted",
+      "ask": {
+        "against": "ogre",
+        "by": "fighter",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "cleave-hit-overfull",
+      "result": "accepted",
+      "ask": {
+        "against": "bear",
+        "by": "fighter",
+        "extra": [
+          0,
+          0
+        ],
+        "kind": "attack-roll",
+        "mode": "normal"
+      }
+    },
+    {
+      "name": "horde-hit-dead-target-dead",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    },
+    {
+      "name": "horde-miss-dead-target-dead",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    },
+    {
+      "name": "cleave-hit-dead-target-dead",
+      "result": "accepted",
+      "ask": {
+        "kind": "command"
+      }
+    }
+  ],
+  "directModelControls": [
+    {
+      "name": "horde-hit-unknown",
+      "offerId": 55920,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            99
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": null
+    },
+    {
+      "name": "horde-miss-unknown",
+      "offerId": 55921,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            99
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": null
+    },
+    {
+      "name": "cleave-hit-unknown",
+      "offerId": 46700,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            99
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": null
+    },
+    {
+      "name": "horde-hit-dead",
+      "offerId": 55920,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            3
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": "Dnd.Life.dead"
+    },
+    {
+      "name": "horde-miss-dead",
+      "offerId": 55921,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            3
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": "Dnd.Life.dead"
+    },
+    {
+      "name": "cleave-hit-dead",
+      "offerId": 46700,
+      "trials": [
+        {
+          "outcome": {
+            "reason": "Dnd.Rejection.wrongTargets",
+            "rejected": true
+          },
+          "targets": [
+            3
+          ]
+        }
+      ],
+      "validRetryRejected": false,
+      "targetLifeBefore": "Dnd.Life.dead"
+    }
+  ],
+  "srd": [
+    {
+      "path": ".references/srd-5.2.1/classes.md",
+      "line": 6823,
+      "rule": "Horde Breaker",
+      "sentence": "Once on each of your turns when you make an attack with a weapon, you can make another attack with the same weapon against a different creature that is within 5 feet of the original target, that is within the weapon's range, and that you haven't attacked this turn."
+    },
+    {
+      "path": ".references/srd-5.2.1/equipment.md",
+      "line": 98,
+      "rule": "Cleave",
+      "sentence": "If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach."
+    }
+  ],
+  "snapshotAudit": {
+    "commit": "8f2ffe002f051487f0d46949177ddd5243bbafa5",
+    "separateFromModelQualification": true,
+    "candidateVersusBaseline": {
+      "changedSnapshots": [],
+      "changedModules": [
+        "mastery_cleave",
+        "ranger_hunters_prey"
+      ],
+      "committedBaselineRecordDifferences": {
+        "tools/port/ids.json": {
+          "added": [
+            "resilient_sphere",
+            "paladin_radiant_strikes"
+          ],
+          "removed": [],
+          "changed": [
+            "incendiary_cloud",
+            "stat_block_unicorn"
+          ]
+        },
+        "tools/port/status.json": {
+          "added": [
+            "resilient_sphere",
+            "paladin_radiant_strikes"
+          ],
+          "removed": [],
+          "changed": [
+            "stat_block_couatl",
+            "incendiary_cloud",
+            "dominate_person",
+            "suggestion",
+            "create_food_and_water",
+            "sunbeam",
+            "arcane_sword",
+            "daylight",
+            "sunburst",
+            "magic_item_cube_of_force",
+            "stat_block_unicorn"
+          ]
+        },
+        "tools/port/prose/status.json": {
+          "added": [],
+          "removed": [
+            "stat_block_unicorn / actions / Spellcasting",
+            "stat_block_giant_owl / actions / Spellcasting"
+          ],
+          "changed": []
+        }
+      }
+    },
+    "verification": {
+      "base": "46482baefaf1141c26cfa4c3f936bb870998ba22",
+      "production": "45e71b9e65b80655e34725479f20d581596dd6d5",
+      "ownedFiles": [
+        "formal/lean-battle-core/PORT-SWARM.md",
+        "formal/lean-battle-core/tools/port/CENSUS.md",
+        "formal/lean-battle-core/tools/port/STATUS.md",
+        "formal/lean-battle-core/tools/port/census.tsv",
+        "formal/lean-battle-core/tools/port/checked.txt",
+        "formal/lean-battle-core/tools/port/ids.json",
+        "formal/lean-battle-core/tools/port/prose/status.json",
+        "formal/lean-battle-core/tools/port/status.json"
+      ],
+      "sourceInputsUnchanged": 1021,
+      "generatedByteChanges": 0,
+      "secondSnapshotByteChanges": 0,
+      "manifestFiles": 755
+    },
+    "independentVerification": {
+      "status": "PASS",
+      "commit": "8f2ffe002f051487f0d46949177ddd5243bbafa5",
+      "semanticManifestPaths": 755,
+      "generatedOutputs": 754,
+      "frozenSourceInputsUnchanged": 1021,
+      "exactCensusRenderedRows": 5913,
+      "defaultWhitespaceExit": 2,
+      "defaultWhitespaceWarnings": {
+        "empty third cell separator": 138,
+        "160-character sample ending separator": 1
+      },
+      "otherPathsWhitespaceExit": 0,
+      "perCommandEOLExceptionExit": 0,
+      "addedAuditRecordsBlocked": [
+        "paladin_radiant_strikes",
+        "resilient_sphere"
+      ],
+      "statusTransitions": {
+        "incendiary_cloud": [
+          "blocked",
+          "partial"
+        ],
+        "sunburst": [
+          "ported",
+          "blocked"
+        ],
+        "daylight": [
+          "ported",
+          "blocked"
+        ],
+        "create_food_and_water": [
+          "ported",
+          "blocked"
+        ],
+        "suggestion": [
+          "ported",
+          "blocked"
+        ],
+        "arcane_sword": [
+          "ported",
+          "partial"
+        ]
+      },
+      "generatedOrSnapshotChangesOnSecondFullRun": 0,
+      "engineExecutionsByReviewer": 0
+    },
+    "preCheckExit": 1,
+    "baselineGenerationExit": 0,
+    "normalRefreshExit": 0,
+    "secondFullGenerationExit": 0,
+    "postCheckExit": 0,
+    "defaultDiffCheckExit": 2,
+    "defaultDiffWarnings": 139,
+    "intentionalTsvWarningBreakdown": {
+      "emptyThirdCellSeparator": 138,
+      "sampleTruncatedAt160CharactersAfterSeparator": 1
+    },
+    "addedAuditRecords": {
+      "paladin_radiant_strikes": "BLOCKED",
+      "resilient_sphere": "BLOCKED"
+    },
+    "limitation": "Snapshot source/byte equality review is separate; this does not claim every validation command exits0 or that the combined selected-response/snapshot/rebuke replay passed."
+  },
+  "commands": [
+    {
+      "cwd": "/tmp/lean1229/selected-response-worktree",
+      "guard": [
+        "source scripts/resource-lock-owner.sh",
+        "with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash /tmp/lean1229/selected-response/native.sh"
+      ],
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/selected-response-worktree/formal/lean-battle-core\nlake build Dnd oracle-lean\nlake env lean oracle/SelectedResponseContract.lean\n",
+      "log": "/tmp/lean1229/selected-response/native.log"
+    },
+    {
+      "cwd": "/tmp/lean1229/selected-response-worktree",
+      "guard": [
+        "source scripts/resource-lock-owner.sh",
+        "with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash /tmp/lean1229/selected-response/snapshot.sh"
+      ],
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\nexport DND_REPO=/tmp/lean1229/concentration-worktree\ncd /tmp/lean1229/selected-response/snapshot/base/formal/lean-battle-core\npython3 /tmp/lean1229/selected-response/snapshot-capture.py /tmp/lean1229/selected-response/snapshot/baseline.json\ncd /tmp/lean1229/selected-response/snapshot/candidate/formal/lean-battle-core\npython3 /tmp/lean1229/selected-response/snapshot-capture.py /tmp/lean1229/selected-response/snapshot/candidate.json\ncd /tmp/lean1229/selected-response-worktree/formal/lean-battle-core\nDND_REPO=/tmp/lean1229/concentration-worktree python3 tools/port/test_selected_response.py\n",
+      "log": "/tmp/lean1229/selected-response/snapshot.log"
+    },
+    {
+      "cwd": "/tmp/lean1229/selected-response-worktree",
+      "guard": [
+        "source scripts/resource-lock-owner.sh",
+        "with_resource_lock_owner scripts/with-broad-workspace-lock.sh bash /tmp/lean1229/selected-response/qualify-3.sh"
+      ],
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/selected-response-worktree/formal/lean-battle-core\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport SELECTED_RESPONSE_OLD_LEAN=/tmp/lean1229/hunter-routing/identity-oracle-lean\nexport SELECTED_RESPONSE_QUALIFY=1\nexport SELECTED_RESPONSE_EVIDENCE=/tmp/lean1229/selected-response/run-3\nnode oracle/fuzz/selected-response.test.mjs\n",
+      "log": "/tmp/lean1229/selected-response/qualify-3.log"
+    }
+  ],
+  "rawEvidenceDirectory": "/tmp/lean1229/selected-response/run-3",
+  "evidenceSha256": {
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-contradictory-range.json": "a3c1388c25ac891b3b6e9bc629a8e22e726c8b3d3a01f16a3db3c1a81ae23cf7",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-dead-target-dead.json": "b5ce4575fd26b180b742109fa9eed5c8376f8a64b927e05a04a9df58e292bf80",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-decline.json": "6cbe48d37895c8c60809f7864f28be42147cff911e7c7789a5153de816f91ee0",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-empty.json": "cf24ad23d769905222c7b2387254fba8e4e4a2e313a09631b80fbad8d7f34d33",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-original.json": "57c8d7c2bde4890e198735fc7059598b17fd784f270b21e29f9624cecf7d3302",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-overfull.json": "523d7d7ab9217f5061f08223ba8d9dee0e4952c3a4d5bef482f63cec618a7982",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-self.json": "5d7622908a4c267d3a0462b864d19352ab2cfb4ca1e190914b124da3044e1e67",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-use.json": "f9b00f446da28c8ba6b88819d7e1c2613032cb4c910d85296583642f23812548",
+    "/tmp/lean1229/selected-response/run-3/cleave-hit-wrong-fact.json": "90d61d0d5fbce8e64581c286cfbbfe86ec2e84ea6fc6fbd5fc9a643f59ffb629",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-contradictory-range.json": "bc76a5090892e748e173a7208d3659f78ea85eb96d83ca4d183432e06cfc1367",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-dead-target-dead.json": "29254fcf1a6094a6575e8d9c01698a0acb0c059160078e1a0f0c476eac9a1660",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-decline.json": "e417ec17582015758a3b69caee11ac90c62ea06ba3ad3ff882e0d71a21c1a373",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-empty.json": "9a5832791ce7076ed69f5b699f37f2586b2a848938c545e8e3a8399690aa6291",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-original.json": "a8b67dec3b7c2a069f70ab1c47cc90974810fabfa9ca56947f0e69f76ce90700",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-overfull.json": "7c99532634657001fcfc3916e7fe074f1eb3e7cc06daa4783c48d9db6bf90603",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-self.json": "3e35e28a84040bfa005f261b36918e2af798aae1b694b0b890d78268492b64a1",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-use.json": "208edfdc5227b0c04dccde46ea1c8410285c2590d666cb42d45df37a4e1c05d9",
+    "/tmp/lean1229/selected-response/run-3/horde-hit-wrong-fact.json": "e31951ecffbe6bffb4c7d0878f7fcb3566ab1cd306dc62e849bcb400a1e6cdf0",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-contradictory-range.json": "5f69e34a5e46dbe3282f1281e385f79e102776f53ff465ae64dcc6f7d5e60076",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-dead-target-dead.json": "9080cc5c2bd4d4b866a9b72d054930f9374bcfd9e2ebee94ed7b9a60c6f5a6a0",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-decline.json": "4931bfb136ea3de3c7d3d3480069bf90adec13a8f5822519dffb51716b290682",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-empty.json": "d2aec4e4cfd04186d464636db443bf6159e2980b9b34f0902faf003ea8edab7d",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-original.json": "420fe03db696aad915df0bfafc3d77347029bf3ce3d610aadceb24448692cce8",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-overfull.json": "d80589c7b9d58e787873228a35f6c3325742cfcb0996d51f874d8ad30c5a8962",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-self.json": "396a752a75437a974326fb6319ab9c984d04afc0aeeddd779290391207fab2f4",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-use.json": "00b441712605290b7c1222b4140bb19142caba3afb01c29a59bc79ce299b500d",
+    "/tmp/lean1229/selected-response/run-3/horde-miss-wrong-fact.json": "7bf7c5be7c60c09f38ba6c66fedaeae31562b7f6bc17062a7dd8b787ca9c859d",
+    "/tmp/lean1229/selected-response/run-3/native-cases.json": "5ec9ca8ad7218e285a76c8d822048237817d6e5670d2f89201c3b80f91111412",
+    "/tmp/lean1229/selected-response/run-3/native-probe.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/lean1229/selected-response/run-3/native-state.json": "bb15e19310c5dae420b291b54cd78c9b311d872ffbe7271b1482e5d3f6aec911",
+    "/tmp/lean1229/selected-response/run-3/raw-cases.json": "6cb4313de86a9d3fb88aefeecb35a266e01fcd682b6aba995ff13703ea0e91c5",
+    "/tmp/lean1229/selected-response/run-3/raw-probe.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/lean1229/selected-response/run-3/raw-state.json": "97fb8ba95a1c9faa71fb61547957bb0dbec870fdea0567830638246bf4da68bb",
+    "/tmp/lean1229/selected-response/run-3/receipt.json": "e04ffb5c8481a629ada0187cab1bb2662e4fce2fe3eddec9760e9b02e23b7a3e",
+    "/tmp/lean1229/selected-response/run-3/sheets.json": "5a2eedf039d2d8f4b7e65b3bc2ab0b1c7af62bb5ce054f92a8f2a6b1489e90b0",
+    "/tmp/lean1229/selected-response/native.sh": "609a52ddf4dff7f1a1601230993bcd45227eb22cd96286b9375d411a44574911",
+    "/tmp/lean1229/selected-response/native.log": "b6abdd4fed155c06ce607558620c547213eaef35e8adcf83fdd8d394ec7b7a9d",
+    "/tmp/lean1229/selected-response/qualify-3.sh": "1e0c5ec5a308e741d73d1dbffe454eca447e7e7378b9506c19c45cf3e6ee927f",
+    "/tmp/lean1229/selected-response/qualify-3.log": "b010b3977b18d4796638e2cc1920514127108ab4ca78898df7e2b77427c7b82e",
+    "/tmp/lean1229/selected-response/snapshot.sh": "4a960f587fc2bd7ea06fe97e5c264f91639b65f94a423659c9fa114fdc7c299b",
+    "/tmp/lean1229/selected-response/snapshot.log": "eaf7d336351c9beaf15e36a8ed927ab2f36aea12bc3e8bdbdd9b95e0411f33a6",
+    "/tmp/lean1229/selected-response/snapshot-capture.py": "5cf3fea672bce3030a2569402ebd4b6061b9dcc4372b79f30bc83f75ef076479",
+    "/tmp/lean1229/selected-response/snapshot/baseline.json": "1ab53e950b09cd7570222ea89d3ff783b3a18870a94cb1baff39b0081ddced76",
+    "/tmp/lean1229/selected-response/snapshot/candidate.json": "f9ebe149c6dfbd8877c4a7b3ba8f6c02de006ea50ab35108802d2be580c7941b",
+    "/tmp/lean1229/selected-response/snapshot/comparison.json": "92a5c2aa9a0f1e1dffff594668de493e1398dcb52dd38140c3d8e58873e704f9",
+    "/tmp/lean1229/selected-response/final-files.json": "719d3aa3467d911105a1625deaa5d041585c8437ce1b03b4bfbf2c93b48945ff",
+    "/tmp/lean1229/independent-review/selected-response-final-review.md": "f007158ae4bf31d4f25ff6e1389c4d13b40dbbe28dbe7742d5ad292395291186",
+    "/tmp/lean1229/independent-review/selected-response-reviewed-sha256.json": "90cc64fbc4d332188fd5bac795aa3a74fb86143a9e1832facff6f29cf0d11778",
+    "/tmp/lean1229/independent-review/selected-response-static-review.md": "fc2956f8289ad20753d0afc03eea6501824a6554744c2d029ad3a9bc2a66ed8d",
+    "/tmp/lean1229/independent-review/port-snapshots-review.md": "7d95d6f752a8802352a74c73f7548341bf8f9cfd21bac0fc8096c49f42e0a58f",
+    "/tmp/lean1229/independent-review/port-snapshots-verification.json": "f9a264ebffbc6ca9adb703373e2759e8ac1e204e1fd84a4c08f57e4a3f2e5271",
+    "/tmp/lean1229/port-snapshots/report.md": "6334d00a81d2e5e26afe4de0bf26a128ccd8d6bf3b521da063065ae3d3077e34",
+    "/tmp/lean1229/port-snapshots/verification.json": "9f51b0e3f1951beffdee71b95185c0b7bd2a5d5d05b72d3251b42c659c6f61e8",
+    "/tmp/lean1229/port-snapshots/exits.tsv": "748c821dabbdd29720bd71157c776b114bac46c278982414eaf19d0c2ed799da",
+    "/tmp/lean1229/port-snapshots/baseline.sh": "b4800135c411adbec96bebb02e9205b643514707e9834fc49e76bc826fb6ba97",
+    "/tmp/lean1229/port-snapshots/refresh.sh": "d706cc8d76fae95419f9edc7881a12e4239f6dce3cdfedc75ef00abf140664ea",
+    "/tmp/lean1229/port-snapshots/baseline-generated.json": "32d2c46a9a43703aa7a7eace9e77dc1c443dc7875101e250d650c3152059380d",
+    "/tmp/lean1229/port-snapshots/refresh-generated.json": "32d2c46a9a43703aa7a7eace9e77dc1c443dc7875101e250d650c3152059380d",
+    "/tmp/lean1229/port-snapshots/second-generated.json": "32d2c46a9a43703aa7a7eace9e77dc1c443dc7875101e250d650c3152059380d",
+    "/tmp/lean1229/port-snapshots/frozen-inputs.json": "84a1f9d354a021ac5bfd31d396cbe27515b94e0a9b87dd923abbe3628e3f4779",
+    "/tmp/lean1229/port-snapshots/default-diff-check.log": "24fb8ea3a1f4e8586da6a781e016009ed6f6ca7d3f753fdfc6cc4bdb72554fa8",
+    "/tmp/lean1229/port-snapshots/tsv-whitespace-proof.json": "3a6d79943e4651366eceee9ba20a33f579fada603f96076cc931161e8ef09fc4"
+  },
+  "historicalSetupFailures": [
+    {
+      "run": "run-1",
+      "failure": "Test compared killed target final HP0 against starting HP1 instead of pre-refusal HP0; diagnostic only."
+    },
+    {
+      "run": "run-2",
+      "failure": "Direct-model helper used reserved Lean keyword prefix; compilation failed, no direct-model execution counted."
+    }
+  ],
+  "independentReview": {
+    "status": "PASS",
+    "path": "/tmp/lean1229/independent-review/selected-response-final-review.md",
+    "heavyRerunsByReviewer": 0
+  },
+  "limitations": [
+    "Six use/decline histories overlap three feature scenarios; they are not completed battles.",
+    "Native refusal, old-model red, and direct-model controls overlap and are not added as distinct battles.",
+    "No MCP or Quint MBT readiness claim, no random campaign, no general feature readiness claim.",
+    "No new production defect was established by this formal-only unit.",
+    "No pool expansion; broader coverage and combined integration replay remain root-owned."
+  ],
+  "nativeIdentities": {
+    "horde": 55920,
+    "miss": 55921,
+    "slayer": 55900
+  }
+}

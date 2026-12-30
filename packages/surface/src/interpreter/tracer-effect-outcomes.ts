@@ -6,6 +6,7 @@ import {
   describeDc,
   describeDelta,
   describeDiceAmount,
+  describeDurationValue,
   describeModifyAcSetBase,
   describeResistanceSourceFilter,
 } from "./tracer-rule-labels.ts";
@@ -23,6 +24,7 @@ export type OutcomeEffectAtom = Extract<
       | "conditional_by_current_hp"
       | "kill_target"
       | "end_current_effect"
+      | "creature_discerns_illusion"
       | "effect_end_target_state"
       | "repeat_save_for_condition"
       | "repeat_save_counter"
@@ -55,6 +57,34 @@ export type OutcomeEffectAtom = Extract<
   }
 >;
 
+function describeConditionDuration(
+  duration: NonNullable<
+    Extract<OutcomeEffectAtom, { readonly kind: "apply_condition" }>["duration"]
+  >,
+): string {
+  return typeof duration === "string"
+    ? `until: ${duration}`
+    : `duration: ${describeDurationValue(duration)}`;
+}
+
+/** The atoms that say all there is to say by their name. */
+const PLAIN_OUTCOME_NODES = {
+  kill_target: { category: "effect", label: "kill_target" },
+  end_current_effect: { category: "lifecycle", label: "end_current_effect" },
+  creature_discerns_illusion: {
+    category: "effect",
+    label: "creature_discerns_illusion\n(only that creature)",
+  },
+} as const;
+
+type PlainOutcomeEffectAtom = Extract<
+  OutcomeEffectAtom,
+  { readonly kind: keyof typeof PLAIN_OUTCOME_NODES }
+>;
+
+const isPlainOutcome = (e: OutcomeEffectAtom): e is PlainOutcomeEffectAtom =>
+  Object.hasOwn(PLAIN_OUTCOME_NODES, e.kind);
+
 export function traceOutcomeEffectAtom(
   e: OutcomeEffectAtom,
   nodes: TraceNode[],
@@ -62,6 +92,11 @@ export function traceOutcomeEffectAtom(
   edges: TraceEdge[] | undefined,
   traceEffectAtom: TraceEffectAtomFn,
 ): TraceNodeId | null {
+  if (isPlainOutcome(e)) {
+    const id = ids("eff");
+    nodes.push({ id, atomKind: e.kind, ...PLAIN_OUTCOME_NODES[e.kind] });
+    return id;
+  }
   switch (e.kind) {
     case "object_contact_damage": {
       const id = ids("dmg");
@@ -167,26 +202,6 @@ export function traceOutcomeEffectAtom(
           }
         }
       }
-      return id;
-    }
-    case "kill_target": {
-      const id = ids("eff");
-      nodes.push({
-        id,
-        category: "effect",
-        atomKind: "kill_target",
-        label: "kill_target",
-      });
-      return id;
-    }
-    case "end_current_effect": {
-      const id = ids("eff");
-      nodes.push({
-        id,
-        category: "lifecycle",
-        atomKind: "end_current_effect",
-        label: "end_current_effect",
-      });
       return id;
     }
     case "effect_end_target_state": {
@@ -395,7 +410,10 @@ export function traceOutcomeEffectAtom(
     }
     case "apply_condition": {
       const id = ids("cond");
-      const duration = e.duration === undefined ? "" : `\nuntil: ${e.duration}`;
+      const duration =
+        e.duration === undefined
+          ? ""
+          : `\n${describeConditionDuration(e.duration)}`;
       const label = `apply_condition\n${describeConditionChoice(e.condition)}${duration}`;
       nodes.push({
         id,

@@ -568,66 +568,99 @@ export function restoreCharacterSheet(input: {
       }),
       characterSheetDevelopmentIssue,
     ),
-    (build) => rebuildRetainedCharacterSheet({ ...input, build }),
+    (build) =>
+      rebuildRetainedCharacterSheet({ ...input, build, kind: "restore" }),
   );
 }
 
-function rebuildRetainedCharacterSheet(input: {
-  readonly retained: StoredCharacterSheet;
+type Keys<T> = T extends unknown ? keyof T : never;
+
+export function retainedPlayState(
+  source: CharacterSheet | StoredCharacterSheet,
+) {
+  return {
+    characterId: source.characterId,
+    hitPointMaximumReduction: source.hitPointMaximumReduction,
+    exhaustionLevel: source.exhaustionLevel,
+    hitPoints: source.hitPoints,
+    conditions: source.conditions,
+    spentHitDice: source.spentHitDice,
+    restFeatureUses: source.restFeatureUses,
+    resourceExpenditures: source.resourceExpenditures,
+    heroicInspiration: source.heroicInspiration,
+    companion: source.companion,
+    druidWildShapeKnownForms: source.druidWildShapeKnownForms,
+    druidCircleLand: source.druidCircleLand,
+    fiendishResilience: source.fiendishResilience,
+    bookOfShadowsPresence: source.bookOfShadowsPresence,
+    spellSlotExpenditures: source.spellSlotExpenditures,
+    createdSpellSlots: source.createdSpellSlots,
+    pactSlotExpenditure: source.pactSlotExpenditure,
+  } satisfies Record<
+    Exclude<Keys<CharacterSheet | StoredCharacterSheet>, "tag" | "build">,
+    unknown
+  >;
+}
+
+export type CharacterSheetGainSelections = Pick<
+  CharacterSheetRebuildInput,
+  | "druidWildShapeKnownFormStatBlockIds"
+  | "druidCircleLand"
+  | "fiendishResilience"
+>;
+
+type RetainedRebuildInput = {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog?: StatBlockCatalog;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
-  const { retained, build, unitLibrary, statBlockCatalog } = input;
+} & (
+  | { readonly kind: "restore"; readonly retained: StoredCharacterSheet }
+  | {
+      readonly kind: "gain";
+      readonly retained: CharacterSheet;
+      readonly choices: CharacterSheetGainSelections;
+    }
+);
+
+export function rebuildRetainedCharacterSheet(
+  input: RetainedRebuildInput,
+): Result.Result<CharacterSheet, CharacterSheetIssue> {
+  const { build, unitLibrary, statBlockCatalog } = input;
+  const state = retainedPlayState(input.retained);
   const {
-    characterId,
-    hitPointMaximumReduction,
-    exhaustionLevel,
     hitPoints,
-    conditions,
-    spentHitDice,
-    restFeatureUses,
-    resourceExpenditures,
-    heroicInspiration,
-    companion,
-    spellSlotExpenditures,
-    createdSpellSlots,
+    spellSlotExpenditures: _spellSlotExpenditures,
+    createdSpellSlots: _createdSpellSlots,
     pactSlotExpenditure,
     bookOfShadowsPresence,
-  } = retained;
+    druidWildShapeKnownForms,
+    druidCircleLand,
+    fiendishResilience,
+    ...unchanged
+  } = state;
   if (hitPoints.tag === "positive" && hitPoints.currentHp === 0) {
     return characterSheetIssue(
       "Positive-HP Character Sheet requires positive current HP.",
     );
   }
-  if (
-    characterBuildHasBookOfShadows(build) !==
-    (bookOfShadowsPresence !== undefined)
-  ) {
-    return characterSheetIssue(
-      "Character Sheet Book of Shadows presence must match the selected build.",
-    );
-  }
-  const slots = retainedSpellSlots({
-    build,
-    unitLibrary,
-    spellSlotExpenditures,
-    createdSpellSlots,
-    restFeatureUses,
-  });
+  const book = retainedBookPresence(input, bookOfShadowsPresence);
+  if (Result.isFailure(book)) return Result.fail(book.failure);
+  const slots = retainedSlotsForRebuild(input, state);
   if (Result.isFailure(slots)) return Result.fail(slots.failure);
+  const selections = retainedClassFeatureSelections({
+    druidWildShapeKnownForms,
+    druidCircleLand,
+    fiendishResilience,
+  });
+  const acquisitions = input.kind === "gain" ? input.choices : {};
   return rebuildCharacterSheet(
     {
-      characterId,
+      // A carried field the rebuild doesn't take would be lost without an error.
+      ...(unchanged satisfies Pick<
+        CharacterSheetRebuildInput,
+        keyof typeof unchanged
+      >),
       build,
-      hitPointMaximumReduction,
-      exhaustionLevel,
-      conditions,
-      spentHitDice,
-      restFeatureUses,
-      resourceExpenditures,
-      heroicInspiration,
-      companion,
       unitLibrary,
       ...hitPointsFromRetainedState(hitPoints),
       ...statBlockCatalogState(statBlockCatalog),
@@ -635,22 +668,59 @@ function rebuildRetainedCharacterSheet(input: {
         ? {}
         : { pactSlots: pactSlotExpenditure }),
       ...(bookOfShadowsPresence === undefined ? {} : { bookOfShadowsPresence }),
-      ...retainedClassFeatureSelections(retained),
+      ...selections,
+      ...acquisitions,
     },
     slots.success,
   );
+}
+
+function retainedBookPresence(
+  input: RetainedRebuildInput,
+  presence: CharacterSheet["bookOfShadowsPresence"],
+): Result.Result<void, CharacterSheetIssue> {
+  const gainsBook =
+    input.kind === "gain" &&
+    !characterBuildHasBookOfShadows(input.retained.build) &&
+    characterBuildHasBookOfShadows(input.build);
+  return gainsBook ||
+    characterBuildHasBookOfShadows(input.build) === (presence !== undefined)
+    ? Result.succeed(undefined)
+    : characterSheetIssue(
+        "Character Sheet Book of Shadows presence must match the selected build.",
+      );
+}
+
+function retainedSlotsForRebuild(
+  input: RetainedRebuildInput,
+  state: ReturnType<typeof retainedPlayState>,
+): Result.Result<
+  CharacterSheetSpellSlotSourceState | undefined,
+  CharacterSheetIssue
+> {
+  const gainsSpellcasting =
+    input.kind === "gain" &&
+    isNonSpellcastingBuild(input.retained.build) &&
+    isSpellcastingBuild(input.build);
+  return retainedSpellSlots({
+    ...state,
+    // The first caster level has no Spell Slots spent or created yet.
+    ...(gainsSpellcasting
+      ? { spellSlotExpenditures: [], createdSpellSlots: [] }
+      : {}),
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+  });
 }
 
 function retainedClassFeatureSelections({
   druidWildShapeKnownForms,
   druidCircleLand,
   fiendishResilience,
-}: StoredCharacterSheet): Pick<
-  CharacterSheetRebuildInput,
-  | "druidWildShapeKnownFormStatBlockIds"
-  | "druidCircleLand"
-  | "fiendishResilience"
-> {
+}: Pick<
+  ReturnType<typeof retainedPlayState>,
+  "druidWildShapeKnownForms" | "druidCircleLand" | "fiendishResilience"
+>): CharacterSheetGainSelections {
   return {
     ...(druidWildShapeKnownForms === undefined
       ? {}
@@ -750,6 +820,7 @@ export function parseFreshCharacterSheet(
     );
     const state = yield* parseStoredCharacterSheetPlayState(value, retained);
     const sheet = yield* rebuildRetainedCharacterSheet({
+      kind: "restore",
       build,
       retained: state,
       unitLibrary,

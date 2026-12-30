@@ -4,91 +4,119 @@
 // You can hurl multiple beads, or even the whole necklace, at one time. When
 // you do so, increase the damage of the Fireball by 1d6 for each bead after the
 // first (maximum 12d6)."
-import { combatantId } from "@dnd/battle-runtime";
-import { statBlockId } from "@dnd/shared/game-facts";
-import { resourceCount } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import {
-  characterSheet,
-  levelFiveLegalFighterBuild,
-  monsterBattleInput,
-  srdStatBlock,
-} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
-import { ownedWornItem } from "../../character-creation-runtime/src/worn-item.test-support.ts";
-import {
-  casterSheet,
-  SECOND_CASTER,
-} from "./cancelled-battle-action.test-support.ts";
+  type CharacterWishes,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
 import {
   failsSave,
   reportsAsAsked,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
-import { battleOf } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  type Battle,
   hitPointsOf,
   type Json,
   offeredCommands,
+  OGRE,
   SURFACES,
   Table,
+  WARLOCK,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  betweenBattles,
+  characterIdOf,
+  instanceIdOf,
+} from "./magic-items-between-battles.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
-const WEARER = "necklace-wearer";
-const ENEMY = "necklace-enemy";
+const WEARER = "wearer";
+const RAKSHASA = "rakshasa";
+const NECKLACE = "magic_item_necklace_of_fireballs";
+const COPY = `${NECKLACE}:1`;
 const BEADS = 3;
-const necklace = ownedWornItem(
-  "necklace:one",
-  "magic_item_necklace_of_fireballs",
-);
 
-/** A Fighter of level 5 who acts at this Initiative. */
-const fighter = (id: string, initiative: number, wears = false) => {
-  const build = levelFiveLegalFighterBuild();
-  const { equipment } = build;
-  return characterSheet({
-    characterIdText: `character:${id}`,
-    combatantId: combatantId(id),
-    build: wears
-      ? {
-          ...build,
-          equipment: {
-            ...equipment,
-            owned: [
-              ...equipment.owned,
-              { ...necklace, remaining: resourceCount(BEADS) },
-            ],
-            loadout: { wornItems: [necklace.instanceId] },
-          },
-        }
-      : build,
-    initiative,
-  });
+const COMMON = ["background_soldier", "species_human", "option_b"];
+const WEARER_WISHES: CharacterWishes = {
+  name: WEARER,
+  classPath: [
+    "class_fighter",
+    "class_fighter",
+    "class_fighter",
+    "class_fighter",
+    "class_fighter",
+  ],
+  abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+  options: [...COMMON, "two_and_one:str:con"],
+};
+/** A Warlock of level 5 with Hellish Rebuke. */
+const WARLOCK_WISHES: CharacterWishes = {
+  name: WARLOCK,
+  classPath: [
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+  ],
+  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+  options: [...COMMON, "two_and_one:cha:con", "hellish_rebuke"],
 };
 
-/** A Fighter who wears the necklace acts first, and then the enemy. */
+/**
+ * The tools make the wearer, the GM gives it a necklace with three beads, and it
+ * puts the necklace on. It acts first in a battle against the enemy.
+ */
 const necklaceBattle = (
-  enemy = fighter(ENEMY, 10),
-  ...monsterIds: readonly string[]
-): Battle =>
-  battleOf({
-    battleIdText: "battle:necklace-play",
-    characters: [fighter(WEARER, 20, true), enemy],
-    monsters: monsterIds.map((id) =>
-      monsterBattleInput(
-        combatantId(id),
-        5,
-        srdStatBlock(statBlockId(`stat_block_${id}`)),
-      ),
-    ),
+  surface: (typeof SURFACES)[number],
+  enemy: typeof WARLOCK | typeof OGRE | typeof RAKSHASA,
+  game: (table: Table) => Promise<void>,
+) =>
+  Table.open(surface, async (table) => {
+    const items = betweenBattles(surface, table);
+    await createsCharacter(table, WEARER_WISHES);
+    const given = await items.gives(WEARER, {
+      kind: "itemInstance",
+      unitId: NECKLACE,
+      charges: BEADS,
+    });
+    await items.equips(WEARER, { wornItems: [instanceIdOf(given)] });
+    if (enemy === WARLOCK) await createsCharacter(table, WARLOCK_WISHES);
+    await table.played("start_battle", {
+      battleId: "battle:necklace",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "characterSession",
+          characterId: characterIdOf(WEARER),
+          combatantId: WEARER,
+          initiative: 20,
+          ammunitionStocks: [],
+        },
+        {
+          ...(enemy === WARLOCK
+            ? {
+                kind: "characterSession",
+                characterId: characterIdOf(WARLOCK),
+              }
+            : {
+                kind: "statBlock",
+                statBlockId: `stat_block_${enemy}`,
+                admissionSource: { kind: "encounterParticipant" },
+              }),
+          combatantId: enemy,
+          initiative: 10,
+          ammunitionStocks: [],
+        },
+      ],
+    });
+    await game(table);
   });
-
-/** A Warlock of level 5 with Hellish Rebuke. */
-const warlock = () => casterSheet("class_warlock", SECOND_CASTER, 10);
 
 type Match = Parameters<Table["act"]>[0];
 const throws: Match = ({ summary }) => summary.startsWith("Throw ");
@@ -96,8 +124,8 @@ const throwsBeads =
   (summary: string): Match =>
   (act) =>
     act.summary === summary;
-const ONE_BEAD = throwsBeads("Throw 1 charge from necklace:one.");
-const TWO_BEADS = throwsBeads("Throw 2 charges from necklace:one.");
+const ONE_BEAD = throwsBeads(`Throw 1 charge from ${COPY}.`);
+const TWO_BEADS = throwsBeads(`Throw 2 charges from ${COPY}.`);
 
 /** The Sphere holds these creatures and a hay bale. */
 const sphere = (...affectedTargetIds: readonly string[]) => ({
@@ -138,14 +166,12 @@ const twos = (count: number) =>
 /** What the wearer owns and wears on the sheet after the battle. */
 async function necklaceOnTheSheet(table: Table) {
   const { json } = await table.call("inspect_character_session", {
-    characterId: `character:${WEARER}`,
+    characterId: characterIdOf(WEARER),
   });
   const { owned, loadout } =
     Schema.decodeUnknownSync(Inspected)(json).operation.result.detail.build
       .equipment;
-  const copy = owned.find(
-    ({ instanceId }) => instanceId === necklace.instanceId,
-  );
+  const copy = owned.find(({ instanceId }) => instanceId === COPY);
   return { beads: copy?.remaining, wornItems: loadout.wornItems };
 }
 
@@ -170,16 +196,51 @@ const Inspected = Schema.Struct({
 describe.each(SURFACES)(
   "a Necklace of Fireballs on the %s surface",
   (surface) => {
+    // "This necklace has 1d6 + 3 beads hanging from it."
+    it("is given with the beads that the table rolled, 9 at most", () =>
+      Table.open(surface, async (table) => {
+        await createsCharacter(table, WEARER_WISHES);
+        const items = betweenBattles(surface, table);
+        const gift = { kind: "itemInstance", unitId: NECKLACE };
+        const before = await items.owned(WEARER);
+        for (const [charges, reason] of [
+          [undefined, "The table rolls for them."],
+          [10, "9"],
+        ] as const) {
+          const { refused, text } = await items.attempt(
+            "give_magic_item",
+            WEARER,
+            {
+              kind: "giveMagicItem",
+              item: charges === undefined ? gift : { ...gift, charges },
+            },
+          );
+          expect(refused).toBe(true);
+          expect(text).toContain(reason);
+        }
+        expect(await items.owned(WEARER)).toEqual(before);
+        const given = await items.gives(WEARER, { ...gift, charges: 9 });
+        // The necklace doesn't require Attunement.
+        const attuning = await items.triesToAttune(WEARER, given);
+        expect(attuning.refused).toBe(true);
+        expect(attuning.text).toContain("Attunement");
+        // No dawn brings a bead back.
+        expect(await items.dawns(WEARER, 1, [])).toEqual({
+          tag: "dawnPassed",
+          recharged: [],
+        });
+      }));
+
     it("is thrown two beads at a time, and the sheet keeps the third", () =>
-      Table.play(surface, necklaceBattle(), async (table) => {
+      necklaceBattle(surface, OGRE, async (table) => {
         expect(
           (await table.acts()).filter(throws).map(({ summary }) => summary),
         ).toEqual([
-          "Throw 1 charge from necklace:one.",
-          "Throw 2 charges from necklace:one.",
-          "Throw 3 charges from necklace:one.",
+          `Throw 1 charge from ${COPY}.`,
+          `Throw 2 charges from ${COPY}.`,
+          `Throw 3 charges from ${COPY}.`,
         ]);
-        const before = await inspectedHp(table, ENEMY);
+        const before = await inspectedHp(table, OGRE);
         const asked: Json[] = [];
         const noted =
           (answer: Answer): Answer =>
@@ -190,7 +251,7 @@ describe.each(SURFACES)(
           };
 
         const thrown = await table.act(TWO_BEADS, [
-          noted(enemySaves(ENEMY, true)),
+          noted(enemySaves(OGRE, true)),
           noted(twos(9)),
         ]);
 
@@ -204,7 +265,7 @@ describe.each(SURFACES)(
           { kind: "rolledDice" },
         ]);
         // 9d6 of 2 is 18, half on the save.
-        expect(hitPointsOf(thrown, ENEMY)).toBe(Number(before) - 9);
+        expect(hitPointsOf(thrown, OGRE)).toBe(Number(before) - 9);
         expect(thrown.operation.result.result?.objectIgnitions).toMatchObject([
           { kind: "startsBurning", objectId: "hay-bale" },
         ]);
@@ -213,7 +274,7 @@ describe.each(SURFACES)(
         await table.goesOn();
         expect(await necklaceOnTheSheet(table)).toEqual({
           beads: 1,
-          wornItems: [necklace.instanceId],
+          wornItems: [COPY],
         });
       }));
 
@@ -222,10 +283,10 @@ describe.each(SURFACES)(
     it.each(["takes", "passes"] as const)(
       "a Warlock it hurts %s Hellish Rebuke, and the battle goes on",
       (choice) =>
-        Table.play(surface, necklaceBattle(warlock()), async (table) => {
+        necklaceBattle(surface, WARLOCK, async (table) => {
           const before = await inspectedHp(table, WEARER);
           const offered = await table.act(ONE_BEAD, [
-            enemySaves(SECOND_CASTER, false, (hole) => ({
+            enemySaves(WARLOCK, false, (hole) => ({
               spatialFacts: reportsAsAsked(hole),
             })),
             twos(8),
@@ -254,36 +315,32 @@ describe.each(SURFACES)(
     // automatically succeeds on saving throws against spells and other magical
     // effects".
     it("a Rakshasa saves without a roll", () =>
-      Table.play(
-        surface,
-        necklaceBattle(fighter(ENEMY, 10), "rakshasa"),
-        async (table) => {
-          const before = await inspectedHp(table, "rakshasa");
-          const thrown = await table.act(ONE_BEAD, [
-            (hole) =>
-              hole.kind === "savingThrowOutcome"
-                ? {
-                    value: {
-                      area: sphere("rakshasa"),
-                      outcomes: [
-                        {
-                          targetId: "rakshasa",
-                          succeeded: true,
-                          withoutRoll: true,
-                        },
-                      ],
-                    },
-                  }
-                : undefined,
-            twos(8),
-          ]);
-          expect(hitPointsOf(thrown, "rakshasa")).toBe(Number(before) - 8);
-          await table.goesOn();
-        },
-      ));
+      necklaceBattle(surface, RAKSHASA, async (table) => {
+        const before = await inspectedHp(table, RAKSHASA);
+        const thrown = await table.act(ONE_BEAD, [
+          (hole) =>
+            hole.kind === "savingThrowOutcome"
+              ? {
+                  value: {
+                    area: sphere(RAKSHASA),
+                    outcomes: [
+                      {
+                        targetId: RAKSHASA,
+                        succeeded: true,
+                        withoutRoll: true,
+                      },
+                    ],
+                  },
+                }
+              : undefined,
+          twos(8),
+        ]);
+        expect(hitPointsOf(thrown, RAKSHASA)).toBe(Number(before) - 8);
+        await table.goesOn();
+      }));
 
     it("refuses each wrong answer, and never leaves the battle stuck", () =>
-      Table.play(surface, necklaceBattle(warlock()), async (table) => {
+      necklaceBattle(surface, WARLOCK, async (table) => {
         const state = async () =>
           (await table.played("read_battle_state", {})).operation.result
             .envelope;
@@ -315,8 +372,16 @@ describe.each(SURFACES)(
               : await table.call("resolve_battle_act", {
                   subject: endTurn?.subject,
                 });
-          const { refused } = await table.call("end_battle", {});
-          expect([ended.refused, refused]).toEqual([true, true]);
+          expect(ended.refused).toBe(true);
+          // While the act is open, a ChatGPT host has no key for another one.
+          expect(ended.text).toContain(
+            surface === "chatgpt"
+              ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
+              : "BATTLE_FILLS_PENDING",
+          );
+          const ending = await table.call("end_battle", {});
+          expect(ending.refused).toBe(true);
+          expect(ending.text).toContain("BATTLE_FILLS_PENDING");
         };
 
         // A ChatGPT host selects the act before its first question.
@@ -328,8 +393,8 @@ describe.each(SURFACES)(
                 .envelope.frontier
             : undefined;
         const [saves] = selected?.holes ?? act?.initialHoles ?? [];
-        const area = sphere(SECOND_CASTER);
-        const failed = saveOf(SECOND_CASTER, false);
+        const area = sphere(WARLOCK);
+        const failed = saveOf(WARLOCK, false);
         const saying = (named: Json, ...outcomes: readonly Json[]): Json => ({
           value: { area: named, outcomes },
         });
@@ -339,10 +404,7 @@ describe.each(SURFACES)(
             saying(sphere("nobody"), saveOf("nobody", false)),
             "Name each creature",
           ],
-          [
-            saying(sphere(SECOND_CASTER, SECOND_CASTER), failed),
-            "Name each creature",
-          ],
+          [saying(sphere(WARLOCK, WARLOCK), failed), "Name each creature"],
           [saying(area), "Every creature in the area"],
           [saying(area, failed, failed), "Every creature in the area"],
           [saying(sphere(), failed), "Every creature in the area"],
@@ -396,7 +458,7 @@ describe.each(SURFACES)(
               {
                 kind: area.kind,
                 originAnchor: area.originAnchor,
-                affectedTargetIds: [SECOND_CASTER],
+                affectedTargetIds: [WARLOCK],
               },
               failed,
             ),
@@ -418,7 +480,7 @@ describe.each(SURFACES)(
         expect((await table.acts()).filter(throws)).toHaveLength(BEADS);
 
         await expect(
-          table.act(TWO_BEADS, [enemySaves(SECOND_CASTER, false)]),
+          table.act(TWO_BEADS, [enemySaves(WARLOCK, false)]),
         ).rejects.toThrow("Nobody answers");
         const { holes: [dice] = [], replaySubject } = (await state()).frontier;
         const eight = Array<number>(8).fill(2);
@@ -450,3 +512,5 @@ describe.each(SURFACES)(
   },
   SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
 );
+
+playsGoOnRecord(import.meta.filename);

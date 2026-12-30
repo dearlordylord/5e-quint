@@ -1,4 +1,6 @@
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { battleAfterCreatureWasLifted } from "../mounted-combat.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
 import { openReactionThenResolveWillingTargetSave } from "../willing-target-save-gate.ts";
@@ -67,10 +69,7 @@ import {
 } from "../controlled-vertical-suspension.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
 import { spellTargetHole } from "../spells-targeting.ts";
-import {
-  spellRequiresConcentration,
-  spendSpellCastResources,
-} from "../spells-resolve-resources.ts";
+import { spellRequiresConcentration } from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -148,7 +147,7 @@ type SuspensionFacts = SpellProcedureMechanicsFacts & {
   readonly maxAltitudeChangeFeet: MovementFeet;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SuspensionFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SuspensionFailedFact.
 const SUSPENSION_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -905,11 +904,9 @@ function resolveControlledVerticalSuspension(
     if (input.storedGlyphRelease !== undefined) {
       return resolvedResult(input.input.state);
     }
-    const resourced = spendSpellCastResources({
+    const resourced = spendConfiguredSpellCastResources({
+      resolution: input,
       state: input.input.state,
-      actorId: input.actorId,
-      invocation: input.invocation,
-      errorState: input.input.state,
       startConcentration: false,
     });
     return resolutionFromStateResult(resourced);
@@ -931,22 +928,28 @@ function resolveControlledVerticalSuspension(
       : spellRequiresConcentration(input.invocation)
         ? breakBattleConcentration(input.input.state, input.actorId)
         : input.input.state;
-  const effected = applyControlledVerticalSuspensionSpellEffect(
+  const initialRiseFeet =
+    input.fillSet.controlledVerticalSuspensionInitialRiseFeet;
+  const { targetIsWilling } = saveGate;
+  const suspended = applyControlledVerticalSuspensionSpellEffect(
     concentrationBase,
     input.actorId,
     [target.combatantId],
     input.invocation,
-    input.fillSet.controlledVerticalSuspensionInitialRiseFeet,
+    { altitudeFeet: initialRiseFeet, targetIsWilling },
     input.input.subject.procedureRef,
   );
+  const effected = battleAfterInitialRise(suspended, initialRiseFeet, {
+    casterId: input.actorId,
+    targetId: target.combatantId,
+    targetIsWilling,
+  });
   if (input.storedGlyphRelease !== undefined) {
     return resolvedResult(effected);
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
     ...(input.storedGlyphRelease !== undefined
       ? { startConcentration: false }
       : {}),
@@ -954,12 +957,27 @@ function resolveControlledVerticalSuspension(
   return resolutionFromStateResult(resourced);
 }
 
+/** A creature that the spell leaves where it is hasn't been lifted. */
+function battleAfterInitialRise(
+  state: BattleState,
+  riseFeet: MovementFeet,
+  lift: Parameters<typeof battleAfterCreatureWasLifted>[1],
+): BattleState {
+  return riseFeet > 0 ? battleAfterCreatureWasLifted(state, lift) : state;
+}
+
 function applyControlledVerticalSuspensionSpellEffect(
   state: BattleState,
   actorId: CombatantId,
   targetIds: readonly CombatantId[],
   invocation: ControlledVerticalSuspensionResolveInput["invocation"],
-  initialRiseFeet: MovementFeet,
+  {
+    altitudeFeet,
+    targetIsWilling,
+  }: {
+    readonly altitudeFeet: MovementFeet;
+    readonly targetIsWilling: boolean;
+  },
   procedureRef: ActionSpellBattleResolutionInput["subject"]["procedureRef"],
 ): BattleState {
   return targetIds.reduce<BattleState>((nextState, targetId) => {
@@ -980,7 +998,8 @@ function applyControlledVerticalSuspensionSpellEffect(
       sourceProcedureRef: procedureRef,
       sourceCombatantId: actorId,
       effectRef: allocation.effectRef,
-      altitudeFeet: initialRiseFeet,
+      altitudeFeet,
+      ...(targetIsWilling ? { targetIsWilling } : {}),
     };
     const displacedEffects = allocatedTarget.activeEffects.filter(
       (effect) => effect.kind === "controlledVerticalSuspension",

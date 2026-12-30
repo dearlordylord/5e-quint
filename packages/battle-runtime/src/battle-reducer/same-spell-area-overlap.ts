@@ -15,6 +15,7 @@
 // most potent applies, and the creature saves against them once per turn.
 import { Match } from "effect";
 import type { MovementFeet } from "@dnd/shared/types";
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
   casterSightOfTarget,
@@ -30,6 +31,7 @@ import type {
 import type { BattleState } from "../battle-state-execution.ts";
 import type { SameSpellAreaMembership } from "../battle-subjects.ts";
 import {
+  type BattleAreaId,
   type BattleEffectExecutionRef,
   battleEffectExecutionRefOrdinalIsBefore,
   type CombatantId,
@@ -47,6 +49,7 @@ import {
 /** One casting's damage area, as overlap selection compares castings. */
 type AreaCasting = {
   readonly effectRef: BattleEffectExecutionRef;
+  readonly areaId: BattleAreaId;
   readonly spellCombiningKey: SpellCombiningKey;
   readonly castOn: BattleTurnAnchor;
   readonly damage: {
@@ -71,7 +74,7 @@ type AreaCasting = {
 // area that doesn't save on membership.
 function areaCastingOf(
   bound: BoundPersistentAreaSaveDamageEffect,
-): AreaCasting | undefined {
+): Omit<AreaCasting, "areaId"> | undefined {
   return Match.value(bound).pipe(
     Match.discriminatorsExhaustive("kind")({
       stationary: ({ effect, facts }) => ({
@@ -134,6 +137,9 @@ function areaCastingOf(
         savedThisTurn: effect.savedThisTurn,
         unaffectedIds: [effect.sourceCombatantId],
       }),
+      // It strikes a creature it picks, so nothing about membership decides its
+      // save: `sourceTurnStrikeHole` leaves out a creature another casting struck.
+      sourceTurnStrike: () => undefined,
       collisionReposition: () => undefined,
       directedReposition: () => undefined,
     }),
@@ -151,7 +157,9 @@ function areaCastings(state: BattleState): readonly AreaCasting[] {
           ? undefined
           : boundPersistentAreaSaveDamageEffect(owner, effect);
       const casting = bound === undefined ? undefined : areaCastingOf(bound);
-      return casting === undefined ? [] : [casting];
+      return casting === undefined
+        ? []
+        : [{ ...casting, areaId: effect.areaId }];
     }),
   );
 }
@@ -188,11 +196,11 @@ function endedCastingRef(
     !combatants.some(({ activeEffects }) =>
       activeEffects.some((effect) => effect.effectRef === effectRef),
     ) &&
-    combatants.some(({ origin, nextEffectOrdinal }) =>
+    combatants.some((combatant) =>
       battleEffectExecutionRefOrdinalIsBefore(
         effectRef,
-        origin.execution.scopeRef,
-        nextEffectOrdinal,
+        trueFormOrigin(combatant).execution.scopeRef,
+        combatant.nextEffectOrdinal,
       ),
     )
   );
@@ -304,6 +312,48 @@ function affectedThisTurn(
     : (casting.damagedWithoutSaveThisTurn?.[withoutSaveTrigger] ?? []);
 }
 
+// The other castings of the spell that could hold the saver.
+function rivalCastings(
+  castings: readonly AreaCasting[],
+  casting: AreaCasting,
+  saverId: CombatantId,
+): readonly AreaCasting[] {
+  return castings.filter(
+    (other) =>
+      other.effectRef !== casting.effectRef &&
+      sameSpellCombiningKey(
+        other.spellCombiningKey,
+        casting.spellCombiningKey,
+      ) &&
+      !other.unaffectedIds.includes(saverId),
+  );
+}
+
+/**
+ * The other castings of this casting's spell whose areas could hold the saver:
+ * the table says of each whether it does, in `sameSpellAreaMembership`.
+ */
+export function sameSpellAreaRivals(
+  state: BattleState,
+  input: {
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly saverId: CombatantId;
+  },
+): readonly {
+  readonly areaId: BattleAreaId;
+  readonly effectRef: BattleEffectExecutionRef;
+}[] {
+  const castings = areaCastings(state);
+  const casting = castings.find(
+    ({ effectRef }) => effectRef === input.effectRef,
+  );
+  return casting === undefined
+    ? []
+    : rivalCastings(castings, casting, input.saverId).map(
+        ({ areaId, effectRef }) => ({ areaId, effectRef }),
+      );
+}
+
 export function sameSpellAreaOverlap(
   input: OverlapInput,
 ): SameSpellAreaOverlap {
@@ -312,15 +362,7 @@ export function sameSpellAreaOverlap(
     ({ effectRef }) => effectRef === input.effectRef,
   );
   if (casting === undefined) return { tag: "applies" };
-  const rivals = castings.filter(
-    (other) =>
-      other.effectRef !== casting.effectRef &&
-      sameSpellCombiningKey(
-        other.spellCombiningKey,
-        casting.spellCombiningKey,
-      ) &&
-      !other.unaffectedIds.includes(input.saverId),
-  );
+  const rivals = rivalCastings(castings, casting, input.saverId);
   // A fact about a casting that has since ended says nothing any more.
   const membership = (input.membership ?? []).filter(
     ({ effectRef }) => !endedCastingRef(input.state, effectRef),

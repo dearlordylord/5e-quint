@@ -109,6 +109,7 @@ let hex =
                   { kind = "mark"
                   , selection =
                       { mode = "one", targetKinds = [ "creature" ] }
+                  , isCurse = True
                   , transfer =
                       Some
                         { onEvent = { kind = "target_drops_to_0_hp" }

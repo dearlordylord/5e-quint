@@ -217,8 +217,9 @@ function describeAttackDamageRiderType(
     { readonly kind: "add_attack_damage_dice" }
   >["damageType"],
 ): string {
-  return damageType === "same_as_attack"
-    ? damageType
+  if (damageType === "same_as_attack") return damageType;
+  return damageType.kind === "fixed"
+    ? damageType.damageType
     : `chosen from ${damageType.options.join(" | ")}`;
 }
 

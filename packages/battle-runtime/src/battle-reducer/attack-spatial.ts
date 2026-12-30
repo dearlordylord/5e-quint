@@ -252,8 +252,13 @@ export function qualifyAttackTargetFacts(
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return {
       tag: "invalid",
-      message:
-        "Attack target is outside the selected attack's supported target constraint.",
+      message: attackTargetRefusal(
+        state,
+        attackerId,
+        targetId,
+        attack,
+        targetSpatialFacts,
+      ),
     };
   }
   const proximity = qualifyAttackEnemyProximity(
@@ -272,6 +277,35 @@ export function qualifyAttackTargetFacts(
   return factIssue === null
     ? { ...admission, enemyProximity: proximity }
     : { tag: "invalid", message: factIssue };
+}
+
+function attackTargetRefusal(
+  ...args: Parameters<typeof attackTargetAdmission>
+): string {
+  const [state, actorId, targetId, attack, facts] = args;
+  const distance = attackTargetDistanceFact(facts, actorId, targetId, attack);
+  if (
+    distance?.cover === "total" &&
+    attackTargetAdmission(
+      state,
+      actorId,
+      targetId,
+      attack,
+      facts.map((fact) => {
+        if (
+          fact.kind !== "attackTargetDistance" ||
+          fact.actorId !== actorId ||
+          fact.targetId !== targetId ||
+          !attackExecutionSelectionMatchesOption(fact, attack)
+        )
+          return fact;
+        const { cover: _cover, ...withoutCover } = fact;
+        return withoutCover;
+      }),
+    ) !== null
+  )
+    return "Total Cover prevents directly targeting this attack target.";
+  return "Attack target is outside the selected attack's supported target constraint.";
 }
 
 export function attackTargetDistanceFeet(

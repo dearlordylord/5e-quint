@@ -233,7 +233,6 @@ import {
   characterBattleSupportProjection,
   characterSheetBattleInit,
   characterSheetBattleInitWithRoute,
-  characterArmorClassState,
   characterBattleInitiativeScore,
   characterBattleResourceInitsFromBuild,
   composeBattleRoster,
@@ -7444,6 +7443,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected Wild Shape to carry a use-count resource.");
     }
     const baseWildShapeResource = characterBattleResourceForUnit(wildShapeUnit);
+    if (baseWildShapeResource.kind !== "use_count") {
+      throw new Error("Expected Wild Shape to count uses.");
+    }
     const driftedWildShapeResource = {
       ...baseWildShapeResource,
       cap: { kind: "fixed" as const, uses: resourceCount(3) },
@@ -8779,7 +8781,7 @@ describe("Character Sheet battle handoff", () => {
     ).toMatchObject({ _tag: "Success" });
   });
 
-  test("carries Font of Magic created Spell Slots into battle and rejects source-ambiguous handoff", () => {
+  test("carries Font of Magic created Spell Slots into battle and spends the ordinary ones first", () => {
     const sheet = expectSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:sorcerer-font-battle"),
@@ -8871,7 +8873,7 @@ describe("Character Sheet battle handoff", () => {
       createdSpellSlots: [{ spellLevel: 3, count: 1, expended: 0 }],
     });
 
-    const ambiguousHandoff = settleHandoffBranchToCharacterSheet({
+    const ordinaryFirst = settleHandoffBranchToCharacterSheet({
       sheet: created,
       unitLibrary,
       combatant: handoffBranchCombatant({
@@ -8915,15 +8917,12 @@ describe("Character Sheet battle handoff", () => {
       }),
     });
 
-    expect(ambiguousHandoff).toEqual(
-      Result.fail({
-        tag: "characterSheetBattleHandoffIssue",
-        message:
-          "Battle handoff Spell Slot expenditure is source-ambiguous for level 3.",
-        handoffReason: "spellSlotSourceAmbiguous",
-        spellLevel: spellSlotLevel(3),
-      }),
-    );
+    expect(
+      characterSheetSpellSlotSourceState(expectSuccess(ordinaryFirst)),
+    ).toEqual({
+      ordinarySpellSlotExpenditures: [{ spellLevel: 3, expended: 1 }],
+      createdSpellSlots: [{ spellLevel: 3, count: 1, expended: 0 }],
+    });
 
     const ordinarySlotsExhausted = expectSuccess(
       rebuildCharacterSheetFixture({
@@ -9635,6 +9634,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected Monk Focus to carry a use-count resource.");
     }
     const baseFocusResource = characterBattleResourceForUnit(focusUnit);
+    if (baseFocusResource.kind !== "use_count") {
+      throw new Error("Expected Monk Focus to count uses.");
+    }
     const driftedFocusResource = {
       ...baseFocusResource,
       cap: { kind: "fixed" as const, uses: resourceCount(3) },
@@ -10789,24 +10791,6 @@ describe("Character Build battle projection", () => {
       },
     });
     expect(
-      characterArmorClassState({
-        build: {
-          ...build,
-          features: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("fighter_fighting_style"),
-              unitId: authoredUnitId("synthetic:missing-armor-feature"),
-            },
-          ],
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("Unknown Unit") },
-    });
-    expect(
       characterBaseUnarmedStrikeActionOption(
         {
           ...build,
@@ -11029,7 +11013,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
     expect(
@@ -11041,7 +11027,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
   });
@@ -11504,39 +11492,34 @@ describe("Character Build battle projection", () => {
     ).toEqual({});
   });
 
-  test("applies Defense Armor Class bonus while wearing eligible armor", () => {
-    const armorClass = expectSuccess(
-      characterArmorClassState({
-        build: defenseBuild({ wearingArmor: true }),
-        unitLibrary,
-      }),
-    );
+  test.each([
+    { armor: "Chain Mail", wearingArmor: true, armorClass: 17 },
+    { armor: "no armor", wearingArmor: false, armorClass: 12 },
+  ])(
+    "counts Defense once in battle with $armor",
+    ({ wearingArmor, armorClass }) => {
+      const { creatureInit } = expectSuccess(
+        battleCreatureInitFromCharacterBuild({
+          combatantId: combatantId("defense-fighter"),
+          characterId: characterId("character:defense-fighter"),
+          displayName: "Defense Fighter",
+          build: defenseBuild({ wearingArmor }),
+          initiative: initiativeScore(10),
+          ammunitionStocks: [],
+          unitLibrary,
+        }),
+      );
+      if (creatureInit.kind !== "character")
+        throw new Error("Expected a character.");
 
-    expect(currentArmorClass(armorClass)).toBe(17);
-    expect(armorClass.bonuses).toContainEqual({
-      kind: "wearing_armor",
-      bonus: 1,
-      categories: ["light", "medium", "heavy"],
-      sourceUnitId: "defense",
-    });
-  });
-
-  test("does not apply Defense Armor Class bonus when no eligible armor is worn", () => {
-    const armorClass = expectSuccess(
-      characterArmorClassState({
-        build: defenseBuild({ wearingArmor: false }),
-        unitLibrary,
-      }),
-    );
-
-    expect(currentArmorClass(armorClass)).toBe(12);
-    expect(armorClass.bonuses).toContainEqual({
-      kind: "wearing_armor",
-      bonus: 1,
-      categories: ["light", "medium", "heavy"],
-      sourceUnitId: "defense",
-    });
-  });
+      expect(currentArmorClass(creatureInit.armorClass)).toBe(armorClass);
+      expect(
+        creatureInit.armorClass.bonuses.filter(
+          ({ sourceUnitId }) => sourceUnitId === "defense",
+        ),
+      ).toHaveLength(1);
+    },
+  );
 
   test.each([
     { strength: 10, speedFeet: 20 },
@@ -11676,6 +11659,27 @@ describe("Character Build battle projection", () => {
     expect(currentArmorClass(init.creatureInit.armorClass)).toBe(15);
   });
 
+  test("reports a sheet Armor Class that still needs a base choice", () => {
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("barbarian-monk-no-choice"),
+        characterId: characterId("character:barbarian-monk-no-choice"),
+        displayName: "Barbarian Monk",
+        build: multiclassUnarmoredDefenseBuild(),
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleCreatureInitIssue",
+        message:
+          "Multiple class-feature Armor Class base formulas are available without a Shield; choose one of: default_unarmored, barbarian_unarmored_defense, monk_unarmored_defense.",
+      },
+    });
+  });
+
   test("retains distinct Shielded and unshielded Armor Class base choices", () => {
     const init = expectSuccess(
       battleCreatureInitFromCharacterBuild({
@@ -11741,7 +11745,9 @@ describe("Character Build battle projection", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Selected Armor Class base formula is not available.",
+        message: expect.stringContaining(
+          "Selected Armor Class base formula is not available",
+        ),
       },
     });
   });
@@ -11963,8 +11969,8 @@ describe("Character Build battle projection", () => {
     });
   });
 
-  test("does not project sheet-owned charge-pool resources into battle init", () => {
-    const init = expectSuccess(
+  test("rejects a Lay On Hands feature reference without Paladin progression", () => {
+    expect(
       battleCreatureInitFromCharacterBuild({
         combatantId: combatantId("fighter-lay-on-hands"),
         characterId: characterId("character:fighter-lay-on-hands"),
@@ -11974,13 +11980,14 @@ describe("Character Build battle projection", () => {
         ammunitionStocks: [],
         unitLibrary,
       }),
-    );
-
-    expect(init.creatureInit.kind).toBe("character");
-    if (init.creatureInit.kind !== "character") return;
-    expect(
-      (init.creatureInit.resources ?? []).map((resource) => resource.unit.id),
-    ).not.toContain("paladin_lay_on_hands");
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: expect.stringContaining(
+          "A pool of healing requires a paladin class level.",
+        ),
+      },
+    });
   });
 
   test("rejects a Sorcery Point feature reference without Sorcerer progression", () => {

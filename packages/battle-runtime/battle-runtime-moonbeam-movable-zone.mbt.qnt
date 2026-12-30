@@ -1,222 +1,222 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
+
+// Replays the Moonbeam core against production battles. One step is one act, one
+// report of the table or one answer, so a trace stops at every question.
+//
+// Every outcome comes from the core, whose header names the rules that it leaves
+// out. This module only opens the battle and draws the choices.
+//
+// Also out of scope: damage to a creature that is already at 0 Hit Points, and
+// its Death Saving Throws.
 
 module battleRuntimeMoonbeamMovableZoneMbt {
   import battleRuntimeMoonbeamMovableZone.* from "./battle-runtime-moonbeam-movable-zone"
-  import battleRuntimeMoonbeamFacts.* from "./battle-runtime-moonbeam-facts"
-  import battleRuntimeShapeShifting.* from "./battle-runtime-shape-shifting"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
 
-  var qActionAvailable: bool
-  var qZoneActive: bool
-  var qZoneDamageDice: int
-  var qZoneDurationTicks: int
-  var qZoneRepositionMaxMoveFeet: int
-  var qZoneSavedThisTurn: bool
-  var qSlotLedgerLevel: int
-  var qSlotsRemaining: int
-  var qSlotSpellCastThisTurn: bool
-  var qTargetHitPoints: int
-  var qTargetHitPointMaximum: int
-  var qTargetTemporaryHitPoints: int
-  var qTargetDead: bool
-  var qTargetUnconscious: bool
-  var qTargetShapeShift: MoonbeamTargetShapeShiftState
+  var qBattle: MoonbeamBattle
+  // What the battle offers between two questions.
+  var qCastLevels: Set[int]
+  var qCanMove: bool
+  var qEndsTurnInBeam: bool
+  var qCanTakeBeastForm: bool
+  var qCanLeaveBeastForm: bool
+  // The last step moved the beam too far.
+  var qRefusedTooFar: bool
+  // Scenario bound only: in half of the traces the caster keeps its beam and
+  // stays out of it, so that the beam meets the others in several rounds.
+  var qCalm: bool
 
-  pure def moonbeamMovableZoneState(
-    actionAvailable: bool,
-    zoneActive: bool,
-    zoneDamageDice: int,
-    zoneDurationTicks: int,
-    zoneRepositionMaxMoveFeet: int,
-    zoneSavedThisTurn: bool,
-    slotLedgerLevel: int,
-    slotsRemaining: int,
-    slotSpellCastThisTurn: bool,
-    targetHitPoints: int,
-    targetHitPointMaximum: int,
-    targetTemporaryHitPoints: int,
-    targetDead: bool,
-    targetUnconscious: bool,
-    targetShapeShift: MoonbeamTargetShapeShiftState,
-  ): MoonbeamMovableZoneState = {
-    actionAvailable: actionAvailable,
-    zone:
-      if (zoneActive)
-        MoonbeamZoneActive({
-          damageDice: zoneDamageDice,
-          durationTicks: zoneDurationTicks,
-          repositionMaxMoveFeet: zoneRepositionMaxMoveFeet,
-          savedThisTurn: zoneSavedThisTurn,
-        })
-      else
-        MoonbeamZoneAbsent,
-    slotLedger: {
-      slotLevel: slotLedgerLevel,
-      slotsRemaining: slotsRemaining,
-    },
-    slotSpellCastThisTurn: slotSpellCastThisTurn,
-    targetVitals: {
-      kind: MonsterCreature,
-      hitPoints: targetHitPoints,
-      hitPointMaximum: targetHitPointMaximum,
-      temporaryHitPoints: targetTemporaryHitPoints,
-      dead: targetDead,
-      unconscious: targetUnconscious,
-    },
-    targetShapeShift: targetShapeShift,
+  // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
+  pure val SPELL_SAVE_DC: int = 8 + 3 + 2
+  // classes.md:3533: a Druid of this level uses Wild Shape twice.
+  pure val DRUID_LEVEL: int = 2
+  pure val WILD_SHAPE_USES: int = 2
+  pure val HIT_POINT_MAXIMUM: int = 100
+  // The highest slot can deal more than 60, which reaches the highest DC to
+  // keep Concentration.
+  pure val SLOT_LEVELS: Set[int] = Set(2, 3, 4, 9)
+
+  pure def openingVitals(hitPoints: int): CreatureVitals = {
+    kind: PlayerCharacter,
+    hitPoints: hitPoints,
+    hitPointMaximum: HIT_POINT_MAXIMUM,
+    temporaryHitPoints: 0,
+    dead: false,
+    unconscious: false,
   }
 
-  pure def currentMoonbeamMovableZoneState: MoonbeamMovableZoneState =
-    moonbeamMovableZoneState(
-      qActionAvailable,
-      qZoneActive,
-      qZoneDamageDice,
-      qZoneDurationTicks,
-      qZoneRepositionMaxMoveFeet,
-      qZoneSavedThisTurn,
-      qSlotLedgerLevel,
-      qSlotsRemaining,
-      qSlotSpellCastThisTurn,
-      qTargetHitPoints,
-      qTargetHitPointMaximum,
-      qTargetTemporaryHitPoints,
-      qTargetDead,
-      qTargetUnconscious,
-      qTargetShapeShift,
-    )
-
-  action recordNextState(nextState: MoonbeamMovableZoneState): bool = all {
-    qActionAvailable' = nextState.actionAvailable,
-    qZoneActive' = match nextState.zone {
-      | MoonbeamZoneAbsent => false
-      | MoonbeamZoneActive(_) => true
-    },
-    qZoneDamageDice' = match nextState.zone {
-      | MoonbeamZoneAbsent => 0
-      | MoonbeamZoneActive(zone) => zone.damageDice
-    },
-    qZoneDurationTicks' = match nextState.zone {
-      | MoonbeamZoneAbsent => 0
-      | MoonbeamZoneActive(zone) => zone.durationTicks
-    },
-    qZoneRepositionMaxMoveFeet' = match nextState.zone {
-      | MoonbeamZoneAbsent => 0
-      | MoonbeamZoneActive(zone) => zone.repositionMaxMoveFeet
-    },
-    qZoneSavedThisTurn' = match nextState.zone {
-      | MoonbeamZoneAbsent => false
-      | MoonbeamZoneActive(zone) => zone.savedThisTurn
-    },
-    qSlotLedgerLevel' = nextState.slotLedger.slotLevel,
-    qSlotsRemaining' = nextState.slotLedger.slotsRemaining,
-    qSlotSpellCastThisTurn' = nextState.slotSpellCastThisTurn,
-    qTargetHitPoints' = nextState.targetVitals.hitPoints,
-    qTargetHitPointMaximum' = nextState.targetVitals.hitPointMaximum,
-    qTargetTemporaryHitPoints' = nextState.targetVitals.temporaryHitPoints,
-    qTargetDead' = nextState.targetVitals.dead,
-    qTargetUnconscious' = nextState.targetVitals.unconscious,
-    qTargetShapeShift' = nextState.targetShapeShift,
+  action become(
+    battle: MoonbeamBattle,
+    refusedTooFar: bool,
+    calm: bool,
+  ): bool = all {
+    qBattle' = battle,
+    qCastLevels' = moonbeamCastLevels(battle),
+    qCanMove' = canMoveMoonbeam(battle),
+    qEndsTurnInBeam' = endsTurnInMoonbeam(battle),
+    qCanTakeBeastForm' = canTakeBeastForm(battle),
+    qCanLeaveBeastForm' = canLeaveBeastForm(battle),
+    qRefusedTooFar' = refusedTooFar,
+    qCalm' = calm,
   }
+
+  action play(battle: MoonbeamBattle): bool =
+    become(battle, false, qCalm)
 
   action init = {
-    nondet slotLedgerLevel = moonbeamMinimumSlotLevel.to(4).oneOf()
+    nondet casterHitPoints = Set(10, 40, 100).oneOf()
+    nondet druidHitPoints = Set(15, 40, 100).oneOf()
+    nondet bystanderHitPoints = Set(5, 40, 100).oneOf()
+    nondet calm = Set(true, false).oneOf()
+    become(
+      {
+        acting: MoonbeamCaster,
+        actionAvailable: true,
+        bonusActionAvailable: true,
+        spellSaveDc: SPELL_SAVE_DC,
+        slotLevels: SLOT_LEVELS,
+        beam: NoMoonbeam,
+        question: NoMoonbeamQuestion,
+        caster: openingVitals(casterHitPoints),
+        druid: openingVitals(druidHitPoints),
+        bystander: openingVitals(bystanderHitPoints),
+        druidLevel: DRUID_LEVEL,
+        wildShapeUses: WILD_SHAPE_USES,
+        inBeastForm: false,
+      },
+      false,
+      calm,
+    )
+  }
+
+  action doCast = {
+    nondet slotLevel = qCastLevels.oneOf()
     all {
-      qActionAvailable' = true,
-      qZoneActive' = false,
-      qZoneDamageDice' = 0,
-      qZoneDurationTicks' = 0,
-      qZoneRepositionMaxMoveFeet' = 0,
-      qZoneSavedThisTurn' = false,
-      qSlotLedgerLevel' = slotLedgerLevel,
-      qSlotsRemaining' = 1,
-      qSlotSpellCastThisTurn' = false,
-      qTargetHitPoints' = 20,
-      qTargetHitPointMaximum' = 20,
-      qTargetTemporaryHitPoints' = 0,
-      qTargetDead' = false,
-      qTargetUnconscious' = false,
-      qTargetShapeShift' = MoonbeamTargetUnsuppressed({ shapeShift: TrueForm }),
+      not(qCalm and moonbeamShines(qBattle)),
+      play(castMoonbeam(qBattle, slotLevel)),
     }
   }
 
-  action doCastMoonbeam = {
-    nondet slotLevel = moonbeamMinimumSlotLevel.to(4).oneOf()
+  action doBeginMove = all {
+    qCanMove,
+    play(beginMoonbeamMovement(qBattle)),
+  }
+
+  action doAnswerMove = {
+    nondet moveFeet = Set(1, 30, 60, 61, 120).oneOf()
     all {
-      recordNextState(resolveMoonbeamCast(currentMoonbeamMovableZoneState, slotLevel)),
+      match qBattle.question {
+        | MoonbeamMovementQuestion(_) => true
+        | _ => false
+      },
+      become(
+        moveMoonbeam(qBattle, moveFeet),
+        not(moonbeamMovementAccepted(moveFeet)),
+        qCalm,
+      ),
     }
   }
 
-  action doMoonbeamSave = {
-    nondet savingThrowSucceeded = Set(true, false).oneOf()
-    nondet rolledDamage = 0.to(40).oneOf()
-    nondet trigger = Set(
-      MoonbeamAppearsInArea,
-      MoonbeamAreaMovesIntoSpace,
-      MoonbeamEntersArea,
-      MoonbeamEndsTurnInArea,
-    ).oneOf()
+  action doEndTurnInBeam = all {
+    qEndsTurnInBeam,
+    not(qCalm and qBattle.acting == MoonbeamCaster),
+    moonbeamStanding(qBattle, qBattle.acting),
+    play(beginMoonbeamSave(qBattle)),
+  }
+
+  action doAnswerSavingThrow = {
+    nondet succeeded = Set(true, false).oneOf()
     all {
-      recordNextState(resolveMoonbeamSave(
-        currentMoonbeamMovableZoneState,
-        trigger,
-        {
-          savingThrowSucceeded: savingThrowSucceeded,
-          rolledDamage: rolledDamage,
-          moveFeet: 0,
-        },
-      )),
+      match qBattle.question {
+        | MoonbeamSaveQuestion(_) => true
+        | _ => false
+      },
+      play(answerMoonbeamSave(qBattle, succeeded)),
     }
   }
 
-  action doReposition = {
-    nondet moveFeet = 0.to(61).oneOf()
-    all {
-      recordNextState(resolveMoonbeamReposition(currentMoonbeamMovableZoneState, moveFeet)),
+  action doAnswerDamage = {
+    nondet firstDie = 1.to(10).oneOf()
+    nondet otherDice = 1.to(10).oneOf()
+    match qBattle.question {
+      | MoonbeamDamageQuestion(asked) =>
+          play(answerMoonbeamDamage(qBattle, firstDie + (asked.dice - 1) * otherDice))
+      | _ => all { false, play(qBattle) }
     }
   }
 
-  action doBeginLaterTurn = all {
-    recordNextState(beginMoonbeamLaterTurn(currentMoonbeamMovableZoneState)),
+  action doAnswerConcentration = {
+    nondet succeeded = Set(true, false).oneOf()
+    all {
+      match qBattle.question {
+        | MoonbeamConcentrationQuestion(_) => true
+        | _ => false
+      },
+      play(answerMoonbeamConcentration(qBattle, succeeded)),
+    }
   }
 
-  action doResetSavedThisTurn = all {
-    recordNextState(resetMoonbeamSavedThisTurn(currentMoonbeamMovableZoneState)),
+  action doTakeBeastForm = all {
+    qCanTakeBeastForm,
+    play(takeBeastForm(qBattle)),
   }
 
-  action doCylinderExit = all {
-    recordNextState(resolveMoonbeamCylinderExit(currentMoonbeamMovableZoneState)),
+  action doLeaveBeastForm = all {
+    qCanLeaveBeastForm,
+    play(leaveBeastForm(qBattle)),
   }
 
-  action doSpellCleanup = all {
-    recordNextState(resolveMoonbeamSpellCleanup(currentMoonbeamMovableZoneState)),
+  action doDruidLeavesBeam = all {
+    moonbeamActs(qBattle, MoonbeamDruid),
+    druidHeldInTrueForm(qBattle),
+    play(druidLeavesMoonbeam(qBattle)),
   }
 
-  action doShapeShift = all {
-    if (qTargetShapeShift == MoonbeamTargetSuppressedTrueForm)
-      recordNextState(currentMoonbeamMovableZoneState)
-    else
-      recordNextState({
-        ...currentMoonbeamMovableZoneState,
-        targetShapeShift: MoonbeamTargetUnsuppressed({
-          shapeShift: SpellEffectShapeShifted({
-            source: {
-              sourceCombatantId: "synthetic_shape_caster",
-              sourceSpellId: "synthetic_shape_spell",
-            },
-            replacementForm: syntheticLargeFastFormFacts,
-          }),
-        }),
-      }),
+  // rules-glossary.md:453: "at any time". The battle offers it on the caster's
+  // own turn only (issue #1540).
+  action doEndConcentration = all {
+    not(qCalm),
+    moonbeamActs(qBattle, MoonbeamCaster),
+    moonbeamShines(qBattle),
+    play(endMoonbeamConcentration(qBattle)),
   }
 
+  // The turn ends outside the Cylinder, so a standing Druid whom it still holds
+  // has to leave first (doDruidLeavesBeam) or make the save. Scenario bound
+  // only: the caster doesn't let a turn pass that could bring a beam.
+  action doEndTurn = all {
+    qBattle.question == NoMoonbeamQuestion,
+    qCastLevels == Set() or moonbeamShines(qBattle),
+    not(moonbeamActs(qBattle, MoonbeamDruid) and druidHeldInTrueForm(qBattle)),
+    play(endMoonbeamTurn(qBattle)),
+  }
+
+  // Quint picks among the enabled branches. The acts that need a beam stand here
+  // more than once, or turns would mostly pass without them.
   action step = any {
-    doCastMoonbeam,
-    doMoonbeamSave,
-    doBeginLaterTurn,
-    doReposition,
-    doResetSavedThisTurn,
-    doCylinderExit,
-    doSpellCleanup,
-    doShapeShift,
+    doCast,
+    doBeginMove,
+    doBeginMove,
+    doBeginMove,
+    doAnswerMove,
+    doEndTurnInBeam,
+    doEndTurnInBeam,
+    doEndTurnInBeam,
+    doAnswerSavingThrow,
+    doAnswerDamage,
+    doAnswerConcentration,
+    doTakeBeastForm,
+    doTakeBeastForm,
+    doTakeBeastForm,
+    doLeaveBeastForm,
+    doDruidLeavesBeam,
+    doDruidLeavesBeam,
+    doDruidLeavesBeam,
+    doDruidLeavesBeam,
+    doDruidLeavesBeam,
+    doDruidLeavesBeam,
+    doEndConcentration,
+    doEndTurn,
   }
 }

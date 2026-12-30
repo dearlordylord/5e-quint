@@ -5,6 +5,7 @@ module battleRuntimeLightShieldReactionResolutionTests {
   import battleRuntimeLightSpellLifecycle.* from "./battle-runtime-light-spell-lifecycle"
   import battleRuntimeLightSpellAttacks.* from "./battle-runtime-light-spell-attacks"
   import battleRuntimeLightShieldReactionResolution.* from "./battle-runtime-light-shield-reaction-resolution"
+  import battleRuntimeLightEmitters.* from "./battle-runtime-light-emitters"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
 
@@ -24,10 +25,12 @@ module battleRuntimeLightShieldReactionResolutionTests {
       assert(not(taken.goblin.reactionAvailable)),
       assert(taken.goblin.hp == 10),
       assert(not(taken.actionAvailable)),
+      assert(activeEffectsContainProduceFlameHeldLight(taken.fighter.activeEffects)),
       assert(declined.interruptStack == []),
       assert(declined.goblin.reactionAvailable),
       assert(declined.goblin.hp == 5),
       assert(not(declined.actionAvailable)),
+      assert(activeEffectsContainProduceFlameHeldLight(declined.fighter.activeEffects)),
     }
   }
 

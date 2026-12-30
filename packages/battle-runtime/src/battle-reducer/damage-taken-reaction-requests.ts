@@ -1,6 +1,7 @@
 // What a question that brings damage asks the table for the damage-taken
 // Reactions of the creatures it can damage (Retaliation, Hellish Rebuke). The
 // engine has no positions, so without these facts no such Reaction is offered.
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleDamageTakenReactionRequest,
   BattleExecutableSpellInvocation,
@@ -15,12 +16,13 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import type { DamageTakenReactionCandidate } from "./damage-taken-reaction-trigger-match.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 
 /**
  * The damage-taken trigger of a binding that grants a Retaliation-style
@@ -37,7 +39,10 @@ export function retaliationReactionAttackTrigger({
     : null;
 }
 
-/** The damage-taken Reactions the creature could take now. */
+/**
+ * The damage-taken Reactions the creature could take now. Each is an attack or
+ * a spell, so a misty cloud has none.
+ */
 function damageTakenReactions(
   state: BattleState,
   reactorId: CombatantId,
@@ -45,7 +50,8 @@ function damageTakenReactions(
   const reactor = state.combatants.get(reactorId);
   if (
     !isCharacterBattleCreatureState(reactor) ||
-    !combatantCanTakeReactions(state, reactor)
+    !combatantCanTakeReactions(state, reactor) ||
+    creatureIsMistCloud(reactor)
   ) {
     return [];
   }
@@ -82,6 +88,12 @@ function damageTakenReactions(
   return [...attacks, ...spells];
 }
 
+type PossibleDamage = {
+  readonly damageSourceId: CombatantId;
+  readonly damagedIds: readonly CombatantId[];
+  readonly distanceIsAsked: boolean;
+};
+
 /**
  * The request for the facts that would let a creature react to the damage. A
  * question that asks for the exact distance settles a trigger that needs no
@@ -89,35 +101,78 @@ function damageTakenReactions(
  */
 export function damageTakenReactionRequestsField(
   state: BattleState,
-  input: {
-    readonly damageSourceId: CombatantId;
-    readonly damagedIds: readonly CombatantId[];
-    readonly distanceIsAsked: boolean;
-  },
+  ...damages: readonly PossibleDamage[]
 ): {
   readonly damageTakenReactionRequests?: readonly [
     BattleDamageTakenReactionRequest,
     ...BattleDamageTakenReactionRequest[],
   ];
 } {
-  const { damageSourceId, damagedIds, distanceIsAsked } = input;
   return nonEmptyArrayProperty(
     "damageTakenReactionRequests",
-    damagedIds
-      .filter((damagedId) => damagedId !== damageSourceId)
-      .flatMap((damagedId) => damageTakenReactions(state, damagedId))
-      .filter(
-        ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,
-      )
-      .map(({ trigger, reactorId, sourceProcedureRef }) => ({
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId,
-        damageSourceId,
-        sourceProcedureRef,
-        rangeFeet: trigger.rangeFeet,
-        requiresVisibleSource: trigger.requiresVisibleSource,
-      })),
+    damages.flatMap(({ damageSourceId, damagedIds, distanceIsAsked }) =>
+      damagedIds
+        .filter(
+          (damagedId) =>
+            damagedId !== damageSourceId &&
+            !barrierSeparates(state, damagedId, damageSourceId),
+        )
+        .flatMap((damagedId) => damageTakenReactions(state, damagedId))
+        .filter(
+          ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,
+        )
+        .map(({ trigger, reactorId, sourceProcedureRef }) => ({
+          kind: "damageSourceWithinReactionRange" as const,
+          reactorId,
+          damageSourceId,
+          sourceProcedureRef,
+          rangeFeet: trigger.rangeFeet,
+          requiresVisibleSource: trigger.requiresVisibleSource,
+        })),
+    ),
   );
+}
+
+/**
+ * The damage that an attack can bring: to its target, and back to the attacker
+ * from a target whose spell answers a melee hit, such as Fire Shield.
+ */
+export function attackDamageTakenReactionRequestsField(
+  state: BattleState,
+  input: {
+    readonly attackerId: CombatantId;
+    readonly targetIds: readonly CombatantId[];
+    readonly isMelee: boolean;
+  },
+): ReturnType<typeof damageTakenReactionRequestsField> {
+  return damageTakenReactionRequestsField(
+    state,
+    ...possibleAttackDamage(state, { ...input, distanceIsAsked: true }),
+  );
+}
+
+function possibleAttackDamage(
+  state: BattleState,
+  {
+    attackerId,
+    targetIds,
+    isMelee,
+    distanceIsAsked,
+  }: Parameters<typeof attackDamageTakenReactionRequestsField>[1] &
+    Pick<PossibleDamage, "distanceIsAsked">,
+): readonly PossibleDamage[] {
+  const dealsDamageBack = (id: CombatantId) =>
+    state.combatants
+      .get(id)
+      ?.activeEffects.some(({ kind }) => kind === "meleeHitRetaliatoryDamage");
+  return [
+    { damageSourceId: attackerId, damagedIds: targetIds, distanceIsAsked },
+    ...(isMelee ? targetIds.filter(dealsDamageBack) : []).map((targetId) => ({
+      damageSourceId: targetId,
+      damagedIds: [attackerId],
+      distanceIsAsked,
+    })),
+  ];
 }
 
 /** The spells whose damage ends in a window for the Reactions to it. */
@@ -146,10 +201,16 @@ export function spellDamageTakenReactionRequestsField(
   },
 ): ReturnType<typeof damageTakenReactionRequestsField> {
   return DAMAGING_SPELL_PROCEDURES.has(input.invocation.procedure)
-    ? damageTakenReactionRequestsField(state, {
-        damageSourceId: input.casterId,
-        damagedIds: input.targetIds,
-        distanceIsAsked: input.distanceIsAsked,
-      })
+    ? damageTakenReactionRequestsField(
+        state,
+        ...possibleAttackDamage(state, {
+          attackerId: input.casterId,
+          targetIds: input.targetIds,
+          isMelee:
+            "attackKind" in input.invocation &&
+            input.invocation.attackKind === "melee_spell_attack",
+          distanceIsAsked: input.distanceIsAsked,
+        }),
+      )
     : {};
 }

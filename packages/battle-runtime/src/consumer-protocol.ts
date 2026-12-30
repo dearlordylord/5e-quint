@@ -100,6 +100,8 @@ export type {
   BattleObjectDamageDisposition,
   BattleObjectDamageOutcome,
   BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
+  BattleOpportunityAttackReactor,
   BattleCreatureSpaceTraversalMovementFact,
   BattleMovementPath,
   BattleMovementPathSegment,
@@ -184,7 +186,7 @@ export {
   battleUnitRefWithSupportProfiles,
   martialArtsAttackProjectionProfileForUnit,
   parseSupportedUnitFeatureProfile,
-  passiveArmorClassBonusProfileForUnit,
+  passiveDamageResistanceProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";

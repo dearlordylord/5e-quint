@@ -11,6 +11,18 @@ module battleRuntimePaladinSacredWeaponActivationTests {
     }
   }
 
+  run test_sacred_weapon_leaves_every_attack_of_the_attack_action = {
+    all {
+      assert(sacredWeaponAttacksLeftAfterActivation(readyState, 0) == 1),
+      assert(sacredWeaponAttacksLeftAfterActivation(readyState, 1) == 2),
+      assert(sacredWeaponAttacksLeftAfterActivation({
+        ...readyState,
+        heldWeapon: NoHeldWeapon,
+      }, 1) == 0),
+      assert(not(sacredWeaponActivationOfferedMidAttackAction(readyState))),
+    }
+  }
+
   run test_sacred_weapon_rejects_missing_resource_or_weapon = {
     val noResource = activateSacredWeapon({
       ...readyState,

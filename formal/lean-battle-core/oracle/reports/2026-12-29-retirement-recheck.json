@@ -1,0 +1,92 @@
+{
+  "formalRevision": "7612196fbb7b518899467d09fb6df22552f12ac6",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "files": 382,
+  "classification": {
+    "actual-agreement": 307,
+    "known-divergence": 74,
+    "skip": 1,
+    "new-divergence": 0,
+    "infrastructure-failure": 0
+  },
+  "staleHistoricalTexts": 3,
+  "onlyChangedRows": [
+    {
+      "case": "ask-spiritual-weapon-critical",
+      "path": "oracle/cases/ask-spiritual-weapon-critical.json",
+      "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+      "classification": "actual-agreement",
+      "actualStatus": "ok",
+      "staleKnown": false,
+      "known": null,
+      "reason": null
+    },
+    {
+      "case": "F109-magic-missile",
+      "path": "oracle/fuzz/found/F109-magic-missile.json",
+      "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+      "classification": "actual-agreement",
+      "actualStatus": "ok",
+      "staleKnown": false,
+      "known": null,
+      "reason": null
+    },
+    {
+      "case": "F82-end",
+      "path": "oracle/fuzz/found/F82-end.json",
+      "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+      "classification": "actual-agreement",
+      "actualStatus": "ok",
+      "staleKnown": false,
+      "known": null,
+      "reason": null
+    },
+    {
+      "case": "F86-cure-wounds",
+      "path": "oracle/fuzz/found/F86-cure-wounds.json",
+      "revision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+      "classification": "actual-agreement",
+      "actualStatus": "ok",
+      "staleKnown": false,
+      "known": null,
+      "reason": null
+    }
+  ],
+  "otherRowsIdentical": 378,
+  "rawLedgerSha256": {
+    "cases": "d774ae688247cf050e837f682ac262b4e3877d9dc2d234307ce4c410b51981b3",
+    "found": "69a199392e4b4e7f3316d78f4ccbe46743366a273c1b5db621d4de20ab3d785b"
+  },
+  "permanentRunnerExits": {
+    "gate": 0,
+    "f43": 0,
+    "f109": 0,
+    "f82": 0,
+    "f86": 0,
+    "cases": 1,
+    "found": 1,
+    "resource-observation": 0,
+    "compare-controls": 0,
+    "live-fuzz": 0,
+    "fixture-freeze": 0,
+    "engine-freeze": 0
+  },
+  "randomRun": {
+    "battles": 3,
+    "reached": 3,
+    "agreed": 2,
+    "byFinding": {
+      "F74": 1
+    },
+    "newBattles": 0,
+    "stuck": 0,
+    "timedOut": 0,
+    "refused": 0,
+    "steps": 32,
+    "unsupported": {}
+  },
+  "randomRunEnds": {
+    "last step": 3
+  },
+  "randomRunMeaning": "Three admitted histories reach command horizons, no native winner. This battle field does not count ended battles."
+}

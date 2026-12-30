@@ -23,19 +23,14 @@ import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import type {
@@ -73,6 +68,11 @@ import {
   blurUnitId,
   spellCasterId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const ATTACK_ROLL_MODES = ["normal", "advantage", "disadvantage"] as const;
 type AttackRollMode = (typeof ATTACK_ROLL_MODES)[number];
@@ -133,7 +133,6 @@ const driverSchema = {
   doClearOtherAttackAdvantage: {},
   doBreakConcentration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createBlurAttackRollDefenseLifecycleDriver() {
@@ -185,7 +184,6 @@ function createBlurAttackRollDefenseLifecycleDriver() {
         state = breakBlurConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => perceptionGatedAttackRollDefenseProjection(state),
     };
   });
@@ -288,7 +286,7 @@ describe("Blur attack-roll defense lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-blur-attack-roll-defense-lifecycle.mbt.qnt",
@@ -296,9 +294,7 @@ describe("Blur attack-roll defense lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createBlurAttackRollDefenseLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: perceptionGatedAttackRollDefenseStateCheck,
       });
     },

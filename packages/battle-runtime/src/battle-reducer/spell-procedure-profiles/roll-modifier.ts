@@ -303,6 +303,7 @@ type RollModifierFailedFact =
   | "stateFilter"
   | "visibility"
   | "creatureSizeFilter"
+  | "maxCreatureSize"
   | "relativePosition"
   | "objectFilter"
   | "creatureDisposition"
@@ -563,6 +564,7 @@ type RollModifierAttachmentIssueFact = Extract<
   | "stateFilter"
   | "visibility"
   | "creatureSizeFilter"
+  | "maxCreatureSize"
   | "relativePosition"
   | "objectFilter"
   | "creatureDisposition"
@@ -586,6 +588,7 @@ function rollModifierAttachmentFailedFact(
       "stateFilter",
       "visibility",
       "creatureSizeFilter",
+      "maxCreatureSize",
       "relativePosition",
       "objectFilter",
       "creatureDisposition",
@@ -988,8 +991,14 @@ function hasExactFallbackComponentSignature(
   components: SpellMechanics["components"],
   material: OngoingRollModifierFallbackEnvelope["material"],
 ): boolean {
+  const fields =
+    material === "required" &&
+    "materialCostGp" in components &&
+    Number.isFinite(components.materialCostGp)
+      ? ["v", "s", "m", "materialCostGp"]
+      : ["v", "s", "m"];
   return (
-    hasExactFields(components, ["v", "s", "m"]) &&
+    hasExactFields(components, fields) &&
     components.v === true &&
     components.s === true &&
     (material === "none"
@@ -2427,7 +2436,6 @@ function resolveRollModifier(
   return completeSpellActiveEffectCast({
     resolution: input,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
     applyEffect: (state) =>
       effectSelection.selection.kind === "sameForTargets"
         ? applyRollModifierEffect(

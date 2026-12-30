@@ -221,35 +221,14 @@
   [ { coinsGp = 7
     , id = "option_a"
     , items = Some
-      [ { itemName = "Studded Leather Armor"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Scimitar"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Shortsword"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Longbow"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Arrows", kind = "draft_owned_item", quantity = Some 20 }
-      , { itemName = "Quiver"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Druidic Focus (sprig of mistletoe)"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Explorer's Pack"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
+      [ { itemName = Some "Studded Leather Armor", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_scimitar" }
+      , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_shortsword" }
+      , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_longbow" }
+      , { itemName = Some "Arrows", kind = "draft_owned_item", quantity = Some 20, unitId = None Text }
+      , { itemName = Some "Quiver", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = Some "Druidic Focus (sprig of mistletoe)", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = Some "Explorer's Pack", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
       ]
     , kind = "item_bundle"
     }
@@ -257,7 +236,7 @@
     , id = "option_b"
     , items =
         None
-          (List { itemName : Text, kind : Text, quantity : Optional Natural })
+          (List { itemName : Optional Text, kind : Text, quantity : Optional Natural, unitId : Optional Text })
     , kind = "coin_grant"
     }
   ]

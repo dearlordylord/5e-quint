@@ -1,0 +1,8 @@
+{
+  "about": "Multiattack is one Bite and one Claw. The Claw knocks Prone up to Large.",
+  "roster": [
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 25},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "party"}
+  ],
+  "inputs": ["multiattack", "claw-again ogre", "d20 15", "dice 2", "claw-again ogre", "bite-again ogre", "d20 15 3", "dice 5", "bite-again ogre", "end", "greatclub bear", "d20 12 13", "dice 1 1"]
+}

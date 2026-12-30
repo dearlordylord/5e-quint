@@ -328,6 +328,7 @@ function translatingPersistentAreaOperationRole(
       "on_attached_spends_action",
       "on_affected_creature_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,
@@ -971,12 +972,7 @@ function translatingPersistentAreaSaveGateDamageAmount(
 function resolveNarrowedTranslatingPersistentAreaAreaHazard(
   input: TranslatingPersistentAreaAreaHazardResolveInput,
 ): BattleResolutionResult {
-  return resolveTranslatingPersistentAreaAreaHazardSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveTranslatingPersistentAreaAreaHazardSpellAct(input);
 }
 
 export function resolveTranslatingPersistentAreaAreaHazard(

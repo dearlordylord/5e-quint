@@ -11,10 +11,12 @@ import {
   AttackBonus,
   DifficultyClass,
   MovementFeet,
+  difficultyClass,
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
+  CastingTime,
   DcSource,
   Duration,
   Range,
@@ -67,12 +69,35 @@ export function castingSaveDc(
     : spellDc;
 }
 
+/**
+ * What a character's casting source makes its spell save DC, before a feature
+ * raises it for a while in battle: the DC that a magic item prints, or else the
+ * one of the character's own spellcasting, if it has any.
+ */
+export function characterCastingSaveDc(
+  castingSource: CharacterSpellCastingSource,
+  proficiencyBonus: number | undefined,
+): DifficultyClass | null {
+  if (
+    castingSource.tag === "spellAccess" &&
+    castingSource.printedSaveDc !== undefined
+  )
+    return castingSource.printedSaveDc;
+  return proficiencyBonus === undefined
+    ? null
+    : difficultyClass(
+        8 + Number(castingSource.abilityModifier) + proficiencyBonus,
+      );
+}
+
 /** Spell Definition facts carried across the admission/execution boundary. */
 export type SpellDefinitionRuleFacts = {
   readonly level: SpellLevel;
   readonly school: SpellSchool;
   readonly range: Range;
   readonly duration: Duration;
+  /** The casting time of a spell that takes a minute or more to cast. */
+  readonly longCastingTime?: LongCastingTime;
   readonly components: {
     readonly verbal: boolean;
     readonly somatic: boolean;
@@ -152,17 +177,26 @@ export function spellRuleExecutionFactsWithCastingSource(
   return { ...definition, castingSource };
 }
 
-type ShortCastingTime = Exclude<
-  typeof CastingTimeSchema.Type,
+export type LongCastingTime = Extract<
+  CastingTime,
   { readonly kind: "minutes" | "hours" }
 >;
+export function isLongCastingTime(
+  value: CastingTime,
+): value is LongCastingTime {
+  return value.kind === "minutes" || value.kind === "hours";
+}
+const LongCastingTimeSchema = Schema.refine<
+  typeof CastingTimeSchema,
+  LongCastingTime
+>(isLongCastingTime)(CastingTimeSchema);
+type ShortCastingTime = Exclude<CastingTime, LongCastingTime>;
 const ShortCastingTimeSchema = Schema.refine<
   typeof CastingTimeSchema,
   ShortCastingTime
->(
-  (value): value is ShortCastingTime =>
-    value.kind !== "minutes" && value.kind !== "hours",
-)(CastingTimeSchema);
+>((value): value is ShortCastingTime => !isLongCastingTime(value))(
+  CastingTimeSchema,
+);
 const StatBlockCastingSourceFields = {
   tag: Schema.Literal("statBlock"),
   invocationRef: StatBlockSpellInvocationRefSchema,
@@ -208,6 +242,7 @@ export const SpellDefinitionRuleFactsSchema = Schema.Struct({
   school: SpellSchoolSchema,
   range: RangeSchema,
   duration: DurationSchema,
+  longCastingTime: Schema.optionalKey(LongCastingTimeSchema),
   components: Schema.Struct({
     verbal: Schema.Boolean,
     somatic: Schema.Boolean,

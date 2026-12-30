@@ -48,8 +48,12 @@ import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts"
 
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
-import { spellTargetHole, spellTargetIsLegal } from "../spells-targeting.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
+import {
+  spellTargetHole,
+  spellTargetIsLegal,
+  spellTargetRefusal,
+} from "../spells-targeting.ts";
 import { willingCreatureTargetSelection } from "../spells-profiles-support.ts";
 import type {
   SpellAdmissionContext,
@@ -159,7 +163,7 @@ export type PersistentArmorEffectMechanicsFacts = Omit<
   readonly ability: "dex";
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for PersistentArmorEffectFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for PersistentArmorEffectFailedFact.
 const PERSISTENT_ARMOR_EFFECT_FAILED_FACTS = [
   "level",
   "school",
@@ -1045,7 +1049,14 @@ function resolvePersistentArmorEffect(
     return invalidResult(
       originalState,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        originalState,
+        input.actorId,
+        input.fillSet.targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1070,11 +1081,9 @@ function resolvePersistentArmorEffect(
     input.fillSet.targetId,
     input.invocation,
   );
-  return spendSpellCastResources({
+  return spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: originalState,
     startConcentration: false,
   });
 }

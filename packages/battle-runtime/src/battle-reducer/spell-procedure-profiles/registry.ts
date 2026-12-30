@@ -15,13 +15,21 @@ import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-atta
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
 import { meleeHitRetaliatoryDamageProfile } from "./melee-hit-retaliatory-damage.ts";
+import { turnEndEtherealPhaseProfile } from "./turn-end-ethereal-phase.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
+import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
+import { soundlessAreaProfile } from "./soundless-area.ts";
+import { movementCostAreaProfile } from "./movement-cost-area.ts";
+import { illusoryImageProfile } from "./illusory-image.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
+import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
 import { saveGatedCurseProfile } from "./save-gated-curse.ts";
+import { saveGatedPhantasmProfile } from "./save-gated-phantasm.ts";
+import { saveGatedShapeShiftProfile } from "./save-gated-shape-shift.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -47,8 +55,10 @@ import { saveGatedConditionWithRepeatProfile } from "./staged-save-condition.ts"
 import { saveGatedAreaControlProfile } from "./area-control-condition.ts";
 import { fixedCostMovementReplacementProfile } from "./fixed-cost-movement-replacement.ts";
 import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
+import { enclosingBarrierProfile } from "./enclosing-barrier.ts";
 import { makeStableProfile } from "./make-stable.ts";
 import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
+import { curseRemovalProfile } from "./curse-removal.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -63,6 +73,7 @@ import { ongoingSpellEndProfile } from "./ongoing-spell-end.ts";
 import { persistentArmorEffectProfile } from "./persistent-armor-effect.ts";
 import { repeatedDamageAllocationProfile } from "./repeated-damage-allocation.ts";
 import { rollModifierProfile } from "./roll-modifier.ts";
+import { sunlightEmissionProfile } from "./sunlight-emission.ts";
 import { targetingSaveInterdictionProfile } from "./targeting-save-interdiction.ts";
 import { saveGatedAttackRollAdvantageProfile } from "./save-gated-attack-roll-advantage.ts";
 import { saveGatedConditionImmunityProfile } from "./save-gated-condition-immunity.ts";
@@ -72,6 +83,9 @@ import { scalarBuffProfile } from "./scalar-buff.ts";
 import { seeInvisibleObserverSightProfile } from "./see-invisible-observer-sight.ts";
 import { selfTransformationModeProfile } from "./self-transformation-mode.ts";
 import { selfTeleportProfile } from "./self-teleport.ts";
+import { creatureReanimationProfile } from "./creature-reanimation.ts";
+import { creatureSummoningProfile } from "./creature-summoning.ts";
+import { accompaniedTeleportationProfile } from "./accompanied-teleportation.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
 import { stagedSaveConditionProfile } from "./hit-point-budget-condition-admission.ts";
 import { persistentAreaSaveCompositeProfile } from "./persistent-area-save-composite.ts";
@@ -386,6 +400,13 @@ const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
   registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
     reviveDeadCreatureProfile,
   );
+type CurseRemovalRegistration = RegisteredProfileDeclaration<
+  typeof curseRemovalProfile
+>;
+const curseRemovalRegistration: CurseRemovalRegistration =
+  registeredSpellProcedureDeclaration<typeof curseRemovalProfile>(
+    curseRemovalProfile,
+  );
 
 type HeldLightRegistration = RegisteredProfileDeclaration<
   typeof heldLightProfile
@@ -498,12 +519,36 @@ const unhinderedMovementRegistration: UnhinderedMovementRegistration =
     unhinderedMovementProfile,
   );
 
+type MistCloudFormRegistration = RegisteredProfileDeclaration<
+  typeof mistCloudFormProfile
+>;
+const mistCloudFormRegistration: MistCloudFormRegistration =
+  registeredSpellProcedureDeclaration<typeof mistCloudFormProfile>(
+    mistCloudFormProfile,
+  );
+
 type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
   typeof saveGatedCurseProfile
 >;
 const saveGatedCurseRegistration: SaveGatedCurseRegistration =
   registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
     saveGatedCurseProfile,
+  );
+
+type SaveGatedPhantasmRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedPhantasmProfile
+>;
+const saveGatedPhantasmRegistration: SaveGatedPhantasmRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedPhantasmProfile>(
+    saveGatedPhantasmProfile,
+  );
+
+type SaveGatedShapeShiftRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedShapeShiftProfile
+>;
+const saveGatedShapeShiftRegistration: SaveGatedShapeShiftRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedShapeShiftProfile>(
+    saveGatedShapeShiftProfile,
   );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
@@ -529,6 +574,14 @@ type MeleeHitRetaliatoryDamageRegistration = RegisteredProfileDeclaration<
 const meleeHitRetaliatoryDamageRegistration: MeleeHitRetaliatoryDamageRegistration =
   registeredSpellProcedureDeclaration<typeof meleeHitRetaliatoryDamageProfile>(
     meleeHitRetaliatoryDamageProfile,
+  );
+
+type TurnEndEtherealPhaseRegistration = RegisteredProfileDeclaration<
+  typeof turnEndEtherealPhaseProfile
+>;
+const turnEndEtherealPhaseRegistration: TurnEndEtherealPhaseRegistration =
+  registeredSpellProcedureDeclaration<typeof turnEndEtherealPhaseProfile>(
+    turnEndEtherealPhaseProfile,
   );
 
 type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
@@ -595,6 +648,14 @@ const controlledVerticalSuspensionRegistration: ControlledVerticalSuspensionRegi
     typeof controlledVerticalSuspensionProfile
   >(controlledVerticalSuspensionProfile);
 
+type EnclosingBarrierRegistration = RegisteredProfileDeclaration<
+  typeof enclosingBarrierProfile
+>;
+const enclosingBarrierRegistration: EnclosingBarrierRegistration =
+  registeredSpellProcedureDeclaration<typeof enclosingBarrierProfile>(
+    enclosingBarrierProfile,
+  );
+
 type ScalarBuffRegistration = RegisteredProfileDeclaration<
   typeof scalarBuffProfile
 >;
@@ -640,6 +701,30 @@ type SelfTeleportRegistration = RegisteredProfileDeclaration<
 const selfTeleportRegistration: SelfTeleportRegistration =
   registeredSpellProcedureDeclaration<typeof selfTeleportProfile>(
     selfTeleportProfile,
+  );
+
+type CreatureSummoningRegistration = RegisteredProfileDeclaration<
+  typeof creatureSummoningProfile
+>;
+const creatureSummoningRegistration: CreatureSummoningRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureSummoningProfile>(
+    creatureSummoningProfile,
+  );
+
+type CreatureReanimationRegistration = RegisteredProfileDeclaration<
+  typeof creatureReanimationProfile
+>;
+const creatureReanimationRegistration: CreatureReanimationRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureReanimationProfile>(
+    creatureReanimationProfile,
+  );
+
+type AccompaniedTeleportationRegistration = RegisteredProfileDeclaration<
+  typeof accompaniedTeleportationProfile
+>;
+const accompaniedTeleportationRegistration: AccompaniedTeleportationRegistration =
+  registeredSpellProcedureDeclaration<typeof accompaniedTeleportationProfile>(
+    accompaniedTeleportationProfile,
   );
 
 type SelfTransformationModeRegistration = RegisteredProfileDeclaration<
@@ -873,6 +958,46 @@ const magicalDarknessPointOriginRegistration: MagicalDarknessPointOriginRegistra
     magicalDarknessPointOriginProfile,
   );
 
+type CreatureTypeWardedAreaRegistration = RegisteredProfileDeclaration<
+  typeof creatureTypeWardedAreaProfile
+>;
+const creatureTypeWardedAreaRegistration: CreatureTypeWardedAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof creatureTypeWardedAreaProfile>(
+    creatureTypeWardedAreaProfile,
+  );
+
+type SunlightEmissionRegistration = RegisteredProfileDeclaration<
+  typeof sunlightEmissionProfile
+>;
+const sunlightEmissionRegistration: SunlightEmissionRegistration =
+  registeredSpellProcedureDeclaration<typeof sunlightEmissionProfile>(
+    sunlightEmissionProfile,
+  );
+
+type MovementCostAreaRegistration = RegisteredProfileDeclaration<
+  typeof movementCostAreaProfile
+>;
+const movementCostAreaRegistration: MovementCostAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof movementCostAreaProfile>(
+    movementCostAreaProfile,
+  );
+
+type SoundlessAreaRegistration = RegisteredProfileDeclaration<
+  typeof soundlessAreaProfile
+>;
+const soundlessAreaRegistration: SoundlessAreaRegistration =
+  registeredSpellProcedureDeclaration<typeof soundlessAreaProfile>(
+    soundlessAreaProfile,
+  );
+
+type IllusoryImageRegistration = RegisteredProfileDeclaration<
+  typeof illusoryImageProfile
+>;
+const illusoryImageRegistration: IllusoryImageRegistration =
+  registeredSpellProcedureDeclaration<typeof illusoryImageProfile>(
+    illusoryImageProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1014,6 +1139,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
   reviveDeadCreature: reviveDeadCreatureRegistration,
+  curseRemoval: curseRemovalRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,
@@ -1031,11 +1157,15 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
   unhinderedMovement: unhinderedMovementRegistration,
+  mistCloudForm: mistCloudFormRegistration,
   saveGatedCurse: saveGatedCurseRegistration,
+  saveGatedPhantasm: saveGatedPhantasmRegistration,
+  saveGatedShapeShift: saveGatedShapeShiftRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
   meleeHitRetaliatoryDamage: meleeHitRetaliatoryDamageRegistration,
+  turnEndEtherealPhase: turnEndEtherealPhaseRegistration,
   spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,
@@ -1046,6 +1176,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   creatureSizeIncrease: creatureSizeIncreaseRegistration,
   creatureSizeDecrease: creatureSizeDecreaseRegistration,
   controlledVerticalSuspension: controlledVerticalSuspensionRegistration,
+  enclosingBarrier: enclosingBarrierRegistration,
   scalarBuff: scalarBuffRegistration,
   directHitPointRestoration: directHitPointRestorationRegistration,
   grantedAlternateActionCost: grantedAlternateActionCostRegistration,
@@ -1053,6 +1184,9 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   fallingCreatureMitigationReaction:
     fallingCreatureMitigationReactionRegistration,
   selfTeleport: selfTeleportRegistration,
+  creatureSummoning: creatureSummoningRegistration,
+  creatureReanimation: creatureReanimationRegistration,
+  accompaniedTeleportation: accompaniedTeleportationRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,
   repeatableAreaSaveDamage: repeatableAreaSaveDamageRegistration,
@@ -1086,6 +1220,11 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     persistentAreaSaveConditionEscapeRegistration,
   persistentAreaSaveComposite: persistentAreaSaveCompositeRegistration,
   magicalDarknessPointOrigin: magicalDarknessPointOriginRegistration,
+  creatureTypeWardedArea: creatureTypeWardedAreaRegistration,
+  sunlightEmission: sunlightEmissionRegistration,
+  soundlessArea: soundlessAreaRegistration,
+  movementCostArea: movementCostAreaRegistration,
+  illusoryImage: illusoryImageRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

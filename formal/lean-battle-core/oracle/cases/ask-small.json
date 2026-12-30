@@ -1,0 +1,34 @@
+{
+ "about": "A Small bandit: a Large ogre is two sizes above it and cannot be shoved, a Medium one can.",
+ "roster": [
+  {
+   "id": "bandit",
+   "sheet": "srd-bandit",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "choice": "small"
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "party"
+  },
+  {
+   "id": "tough",
+   "sheet": "srd-tough",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "shove-prone ogre",
+  [
+   "shove-prone tough",
+   "d20 1"
+  ],
+  "end"
+ ]
+}

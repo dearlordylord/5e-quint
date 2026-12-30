@@ -1,0 +1,8 @@
+{
+  "about": "An extra attack with the other Light weapon as a Bonus Action, without the modifier, after an attack of the Attack action, once.",
+  "roster": [
+    {"id": "rogue", "sheet": "rogue5", "init": 25, "with": {"weapon": "shortsword", "weaponUse": "dex", "offHandWeapon": "dagger", "content": true, "features": [], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["light-attack ogre #1", "attack ogre", "d20 15", "dice 3", "light-attack ogre #1", "d20 15", "dice 2", "light-attack ogre #1", "end"]
+}

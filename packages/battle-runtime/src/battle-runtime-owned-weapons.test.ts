@@ -398,8 +398,8 @@ describe("weapons the character owns outside its loadout", () => {
 
   it("treats the Lance as Two-Handed whatever its unless-mounted note", () => {
     // equipment.md, Weapons table: the Lance is "Heavy, Reach, Two-Handed
-    // (unless mounted)". Battle doesn't model mounts, so it is always
-    // Two-Handed.
+    // (unless mounted)". Battle doesn't take a rider's mount into account here,
+    // so it is always Two-Handed.
     const lanceId = battleObjectId("main:weapon_lance");
     const lance = testCharacterWeaponAttackForUnit(parseUnitId("weapon_lance"));
     expect(

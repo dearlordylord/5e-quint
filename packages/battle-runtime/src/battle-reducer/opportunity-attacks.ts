@@ -16,6 +16,7 @@ import { attackWithSettledStraightMovementRider } from "./stat-block-straight-mo
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
+import { reactionAttackWardResult } from "./reaction-attack-ward.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -34,9 +35,7 @@ import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebr
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
 import {
-  attackActionOptionsForReaction,
   attackDamageDispositionHole,
   attackDamageHole,
   damageDispositionFillValidation,
@@ -59,6 +58,8 @@ import {
   ongoingFeatureEnemyRelationshipDecisionRequired,
   recordAttackRollOngoingFeatures,
   requiredAttackRollMode,
+  tacticalMasterAttackWithReplacement,
+  tacticalMasterReplacementDecisionHole,
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -93,6 +94,7 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
+  damageRollAdjustmentRefusal,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -124,6 +126,7 @@ import {
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { attackTargetHole, revealHidden } from "./hole-helpers.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
@@ -136,8 +139,6 @@ import {
 import {
   attackKindForDeflectRedirect,
   attackTargetDistanceFeet,
-  meleeWeaponOrUnarmedStrikeOptionForReactor,
-  opportunityAttackOptionForReactor,
 } from "./movement-speed.ts";
 import {
   attackDeflectionIssue,
@@ -161,6 +162,7 @@ import {
 } from "./statblock-attacks.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import type {
+  BattleFill,
   AttackDamageRider,
   OfferedAttackDamageRider,
   BattleAttackDamageEvent,
@@ -181,10 +183,14 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
+  ATTACK_TARGET_HOLE_ID,
   type AttackFillSet,
 } from "./battle-runtime-protocol.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
-import { readiedAttackOption } from "./ready.ts";
+import {
+  reactionAttackOption,
+  type ReactionAttackSubject,
+} from "./reaction-attack-option.ts";
 import {
   readiedReleaseFills,
   resolveReadiedReleaseWithWeaponChange,
@@ -212,21 +218,11 @@ import {
 
 const byReactionAttackDamagePathKind = Match.discriminator("kind");
 
-type OpportunityAttackResolutionInput = BattleResolutionInputForSubject<
-  Extract<
-    BattleSubject,
-    {
-      readonly tag: "runtimeCommand";
-      readonly command:
-        | "opportunityAttack"
-        | "retaliationAttack"
-        | "releaseReadiedAttack";
-    }
-  >
-> & {
-  readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-};
+type OpportunityAttackResolutionInput =
+  BattleResolutionInputForSubject<ReactionAttackSubject> & {
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
+  };
 
 type ResolvedAttackFillSet = Extract<AttackFillSet, { readonly tag: "ok" }>;
 
@@ -693,8 +689,8 @@ function prepareRolledReactionAttack(
 
 /**
  * The trigger gives an Opportunity Attack its distance, so its target hole is
- * asked only when the roll turns on something more: where the source of a
- * Frightened reactor's fear is.
+ * asked only when something more counts: here, where the source of a Frightened
+ * reactor's fear is.
  */
 function reactionAttackUnsettledRollModeResult(
   context: ReactionAttackCommandContext,
@@ -723,30 +719,8 @@ function resolveReactionAttackCommand(
   const binding = reactionAttackBinding(input, commandLabel);
   if (binding.tag === "result") return binding.result;
   const { reactor, target, attack } = binding;
-  const fillSet = attackFillSet(
-    reactionAttackFills(subject, input.fills),
-    subject.reactorId,
-    input.state,
-    ongoingFeatureEnemyRelationshipDecisionRequired(
-      input.state,
-      subject.reactorId,
-      "attackRollAgainstEnemy",
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", fillSet.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  const reactionFillIssue = reactionAttackFillIssue(
-    fillSet,
-    commandLabel,
-    subject.targetId,
-  );
-  if (reactionFillIssue !== null) {
-    return invalidResult(input.state, "invalidFill", reactionFillIssue);
-  }
+  const fillSet = reactionAttackFillSet(input, commandLabel);
+  if (fillSet.tag === "result") return fillSet.result;
   const targetSpatialFacts = reactionAttackTargetSpatialFacts({
     state: input.state,
     commandLabel,
@@ -767,11 +741,9 @@ function resolveReactionAttackCommand(
     target,
     targetSpatialFacts: targetSpatialFacts.facts,
   };
-  const context: ReactionAttackCommandContext = {
+  const beforeRoll = reactionAttackBeforeRoll({
     input,
-    commandLabel,
-    reactor,
-    target,
+    fillSet,
     attack: attackWithSettledAlternativeDamage({
       ...attackCircumstances,
       attack: attackWithSettledStraightMovementRider({
@@ -779,6 +751,14 @@ function resolveReactionAttackCommand(
         attack,
       }),
     }),
+  });
+  if (beforeRoll.tag === "result") return beforeRoll.result;
+  const context: ReactionAttackCommandContext = {
+    input,
+    commandLabel,
+    reactor,
+    target,
+    attack: beforeRoll.attack,
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,
     targetAdmission: targetSpatialFacts.targetAdmission,
@@ -791,6 +771,109 @@ function resolveReactionAttackCommand(
     pendingAttackDamageReductions,
     rollPreparation,
   });
+}
+
+/** The answers to the Reaction attack's questions, or why they are refused. */
+function reactionAttackFillSet(
+  input: OpportunityAttackResolutionInput,
+  label: ReactionAttackCommandContext["commandLabel"],
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | ResolvedAttackFillSet {
+  const { subject } = input;
+  const fillSet = attackFillSet(
+    reactionAttackFills(subject, input.fills),
+    subject.reactorId,
+    input.state,
+    ongoingFeatureEnemyRelationshipDecisionRequired(
+      input.state,
+      subject.reactorId,
+      "attackRollAgainstEnemy",
+    ),
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fillSet.tag === "invalid") {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", fillSet.message),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const reactionFillIssue = reactionAttackFillIssue(
+    fillSet,
+    label,
+    subject.targetId,
+  );
+  return reactionFillIssue === null
+    ? fillSet
+    : {
+        tag: "result",
+        result: invalidResult(input.state, "invalidFill", reactionFillIssue),
+      };
+}
+
+/**
+ * The ward's save, then Tactical Master's choice, before the roll, as in the
+ * attacker's own attack. classes.md, Tactical Master: "When you attack with a
+ * weapon whose mastery property you can use, you can replace that property".
+ */
+function reactionAttackBeforeRoll({
+  input,
+  fillSet,
+  attack,
+}: {
+  readonly input: OpportunityAttackResolutionInput;
+  readonly fillSet: ResolvedAttackFillSet;
+  readonly attack: ReactionAttackCommandContext["attack"];
+}):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly attack: ReactionAttackCommandContext["attack"];
+    } {
+  const { state, subject } = input;
+  const ward = reactionAttackWardResult({
+    state,
+    subject,
+    fills: input.fills,
+    targetHole: fixedReactionAttackTargetHole(state, subject, attack),
+  });
+  if (ward !== null) return { tag: "result", result: ward };
+  const grantedBy = attackGrantForHostSubject(subject);
+  const decision = fillSet.tacticalMasterReplacementDecision;
+  const hole = tacticalMasterReplacementDecisionHole(
+    state,
+    subject.reactorId,
+    attack,
+    grantedBy,
+  );
+  if (hole !== null && decision === undefined) {
+    return {
+      tag: "result",
+      result:
+        fillSet.attackRoll != null || fillSet.damageRoll != null
+          ? invalidResult(
+              state,
+              "invalidFill",
+              "Tactical Master replacement must be filled before the attack roll.",
+            )
+          : needsHolesResult(state, subject, [hole]),
+    };
+  }
+  const replaced = tacticalMasterAttackWithReplacement({
+    state,
+    attackerId: subject.reactorId,
+    attack,
+    decision,
+    grantedBy,
+  });
+  return replaced.tag === "invalid"
+    ? {
+        tag: "result",
+        result: invalidResult(state, "invalidFill", replaced.message),
+      }
+    : replaced;
 }
 
 /**
@@ -824,11 +907,52 @@ function reactionAttackAsksForDistance(
 /** The fills the reaction attack itself reads. */
 function reactionAttackFills(
   subject: OpportunityAttackResolutionInput["subject"],
-  fills: OpportunityAttackResolutionInput["fills"],
+  sentFills: OpportunityAttackResolutionInput["fills"],
 ): OpportunityAttackResolutionInput["fills"] {
-  return subject.command === "releaseReadiedAttack"
-    ? readiedReleaseFills(subject, fills)
+  const fills =
+    subject.command === "releaseReadiedAttack"
+      ? readiedReleaseFills(subject, sentFills)
+      : sentFills;
+  const sentWithDecision = fills.find(
+    (fill) =>
+      fill.kind === "targetSpatialFacts" &&
+      fill.holeId === ATTACK_TARGET_HOLE_ID,
+  );
+  return sentWithDecision?.kind === "targetSpatialFacts" &&
+    fills.some(isAttackTargetChoice)
+    ? fills
+        .filter((fill) => fill !== sentWithDecision)
+        .map((fill) =>
+          isAttackTargetChoice(fill)
+            ? withFactsSentBefore(fill, sentWithDecision.spatialFacts)
+            : fill,
+        )
     : fills;
+}
+
+type TargetChoiceFill = Extract<BattleFill, { readonly kind: "targetChoice" }>;
+
+const isAttackTargetChoice = (fill: BattleFill): fill is TargetChoiceFill =>
+  fill.kind === "targetChoice" && fill.holeId === ATTACK_TARGET_HOLE_ID;
+
+/** What came with the decision stands, unless the answer about the target says it anew. */
+function withFactsSentBefore(
+  fill: TargetChoiceFill,
+  sentBefore: readonly BattleTargetSpatialFact[],
+): TargetChoiceFill {
+  const said = fill.spatialFacts ?? [];
+  const isSaidAnew = (fact: BattleTargetSpatialFact) =>
+    said.some(
+      (other) =>
+        other.kind === fact.kind &&
+        (!("allyId" in other) ||
+          !("allyId" in fact) ||
+          other.allyId === fact.allyId),
+    );
+  return {
+    ...fill,
+    spatialFacts: [...sentBefore.filter((fact) => !isSaidAnew(fact)), ...said],
+  };
 }
 
 function reactionAttackBinding(
@@ -859,38 +983,7 @@ function reactionAttackBinding(
       ),
     };
   }
-  const attack = Match.value(subject).pipe(
-    Match.when({ command: "retaliationAttack" }, (reaction) =>
-      meleeWeaponOrUnarmedStrikeOptionForReactor(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction,
-      ),
-    ),
-    Match.when({ command: "opportunityAttack" }, (reaction) =>
-      opportunityAttackOptionForReactor(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction,
-      ),
-    ),
-    Match.when({ command: "releaseReadiedAttack" }, (reaction) =>
-      readiedAttackOption(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction.procedureRef,
-        attackActionOptionsForReaction(
-          input.state,
-          reaction,
-          reaction.reactorId,
-        ),
-      ),
-    ),
-    Match.exhaustive,
-  );
+  const attack = reactionAttackOption(input.state, subject);
   if (target === undefined || attack === undefined) {
     return {
       tag: "result",
@@ -906,7 +999,8 @@ function reactionAttackBinding(
 
 /**
  * Why a reactor's own attack target fact for an Opportunity Attack can't be
- * used: its distance and cover must be the ones ruled on the threat.
+ * used: its distance, and its cover if it states any, must be the ones ruled on
+ * the threat.
  */
 function suppliedOpportunityAttackTargetFactIssue(
   input: {
@@ -922,12 +1016,14 @@ function suppliedOpportunityAttackTargetFactIssue(
   if (Number(suppliedDistanceFeet) !== Number(input.subject.distanceFeet)) {
     return "Opportunity Attack target distance must match the reach-leaving trigger distance.";
   }
-  return attackTargetStatedCover(
+  const statedCover = attackTargetStatedCover(
     input.fillSet.targetSpatialFacts,
     input.subject.reactorId,
     input.subject.targetId,
     input.attack,
-  ) === input.subject.cover
+  );
+  return statedCover === undefined ||
+    statedCover === (input.subject.cover ?? "none")
     ? null
     : "Opportunity Attack target cover must match the cover the table ruled on its threat.";
 }
@@ -966,7 +1062,7 @@ function reactionAttackTargetSpatialFacts(input: {
     return { tag: "invalid", message: suppliedFactIssue };
   }
   const facts = reactionAttackDistanceFacts(input, suppliedDistanceFeet);
-  if (facts === undefined) return missingReactionAttackDistance(input.fillSet);
+  if (facts === undefined) return missingReactionAttackDistance(input);
   const deflectionIssue = attackDeflectionIssue(
     input.state,
     input.subject.reactorId,
@@ -1008,16 +1104,21 @@ function reactionAttackTargetSpatialFacts(input: {
 
 /**
  * A fixed-target reaction attack with no distance, or one whose hit moves its
- * target: with no target input yet it asks for its target's facts, and any
- * other input lacks the distance fact.
+ * target or can be answered by it: with no target input yet it asks for its
+ * target's facts, and any other input lacks the distance fact.
  */
-function missingReactionAttackDistance(
-  fillSet: ResolvedAttackFillSet,
-):
+function missingReactionAttackDistance({
+  subject,
+  fillSet,
+}: Pick<
+  Parameters<typeof reactionAttackTargetSpatialFacts>[0],
+  "subject" | "fillSet"
+>):
   | { readonly tag: "needsTargetFacts" }
   | { readonly tag: "invalid"; readonly message: string } {
   return fillSet.targetId === undefined &&
-    fillSet.targetSpatialFacts.length === 0
+    (fillSet.targetSpatialFacts.length === 0 ||
+      !reactionAttackAsksForDistance(subject))
     ? { tag: "needsTargetFacts" }
     : {
         tag: "invalid",
@@ -1030,7 +1131,8 @@ function missingReactionAttackDistance(
  * The attack target hole for a reaction attack whose target the trigger fixed
  * but whose distance it didn't measure, such as a released readied attack.
  * Its only choice is that target, and it asks for the same facts as an
- * ordinary attack target: distance, enemy proximity and a thrown landing.
+ * ordinary attack target: distance, enemy proximity and a thrown landing. An
+ * Opportunity Attack has the target's cover from the walk, and doesn't ask it.
  */
 function fixedReactionAttackTargetHole(
   state: BattleState,
@@ -1038,16 +1140,41 @@ function fixedReactionAttackTargetHole(
   attack: BoundSupportedAttackActionOption,
 ): ReturnType<typeof attackTargetHole> {
   const hole = attackTargetHole(state, subject.reactorId, attack);
+  const { damageTakenReactionRequests: _ofEveryTarget, ...ownHole } = hole;
+  const { factRequests = [], ...attackRequest } = hole.attack;
   return {
-    ...hole,
-    attack: {
-      ...hole.attack,
-      ...(reactionAttackAsksForDistance(subject)
-        ? { endsReactionIfImpossible: true as const }
-        : {}),
-    },
+    ...ownHole,
+    ...reactionAttackDamageTakenReactionRequestsField(state, subject),
+    attack: reactionAttackAsksForDistance(subject)
+      ? { ...hole.attack, endsReactionIfImpossible: true }
+      : {
+          ...attackRequest,
+          ...nonEmptyArrayProperty(
+            "factRequests",
+            factRequests.filter(
+              (request) =>
+                request.kind !== "attackTargetDistance" ||
+                request.field !== "cover",
+            ),
+          ),
+        },
     choices: [subject.targetId],
   };
+}
+
+/**
+ * What the table says of the target's Reactions to the attack's damage. The
+ * attacker has spent its own Reaction on the attack.
+ */
+function reactionAttackDamageTakenReactionRequestsField(
+  state: BattleState,
+  { reactorId, targetId }: OpportunityAttackResolutionInput["subject"],
+): ReturnType<typeof damageTakenReactionRequestsField> {
+  return damageTakenReactionRequestsField(state, {
+    damageSourceId: reactorId,
+    damagedIds: [targetId],
+    distanceIsAsked: true,
+  });
 }
 
 function reactionAttackDistanceFact(input: {
@@ -1213,6 +1340,7 @@ function resolveReactionAttackRolled(
   if (decisions.tag === "result") return decisions.result;
   const hitFacts = reactionAttackHitFacts({
     state: attackRolledState,
+    targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
     subject,
     attack,
     fillSet,
@@ -1318,6 +1446,7 @@ type ReactionAttackHitRiderFacts = Pick<
 
 function reactionAttackHitRiderFacts(input: {
   readonly state: BattleState;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly subject: OpportunityAttackResolutionInput["subject"];
   readonly attack: BoundSupportedAttackActionOption;
   readonly effectiveAttackRoll: BattleAttackRollResult;
@@ -1339,7 +1468,7 @@ function reactionAttackHitRiderFacts(input: {
             input.attack,
             attackGrantForHostSubject(input.subject),
             input.effectiveAttackRoll,
-            [],
+            input.targetSpatialFacts,
             input.frenzyDamageType,
           ),
           ...(input.brutalStrike === null
@@ -1362,6 +1491,7 @@ function reactionAttackHitRiderFacts(input: {
 
 function reactionAttackHitFacts(input: {
   readonly state: BattleState;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly subject: OpportunityAttackResolutionInput["subject"];
   readonly attack: BoundSupportedAttackActionOption;
   readonly fillSet: ResolvedAttackFillSet;
@@ -1896,7 +2026,10 @@ function resolveReactionAttackRolledDamage(
     return invalidResult(
       resolutionInput.state,
       "invalidFill",
-      "Source damage roll penalty does not match an active source-side damage penalty.",
+      damageRollAdjustmentRefusal(
+        sourcePenalty,
+        "Source damage roll penalty does not match an active source-side damage penalty.",
+      ),
     );
   }
   if (sourcePenalty.tag === "needsHoles") {
@@ -1997,7 +2130,10 @@ function resolveReactionAttackDamageTransaction(input: {
     return invalidResult(
       resolutionInput.state,
       "invalidFill",
-      "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      damageRollAdjustmentRefusal(
+        spellReduction,
+        "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -2589,15 +2725,44 @@ function reactionAttackDistanceFacts(
   input: Parameters<typeof reactionAttackTargetSpatialFacts>[0],
   suppliedDistanceFeet: ReturnType<typeof attackTargetDistanceFeet>,
 ): readonly BattleTargetSpatialFact[] | undefined {
-  if (suppliedDistanceFeet !== null) return input.fillSet.targetSpatialFacts;
+  if (suppliedDistanceFeet !== null)
+    return withCoverOfWalk(input.subject, input.fillSet.targetSpatialFacts);
   const distanceFact = reactionAttackDistanceFact({
     subject: input.subject,
     attack: input.attack,
   });
-  return distanceFact === undefined || movedTargetFactsAreMissing(input)
+  return distanceFact === undefined ||
+    movedTargetFactsAreMissing(input) ||
+    targetReactionFactsAreMissing(input)
     ? undefined
     : [...input.fillSet.targetSpatialFacts, distanceFact];
 }
+
+/** The walk that provoked an Opportunity Attack reported the mover's cover. */
+const withCoverOfWalk = (
+  subject: OpportunityAttackResolutionInput["subject"],
+  facts: readonly BattleTargetSpatialFact[],
+): readonly BattleTargetSpatialFact[] =>
+  subject.command === "opportunityAttack"
+    ? facts.map((fact) =>
+        fact.kind === "attackTargetDistance"
+          ? { ...fact, ...optionalProperty("cover", subject.cover) }
+          : fact,
+      )
+    : facts;
+
+/** The target could react to the damage, and the table hasn't been asked how near and in sight the attacker is. */
+const targetReactionFactsAreMissing = ({
+  state,
+  subject,
+  fillSet,
+}: Pick<
+  Parameters<typeof reactionAttackTargetSpatialFacts>[0],
+  "state" | "subject" | "fillSet"
+>): boolean =>
+  fillSet.targetId === undefined &&
+  reactionAttackDamageTakenReactionRequestsField(state, subject)
+    .damageTakenReactionRequests !== undefined;
 
 /** The attack pushes or pulls on a hit, and the table hasn't said where to. */
 function movedTargetFactsAreMissing({

@@ -13,7 +13,7 @@ let bless =
           , school = "enchantment"
           , castingTime = { kind = "action" }
           , range = { kind = "point", feet = 30 }
-          , components = { v = True, s = True, m = Some "a Holy Symbol worth 5+ GP" }
+          , components = { v = True, s = True, m = Some "a Holy Symbol worth 5+ GP", materialCostGp = Some 5 }
           , duration =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 1 }

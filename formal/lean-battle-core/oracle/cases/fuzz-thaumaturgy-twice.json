@@ -1,0 +1,30 @@
+{
+ "about": "Thaumaturgy a second time.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "thaumaturgy"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "thaumaturgy",
+  "end",
+  "end",
+  "thaumaturgy",
+  "end"
+ ]
+}

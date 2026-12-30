@@ -7,11 +7,13 @@ import type {
   BattleSavingThrowBonusProjection,
   BattleState,
   BattleTargetSpatialFact,
+  BattleLinkedEffectFactRequests,
   BattleLinkedEffectSeparationFactsHole,
   SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import {
   LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
   LINKED_DEFENSE_DAMAGE_SHARE_SEPARATION_FACTS_HOLE_ID,
@@ -60,33 +62,50 @@ export function linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjection
       ];
 }
 
+type LinkedDefenseInvocation = BattleExecutableSpellInvocation<
+  Extract<
+    SupportedSpellInvocation,
+    { readonly procedure: "linkedDefenseResistanceDamageShare" }
+  >
+>;
+
+/** What the table has to confirm of the creature that the caster bonds with. */
+export function linkedDefenseCastFactRequests(
+  casterId: CombatantId,
+  invocation: LinkedDefenseInvocation,
+): BattleLinkedEffectFactRequests {
+  const { sourceProcedureRef } = invocation;
+  return [
+    { kind: "linkedEffectPairedWornComponents", casterId, sourceProcedureRef },
+    {
+      kind: "linkedEffectCreaturesDistance",
+      casterId,
+      sourceProcedureRef,
+      maxDistanceFeet: invocation.connectionRangeFeet,
+    },
+  ];
+}
+
 export function linkedDefenseResistanceDamageShareCastFactsAreSatisfied(input: {
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
-  readonly invocation: BattleExecutableSpellInvocation<
-    Extract<
-      SupportedSpellInvocation,
-      { readonly procedure: "linkedDefenseResistanceDamageShare" }
-    >
-  >;
+  readonly invocation: LinkedDefenseInvocation;
   readonly facts: readonly BattleTargetSpatialFact[];
 }): boolean {
+  const [worn, { maxDistanceFeet, ...apart }] = linkedDefenseCastFactRequests(
+    input.casterId,
+    input.invocation,
+  );
   return (
     input.facts.some(
       (fact) =>
-        fact.kind === "linkedEffectPairedWornComponents" &&
-        fact.casterId === input.casterId &&
-        fact.targetId === input.targetId &&
-        fact.sourceProcedureRef === input.invocation.sourceProcedureRef,
+        factAnswersRequest(fact, worn) && fact.targetId === input.targetId,
     ) &&
     input.facts.some(
       (fact) =>
-        fact.kind === "linkedEffectCreaturesDistance" &&
-        fact.casterId === input.casterId &&
+        factAnswersRequest(fact, apart) &&
         fact.targetId === input.targetId &&
-        fact.sourceProcedureRef === input.invocation.sourceProcedureRef &&
-        Number(fact.distanceFeet) <=
-          Number(input.invocation.connectionRangeFeet),
+        Number(fact.distanceFeet) <= Number(maxDistanceFeet),
     )
   );
 }
@@ -171,10 +190,11 @@ export function linkedDefenseResistanceDamageShareSeparationFactsHole(input: {
     holeInstanceKey: LINKED_DEFENSE_DAMAGE_SHARE_SEPARATION_FACTS_HOLE_INSTANCE,
     label: "Linked-effect separation facts",
     linkedEffectSeparation: {
-      sourceCombatantId: input.sourceCombatantId,
+      kind: "linkedEffectCreaturesDistance",
+      casterId: input.sourceCombatantId,
       targetId: input.targetId,
       sourceProcedureRef: input.sourceProcedureRef,
-      rangeFeet: LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
+      maxDistanceFeet: LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
     },
     requiresTableSpatialFact: true,
   };
@@ -186,14 +206,14 @@ export function linkedDefenseResistanceDamageShareSeparationFactsAreSatisfied(in
   readonly targetId: CombatantId;
   readonly facts: readonly BattleTargetSpatialFact[];
 }): boolean {
+  const { maxDistanceFeet, ...apart } =
+    linkedDefenseResistanceDamageShareSeparationFactsHole(
+      input,
+    ).linkedEffectSeparation;
   return input.facts.some(
     (fact) =>
-      fact.kind === "linkedEffectCreaturesDistance" &&
-      fact.casterId === input.sourceCombatantId &&
-      fact.targetId === input.targetId &&
-      fact.sourceProcedureRef === input.sourceProcedureRef &&
-      Number(fact.distanceFeet) >
-        Number(LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET),
+      factAnswersRequest(fact, apart) &&
+      Number(fact.distanceFeet) > Number(maxDistanceFeet),
   );
 }
 

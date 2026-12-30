@@ -8,7 +8,7 @@ import {
   combatantCanTakeActions,
   currentActorId,
 } from "./creature-state-leaves.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 
 /** Whether a creature can take a Magic action now to use a magic item. */
 export function creatureCanTakeMagicItemAction(

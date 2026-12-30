@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   castsAt,
-  castsAtDoor,
   failsSave,
   hits,
   inTurn,
   reportsAsAsked,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
+import { castsAtDoor } from "./object-target-answers.test-support.ts";
 import {
   CASTER,
   OGRE,
@@ -112,7 +112,7 @@ describe.each(SURFACES)(
                 }),
               ),
             ]),
-            "supported range",
+            "Total Cover",
           );
           const cast = await table.settle(open, [
             castsAt(OGRE, undefined, { distanceFeet: 30 }),

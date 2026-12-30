@@ -34,6 +34,7 @@ import {
   restoredCast,
   savedCast,
   type PendingCast,
+  nobodyReacts,
 } from "./spell-cast-reactions.test-support.ts";
 import {
   iceKnifeUnitId,
@@ -237,6 +238,7 @@ function watchedBattle({
               },
             };
           },
+          decide: nobodyReacts,
         }).state;
       })()
     : pass(watched, watcherId);
@@ -345,7 +347,7 @@ function cast({
     session,
     subject,
     answer: hitDefender(damageDice),
-    ...optionalProperty("decide", decide),
+    decide,
     ...optionalProperty("reopen", reopen),
   });
   const hitPoints = (at: BattleState) =>
@@ -358,10 +360,11 @@ function cast({
 }
 
 test.each([
-  { name: "declined", damage: SPIRITUAL_WEAPON_DAMAGE },
+  { name: "declined", decide: nobodyReacts, damage: SPIRITUAL_WEAPON_DAMAGE },
   {
     name: "declined, past Mirror Image's duplicates",
     duplicates: true,
+    decide: nobodyReacts,
     damage: SPIRITUAL_WEAPON_DAMAGE,
   },
   {
@@ -371,6 +374,7 @@ test.each([
   },
   {
     name: "declined, saved and restored at each question",
+    decide: nobodyReacts,
     reopen: (pending: PendingCast) => restoredCast(savedCast(pending)),
     damage: SPIRITUAL_WEAPON_DAMAGE,
   },
@@ -382,8 +386,8 @@ test.each([
       session,
       subject: bonusSpellAct({ session, spellId: spiritualWeaponUnitId })
         .subject,
-      damageDice: decide === undefined ? [1] : [1, 1],
-      ...optionalProperty("decide", decide),
+      damageDice: decide === releaseRay ? [1, 1] : [1],
+      decide,
       ...optionalProperty("reopen", reopen),
     });
 
@@ -413,6 +417,7 @@ test("only Scorching Ray's first ray uses up Help after a Reaction to its castin
     session,
     subject: spellAct({ session, spellId: scorchingRayUnitId }).subject,
     damageDice: [2, 2, 2],
+    decide: nobodyReacts,
   });
 
   expect(finished).toEqual({
@@ -431,6 +436,7 @@ test("Ice Knife's hit deals its damage once after a Reaction to its casting", ()
       .subject,
     // The hit's roll, then the burst's.
     damageDice: [1, 2],
+    decide: nobodyReacts,
   });
 
   expect(finished).toEqual({

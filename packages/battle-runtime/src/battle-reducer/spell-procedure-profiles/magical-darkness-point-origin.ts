@@ -107,7 +107,7 @@ type MagicalDarknessPointOriginMechanicsFacts = SpellProcedureMechanicsFacts & {
   readonly dispelledSpellCreatedLightMaxSpellLevel: BattleSpellEffectLevel;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for MagicalDarknessPointOriginFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for MagicalDarknessPointOriginFailedFact.
 const MAGICAL_DARKNESS_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -889,12 +889,7 @@ function admitMagicalDarknessPointOrigin(
 function resolveMagicalDarknessPointOrigin(
   input: MagicalDarknessPointOriginResolveInput,
 ): BattleResolutionResult {
-  return resolveMagicalDarknessPointOriginSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveMagicalDarknessPointOriginSpellAct(input);
 }
 
 const MagicalDarknessPointOriginInvocationSchema =

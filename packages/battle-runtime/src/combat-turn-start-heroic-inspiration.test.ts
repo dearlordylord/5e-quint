@@ -40,10 +40,7 @@ import {
   BattleFillSchema,
   BattleHoleSchema,
 } from "./battle-reducer/battle-codecs.ts";
-import {
-  battleContinuationFillEquals,
-  isBattleContinuationComparableFill,
-} from "./battle-reducer/battle-fill-equality.ts";
+import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { admitBattle, startBattleOpeningTurn } from "./battle-start.ts";
 import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
@@ -476,12 +473,6 @@ describe("Heroic Warrior at the start of a combat turn", () => {
         Schema.encodeSync(BattleFillSchema)(give),
       ),
     ).toEqual(give);
-    if (
-      !isBattleContinuationComparableFill(give) ||
-      !isBattleContinuationComparableFill(decline)
-    ) {
-      throw new Error("Expected comparable start-turn fills.");
-    }
     expect(
       Result.isFailure(
         Schema.decodeUnknownResult(BattleFillSchema)({

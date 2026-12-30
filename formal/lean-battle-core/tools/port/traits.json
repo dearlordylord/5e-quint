@@ -1,0 +1,189 @@
+{
+ "Aberrant Ground": {"ignore": "where creatures stand and how many steps a path costs is the caller's business"},
+ "Abduct": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Air Form": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Amorphous": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Amphibious": {
+  "ignore": "breathing is not part of the model"
+ },
+ "Beast of Burden": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Celestial Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Compression": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Confer Fire Resistance": {
+  "cut": "it may protect its rider"
+ },
+ "Coven Magic": {
+  "cut": "spells it may cast"
+ },
+ "Demonic Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Diabolical Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Divine Awareness": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Draconic Origin": {
+  "ignore": "the choice is part of the word that puts it on a sheet"
+ },
+ "Earth Glide": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Eldritch Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Elemental Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Ephemeral": {
+  "ignore": "objects are not part of the model"
+ },
+ "Ethereal Sight": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Evasion": {
+  "contribution": {
+   "evades": "{ PerAbility.all 0 with dex := 1 }"
+  },
+  "srd": "allows it to make a Dexterity saving throw to take only half damage"
+ },
+ "Exalted Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Fiendish Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Forbiddance": {
+  "ignore": "entering a home is the caller's business"
+ },
+ "Greater Magic Resistance": {
+  "contribution": {
+   "magicProof": "1"
+  },
+  "srd": "automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without"
+ },
+ "Hellish Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Hold Breath": {
+  "ignore": "breathing is not part of the model"
+ },
+ "Ice Walk": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Illumination": {
+  "ignore": "light and sight are caller facts"
+ },
+ "Immutable Form": {
+  "ignore": "no rule of the model changes the shape of another creature"
+ },
+ "Incubus Form": {
+  "ignore": "it needs a rest or a day"
+ },
+ "Inscrutable": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Iron Scent": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Jumper": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Limited Amphibiousness": {
+  "ignore": "breathing is not part of the model"
+ },
+ "Magic Rope": {
+  "ignore": "objects are not part of the model"
+ },
+ "Mimicry": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Probing Telepathy": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Running Leap": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Sense Magic": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Shark Telepathy": {
+  "cut": "it may command sharks"
+ },
+ "Shielded Mind": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Siege Monster": {
+  "ignore": "objects are not part of the model"
+ },
+ "Soul Bag": {
+  "ignore": "objects are not part of the model"
+ },
+ "Speak with Beasts and Plants": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Spell Storing": {
+  "cut": "spells it may cast"
+ },
+ "Spider Climb": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Spirit Jar": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Standing Leap": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Succubus Form": {
+  "ignore": "it needs a rest or a day"
+ },
+ "Telepathic Bond": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Transparent": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Treasure Sense": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Troll Spawn": {
+  "ignore": "it needs a rest or a day"
+ },
+ "Tunneler": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Undead Restoration": {
+  "ignore": "it comes back outside of the battle"
+ },
+ "Vampiric Connection": {
+  "ignore": "knowledge, senses and speech are not part of a battle of the model"
+ },
+ "Water Breathing": {
+  "ignore": "breathing is not part of the model"
+ },
+ "Water Form": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Web Walker": {
+  "ignore": "where creatures stand and how many steps a path costs is the caller's business"
+ },
+ "Wishes": {
+  "cut": "spells it may cast"
+ },
+ "Adhesive": {"ignore": "it is about the mimic as an object, and nothing in the model gives it that form"},
+ "Vampire Weakness": {"ignore": "a heading"},
+ "Stake to the Heart": {"cut": "driving a weapon into the heart of a vampire that is Incapacitated"}
+}

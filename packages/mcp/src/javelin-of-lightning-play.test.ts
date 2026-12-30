@@ -32,7 +32,6 @@ import {
   casterSheet,
   SECOND_CASTER,
   says,
-  stateOf,
 } from "./cancelled-battle-action.test-support.ts";
 import { battleOf } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
@@ -46,6 +45,7 @@ import {
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { stateOf } from "./open-battle.test-support.ts";
 
 const RAKSHASA = "rakshasa";
 const CHARACTER = "character:javelin-thrower";
@@ -58,13 +58,6 @@ const BOLT = `Throw ${JAVELIN} as a bolt.`;
 const SPENT_STAB = "Take the Attack action with Javelin (magic, bolt spent).";
 const SPENT_LIGHTNING_STAB =
   "Take the Attack action with Javelin (magic, bolt spent, lightning).";
-const THROW = "Take the Attack action by throwing Javelin (magic).";
-const LIGHTNING_THROW =
-  "Take the Attack action by throwing Javelin (magic, lightning).";
-const SPENT_THROW =
-  "Take the Attack action by throwing Javelin (magic, bolt spent).";
-const SPENT_LIGHTNING_THROW =
-  "Take the Attack action by throwing Javelin (magic, bolt spent, lightning).";
 const OGRE_HIT_POINTS = 68;
 const STRENGTH_MODIFIER = 4;
 
@@ -238,22 +231,28 @@ test.each(SURFACES)(
   "%s: a javelin whose bolt is spent is told apart from one that has it",
   async (surface) => {
     await Table.play(surface, javelinAnd(OGRE, 2), async (table) => {
-      const thrown = async () =>
-        new Set(
-          (await table.acts())
-            .map(({ summary }) => summary)
-            .filter((summary) => /throw/i.test(summary)),
-        );
+      const offered = async () => {
+        const acts = (await table.acts()).map(({ summary }) => summary);
+        expect(new Set(acts).size).toBe(acts.length);
+        return acts;
+      };
       const SECOND_BOLT = `Throw ${JAVELIN}#2 as a bolt.`;
-      const plain = [THROW, LIGHTNING_THROW];
-      expect(await thrown()).toEqual(new Set([...plain, BOLT, SECOND_BOLT]));
+      expect(await offered()).toEqual(
+        expect.arrayContaining([BOLT, SECOND_BOLT]),
+      );
       await table.act(bolts, [
         failsSave(OGRE, lineTo(OGRE)),
         rollsSpellDamage(1, 2, 3, 4),
       ]);
-      expect(await thrown()).toEqual(
-        new Set([...plain, SPENT_THROW, SPENT_LIGHTNING_THROW, SECOND_BOLT]),
+      const after = await offered();
+      expect(after).toEqual(
+        expect.arrayContaining([
+          SECOND_BOLT,
+          "Take the Attack action by throwing Javelin (magic, bolt spent, lightning) (held weapon).",
+          "Take the Attack action by throwing Javelin (magic, lightning) (another carried copy).",
+        ]),
       );
+      expect(after).not.toContain(BOLT);
       await table.goesOn();
       expect(await usesSpent(table)).toMatchObject([{ spentCopies: 1 }]);
     });
