@@ -2,6 +2,7 @@ import {
   monkFocusResourceForActor,
   monkFocusFlurryOfBlowsStrikeCount,
 } from "./battle-reducer/monk-focus-discovery.ts";
+import { neededTending } from "./battle-reducer/tend-fallen-creature-policy.ts";
 import type { PersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
 import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
 import type {
@@ -891,12 +892,8 @@ function intrinsicActPresentationText(
   context: BattleRuntimeContext,
   subject: IntrinsicBattleSubject,
 ): { readonly label: string; readonly summary: string } {
-  if (subject.tag === "action" && subject.action === "escapeSpellRestraint") {
-    const presentation = escapeSpellRestraintPresentationText(
-      state,
-      context,
-      subject,
-    );
+  if (subject.tag === "action") {
+    const presentation = actionPresentationText(state, context, subject);
     if (presentation !== undefined) return presentation;
   }
   if (subject.tag === "runtimeCommand") {
@@ -1506,6 +1503,34 @@ function activeSpellEffectForAreaId(
   return undefined;
 }
 
+/** The words of an action that name the creature or the spell it is about. */
+function actionPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<IntrinsicBattleSubject, { readonly tag: "action" }>,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (subject.action === "escapeSpellRestraint")
+    return escapeSpellRestraintPresentationText(state, context, subject);
+  if (subject.action === "tendFallenCreature")
+    return tendingPresentationText(state, subject.targetId);
+  return undefined;
+}
+
+function tendingPresentationText(
+  state: BattleState,
+  targetId: CombatantId,
+): { readonly label: string; readonly summary: string } {
+  return neededTending(state.combatants.get(targetId))?.result === "stabilized"
+    ? {
+        label: "Help (Stabilize)",
+        summary: `Take the Help action to try to stabilize ${targetId}.`,
+      }
+    : {
+        label: INTRINSIC_ACTION_LABELS.tendFallenCreature,
+        summary: `Administer first aid to try to wake ${targetId}.`,
+      };
+}
+
 type EscapeSpellRestraintSubject = Extract<
   IntrinsicBattleSubject,
   { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
@@ -1584,6 +1609,7 @@ const INTRINSIC_ACTION_LABELS = {
   dodge: "Dodge",
   helpAttack: "Help",
   helpAbilityCheck: "Help (Ability Check)",
+  tendFallenCreature: "First Aid",
   hide: "Hide",
   multiattack: "Multiattack",
   ready: "Ready",

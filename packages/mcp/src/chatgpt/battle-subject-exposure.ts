@@ -6,6 +6,7 @@ import {
 } from "./operation-exposure.ts";
 
 export const BATTLE_SUBJECT_EXPOSURE = {
+  "action.tendFallenCreature": tool("give_first_aid"),
   "action.attack": tool("attack"),
   "action.dash": tool("dash"),
   "action.disengage": tool("disengage"),

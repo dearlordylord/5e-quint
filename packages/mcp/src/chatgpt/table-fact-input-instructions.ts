@@ -321,6 +321,7 @@ function helperReachInstructions(
         `within 5 feet of the attached monster ${targetId}`,
       woundStancherWithin5Feet: () =>
         `within 5 feet of the wounded ${targetId}`,
+      fallenCreatureHelperWithin5Feet: () => `within 5 feet of ${targetId}`,
       spellRestraintEscapeActorWithinTargetReach: () =>
         `within reach of the restrained ${targetId}`,
     }),

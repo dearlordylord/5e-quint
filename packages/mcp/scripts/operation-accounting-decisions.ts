@@ -266,6 +266,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.tendFallenCreature": account(
+      "operation",
+      "action.tendFallenCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/tend-fallen-creature.ts",
+        "resolveTendFallenCreature",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.dash": account(
       "operation",
       "action.dash",
@@ -1436,6 +1445,15 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   readiedActionSubjects: {
+    "action.tendFallenCreature": account(
+      "operation",
+      "action.tendFallenCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.dash": account(
       "operation",
       "action.dash",

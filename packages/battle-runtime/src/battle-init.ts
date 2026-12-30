@@ -595,8 +595,8 @@ function battleDruidWildShapeFormProjectionSpeeds(
 // SRD 5.2.1 "Knocking Out a Creature": a knocked-out creature is left at 1 HP
 // with the Unconscious condition. That condition ends when the Short Rest
 // started by Knock Out completes, when it regains HP, or after successful
-// DC 10 Wisdom (Medicine) first aid. Battle runtime executes the HP-healing
-// ending path; rest completion and first aid are carried for session workflows.
+// DC 10 Wisdom (Medicine) first aid. Battle runtime executes healing and first
+// aid; rest completion is carried for session workflows.
 import type { BattlePositiveHpUnconscious } from "./positive-hp-unconscious.ts";
 export {
   KNOCKED_OUT_UNCONSCIOUS,

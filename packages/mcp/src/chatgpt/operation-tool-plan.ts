@@ -86,6 +86,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.retaliationAttack"],
   },
   readiedActionSubjects: {
+    "action.tendFallenCreature":
+      BATTLE_SUBJECT_EXPOSURE["action.tendFallenCreature"],
     "action.dash": BATTLE_SUBJECT_EXPOSURE["action.dash"],
     "action.disengage": BATTLE_SUBJECT_EXPOSURE["action.disengage"],
     "action.dodge": BATTLE_SUBJECT_EXPOSURE["action.dodge"],

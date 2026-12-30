@@ -106,6 +106,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a combatant chooses its available focus-powered Disengage and Dodge option. Start that combined defensive action and apply its resource cost.",
   },
+  give_first_aid: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes the Help action to try to stabilize a dying creature within 5 feet, or gives first aid to wake a knocked-out one.",
+  },
   grapple: {
     family: "battleActions",
     description: "Attempt to grapple a creature.",

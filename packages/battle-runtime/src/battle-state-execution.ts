@@ -2980,6 +2980,11 @@ export type BattleTargetSpatialFact =
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
     }
+  | {
+      readonly kind: "fallenCreatureHelperWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
   /** The creature is within 5 feet of the attached monster (`targetId`). */
   | {
       readonly kind: "monsterDetacherWithin5Feet";
@@ -3281,6 +3286,7 @@ export type BattleAbilityCheckSpatialFact = Extract<
     readonly kind:
       | "spellRestraintEscapeActorWithinTargetReach"
       | "woundStancherWithin5Feet"
+      | "fallenCreatureHelperWithin5Feet"
       | "monsterDetacherWithin5Feet";
   }
 >;

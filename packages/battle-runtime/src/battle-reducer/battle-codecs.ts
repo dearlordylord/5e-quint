@@ -1510,6 +1510,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
   }),
   Schema.Struct({
+    kind: Schema.Literal("fallenCreatureHelperWithin5Feet"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("stagedConditionShakeAwakeActorWithin5Feet"),
     actorId: CombatantId,
     targetId: CombatantId,
@@ -3767,6 +3772,7 @@ const BattleAbilityCheckSpatialFactSchema = Schema.Struct({
   kind: Schema.Literals([
     "spellRestraintEscapeActorWithinTargetReach",
     "woundStancherWithin5Feet",
+    "fallenCreatureHelperWithin5Feet",
     "monsterDetacherWithin5Feet",
   ]),
   actorId: CombatantId,

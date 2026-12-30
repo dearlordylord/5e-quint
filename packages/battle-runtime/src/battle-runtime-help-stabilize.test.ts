@@ -43,6 +43,7 @@ import {
   cuttingWordsUnit,
   damageRollFillWithGroups,
   deathSavingThrowFill,
+  difficultyClass,
   elapsedTimeTicks,
   endTurn,
   fighterId,
@@ -344,8 +345,8 @@ describe("Help to stabilize a dying creature", () => {
 
 describe("the Wisdom (Medicine) check", () => {
   // rules-glossary.md, Blinded: "you automatically fail any ability check that
-  // requires sight". Nothing says that first aid does. Grappled takes the Speed
-  // and hinders attack rolls, not checks.
+  // requires sight". Nothing says that first aid does. Grappled and Restrained take
+  // the Speed and hinder attack rolls, not checks.
   test.each<readonly [string, Seed, string | undefined]>([
     ["Blinded", { conditions: ["blinded"] }, undefined],
     ["Restrained", { conditions: ["restrained"] }, undefined],
@@ -359,6 +360,30 @@ describe("the Wisdom (Medicine) check", () => {
       ...(rollMode === "disadvantage" ? { rollMode } : {}),
     } as const;
     expect(deathSaves(stateOf(helped(play, value)))).toEqual({
+      tag: "stable",
+    });
+  });
+
+  test("of a helper that a creature grapples", () => {
+    const grappled = openedPlay(
+      startBattleSessionRight({
+        battleId: battleId("help-stabilize-grappled"),
+        combatants: [
+          characterSeed({ combatantId: helperId, initiative: 20 }),
+          characterSeed({ ...DYING, combatantId: allyId, initiative: 10 }),
+          statBlockCreatureInit({ initiative: 5 }),
+        ],
+        initialHandGrapples: [
+          {
+            grapplerId: goblinId,
+            targetId: helperId,
+            escapeDc: difficultyClass(13),
+          },
+        ],
+      }),
+    );
+    expect(theFirstAid(grappled).hole).not.toHaveProperty("rollMode");
+    expect(deathSaves(stateOf(helped(grappled, DC)))).toEqual({
       tag: "stable",
     });
   });

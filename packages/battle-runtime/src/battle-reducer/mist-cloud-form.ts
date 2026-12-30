@@ -127,6 +127,7 @@ const FORBIDDEN_ACTIONS = {
   dodge: null,
   helpAttack: null,
   helpAbilityCheck: null,
+  tendFallenCreature: null,
   hide: null,
   ready: null,
   search: null,

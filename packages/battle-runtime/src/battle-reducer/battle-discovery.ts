@@ -114,6 +114,7 @@ import {
 } from "./attack-damage-apply.ts";
 import { readyDeclarationHole, readyResponseChoices } from "./ready.ts";
 import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
+import { tendFallenCreatureActCandidates } from "./tend-fallen-creature-policy.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { casterMovedPackRepositionActs } from "./caster-move-reposition.ts";
@@ -984,6 +985,7 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   acts.push(...helpAbilityCheckActCandidates(state, actorId));
+  acts.push(...tendFallenCreatureActCandidates(state, actorId));
   if (
     combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendUnlistedAction(state.currentTurnResources) &&

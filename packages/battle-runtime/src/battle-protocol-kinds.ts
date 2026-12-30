@@ -347,6 +347,7 @@ function actionSubjectKind(
     byAction("dodge", () => "actionAvoidance" as const),
     byAction("helpAttack", () => "actionSupport" as const),
     byAction("helpAbilityCheck", () => "actionSupport" as const),
+    byAction("tendFallenCreature", () => "actionSupport" as const),
     byAction("hide", () => "actionExploration" as const),
     byAction("multiattack", () => "actionAttack" as const),
     byAction("search", () => "actionExploration" as const),
