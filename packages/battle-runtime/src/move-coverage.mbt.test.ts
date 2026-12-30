@@ -361,16 +361,17 @@ function createDriver(spy: DamageSpy) {
               return result;
             },
           });
-      calls = [
-        ...calls,
-        {
-          by,
-          source: name(request.sourceId),
-          target: name(request.targetId),
-          amount: Number(request.amount),
-          applied,
-        },
-      ];
+      const call = {
+        by,
+        source: name(request.sourceId),
+        target: name(request.targetId),
+        amount: Number(request.amount),
+        applied,
+      };
+      // The Runtime may ask again for damage that was turned down: nothing happened.
+      const repeated =
+        !applied && JSON.stringify(calls.at(-1)) === JSON.stringify(call);
+      if (!repeated) calls = [...calls, call];
       return answer;
     };
   }
@@ -512,17 +513,23 @@ function createDriver(spy: DamageSpy) {
   }
 
   /**
-   * A refused step hands back the same open Move. The save holds the battle, every
-   * answer so far and the selection, so equal saves mean that nothing was lost.
+   * After a refused step the host goes on with the battle and the open Move that the
+   * Runtime hands back. Only a missing dependency hands back no Move, and the host
+   * keeps its own. The save holds the battle, every answer so far and the selection,
+   * so equal saves mean that nothing was lost.
    */
   function keepOpen(
     result: BattleRuntimeTransactionResult,
     before: ReturnType<typeof save>,
   ) {
-    if (result.tag !== "invalid" || result.transaction === null)
+    if (result.tag === "invalid" && result.transaction !== null)
+      ({ transaction } = result);
+    else if (
+      result.tag !== "defect" ||
+      result.issue.tag !== "selectedProcedureDependencyUnavailable"
+    )
       throw Error(`Expected the question to stay open, got ${result.tag}.`);
-    session = result.resolution.session;
-    transaction = result.transaction;
+    ({ session } = result.resolution);
     frontier = currentFrontier();
     expect(save()).toEqual(before);
   }

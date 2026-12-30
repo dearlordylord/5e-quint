@@ -43,7 +43,8 @@ module battleRuntimeMoveCoverageMbt {
     MoverTurn | Path | Offer | OgreRoll | Spikes
     | Response | RayTarget | RayAttack | RayDice | MoveDone | TurnEnded
 
-  // One call of the callee. A call that did not apply its damage was turned down.
+  // One call of the callee. A call that did not apply its damage was turned down, and
+  // the Runtime may repeat that one. Damage that lands is asked for once.
   type Call = { by: str, source: str, target: str, amount: int, applied: bool }
 
   type View = {
