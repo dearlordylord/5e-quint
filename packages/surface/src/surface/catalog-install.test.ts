@@ -8,8 +8,16 @@ import goblinWarriorInput from "../../content/stat_block_goblin_warrior.json";
 import mushroomPublication from "../../fixtures/hit-dice-relation.surface.json";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
-import { installSrdSurface, installSrdSurfaceText } from "./catalog-install.ts";
-import type { SurfaceMechanicsAdmission } from "./mechanics-admission.ts";
+import {
+  installSrdSurface,
+  installSrdSurfaceText,
+  type MixedSurfaceCatalogIssue,
+  type SurfaceCatalogInstallResult,
+} from "./catalog-install.ts";
+import type {
+  SurfaceMechanicsAdmission,
+  UnitMechanicsAdmissionResult,
+} from "./mechanics-admission.ts";
 import { decodeMushroomCollections } from "./mushroom-collections.ts";
 import {
   statBlockMechanicsPath,
@@ -17,6 +25,7 @@ import {
   type StatBlockMechanicsPath,
   type UnitMechanicsPath,
 } from "./mechanics-graph-path.ts";
+import type { InstalledUnit } from "./unit-catalog.ts";
 
 const publishedUnit = {
   ...armorChainMailInput,
@@ -471,4 +480,96 @@ describe("Surface installation with a collection", () => {
       ],
     });
   });
+
+  const refusedMechanics: UnitMechanicsAdmissionResult<UnitMechanicsPath> = {
+    tag: "rejected",
+    issues: [
+      {
+        reason: "unsupported_mechanics",
+        mechanicsPath: unitAcFormulaPath,
+        message: "The root is not admitted.",
+      },
+    ],
+  };
+
+  test("checks the collection even when an SRD owner refuses a root", () => {
+    const result = installSrdSurface({
+      raw: portableSurface,
+      mechanicsAdmission: {
+        ...noMechanicsIssues,
+        admitUnit: () => refusedMechanics,
+      },
+      mushroom: decodedMushroom(),
+      admitCollectionUnit: ({ unitId }) =>
+        unitId === reefEdgeId ? refusedMechanics : { tag: "admitted" },
+    });
+
+    expect(rejectedRootIds(result)).toEqual([
+      armorChainMailInput.id,
+      reefEdgeId,
+    ]);
+  });
+
+  test("reports a dangling dependency even when its owner refuses the root", () => {
+    const result = installSrdSurface({
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: decodedMushroom(followupWithSource("synthetic_missing_edge")),
+      admitCollectionUnit: ({ unitId }) =>
+        unitId === reefFollowupId ? refusedMechanics : { tag: "admitted" },
+    });
+
+    expect(rejectedRootIds(result)).toEqual([reefFollowupId]);
+    expect(result).toMatchObject({
+      issues: expect.arrayContaining([
+        expect.objectContaining({
+          phase: "decode",
+          issue: expect.objectContaining({
+            issue: expect.objectContaining({
+              code: "danglingCollectionDependency",
+              unitId: reefFollowupId,
+            }),
+          }),
+        }),
+      ]),
+    });
+  });
+
+  test("a link between collection records reads the collection's record under a colliding id", () => {
+    const linkedKinds: string[] = [];
+    installSrdSurface({
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: decodedMushroom((member) =>
+        member.id === plainEdgeId
+          ? { ...member, id: armorChainMailInput.id }
+          : followupWithSource(armorChainMailInput.id)(member),
+      ),
+      admitCollectionUnit: ({ unitId, installed }) => {
+        if (unitId === reefFollowupId) {
+          linkedKinds.push(
+            Option.getOrThrow(installed.getUnit(armorChainMailInput.id)).kind,
+          );
+        }
+        return { tag: "admitted" };
+      },
+    });
+
+    // The SRD armor holds the same id and must not answer for the rider.
+    expect(linkedKinds).toEqual(["class_feature"]);
+  });
 });
+
+function rejectedRootIds(
+  result: SurfaceCatalogInstallResult<
+    UnitMechanicsPath,
+    StatBlockMechanicsPath,
+    InstalledUnit,
+    MixedSurfaceCatalogIssue
+  >,
+): readonly string[] {
+  if (result.tag === "accepted") throw new Error("Expected a refusal");
+  return result.issues.flatMap((issue) =>
+    issue.phase === "admission" ? [issue.root.id] : [],
+  );
+}

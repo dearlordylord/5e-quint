@@ -247,9 +247,9 @@ export function installSrdSurfaceText<
 }
 
 /**
- * Check every collection root, even when the catalog build failed. A root is
- * read as its collection wrote it, so an id it shares with another record
- * cannot put that record's mechanics in its place.
+ * Check every collection root, even when the catalog build failed. A root, and
+ * a link from one root to another, reads what the collection wrote, so an id
+ * shared with an SRD record cannot put that record's mechanics in its place.
  */
 function collectionUnitIssues<U extends SurfaceUnitMechanicsPath>(
   roots: MushroomCollections["unitCollection"]["units"],
@@ -260,12 +260,11 @@ function collectionUnitIssues<U extends SurfaceUnitMechanicsPath>(
     SurfaceStatBlockMechanicsPath
   >["admitCollectionUnit"],
 ): readonly SurfaceCatalogInstallIssue<U, never, MixedSurfaceCatalogIssue>[] {
-  const unitFacts = new Map<string, AuthoredUnitFacts>(
-    roots.map((root) => [root.id, root]),
-  );
+  const unitFacts = new Map<string, AuthoredUnitFacts>();
   for (const { provenance: _provenance, ...facts } of units) {
     unitFacts.set(facts.id, facts);
   }
+  for (const root of roots) unitFacts.set(root.id, root);
   const statBlocksById = new Map<string, SrdStatBlockRecord>(
     statBlocks.map((statBlock) => [statBlock.id, statBlock]),
   );
