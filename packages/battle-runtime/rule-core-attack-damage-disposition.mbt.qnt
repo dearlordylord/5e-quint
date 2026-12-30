@@ -169,18 +169,68 @@ module ruleCoreAttackDamageDispositionMbt {
     rolledDamage: rolledDamage,
   }
 
+  // The runtime's procedures that can make a melee spell attack: a spell cast at
+  // once (Shocking Grasp), a readied one released, an attack before a burst (Ice
+  // Knife), and an orb that can leap (Chromatic Orb). The SRD has the last two
+  // with ranged attacks only. The fifth, a sequence of attacks (Eldritch Blast),
+  // is ranged by its type.
+  pure val meleeSpellAttackProcedures: List[str] =
+    ["cast", "released", "burst", "chained"]
+
+  // Every trace spares a target and kills one outright with each of them before
+  // it draws hits.
+  pure val fixedSpellAttackHits: int = 2 * meleeSpellAttackProcedures.length()
+
+  // Chromatic Orb rolls three dice, and leaps when two of them match.
+  pure def rolledDamages(procedure: str): Set[int] =
+    if (procedure == "chained") 6.to(8) else 1.to(8)
+
+  // spells.md, "Ice Knife": "Hit or miss, the shard then explodes. The target
+  // and each creature within 5 feet of it must succeed on a Dexterity saving
+  // throw or take 2d6 Cold damage." An Unconscious creature fails it
+  // (rules-glossary.md, "Unconscious"), and here every other one succeeds. The
+  // burst is no attack, so nobody is spared from it.
+  pure val burstDamage: int = 2
+
+  pure def afterBurst(
+    procedure: str,
+    result: HitPointRecoveryResult
+  ): HitPointRecoveryResult =
+    if (procedure == "burst" and result.vitals.unconscious and not(result.vitals.dead))
+      if (result.vitals.hitPoints == 0)
+        resolveAttackDamageAtZeroHitPoints(
+          result.vitals, result.deathSavingThrows, burstDamage, false
+        )
+      else
+        resolveAttackDamage(
+          result.vitals,
+          result.deathSavingThrows,
+          spellAttackDamageFacts(false, burstDamage, OrdinaryAttackDamage),
+          false,
+        )
+    else
+      result
+
   // playing-the-game.md, "Knocking Out a Creature": the choice comes with every
   // melee attack that would reduce the target to 0 Hit Points, also when the
   // damage left over would kill it ("Massive Damage").
-  // Every trace first spares a target, then kills one outright. The later hits
-  // are drawn.
   action doSpellAttackHit = {
-    val spares = qReplayIndex == 3
-    val kills = qReplayIndex == 4
-    nondet meleeSpell = (if (spares or kills) Set(true) else Set(false, true)).oneOf()
-    nondet rolledDamage = (if (spares or kills) Set(8) else 1.to(8)).oneOf()
-    nondet hitPoints = (if (spares or kills) Set(3) else 1.to(8)).oneOf()
-    nondet temporaryHitPoints = (if (spares or kills) Set(0) else 0.to(3)).oneOf()
+    val hit = qReplayIndex - 3
+    val fixed = hit >= 0 and hit < fixedSpellAttackHits
+    val spares = fixed and hit % 2 == 0
+    val kills = fixed and hit % 2 == 1
+    nondet procedure = (
+      if (fixed) Set(meleeSpellAttackProcedures[hit / 2])
+      else Set("cast", "released", "burst", "chained", "sequence")
+    ).oneOf()
+    nondet meleeSpell = (
+      if (fixed) Set(true)
+      else if (procedure == "sequence") Set(false)
+      else Set(false, true)
+    ).oneOf()
+    nondet rolledDamage = (if (fixed) Set(8) else rolledDamages(procedure)).oneOf()
+    nondet hitPoints = (if (fixed) Set(3) else 1.to(8)).oneOf()
+    nondet temporaryHitPoints = (if (fixed) Set(0) else 0.to(3)).oneOf()
     nondet woundedTarget = (if (spares) Set(true) else if (kills) Set(false) else Set(false, true)).oneOf()
     nondet sparesTarget = (if (spares) Set(true) else if (kills) Set(false) else Set(false, true)).oneOf()
     val vitals = {
@@ -195,7 +245,7 @@ module ruleCoreAttackDamageDispositionMbt {
       damageAmountBeforeHitPoints(knockOut),
       knockOut,
     )
-    val result = resolveAttackDamage(
+    val result = afterBurst(procedure, resolveAttackDamage(
       vitals,
       resetDeathSavingThrowLifecycle,
       if (offered and sparesTarget)
@@ -203,7 +253,7 @@ module ruleCoreAttackDamageDispositionMbt {
       else
         spellAttackDamageFacts(meleeSpell, rolledDamage, OrdinaryAttackDamage),
       false,
-    )
+    ))
     all {
       qReplayIndex >= 3,
       recordProjection(

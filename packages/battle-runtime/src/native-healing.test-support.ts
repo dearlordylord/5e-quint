@@ -77,6 +77,8 @@ export type Answer =
   | {
       readonly kind: BattleHole["kind"];
       readonly fill: (hole: BattleHole, state: BattleState) => BattleFill;
+      /** Passed over when the battle doesn't ask for it next. */
+      readonly optional?: true;
     }
   | {
       readonly kind: "reaction";
@@ -98,6 +100,19 @@ export function answer<const Kind extends BattleHole["kind"]>(
     },
   };
 }
+
+/** An answer to a question that the battle may or may not ask. */
+export const ifAsked = (given: Answer): Answer =>
+  given.kind === "reaction" ? given : { ...given, optional: true };
+
+const passedOver = (given: Answer | undefined, frontier: Frontier): boolean =>
+  given !== undefined &&
+  given.kind !== "reaction" &&
+  given.optional === true &&
+  !(
+    frontier.kind === "holes" &&
+    frontier.holes.some(({ kind }) => kind === given.kind)
+  );
 
 const isKind = <Kind extends BattleHole["kind"]>(
   hole: BattleHole,
@@ -274,6 +289,7 @@ export function table(opening: BattleRuntimeSession) {
       session = result.resolution.session;
       transaction = result.transaction;
       const { frontier } = result.resolution.envelope;
+      while (passedOver(left[0], frontier)) left.shift();
       const next = left.shift();
       asked.push(question(frontier));
       if (next === undefined) throw new Error(`Unanswered: ${open(frontier)}`);
@@ -289,9 +305,12 @@ export function table(opening: BattleRuntimeSession) {
       );
     if (result.tag === "defect")
       throw new Error(`Defect: ${JSON.stringify(result.issue)}`);
-    if (left.length > 0)
+    const unasked = left.filter(
+      (given) => given.kind === "reaction" || given.optional !== true,
+    );
+    if (unasked.length > 0)
       throw new Error(
-        `Never asked: ${left.map(({ kind }) => kind).join(", ")} after ${asked.join(" | ")}`,
+        `Never asked: ${unasked.map(({ kind }) => kind).join(", ")} after ${asked.join(" | ")}`,
       );
     session = result.session;
   }

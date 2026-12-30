@@ -27,18 +27,27 @@ import {
   damageRollFillWithGroups,
   fighterAttackSubject,
   fighterId,
-  findAct,
   goblinAttackSubject,
   goblinTurnBattle,
-  magicSubject,
   requireHole,
   spellRecord,
   startBattleRight,
-  startBattleSessionRight,
   targetFill,
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import {
+  aim,
+  answer,
+  battle,
+  concentrates,
+  dice,
+  hero,
+  ifAsked,
+  reacts,
+  roll,
+} from "./native-healing.test-support.ts";
+import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import { ATTACK_DAMAGE_DISPOSITION_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   decodeRuleCoreComponentRoute,
@@ -58,8 +67,18 @@ const scenarios = [
   "melee-hit-on-dying-target",
   "spell-attack-hit",
 ] as const;
-/** The spell attacks that a trace makes after the three fixed scenes. */
-const SPELL_ATTACK_HITS = 6;
+/** The model's procedures of a spell's attack. */
+const SPELL_ATTACK_PROCEDURES = [
+  "cast",
+  "released",
+  "burst",
+  "chained",
+  "sequence",
+] as const;
+/** Sparing and killing with each of the four procedures that can be melee. */
+const FIXED_SPELL_ATTACK_HITS = 8;
+/** The spell attacks that a trace draws after those. */
+const DRAWN_SPELL_ATTACK_HITS = 6;
 type Scenario = (typeof scenarios)[number];
 const scenarioSet: ReadonlySet<string> = new Set(scenarios);
 type ReplayAction =
@@ -67,6 +86,7 @@ type ReplayAction =
   | "doRejectRangedKnockOut"
   | "doMeleeHitOnDyingTarget";
 type SpellAttackHit = {
+  readonly procedure: (typeof SPELL_ATTACK_PROCEDURES)[number];
   readonly meleeSpell: boolean;
   readonly rolledDamage: number;
   readonly hitPoints: number;
@@ -93,6 +113,7 @@ const driverSchema = {
   doRejectRangedKnockOut: {},
   doMeleeHitOnDyingTarget: {},
   doSpellAttackHit: {
+    procedure: mbtPickSchemas.stringLiteral(...SPELL_ATTACK_PROCEDURES),
     meleeSpell: mbtPickSchemas.bool,
     rolledDamage: mbtPickSchemas.int,
     hitPoints: mbtPickSchemas.int,
@@ -168,7 +189,10 @@ describe("rule-core attack damage disposition deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        maxSteps: 3 + SPELL_ATTACK_HITS,
+        maxSteps: 3 + FIXED_SPELL_ATTACK_HITS + DRAWN_SPELL_ATTACK_HITS,
+        // The model's first hits are fixed: a shorter run would leave out one of
+        // the procedures.
+        needsAllSteps: true,
         stateCheck: attackDamageDispositionStateCheck,
       });
     },
@@ -387,108 +411,161 @@ function resolveMeleeHitOnDyingTarget(): Projection {
   });
 }
 
-/** Hits with Shocking Grasp or Ray of Frost, and spares the target if asked. */
+const MELEE_AND_RANGED_SPELLS = {
+  cast: ["shocking_grasp", "ray_of_frost"],
+  released: ["shocking_grasp", "ray_of_frost"],
+  burst: ["ice_knife", "ice_knife"],
+  chained: ["chromatic_orb", "chromatic_orb"],
+  sequence: ["eldritch_blast", "eldritch_blast"],
+} as const;
+
+/** The spell, made with a melee attack where the SRD has it with a ranged one. */
+function attackSpell({ procedure, meleeSpell }: SpellAttackHit) {
+  const [melee, ranged] = MELEE_AND_RANGED_SPELLS[procedure];
+  const spell = spellRecord(meleeSpell ? melee : ranged);
+  return meleeSpell
+    ? decodeSpellRecordForTest(
+        JSON.parse(
+          JSON.stringify(spell).replaceAll(
+            '"ranged_spell_attack"',
+            '"melee_spell_attack"',
+          ),
+        ),
+      )
+    : spell;
+}
+
+/** Hits with a spell attack of the procedure, and spares the target if asked. */
 function resolveSpellAttackHit(
   hit: SpellAttackHit,
   replayIndex: number,
 ): Projection {
-  const session = startBattleSessionRight({
-    battleId: battleId("rule-core-attack-damage-disposition-spell-attack"),
-    combatants: [
-      characterSeed({
-        combatantId: wizardId,
-        displayName: "Spell Attacker",
-        initiative: 20,
-        attack: null,
+  const spell = attackSpell(hit);
+  const isCantrip = spell.mechanics.level === 0;
+  const at = battle([
+    hero({
+      id: wizardId,
+      initiative: 20,
+      className: "wizard",
+      // Eldritch Blast has two beams from level 5 on.
+      level: hit.procedure === "sequence" ? 5 : 1,
+      seed: {
         spellcasting: wizardSpellcasting({
-          cantrips: ["shocking_grasp", "ray_of_frost"].map(spellRecord),
-          preparedSpells: [],
+          cantrips: isCantrip ? [spell] : [],
+          preparedSpells: isCantrip ? [] : [spell],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
         }),
-      }),
-      characterSeed({
-        combatantId: targetCharacterId,
-        displayName: "Attack Disposition Target",
-        initiative: 10,
-        currentHp: hit.hitPoints,
-        maxHp: hit.woundedTarget ? 12 : hit.hitPoints,
-        tempHp: hit.temporaryHitPoints,
-        attack: null,
-      }),
-    ],
-  });
-  const { state } = session;
-  const { subject } = findAct(
-    session,
-    magicSubject(hit.meleeSpell ? "shocking_grasp" : "ray_of_frost"),
+      },
+    }),
+    hero({ id: fighterId, initiative: 15, weapon: "weapon_mace" }),
+    hero({
+      id: targetCharacterId,
+      initiative: 10,
+      hp: hit.hitPoints,
+      maxHp: hit.woundedTarget ? 12 : hit.hitPoints,
+      seed: { tempHp: hit.temporaryHitPoints },
+    }),
+  ]);
+  let knockOutOffered = false;
+  const choosesDisposition = ifAsked(
+    answer("attackDamageDisposition", (hole) => {
+      knockOutOffered = offersKnockOut(hole);
+      return attackDamageDispositionFill(hole, {
+        kind:
+          knockOutOffered && hit.sparesTarget ? "knockOut" : "ordinaryDamage",
+      });
+    }),
   );
-  const toTarget = targetFill(
-    requireHole(
-      resolveBattleSubject({ state, subject, fills: [] }),
-      "targetChoice",
-    ),
-    targetCharacterId,
-  );
-  const toHit = attackRollFill(
-    requireHole(
-      resolveBattleSubject({ state, subject, fills: [toTarget] }),
-      "attackRoll",
-    ),
-    { total: 15, naturalD20: 10 },
-  );
-  const damage = damageRollFillWithGroups(
-    requireHole(
-      resolveBattleSubject({ state, subject, fills: [toTarget, toHit] }),
-      "rolledDice",
-    ),
-    [[hit.rolledDamage]],
-  );
-  const damaged = resolveBattleSubject({
-    state,
-    subject,
-    fills: [toTarget, toHit, damage],
-  });
-  const dispositionHole =
-    damaged.tag === "needsHoles"
-      ? requireHole(damaged, "attackDamageDisposition")
-      : undefined;
-  const result =
-    dispositionHole === undefined
-      ? damaged
-      : resolveBattleSubject({
-          state,
-          subject,
-          fills: [
-            toTarget,
-            toHit,
-            damage,
-            attackDamageDispositionFill(dispositionHole, {
-              kind: hit.sparesTarget ? "knockOut" : "ordinaryDamage",
-            }),
-          ],
-        });
-  if (result.tag !== "resolved") {
-    throw new Error(`Expected the spell attack to resolve, got ${result.tag}.`);
-  }
-  const target = result.snapshot.combatants.find(
-    (combatant) => combatant.combatantId === targetCharacterId,
-  );
-  if (target === undefined) {
-    throw new Error("Missing attack disposition target after the spell.");
-  }
-  const targetUnconscious = target.conditions.includes("unconscious");
+  const strikes = (...faces: readonly number[]) => [
+    aim(targetCharacterId),
+    roll(15),
+    dice(faces),
+    choosesDisposition,
+  ];
+  const spellId = String(spell.id);
+  const plays: Readonly<Record<SpellAttackHit["procedure"], () => void>> = {
+    cast: () => at.cast(spellId, ...strikes(hit.rolledDamage)),
+    // The Fighter hits the Wizard, who answers with the readied spell.
+    released: () => {
+      at.readies(spellId);
+      at.endTurn();
+      at.attack(
+        "Mace",
+        aim(wizardId),
+        roll(15),
+        dice([1]),
+        concentrates(true),
+        reacts(wizardId),
+        ...strikes(hit.rolledDamage),
+      );
+    },
+    burst: () =>
+      at.cast(
+        spellId,
+        ...strikes(hit.rolledDamage),
+        burstSave(),
+        ifAsked(dice([1, 1])),
+      ),
+    // Three different faces, so that the orb doesn't leap.
+    chained: () =>
+      at.cast(
+        spellId,
+        answer("damageTypeChoice", ({ holeId }) => ({
+          kind: "damageTypeChoice",
+          holeId,
+          value: "cold",
+        })),
+        ...strikes(1, 2, hit.rolledDamage - 3),
+      ),
+    // The second beam misses.
+    sequence: () =>
+      at.cast(
+        spellId,
+        aim(targetCharacterId),
+        ...strikes(hit.rolledDamage),
+        roll(2, 3),
+      ),
+  };
+  plays[hit.procedure]();
+  const { zeroHpLifecycle, positiveHpUnconscious } =
+    at.creature(targetCharacterId);
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: "spell-attack-hit",
     accepted: true,
-    knockOutOffered:
-      dispositionHole !== undefined && offersKnockOut(dispositionHole),
-    targetHp: Number(target.hp),
-    targetUnconscious,
-    targetDead: targetIsDead(target),
-    knockOutRecovery: Number(target.hp) > 0 && targetUnconscious,
-    targetDeathSavingThrowFailures: targetDeathSavingThrowFailures(target),
+    knockOutOffered,
+    targetHp: at.hp(targetCharacterId),
+    targetUnconscious: at.conditions(targetCharacterId).includes("unconscious"),
+    targetDead: at.life(targetCharacterId) === "dead",
+    knockOutRecovery: positiveHpUnconscious !== null,
+    targetDeathSavingThrowFailures:
+      zeroHpLifecycle.policy === "diesAtZeroHp"
+        ? 0
+        : Number(deathSaveStateFailures(zeroHpLifecycle.deathSaves)),
     replayIndex,
   });
 }
+
+/** Ice Knife's burst: only a creature that fails by its condition fails. */
+const burstSave = () =>
+  answer("savingThrowOutcome", (hole) => ({
+    kind: "savingThrowOutcome",
+    holeId: hole.holeId,
+    value: {
+      area: {
+        originAnchorId: targetCharacterId,
+        affectedTargetIds: [targetCharacterId],
+      },
+      outcomes: [
+        {
+          targetId: targetCharacterId,
+          succeeded: !(hole.targetAutomaticFailures ?? []).some(
+            ({ targetId }) => targetId === targetCharacterId,
+          ),
+          withoutRoll: true,
+        },
+      ],
+    },
+  }));
 
 function offersKnockOut(hole: BattleHole): boolean {
   return (
