@@ -1,6 +1,10 @@
 # Why does the native Ray answer after Shield?
 
-A battle can give the release of a readied spell to a selected implementation. The rule is the one [decided for a Move](../scoped-non-hit/opportunity-attack-fallback/consilium/README.md): an implementation once selected applies its step or refuses it, and no other one takes its place. This did not hold after a Reaction inside the release. It holds since `45dbf99f31`, with [one refusal that should be play](#what-is-still-refused). The setting is research that is off by default. Production selects nothing.
+A battle can give the release of a readied spell to a selected implementation. The rule is the one [decided for a Move](../scoped-non-hit/opportunity-attack-fallback/consilium/README.md): an implementation once selected applies its step or refuses it, and no other one takes its place.
+
+This did not hold after a Reaction inside the release, and holds since `45dbf99f31`. That repair left a dead end: a second selected Ray at the hit of the first [took the first one's place](#why-could-the-first-ray-never-go-on), after rolls and Reactions had been paid. Since `a98d57306b` a selected release is kept with its checkpoint, and the first Ray goes on with its own implementation.
+
+The setting is research that is off by default. Production selects nothing. The next question is [at the end](#next).
 
 ## What the registry is for
 
@@ -31,51 +35,122 @@ Release selected: the checkpoint keeps the route ID
 
 An implementation can be of two kinds, and only one shows the fault. One that waits for its own window (`resolveCoreReadiedSpell`) goes on by itself when the window closes. One that leaves the runtime to replay the release is replaced. Earlier tests used the first kind, or an implementation that opens no window at the hit (`resolveCandidateReadiedSpell`).
 
-## The repair
+## The first repair: one entry
 
-The dispatcher has one function that every resolution passes. There it reads from the battle whether a checkpoint gave this subject to an implementation. If so, it asks the registry: `executionFor({ checkpoint, route }).resolve(...)`. The registry compares the route with the ID in the checkpoint, calls it, or refuses with "The selected procedure route is unavailable." The separate branch for the active interrupt is gone.
-
-Because the ID is read from the battle, a caller that forgets the route gets a refusal and never the native release. Inside the dispatcher the route is also a required value, so a continuation that omits it does not compile. The callers outside it (`battle-execution-composition.ts`, `battle-session-execution.ts`, `battle-runtime-transaction.ts`) still pass it as an optional value. There the refusal is the only guard.
+The dispatcher has one function that every resolution passes. There it reads from the battle whether a checkpoint gave this subject to an implementation. If so, it asks the registry: `executionFor({ checkpoint }).resolve(...)`. The registry calls the implementation of that checkpoint, or refuses with "The selected procedure route is unavailable." The separate branch for the active interrupt is gone.
 
 `executionFor` takes the selected release as a second kind of request. A new method on the registry would have needed new entries in the public operation accounting of `mcp`, for something that no tool offers.
 
+## Why could the first Ray never go on?
+
+The first Ray hits, and the mover is offered Shield. A second Ray waits for exactly such a hit, and is released first. The checkpoint of the first Ray named its implementation by an ID. The function behind the ID was in one slot for the whole transaction, and the second Ray overwrote it.
+
+```text
+                              before                    now
+first Ray released            slot = first              checkpoint 1 has first
+  hit, window opens
+  second Ray released         slot = second             checkpoint 2 has second
+    ... done                  slot = second             checkpoint 2 is gone
+  Shield or none              checkpoint 1 asks for     checkpoint 1 asks for
+                              first, slot has second:   first and has it:
+                              refused for ever          first goes on
+```
+
+### Can it happen with an implementation that exists?
+
+No. Only an outer implementation that the runtime replays asks the slot again, and that kind exists only in the test. This was looked for by playing every answer to every question, with two Rays, the second at the hit or at the damage of the first. Each Ray was native, waiting (`resolveCoreReadiedSpell`), without a window at the hit (`resolveCandidateReadiedSpell`), or replayed, with a shared and with a separate implementation ID. The only Reactions were the Rays and Shield, so this says nothing about others.
+
+| Outer Ray at the hit of which the second is released | Plays that got stuck before the repair |
+| ---------------------------------------------------- | -------------------------------------- |
+| native, waiting or without a window at the hit       | none                                   |
+| replayed, around a waiting one                       | 6 of 11                                |
+| replayed, around one without a window at the hit     | 4 of 9                                 |
+| replayed, around a replayed one                      | 4 of 11                                |
+
+At the damage of the first Ray nothing got stuck, because the first Ray has no step left. Around a waiting Ray even the open question was lost: "The pending battle transaction does not belong to this runtime session."
+
+### Which step does a pin belong to, and when does it end?
+
+> A pin belongs to the checkpoint that admitted the release and lives exactly as long as that checkpoint. The innermost open checkpoint of a step says who makes it.
+
+Three shapes were compared on the nested scene.
+
+| Where the function is kept                                          | A second Ray inside the first | A finished release                                                                | Restore                                 | Verdict  |
+| ------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | -------- |
+| One route that remembers the one it interrupted (the earlier patch) | first is found behind second  | never removed, can match again                                                    | loses the outer ones                    | rejected |
+| A map for each transaction, from the ID to the function             | both are in the map           | must be pruned, each caller hands it on; a caller that drops it strands the fight | built from the saved answers            | possible |
+| With the checkpoint itself                                          | each checkpoint has its own   | gone with the checkpoint                                                          | each saved checkpoint gets its own back | chosen   |
+
+The battle state is saved, so it cannot hold a function. It holds the ID, as before, and the function hangs on the identity of the checkpoint (`battle-procedure-route.ts`). Nobody hands it on, so nobody can lose or overwrite it. The lifecycle writes the ID and keeps the function in the same place. The transaction no longer remembers a selected release at all. What an operation still carries is only what it brings itself: the release that it begins, and the window that a waiting implementation has open. Both are now required values, so a caller that omits them does not compile.
+
+**Restore.** The saved shape is the same, and the generated descriptor did not change. The save has the ID in the checkpoint, and the name of the implementation with the answer that began the release. Each checkpoint of the save gets its implementation back by these two. Then the accepted answers are replayed, and the whole save is compared, as before.
+
+## What was expected
+
+Written by hand for three nested Rays, before these cases were run for the first time. The repair had been written by then, and had not run either. That Shield also undoes an outer hit was taken from native play. The first answers the spikes, the second the hit of the first, the third the hit of the second. The mover has 22 HP, the spikes deal 4 and each Ray 3. In the [SRD](../../../../../../.references/srd-5.2.1/rules-glossary.md) a readied spell is cast when it is readied ("you cast it as normal [...] but hold its energy", `rules-glossary.md:1208`), so Counterspell cannot answer a release. What can defeat one is Shield.
+
+| The inner releases                         | Who goes on, in this order                             | HP at the end          |
+| ------------------------------------------ | ------------------------------------------------------ | ---------------------- |
+| all hit                                    | third, second, first                                   | 9                      |
+| third meets Shield                         | third, second, first: miss                             | 18                     |
+| third hits, second meets Shield            | second, first: miss                                    | 15                     |
+| both hit, first meets Shield               | first: misses                                          | 12                     |
+| third declined twice                       | second, first                                          | 12                     |
+| third declined, then released at the first | second, third, first                                   | 9                      |
+| any step refused by its own implementation | nobody; the same question stays open, nothing is spent | as without the refusal |
+
+Two more cases. A host that lacks an implementation refuses the release before the Reaction is paid, and the fight goes on without it. A save opens only with every implementation that its answers used, also of a release that is finished, because the answers are replayed.
+
+One number is what the engine does and not what the text decides. Shield gives "a +5 bonus to AC, including against the triggering attack" (`.references/srd-5.2.1/spells.md:4915`). The SRD does not say whether it also undoes the hit of an outer attack that is still waiting. The engine compares a roll with the AC when the window of that roll closes, so the outer Rays miss too. Native play gives the same.
+
 ## What is tested
 
-`packages/battle-runtime/src/selected-release-route.test.ts`, Battle Runtime layer. The expected HP were written by hand before the first run. The order of the questions was read from a first run on the code before the repair, where native play and both kinds gave the same order.
+Battle Runtime layer, two files with one shared table.
 
-- Five scenes, each with both kinds of implementation except for [the last](#what-is-still-refused): directly after the spikes, after a declined Opportunity Attack, at the damage of an Opportunity Attack, against Shield, and with a second Ray at the hit of the first. A second Ray at the damage of the first makes depth two.
-- Each game is played live, with a restore before every answer of the first Ray, and with one before every answer of the second.
-- At every step that asks the implementation it refuses once, live and after a restore. The question stays open, nothing is spent, and the same answer is taken later.
-- No save opens without the implementation. Native play gives the same numbers.
+- `selected-release-route.test.ts`: five scenes with one implementation for both Rays, each kind, live and restored; every step refused once; no save opens without the implementation; native play gives the same numbers. The scene with the second Ray at the hit of the first is now played with the replayed kind too. The four cases that held the dead end are gone.
+- `selected-release-nesting.test.ts`: the table above for six casts of replayed, waiting and native Rays, live and with a restore before every answer. After each answer it checks which implementation was asked. While one step is taken, the implementations of the other releases refuse everything, so a wrong one would be seen. Two casts are played through every answer to every question.
 
-On the dispatcher before the repair 80 of the 179 cases of the first version (`7b7f7687ef`) fail, all with the replayed kind. The version at `a5c5a5570e` has 190 cases, and all pass.
+At `a98d57306b` on a clean copy of the package, 37 named cases of the two files. Each control is one change to the sources.
 
-Controls, each a change to the dispatcher at `a5c5a5570e`:
+| Change                                                          | Red cases of 37 | What is seen                                                              |
+| --------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------- |
+| none                                                            | 0               |                                                                           |
+| the sources before this repair                                  | 33              | "The selected procedure route is unavailable."; the Shield question stays |
+| every release uses the route that began last                    | 32              | the second Ray's implementation is asked for the first                    |
+| a finished route is kept for the next release at the checkpoint | 4               | the second Ray's implementation is asked for the third                    |
+| the pin is ignored                                              | 35              | the native release plays                                                  |
+| one route for each checkpoint, not one for each release         | 1               | a host that goes back to an earlier question is refused                   |
+| restore the top checkpoint only                                 | 2               | a save does not open, and says the wrong reason                           |
+| another Reaction can be given away                              | 1               | the implementation is asked for an Opportunity Attack                     |
 
-| Change                                                       | Result                                                                                  |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| Call the route directly again                                | the ownership check fails and names `dispatcher.ts`                                     |
-| Lose the route in the replay continuation                    | 87 of 190 cases fail, among them "directly after the spikes, live: it makes every step" |
-| The same, and let a missing route pass to the native release | 135 of 190 cases fail                                                                   |
-| Omit the route in one call that builds a continuation        | does not compile (TS2554)                                                               |
+The ownership check at the old registry: green before, and now red with "bypasses the spell execution registry with `selected.resolve(admitted)`". Calling the route directly in the new registry is red too, and the old check does not see it.
 
-Other runs at `a5c5a5570e`. The Runtime ones ran in the container, the MBT ones on the server.
+Other runs on this code:
 
-- Battle Runtime: 109 files with the 30 of the earlier qualification, the Move route files and the files about readied spells. 2,816 of 2,817 cases pass. The failure is `casting-reactions.test.ts`, "each open once when a spell released at the casting hits first".
-- Quint MBT: all 9 files that use a selected route or a readied spell, 48 cases.
-- Public MCP: 44 files, 480 of 482 cases, and `move-selection-public.test.ts` of `claude/1349-move-mcp`, 18 cases. The two failures are `countercharm-play.test.ts`, "keeps the new roll when the save's Disadvantage ends in the Reaction window".
-- Types of `battle-runtime` and of `mcp` with its codec, import ownership, circular imports, complexity, table facts, authored-ID dispatch: green.
+- Types of `battle-runtime` and of `mcp` with its codec, import ownership, circular imports, complexity, table facts, authored-ID dispatch: green. The certificate of authored-ID collisions was refreshed for the changed functions. Its rows are the engine's own words "command" and "runtimeCommand".
+- The waiting implementation in its older tests (`tactical-shift-core-return`, `ordinary-move-spike-core-return`, `lab1349-paid-owner`) and the two Move route files: 199 cases, all green.
+- Public MCP, 15 of the 44 files: 246 of 248 cases. The two failures are `countercharm-play.test.ts`, "keeps the new roll when the save's Disadvantage ends in the Reaction window", which fail at `5155aac409` too.
+- Not run yet when this was written: the whole Battle Runtime suite, the 9 MBT files of selected Moves and Rays, and the other 29 MCP files.
 
-The three failures are at `5155aac409` too. The record on `claude/1349-baseline-suite` calls them stale expectations: the tests do not count the Shield that a readied Ray now offers.
+## The reviewer's points
+
+| Point                                                                                                           | Answer                                                                                                                                                                                                                                                                                                                                                | Where                                                                                            |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A nested selected Ray strands the first                                                                         | accepted, repaired                                                                                                                                                                                                                                                                                                                                    | both test files                                                                                  |
+| `selected.resolve(admitted)` in `registry.ts` escapes the import-ownership check                                | accepted. The check followed imports from the dispatchers, which may not import the registry, so it never read that file. It reads it now. The registry has one call for both kinds, `declaration.resolve(resolution, registry)`, the one that the check always allowed. The allow list is unchanged                                                  | `check-battle-runtime-import-ownership.cjs`; control "called directly"                           |
+| Any offered Reaction can be pinned, and a readied Movement or a Reaction attack goes on natively after a window | accepted. Only the release of a readied spell comes back to the registry at every step. If a host selects an implementation for another Reaction, that is refused before it is paid, and the Reaction can still be taken natively or declined                                                                                                         | `canBeSelected`; "an Opportunity Attack given to an implementation is refused before it is paid" |
+| The outermost checkpoint with the same subject wins                                                             | accepted, the innermost wins, and if that one is native the step is native. No scene shows it: a caster holds one readied spell, so the same release cannot be nested                                                                                                                                                                                 | `selectedReleaseCheckpoint`                                                                      |
+| A finished route is matched by a later release at the same checkpoint                                           | accepted. An ID is written only for the release that this very decision begins                                                                                                                                                                                                                                                                        | "a finished release leaves its route to no later one"                                            |
+| Restore looks at the top checkpoint only                                                                        | accepted, all checkpoints are restored                                                                                                                                                                                                                                                                                                                | control "restore the top one only"                                                               |
+| Creature Falls drops the remembered routes; callers can omit the route                                          | gone with the memory; what is left is a required value                                                                                                                                                                                                                                                                                                | does not compile                                                                                 |
+| A selected implementation can refuse after a Reaction                                                           | true, and not a fault of the pin: an implementation refuses what it does not cover. The question stays open and nothing is spent. For the one known case, a Reaction that reduces the damage of the Ray, the other answers still work: `ready-defense-two-responders.test.ts`. Whether every uncovered question leaves another answer was not checked | "refused by its own implementation only"                                                         |
+| `enclosing-route.patch` is wrong                                                                                | accepted, the file is removed. As the reviewer read it, finished routes are never removed and the outer ones are lost on restore                                                                                                                                                                                                                      | the table of shapes                                                                              |
 
 ## What is still refused
 
-A transaction remembers one selected release. If a second selected Ray is released at the hit of a replayed first Ray, the second displaces the first. When the second is done, the first has nobody left. Its Shield answer is refused, and the window cannot be closed. Before the repair the native release answered here. If Shield was declined, the roll of the damage was then refused for the same missing route, and that game did not end either. If Shield was used, the native miss ended it, which is the fault above.
-
-The implementation that waits is not affected. No replayed implementation exists outside the test.
-
-The cause is in `battle-runtime-transaction.ts`: the child's route replaces the parent's. A disposable patch ([enclosing-route.patch](enclosing-route.patch)) lets a route keep the one it interrupted. With it the nested scene plays to its end for both kinds, live and restored. Only the four cases that hold today's refusal fail, and nine other files with selected routes stay green. The patch is a proposal. It changes the transaction, which was outside this repair, and nobody has reviewed it.
+- A waiting implementation cannot contain a second selected release with another implementation ID, nor a third one of its own ("A second selected procedure cannot begin outside the waiting Core call's native response and deployment."). This is refused before the Reaction is paid. The Reaction can be declined and the fight goes on.
+- If one answer lets a waiting inner Ray go on and the replayed outer one then refuses, that live question cannot be answered again, because the waiting call has already moved. The save opens it again. A single use is the [contract](../../../../../../packages/battle-runtime/src/lab1349-paid-owner/nested-core-native-return-contract.md) of a waiting call. The public tools open the save for every operation. No existing implementation is replayed, so this needs the made-up kind too.
 
 ## Next
 
-Decide whether a route keeps the one it interrupted. If so, apply the patch, remove the four cases, and make the route a required value in the three callers outside the dispatcher.
+Nothing in the pin is open. Before an implementation of the replayed kind is built for play, decide whether a waiting call that was refused should be rebuilt from the accepted answers in the live game too, so that a host without a save is not left with a used question.
