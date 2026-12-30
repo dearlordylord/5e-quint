@@ -1021,7 +1021,7 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
   const straySave: BattleFill = {
     kind: "concentrationSavingThrow",
     holeId,
-    value: { total: 20, naturalD20: 15 },
+    value: { succeeded: true },
   };
   test.each<[string, (right: BattleFill) => readonly BattleFill[], string]>([
     [
