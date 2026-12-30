@@ -35,6 +35,7 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import { stateOf } from "./open-battle.test-support.ts";
 
 const CLERIC = "cleric";
 const WARLOCK = "warlock";
@@ -389,12 +390,6 @@ async function refusals(
     expect(await openId(table)).toBe(holeId);
   }
   return messages;
-}
-
-/** What the host reads; the keys of the acts are new after each selection. */
-async function stateOf(table: Table): Promise<unknown> {
-  const { text } = await table.call("read_battle_state", {});
-  return JSON.parse(text.replaceAll(/"act:[0-9a-f]{32}"/gu, '"act"'));
 }
 
 /** Gives these answers, which leave the next question open. */

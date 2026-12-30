@@ -149,7 +149,9 @@ import {
   type BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
   type CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   type BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  type BattleSourceTurnStrikePersistentAreaSaveDamageInvocation,
   type BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
+  type SourceTurnStrikePersistentAreaSaveDamageActiveEffect,
   type OriginAttachedPersistentAreaSaveDamageActiveEffect,
   type BattleStoredLightEmitter,
   type BattleStoredLightEmitterTemplate,
@@ -2978,6 +2980,32 @@ export function applySpatialManifestationPersistentAreaCastEffect(input: {
   });
 }
 
+/** Puts something that will strike at the start of its caster's turns where its caster cast it. */
+export function applySourceTurnStrikePersistentAreaCastEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation: BattleSourceTurnStrikePersistentAreaSaveDamageInvocation;
+}): BattleState {
+  return battleStateAfterReplacingCasterActiveEffect({
+    state: input.state,
+    actorId: input.actorId,
+    activeEffect: {
+      kind: "persistentAreaSaveDamage" as const,
+      lifecycle: input.invocation.lifecycle.kind,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
+      areaId: input.areaId,
+      savedThisTurn: [],
+      expiresAt: {
+        kind: "duration" as const,
+        durationTicks: input.invocation.durationTicks,
+      },
+    },
+  });
+}
+
 /**
  * Puts a pack its caster will move, and the area around it, where its caster
  * cast it. Nobody is near it until the table reports so.
@@ -3131,6 +3159,7 @@ function isSingleSaveAreaActiveEffect(
     Match.when("originAttached", () => true),
     Match.when("casterMoveReposition", () => true),
     Match.when("spatialManifestation", () => true),
+    Match.when("sourceTurnStrike", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => true),
     Match.exhaustive,
@@ -3266,6 +3295,18 @@ export function resetAllSpatialManifestationPersistentAreaSavedThisTurn(
     (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
       effect.lifecycle === "spatialManifestation",
+  );
+}
+
+/** A new turn: nothing has struck a creature on it yet. */
+export function resetAllSourceTurnStrikesForTurn(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.lifecycle === "sourceTurnStrike",
   );
 }
 
@@ -3511,6 +3552,23 @@ export function markCasterMoveRepositionPersistentAreaSavedThisTurn(
   locatedEffect: {
     readonly effectOwnerId: CombatantId;
     readonly effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect;
+  },
+): BattleState {
+  return markSingleSaveAreaHazardSavedThisTurn(
+    state,
+    targetId,
+    locatedEffect.effect,
+    locatedEffect.effectOwnerId,
+  );
+}
+
+/** Records the creature that a strike at the start of its caster's turn asked for a save. */
+export function markSourceTurnStrikeSavedThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  locatedEffect: {
+    readonly effectOwnerId: CombatantId;
+    readonly effect: SourceTurnStrikePersistentAreaSaveDamageActiveEffect;
   },
 ): BattleState {
   return markSingleSaveAreaHazardSavedThisTurn(

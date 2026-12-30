@@ -7,6 +7,7 @@
       "kind": "hole",
       "label": "cursed target",
       "value": {
+        "isCurse": true,
         "kind": "mark",
         "selection": {
           "mode": "one",

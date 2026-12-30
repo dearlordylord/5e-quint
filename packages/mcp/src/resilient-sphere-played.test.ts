@@ -31,6 +31,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 
 const NOT_IN_RANGE = "target must be a creature within range";
 const NOTHING_PASSES =
@@ -172,27 +173,6 @@ const succeedsOnTheCheck: Answer = (hole) =>
         value: { total: 14, d20TestRoll: { tag: "single", naturalD20: 10 } },
       }
     : undefined;
-
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.Struct({
-        tool: Schema.Literal("cancel_battle_action"),
-        arguments: JsonSchema,
-      }),
-    }),
-  }),
-});
-
-/** The table calls off the act whose question is open. */
-async function callsOff(table: Table): Promise<void> {
-  const { json } = await table.call("read_battle_state", {});
-  const { tool, arguments: args } =
-    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
-      .actionCancellation;
-  const { refused, text } = await table.call(tool, args);
-  expect(refused, text).toBe(false);
-}
 
 /** Each of these answers to the act's question is refused, and it stays open. */
 async function refusesEach(
@@ -372,7 +352,7 @@ describe.each(SURFACES)(
               )
             ).refused,
           ).toBe(true);
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(before);
 
         const open = await refuses(
@@ -397,13 +377,13 @@ describe.each(SURFACES)(
           [says("movement", tenFeet("fly", [])), NO_SUCH_ROLL],
           [walksAwayFrom(CASTER), NO_SUCH_ROLL],
         ]);
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(beforeRoll);
 
         await refusesEach(table, casts("with Greatclub"), "targetChoice", [
           [attacksFrom(CASTER, 5), NOTHING_PASSES],
         ]);
-        await callsOff(table);
+        await cancelsAction(table);
         for (let turn = 0; turn < 2; turn++) await table.endTurn();
 
         await refusesEach(
@@ -412,7 +392,7 @@ describe.each(SURFACES)(
           "ongoingSpellTargetChoice",
           [[dispels({ kind: "combatant", combatantId: OGRE }), NOTHING_PASSES]],
         );
-        await callsOff(table);
+        await cancelsAction(table);
         await table.goesOn();
       }),
     );

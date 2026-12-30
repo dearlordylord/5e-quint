@@ -11557,11 +11557,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.when({ kind: "movement" }, () => {
           throw new Error("Battle runtime MBT does not model movement holes.");
         }),
-        Match.when({ kind: "persistentAreaSourceTurnTranslation" }, () => {
-          throw new Error(
-            "Generic battle runtime MBT leaves Cloudkill movement to its focused witness.",
-          );
-        }),
+        Match.whenOr(
+          { kind: "persistentAreaSourceTurnTranslation" },
+          { kind: "persistentAreaSourceTurnStrike" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves what a spell does at the start of its caster's turn to its focused witness.",
+            );
+          },
+        ),
         Match.whenOr(
           { kind: "endTurnOccurrenceOrder" },
           { kind: "selfRestorationChoice" },

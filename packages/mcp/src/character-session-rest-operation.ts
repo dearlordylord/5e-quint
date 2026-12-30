@@ -89,6 +89,9 @@ export function applyCompleteShortRestOperation(
           fiendishResilienceDamageType:
             input.operation.fiendishResilienceDamageType,
         }),
+    ...(input.operation.attunementFocus === undefined
+      ? {}
+      : { attunementFocus: input.operation.attunementFocus }),
   });
   if (Result.isFailure(completed)) {
     return characterSessionOperationFailure(

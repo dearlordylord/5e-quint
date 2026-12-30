@@ -22,7 +22,6 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { casterSeesPoint } from "./caster-sight.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
@@ -34,18 +33,10 @@ import {
 import {
   repositionMovementFillIssue,
   type MovableZoneRepositionFill,
+  type MovableZoneRepositionSubject,
 } from "./reposition-movement-fill.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateAfterCasterMovesPersistentArea } from "./spells-active-effects.ts";
-
-/** The command that moves an area its caster controls. */
-type MovableZoneRepositionSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: "movableZoneReposition";
-  }
->;
 
 /** A pack its caster moves, with the facts of the casting that put it there. */
 type CasterMovedPack = Extract<

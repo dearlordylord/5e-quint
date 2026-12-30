@@ -32,6 +32,8 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
+import { stateOf } from "./open-battle.test-support.ts";
 
 /** A Sorcerer with spell slots of level 4. */
 const SORCERER: CharacterWishes = {
@@ -226,36 +228,6 @@ const WRONG_TARGET_LISTS = [
 
 const fliesUp: Answer = (hole) =>
   hole.kind === "movement" ? { value: tenFeet("fly", []) } : undefined;
-
-/**
- * Everything the host can read about the battle. The keys of the acts are new
- * after each selection.
- */
-async function stateOf(table: Table): Promise<unknown> {
-  const { text } = await table.call("read_battle_state", {});
-  return JSON.parse(text.replaceAll(/"act:[0-9a-f]{32}"/gu, '"act"'));
-}
-
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.Struct({
-        tool: Schema.Literal("cancel_battle_action"),
-        arguments: JsonSchema,
-      }),
-    }),
-  }),
-});
-
-/** The table calls off the act whose question is open. */
-async function callsOff(table: Table): Promise<void> {
-  const { json } = await table.call("read_battle_state", {});
-  const { tool, arguments: args } =
-    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
-      .actionCancellation;
-  const { refused, text } = await table.call(tool, args);
-  expect(refused, text).toBe(false);
-}
 
 const labels = async (table: Table) =>
   (await table.acts()).map(({ label }) => label);
@@ -452,7 +424,7 @@ describe.each(SURFACES)("Gaseous Form played on the %s surface", (surface) => {
           open = await refuses(table, answer, message, question);
           expect(await stateOf(table)).toEqual(asked);
         }
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await stateOf(table)).toEqual(before);
         await table.goesOn();
       })(),

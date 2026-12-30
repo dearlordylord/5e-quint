@@ -443,6 +443,21 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "sourceTurnStrike" } },
+            (striker) => ({
+              ability: striker.ability,
+              damage: striker.damage,
+              dc: striker.dc,
+              durationTicks: striker.durationTicks,
+              lifecycle: striker.lifecycle,
+              procedure: striker.procedure,
+              rangeFeet: striker.rangeFeet,
+              spellCombiningKey: striker.spell.spellCombiningKey,
+              targeting: striker.targeting,
+              ...projectCastingFacts(striker),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "casterMoveReposition" } },
             (pack) => ({
               ability: pack.ability,
@@ -685,6 +700,12 @@ export function spellProcedureExecution(
         revival: value.revival,
         ...projectCastingFacts(value),
       }),
+      curseRemoval: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -697,6 +718,7 @@ export function spellProcedureExecution(
               rangeFeet: cast.rangeFeet,
               retargetTiming: cast.retargetTiming,
               targeting: cast.targeting,
+              ...optionalProperty("isCurse", cast.isCurse),
               ...projectCastingFacts(cast),
             };
           }),

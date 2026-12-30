@@ -416,8 +416,8 @@ describe("SRD Unit catalog boundary", () => {
   });
 
   // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
-  // the spells with no Surface record yet: Faithful Hound, Giant Insect,
-  // Hallucinatory Terrain, Private Sanctum and Secret Chest.
+  // the spells with no Surface record yet: Giant Insect, Hallucinatory
+  // Terrain, Private Sanctum and Secret Chest.
   // A list goes up to the highest Spell Slot of its class's progression, so
   // the Ranger's stops at level 4.
   test.each([
@@ -562,6 +562,7 @@ describe("SRD Unit catalog boundary", () => {
         "dimension_door",
         "divination",
         "fabricate",
+        "faithful_hound",
         "fire_shield",
         "greater_invisibility",
         "ice_storm",
@@ -4622,6 +4623,7 @@ describe("SRD Unit catalog boundary", () => {
             mode: "one",
             targetKinds: ["creature"],
           },
+          isCurse: true,
           transfer: {
             onEvent: { kind: "target_drops_to_0_hp" },
             availability: { kind: "later_turn_after_trigger" },
@@ -5797,7 +5799,7 @@ describe("SRD Unit catalog boundary", () => {
     );
   });
 
-  test("decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission", () => {
+  test("decodes Remove Curse as a touch that ends all curses on one creature or object", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -5836,7 +5838,12 @@ describe("SRD Unit catalog boundary", () => {
             },
           },
         },
-        effects: [{ kind: "none" }],
+        effects: [
+          {
+            kind: "end_all_curses",
+            cursedMagicItem: "curse_remains_attunement_ends",
+          },
+        ],
       },
     ]);
     expect(publishedRulesExcerpt(removeCurse.id)).toContain(

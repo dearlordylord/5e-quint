@@ -390,10 +390,9 @@ function admitMechanics(
           ...spellDurationEvidencePaths(mechanics.duration),
           spellActivationPhasePath(PHASE),
           spellActivationAttachmentPath(PHASE),
+          effectPath,
         ],
-        // No spell that ends a curse runs in battle yet, so the effect's
-        // removal stays unowned.
-        unowned: [effectPath],
+        unowned: [],
       },
       admit: (spell, ctx) =>
         leveledSpellInvocationOptions(spell, ctx).flatMap(

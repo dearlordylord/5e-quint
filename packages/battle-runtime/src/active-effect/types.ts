@@ -1225,6 +1225,22 @@ export type BattleActiveEffect = (
         readonly movedFeetThisTurn: MovementFeet;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, which strikes one enemy near it
+        // at the start of each of its caster's turns (Faithful Hound).
+        readonly lifecycle: "sourceTurnStrike";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        /** The creature it struck this turn, if it did. */
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          { readonly kind: "duration" }
+        >;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
@@ -1635,6 +1651,8 @@ export type BattleActiveEffect = (
           readonly damageType: DamageType;
         };
         readonly expiresAt: BattleActiveEffectExpiration;
+        /** Present when the spell calls its mark a curse. */
+        readonly isCurse?: true;
       })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -1932,6 +1950,15 @@ export type SpatialManifestationPersistentAreaSaveDamageActiveEffect = Extract<
   {
     readonly kind: "persistentAreaSaveDamage";
     readonly lifecycle: "spatialManifestation";
+  }
+>;
+
+/** A Faithful Hound-shaped manifestation's active effect: it strikes one enemy near it at the start of each of its caster's turns. */
+export type SourceTurnStrikePersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "sourceTurnStrike";
   }
 >;
 

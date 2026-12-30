@@ -101,6 +101,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 - [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
 - [A217](docs/assumptions/space-sight-movement-and-areas.md#a217-each-foot-through-plant-growths-plants-costs-4-feet-and-any-other-extra-feet-are-added): Each foot through Plant Growth's plants costs 4 feet, and any other extra feet are added
+- [A219](docs/assumptions/space-sight-movement-and-areas.md#a219-faithful-hound-bites-whenever-an-enemy-is-near-and-the-table-answers-as-its-casters-turn-starts): Faithful Hound bites whenever an enemy is near, and the table answers as its caster's turn starts
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -219,3 +220,4 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A198](docs/assumptions/spells-items-weapons-and-classes.md#a198-a-monk-in-a-wild-shape-form-strikes-with-its-own-unarmed-strike): A Monk in a Wild Shape form strikes with its own Unarmed Strike
 - [A211](docs/assumptions/spells-items-weapons-and-classes.md#a211-the-table-judges-a-suggestion-and-says-when-it-is-done): The table judges a Suggestion and says when it is done
 - [A212](docs/assumptions/spells-items-weapons-and-classes.md#a212-dispel-magic-ends-a-charm-on-the-target-it-names-not-on-the-spells-other-targets): Dispel Magic ends a charm on the target it names, not on the spell's other targets
+- [A220](docs/assumptions/spells-items-weapons-and-classes.md#a220-a-curses-end-is-the-end-of-the-spell-that-laid-it): A curse's end is the end of the spell that laid it

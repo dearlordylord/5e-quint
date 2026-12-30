@@ -203,6 +203,7 @@
         "dimension_door",
         "divination",
         "fabricate",
+        "faithful_hound",
         "fire_shield",
         "greater_invisibility",
         "ice_storm",
@@ -678,6 +679,10 @@
         },
         {
           "spellId": "fabricate",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "faithful_hound",
           "spellLevel": 4
         },
         {

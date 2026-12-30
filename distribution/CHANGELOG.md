@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- The GM can give a character a magic item over MCP: the operation
+  `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
+  `give_magic_item`. It takes every published magic item except ammunition,
+  which `start_battle` already takes: a potion, wand, staff or worn item by its
+  Unit id, with fewer charges or the damage type the GM chose where the item
+  needs one, and a weapon, suit of armor or Shield with the variant of a
+  template. The returned `item` names it in later calls. `completeShortRest`
+  takes `attunementFocus`, so a character can attune to an item or end the
+  Attunement. The operation `passDawn` and the tool `pass_dawn` return charges
+  at dawn: they ask for the roll of every item that recharges, then report
+  `dawnPassed`. In the SDK: `giveCharacterSheetMagicItem` and
+  `characterSheetAtDawn`.
 - Animate Dead runs in battle, through a new spell procedure,
   `creatureReanimation`. It is cast over ten turns. The cast then asks one hole,
   `reanimatedCreatures`: name each new creature with an id of your own, its form,
@@ -41,6 +53,31 @@
   extra feet of Difficult Terrain, crawling and the like (ASSUMPTIONS A217). A
   jump of the Jump spell doesn't ask for it, since it keeps its own price.
   Enrichment takes 8 hours to cast and stays outside battle.
+- Faithful Hound joins the SRD unit catalog and the Wizard's spell list, and runs
+  in battle, through the spell procedure `persistentAreaSaveDamage`. At the start
+  of each of its caster's turns the battle asks a new hole,
+  `persistentAreaSourceTurnStrike`: answer `strikesEnemyWithinReach` with one of
+  its `candidateTargetIds`, `noEnemyWithinReach`, or `casterTooFarAway` when the
+  caster is or was more than 300 feet away, which ends the spell. The bitten creature then makes its save. The hole
+  `startTurnOccurrenceOrder` can list the bite, with the new occurrence kind of
+  the same name, beside other effects of the turn's start. On a later turn
+  `movableZoneReposition` moves the hound with a Magic action (ASSUMPTIONS A219).
+  Its barking and its senses stay with the table.
+- A space that Guardian of Faith, Conjure Animals or Faithful Hound appears in is
+  refused when `casterSightFacts` puts it beyond the spell's range.
+- A start of a turn that goes on after a Reaction to a failed save, such as one
+  against Cloudkill's fog, no longer brings earlier effects twice when it asks
+  another question, and can open a second Reaction window.
+- The act that moves a spell's area names that area in its summary, so two
+  castings of one spell can be told apart.
+- Remove Curse runs in battle, through a new spell procedure, `curseRemoval`. Its
+  act asks for a `targetChoice` or an `objectTargetChoice`; answer one of the
+  two. A touched creature is freed of every Bestow Curse and Hex on it, and their
+  caster's Concentration on them ends. Hunter's Mark isn't a curse and goes on.
+  A touched object only spends the casting: the table applies what happens to a
+  cursed magic item and its owner's Attunement (ASSUMPTIONS A220). In the Surface
+  catalog, Remove Curse's effect is now `end_all_curses` instead of `none`, and a
+  `mark` attachment whose spell calls it a curse has `isCurse`.
 - Magic Circle runs in battle, through a new spell procedure,
   `creatureTypeWardedArea`. Its area fill, `creatureTypeWardedArea`, names the
   ward, the caster's view of its point, the creature types, the direction
@@ -749,8 +786,8 @@
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
   Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
-  SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
-  Insect, Hallucinatory Terrain, Private Sanctum and Secret Chest.
+  SRD unit catalog. Still missing, with no record yet: Giant Insect,
+  Hallucinatory Terrain, Private Sanctum and Secret Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
   Person, Geas, Greater Restoration, Remove Curse or
   Telepathic Bond prepared can enter battle. None of these spells has a battle

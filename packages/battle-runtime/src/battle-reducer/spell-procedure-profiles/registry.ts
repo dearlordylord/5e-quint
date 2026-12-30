@@ -57,6 +57,7 @@ import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
 import { enclosingBarrierProfile } from "./enclosing-barrier.ts";
 import { makeStableProfile } from "./make-stable.ts";
 import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
+import { curseRemovalProfile } from "./curse-removal.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -397,6 +398,13 @@ type ReviveDeadCreatureRegistration = RegisteredProfileDeclaration<
 const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
   registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
     reviveDeadCreatureProfile,
+  );
+type CurseRemovalRegistration = RegisteredProfileDeclaration<
+  typeof curseRemovalProfile
+>;
+const curseRemovalRegistration: CurseRemovalRegistration =
+  registeredSpellProcedureDeclaration<typeof curseRemovalProfile>(
+    curseRemovalProfile,
   );
 
 type HeldLightRegistration = RegisteredProfileDeclaration<
@@ -1122,6 +1130,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
   reviveDeadCreature: reviveDeadCreatureRegistration,
+  curseRemoval: curseRemovalRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,

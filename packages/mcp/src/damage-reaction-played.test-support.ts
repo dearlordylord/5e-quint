@@ -59,6 +59,7 @@ export const PlayedSchema = Schema.Struct({
               mountId: Schema.optionalKey(Schema.String),
               hp: Schema.Number,
               conditions: Schema.Array(Schema.String),
+              concentrating: Schema.Boolean,
               reactionAvailable: Schema.Boolean,
               movement: Schema.Struct({
                 speedFeet: Schema.Number,

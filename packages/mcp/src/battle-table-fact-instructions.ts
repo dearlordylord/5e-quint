@@ -222,11 +222,16 @@ export const SPHERE_TARGETS_INSTRUCTION =
 export const SPELL_ADDRESSEE_INSTRUCTION =
   "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, and what they suggest must sound achievable and not obviously deal damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
 
-/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, or one that hears the caster. */
+/** SRD 5.2.1 "Faithful Hound" (ASSUMPTIONS A219). */
+export const SOURCE_TURN_STRIKE_INSTRUCTION =
+  "For a persistentAreaSourceTurnStrike hole, value is {kind: strikesEnemyWithinReach, targetId} with one of candidateTargetIds that is an enemy of the caster within reachFeet of what the spell put in areaId; {kind: noEnemyWithinReach} when there is none, or when it is inside an Antimagic Field's aura; or {kind: casterTooFarAway} when the caster is more than endsBeyondCasterFeet from it, or was at any time since the casting. Check that one first, as it ends the spell whoever is near. It strikes whenever an enemy is within reach, and the caster chooses between several.";
+
+/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, one that hears the caster, or one that a spell's hound bites. */
 export const CHOSEN_CREATURES_INSTRUCTIONS: readonly string[] = [
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPHERE_TARGETS_INSTRUCTION,
   SPELL_ADDRESSEE_INSTRUCTION,
+  SOURCE_TURN_STRIKE_INSTRUCTION,
 ];
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */

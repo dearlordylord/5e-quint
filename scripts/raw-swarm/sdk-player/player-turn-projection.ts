@@ -227,6 +227,7 @@ const PLAYER_HOLE_ADMISSION = {
   wildShapeEquipmentDisposition: true,
   frightenedSourceSight: true,
   areaWindStrength: true,
+  persistentAreaSourceTurnStrike: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
   simultaneousDamageOrder: true,

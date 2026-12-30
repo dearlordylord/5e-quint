@@ -1,0 +1,112 @@
+{
+  "id": "faithful_hound",
+  "kind": "spell",
+  "mechanics": {
+    "attachment": {
+      "holeId": "faithful_hound_watchdog",
+      "kind": "hole",
+      "label": "Phantom watchdog",
+      "value": {
+        "kind": "spell_spatial_manifestation",
+        "manifestation": {
+          "alarm": {
+            "creatureWithinFeet": 30,
+            "kind": "barks_loudly",
+            "minimumCreatureSize": "small",
+            "passwordSpecifiedBy": "caster_when_casting",
+            "unless": "creature_first_speaks_password"
+          },
+          "appearance": "phantom_watchdog",
+          "durability": "invulnerable",
+          "tangibility": "intangible",
+          "truesightFeet": 30,
+          "visibleTo": "caster_only"
+        },
+        "placement": {
+          "chooser": "caster",
+          "kind": "visible_unoccupied_space_within_range"
+        }
+      }
+    },
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": "a silver whistle",
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "earlyEnd": [
+        {
+          "beyondFeet": 300,
+          "kind": "caster_separated_from_spatial_manifestation"
+        }
+      ],
+      "kind": "timed",
+      "value": {
+        "amount": 8,
+        "unit": "hour"
+      }
+    },
+    "family": "ongoing_effect",
+    "level": 4,
+    "operations": [
+      {
+        "effect": {
+          "ability": "dex",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "expr": {
+                "dice": 4,
+                "dieSize": 8
+              },
+              "kind": "fixed"
+            },
+            "damageType": "force",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "none"
+          },
+          "target": {
+            "creatureDispositionFilter": "hostile_to_source",
+            "distanceFeet": 5,
+            "kind": "one_creature_near_spatial_manifestation"
+          }
+        },
+        "trigger": {
+          "kind": "on_caster_turn_start"
+        }
+      },
+      {
+        "effect": {
+          "kind": "reposition_attachment",
+          "maxMoveFeet": 30
+        },
+        "trigger": {
+          "cost": {
+            "action": "magic",
+            "kind": "standard_action"
+          },
+          "kind": "on_caster_spends_action",
+          "laterTurnsOnly": true
+        }
+      }
+    ],
+    "range": {
+      "feet": 30,
+      "kind": "point"
+    },
+    "school": "conjuration"
+  },
+  "name": "Faithful Hound",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Faithful Hound"
+  }
+}

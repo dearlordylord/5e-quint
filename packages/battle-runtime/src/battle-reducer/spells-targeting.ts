@@ -129,7 +129,8 @@ type SingleObjectSpellInvocation =
       {
         readonly procedure: "objectLight";
       }
-    >;
+    >
+  | Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>;
 
 type MechanicalTargetListSpellInvocation =
   import("../battle-state-execution.ts").TargetListSpellInvocationOf<RuntimeSpellProcedure>;
@@ -498,6 +499,14 @@ export function spellObjectTargetHole(
             actorId,
             invocation,
             distantRange,
+          ),
+        }
+      : {}),
+    ...(invocation.procedure === "curseRemoval"
+      ? {
+          targetSpatialFactRequest: touchedObjectTargetFactRequest(
+            actorId,
+            invocation,
           ),
         }
       : {}),
@@ -1652,6 +1661,31 @@ export function spellObjectLightTargetFact(
   );
 }
 
+type CurseRemovalInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>
+>;
+
+/** What the table has to confirm of an object that the caster touches. */
+function touchedObjectTargetFactRequest(
+  casterId: CombatantId,
+  { sourceProcedureRef }: CurseRemovalInvocation | ObjectLightInvocation,
+): BattleChosenTargetFactRequest<"spellTouchedObjectTarget"> {
+  return { kind: "spellTouchedObjectTarget", casterId, sourceProcedureRef };
+}
+
+/** Whether the table confirmed that the caster touches the object. */
+export function casterTouchesObjectTarget(
+  facts: readonly BattleTargetSpatialFact[],
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  invocation: CurseRemovalInvocation,
+): boolean {
+  const request = touchedObjectTargetFactRequest(actorId, invocation);
+  return facts.some(
+    (fact) => factAnswersRequest(fact, request) && fact.objectId === objectId,
+  );
+}
+
 /**
  * What the table has to confirm of the object that Light or Continual Flame
  * makes glow. Light's fact adds the size, up to `maxSize`, and who wears or
@@ -1659,13 +1693,15 @@ export function spellObjectLightTargetFact(
  */
 function objectLightTargetFactRequest(
   casterId: CombatantId,
-  { targeting: { object }, sourceProcedureRef }: ObjectLightInvocation,
+  invocation: ObjectLightInvocation,
   distantRange: DistantSpellRangeModifierFact | null,
 ): BattleObjectLightTargetFactRequest {
+  const { object } = invocation.targeting;
+  const { sourceProcedureRef } = invocation;
   const about = { casterId, sourceProcedureRef };
   if (object.kind === "touchedObject")
     return distantRange === null
-      ? { kind: "spellTouchedObjectTarget", ...about }
+      ? touchedObjectTargetFactRequest(casterId, invocation)
       : {
           kind: "spellDistantTouchedObjectTarget",
           ...about,

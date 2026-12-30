@@ -28,7 +28,9 @@ export const COMPANION_TOUCH_DELIVERY_TARGET_LABEL =
 
 /**
  * The spell's target question, asked of the familiar that touches the target:
- * it names the familiar's fact in place of the caster's range.
+ * it names the familiar's fact in place of the caster's range. A spell that
+ * can also touch an object (Remove Curse) reaches only a creature this way: no
+ * fact says yet that a familiar touches an object.
  */
 export function spawnedCompanionTouchDeliveryTargetHoles(
   holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>,
@@ -42,7 +44,8 @@ export function spawnedCompanionTouchDeliveryTargetHoles(
   holes: readonly BattleHole[],
   familiarId: CombatantId,
 ): readonly BattleHole[] {
-  return holes.map((hole) => {
+  const asked = holes.filter(({ kind }) => kind !== "objectTargetChoice");
+  return asked.map((hole) => {
     if (hole.kind !== "targetChoice") return hole;
     const { spellTargetSpatialFactRequest, spellAttackFactRequests, ...rest } =
       hole;
