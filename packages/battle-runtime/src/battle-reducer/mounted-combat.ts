@@ -13,6 +13,7 @@ import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
+  BattleCreatureSummoning,
   BattleResolvedMovement,
   BattleRiding,
   BattleShovePushOutcome,
@@ -35,8 +36,16 @@ import {
 } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { spellOfSummonedCreatureIsOver } from "./summoned-creatures.ts";
 import { subjectIsInProgress } from "./subject-in-progress.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import {
+  initiativeOrder,
+  insertDirectlyAfter,
+  removeFromInitiative,
+} from "@dnd/shared-algebras/initiative-algebra";
+import { Option } from "effect";
 
 /** A rider, the mount it is on, and what its falls have settled. */
 export type BattleRide = {
@@ -100,16 +109,52 @@ function creatureCanCarryRider(
   );
 }
 
+/** A creature that can carry a rider, and who has to have chosen that rider. */
+export type BattleAvailableMount = {
+  readonly mount: BattleCreatureState;
+  /** The mount's summoner, when that isn't the rider itself. */
+  readonly chosenBySummonerId?: CombatantId;
+};
+
 /** The creatures that can carry this one as its mount, once it is beside them. */
 export function mountsFor(
   state: BattleState,
   rider: BattleCreatureState,
-): readonly BattleCreatureState[] {
-  return [...state.combatants.values()].filter(
-    (mount) =>
-      mount.summoning?.mountOfSummoner === true &&
-      mount.summoning.summonerId === rider.combatantId &&
-      creatureCanCarryRider(state, mount, rider),
+): readonly BattleAvailableMount[] {
+  return [...state.combatants.values()].flatMap((mount) =>
+    creatureTakesRider(mount, rider) &&
+    rideOnMount(state, mount.combatantId) === undefined &&
+    creatureCanCarryRider(state, mount, rider)
+      ? [
+          mount.summoning.summonerId === rider.combatantId
+            ? { mount }
+            : { mount, chosenBySummonerId: mount.summoning.summonerId },
+        ]
+      : [],
+  );
+}
+
+/**
+ * Whether the spell that brought the creature lets this one mount it. One that
+ * fades takes no new rider.
+ */
+function creatureTakesRider(
+  mount: BattleCreatureState,
+  rider: BattleCreatureState,
+): mount is BattleCreatureState & {
+  readonly summoning: BattleCreatureSummoning;
+} {
+  const { summoning } = mount;
+  if (
+    summoning === undefined ||
+    summoning.riders === "nobody" ||
+    zeroHpLifecycleIsTerminal(mount) ||
+    spellOfSummonedCreatureIsOver(mount)
+  )
+    return false;
+  return (
+    summoning.summonerId === rider.combatantId ||
+    summoning.riders === "summonerOrChosenCreature"
   );
 }
 
@@ -163,13 +208,17 @@ export function directedRide(
 }
 
 /** The mount as its turn begins, on its rider's. */
-function mountToDirect(mount: BattleCreatureState): BattleCreatureState {
+function mountToDirect(
+  mount: BattleCreatureState,
+  ownPlacePassed = false,
+): BattleCreatureState {
   return {
     ...mount,
     dodging: false,
     movementSpentFeet: movementFeet(0),
     turnAsMount: {
       used: false,
+      ownPlacePassed,
       actionTaken: false,
       bonusActionTaken: false,
       dashMovementBonusFeet: movementFeet(0),
@@ -196,8 +245,43 @@ const isProne = (state: BattleState, creature: BattleCreatureState): boolean =>
   hasCondition(combatantConditions(state, creature), "prone");
 
 /**
+ * The mount's Initiative "changes to match yours when you mount it": its place
+ * is directly after its rider's from then on, also when the rider gets off
+ * (ASSUMPTIONS.md A223).
+ */
+function battleWithMountOnRidersCount(
+  state: BattleState,
+  rider: BattleCreatureState,
+  mount: BattleCreatureState,
+): BattleState {
+  const withoutMount = Option.getOrElse(
+    removeFromInitiative(state.initiative, (id) => id === mount.combatantId),
+    () => state.initiative,
+  );
+  return {
+    ...state,
+    initiative: insertDirectlyAfter(withoutMount, rider.combatantId, {
+      creature: mount.combatantId,
+      initiative: rider.initiative,
+    }),
+  };
+}
+
+/** Whether the mount's place in this round came before its rider's turn. */
+function placeHasPassed(
+  { initiative }: BattleState,
+  rider: BattleCreatureState,
+  mount: BattleCreatureState,
+): boolean {
+  const order = initiativeOrder(initiative);
+  return order.indexOf(mount.combatantId) < order.indexOf(rider.combatantId);
+}
+
+/**
  * The battle with the rider on the mount, which can move and act "even on the
- * turn that you mount it". Mounted again in that turn, it has what it had left.
+ * turn that you mount it", also when it had a turn before in this round. It gets
+ * no second one of its own then (ASSUMPTIONS.md A223). Mounted again in the same
+ * turn, it has what it had left.
  */
 export function battleWithRiderMounted(
   state: BattleState,
@@ -205,10 +289,12 @@ export function battleWithRiderMounted(
   mount: BattleCreatureState,
 ): BattleState {
   return battleWithCreature(
-    battleWithCreature(
-      state,
-      mount.turnAsMount === undefined ? mountToDirect(mount) : mount,
-    ),
+    battleWithCreature(battleWithMountOnRidersCount(state, rider, mount), {
+      ...(mount.turnAsMount === undefined
+        ? mountToDirect(mount, placeHasPassed(state, rider, mount))
+        : mount),
+      initiative: rider.initiative,
+    }),
     {
       ...rider,
       riding: {
@@ -261,6 +347,19 @@ export function battleWithMountsAtTurnStart(
     : atOwnPlace;
 }
 
+function mountHadItsTurn(
+  state: BattleState,
+  mountId: CombatantId,
+  turn: BattleTurnAsMount,
+): boolean {
+  const ride = rideOnMount(state, mountId);
+  return (
+    turn.used ||
+    turn.ownPlacePassed ||
+    (ride !== undefined && riderControlsMount(state, ride))
+  );
+}
+
 function battleWithMountAtOwnPlace(
   before: BattleState,
   state: BattleState,
@@ -269,12 +368,9 @@ function battleWithMountAtOwnPlace(
   const actor = state.combatants.get(actorId);
   const turn = actor?.turnAsMount;
   if (actor === undefined || turn === undefined) return state;
-  const ride = rideOnMount(state, actorId);
-  const hadTurn =
-    turn.used || (ride !== undefined && riderControlsMount(state, ride));
   return battleWithCreature(
     state,
-    hadTurn
+    mountHadItsTurn(state, actorId, turn)
       ? {
           ...actor,
           dodging: before.combatants.get(actorId)?.dodging === true,

@@ -48,6 +48,7 @@ import { admitPersistentArmorEffectInvocationSpellAccess } from "./spell-procedu
 import {
   classCantripRangeIncreasedSpell,
   type CharacterSpellAdmissionCastOption,
+  type SummonableStatBlockFacts,
 } from "./spell-procedure-profiles/profile.ts";
 import {
   admitRegisteredSpellProcedures,
@@ -110,8 +111,11 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
-  const summonableStatBlockIds = new Set<string>(
-    spellcasting.summonableStatBlocks?.map(({ id }) => id),
+  const summonableStatBlocks = new Map<string, SummonableStatBlockFacts>(
+    spellcasting.summonableStatBlocks?.flatMap(
+      ({ id, statBlock: { creatureType, size } }) =>
+        typeof size === "string" ? [[id, { creatureType, size }]] : [],
+    ),
   );
   const actorResources = actor.origin.resources;
   const castOptions = (
@@ -145,7 +149,7 @@ export function admittedSpellActs(
       ...admissionContext,
       castingSource: source.castingSource,
       spellCastOptions,
-      summonableStatBlockIds,
+      summonableStatBlocks,
     });
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({

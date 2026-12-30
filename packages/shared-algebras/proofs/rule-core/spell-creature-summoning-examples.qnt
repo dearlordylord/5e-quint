@@ -8,16 +8,37 @@ module spellCreatureSummoningExamples {
   pure val STEED: Summoning = {
     rangeFeet: 30,
     forms: 3,
-    departure: { atZeroHitPoints: true, whenSummonerDies: true, whenSummonedAgain: true },
+    departure: {
+      atZeroHitPoints: true,
+      whenSummonerDies: true,
+      whenSummonedAgain: true,
+      whenSpellEnds: false,
+    },
   }
   // A spell that says none of this about the creature it brings.
   pure val LASTING: Summoning = {
     ...STEED,
-    departure: { atZeroHitPoints: false, whenSummonerDies: false, whenSummonedAgain: false },
+    departure: {
+      atZeroHitPoints: false,
+      whenSummonerDies: false,
+      whenSummonedAgain: false,
+      whenSpellEnds: false,
+    },
+  }
+  // One of three creatures within 60 feet, for as long as the spell lasts.
+  pure val INSECT: Summoning = {
+    rangeFeet: 60,
+    forms: 3,
+    departure: {
+      atZeroHitPoints: true,
+      whenSummonerDies: false,
+      whenSummonedAgain: false,
+      whenSpellEnds: true,
+    },
   }
 
   pure def joined(id: str, initiative: int): Creature =
-    { id: id, initiative: initiative, dead: false, origin: JoinedByItself }
+    { id: id, initiative: initiative, dead: false, spellLasts: false, origin: JoinedByItself }
 
   // An enemy on the caster's count acts after the caster.
   pure val BATTLE: Battle = [joined("ally", 20), joined("caster", 12), joined("enemy", 12)]
@@ -103,5 +124,28 @@ module spellCreatureSummoningExamples {
       ),
       assert(not(castingIsLegal(once, CASTING, LASTING))),
     }
+  }
+
+  run test_creature_summoning_ends_with_its_spell = {
+    val once = battleAfterCasting(BATTLE, CASTING, INSECT)
+    all {
+      assert(battleWithoutLeavingCreatures(once) == once),
+      assert(
+        ids(battleWithoutLeavingCreatures(battleAfterSpellEnds(once, "caster", "steed")))
+          == ids(BATTLE)
+      ),
+      assert(battleAfterSpellEnds(once, "caster", "beast") == once),
+      assert(battleAfterSpellEnds(once, "ally", "steed") == once),
+      // Its summoner's death takes it away only by ending the spell.
+      assert(ids(battleWithoutLeavingCreatures(killed(once, "caster"))) == ids(once)),
+      assert(ids(battleWithoutLeavingCreatures(killed(once, "first"))) == ids(BATTLE)),
+    }
+  }
+
+  run test_creature_summoning_by_an_instantaneous_spell_has_no_spell_to_end = {
+    val once = battleAfterCasting(BATTLE, CASTING, STEED)
+    assert(
+      battleWithoutLeavingCreatures(battleAfterSpellEnds(once, "caster", "steed")) == once
+    )
   }
 }

@@ -32,11 +32,16 @@ module battleRuntimeSummonedCreaturesMbt {
   pure val FIND_STEED: Summoning = {
     rangeFeet: 30,
     forms: 3,
-    departure: { atZeroHitPoints: true, whenSummonerDies: true, whenSummonedAgain: true },
+    departure: {
+      atZeroHitPoints: true,
+      whenSummonerDies: true,
+      whenSummonedAgain: true,
+      whenSpellEnds: false,
+    },
   }
 
   pure def joined(id: str, initiative: int): Creature =
-    { id: id, initiative: initiative, dead: false, origin: JoinedByItself }
+    { id: id, initiative: initiative, dead: false, spellLasts: false, origin: JoinedByItself }
 
   pure def has(battle: Battle, id: str): bool =
     battle.select(creature => creature.id == id).length() > 0

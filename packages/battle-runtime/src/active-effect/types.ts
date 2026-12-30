@@ -171,6 +171,22 @@ export type MistCloudFormEffect = BattleSpellEffectBase & {
     { readonly kind: "concentration" }
   >;
 };
+/**
+ * The spell that keeps a creature it brought into the battle there, on that
+ * creature. Once this effect is gone the creature disappears, at once or after it
+ * has faded.
+ */
+export type SpellBroughtCreatureEffect = BattleSpellEffectBase &
+  Partial<OutlivesSource> & {
+    readonly kind: "spellBroughtCreature";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly spellCombiningKey: SpellCombiningKey;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" } | { readonly kind: "duration" }
+    >;
+  };
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<
@@ -1442,6 +1458,7 @@ export type BattleActiveEffect = (
   | SpellDamageZeroHitPointProtectionEffect
   | UnhinderedMovementEffect
   | MistCloudFormEffect
+  | SpellBroughtCreatureEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -1797,6 +1814,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",
   "mistCloudForm",
+  "spellBroughtCreature",
   "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",

@@ -266,7 +266,7 @@ import {
   MovementFeet,
   PositiveIntegerSchema,
   SPELL_REANIMATION_FORM_FIELDS,
-  SpellCreatureSummoningFormsSchema,
+  SPELL_SUMMONING_FORM_FIELDS,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
@@ -1127,6 +1127,12 @@ const BattleReactionReductionRangeFactSchema = Schema.Struct({
   rangeFeet: MovementFeet,
 });
 
+const MOUNT_REACH_FACT_FIELDS = {
+  kind: Schema.Literal("mountWithin5Feet"),
+  actorId: CombatantId,
+  targetId: CombatantId,
+  chosenBySummonerId: Schema.optionalKey(CombatantId),
+};
 const NoSpellLeapTargetFactFields = {
   kind: Schema.Literal("noSpellLeapTargetWithinRange"),
   casterId: CombatantId,
@@ -1541,9 +1547,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
   }),
   Schema.Struct({
-    kind: Schema.Literal("mountWithin5Feet"),
-    actorId: CombatantId,
-    targetId: CombatantId,
+    ...MOUNT_REACH_FACT_FIELDS,
   }),
   Schema.Struct({
     kind: Schema.Literal("woundStancherWithin5Feet"),
@@ -4067,11 +4071,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
-    mountReachRequest: Schema.Struct({
-      kind: Schema.Literal("mountWithin5Feet"),
-      actorId: CombatantId,
-      targetId: CombatantId,
-    }),
+    mountReachRequest: Schema.Struct(MOUNT_REACH_FACT_FIELDS),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -5139,7 +5139,12 @@ const BattleHolePayloadMembers = [
     sourceProcedureRef: BattleProcedureExecutionRef,
     summonerId: CombatantId,
     rangeFeet: MovementFeet,
-    forms: SpellCreatureSummoningFormsSchema,
+    forms: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...SPELL_SUMMONING_FORM_FIELDS,
+        initiativeModifier: Schema.optionalKey(IntegerSchema),
+      }),
+    ),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -7509,6 +7514,7 @@ const battleFillUnionSchema = () =>
         positionId: BattleTablePositionId,
         distanceFeet: MovementFeet,
         occupancy: Schema.Literal("unoccupied"),
+        initiativeD20: Schema.optionalKey(D20Roll),
       }),
     }),
     Schema.Struct({
@@ -9207,6 +9213,7 @@ const BattleCreatureSnapshotCommonFields = {
   orders: Schema.optionalKey(
     Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
   ),
+  fadesUntilRound: Schema.optionalKey(BattleRoundSchema),
   bodyReanimated: Schema.optionalKey(Schema.Literal(true)),
   mountId: Schema.optionalKey(CombatantId),
   initiative: InitiativeScoreSchema,

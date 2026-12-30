@@ -352,6 +352,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellDamageZeroHitPointProtection: nonSpatialActiveEffectOccurrence,
   unhinderedMovement: nonSpatialActiveEffectOccurrence,
   mistCloudForm: nonSpatialActiveEffectOccurrence,
+  spellBroughtCreature: nonSpatialActiveEffectOccurrence,
   nextAttackRollAgainstSelf: nonSpatialActiveEffectOccurrence,
   nextAttackRollBySelf: nonSpatialActiveEffectOccurrence,
   vexNextAttackRoll: nonSpatialActiveEffectOccurrence,
@@ -437,6 +438,21 @@ function activeEffectBoundHeldWeaponItemId(
     : null;
 }
 
+function summoningSnapshot({
+  summoning,
+}: BattleCreatureState): Pick<
+  BattleCreatureSnapshot,
+  "summonerId" | "orders" | "fadesUntilRound"
+> {
+  return summoning === undefined
+    ? {}
+    : {
+        summonerId: summoning.summonerId,
+        ...optionalProperty("orders", summoning.command?.orders),
+        ...optionalProperty("fadesUntilRound", summoning.fading?.goneInRound),
+      };
+}
+
 export function combatantSnapshot(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -445,8 +461,7 @@ export function combatantSnapshot(
   const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
-    ...optionalProperty("summonerId", combatant.summoning?.summonerId),
-    ...optionalProperty("orders", combatant.summoning?.command?.orders),
+    ...summoningSnapshot(combatant),
     ...optionalProperty("bodyReanimated", combatant.bodyReanimated),
     ...optionalProperty("mountId", combatant.riding?.mountId),
     initiative: combatant.initiative,
