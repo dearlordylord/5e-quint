@@ -472,6 +472,12 @@ Two rulings read "one melee attack" more narrowly:
 - A145 gives the Allosaurus no Bite after Claws on another creature's turn. Its Bite too is granted by a hit, but its text has no limit for each turn that would reach other creatures' turns, so the Reaction's one attack is the limit there. A table that finds the two alike can rule them alike.
 - A133 gives no Cleave to a creature under Confusion that rolled 7–8. There "one melee attack" is all that the spell lets the creature do with its action, against a creature that it doesn't choose. A Reaction's text permits an attack and doesn't restrict the creature.
 
+## A226: A readied attack that a ward stops can turn to another creature it reaches
+
+**Assumption:** When a released readied attack targets a creature that Sanctuary wards and the attacker fails the save, the attacker can turn the attack to another creature that the readied attack reaches, or lose it. An Opportunity Attack has no other target: its trigger names it, so a failed save loses it. Either way the Reaction is spent. A Retaliation attack never meets the ward: it answers damage that the warded creature dealt, and dealing damage ends Sanctuary. The table gives the new target's facts (its distance, and what a Reaction to the damage needs) with the save, and a new target out of reach is a wrong answer.
+
+**Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `rules-glossary.md`, "Ready": "you choose the action you will take in response to that trigger"; the readied Attack names no one creature. `rules-glossary.md`, "Opportunity Attacks": the attack is "against the provoking creature". `classes.md`, "Retaliation": "one melee attack against that creature". The rules don't say which creatures a readied attack can choose as a new target. The model offers each creature on the battlefield that the readied attack could be released on.
+
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 
 **Assumption:** The table determines whether a target is behind Wind Wall and
