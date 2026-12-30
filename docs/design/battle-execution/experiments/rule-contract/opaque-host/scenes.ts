@@ -491,6 +491,7 @@ export const scenes: readonly UnreadScene[] = [
     ],
     steps: [
       { ...square, caster: "druid" },
+      asks("Entangle slot", "druid", "1", ["1", "2"]),
       asks("str save", "fighter", [8]),
       asks("Bless", "fighter", [4]),
       asks("str save", "rogue", [5]),
