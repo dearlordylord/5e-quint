@@ -1,6 +1,5 @@
 // Reactions that interrupt a move. The rules and the expected play are in
 // docs/design/battle-execution/experiments/counterexamples/reactions/README.md.
-// The scenes marked RED fail on purpose: each shows a rule the runtime breaks.
 import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import {
@@ -141,7 +140,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
   });
 
   test.each([
-    ["RED: 30 feet are out of reach, and A stays", 30, 0],
+    ["30 feet are out of reach, and A stays", 30, 0],
     ["20 feet are still walked", 20, 20],
   ])("M6 Slow leaves A a Speed of 20. %s", (_what, feet, spent) => {
     const t = battleOf(saved, person(A, 30, 40), person(B, 20, 20, slowClub));

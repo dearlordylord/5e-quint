@@ -22,17 +22,31 @@ import {
   combatantCanMoveWithBudget,
 } from "./movement-speed.ts";
 
+/**
+ * Whether the battle, as it is now, still lets the creature make a movement that
+ * it declared: what the movement costs has to fit what is left to move.
+ */
+export function battleMovementCanStillBeMade(
+  state: BattleState,
+  movement: BattleResolvedMovement,
+): boolean {
+  const mover = state.combatants.get(movement.moverId);
+  return mover !== undefined && moverCanStillMove(state, mover, movement);
+}
+
 function moverCanStillMove(
   state: BattleState,
   mover: BattleCreatureState,
   movement: BattleResolvedMovement,
 ): boolean {
-  const { moverId, speedKind, spendsTurnMovement, crawled } = movement;
+  const { moverId, speedKind, movementCostFeet, spendsTurnMovement, crawled } =
+    movement;
   const budgetFeet = spendsTurnMovement
     ? battleMovementBudgetForActor(state, moverId, speedKind).remainingFeet
     : readiedMovementBudgetForActor(state, moverId, speedKind);
   return (
     combatantCanMoveWithBudget(state, moverId, budgetFeet) &&
+    Number(movementCostFeet) <= Number(budgetFeet) &&
     suspensionMoveCanStillComplete(state, mover, movement) &&
     // Prone since it declared a walk: its only movement is now to crawl.
     (crawled === true || plainStepMovementActivity(state, mover) !== "crawling")
@@ -46,22 +60,18 @@ function suspensionMoveCanStillComplete(
 ): boolean {
   const suspension = movement.controlledVerticalSuspensionMovement;
   if (suspension?.movementMode !== "selfAltitude") return true;
-  return (
-    selfAltitudeMovementStillValid(
-      state,
-      mover,
-      suspension,
-      movement.spendsTurnMovement,
-    ) &&
-    battleMovementBudgetForActor(state, movement.moverId, movement.speedKind)
-      .remainingFeet >= movement.movementCostFeet
+  return selfAltitudeMovementStillValid(
+    state,
+    mover,
+    suspension,
+    movement.spendsTurnMovement,
   );
 }
 
 /**
  * The battle once the movement is made. A mover that can't make it any more,
- * because a hit since it was declared took its Speed or knocked it Prone,
- * stays, and spends no movement (ASSUMPTIONS A160).
+ * because a hit since it was declared left it too little Speed or knocked it
+ * Prone, stays, and spends no movement (ASSUMPTIONS A160, A190).
  */
 export function applyBattleMovement(
   state: BattleState,

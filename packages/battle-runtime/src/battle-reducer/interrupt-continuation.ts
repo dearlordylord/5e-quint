@@ -58,7 +58,10 @@ import {
   battleKeptAnswersWithSubmitted,
 } from "./battle-fill-equality.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
-import { applyBattleMovement } from "./battle-movement.ts";
+import {
+  applyBattleMovement,
+  battleMovementCanStillBeMade,
+} from "./battle-movement.ts";
 import {
   attackDamageEventAmountForTarget,
   attackDamageEventTakenByTarget,
@@ -87,12 +90,16 @@ import {
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
-import { resolveMoveAfterMovement } from "./movement-procedures.ts";
+import {
+  resolveMoveAfterMovement,
+  stateAfterCanceledMovement,
+} from "./movement-procedures.ts";
+import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import type { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import {
   ReplayContinuationExecution,
   resolveReplayContinuation,
@@ -586,6 +593,26 @@ function stateAfterResumedVexDamage(
   );
 }
 
+/**
+ * Whether the Reaction left the creature able to make the movement that it
+ * declared, by the budget that the movement was admitted with (ASSUMPTIONS A190).
+ */
+function declaredMovementStillFits(
+  state: BattleState,
+  { subject, movement }: MovementContinuation,
+): boolean {
+  return (
+    battleMovementCanStillBeMade(state, movement) &&
+    // A feature that lets its user move as it is activated grants half the Speed.
+    (subject.tag !== "unitFeature" ||
+      halfCurrentSpeedMovementBudget(state, movement.moverId).speedKinds.some(
+        ({ kind, movementBudgetFeet }) =>
+          kind === movement.speedKind &&
+          Number(movement.movementCostFeet) <= Number(movementBudgetFeet),
+      ))
+  );
+}
+
 function resumeMovementContinuation(input: {
   readonly state: BattleState;
   readonly continuation: MovementContinuation;
@@ -593,8 +620,13 @@ function resumeMovementContinuation(input: {
   readonly moveDamageRoute: MoveDamageRoute;
 }): BattleResolutionResult {
   const { continuation } = input;
+  const state = stateForSubjectContinuation(input.state, continuation);
+  if (!declaredMovementStillFits(state, continuation))
+    return resolvedResult(
+      stateAfterCanceledMovement(state, continuation.subject),
+    );
   const result = resolveMoveAfterMovement({
-    state: stateForSubjectContinuation(input.state, continuation),
+    state,
     subject: continuation.subject,
     movement: continuation.movement,
     remainingFills: [],
