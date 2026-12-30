@@ -363,8 +363,8 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {
       "module/binding:applyObjectContactPenalties": 9,
-      "module/binding:objectContactDamageUnrelatedFillsMessage": 27,
-      "module/binding:resolveObjectContactDamage": 46,
+      "module/binding:objectContactDamageUnrelatedFillsMessage": 26,
+      "module/binding:resolveObjectContactDamage": 44,
       "module/binding:resolveObjectContactDamageSpellAct": 12,
       "module/binding:validateObjectContactTargets": 15
     },
