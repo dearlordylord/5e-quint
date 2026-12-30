@@ -32,9 +32,6 @@ const NO_BANE =
 /** What is wrong today, scene by scene. A repair turns its scene red here. */
 const WRONG: Readonly<Record<string, readonly string[]>> = {
   "share-drops-the-caster": [SURPLUS_SAVE],
-  "unseen-attacker": [
-    'b a1.hit: the options: expected "decline, shield", got "decline, shield, uncannyDodge"',
-  ],
   "push-before-damage": [
     SURPLUS_SAVE,
     "a a1.dice: rogue.hp is 38 while the next question is open",
@@ -74,10 +71,10 @@ const wrongs = (scene: Scene, options?: PlayOptions) =>
     .differences.filter(({ class: kind }) => kind === "a" || kind === "b")
     .map(({ class: kind, at, what }) => `${kind} ${at}: ${what}`);
 
-test("there are 36 scenes, and 12 of them are wrong today", () => {
+test("there are 36 scenes, and 11 of them are wrong today", () => {
   expect(new Set(ids).size).toBe(36);
-  expect(ids.filter((id) => id in WRONG)).toHaveLength(12);
-  expect(Object.keys(WRONG)).toHaveLength(12);
+  expect(ids.filter((id) => id in WRONG)).toHaveLength(11);
+  expect(Object.keys(WRONG)).toHaveLength(11);
 });
 
 describe("the battle plays the scene as it is frozen", () => {
@@ -118,12 +115,10 @@ describe.each([
 });
 
 // An answer to the first attack is taken as an answer to the same question of
-// the second: the two questions have one `holeId`. The third is the offer that
-// makes `unseen-attacker` wrong.
+// the second: the two questions have one `holeId`.
 const TAKEN = [
   "declined-then-sibling-attack a2.hit",
   "declined-then-sibling-attack a2.share.concentration",
-  "unseen-attacker a1.hit",
 ];
 describe("the frozen wrong answers", () => {
   for (const wrong of wrongAnswers) {

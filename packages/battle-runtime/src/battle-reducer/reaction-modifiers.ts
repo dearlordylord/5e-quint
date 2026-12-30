@@ -23,7 +23,9 @@ import { CombatantId } from "../identity.ts";
 
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
+  attackSightFacts,
   reactionReductionSight,
+  type AttackSightFact,
   type ReactionReductionSight,
 } from "./reaction-reduction-sight.ts";
 
@@ -102,6 +104,7 @@ function rolledReactionReductionChoice(input: {
     | "abilityCheckReduction"
     | "damageRollReduction";
   readonly modifier: RolledReactionReductionModifier;
+  readonly attackFacts: readonly AttackSightFact[];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleInterruptProcedureChoice[] {
   const { state, reactorId, rollerId, procedureRef, kind, modifier } = input;
@@ -135,6 +138,7 @@ function rollerSight(input: {
   readonly reactorId: CombatantId;
   readonly rollerId: CombatantId;
   readonly modifier: RolledReactionReductionModifier;
+  readonly attackFacts: readonly AttackSightFact[];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ReactionReductionSight {
   return reactionReductionSight({
@@ -142,6 +146,7 @@ function rollerSight(input: {
     responderId: input.reactorId,
     targetId: input.rollerId,
     withinFeet: input.modifier.rangeFeet,
+    attackFacts: input.attackFacts,
     battleObserverSenses: input.battleObserverSenses,
   });
 }
@@ -430,6 +435,7 @@ export function abilityCheckReductionCandidates(
         reactorId: binding.reactorId,
         rollerId,
         modifier,
+        attackFacts: [],
         battleObserverSenses,
       }).tag === "maySee"
         ? [
@@ -510,6 +516,7 @@ export function reactionRollOrDamageReductionChoiceForProfile(
         rollerId: frame.attackerId,
         kind: "attackRollReduction",
         modifier,
+        attackFacts: attackSightFacts(frame),
       });
     }
     return modifier.kind === "attackDamageReduction" &&
@@ -541,6 +548,7 @@ export function reactionRollOrDamageReductionChoiceForProfile(
         rollerId: battleAttackHostParticipantId(frame.continuation.participant),
         kind: "damageRollReduction",
         modifier,
+        attackFacts: attackSightFacts(frame),
       })
     : [];
 }
@@ -625,6 +633,7 @@ function attackerSight(
     state: input.state,
     responderId: input.reactorId,
     targetId: input.frame.attackerId,
+    attackFacts: attackSightFacts(input.frame),
     battleObserverSenses: input.battleObserverSenses,
   });
 }
@@ -664,6 +673,7 @@ function abilityCheckReductionChoice(input: {
         procedureRef,
         kind: "abilityCheckReduction",
         modifier,
+        attackFacts: [],
         battleObserverSenses: input.battleObserverSenses,
       })
     : [];

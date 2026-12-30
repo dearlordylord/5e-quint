@@ -224,4 +224,23 @@ module observerSight {
       // can't place the target either.
       | NeedsSpatialFacts => LocationNeedsSpatialFacts
     }
+
+  // What the table said of the attack on the observer: nothing, or that it
+  // can't see its attacker, with or without the attacker's cover from it.
+  type AttackWord =
+    | NothingSaid
+    | AttackerUnseen({ coverStated: bool })
+
+  // Whether an attacked creature sees its attacker, for a rule about "an
+  // attacker that you can see". The table's word stands for the attack's hit
+  // and damage. Blindsight alone sees past it, and only past a stated cover.
+  // `facts.spatial` is the attack's own place. Without the word, the attack
+  // says nothing of light or line, so the decision has no spatial facts.
+  pure def attackedCreatureSight(facts: ObserverSightFacts, word: AttackWord): SightDecision =
+    match word {
+      | NothingSaid => observerSight({ ...facts, hasSpatialFacts: false })
+      | AttackerUnseen(said) =>
+        if (said.coverStated) observerSightBy({ ...facts, hasSpatialFacts: true }, Set("blindsight"))
+        else DoesNotSee
+    }
 }

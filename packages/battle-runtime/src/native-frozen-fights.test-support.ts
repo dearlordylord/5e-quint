@@ -1332,6 +1332,28 @@ export function playFrozenFight(
     reading.check?.();
   }
 
+  /** Uncanny Dodge as the Rogue's sheet names it, for a scene that rightly never offers it. */
+  function neverOffered(
+    answer: WrongAnswer["submitted"]["answer"],
+  ): BattleInterruptProcedureSelection | undefined {
+    const rogue = table.session().state.combatants.get(combatantId("rogue"));
+    if (answer !== "uncannyDodge" || rogue?.origin.kind !== "character")
+      return undefined;
+    const binding = rogue.origin.execution.procedureBindings.find(
+      ({ procedure }) =>
+        procedure.kind === "unitFeature" &&
+        procedure.execution.kind === "reactionRollOrDamageReduction",
+    );
+    return binding === undefined
+      ? undefined
+      : {
+          kind: "reactionRollOrDamageReduction",
+          procedureRef: binding.procedureRef,
+          modifierKind: "attackDamageReduction",
+          fills: [],
+        };
+  }
+
   /** The frozen wrong answer, in the form the battle takes. */
   function frozenWrongAnswer({
     submitted: { meantFor, answer },
@@ -1346,7 +1368,8 @@ export function playFrozenFight(
               ? "cleric: Concentration save"
               : "before",
           ));
-    if (operation === undefined && !everOffered.has(String(answer)))
+    const choice = everOffered.get(String(answer)) ?? neverOffered(answer);
+    if (operation === undefined && choice === undefined)
       throw new Error(`Nothing was ever asked as ${meantFor}.`);
     const next = table.frontier();
     if (operation === undefined || operation.kind === "interruptDecision") {
@@ -1355,7 +1378,6 @@ export function playFrozenFight(
         (next?.kind === "interruptDecision"
           ? next.decisionHole.holeId
           : holeId("battle:interrupt:decision"));
-      const choice = everOffered.get(String(answer));
       const responderId = combatantId("rogue");
       return {
         kind: "interruptDecision",

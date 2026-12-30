@@ -549,7 +549,7 @@ const factsOfLists = (lists: FactLists): readonly TableFact[] =>
   );
 
 /** The facts in the lists of an answer, of the new target and of the fall that it names. */
-const factsIn = (fill: BattleFill): readonly TableFact[] => [
+export const factsIn = (fill: BattleFill): readonly TableFact[] => [
   ...factsOfLists(fill),
   ...(fill.kind === "targetingSaveInterdictionOutcome" &&
   fill.value.failedOutcome?.kind === "newTarget"
