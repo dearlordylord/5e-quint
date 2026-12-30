@@ -5,9 +5,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { AcceptedOrdinaryAttack } from "./battle-reducer/attack-main.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
-import { resolveOrderedHit } from "./ordered-hit.ts";
 
-type Defense = { readonly receive: (state: BattleState) => void };
 type Outcome = { readonly state: BattleState; readonly hit: boolean };
 export type OrdinaryAttackExecution = {
   readonly answer: (fills: readonly BattleFill[]) => BattleResolutionResult;
@@ -52,37 +50,7 @@ function questions(
   return pending;
 }
 
-function procedure(attack: AcceptedOrdinaryAttack) {
-  let state = attack.state;
-  return resolveOrderedHit<Defense, AcceptedOrdinaryAttack["roll"], Outcome>({
-    roll: function* () {
-      return attack.roll;
-    },
-    wouldHit: function* () {
-      return attack.wouldHit(state);
-    },
-    defend: function* () {
-      yield {
-        receive: (returned) => {
-          state = returned;
-        },
-      };
-    },
-    miss: function* () {
-      return { state, hit: false };
-    },
-    items: function* () {
-      return [];
-    },
-    order: function* () {
-      return [];
-    },
-    finish: function* () {
-      return { state, hit: true };
-    },
-  });
-}
-
+// The isolated native comparator keeps the frozen D2 call and restore contract.
 export function startOrdinaryAttackCore(
   attack: AcceptedOrdinaryAttack,
   fills: readonly BattleFill[],
@@ -93,32 +61,23 @@ export function startOrdinaryAttackCore(
     };
     return questions(attack.finish(state, answers, hit), owned);
   };
-  const program = procedure(attack);
-  const next = program.next();
-  if (next.done) return finish(next.value, fills);
+  if (!attack.wouldHit(attack.state))
+    return finish({ state: attack.state, hit: false }, fills);
   const defense = attack.defend(attack.state);
-  if (defense === null) {
-    next.value.receive(attack.state);
-    const done = program.next();
-    if (!done.done)
-      throw new Error("The attack opened another defense request.");
-    return finish(done.value, fills);
-  }
+  if (defense === null)
+    return finish(
+      { state: attack.state, hit: attack.wouldHit(attack.state) },
+      fills,
+    );
   const waiting: OrdinaryAttackExecution = {
     answer: () => {
       throw new Error("The attack still awaits its defense return.");
     },
     returnFromInterrupt: (returned) => {
-      // Recreate the pure Core requests so answer-admission probes cannot advance a saved generator.
-      const resumed = procedure(attack);
-      const request = resumed.next();
-      if (request.done)
-        throw new Error("The accepted attack no longer requests defense.");
-      request.value.receive(returned.state);
-      const done = resumed.next();
-      if (!done.done)
-        throw new Error("The attack opened another defense request.");
-      return finish(done.value, fills);
+      return finish(
+        { state: returned.state, hit: attack.wouldHit(returned.state) },
+        fills,
+      );
     },
   };
   return questions(defense, waiting);

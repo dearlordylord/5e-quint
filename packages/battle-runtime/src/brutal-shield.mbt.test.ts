@@ -1,6 +1,7 @@
 import { armorClassAgainstAttack } from "./battle-reducer/armor-class-collector.ts";
 import { Result } from "effect";
 import * as orderedHit from "./ordered-hit.ts";
+import * as retainedAttack from "./ordinary-attack-core.ts";
 import * as attackResolution from "./battle-reducer/attack-resolution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
@@ -144,7 +145,7 @@ function session(baseAc: 10 | 12 = 10) {
   return battle;
 }
 
-function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
+function table(saved: boolean, retained = false, baseAc: 10 | 12 = 10) {
   let current = session(baseAc);
   const submittedRolls: {
     total: number;
@@ -173,7 +174,7 @@ function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
       session: current,
       transaction,
       operation,
-      ...(core ? { ordinaryAttackCore: true as const } : {}),
+      ...(retained ? { ordinaryAttackCore: true as const } : {}),
       ...(ordinaryProcedureReturn === undefined
         ? {}
         : { ordinaryProcedureReturn }),
@@ -270,7 +271,7 @@ function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
       const result = settleBattleRuntimeTransaction({
         session: current,
         transaction,
-        ...(core ? { ordinaryAttackCore: true as const } : {}),
+        ...(retained ? { ordinaryAttackCore: true as const } : {}),
         operation: {
           kind: "ordinarySubject",
           subject,
@@ -307,7 +308,7 @@ function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
       const refused = settleBattleRuntimeTransaction({
         session: current,
         transaction,
-        ...(core ? { ordinaryAttackCore: true as const } : {}),
+        ...(retained ? { ordinaryAttackCore: true as const } : {}),
         operation: {
           kind: "ordinarySubject",
           subject,
@@ -336,18 +337,18 @@ function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
       expect(refused.resolution.envelope.frontier.kind).toBe("holes");
       if (refused.resolution.envelope.frontier.kind !== "holes")
         throw new Error("Expected questions after the accepted order.");
-      const retained = retainBattleRuntimeContinuation(
+      const continuation = retainBattleRuntimeContinuation(
         refused.resolution.session,
         refused.transaction,
       );
-      if (Result.isFailure(retained)) throw new Error(retained.failure);
-      const kept = retained.success.pending?.fills ?? [];
+      if (Result.isFailure(continuation)) throw new Error(continuation.failure);
+      const kept = continuation.success.pending?.fills ?? [];
       expect(kept).toContainEqual(order);
       expect(kept.some(({ kind }) => kind === "attackRoll")).toBe(true);
       expect(kept.some(({ kind }) => kind === "targetChoice")).toBe(true);
       console.log("D2 retry retained prefix", {
         saved,
-        core,
+        retained,
         fills: kept.map(({ kind, holeId }) => ({ kind, holeId })),
         offered: refused.resolution.envelope.frontier.holes.map(
           ({ kind }) => kind,
@@ -438,17 +439,18 @@ const check = stateCheck(
 
 test.each(
   ([10, 12] as const).flatMap((baseAc) =>
-    [false, true].flatMap((core) =>
+    [false, true].flatMap((retained) =>
       [false, true].flatMap((saved) =>
-        [false, true].map((hit) => ({ baseAc, core, saved, hit })),
+        [false, true].map((hit) => ({ baseAc, retained, saved, hit })),
       ),
     ),
   ),
 )(
-  "C1 Quint ordinary Brutal Strike through Shield %j",
-  async ({ baseAc, core, saved, hit }) => {
+  "E1 Quint ordinary retained attack through Shield %j",
+  async ({ baseAc, retained, saved, hit }) => {
     let observed: ReturnType<typeof table> | undefined;
     const shared = vi.spyOn(orderedHit, "resolveOrderedHit");
+    const selected = vi.spyOn(retainedAttack, "startOrdinaryAttackCore");
     const validator = vi.spyOn(brutal, "brutalStrikeAttackRollIssue");
     const selection = vi.spyOn(brutal, "brutalStrikeOnAttackRoll");
     const driver = defineDriver(
@@ -464,7 +466,7 @@ test.each(
         let battle: ReturnType<typeof table>;
         return {
           init: () => {
-            battle = table(saved, core, baseAc);
+            battle = table(saved, retained, baseAc);
             observed = battle;
           },
           doInvalid: () => battle.invalid(),
@@ -488,21 +490,22 @@ test.each(
       driver,
       stateCheck: check,
     });
-    console.info("D2 legal Shield boundary", {
+    console.info("E1 legal Shield boundary", {
       baseAc,
-      core,
+      retained,
       saved,
       hit,
       rolls: observed?.observedRolls(),
     });
-    if (core) {
-      expect(shared).toHaveBeenCalled();
+    if (retained) {
+      expect(selected).toHaveBeenCalled();
       expect(
         selection.mock.calls.some(
           ([input]) => input.state.currentTurnResources.attackRollMadeThisTurn,
         ),
       ).toBe(false);
-    } else expect(shared).not.toHaveBeenCalled();
+    } else expect(selected).not.toHaveBeenCalled();
+    expect(shared).not.toHaveBeenCalled();
     expect(validator).toHaveBeenCalled();
     const inputs = validator.mock.calls.map(([input]) => ({
       pending: input.state.currentTurnResources.brutalStrike.kind,
@@ -578,7 +581,7 @@ test.each(
   },
 );
 
-test("D1 client copy cannot corrupt the original Core continuation", () => {
+test("D1 client copy cannot corrupt the original retained continuation", () => {
   const battle = table(false, true);
   battle.invalid();
   battle.roll(15);
@@ -622,7 +625,7 @@ test("D1 client copy cannot corrupt the original Core continuation", () => {
 });
 
 test.each([false, true])(
-  "D2 foreign Core token cannot answer the original Shield window, restored=%s",
+  "D2 foreign retained token cannot answer the original Shield window, restored=%s",
   (saved) => {
     const original = table(saved, true);
     const foreign = table(saved, true);
@@ -650,7 +653,7 @@ test.each([false, true])(
 );
 
 test.each([false, true])(
-  "D2 consumed Shield return cannot run again on its original Core owner, restored=%s",
+  "D2 consumed Shield return cannot run again on its original retained owner, restored=%s",
   (saved) => {
     const battle = table(saved, true);
     battle.roll(15);
@@ -679,7 +682,7 @@ test.each([false, true])(
 );
 
 test.each(["accepted-roll", "reaction-cost"] as const)(
-  "D2 Core restoration rejects changed %s in the owning history",
+  "D2 retained restoration rejects changed %s in the owning history",
   (changed) => {
     const battle = table(false, true);
     battle.roll(15);
@@ -746,14 +749,14 @@ test.each(["accepted-roll", "reaction-cost"] as const)(
 
 test.each(
   [false, true].flatMap((saved) =>
-    [false, true].flatMap((core) =>
-      [false, true].map((invalidTail) => ({ saved, core, invalidTail })),
+    [false, true].flatMap((retained) =>
+      [false, true].map((invalidTail) => ({ saved, retained, invalidTail })),
     ),
   ),
 )(
-  "D2 accepted order and legal correction, restored=$saved Core=$core invalidTail=$invalidTail",
-  ({ saved, core, invalidTail }) => {
-    const battle = table(saved, core);
+  "D2 accepted order and legal correction, restored=$saved retained=$retained invalidTail=$invalidTail",
+  ({ saved, retained, invalidTail }) => {
+    const battle = table(saved, retained);
     battle.roll(15);
     battle.shield();
     const rollSelection = vi.spyOn(brutal, "brutalStrikeOnAttackRoll");
@@ -761,7 +764,7 @@ test.each(
     else battle.order();
     battle.damage();
     // Restore deliberately reconstructs the accepted roll from recorded inputs.
-    if (core && !saved) expect(rollSelection).not.toHaveBeenCalled();
+    if (retained && !saved) expect(rollSelection).not.toHaveBeenCalled();
     expect(battle.project()).toMatchObject({
       phase: "done",
       hp: 191,
