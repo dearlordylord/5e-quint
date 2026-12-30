@@ -26,4 +26,22 @@ module battleRuntimeResistanceSpellReductionTests {
       assert(reset.fighter.activeEffects.contains(ResistanceDamageReduction({ damageType: Piercing, usedThisTurn: false }))),
     }
   }
+
+  // .references/srd-5.2.1/spells.md:4632: "A creature can benefit from this
+  // spell only once per turn", whichever casting gave it the die.
+  run test_two_castings_of_resistance_reduce_damage_once_per_turn = {
+    val protected = { ...initialState, fighter: { ...initialState.fighter, activeEffects: Set(
+      ResistanceDamageReduction({ damageType: Slashing, usedThisTurn: false }),
+      ResistanceDamageReduction({ damageType: Fire, usedThisTurn: false }),
+    ) } }
+    val first = applyResistanceSpellReductionToFighter(protected, Slashing, 4, 3)
+    val second = applyResistanceSpellReductionToFighter(first, Fire, 4, 3)
+    val nextTurn = applyResistanceSpellReductionToFighter(endTurn(endTurn(second)), Fire, 4, 3)
+    all {
+      assert(first.fighter.hp == 11),
+      assert(second.fighter.hp == 7),
+      assert(second.fighter.activeEffects.contains(ResistanceDamageReduction({ damageType: Fire, usedThisTurn: false }))),
+      assert(nextTurn.fighter.hp == 6),
+    }
+  }
 }
