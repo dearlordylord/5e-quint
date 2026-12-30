@@ -265,7 +265,9 @@ describe("ChatGPT atomic Reaction modifier input", () => {
         Schema.decodeUnknownResult(ChatGptBattleExecutionArgsSchema)(unrelated),
       ),
     ).toBe(true);
-    const raw = CHATGPT_EXECUTION_TOOLS.reduce_attack_roll.handle(root, input);
+    const raw = CHATGPT_EXECUTION_TOOLS.reduce_attack_roll.handle(root, {
+      fill: asSent(root, input.fill),
+    });
     expect("isError" in raw && raw.isError, JSON.stringify(raw)).not.toBe(true);
     const result = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
       jsonContentPayload(raw),
