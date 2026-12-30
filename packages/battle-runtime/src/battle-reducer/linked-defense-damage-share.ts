@@ -7,6 +7,7 @@ import type {
   BattleSavingThrowBonusProjection,
   BattleState,
   BattleTargetSpatialFact,
+  BattleLinkedEffectDistanceRequest,
   BattleLinkedEffectFactRequests,
   BattleLinkedEffectSeparationFactsHole,
   SupportedSpellInvocation,
@@ -176,6 +177,31 @@ export function battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitP
       const caster = state.combatants.get(effect.sourceCombatantId);
       return caster !== undefined && Number(caster.hp) === 0;
     },
+  );
+}
+
+/**
+ * What the table has to say of each bond on or from this creature once it has
+ * been moved: how far apart the two are now.
+ */
+export function linkedDefenseDistanceRequests(
+  state: BattleState,
+  movedId: CombatantId,
+): readonly BattleLinkedEffectDistanceRequest[] {
+  return [...state.combatants].flatMap(([hostId, { activeEffects }]) =>
+    activeEffects
+      .filter(isLinkedDefenseResistanceDamageShareEffect)
+      .filter(
+        ({ sourceCombatantId }) =>
+          hostId === movedId || sourceCombatantId === movedId,
+      )
+      .map(({ sourceCombatantId, sourceProcedureRef }) => ({
+        kind: "linkedEffectCreaturesDistance",
+        casterId: sourceCombatantId,
+        targetId: hostId,
+        sourceProcedureRef,
+        maxDistanceFeet: LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
+      })),
   );
 }
 

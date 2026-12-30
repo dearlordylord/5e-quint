@@ -76,8 +76,7 @@ export type Act =
   | { readonly act: "disengage"; readonly by: CreatureId }
   | { readonly act: "fall"; readonly who: CreatureId }
   | { readonly act: "land"; readonly who: CreatureId }
-  | { readonly act: "flames" }
-  | { readonly act: "tooFarApart" };
+  | { readonly act: "flames" };
 
 /** Whose casting whom may answer, by where they stand and what they see. */
 export type CastingsAnswered = Partial<
@@ -97,17 +96,6 @@ export const damageSourceFacts = (hole: BattleHole): Facts =>
         }),
       )
     : [];
-
-/** The two creatures of a linked effect stand 65 feet apart. */
-function farApart(
-  separationRequest: Extract<
-    HoleOf<"targetSpatialFacts">,
-    { readonly linkedEffectSeparation: unknown }
-  >["linkedEffectSeparation"],
-): Facts {
-  const { maxDistanceFeet: _limit, ...request } = separationRequest;
-  return [{ ...request, distanceFeet: movementFeet(65) }];
-}
 
 export function openTable(
   initial: BattleRuntimeSession,
@@ -265,12 +253,6 @@ export function openTable(
         const [due, ...others] = discoverBattleActs(session);
         return others.length === 0 ? due : undefined;
       }
-      case "tooFarApart":
-        return wanted(
-          ({ subject }) =>
-            subject.tag === "runtimeCommand" &&
-            subject.command === "linkedDefenseResistanceDamageShareSeparation",
-        );
       case "fall":
         return undefined;
     }
@@ -293,29 +275,9 @@ export function openTable(
     submit({
       kind: "ordinarySubject",
       subject: offered.subject,
-      fills: [
-        ...factFills(offered.initialHoles),
-        ...(act.act === "tooFarApart"
-          ? offered.initialHoles.flatMap(tooFarFill)
-          : []),
-      ],
+      fills: factFills(offered.initialHoles),
     });
   }
-  /** More than 60 feet lie between the two rings. */
-  const tooFarFill = (hole: BattleHole): readonly BattleFill[] => {
-    if (
-      hole.kind !== "targetSpatialFacts" ||
-      !("linkedEffectSeparation" in hole)
-    )
-      return [];
-    return [
-      {
-        kind: "targetSpatialFacts",
-        holeId: hole.holeId,
-        spatialFacts: farApart(hole.linkedEffectSeparation),
-      },
-    ];
-  };
   /** The table reports one fall, and every creature that somebody could catch. */
   function fall(who: CreatureId, falling: readonly CreatureId[]) {
     const { fallingCreatureReactionRequests = [] } =

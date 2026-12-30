@@ -174,7 +174,7 @@ export const TRANSLATION = {
     "Use Horde Breaker: no step. Nobody else stands within 5 feet, so the scene leaves it out",
   simultaneousEffectOrder: "The order of push and damage: `a1.order`",
   targetChoice:
-    "Where the push ends: the distance in `a1.push`. The target of an attack or spell: the scene's words",
+    "Where the push ends: the distance in `a1.push`, and how far that leaves the Rogue from the Cleric's ring. The target of an attack or spell: the scene's words",
   rolledDice:
     "Damage dice: a `roll` of kind `dice`. With Savage Attacker and Great Weapon Fighting also both rolls, the 1 that counts as 3 and which roll is used",
   concentrationSavingThrow:
@@ -212,11 +212,6 @@ export const ACCEPTED: readonly {
     class: "d",
     what: /^the order also lists Horde Breaker/,
     why: "The same. Its place after the damage is fixed, so the attacker still orders only push and damage.",
-  },
-  {
-    class: "d",
-    what: /^the table reports that the rings are more than 60 feet apart/,
-    why: "The scene has positions. The battle takes the distance as a report, which it accepts only between acts. Where that is too late, the end differs and counts as `a`.",
   },
   {
     class: "d",
@@ -461,8 +456,9 @@ function observer(scene: Scene, table: FightTable) {
     push(who: string, feet: number) {
       place.set(who, (place.get(who) ?? 0) + feet);
     },
-    apart: (one: string, other: string) =>
-      Math.abs((place.get(one) ?? 0) - (place.get(other) ?? 0)),
+    /** How far apart two creatures are once the first is pushed. */
+    apartAfterPush: (pushed: string, feet: number, other: string) =>
+      Math.abs((place.get(pushed) ?? 0) + feet - (place.get(other) ?? 0)),
   };
 }
 
@@ -789,12 +785,22 @@ export function playFrozenFight(
           check: () =>
             differ("c", "whether to push and how far are two questions"),
           fill: () =>
-            pushedTargetFill(hole, {
-              kind: "pushed",
-              distanceFeet: movementFeet(feet),
-              destinationId: battleTablePositionId(`pushed-${feet}-feet`),
-              provokesOpportunityAttacks: false,
-            }),
+            pushedTargetFill(
+              hole,
+              {
+                kind: "pushed",
+                distanceFeet: movementFeet(feet),
+                destinationId: battleTablePositionId(`pushed-${feet}-feet`),
+                provokesOpportunityAttacks: false,
+              },
+              undefined,
+              (casterId) =>
+                seen.apartAfterPush(
+                  String(push.targetId),
+                  feet,
+                  String(casterId),
+                ),
+            ),
           after: () => seen.push(String(push.targetId), feet),
         };
       }
@@ -1684,18 +1690,6 @@ export function playFrozenFight(
         if (asked > 40) throw new Error(`${scene.id} never ends.`);
         answerNext(act);
       }
-    }
-    // The table reports what its map shows: more than 60 feet between the rings.
-    if (
-      scene.start["effect.wardingBond"] === "active" &&
-      table.spellLasts("wardingBond") &&
-      seen.apart("rogue", "cleric") > 60
-    ) {
-      differ(
-        "d",
-        "the table reports that the rings are more than 60 feet apart, after the attack",
-      );
-      table.begin({ act: "tooFarApart" });
     }
     for (let index = range.from; index < range.to; index += 1) {
       const step = steps[index] as Step;

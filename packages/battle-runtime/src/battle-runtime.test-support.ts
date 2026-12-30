@@ -3181,10 +3181,17 @@ export function pushedTargetFill(
   >["disposition"],
   /** Whether the push leaves the grapple the question names in range. */
   withinRange: (grapplerId: CombatantId) => boolean = () => true,
+  /** How far apart the push leaves the two of a linked effect. */
+  apartFeet: (casterId: CombatantId) => number = () => 5,
 ): BattleFill {
   if (hole.kind !== "targetChoice" || hole.pushRequest === undefined)
     throw new Error(`Expected a push to place, got ${hole.label}.`);
-  const { pusherId, targetId, grappleRangeRequests = [] } = hole.pushRequest;
+  const {
+    pusherId,
+    targetId,
+    grappleRangeRequests = [],
+    linkedEffectDistanceRequests = [],
+  } = hole.pushRequest;
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
@@ -3198,10 +3205,18 @@ export function pushedTargetFill(
       },
       ...(disposition.kind === "blocked"
         ? []
-        : grappleRangeRequests.map((request) => ({
-            ...request,
-            withinRange: withinRange(request.grapplerId),
-          }))),
+        : [
+            ...grappleRangeRequests.map((request) => ({
+              ...request,
+              withinRange: withinRange(request.grapplerId),
+            })),
+            ...linkedEffectDistanceRequests.map(
+              ({ maxDistanceFeet: _limit, ...request }) => ({
+                ...request,
+                distanceFeet: movementFeet(apartFeet(request.casterId)),
+              }),
+            ),
+          ]),
     ],
   };
 }

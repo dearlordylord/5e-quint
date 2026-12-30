@@ -32,20 +32,6 @@ const NO_BANE =
 /** What is wrong today, scene by scene. A repair turns its scene red here. */
 const WRONG: Readonly<Record<string, readonly string[]>> = {
   "share-drops-the-caster": [SURPLUS_SAVE],
-  "push-before-damage": [
-    SURPLUS_SAVE,
-    "a a1.dice: rogue.hp is 38 while the next question is open",
-    "a a1.dice: cleric.hp is 33 while the next question is open",
-    "a end: rogue.hp: expected 32, got 38",
-    "a end: cleric.hp: expected 38, got 33",
-  ],
-  "dodge-then-push-before-damage": [
-    SURPLUS_SAVE,
-    "a a1.dice: rogue.hp is 41 while the next question is open",
-    "a a1.dice: cleric.hp is 36 while the next question is open",
-    "a end: rogue.hp: expected 38, got 41",
-    "a end: cleric.hp: expected 38, got 36",
-  ],
   "turn-end-hold-first": [
     NEVER_ASKED("tough.turnEnd.order"),
     NEVER_ASKED("tough.turnEnd.flamingSphere"),
@@ -71,10 +57,10 @@ const wrongs = (scene: Scene, options?: PlayOptions) =>
     .differences.filter(({ class: kind }) => kind === "a" || kind === "b")
     .map(({ class: kind, at, what }) => `${kind} ${at}: ${what}`);
 
-test("there are 36 scenes, and 11 of them are wrong today", () => {
+test("there are 36 scenes, and 9 of them are wrong today", () => {
   expect(new Set(ids).size).toBe(36);
-  expect(ids.filter((id) => id in WRONG)).toHaveLength(11);
-  expect(Object.keys(WRONG)).toHaveLength(11);
+  expect(ids.filter((id) => id in WRONG)).toHaveLength(9);
+  expect(Object.keys(WRONG)).toHaveLength(9);
 });
 
 describe("the battle plays the scene as it is frozen", () => {

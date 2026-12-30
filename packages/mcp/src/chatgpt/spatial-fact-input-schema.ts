@@ -35,8 +35,7 @@ function onlyFactRequest(hole: BattleHole) {
     return hole.attachedMonsterReachRequest;
   if ("targetRangeFactRequest" in hole) return hole.targetRangeFactRequest;
   if ("linkedEffectSeparation" in hole) {
-    const { maxDistanceFeet: _limit, ...request } = hole.linkedEffectSeparation;
-    return request;
+    return withoutDistanceLimit(hole.linkedEffectSeparation);
   }
   return undefined;
 }
@@ -155,17 +154,29 @@ function factsBeside(
     ...("spellAttackFactRequests" in hole
       ? ofKinds((hole.spellAttackFactRequests ?? []).map(({ kind }) => kind))
       : []),
-    ...grappleRangesAfterPush(hole).map((request) =>
+    ...linksAfterPush(hole).map((request) =>
       requestedFactSchema(facts, request, definitions),
     ),
   ];
 }
 
-/** The grapples whose range after a push the push question asks about. */
-const grappleRangesAfterPush = (hole: BattleHole) =>
-  (hole.kind === "targetChoice"
-    ? hole.pushRequest?.grappleRangeRequests
-    : undefined) ?? [];
+/** The grapples and linked effects that the push question asks about. */
+function linksAfterPush(hole: BattleHole) {
+  if (hole.kind !== "targetChoice") return [];
+  const { grappleRangeRequests = [], linkedEffectDistanceRequests = [] } =
+    hole.pushRequest ?? {};
+  return [
+    ...grappleRangeRequests,
+    ...linkedEffectDistanceRequests.map(withoutDistanceLimit),
+  ];
+}
+
+/** A linked effect's request as the fact copies it: without its limit. */
+function withoutDistanceLimit<
+  Request extends { readonly maxDistanceFeet: unknown },
+>({ maxDistanceFeet: _limit, ...request }: Request) {
+  return request;
+}
 
 /** Who is near enough to react to a casting, which can be nobody. */
 function castReactionFacts(

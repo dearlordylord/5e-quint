@@ -234,6 +234,7 @@ const SPELL_LEAP_FACTS: FactsByField<
 const PUSH_FACTS: FactsByField<RequestOf<"pushRequest">> = {
   ...askForNothing("pusherId", "targetId", "upToFeet"),
   grappleRangeRequests: () => ["grappleRangeAfterPush"],
+  linkedEffectDistanceRequests: () => ["linkedEffectCreaturesDistance"],
 };
 
 const EVERY_WALK: Facts = [

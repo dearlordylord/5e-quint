@@ -1,6 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // Repelling Blast, a triggered use at the hit point of the cantrip it names.
-import { movementFeet } from "@dnd/shared/types";
 import type {
   BattleAfterDamageEvent,
   BattleAttackOutcomePoint,
@@ -12,7 +11,6 @@ import type {
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { CantripHitPush } from "../procedure-execution/spell-procedure-execution.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
-import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import {
   distanceAfterPushField,
   distanceBeforePush,
@@ -163,20 +161,10 @@ function pushedTarget(input: {
     step,
   );
   if (answer.tag !== "stated") return answer;
-  const { disposition } = answer;
-  const state =
-    disposition.kind === "pushed"
-      ? endGrapplesAfterStraightAwayPush(
-          answer.state,
-          input.actorId,
-          push.targetId,
-          movementFeet(push.distanceBeforeFeet + disposition.distanceFeet),
-        )
-      : answer.state;
   return {
     tag: "ok",
-    state,
-    shovePushes: [{ targetId: push.targetId, disposition }],
+    state: answer.state,
+    shovePushes: [{ targetId: push.targetId, disposition: answer.disposition }],
     movedCreatureIds: [],
   };
 }

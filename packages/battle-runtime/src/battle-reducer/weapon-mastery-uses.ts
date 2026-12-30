@@ -6,7 +6,6 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
 } from "./spell-end-target-state.ts";
-import { movementFeet } from "@dnd/shared/types";
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
@@ -27,7 +26,6 @@ import {
   selectedWeaponMasteryProperty,
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
-import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import {
   distanceBeforePush,
   LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
@@ -191,28 +189,20 @@ function pushUseEntry(
             pusherId: attacker.combatantId,
             targetId,
             upToFeet: PUSH_FEET,
+            distanceBeforeFeet:
+              (earlier.relocatedCreatureIds.size > 0
+                ? undefined
+                : distanceAtHit) ?? LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
           },
           state,
           input.fills,
           step,
         );
         if (answer.tag !== "stated") return answer;
-        const { disposition } = answer;
-        const distanceBeforeFeet =
-          (earlier.relocatedCreatureIds.size > 0 ? undefined : distanceAtHit) ??
-          LEAST_DISTANCE_BETWEEN_CREATURES_FEET;
         return {
           tag: "ok",
-          state:
-            disposition.kind === "pushed"
-              ? endGrapplesAfterStraightAwayPush(
-                  answer.state,
-                  attacker.combatantId,
-                  targetId,
-                  movementFeet(distanceBeforeFeet + disposition.distanceFeet),
-                )
-              : answer.state,
-          shovePushes: [{ targetId, disposition }],
+          state: answer.state,
+          shovePushes: [{ targetId, disposition: answer.disposition }],
           movedCreatureIds: [],
         };
       }),

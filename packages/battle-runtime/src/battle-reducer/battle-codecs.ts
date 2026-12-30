@@ -1121,6 +1121,13 @@ const GrappleRangeAfterPushRequestSchema = Schema.Struct({
   targetId: CombatantId,
   rangeFeet: MovementFeet,
 });
+const LinkedEffectDistanceRequestSchema = Schema.Struct({
+  kind: Schema.Literal("linkedEffectCreaturesDistance"),
+  casterId: CombatantId,
+  targetId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  maxDistanceFeet: MovementFeet,
+});
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
   BattleDamageSourceWithinReactionRangeFactSchema,
@@ -3944,6 +3951,9 @@ const BattleHolePayloadMembers = [
         grappleRangeRequests: Schema.optionalKey(
           Schema.NonEmptyArray(GrappleRangeAfterPushRequestSchema),
         ),
+        linkedEffectDistanceRequests: Schema.optionalKey(
+          Schema.NonEmptyArray(LinkedEffectDistanceRequestSchema),
+        ),
       }),
     ),
     attack: Schema.optionalKey(
@@ -4008,13 +4018,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
-    linkedEffectSeparation: Schema.Struct({
-      kind: Schema.Literal("linkedEffectCreaturesDistance"),
-      casterId: CombatantId,
-      targetId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      maxDistanceFeet: MovementFeet,
-    }),
+    linkedEffectSeparation: LinkedEffectDistanceRequestSchema,
     requiresTableSpatialFact: Schema.Literal(true),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),
   }),
@@ -10606,7 +10610,10 @@ function serializedBattleHoleExecutionReferences(
               ),
             ]),
         ...spellAttackRequestReferences(value.spellAttackFactRequests),
-        ...(value.linkedEffectFactRequests ?? []).map((request) =>
+        ...[
+          ...(value.linkedEffectFactRequests ?? []),
+          ...(value.pushRequest?.linkedEffectDistanceRequests ?? []),
+        ].map((request) =>
           source(request.sourceProcedureRef, request.casterId),
         ),
         ...(value.attack === undefined

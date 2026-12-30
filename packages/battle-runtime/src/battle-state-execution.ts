@@ -6872,7 +6872,22 @@ export type BattlePushRequest = {
    * whether it is still within its range, in a grappleRangeAfterPush fact.
    */
   readonly grappleRangeRequests?: ReadonlyNonEmptyArray<BattleGrappleRangeAfterPushRequest>;
+  /**
+   * The linked effects between the target and creatures other than the pusher,
+   * which end when the two are farther apart than `maxDistanceFeet` (Warding
+   * Bond). A fill that pushes the target states for each how far apart the push
+   * leaves the two, in a linkedEffectCreaturesDistance fact.
+   */
+  readonly linkedEffectDistanceRequests?: ReadonlyNonEmptyArray<BattleLinkedEffectDistanceRequest>;
 };
+/** A linked effect that ends when its two creatures are too far apart. */
+export type BattleLinkedEffectDistanceRequest = Omit<
+  Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "linkedEffectCreaturesDistance" }
+  >,
+  "distanceFeet"
+> & { readonly maxDistanceFeet: MovementFeet };
 /** A grapple that a push can take out of its range. */
 export type BattleGrappleRangeAfterPushRequest = {
   readonly kind: "grappleRangeAfterPush";
@@ -7412,13 +7427,7 @@ export type BattleLinkedEffectSeparationFactsHole = {
   readonly kind: "targetSpatialFacts";
   readonly label: string;
   /** The fact adds `distanceFeet`: more than `maxDistanceFeet` ends the bond. */
-  readonly linkedEffectSeparation: Omit<
-    Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "linkedEffectCreaturesDistance" }
-    >,
-    "distanceFeet"
-  > & { readonly maxDistanceFeet: MovementFeet };
+  readonly linkedEffectSeparation: BattleLinkedEffectDistanceRequest;
   readonly requiresTableSpatialFact: true;
 };
 /**
