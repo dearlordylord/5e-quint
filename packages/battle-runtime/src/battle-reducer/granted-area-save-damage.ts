@@ -447,8 +447,8 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
 /**
  * The exhale's roll less the 1d8 that a caster under Ray of Enfeeblement
  * subtracts from its damage rolls (spells.md:4499). The roll is the casting's,
- * as for its curses and modifiers (ASSUMPTIONS.md A95, A130), so the exhaling
- * creature's Ray does not lower it.
+ * as for its curses and modifiers (ASSUMPTIONS.md A225, A95, A130), so the
+ * exhaling creature's Ray does not lower it.
  */
 function exhaleRollAfterPenalty(stage: {
   readonly input: GrantedAreaSaveDamageStrike;

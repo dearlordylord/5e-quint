@@ -871,7 +871,8 @@ describe("Dragon's Breath initial cast admission", () => {
   });
 
   // spells.md:4499, Ray of Enfeeblement: the target "subtracts 1d8 from all
-  // its damage rolls", its exhale's too.
+  // its damage rolls". The exhale's roll is the caster's, not the exhaling
+  // creature's (ASSUMPTIONS.md A225).
   /** The exhale after a Ray of Enfeeblement on `enfeebledId`. */
   function exhaleWithRayOn(enfeebledId: CombatantId) {
     const session = spellBattle({
@@ -945,7 +946,7 @@ describe("Dragon's Breath initial cast admission", () => {
     return { exhale, damage, concentrated };
   }
 
-  test("an enfeebled caster's exhaled damage roll loses 1d8", () => {
+  test("the exhaled damage roll loses an enfeebled caster's 1d8, not an enfeebled exhaling creature's", () => {
     const { exhale, damage, concentrated } = exhaleWithRayOn(spellCasterId);
     const penaltyHole = requireResultHole(exhale([damage]), "rolledDice");
     expect(penaltyHole).toMatchObject({
@@ -966,11 +967,15 @@ describe("Dragon's Breath initial cast admission", () => {
     expect(
       concentrated([damage, damageRollFillWithGroups(penaltyHole, [[4]])]),
     ).toBe(2);
-  });
 
-  test("an enfeebled exhaling creature that is not the caster loses no 1d8", () => {
-    const { damage, concentrated } = exhaleWithRayOn(spellTargetId);
-    expect(concentrated([damage])).toBe(6);
+    const breather = exhaleWithRayOn(spellTargetId);
+    const askedNext = breather.exhale([breather.damage]);
+    expect(
+      askedNext.tag === "needsHoles" && askedNext.frontier.kind === "holes"
+        ? askedNext.frontier.holes.map((hole) => hole.kind)
+        : askedNext.tag,
+    ).toEqual(["concentrationSavingThrow"]);
+    expect(breather.concentrated([breather.damage])).toBe(6);
   });
 
   test("halves an odd damage roll after a successful Dexterity save", () => {
