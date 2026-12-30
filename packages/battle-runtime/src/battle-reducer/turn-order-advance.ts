@@ -12,6 +12,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
+import { summonedCreatureIsLeaving } from "./summoned-creatures.ts";
 
 /** A participant's turn in the Initiative order: who takes it, in which round. */
 export type ParticipantTurn =
@@ -49,16 +50,19 @@ export function participantIsDead(
 }
 
 /**
- * Whether the participant's turns pass without being taken: it is dead, or a
- * spell sent it to another plane for good (ASSUMPTIONS.md A119).
+ * Whether the participant's turns pass without being taken: it is dead, a
+ * spell sent it to another plane for good (ASSUMPTIONS.md A119), or a spell
+ * brought it into the battle and its stay has ended.
  */
 export function participantTakesNoTurns(
   state: BattleState,
   actorId: ParticipantTurn["actorId"],
 ): boolean {
+  const combatant = state.combatants.get(actorId);
   return (
     participantIsDead(state, actorId) ||
-    state.combatants.get(actorId)?.onAnotherPlane === true
+    combatant?.onAnotherPlane === true ||
+    (combatant !== undefined && summonedCreatureIsLeaving(state, combatant))
   );
 }
 

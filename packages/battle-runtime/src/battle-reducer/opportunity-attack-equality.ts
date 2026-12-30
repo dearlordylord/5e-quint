@@ -1,20 +1,21 @@
 import { attackExecutionSelectionIdentitiesEqual } from "../battle-action-options.ts";
-import type { BattleOpportunityAttackThreat } from "../battle-state-execution.ts";
+import type { BattleOpportunityAttackThreatReport } from "../battle-state-execution.ts";
 import { sightLineFactsEqual } from "./observer-sight.ts";
 
+/** Whether both name the same reactor, with the same attack or none. */
 export function opportunityAttackThreatIdentityEqual(
-  left: BattleOpportunityAttackThreat,
-  right: BattleOpportunityAttackThreat,
+  left: BattleOpportunityAttackThreatReport,
+  right: BattleOpportunityAttackThreatReport,
 ): boolean {
-  return (
-    left.reactorId === right.reactorId &&
-    attackExecutionSelectionIdentitiesEqual(left, right)
-  );
+  if (left.reactorId !== right.reactorId) return false;
+  if (left.procedureRef === undefined || right.procedureRef === undefined)
+    return left.procedureRef === right.procedureRef;
+  return attackExecutionSelectionIdentitiesEqual(left, right);
 }
 
 export function opportunityAttackThreatEqual(
-  left: BattleOpportunityAttackThreat,
-  right: BattleOpportunityAttackThreat,
+  left: BattleOpportunityAttackThreatReport,
+  right: BattleOpportunityAttackThreatReport,
 ): boolean {
   return (
     opportunityAttackThreatIdentityEqual(left, right) &&

@@ -1,20 +1,9 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import parser from "@typescript-eslint/parser";
-import { Linter } from "eslint";
-import rule from "./asserted-membership.mjs";
 
 function lint(code) {
-  return new Linter().verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser },
-      plugins: { dnd: { rules: { "asserted-membership": rule } } },
-      rules: { "dnd/asserted-membership": "error" },
-    },
-    { filename: "fixture.ts" },
-  );
+  return lintRuleWithOxlint(code, "asserted-membership");
 }
 
 for (const code of [

@@ -238,14 +238,14 @@ describe("SR-04G-B4 static spell procedure admission", () => {
     ).toEqual({ tag: "notRepresented" });
   });
 
-  test("leaves Dimension Door, a Magic action to a point at range, without a battle procedure", () => {
-    expect(
-      admitRegisteredSpellProcedureMechanics(
-        mechanicsSource(sourceFor("dimension_door")),
-      ),
-    ).toEqual({
-      tag: "notBattleOwned",
-      reason: { kind: "noMatchingBattleProcedure" },
+  test("leaves Dimension Door, a teleport that needs no sight, to its own procedure", () => {
+    const source = mechanicsSource(sourceFor("dimension_door"));
+    expect(selfTeleportProfile.admitMechanics(source)).toEqual({
+      tag: "notRepresented",
+    });
+    expect(admitRegisteredSpellProcedureMechanics(source)).toMatchObject({
+      tag: "admitted",
+      procedures: [{ procedure: "accompaniedTeleportation" }],
     });
   });
 

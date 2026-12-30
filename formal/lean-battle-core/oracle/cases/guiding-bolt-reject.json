@@ -1,0 +1,8 @@
+{
+  "about": "A slot and the action.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric1", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["guiding-bolt goblin", "d20 2", "guiding-bolt goblin", "end", "end", "guiding-bolt goblin", "d20 2", "end", "end", "guiding-bolt goblin"]
+}

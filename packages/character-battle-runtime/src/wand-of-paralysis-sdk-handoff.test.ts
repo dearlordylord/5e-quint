@@ -13,6 +13,7 @@ import {
   chargedItemBattle,
   enemyId,
   holderId,
+  heldItem,
   roll,
   runtimeCommandAct,
   wizard,
@@ -80,7 +81,9 @@ function chargesOnSheet(
       unitLibrary,
     }),
   ).build.equipment.owned.flatMap((item) =>
-    item.kind === "itemInstance" ? [Number(item.remaining)] : [],
+    item.kind === "itemInstance" && item.instanceId === heldItem.instanceId
+      ? [Number(item.remaining)]
+      : [],
   );
 }
 

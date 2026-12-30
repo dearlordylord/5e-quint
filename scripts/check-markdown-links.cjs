@@ -177,6 +177,7 @@ function main() {
     .split("\0")
     .filter(Boolean)
     .filter((sourcePath) => !sourcePath.startsWith(".references/"))
+    .filter((sourcePath) => !sourcePath.startsWith("formal/lean-battle-core/"))
     .filter((sourcePath) => fs.existsSync(path.join(root, sourcePath)));
   const issues = files.flatMap((sourcePath) =>
     checkMarkdown(

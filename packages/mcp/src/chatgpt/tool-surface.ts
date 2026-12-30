@@ -64,7 +64,7 @@ export const CHATGPT_EXECUTION_TOOLS = {
   ),
   start_battle: retainedTool(
     battleToolDefinitionsByName.start_battle,
-    "Start a Battle from finalized characters and SRD Stat Blocks. Supply Initiative scores for every combatant, a size when the Stat Block exposes alternatives, and inLair when its uses depend on its lair. Choose initialSetup to keep Initiative setup open; continue with apply_initiative_swap and finalize_initial_initiative_setup.",
+    "Start a Battle from finalized characters and SRD Stat Blocks. Supply Initiative scores for every combatant, a size when the Stat Block exposes alternatives, inLair when its uses depend on its lair, and armorClassBaseChoices when a character's classes give several unarmored Armor Class formulas. Choose initialSetup to keep Initiative setup open; continue with apply_initiative_swap and finalize_initial_initiative_setup.",
   ),
   end_battle: retainedTool(battleToolDefinitionsByName.end_battle),
   cancel_battle_action: retainedTool(

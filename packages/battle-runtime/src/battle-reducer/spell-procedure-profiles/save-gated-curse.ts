@@ -5,8 +5,6 @@
 // Wisdom save. If it fails, the caster picks one curse for it, and the slot
 // decides how long the curse lasts and whether it needs Concentration.
 
-import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
@@ -25,13 +23,10 @@ import { Match, Schema } from "effect";
 import * as Result from "effect/Result";
 
 import {
-  SpellCurseExpirationSchema,
+  SpellSlotDurationExpirationSchema,
   SpellCurseSchema,
 } from "../../active-effect/codecs.ts";
-import type {
-  SpellCurse,
-  SpellCurseExpiration,
-} from "../../active-effect/types.ts";
+import type { SpellCurse } from "../../active-effect/types.ts";
 import type {
   BattleExecutableSpellInvocation,
   BattleResolutionResult,
@@ -87,11 +82,13 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
+  everySlotTierDurationIsSupported,
+  spellSlotDurationExpiration,
+} from "./_slot-tiered-duration.ts";
+import {
+  sameStructure,
   admitSpellTargetAttachment,
-  isSpellCanonicalDurationValue,
-  spellDurationChildCoordinates,
   spellDurationEvidencePaths,
-  spellDurationTicksFromCanonicalValue,
   spellProcedureNonEmpty,
   spellTouchRangeFeet,
   type SpellMechanicsAdmissionSource,
@@ -124,13 +121,6 @@ type RollAdvantageEffect = Extract<
 >;
 type CursePhase = SaveGatePhase & { readonly onFail: CurseOccurrence };
 
-/** One slot level's duration, before the caster's own identity joins it. */
-type CurseDuration =
-  | {
-      readonly kind: "concentration" | "duration";
-      readonly durationTicks: ElapsedTimeTicks;
-    }
-  | { readonly kind: "untilDispelled" };
 const PHASE = PositiveInteger(1);
 const EFFECT = PositiveInteger(1);
 
@@ -147,10 +137,6 @@ function issue(
   };
 }
 
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
-}
-
 function headerIssues(mechanics: ActivationMechanics): readonly Issue[] {
   const supported = {
     level: mechanics.level === 3,
@@ -162,7 +148,7 @@ function headerIssues(mechanics: ActivationMechanics): readonly Issue[] {
       s: true,
       m: false,
     }),
-    duration: everySlotDurationIsSupported(mechanics.duration),
+    duration: everySlotTierDurationIsSupported(mechanics.duration),
   };
   return (
     [
@@ -341,64 +327,9 @@ function everyCurse(
     : spellProcedureNonEmpty(curses.flat());
 }
 
-/** How long a curse of this duration lasts, unless the profile can't run it. */
-function curseDuration(
-  duration: SpellMechanics["duration"],
-): CurseDuration | undefined {
-  if (sameStructure(duration, { kind: "permanent", endsOn: ["dispel"] })) {
-    return { kind: "untilDispelled" };
-  }
-  if (spellDurationChildCoordinates(duration).length > 0) return undefined;
-  if (duration.kind === "concentration") {
-    return elapsingCurseDuration("concentration", duration.upTo);
-  }
-  return duration.kind === "timed"
-    ? elapsingCurseDuration("duration", duration.value)
-    : undefined;
-}
-
-function elapsingCurseDuration(
-  kind: "concentration" | "duration",
-  value: Parameters<typeof isSpellCanonicalDurationValue>[0],
-): CurseDuration | undefined {
-  return isSpellCanonicalDurationValue(value)
-    ? { kind, durationTicks: spellDurationTicksFromCanonicalValue(value) }
-    : undefined;
-}
-
-function everySlotDurationIsSupported(
-  duration: SpellMechanics["duration"],
-): boolean {
-  return (
-    duration.kind === "slot_tiered" &&
-    [duration.base, ...duration.tiers.map((tier) => tier.duration)].every(
-      (slotDuration) => curseDuration(slotDuration) !== undefined,
-    )
-  );
-}
-
 type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
   readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
 };
-
-function curseExpiration(
-  duration: CurseDuration,
-  casterId: CombatantId,
-): SpellCurseExpiration {
-  return Match.value(duration).pipe(
-    Match.when({ kind: "concentration" }, ({ kind, durationTicks }) => ({
-      kind,
-      combatantId: casterId,
-      durationTicks,
-    })),
-    Match.when({ kind: "duration" }, ({ kind, durationTicks }) => ({
-      kind,
-      durationTicks,
-    })),
-    Match.when({ kind: "untilDispelled" }, ({ kind }) => ({ kind })),
-    Match.exhaustive,
-  );
-}
 
 function cursePhase(mechanics: ActivationMechanics): CursePhase | undefined {
   return mechanics.phases.find(
@@ -459,19 +390,19 @@ function admitMechanics(
           ...spellDurationEvidencePaths(mechanics.duration),
           spellActivationPhasePath(PHASE),
           spellActivationAttachmentPath(PHASE),
+          effectPath,
         ],
-        // No spell that ends a curse runs in battle yet, so the effect's
-        // removal stays unowned.
-        unowned: [effectPath],
+        unowned: [],
       },
       admit: (spell, ctx) =>
         leveledSpellInvocationOptions(spell, ctx).flatMap(
           ({ facts: casting }): readonly Invocation[] => {
-            const duration = curseDuration(
+            const expiresAt = spellSlotDurationExpiration(
               casting.spell.spellDefinitionRuleFacts.duration,
+              ctx.actor.combatantId,
             );
             /* v8 ignore next -- @preserve -- Admission refuses a record with a slot duration this can't read. */
-            if (duration === undefined) return [];
+            if (expiresAt === undefined) return [];
             return [
               {
                 ...casting,
@@ -482,7 +413,7 @@ function admitMechanics(
                 targeting: { kind: "singleCombatant" },
                 rangeFeet: spellTouchRangeFeet(),
                 curses,
-                expiresAt: curseExpiration(duration, ctx.actor.combatantId),
+                expiresAt,
               },
             ];
           },
@@ -730,7 +661,7 @@ export const saveGatedCurseProfile: SpellProcedureDeclaration<
       targeting: Schema.Struct({ kind: Schema.Literal("singleCombatant") }),
       rangeFeet: MovementFeet,
       curses: Schema.NonEmptyArray(SpellCurseSchema),
-      expiresAt: SpellCurseExpirationSchema,
+      expiresAt: SpellSlotDurationExpirationSchema,
       spellCombiningKey: SpellCombiningKeySchema,
     }),
   ),

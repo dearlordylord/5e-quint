@@ -1,0 +1,8 @@
+{
+  "about": "+1d6 on a hit against the marked creature.",
+  "roster": [
+    {"id": "ranger", "sheet": "ranger1", "init": 20},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["hunters-mark skeleton", "attack skeleton", "d20 12", "dice 1 2", "end", "end"]
+}

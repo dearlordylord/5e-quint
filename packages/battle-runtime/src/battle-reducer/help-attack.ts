@@ -3,7 +3,6 @@ import type {
   BattleHelpAttackEnemyDecisionHole,
   BattleState,
 } from "../battle-state-execution.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   HELP_ATTACK_ALLY_HOLE_ID,
@@ -12,6 +11,7 @@ import {
   HELP_ATTACK_TARGET_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
+import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
 export function helpAttackAllyHole(
   state: BattleState,
@@ -70,7 +70,7 @@ export function helpParticipantChoices(
   state: BattleState,
   helperId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantsOnBattlefield(state)
+  return combatantsReachableBy(state, helperId)
     .filter(
       (combatant) =>
         combatant.combatantId !== helperId &&

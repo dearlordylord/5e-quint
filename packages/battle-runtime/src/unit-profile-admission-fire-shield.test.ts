@@ -15,6 +15,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
@@ -375,21 +376,6 @@ function statBlockWithMeleeReach(reachFeet: number): StatBlockRecord {
       actions: [longScimitar],
     },
   };
-}
-
-/** The creature's one spell that answers damage with a saving throw. */
-function requireRebukeProcedureRef(state: BattleState, id: CombatantId) {
-  const { origin } = requireCombatant(state, id);
-  const binding =
-    origin.kind === "character"
-      ? origin.execution.procedureBindings.find(
-          ({ procedure }) =>
-            procedure.kind === "spellInvocation" &&
-            procedure.execution.procedure === "saveGatedDamage",
-        )
-      : undefined;
-  if (binding === undefined) throw new Error("Expected Hellish Rebuke.");
-  return binding.procedureRef;
 }
 
 type OngoingMechanics = Extract<
@@ -1365,7 +1351,6 @@ describe("Fire Shield", () => {
         },
       });
       const state = turnOf(castFireShield(session, "fire"), attackerId);
-      const rebuke = requireRebukeProcedureRef(state, casterId);
       const { subject } = statBlockAttackAct(
         battleRuntimeSessionForTest({ ...session, state }),
         attackerId,
@@ -1376,14 +1361,11 @@ describe("Fire Shield", () => {
           ? rollFill(hole)
           : hole.kind === "targetChoice"
             ? attackTargetFill(hole, attackerId, casterId, [
-                {
-                  kind: "damageSourceWithinReactionRange",
-                  reactorId: casterId,
-                  damageSourceId: attackerId,
-                  sourceProcedureRef: rebuke,
-                  rangeFeet: movementFeet(60),
-                  reactorCanSeeSource: true,
-                },
+                ...damageSourceFactsAsAsked(hole, {
+                  nearSourceId: attackerId,
+                  reactorIds: [casterId],
+                  reactorSeesSource: true,
+                }),
               ])
             : undefined,
       );
@@ -1419,22 +1401,21 @@ describe("Fire Shield", () => {
       otherId,
       "Unarmed Strike",
     );
-    const rebuke = requireRebukeProcedureRef(state, otherId);
     const hit = requireResolvedState(
       resolveAnswering(state, subject, (hole) =>
         hole.kind === "attackRoll"
           ? rollFill(hole)
           : hole.kind === "targetChoice"
-            ? attackTargetFill(hole, otherId, casterId, [
-                {
-                  kind: "damageSourceWithinReactionRange",
-                  reactorId: otherId,
-                  damageSourceId: casterId,
-                  sourceProcedureRef: rebuke,
-                  rangeFeet: movementFeet(60),
-                  reactorCanSeeSource: true,
-                },
-              ])
+            ? attackTargetFill(
+                hole,
+                otherId,
+                casterId,
+                damageSourceFactsAsAsked(hole, {
+                  nearSourceId: casterId,
+                  reactorIds: [otherId],
+                  reactorSeesSource: true,
+                }),
+              )
             : undefined,
       ).result,
     );

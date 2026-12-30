@@ -110,6 +110,9 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
+  const summonableStatBlockIds = new Set<string>(
+    spellcasting.summonableStatBlocks?.map(({ id }) => id),
+  );
   const actorResources = actor.origin.resources;
   const castOptions = (
     spell: CharacterBattleAdmittedSpell,
@@ -142,6 +145,7 @@ export function admittedSpellActs(
       ...admissionContext,
       castingSource: source.castingSource,
       spellCastOptions,
+      summonableStatBlockIds,
     });
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({

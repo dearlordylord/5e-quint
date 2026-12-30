@@ -9,8 +9,19 @@ import {
   awayFromBattlefieldSubjectIssue,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
+import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
+import { resolveEndMistCloudForm } from "./mist-cloud-form-action.ts";
+import {
+  enclosingBarrierFillIssue,
+  enclosingBarrierSubjectIssue,
+} from "./enclosing-barrier-acts.ts";
+import { resolveRollEnclosingBarrier } from "./enclosing-barrier-roll.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
+import {
+  breakBattleConcentration,
+  combatantIsIncapacitated,
+} from "./damage-apply.ts";
 import { resolveHeldPotion } from "./held-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleObserverSenses } from "../battle-state-execution.ts";
@@ -51,6 +62,12 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 
 import { Match } from "effect";
+import {
+  resolveCreatureTypeWardedAreaCrossingSave,
+  resolveCreatureTypeWardedAreaOccupantsReport,
+  isCreatureTypeWardedAreaCrossingSaveSubject,
+} from "./creature-type-warded-area-commands.ts";
+import { resolveSoundlessAreaOccupantsReport } from "./soundless-area-report.ts";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveLightExposureReport } from "./light-exposure-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
@@ -61,6 +78,7 @@ import {
   resolveGrantedFlightEndSubject,
 } from "./environmental-fall-procedures.ts";
 import {
+  currentInterruptCheckpoint,
   currentInterruptFrame,
   isActiveInterruptSubject,
   snapshotBattle,
@@ -72,7 +90,7 @@ export {
   interruptCheckpointFrame,
   interruptChoices,
   interruptWindowProgress,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   openAfterDamageSequenceInterruptWindow,
@@ -107,7 +125,9 @@ import {
   type ActionSearchSubject,
 } from "../battle-subjects.ts";
 import { CombatantId } from "../identity.ts";
+import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { endTurnAdvance } from "./turn-order-advance.ts";
 import {
   battleSubjectActorId,
   combatantCanTakeActions,
@@ -176,6 +196,7 @@ import {
 } from "./spells-resolve.ts";
 import { resolveReleaseSpellCreatedHeldObjectCommand } from "./spells-resolve-release.ts";
 import { resolveGrantedAreaSaveDamageActionCommand } from "./granted-area-save-damage.ts";
+import { resolveCompleteSuggestedActivity } from "./suggested-activity.ts";
 import type { BattleAttackRouteResolvers } from "./attack-resolvers.ts";
 import {
   resolveBonusActionDash,
@@ -205,6 +226,15 @@ import {
   resolveDetachMonster,
   resolveEndAttachment,
 } from "./detach-monster.ts";
+import { resolveDealPhantasmDamage } from "./phantasm.ts";
+import {
+  resolveIllusoryImageDiscernersReport,
+  resolveMoveIllusoryImage,
+} from "./illusory-image-commands.ts";
+import {
+  resolveStudyIllusoryImage,
+  resolveStudyPhantasm,
+} from "./study-illusion.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
@@ -228,7 +258,17 @@ import {
   resolveCompelledHaltEndTurn,
   resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
-import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
+import { turnSuppressionIssue } from "./compelled-behavior-halt.ts";
+import {
+  isFallSaveSubject,
+  mountedCombatSubjectIssue,
+} from "./mounted-combat.ts";
+import {
+  isMountedCombatSubject,
+  resolveMountedCombat,
+  resolveSaveToStayMounted,
+  type MountedCombatSubject,
+} from "./mounted-combat-procedures.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
   isHeldItemDestructionRollSubject,
@@ -299,6 +339,10 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import {
+  creatureWithoutOrdersSubjectIssue,
+  resolveOrderSummonedCreatures,
+} from "./summoned-creature-orders.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
@@ -333,6 +377,39 @@ function isOwnEffectEndingCommandSubject(
     (subject.command === "endConcentration" ||
       subject.command === "endOngoingFeature")
   );
+}
+
+type TableReportedEffectEndSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command:
+      | "linkedDefenseResistanceDamageShareSeparation"
+      | "completeSuggestedActivity";
+  }
+>;
+
+/** Whether the table reports what ends an effect: a distance, or a deed done. */
+function isTableReportedEffectEndSubject(
+  subject: BattleSubject,
+): subject is TableReportedEffectEndSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "linkedDefenseResistanceDamageShareSeparation" ||
+      subject.command === "completeSuggestedActivity")
+  );
+}
+
+function resolveTableReportedEffectEnd(
+  input: AdmittedBattleResolutionInput,
+  subject: TableReportedEffectEndSubject,
+): BattleResolutionResult {
+  return subject.command === "completeSuggestedActivity"
+    ? resolveCompleteSuggestedActivity({ ...input, subject })
+    : resolveLinkedDefenseResistanceDamageShareSeparationCommand({
+        ...input,
+        subject,
+      });
 }
 
 function resolveOwnEffectEndingCommand(
@@ -388,14 +465,18 @@ function resolveHelpAction(
   );
 }
 
-/** The actions that can end an effect on the actor or on another creature. */
+/** The actions that can end an effect, or what it does to the actor. */
 const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "escapeSpellRestraint",
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "studyPhantasm",
+  "studyIllusoryImage",
   "detachCreature",
   "extinguishFire",
+  "endMistCloudForm",
+  "rollEnclosingBarrier",
 ] as const;
 
 /**
@@ -493,11 +574,23 @@ function resolveActiveEffectEndingAction(
     Match.when({ action: "stanchWound" }, (stanch) =>
       resolveStanchWound({ ...input, subject: stanch }),
     ),
+    Match.when({ action: "studyPhantasm" }, (study) =>
+      resolveStudyPhantasm({ ...input, subject: study }),
+    ),
+    Match.when({ action: "studyIllusoryImage" }, (study) =>
+      resolveStudyIllusoryImage({ ...input, subject: study }),
+    ),
     Match.when({ action: "detachCreature" }, (detach) =>
       resolveDetachMonster({ ...input, subject: detach }),
     ),
     Match.when({ action: "extinguishFire" }, (extinguish) =>
       resolveExtinguishFire({ ...input, subject: extinguish }),
+    ),
+    Match.when({ action: "endMistCloudForm" }, (end) =>
+      resolveEndMistCloudForm({ ...input, subject: end }),
+    ),
+    Match.when({ action: "rollEnclosingBarrier" }, (roll) =>
+      resolveRollEnclosingBarrier({ ...input, subject: roll }),
     ),
     Match.exhaustive,
   );
@@ -526,28 +619,93 @@ export function resolveAdmittedBattleSubject(
   });
 }
 
+/**
+ * The result of a subject that went on by itself. If it was a Reaction, what it
+ * interrupted goes on as well.
+ */
+export function resolveContinuedSubjectCompletion(input: {
+  readonly result: BattleResolutionResult;
+  readonly subject: BattleSubject;
+  readonly executionRegistry: SpellProcedureExecutionRegistry;
+  readonly attackResolvers: BattleAttackRouteResolvers;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): BattleResolutionResult {
+  return completeResolvedActiveInterruptForSubject(
+    input.result,
+    interruptLifecycleExecution(
+      input.executionRegistry,
+      input.attackResolvers,
+      input.battleObserverSenses,
+    ),
+    input.subject,
+  );
+}
+
 export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   battleObserverSenses?: BattleObserverSenses,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(
-    {
-      ...admitted.input,
-      ...optionalProperty("battleObserverSenses", battleObserverSenses),
-    },
-    {
-      executionRegistry,
-      attackResolvers,
-      interruptRouteOptions: admitted.interruptRouteOptions,
-      ...optionalProperty(
-        "settledAttackHitContinuation",
-        admitted.interruptRouteOptions.attackHitOrderProgress === undefined
-          ? undefined
-          : admitted,
-      ),
-    },
+  return withoutConcentrationOfIncapacitated(
+    admitted.input.state,
+    resolveBattleSubjectInternal(
+      {
+        ...admitted.input,
+        ...optionalProperty("battleObserverSenses", battleObserverSenses),
+      },
+      {
+        executionRegistry,
+        attackResolvers,
+        interruptRouteOptions: admitted.interruptRouteOptions,
+        ...optionalProperty(
+          "settledAttackHitContinuation",
+          admitted.interruptRouteOptions.attackHitOrderProgress === undefined
+            ? undefined
+            : admitted,
+        ),
+      },
+    ),
+  );
+}
+
+/**
+ * A spell that goes on after its caster dropped (ASSUMPTIONS.md A190) can start
+ * Concentration that the drop has broken, even if the spell then wakes the
+ * caster. It ends once the spell is done, not before a window that the spell
+ * replays from.
+ */
+function withoutConcentrationOfIncapacitated(
+  resumedFrom: BattleState,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag === "invalid" || !interruptedProcedureIsDone(result))
+    return result;
+  const state = [...result.state.combatants.values()]
+    .filter(
+      ({ combatantId, concentration }) =>
+        concentration !== null &&
+        [resumedFrom, result.state].some((battle) =>
+          combatantIsIncapacitated(battle, combatantId),
+        ),
+    )
+    .map(({ combatantId }) => combatantId)
+    .reduce(breakBattleConcentration, result.state);
+  return state === result.state
+    ? result
+    : { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+/** Whether nothing of the procedure is left, or only the Reactions to it. */
+function interruptedProcedureIsDone(
+  result: Exclude<BattleResolutionResult, { readonly tag: "invalid" }>,
+): boolean {
+  if (result.tag === "resolved") return true;
+  const window = currentInterruptCheckpoint(result.state);
+  return (
+    result.frontier.kind === "interruptDecision" &&
+    window !== null &&
+    window.continuation.kind !== "replay"
   );
 }
 
@@ -748,6 +906,9 @@ const TABLE_REPORT_COMMANDS = [
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
   "reportLightExposure",
+  "reportCreatureTypeWardedAreaOccupants",
+  "reportSoundlessAreaOccupants",
+  "reportIllusoryImageDiscerners",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -779,6 +940,65 @@ function resolveTableReport(
         resolveEmanationAuraMembersReport({ ...input, subject: report }),
       reportLightExposure: (report) =>
         resolveLightExposureReport({ ...input, subject: report }),
+      reportCreatureTypeWardedAreaOccupants: (report) =>
+        resolveCreatureTypeWardedAreaOccupantsReport({
+          ...input,
+          subject: report,
+        }),
+      reportSoundlessAreaOccupants: (report) =>
+        resolveSoundlessAreaOccupantsReport({ ...input, subject: report }),
+      reportIllusoryImageDiscerners: (report) =>
+        resolveIllusoryImageDiscernersReport({ ...input, subject: report }),
+    }),
+  );
+}
+
+// What a creature tries against a target, or a boundary, that is warded
+// against its type.
+const CREATURE_TYPE_WARD_COMMANDS = [
+  "protectionRelevantEffectSave",
+  "creatureTypeProtectionConditionAttempt",
+  "creatureTypeProtectionPossessionAttempt",
+  "creatureTypeWardedAreaCrossingSave",
+] as const;
+
+type CreatureTypeWardSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof CREATURE_TYPE_WARD_COMMANDS)[number];
+  }
+>;
+
+function isCreatureTypeWardSubject(
+  subject: BattleSubject,
+): subject is CreatureTypeWardSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    CREATURE_TYPE_WARD_COMMANDS.some((command) => command === subject.command)
+  );
+}
+
+function resolveCreatureTypeWard(
+  input: AdmittedBattleResolutionInput,
+  subject: CreatureTypeWardSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.discriminatorsExhaustive("command")({
+      protectionRelevantEffectSave: (save) =>
+        resolveProtectionRelevantEffectSaveCommand({ ...input, subject: save }),
+      creatureTypeProtectionConditionAttempt: (attempt) =>
+        resolveCreatureTypeProtectionConditionAttemptCommand({
+          ...input,
+          subject: attempt,
+        }),
+      creatureTypeProtectionPossessionAttempt: (attempt) =>
+        resolveCreatureTypeProtectionPossessionAttemptCommand({
+          ...input,
+          subject: attempt,
+        }),
+      creatureTypeWardedAreaCrossingSave: (save) =>
+        resolveCreatureTypeWardedAreaCrossingSave({ ...input, subject: save }),
     }),
   );
 }
@@ -899,7 +1119,7 @@ function resolveFallInterruptCheckpoint(
   input: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.objectOutcomes === undefined) {
@@ -919,7 +1139,7 @@ function resolveFallInterruptCheckpointWork(
   { state, subject, fills }: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.kind === "grantedFlightEndFallCleanup") {
@@ -941,10 +1161,20 @@ function resolveFallInterruptCheckpointWork(
   ) {
     return resolveFallDamageLandingSubject({ state, subject, fills, frame });
   }
+  if (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "linkedDefenseResistanceDamageShareSeparation"
+  ) {
+    return resolveLinkedDefenseResistanceDamageShareSeparationCommand({
+      state,
+      subject,
+      fills,
+    });
+  }
   return invalidResult(
     state,
     "staleSubject",
-    "Fall damage landing mitigation must be resolved before other battle subjects.",
+    "The creature that fell must land before anything else happens.",
   );
 }
 
@@ -1146,7 +1376,8 @@ function battleSubjectHasWrongActor(
     options.interruptRouteOptions.replayParentPosition === undefined &&
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
-    !isHeldItemDestructionRollSubject(input.subject) &&
+    !isOwedRollSubject(input.subject) &&
+    !isCreatureTypeWardedAreaCrossingSaveSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
   );
 }
@@ -1175,27 +1406,52 @@ function pendingTurnStartIssue(
     : null;
 }
 
-function awayFromBattlefieldAdmissionResult(
+/** The creatures whose turn the subject ends or starts: End Turn does both. */
+function turnActorIdsOf({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): readonly CombatantId[] {
+  if (isStartTurnSubject(subject)) return [subject.actorId];
+  if (subject.tag !== "runtimeCommand" || subject.command !== "endTurn")
+    return [];
+  const next = endTurnAdvance(state);
+  return next.tag === "living"
+    ? [subject.actorId, currentActing(next.initiative)]
+    : [subject.actorId];
+}
+
+function reachAdmissionResult(
   input: AdmittedBattleResolutionInput,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  const subjectIssue = awayFromBattlefieldSubjectIssue(
-    input.state,
-    input.subject,
-  );
+  const subjectIssue =
+    awayFromBattlefieldSubjectIssue(input.state, input.subject) ??
+    enclosingBarrierSubjectIssue(input.state, input.subject);
   if (subjectIssue !== null) {
     return invalidResult(input.state, "staleSubject", subjectIssue);
   }
-  const fillIssue = awayFromBattlefieldFillIssue(input);
+  const fillIssue =
+    awayFromBattlefieldFillIssue({
+      state: input.state,
+      fills: input.fills,
+      turnActorIds: turnActorIdsOf(input),
+    }) ?? enclosingBarrierFillIssue(input);
   return fillIssue === null
     ? null
     : invalidResult(input.state, "invalidFill", fillIssue);
 }
 
 type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
-type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
+type MovementSubject =
+  | DirectedMoveSubject
+  | MountedCombatSubject
+  | MovementProcedureInput["subject"];
 
 function isMovementSubject(subject: BattleSubject): subject is MovementSubject {
-  return isDirectedMoveSubject(subject) || isMovementProcedureSubject(subject);
+  return (
+    isDirectedMoveSubject(subject) ||
+    isMountedCombatSubject(subject) ||
+    isMovementProcedureSubject(subject)
+  );
 }
 
 function resolveMovementSubject(
@@ -1204,6 +1460,9 @@ function resolveMovementSubject(
   },
 ): BattleResolutionResult {
   const { subject } = input;
+  if (isMountedCombatSubject(subject)) {
+    return resolveMountedCombat({ ...input, subject });
+  }
   return isDirectedMoveSubject(subject)
     ? resolveDirectedMoveSubject({ ...input, subject })
     : resolveMovementProcedure({ ...input, subject });
@@ -1216,7 +1475,7 @@ function compelledTurnSuppressionIssue({
 }: AdmittedBattleResolutionInput): string | null {
   return (
     pendingDirectedMoveObligationIssue(state, subject) ??
-    compelledHaltSuppressionIssue(state, subject)
+    turnSuppressionIssue(state, subject)
   );
 }
 
@@ -1224,16 +1483,16 @@ function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  // An item rolls for its last charge whatever its holder or the turn owes.
-  if (isHeldItemDestructionRollSubject(input.subject)) return null;
+  if (isOwedRollSubject(input.subject)) return null;
   const turnIssue =
+    mountedCombatSubjectIssue(input.state, input.subject) ??
     pendingTurnStartIssue(input) ??
     owedDestructionRollIssue(input.state, input.subject);
   if (turnIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnIssue);
   }
-  const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
-  if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
+  const reachIssue = reachAdmissionResult(input);
+  if (reachIssue !== null) return reachIssue;
   // What a creature can still do off the battlefield waits for no obligation
   // it had there.
   if (
@@ -1290,6 +1549,13 @@ function uncommittedBattleSubjectAdmissionResult(
   if (rolledTurnBehaviorIssue !== null) {
     return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
   }
+  const withoutOrdersIssue = creatureWithoutOrdersSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (withoutOrdersIssue !== null) {
+    return invalidResult(input.state, "staleSubject", withoutOrdersIssue);
+  }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(
       input.state,
@@ -1301,6 +1567,13 @@ function uncommittedBattleSubjectAdmissionResult(
       "staleSubject",
       magicSuppressionInterdictionMessage(input.state, input.subject),
     );
+  }
+  const mistCloudFormIssue = mistCloudFormSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (mistCloudFormIssue !== null) {
+    return invalidResult(input.state, "staleSubject", mistCloudFormIssue);
   }
   const actionEligibilityIssue = battleSubjectActionEligibilityIssue(
     input.state,
@@ -1329,6 +1602,9 @@ function committedBattleSubjectContinuationMatchesSubject(
   options: ResolveBattleSubjectInternalOptions,
 ): boolean {
   return (
+    // A Reaction window interrupted an act that had begun, which goes on even
+    // if its actor can't act any more (ASSUMPTIONS.md A190).
+    options.interruptRouteOptions.recordedFills !== undefined ||
     spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
       input,
       options,
@@ -1473,6 +1749,35 @@ function resolveItemUse(
   );
 }
 
+type OwedRollSubject = Extract<
+  BattleSubject,
+  { readonly command: "rollHeldItemDestruction" | "saveToStayMounted" }
+>;
+
+/**
+ * An item rolls for its last charge, and a rider saves to stay mounted,
+ * whatever its holder or the turn owes.
+ */
+function isOwedRollSubject(subject: BattleSubject): subject is OwedRollSubject {
+  return (
+    isHeldItemDestructionRollSubject(subject) || isFallSaveSubject(subject)
+  );
+}
+
+function resolveOwedRoll(
+  input: Omit<
+    Parameters<typeof resolveHeldItemDestructionRoll>[0],
+    "subject"
+  > & {
+    readonly subject: OwedRollSubject;
+  },
+): BattleResolutionResult {
+  const { subject } = input;
+  return isFallSaveSubject(subject)
+    ? resolveSaveToStayMounted({ ...input, subject })
+    : resolveHeldItemDestructionRoll({ ...input, subject });
+}
+
 function routeImmediateBattleSubject(
   input: Extract<
     AdmittedBattleResolutionInput,
@@ -1491,10 +1796,10 @@ function routeImmediateBattleSubject(
         ),
       } as const;
     }
-    if (isHeldItemDestructionRollSubject(subject)) {
+    if (isOwedRollSubject(subject)) {
       return {
         kind: "immediate",
-        result: resolveHeldItemDestructionRoll({ ...input, subject }),
+        result: resolveOwedRoll({ ...input, subject }),
       } as const;
     }
     if (subject.command === "resolveFallDamageLanding") {
@@ -1774,6 +2079,9 @@ function resolveBattleSubjectAfterD20TestRerolls(
     if (isFreeOwnTurnChoiceSubject(subject)) {
       return resolveFreeOwnTurnChoice(input, subject);
     }
+    if (isCreatureTypeWardSubject(subject)) {
+      return resolveCreatureTypeWard(input, subject);
+    }
     if (isPersistentSpatialSpellProcedureSubject(subject)) {
       return resolvePersistentSpatialSpellProcedureCommand({
         ...input,
@@ -1794,32 +2102,11 @@ function resolveBattleSubjectAfterD20TestRerolls(
           subject,
         });
       }
-      if (subject.command === "protectionRelevantEffectSave") {
-        return resolveProtectionRelevantEffectSaveCommand({
-          ...input,
-          subject,
-        });
-      }
-      if (subject.command === "creatureTypeProtectionConditionAttempt") {
-        return resolveCreatureTypeProtectionConditionAttemptCommand({
-          ...input,
-          subject,
-        });
-      }
-      if (subject.command === "creatureTypeProtectionPossessionAttempt") {
-        return resolveCreatureTypeProtectionPossessionAttemptCommand({
-          ...input,
-          subject,
-        });
-      }
       if (isEndedByEnvironmentSubject(subject)) {
         return resolveEndedByEnvironment(input, subject);
       }
-      if (subject.command === "linkedDefenseResistanceDamageShareSeparation") {
-        return resolveLinkedDefenseResistanceDamageShareSeparationCommand({
-          ...input,
-          subject,
-        });
+      if (isTableReportedEffectEndSubject(subject)) {
+        return resolveTableReportedEffectEnd(input, subject);
       }
       if (subject.command === "releaseReadiedSpell") {
         return castResultWithSpellDamageRollAbilityModifierUses(
@@ -1908,12 +2195,24 @@ function resolveBattleSubjectAfterD20TestRerolls(
         };
       }
       /* v8 ignore stop -- @preserve */
-      if (subject.command === "grantedAreaSaveDamageAction") {
-        return resolveGrantedAreaSaveDamageActionCommand({
-          ...input,
-          subject,
-        });
-      }
+      return Match.value(subject).pipe(
+        Match.when({ command: "dealPhantasmDamage" }, (damage) =>
+          resolveDealPhantasmDamage({ ...input, subject: damage }),
+        ),
+        Match.when({ command: "orderSummonedCreatures" }, (orders) =>
+          resolveOrderSummonedCreatures({ ...input, subject: orders }),
+        ),
+        Match.when({ command: "moveIllusoryImage" }, (move) =>
+          resolveMoveIllusoryImage({ ...input, subject: move }),
+        ),
+        Match.when({ command: "grantedAreaSaveDamageAction" }, (areaDamage) =>
+          resolveGrantedAreaSaveDamageActionCommand({
+            ...input,
+            subject: areaDamage,
+          }),
+        ),
+        Match.exhaustive,
+      );
     }
     /* v8 ignore start -- @preserve -- The subject union is exhausted above; this emitted tail is reachable only if a new variant is added without a dispatcher arm, which fails compilation at this assignment. */
     const exhaustive: never = subject;

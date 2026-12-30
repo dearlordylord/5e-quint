@@ -6,9 +6,9 @@ import {
   longCastingMustFailAtTurnEnd,
   longCastingTurns,
   startLongCastingProgress,
-  type LongCastingTime,
 } from "./long-casting-progress.ts";
 import type { BattleLongCastingProgress } from "../battle-state-execution.ts";
+import type { LongCastingTime } from "../procedure-execution/spell-rule-facts.ts";
 
 function castThrough(
   time: LongCastingTime,

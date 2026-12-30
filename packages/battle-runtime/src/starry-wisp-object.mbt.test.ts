@@ -3,22 +3,17 @@ import { sameBattleSubject } from "./battle-subjects.ts";
 import { Match } from "effect";
 import { describe, expect, it } from "vitest";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   booleanValue,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintSet,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -34,6 +29,11 @@ import {
   movementFeet,
   proficiencyBonus,
 } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
@@ -209,7 +209,6 @@ const starryWispObjectDriverSchema = {
   doFillObjectDamageLow: {},
   doFillObjectDamageHigh: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 const starryWispObjectRouteDriverSchema = {
@@ -220,7 +219,6 @@ const starryWispObjectRouteDriverSchema = {
   doRouteObjectAttackHit: {},
   doRouteObjectDamageAndLight: {},
   doRouteRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 function createStarryWispObjectDriver() {
@@ -313,7 +311,6 @@ function createStarryWispObjectDriver() {
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectStarryWispObjectMbtState({
           state,
@@ -361,7 +358,6 @@ function createStarryWispObjectRouteDriver() {
       doRouteRejectStaleAfterResolved: () => {
         route = routeRejectStaleAfterResolved();
       },
-      step: () => {},
       getState: (): StarryWispObjectRouteState => ({ route }),
     };
   });
@@ -387,26 +383,28 @@ const starryWispObjectRouteStateCheck = stateCheck(
 );
 
 describe("Starry Wisp object MBT parity", () => {
-  it("replays Starry Wisp object target attack and object damage outcomes", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-starry-wisp-object.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createStarryWispObjectDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(4),
-      stateCheck: starryWispObjectStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Starry Wisp object target attack and object damage outcomes",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-starry-wisp-object.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createStarryWispObjectDriver(),
+        maxSteps: 4,
+        stateCheck: starryWispObjectStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 
   it(
     "routes object-target boundary facts and hit light effects through battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-starry-wisp-object.route.mbt.qnt",
@@ -414,9 +412,7 @@ describe("Starry Wisp object MBT parity", () => {
         init: "init",
         step: "step",
         driver: createStarryWispObjectRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: starryWispObjectRouteStateCheck,
       });
     },
@@ -1047,6 +1043,9 @@ function projectLightEmitterAttachment(
       positionId: light.positionId,
       form: light.form,
     })),
+    Match.when({ kind: "area" }, () => {
+      throw new Error("Starry Wisp sheds light from its target.");
+    }),
     Match.exhaustive,
   );
 }

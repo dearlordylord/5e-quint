@@ -11,7 +11,11 @@ import type { CharacterBuildChoiceGain } from "./character-build-advancement.ts"
 import { advanceCharacterBuildClassLevel } from "./character-development.ts";
 import { creationChoiceOptionId } from "./types.ts";
 
-/** Supply lawful unrelated earned selections while a test varies another gain contract. */
+/**
+ * Supply lawful unrelated earned selections while a test varies another gain
+ * contract: subclasses, feats, proficiencies and Hunter options. A level with
+ * another choice, such as a Fighting Style, needs its own `gainedChoices`.
+ */
 export function advanceWithRequiredClassChoices(
   input: Parameters<typeof advanceCharacterBuildClassLevel>[0],
 ) {

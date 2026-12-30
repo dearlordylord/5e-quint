@@ -2233,7 +2233,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -2241,11 +2241,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -2253,7 +2253,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -2265,11 +2265,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -8086,6 +8086,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8253,6 +8259,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8327,6 +8339,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -8376,6 +8394,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -8515,8 +8539,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -8728,7 +8752,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -8736,11 +8760,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -8748,7 +8772,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -8760,11 +8784,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -9051,7 +9075,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -9059,11 +9083,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -9071,7 +9095,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -9083,11 +9107,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -14904,6 +14928,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15071,6 +15101,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15145,6 +15181,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -15194,6 +15236,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -15333,8 +15381,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -15546,7 +15594,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -15554,11 +15602,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -15566,7 +15614,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -15578,11 +15626,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -21399,6 +21447,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21566,6 +21620,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21640,6 +21700,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -21689,6 +21755,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -21828,8 +21900,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -21950,7 +22022,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown"
@@ -21967,7 +22039,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown",
@@ -21992,7 +22064,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown",
@@ -22213,7 +22285,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -22221,11 +22293,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -22233,7 +22305,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -22245,11 +22317,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -28066,6 +28138,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28233,6 +28311,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28307,6 +28391,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -28356,6 +28446,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -28495,8 +28591,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -28573,7 +28669,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -28581,11 +28677,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -28593,7 +28689,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -28605,11 +28701,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -34426,6 +34522,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34593,6 +34695,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34667,6 +34775,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -34716,6 +34830,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -34855,8 +34975,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -35123,7 +35243,24 @@
                               "kind": "walk",
                               "movementBudgetFeet": 30
                             }
-                          ]
+                          ],
+                          "opportunityAttackReactors": [
+                            {
+                              "reactorId": "corpus:stat-block-b",
+                              "reachesFeet": [
+                                5
+                              ],
+                              "factRequests": [
+                                {
+                                  "field": "cover"
+                                },
+                                {
+                                  "field": "moverSightFacts"
+                                }
+                              ]
+                            }
+                          ],
+                          "factRequests": []
                         }
                       ],
                       "pendingProcedure": {
@@ -35164,7 +35301,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -35172,11 +35309,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -35184,7 +35321,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -35196,11 +35333,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -41017,6 +41154,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41184,6 +41327,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41258,6 +41407,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -41307,6 +41462,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -41446,8 +41607,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -41716,7 +41877,24 @@
                               "kind": "walk",
                               "movementBudgetFeet": 30
                             }
-                          ]
+                          ],
+                          "opportunityAttackReactors": [
+                            {
+                              "reactorId": "corpus:stat-block-b",
+                              "reachesFeet": [
+                                5
+                              ],
+                              "factRequests": [
+                                {
+                                  "field": "cover"
+                                },
+                                {
+                                  "field": "moverSightFacts"
+                                }
+                              ]
+                            }
+                          ],
+                          "factRequests": []
                         }
                       ],
                       "pendingProcedure": {
@@ -41757,7 +41935,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -41765,11 +41943,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -41777,7 +41955,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -41789,11 +41967,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -47610,6 +47788,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47777,6 +47961,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47851,6 +48041,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -47900,6 +48096,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -48039,8 +48241,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -48422,7 +48624,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -48430,11 +48632,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -48442,7 +48644,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -48454,11 +48656,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -54275,6 +54477,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54442,6 +54650,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54516,6 +54730,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -54565,6 +54785,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -54704,8 +54930,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -55167,7 +55393,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -55175,11 +55401,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -55187,7 +55413,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -55199,11 +55425,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -61020,6 +61246,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61187,6 +61419,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61261,6 +61499,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -61310,6 +61554,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -61449,8 +61699,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -61520,7 +61770,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61528,11 +61778,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -61540,7 +61790,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -61552,11 +61802,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -61851,7 +62101,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61859,11 +62109,11 @@
                   },
                   {
                     "classUnitId": "class_druid",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_monk",
@@ -61871,7 +62121,7 @@
                   },
                   {
                     "classUnitId": "class_paladin",
-                    "throughClassLevel": 10
+                    "throughClassLevel": 11
                   },
                   {
                     "classUnitId": "class_ranger",
@@ -61883,11 +62133,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -67704,6 +67954,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -67871,6 +68127,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -67945,6 +68207,12 @@
                 },
                 "options": [
                   {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
+                  {
                     "optionId": "weapon_longsword",
                     "unitRef": {
                       "unitId": "weapon_longsword"
@@ -67994,6 +68262,12 @@
                   "max": 3
                 },
                 "options": [
+                  {
+                    "optionId": "potion_of_healing",
+                    "unitRef": {
+                      "unitId": "potion_of_healing"
+                    }
+                  },
                   {
                     "optionId": "weapon_longsword",
                     "unitRef": {
@@ -68133,8 +68407,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {

@@ -1,0 +1,47 @@
+{
+  "testPath": "packages/mcp/src/named-hit-uses-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "rogue_cunning_action",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "rogue_cunning_action",
+      "place": "battle",
+      "withRecord": [
+        "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack."
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "rogue_sneak_attack",
+      "place": "battle",
+      "withRecord": 9,
+      "withoutRecord": 5,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

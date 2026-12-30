@@ -1,5 +1,6 @@
 import * as Result from "effect/Result";
 import type {
+  BattleExecutableSpellInvocation,
   BattleResolutionResult,
   BattleSpellSavingThrowOutcomeValue,
   BattleState,
@@ -14,15 +15,18 @@ import {
   spellSavingThrowOutcomeHole,
 } from "./spells-damage-fills.ts";
 import { resolveSavingThrowOutcomes } from "./spells-resolve-save-gates.ts";
-import { spellTargetIsKnownWilling } from "./spells-targeting.ts";
+import {
+  spellTargetIsKnownWilling,
+  type UnwillingTargetSaveInvocation,
+} from "./spells-targeting.ts";
 import { maybeOpenConfiguredSpellCastReactionWindow } from "./spell-active-effect-resolution.ts";
 
-type WillingTargetSaveInvocation = Parameters<
-  typeof spellSavingThrowOutcomeHole
->[2];
+/** Its target question asks whether the target is willing. */
+type WillingTargetSaveInvocation =
+  BattleExecutableSpellInvocation<UnwillingTargetSaveInvocation>;
 
 export type WillingTargetSaveGate =
-  | { readonly tag: "affected" }
+  | { readonly tag: "affected"; readonly targetIsWilling: boolean }
   | { readonly tag: "unaffected" }
   | {
       readonly tag: "resolutionRequired";
@@ -86,7 +90,7 @@ export function resolveWillingTargetSaveGate(input: {
   );
   if (targetIsWilling) {
     return input.savingThrowOutcomes === undefined
-      ? { tag: "affected" }
+      ? { tag: "affected", targetIsWilling: true }
       : {
           tag: "resolutionRequired",
           resolution: invalidResult(
@@ -132,5 +136,5 @@ export function resolveWillingTargetSaveGate(input: {
   }
   return validation.success.outcomes[0]?.succeeded === true
     ? { tag: "unaffected" }
-    : { tag: "affected" };
+    : { tag: "affected", targetIsWilling: false };
 }

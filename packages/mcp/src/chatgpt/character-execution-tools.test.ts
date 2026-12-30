@@ -155,6 +155,19 @@ const foreignCharacterCalls = {
   set_equipment_loadout: {
     operation: { kind: "setEquipmentLoadout", loadout: {} },
   },
+  give_magic_item: {
+    operation: {
+      kind: "giveMagicItem",
+      item: { kind: "itemInstance", unitId: "synthetic-item" },
+    },
+  },
+  pass_dawn: {
+    operation: {
+      kind: "passDawn",
+      occurrence: { occurrenceId: "synthetic-dawn", origin: "localDawn" },
+      fills: [],
+    },
+  },
   spend_limited_use: {
     operation: { kind: "spendLimitedUse", unitId: "synthetic-feature" },
   },

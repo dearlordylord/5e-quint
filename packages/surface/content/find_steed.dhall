@@ -9,12 +9,9 @@
 -- mode option supplies the actions.
 --
 -- PARTIAL — left out, because no field can state them truly:
--- * The steed also disappears if you die. `caster0Hp` would end it
---   when you merely drop to 0 Hit Points.
 -- * Only while you have the Incapacitated condition does it take its
 --   turn immediately after yours and act independently. `turnOrder`
 --   and `defaultBehavior` have no condition.
--- * It is a controlled mount while you ride it.
 -- * Fell Glare, Fey Step and Healing Touch, the Bonus Action of each
 --   creature type, with their recharge after a Long Rest.
 
@@ -129,6 +126,7 @@ let findSteed =
                     }
                   ]
               }
+          , mount = { controlledWhileRiddenBy = "caster" }
           , control =
               { initiative = "shared_with_caster"
               , commandCost = { kind = "no_action_required" }
@@ -137,6 +135,7 @@ let findSteed =
               }
           , dismissal =
               { onZeroHp = "disappears"
+              , casterDies = "disappears"
               , onSpellEnd = "persists"
               , leavesBehind = "equipment"
               }

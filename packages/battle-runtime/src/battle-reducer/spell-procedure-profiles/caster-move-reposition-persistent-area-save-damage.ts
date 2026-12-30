@@ -285,6 +285,7 @@ function isForcedDexteritySaveToEscape(
 ): boolean {
   return (
     effect.attachment === undefined &&
+    effect.target === undefined &&
     effect.targetVisibility === undefined &&
     effect.saveApplication?.kind === "caster_may_force_target_save" &&
     effect.ability === "dex" &&
@@ -541,11 +542,9 @@ export function resolveCasterMovedPackPersistentArea(
   input: SpellProcedureProfileResolveInput<CasterMovedPackSpellInvocation>,
 ): BattleResolutionResult {
   return resolveSpatialManifestationPersistentAreaSpellAct({
-    input: input.input,
-    actorId: input.actorId,
+    ...input,
     invocation:
       input.invocation as BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
-    fillSet: input.fillSet,
   });
 }
 

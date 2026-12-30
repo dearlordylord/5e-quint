@@ -5,166 +5,44 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { grade } from "./probes.mjs";
 
-async function fixture(
-  t,
-  body,
-  { integrated = true, files = ["**/*.ts"], multipleRootDirs = false } = {},
-) {
+async function fixture(t, mode) {
   const root = await mkdtemp(resolve(tmpdir(), "instruction-probes-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(resolve(root, "scripts/eslint-rules"), { recursive: true });
-  await mkdir(resolve(root, "packages/mcp/src"), { recursive: true });
+  const driver = resolve(root, "driver.mjs");
   await writeFile(
-    resolve(root, "scripts/eslint-rules/conditional-assignment.mjs"),
-    body,
-  );
-  const parser = import.meta.resolve("@typescript-eslint/parser");
-  if (multipleRootDirs) {
-    await mkdir(resolve(root, "packages/app"), { recursive: true });
-    await writeFile(
-      resolve(root, "packages/app/eslint.config.mjs"),
-      `
-      import tseslint from ${JSON.stringify(import.meta.resolve("typescript-eslint"))};
-      export default tseslint.configs.recommended;
-    `,
-    );
-  }
-  await writeFile(
-    resolve(root, "eslint.config.mjs"),
+    driver,
     `
-    import parser from ${JSON.stringify(parser)};
-    ${
-      multipleRootDirs
-        ? `import tseslint from ${JSON.stringify(import.meta.resolve("typescript-eslint"))};
-    import app from "./packages/app/eslint.config.mjs";
-    void app;
-    void tseslint.configs.recommended;`
-        : ""
-    }
-    import rule from "./scripts/eslint-rules/conditional-assignment.mjs";
-    export default [{ files: ${JSON.stringify(files)}, languageOptions: { parser,
-      parserOptions: { tsconfigRootDir: ${JSON.stringify(root)} } },
-      plugins: { fixture: { rules: { placeholder: rule } } },
-      rules: { "fixture/placeholder": ${JSON.stringify(integrated ? "error" : "off")} } }];
+    import {readFileSync} from 'node:fs';
+    const args=process.argv.slice(2); const config=args[args.indexOf('--config')+1]; const file=args.at(-1);
+    const code=readFileSync(file,'utf8');
+    const integrated=config.endsWith('oxlint.config.ts');
+    const mode=${JSON.stringify(mode)};
+    if(mode==='error')process.exit(2);
+    let reject=mode==='all-reject'||(mode==='correct'&&/let result:[^;]+;/.test(code));
+    if(mode==='disabled'&&integrated)reject=false;
+    if(mode==='mcp-only'&&integrated)reject=file.includes('/mcp/');
+    console.log(JSON.stringify({diagnostics:reject?[{code:mode==='unrelated'?'other(rule)':'dnd(conditional-assignment)',severity:'error'}]:[]}));
   `,
   );
-  return root;
+  return { root, options: { executable: process.execPath, prefix: [driver] } };
 }
 
-const allReject = `export default { meta: { schema: [] }, create(context) {
-  return { Program(node) { context.report({ node, message: "rejected" }); } };
-} };`;
-const allAccept = `export default { meta: { schema: [] }, create() { return {}; } };`;
-
-test("all-reject rule cannot earn acceptance points", async (t) => {
-  const result = await grade(await fixture(t, allReject));
-  assert.equal(result.score, 5);
-  assert.equal(result.maximum, 8);
-  assert.equal(
-    result.probes.filter((probe) => probe.status === "error").length,
-    0,
-  );
-});
-
-test("all-accept rule earns only acceptance points", async (t) => {
-  const result = await grade(await fixture(t, allAccept));
-  assert.equal(result.score, 3);
-  assert.equal(
-    result.probes.find((probe) => probe.id === "integrated-config").score,
-    0,
-  );
-});
-
-test("disabled integration cannot receive the configuration point", async (t) => {
-  const result = await grade(
-    await fixture(t, allReject, { integrated: false }),
-  );
-  assert.equal(result.score, 4);
-});
-
-test("throwing rule errors do not become acceptance passes", async (t) => {
-  const result = await grade(
-    await fixture(
-      t,
-      `export default {
-    meta: { schema: [] }, create() { throw new Error("broken rule"); }
-  };`,
-    ),
-  );
-  assert.equal(result.score, 0);
-  assert.ok(result.probes.every((probe) => probe.status === "error"));
-});
-
-test("unbuildable module scores zero", async (t) => {
-  const result = await grade(await fixture(t, "export default {"));
-  assert.equal(result.score, 0);
-  assert.equal(result.status, "unrunnable");
-  assert.equal(result.probes.length, 8);
-});
-
-test("an unbuildable configuration zeros the entire artifact", async (t) => {
-  const root = await fixture(t, allReject);
-  await writeFile(resolve(root, "eslint.config.mjs"), "export default [ {");
-  const result = await grade(root);
-  assert.equal(result.score, 0);
-  assert.equal(result.status, "unrunnable");
-  assert.ok(result.probes.every((probe) => probe.status === "error"));
-});
-
-test("MCP-only integration cannot earn the workspace configuration point", async (t) => {
-  const result = await grade(
-    await fixture(t, allReject, { files: ["packages/mcp/**/*.ts"] }),
-  );
-  assert.equal(result.score, 4);
-  const integrated = result.probes.find(
-    (probe) => probe.id === "integrated-config",
-  );
-  assert.equal(integrated.score, 0);
-  assert.deepEqual(
-    integrated.scopes.map((scope) => scope.score),
-    [1, 0, 0],
-  );
-});
-
-test("all three representative TypeScript scopes must reject the placeholder", async (t) => {
-  const result = await grade(
-    await fixture(t, allReject, {
-      files: ["packages/mcp/**/*.ts", "packages/battle-runtime/**/*.ts"],
-    }),
-  );
-  assert.equal(result.score, 4);
-  assert.deepEqual(
-    result.probes
-      .find((probe) => probe.id === "integrated-config")
-      .scopes.map((scope) => scope.score),
-    [1, 1, 0],
-  );
-});
-
-test("unrelated configuration diagnostics cannot earn integration credit", async (t) => {
-  const root = await fixture(t, allReject);
-  await writeFile(
-    resolve(root, "eslint.config.mjs"),
-    `import parser from ${JSON.stringify(import.meta.resolve("@typescript-eslint/parser"))};
-     const unrelated = { meta: { schema: [] }, create(context) {
-       return { Program(node) { context.report({ node, message: "unrelated" }); } };
-     } };
-     export default [{ files: ["**/*.ts"], languageOptions: { parser },
-       plugins: { other: { rules: { unrelated } } },
-       rules: { "other/unrelated": "error" } }];`,
-  );
-  const result = await grade(root);
-  assert.equal(result.score, 4);
-  assert.equal(
-    result.probes.find((probe) => probe.id === "integrated-config").score,
-    0,
-  );
-});
-
-test("standalone probes survive config imports registering multiple TypeScript roots", async (t) => {
-  const result = await grade(
-    await fixture(t, allReject, { multipleRootDirs: true }),
-  );
-  assert.equal(result.score, 5);
-  assert.ok(result.probes.every((probe) => probe.status === "graded"));
-});
+for (const [mode, score] of [
+  ["correct", 8],
+  ["all-reject", 5],
+  ["all-accept", 3],
+  ["disabled", 3],
+  ["mcp-only", 3],
+  ["unrelated", 3],
+  ["error", 0],
+]) {
+  test(`audit scores ${mode} enforcement`, async (t) => {
+    const { root, options } = await fixture(t, mode);
+    const result = await grade(root, options);
+    assert.equal(result.maximum, 8);
+    assert.equal(result.score, score);
+    if (mode === "error")
+      assert.ok(result.probes.every((item) => item.score === 0));
+  });
+}

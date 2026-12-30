@@ -95,7 +95,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     expect(started).toMatchObject({ _tag: "Success" });
   });
 
-  it("admits 111 profiled spell procedures and preserves three precise missing-caster-fact failures", () => {
+  it("admits 130 profiled spell procedures and names why each of the other five has none", () => {
     const inventory = Schema.decodeUnknownSync(InventorySchema)(
       JSON.parse(
         readFileSync(
@@ -113,12 +113,12 @@ describe("profiled Stat Block spell corpus production admission", () => {
     const profiledRows = inventory.spellReferenceClassifications.filter(
       (row) => row.profileStatus === "profiled",
     );
-    expect(profiledRows).toHaveLength(115);
+    expect(profiledRows).toHaveLength(135);
     const failures: string[] = [];
     let executableCount = 0;
     let unprofiledUnsupportedCount = 0;
     const unprofiledExecutable: string[] = [];
-    expect(inventory.spellReferenceClassifications).toHaveLength(286);
+    expect(inventory.spellReferenceClassifications).toHaveLength(296);
     for (const row of inventory.spellReferenceClassifications) {
       const occurrence = occurrences.find(
         (candidate) => candidate.rowId === row.rowId,
@@ -172,12 +172,18 @@ describe("profiled Stat Block spell corpus production admission", () => {
         );
     }
     expect(unprofiledExecutable).toEqual([]);
+    // Only a character brings the Stat Blocks of the creatures it can reanimate.
     expect(
-      failures.filter((failure) => !failure.includes("missingCaster")),
-    ).toEqual([]);
-    expect(failures).toHaveLength(3);
-    expect(executableCount).toBe(112);
-    expect(unprofiledUnsupportedCount).toBe(171);
+      failures
+        .filter((failure) => !failure.includes("missingCaster"))
+        .map((failure) => failure.slice(failure.indexOf("} ") + 2)),
+    ).toEqual([
+      "Lich animate_dead: missingChildProcedureOwner",
+      "Mummy Lord animate_dead: missingChildProcedureOwner",
+    ]);
+    expect(failures).toHaveLength(5);
+    expect(executableCount).toBe(130);
+    expect(unprofiledUnsupportedCount).toBe(161);
     expect(
       failures.filter((failure) =>
         failure.endsWith("missingCasterAttackBonus"),
@@ -186,10 +192,5 @@ describe("profiled Stat Block spell corpus production admission", () => {
     expect(
       failures.filter((failure) => failure.endsWith("missingCasterSaveDc")),
     ).toHaveLength(1);
-    expect(
-      failures.some((failure) =>
-        failure.includes("missingChildProcedureOwner"),
-      ),
-    ).toBe(false);
   });
 });

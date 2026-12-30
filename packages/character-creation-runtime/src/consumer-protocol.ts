@@ -137,8 +137,11 @@ export {
   weaponMasteryChoiceProfileForProgression,
 } from "./weapon-mastery.ts";
 export {
+  AGONIZING_BLAST_INVOCATION_OPTION,
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   DEVILS_SIGHT_INVOCATION_OPTION,
+  ELDRITCH_SPEAR_INVOCATION_OPTION,
+  REPELLING_BLAST_INVOCATION_OPTION,
   eldritchInvocationOptionForInvocationId,
   eldritchInvocationRepeatableChoiceSatisfiesRule,
 } from "./eldritch-invocations.ts";
@@ -171,6 +174,7 @@ export {
   decodeStoredCharacterBuild,
 } from "./character-development-schema.ts";
 export {
+  CharacterItemAttunementSchema,
   DawnOccurrenceIdSchema,
   RetainedCharacterEquipmentSchema,
   type DawnOccurrenceId,
@@ -209,6 +213,11 @@ export {
 } from "./character-build-attunement.ts";
 
 export {
+  characterBuildEquipmentWithMagicItem,
+  type CharacterMagicItemGift,
+} from "./character-build-magic-item-gift.ts";
+
+export {
   characterBuildWornItemIssueMessage,
   characterBuildAbilityScoresInEffect,
   characterBuildWornItems,
@@ -221,6 +230,7 @@ export {
   ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,
+  CheckedDawnOccurrenceSchema,
   type CheckedDawnOccurrence,
   characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,

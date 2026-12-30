@@ -1,0 +1,11 @@
+{
+  "formalRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "productionRevision": "8158f86cc8788d4a13c3598961eedd832304cf08",
+  "engineSha256": "65a8e9eb93ebbea8f88319033e0ee3a96b636596620844ae055465c422f26c26",
+  "engineRevision": "8158f86cc",
+  "productionTrackedStatus": "",
+  "node": "v24.20.0",
+  "pnpm": "10.29.3",
+  "nativeReuse": "native-reuse.json",
+  "command": "source scripts/resource-lock-owner.sh; with_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean-day29/replay/run.sh"
+}

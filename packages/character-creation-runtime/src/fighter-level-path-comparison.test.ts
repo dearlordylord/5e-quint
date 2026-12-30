@@ -17,9 +17,9 @@ import {
 } from "./fighter-level-path-scenario.test-support.ts";
 import { unitLibrary } from "./repeated-feat-grants.test-support.ts";
 
-describe("Fighter Champion 9 and 10: direct creation matches advancing from 8", () => {
+describe("Fighter Champion 9, 10 and 11: direct creation matches advancing from 8", () => {
   test("both paths agree with each other and the class table, before and after retain/restore", () => {
-    expectClassLevelPathsAgree(fighterLevelPathScenario, unitLibrary);
+    expectClassLevelPathsAgree(fighterLevelPathScenario, unitLibrary, 11);
   });
 
   test("a Fighter 10 without the Champion selection has no Champion feature", () => {

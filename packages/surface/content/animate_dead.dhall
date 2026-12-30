@@ -1,15 +1,20 @@
 -- Animate Dead — SRD 5.2.1 Spell, Level 3, Necromancy.
 -- §C4b validation ref — reanimated_creature family.
 --
--- Per-slot menu: slot N animates (or reasserts control over) a
--- scaling count of Skeletons/Zombies. Base 1 at slot 3; +2 per slot
--- above. Reassert caps at 4 at slot 3; +2 per slot above.
+-- The per-slot menu records newly animated Skeletons/Zombies:
+-- 1 at slot 3, plus 2 for each slot level above 3.
+-- Reasserting control has a separate limit: 4 at slot 3, plus 2
+-- for each slot level above 3. The count is one total for the casting:
+-- "a Skeleton if you chose bones or a Zombie if you chose a corpse", each
+-- from different remains, so one casting can make some of both.
 --
 -- PARTIAL.
---   • Distinction between "animate new" vs "reassert existing" is
---     caller-resolved — RAW states the same slot serves either
---     purpose. The menu records the count; reassertWindow bounds the
---     24-hour control cycle.
+--   • The caller distinguishes animating new creatures from reasserting
+--     control. The menu describes animation counts only. The schema's
+--     scalar maxReassertPerCast cannot encode the separate slot-scaled
+--     control limit; its value below records only the base slot's 4.
+--     The higher-slot limit is not implemented by that scalar.
+--     reassertWindow records the 24-hour control cycle.
 
 let animateDead =
       { kind = "spell"
@@ -36,44 +41,44 @@ let animateDead =
           , menu =
               [ { slotLevel = 3
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 1 }
-                    , { monsterId = "stat_block_zombie", count = 1 }
+                    [ { monsterId = "stat_block_skeleton", count = 1, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 1, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 4
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 3 }
-                    , { monsterId = "stat_block_zombie", count = 3 }
+                    [ { monsterId = "stat_block_skeleton", count = 3, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 3, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 5
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 5 }
-                    , { monsterId = "stat_block_zombie", count = 5 }
+                    [ { monsterId = "stat_block_skeleton", count = 5, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 5, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 6
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 7 }
-                    , { monsterId = "stat_block_zombie", count = 7 }
+                    [ { monsterId = "stat_block_skeleton", count = 7, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 7, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 7
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 9 }
-                    , { monsterId = "stat_block_zombie", count = 9 }
+                    [ { monsterId = "stat_block_skeleton", count = 9, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 9, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 8
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 11 }
-                    , { monsterId = "stat_block_zombie", count = 11 }
+                    [ { monsterId = "stat_block_skeleton", count = 11, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 11, remains = "corpse" }
                     ]
                 }
               , { slotLevel = 9
                 , options =
-                    [ { monsterId = "stat_block_skeleton", count = 13 }
-                    , { monsterId = "stat_block_zombie", count = 13 }
+                    [ { monsterId = "stat_block_skeleton", count = 13, remains = "bones" }
+                    , { monsterId = "stat_block_zombie", count = 13, remains = "corpse" }
                     ]
                 }
               ]
@@ -85,6 +90,9 @@ let animateDead =
               }
           , reassertWindow =
               { hours = 24
+              -- Base slot 3 only. At slot N >= 3 the SRD control limit
+              -- is 4 + 2 * (N - 3), not the animation menu's
+              -- 1 + 2 * (N - 3). The scalar schema cannot encode this.
               , maxReassertPerCast = 4
               }
           }

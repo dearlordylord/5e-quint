@@ -1,0 +1,36 @@
+{
+ "about": "A Charmed snake bites its charmer.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "animal-friendship"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "snake",
+   "sheet": "srd-giant-constrictor-snake",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "animal-friendship snake",
+  "d20 1 for=snake.wis",
+  "end",
+  [
+   "bite druid",
+   "d20 2"
+  ]
+ ],
+ "known": {
+  "finding": "F101",
+  "says": "at input 4 \"bite druid & d20 2\": TS [accepted; turn.action: 1 -> 0] Lean [rejected: bad-target]"
+ }
+}

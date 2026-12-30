@@ -8,11 +8,17 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 
+import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import {
+  awayFromBattlefieldPlace,
+  combatantIsAwayFromBattlefield,
+  combatantIsOffBattlefield,
+} from "./away-from-battlefield.ts";
+import { barrierSeparates } from "./enclosing-barrier.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -76,7 +82,10 @@ export function combatantCanSee(
 ): boolean {
   const viewer = state.combatants.get(viewerId);
   const seen = state.combatants.get(seenId);
-  if ([viewer, seen].some(combatantIsAwayFromBattlefield)) return false;
+  if (combatantIsAwayFromBattlefield(viewer)) return false;
+  const seenPlace = seen === undefined ? null : awayFromBattlefieldPlace(seen);
+  // See Invisibility and Truesight reach the Ethereal Plane, and nowhere else.
+  if (seenPlace !== null && seenPlace !== "etherealPlane") return false;
   const facts = gatherObserverSightFacts({
     state,
     observer: viewer,
@@ -435,7 +444,8 @@ export function endGrapplesAfterStraightAwayPush(
 
 /**
  * Drops the grapples that no longer hold: one whose ending cause has come, or
- * whose grappler or target left the battle or the battlefield.
+ * whose grappler or target left the battle or the battlefield, or that a
+ * barrier now cuts through.
  */
 export function normalizeBattleGrapples(state: BattleState): BattleState {
   const grapples = state.grapples.filter((grapple) => {
@@ -446,6 +456,7 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
       target !== undefined &&
       !combatantIsAwayFromBattlefield(grappler) &&
       !combatantIsAwayFromBattlefield(target) &&
+      !barrierSeparates(state, grapple.grapplerId, grapple.targetId) &&
       grappleEndingCause(state, grappler, target) === null &&
       grapplerHasGrapplingAttack(state, grappler, grapple)
     );
@@ -502,7 +513,7 @@ export function combatantCanTakeActions(
     combatant != null &&
     !isIncapacitated(combatantConditions(state, combatant)) &&
     !zeroHpLifecycleIsTerminal(combatant) &&
-    !combatantIsAwayFromBattlefield(combatant)
+    !combatantIsOffBattlefield(state, combatant)
   );
 }
 
@@ -515,7 +526,8 @@ export function combatantCanTakeReactions(
 
 /**
  * Whether the creature has a Reaction for an Opportunity Attack: its own, or
- * one a trait gives it for nothing else (Reactive Heads).
+ * one a trait gives it for nothing else (Reactive Heads). A creature in the form
+ * of a misty cloud can't attack, so it has none.
  */
 export function combatantCanTakeOpportunityAttackReaction(
   state: CombatantConditionsBattle,
@@ -523,6 +535,7 @@ export function combatantCanTakeOpportunityAttackReaction(
 ): boolean {
   return (
     combatantMayReact(state, combatant) &&
+    !creatureIsMistCloud(combatant) &&
     (combatant.reactionAvailable ||
       hasOpportunityAttackReactionOfAHead(combatant))
   );

@@ -65,6 +65,7 @@ import {
   requireCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
+  touchHealingPoolProfileForUnit,
   type BattleUnitSupportProfile,
   type BattleUnitSupportProfileSourceFacts,
   type BattleUnitSupportProfileIssue,
@@ -104,11 +105,14 @@ import {
   type CharacterBattleSpellSlotForFeatureUseExchange,
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleMetamagicState,
+  type CharacterBattlePointCountResource,
   type CharacterBattleResourceExecutionFacts,
   type CharacterBattleResourceState,
   type LimitedUseCountActivationResource,
+  type SupportedChargePoolResource,
   type SupportedPointPoolResource,
   type UnlimitedActivationResource,
+  characterBattleResourceCountsPoints,
 } from "./character-battle-resource-execution.ts";
 import type { BattleSpellAdmissionSource } from "./battle-state-execution.ts";
 import {
@@ -119,6 +123,8 @@ import {
   type CharacterBattleHeldItemSpellAccessInit,
   type HeldItemCastOption,
 } from "./held-item-spell-access.ts";
+import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
+import { optionalProperty } from "./optional-property.ts";
 import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
 import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
@@ -779,6 +785,12 @@ type CharacterBattleSpellcastingInitBase = {
   readonly invocationSpellAccesses: readonly CharacterBattleInvocationSpellAccessInit[];
   readonly spellSlots: readonly CharacterBattleSpellSlotInit[];
   readonly spellSlotExpenditures?: readonly CharacterBattleSpellSlotExpenditureInit[];
+  /**
+   * The Stat Blocks the character's spells name for the creatures they make
+   * (Animate Dead's Skeleton and Zombie). A spell whose Stat Blocks aren't here
+   * isn't offered.
+   */
+  readonly summonableStatBlocks?: readonly StatBlockRecord[];
 };
 
 export type CharacterBattleSpellcastingInit =
@@ -1074,7 +1086,7 @@ function characterResourceStateDraft(
   level: number,
   resource: CharacterBattleResourceExecutionFacts,
 ): CharacterBattleResourceStateDraft {
-  if (resource.kind === "point_pool") {
+  if (characterBattleResourceCountsPoints(resource)) {
     const defaultPointsRemaining = supportedResourceCapForLevel(
       resource,
       level,
@@ -1131,7 +1143,7 @@ export function characterBattleResourceMaxUsesForExecutionFacts(input: {
   readonly capAbilityModifier?: AbilityModifier;
 }): ResourceCount | undefined {
   const resource = input.resource;
-  if (resource.kind === "point_pool") {
+  if (characterBattleResourceCountsPoints(resource)) {
     return undefined;
   }
   if (activationResourceIsUnlimited(resource)) {
@@ -1162,7 +1174,7 @@ export function characterBattleResourceMaxPointsForExecutionFacts(input: {
   readonly capAbilityModifier?: AbilityModifier;
 }): ResourceCount | undefined {
   const resource = input.resource;
-  if (resource.kind !== "point_pool") {
+  if (!characterBattleResourceCountsPoints(resource)) {
     return undefined;
   }
   return supportedResourceCapForLevel(
@@ -1228,17 +1240,18 @@ function characterBattleResourceStateInitIssue(
   level: Result.Result<number, string>,
   resource: CharacterBattleResourceExecutionFacts,
 ): string | null {
+  const countsPoints = characterBattleResourceCountsPoints(resource);
   if (
-    resource.kind === "point_pool" &&
+    countsPoints &&
     (input.usesRemaining !== undefined ||
       input.capAbilityModifier !== undefined)
   ) {
     return "Point-pool character battle resources must not carry use-count state.";
   }
-  if (resource.kind !== "point_pool" && input.pointsRemaining !== undefined) {
+  if (!countsPoints && input.pointsRemaining !== undefined) {
     return "Use-count character battle resources must not carry point-pool state.";
   }
-  return resource.kind === "point_pool"
+  return characterBattleResourceCountsPoints(resource)
     ? pointPoolResourceInitIssue(input, level, resource)
     : useCountResourceInitIssue(input, resource);
 }
@@ -1246,7 +1259,7 @@ function characterBattleResourceStateInitIssue(
 function pointPoolResourceInitIssue(
   input: CharacterBattleResourceInit,
   level: Result.Result<number, string>,
-  resource: SupportedPointPoolResource,
+  resource: CharacterBattlePointCountResource,
 ): string | null {
   if (input.pointsRemaining === undefined) return null;
   if (!Number.isInteger(input.pointsRemaining) || input.pointsRemaining < 0) {
@@ -1524,6 +1537,10 @@ function speciesTraitBattleResourceForUnit(
   unit: UnitRecord,
 ): CharacterBattleResourceExecutionFacts | null {
   if (unit.kind !== "species_trait") return null;
+  // A chosen Giant Ancestry benefit spends the trait's uses.
+  if (unit.mechanics.family === "species_ancestry_benefit_choice") {
+    return unit.mechanics.resource;
+  }
   if (unit.mechanics.family !== "activation") return null;
   if (!speciesTraitHasBattleResourceProfile(unit)) return null;
   const resource = unit.mechanics.resource;
@@ -1570,7 +1587,39 @@ function classFeatureBattleResourceForUnit(
       ? unit.mechanics.resource
       : null;
   }
-  return classFeatureActivationResourceForUnit(unit);
+  return classFeatureActivationOrChargePoolResourceForUnit(unit);
+}
+
+function classFeatureActivationOrChargePoolResourceForUnit(
+  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+): CharacterBattleResourceExecutionFacts | null {
+  return (
+    touchHealingChargePoolResourceForUnit(unit) ??
+    classFeatureActivationResourceForUnit(unit)
+  );
+}
+
+// A charge pool is a battle resource only for a feature the battle spends it
+// on: Lay On Hands's pool of healing.
+function touchHealingChargePoolResourceForUnit(
+  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+): SupportedChargePoolResource | null {
+  if (
+    unit.mechanics.family !== "activation" ||
+    touchHealingPoolProfileForUnit(unit) === null
+  ) {
+    return null;
+  }
+  const resource = unit.mechanics.resource;
+  return resource?.kind === "charge_pool" &&
+    resource.cap.kind === "linear_per_level" &&
+    resource.initialCount === undefined &&
+    resource.lifetimeAbsorptionCap === undefined
+    ? {
+        kind: resource.kind,
+        cap: resource.cap,
+      }
+    : null;
 }
 
 function classFeatureActivationResourceForUnit(
@@ -2118,8 +2167,10 @@ function classSpellcastingUseInitIssues(
         "kind" in source &&
         (source.kind === "magicActionAreaSaveDamageHealing"
           ? isMissing(source.damageHealing.save.dc.className)
-          : source.kind === "magicActionSaveGatedCondition" &&
-            isMissing(source.condition.save.dc.className)),
+          : source.kind === "magicActionSaveGatedCondition"
+            ? isMissing(source.condition.save.dc.className)
+            : source.kind === "magicActionRestoreOrSaveDamage" &&
+              isMissing(source.restoreOrDamage.save.dc.className)),
     )
       ? ["A class feature's spell save DC requires that class's Spellcasting."]
       : []),
@@ -2622,6 +2673,7 @@ export function characterSpellcastingState(
     classSpellcastings,
     proficiencyBonus: input.proficiencyBonus,
     canCastSpells: input.canCastSpells,
+    ...optionalProperty("summonableStatBlocks", input.summonableStatBlocks),
     cantrips: classes.flatMap((source) =>
       distinctSpellsById([
         ...source.cantrips,
@@ -2737,7 +2789,9 @@ function spellcastingSourceClassName(
 }
 
 function supportedResourceCapForLevel(
-  resource: LimitedUseCountActivationResource | SupportedPointPoolResource,
+  resource:
+    | LimitedUseCountActivationResource
+    | CharacterBattlePointCountResource,
   level: number,
   capAbilityModifier: AbilityModifier | undefined,
 ): ResourceCount {

@@ -1,0 +1,761 @@
+{
+  "scope": "Standalone native roster-loader qualification; full383 inventory replay belongs to integrator.",
+  "status": "PASS",
+  "candidateCommit": "debb4b583e0a5e864b63865a46b9fa4a7be8f751",
+  "receiptFormalRevision": "487857ae5db30ef22ae8cc80d678a7049c6b6e66",
+  "receiptRevisionExplanation": "Run2 recorded parent487 while six candidate files were uncommitted; all committed file hashes exactly match tested before/after fingerprints.",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "node": "v24.22.3",
+  "counts": {
+    "validWholeNonTeamProfileControls": 9,
+    "invalidLoaderSetups": 12,
+    "invalidWholeNativeDocuments": 2,
+    "pairedHistories": 2,
+    "pairedComparisonsOk": 2,
+    "nonterminalRebukePrefixes": 1,
+    "nativeTerminalHistories": 1,
+    "nativePartyWinners": 1,
+    "productionWinners": 0,
+    "newSavedCases": 1,
+    "savedCases": 347,
+    "foundCases": 36,
+    "totalInventory": 383,
+    "newProductionDefects": 0,
+    "runtimeFaultInjections": 0
+  },
+  "change": {
+    "behavior": "Explicit party/foes overrides legacy/generated stat-block and character defaults; invalid explicit labels/types refuse setup.",
+    "defaults": {
+      "statBlock": "foes",
+      "character": "party"
+    },
+    "scope": "Oracle input loading only; no winner/relationship/game-rule change."
+  },
+  "inputSha256Before": {
+    "/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/oracle/party-statblock.test.mjs": "6c067dff822ef8cc0c5ae3efd8569ad89f02e8862a4d366ba4316e251099f3b9",
+    "oracle/OracleRun.lean": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "oracle/PartyStatblockProbe.lean": "2b6675d9fb1e7e6831f40ea01b74a90bb4c5e529c113f85713dbdfb5b3436ab8",
+    "oracle/README.md": "207f306e1645aac2a3c91d094133c138d91ac3bc5fe3562760940e55e50d5f3a",
+    "oracle/fuzz/test-support/party-statblock-rebuke.json": "c408c8aed0fec5f9d59c4159d712a4cbcf22c8874f628aa1268948b55e9d86af",
+    "oracle/cases/party-skeleton-victory.json": "b96cb5086542c694066beb74b24d18e40160a96bd36209b8af9cb8de5433713d",
+    "oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "3bb644ce4718e574ca8649a85a315acca083beafd292f9fad83105c7eee66bf0",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "/tmp/lean1229/party-statblock/baseline-inspection.json": "28e95d173420dee271dd0ceef29813dc08084f84dbb08d1121fd090011cbbb33"
+  },
+  "inputSha256After": {
+    "/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/oracle/party-statblock.test.mjs": "6c067dff822ef8cc0c5ae3efd8569ad89f02e8862a4d366ba4316e251099f3b9",
+    "oracle/OracleRun.lean": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "oracle/PartyStatblockProbe.lean": "2b6675d9fb1e7e6831f40ea01b74a90bb4c5e529c113f85713dbdfb5b3436ab8",
+    "oracle/README.md": "207f306e1645aac2a3c91d094133c138d91ac3bc5fe3562760940e55e50d5f3a",
+    "oracle/fuzz/test-support/party-statblock-rebuke.json": "c408c8aed0fec5f9d59c4159d712a4cbcf22c8874f628aa1268948b55e9d86af",
+    "oracle/cases/party-skeleton-victory.json": "b96cb5086542c694066beb74b24d18e40160a96bd36209b8af9cb8de5433713d",
+    "oracle/adapters/ts.mjs": "22870432b2932f2c808b1716260de13f6b927a92dbb6679e33b715be0de6f42f",
+    "oracle/sheets.generated.json": "31f9eb94c6ccd0cdfbeaa96077e6d352a1f60a5103f43a29504f96a0d68fee03",
+    "oracle/sheets.json": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+    "oracle/vocabulary.generated.json": "84275e8312ee0418476c740900548a00aaad7ea6e42d34304e45b3698e8a50ec",
+    "oracle/vocabulary.json": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+    "/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "3bb644ce4718e574ca8649a85a315acca083beafd292f9fad83105c7eee66bf0",
+    "/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "/tmp/lean1229/party-statblock/baseline-inspection.json": "28e95d173420dee271dd0ceef29813dc08084f84dbb08d1121fd090011cbbb33"
+  },
+  "unchangedInputHashes": 15,
+  "committedFilesSha256": {
+    "formal/lean-battle-core/oracle/OracleRun.lean": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "formal/lean-battle-core/oracle/PartyStatblockProbe.lean": "2b6675d9fb1e7e6831f40ea01b74a90bb4c5e529c113f85713dbdfb5b3436ab8",
+    "formal/lean-battle-core/oracle/README.md": "207f306e1645aac2a3c91d094133c138d91ac3bc5fe3562760940e55e50d5f3a",
+    "formal/lean-battle-core/oracle/cases/party-skeleton-victory.json": "b96cb5086542c694066beb74b24d18e40160a96bd36209b8af9cb8de5433713d",
+    "formal/lean-battle-core/oracle/fuzz/test-support/party-statblock-rebuke.json": "c408c8aed0fec5f9d59c4159d712a4cbcf22c8874f628aa1268948b55e9d86af",
+    "formal/lean-battle-core/oracle/party-statblock.test.mjs": "6c067dff822ef8cc0c5ae3efd8569ad89f02e8862a4d366ba4316e251099f3b9"
+  },
+  "cacheAndBuildProvenance": {
+    "ownedCache": "/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/.lake",
+    "cacheIsSymlink": false,
+    "buildIsSymlink": false,
+    "oldOracleRunSourceSha256": "330b28efa1a80968b7e8617ac9560ce7494f2dc58f45efac39239b5407287646",
+    "oldOracleRunModuleSha256": "8e6f7998f0ee2140ac2621154f7416904b835d3425fd121357b357df41e1c349",
+    "recordedCopiedBaselineModule": "8e6f7998f0ee2140ac2621154f7416904b835d3425fd121357b357df41e1c349  .lake/build/lib/lean/OracleRun.olean\n",
+    "candidateOracleRunSourceSha256": "652f967fb6530366cf06599e62ad74fead37ef91c8f640cc188157ce9548945a",
+    "candidateModuleSha256": "63da0b6561ac1fe8e24389eb8d7e5e91b06fb8a30a035dd4077a8edbd485b16c",
+    "candidateNativeSha256": "3bb644ce4718e574ca8649a85a315acca083beafd292f9fad83105c7eee66bf0",
+    "oldNativeSha256": "b5014f5c3668566eb15786969ea154ccae32a29641ad3b8b4c22ee6c5d27b9f9",
+    "cacheReuseExit": 0,
+    "baselineCommand": "lake env lean oracle/PartyStatblockProbe.lean (copied old OracleRun.olean, before ordinary lake build oracle-lean)",
+    "baselineInspectionSha256": "28e95d173420dee271dd0ceef29813dc08084f84dbb08d1121fd090011cbbb33"
+  },
+  "validProfiles": [
+    {
+      "sheet": "skeleton",
+      "explicitTeam": "omitted",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "foes",
+      "wholeProfileExceptTeamSha256": "c49777c1fdbe86ad9c6f35400f9831ba10853e4655a9534a2395ffa9b3d881d9",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "skeleton",
+      "explicitTeam": "party",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "party",
+      "wholeProfileExceptTeamSha256": "c49777c1fdbe86ad9c6f35400f9831ba10853e4655a9534a2395ffa9b3d881d9",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "skeleton",
+      "explicitTeam": "foes",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "foes",
+      "wholeProfileExceptTeamSha256": "c49777c1fdbe86ad9c6f35400f9831ba10853e4655a9534a2395ffa9b3d881d9",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "srd-skeleton",
+      "explicitTeam": "omitted",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "foes",
+      "wholeProfileExceptTeamSha256": "cbb0849e79927cb3c23d5d89b2c9a3b854a08c52446643e87bb4cb39baf901c7",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "srd-skeleton",
+      "explicitTeam": "party",
+      "oldLoadedTeam": "party",
+      "candidateLoadedTeam": "party",
+      "wholeProfileExceptTeamSha256": "cbb0849e79927cb3c23d5d89b2c9a3b854a08c52446643e87bb4cb39baf901c7",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "srd-skeleton",
+      "explicitTeam": "foes",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "foes",
+      "wholeProfileExceptTeamSha256": "cbb0849e79927cb3c23d5d89b2c9a3b854a08c52446643e87bb4cb39baf901c7",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "fighter5",
+      "explicitTeam": "omitted",
+      "oldLoadedTeam": "party",
+      "candidateLoadedTeam": "party",
+      "wholeProfileExceptTeamSha256": "606af33e14fa74f0d87b341db488d1eb7c39aa08df8bf413058d2156f798c223",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "fighter5",
+      "explicitTeam": "party",
+      "oldLoadedTeam": "party",
+      "candidateLoadedTeam": "party",
+      "wholeProfileExceptTeamSha256": "606af33e14fa74f0d87b341db488d1eb7c39aa08df8bf413058d2156f798c223",
+      "equalOldProfileExceptTeam": true
+    },
+    {
+      "sheet": "fighter5",
+      "explicitTeam": "foes",
+      "oldLoadedTeam": "foes",
+      "candidateLoadedTeam": "foes",
+      "wholeProfileExceptTeamSha256": "606af33e14fa74f0d87b341db488d1eb7c39aa08df8bf413058d2156f798c223",
+      "equalOldProfileExceptTeam": true
+    }
+  ],
+  "results": [
+    {
+      "kind": "loader-profile",
+      "sheet": "skeleton",
+      "team": "omitted",
+      "expected": "foes",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "skeleton",
+      "team": "party",
+      "expected": "party",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "skeleton",
+      "team": "foes",
+      "expected": "foes",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "skeleton",
+      "team": "neutral",
+      "error": "unsupported: Lean has no team neutral",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "skeleton",
+      "team": "",
+      "error": "unsupported: Lean has no team ",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "skeleton",
+      "team": null,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "skeleton",
+      "team": 1,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "srd-skeleton",
+      "team": "omitted",
+      "expected": "foes",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "srd-skeleton",
+      "team": "party",
+      "expected": "party",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "srd-skeleton",
+      "team": "foes",
+      "expected": "foes",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "srd-skeleton",
+      "team": "neutral",
+      "error": "unsupported: Lean has no team neutral",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "srd-skeleton",
+      "team": "",
+      "error": "unsupported: Lean has no team ",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "srd-skeleton",
+      "team": null,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "srd-skeleton",
+      "team": 1,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "fighter5",
+      "team": "omitted",
+      "expected": "party",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "fighter5",
+      "team": "party",
+      "expected": "party",
+      "status": "PASS"
+    },
+    {
+      "kind": "loader-profile",
+      "sheet": "fighter5",
+      "team": "foes",
+      "expected": "foes",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "fighter5",
+      "team": "neutral",
+      "error": "unsupported: Lean has no team neutral",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "fighter5",
+      "team": "",
+      "error": "unsupported: Lean has no team ",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "fighter5",
+      "team": null,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "invalid-team-setup",
+      "sheet": "fighter5",
+      "team": 1,
+      "error": "String expected",
+      "status": "PASS"
+    },
+    {
+      "kind": "actual-rebuke-prefix",
+      "status": "PASS",
+      "old": "premature-foes-with-party-ally-alive",
+      "candidate": "nonterminal-caster-command"
+    },
+    {
+      "kind": "actual-terminal",
+      "status": "PASS",
+      "nativeWinner": "party",
+      "productionWinnerClaimed": false
+    },
+    {
+      "kind": "invalid-team-document",
+      "team": "neutral",
+      "status": "PASS",
+      "battles": 0
+    },
+    {
+      "kind": "invalid-team-document",
+      "team": null,
+      "status": "PASS",
+      "battles": 0
+    }
+  ],
+  "histories": {
+    "rebuke-prefix": {
+      "testCase": {
+        "about": "Fresh Cleave after primary-hit Hellish Rebuke; A190.",
+        "roster": [
+          {
+            "id": "fighter",
+            "sheet": "fighter5",
+            "init": 25,
+            "with": {
+              "level": 5,
+              "maxHp": 44,
+              "mastery": true,
+              "content": true,
+              "uses": {},
+              "weapon": "greataxe",
+              "grip": "two_handed",
+              "features": [
+                "mastery-cleave",
+                "extra-attack"
+              ]
+            },
+            "hp": 1,
+            "team": "party"
+          },
+          {
+            "id": "caster",
+            "sheet": "warlock1",
+            "init": 20,
+            "team": "foes"
+          },
+          {
+            "id": "ally",
+            "sheet": "skeleton",
+            "init": 15,
+            "team": "party"
+          },
+          {
+            "id": "second",
+            "sheet": "skeleton",
+            "init": 5,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack caster",
+          "d20 15",
+          "dice 5",
+          "hellish-rebuke",
+          "d20 1",
+          "dice 2 2"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "nativeFinal": {
+        "action": 1,
+        "actor": "caster",
+        "ask": {
+          "kind": "command"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "ally": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "caster": {
+            "ac": 12,
+            "concentrating": false,
+            "effects": [],
+            "hp": 2,
+            "life": "alive",
+            "maxHp": 10,
+            "reaction": true,
+            "slots": [
+              0
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "fighter": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              1,
+              "incapacitated",
+              "prone",
+              "unconscious"
+            ],
+            "hp": 0,
+            "life": "dying",
+            "maxHp": 44,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "second": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "typescriptFinal": {
+        "round": 1,
+        "actor": "caster",
+        "action": 1,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "fighter": {
+            "hp": 0,
+            "maxHp": 44,
+            "tempHp": 0,
+            "ac": 16,
+            "life": "dying",
+            "reaction": true,
+            "effects": [
+              "incapacitated",
+              "prone",
+              "unconscious"
+            ],
+            "slots": [],
+            "uses": {
+              "second-wind": 3,
+              "action-surge": 1
+            }
+          },
+          "caster": {
+            "hp": 2,
+            "maxHp": 10,
+            "tempHp": 0,
+            "ac": 12,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [
+              0
+            ],
+            "uses": {}
+          },
+          "ally": {
+            "hp": 13,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 14,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          },
+          "second": {
+            "hp": 13,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 14,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          }
+        },
+        "hangs": false
+      },
+      "rawPath": "/tmp/lean1229/party-statblock/run-2/rebuke-prefix.json",
+      "rawSha256": "91527adf575eac50e7a2d312b4a70c3b67b6dff19f8449e9741ae5982097436c",
+      "oldNativeFinal": {
+        "action": 0,
+        "actor": "fighter",
+        "ask": {
+          "kind": "finished",
+          "winner": "foes"
+        },
+        "attacks": 1,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "ally": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "caster": {
+            "ac": 12,
+            "concentrating": false,
+            "effects": [],
+            "hp": 2,
+            "life": "alive",
+            "maxHp": 10,
+            "reaction": false,
+            "slots": [
+              0
+            ],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "fighter": {
+            "ac": 16,
+            "concentrating": false,
+            "effects": [
+              1,
+              "incapacitated",
+              "prone",
+              "unconscious"
+            ],
+            "hp": 0,
+            "life": "dying",
+            "maxHp": 44,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "second": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          }
+        },
+        "movement": 30,
+        "round": 1
+      }
+    },
+    "terminal": {
+      "testCase": {
+        "about": "Explicit party legacy Skeleton defeats the last foe; native winner is a model convention.",
+        "roster": [
+          {
+            "id": "ally",
+            "sheet": "skeleton",
+            "init": 25,
+            "team": "party"
+          },
+          {
+            "id": "foe",
+            "sheet": "skeleton",
+            "init": 20,
+            "hp": 1,
+            "team": "foes"
+          }
+        ],
+        "inputs": [
+          "attack foe",
+          "d20 15",
+          "dice 1"
+        ]
+      },
+      "comparisonStatus": "ok",
+      "nativeFinal": {
+        "action": 0,
+        "actor": "ally",
+        "ask": {
+          "kind": "finished",
+          "winner": "party"
+        },
+        "attacks": 0,
+        "barred": [],
+        "bonusAction": 1,
+        "creatures": {
+          "ally": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 13,
+            "life": "alive",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          },
+          "foe": {
+            "ac": 14,
+            "concentrating": false,
+            "effects": [],
+            "hp": 0,
+            "life": "dead",
+            "maxHp": 13,
+            "reaction": true,
+            "slots": [],
+            "tempHp": 0,
+            "uses": {}
+          }
+        },
+        "movement": 30,
+        "round": 1
+      },
+      "typescriptFinal": {
+        "round": 1,
+        "actor": "ally",
+        "action": 0,
+        "movement": 30,
+        "attacks": 0,
+        "bonusAction": 1,
+        "ask": {
+          "kind": "command"
+        },
+        "creatures": {
+          "ally": {
+            "hp": 13,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 14,
+            "life": "alive",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          },
+          "foe": {
+            "hp": 0,
+            "maxHp": 13,
+            "tempHp": 0,
+            "ac": 14,
+            "life": "dead",
+            "reaction": true,
+            "effects": [],
+            "slots": [],
+            "uses": {}
+          }
+        },
+        "hangs": false
+      },
+      "rawPath": "/tmp/lean1229/party-statblock/run-2/terminal.json",
+      "rawSha256": "aa4784dd28d1def3340866a59551231abbbe6acbf6b5ba8fcfcf3061c0906e26"
+    }
+  },
+  "artifacts": {
+    "/tmp/lean1229/party-statblock/baseline-inspection.json": "28e95d173420dee271dd0ceef29813dc08084f84dbb08d1121fd090011cbbb33",
+    "/tmp/lean1229/party-statblock/baseline-oracle-module.sha256": "bc07a197c618f6378a75a0aec201287691fe3373c228d5b3794714730261a753",
+    "/tmp/lean1229/party-statblock/cache-provenance.json": "8a60f106d09e3a1aaf9e5b6433fe424234126e80d1ab241be96da428c44b6aef",
+    "/tmp/lean1229/party-statblock/copied-inputs.json": "0143ee65c21baa2589df7801af1392851d4b7b9ef0529f286d276949d35e3c4a",
+    "/tmp/lean1229/party-statblock/cache-reuse.log": "9a18df2d92e18c4ae1d4e89a2171904be69399f6c17e076950a0536d9cc6b4b0",
+    "/tmp/lean1229/party-statblock/cache-reuse.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "/tmp/lean1229/party-statblock/baseline-inspection.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/lean1229/party-statblock/native-build.log": "a6fd2464dedcbf4887feb4a46c0b4cff94015293b783a0768e1e9df3fb58d5a1",
+    "/tmp/lean1229/party-statblock/run-1.log": "2aea6532893f6b570a43145e29c08f2b1e1c2aec49bbf2fad3e5139f6cc93599",
+    "/tmp/lean1229/party-statblock/run-2.log": "91142fc220f74b49090bcf9e493200a226c9ab2fb7add83cb9d12bddc0749093",
+    "/tmp/lean1229/party-statblock/run-1.sh": "c6ac4e105900c86a6165efdf83ca3443976abf737c2ec5c4cdd56e95a1952e4c",
+    "/tmp/lean1229/party-statblock/run-2.sh": "c6e3a739d9d909525b1f1ed119c3b9da5b299a8dd1e66e50286d4b4046a56454",
+    "/tmp/lean1229/party-statblock/final-files.json": "1999a26a1341e74725d31fcef0b7935f0fe4eea572da7bcb7082672142dababa",
+    "/tmp/lean1229/party-statblock/run-2/cases.json": "1540ab4a588cef0c7dcc98be88e15dafd291cb6a930e8ac5e49a16a9724d173b",
+    "/tmp/lean1229/party-statblock/run-2/entries.json": "cf8dccfa448286ee3198ae242cd28885994b3d71dda4dcc92eefdaf0e649866b",
+    "/tmp/lean1229/party-statblock/run-2/invalid-team-label.json": "934bdbd04b93179a871201b91cc3b2488dd940680499b018237da4a2312ac6ca",
+    "/tmp/lean1229/party-statblock/run-2/invalid-team-null.json": "4728068c75662eb4c4334df23f52d3755bab6a2da1c050acb839e437631d1e48",
+    "/tmp/lean1229/party-statblock/run-2/native-inspection.json": "b0c853268d30a464bc8d93da2aaae90406ef8d64b722d8b0918e80ae8aa9dedf",
+    "/tmp/lean1229/party-statblock/run-2/rebuke-prefix.json": "91527adf575eac50e7a2d312b4a70c3b67b6dff19f8449e9741ae5982097436c",
+    "/tmp/lean1229/party-statblock/run-2/receipt.json": "080aa223f67698e9a16c4d163f34fb3ef4482555e1938fbac516be9311f829c8",
+    "/tmp/lean1229/party-statblock/run-2/sheets.json": "5a2eedf039d2d8f4b7e65b3bc2ab0b1c7af62bb5ce054f92a8f2a6b1489e90b0",
+    "/tmp/lean1229/party-statblock/run-2/terminal.json": "aa4784dd28d1def3340866a59551231abbbe6acbf6b5ba8fcfcf3061c0906e26",
+    "/tmp/lean1229/independent-review/party-statblock-reviewed.json": "3b50cebdd17b039a9f772179e8e9cf7a0c0bf2f750c7ca05e6be5a60946353ab"
+  },
+  "commands": [
+    {
+      "cwd": "/tmp/lean1229/party-statblock-worktree",
+      "shell": ". scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/party-statblock/run-1.sh > /tmp/lean1229/party-statblock/run-1.log 2>&1",
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/party-statblock-worktree/formal/lean-battle-core\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport PARTY_OLD_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport PARTY_STATBLOCK_QUALIFY=1\nexport PARTY_STATBLOCK_EVIDENCE_DIR=/tmp/lean1229/party-statblock/run-1\nexport PARTY_BASELINE_PROFILE=/tmp/lean1229/party-statblock/baseline-inspection.json\nexport PARTY_TERMINAL_CASE=/tmp/lean1229/party-statblock/terminal-candidate.json\nmkdir -p .lake/build\n[ ! -L .lake ]\n[ ! -L .lake/build ]\ncp -a /tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/lib .lake/build/\ncp -a /tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/ir .lake/build/\npython3 - <<'PY'\nimport pathlib,shutil,hashlib,json\nsrc=pathlib.Path('/tmp/lean1229/selected-response-worktree/formal/lean-battle-core');dst=pathlib.Path.cwd();manifest={}\nfor f in sorted((src/'Dnd/Content').glob('*.lean')):\n if f.name=='Support.lean':continue\n target=dst/'Dnd/Content'/f.name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,target);manifest[str(f.relative_to(src))]=hashlib.sha256(f.read_bytes()).hexdigest()\nfor f in sorted((src/'oracle').glob('*.generated.json')):\n shutil.copy2(f,dst/'oracle'/f.name);manifest[str(f.relative_to(src))]=hashlib.sha256(f.read_bytes()).hexdigest()\npathlib.Path('/tmp/lean1229/party-statblock/copied-inputs.json').write_text(json.dumps(manifest,indent=2)+'\\n')\nPY\npnpm exec node oracle/party-statblock.test.mjs --prepare\nset +e\nlake --no-build build Dnd > /tmp/lean1229/party-statblock/cache-reuse.log 2>&1\nreuse_status=$?\nset -e\nprintf '%s\\n' \"$reuse_status\" > /tmp/lean1229/party-statblock/cache-reuse.exit\nif [ \"$reuse_status\" -ne 0 ]; then lake build Dnd > /tmp/lean1229/party-statblock/dnd-rebuild.log 2>&1; fi\nexport PARTY_NATIVE_SHEETS=\"$PARTY_STATBLOCK_EVIDENCE_DIR/sheets.json\"\nexport PARTY_NATIVE_ENTRIES=\"$PARTY_STATBLOCK_EVIDENCE_DIR/entries.json\"\nexport PARTY_NATIVE_CASES=\"$PARTY_STATBLOCK_EVIDENCE_DIR/cases.json\"\nexport PARTY_NATIVE_OUTPUT=\"$PARTY_BASELINE_PROFILE\"\nsha256sum .lake/build/lib/lean/OracleRun.olean > /tmp/lean1229/party-statblock/baseline-oracle-module.sha256\nlake env lean oracle/PartyStatblockProbe.lean > /tmp/lean1229/party-statblock/baseline-inspection.log 2>&1\nlake build oracle-lean > /tmp/lean1229/party-statblock/native-build.log 2>&1\npnpm exec node oracle/party-statblock.test.mjs\n",
+      "exit": 0
+    },
+    {
+      "cwd": "/tmp/lean1229/party-statblock-worktree",
+      "shell": ". scripts/resource-lock-owner.sh\nwith_resource_lock_owner scripts/with-resource-lock.sh broad bash /tmp/lean1229/party-statblock/run-2.sh > /tmp/lean1229/party-statblock/run-2.log 2>&1",
+      "script": "#!/usr/bin/env bash\nset -euo pipefail\ncd /tmp/lean1229/party-statblock-worktree/formal/lean-battle-core\nexport PATH=\"/home/node/.local/share/mise/installs/node/24.22.3/bin:/home/node/.elan/bin:$PATH\"\nexport DND_REPO=/tmp/lean1229/concentration-worktree\nexport ORACLE_ENGINE=/tmp/lean1229/reaction-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs\nexport ORACLE_LEAN=/tmp/lean1229/party-statblock-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport PARTY_OLD_LEAN=/tmp/lean1229/selected-response-worktree/formal/lean-battle-core/.lake/build/bin/oracle-lean\nexport PARTY_STATBLOCK_QUALIFY=1\nexport PARTY_STATBLOCK_EVIDENCE_DIR=/tmp/lean1229/party-statblock/run-2\nexport PARTY_BASELINE_PROFILE=/tmp/lean1229/party-statblock/baseline-inspection.json\nunset PARTY_TERMINAL_CASE\npnpm exec node oracle/party-statblock.test.mjs\n",
+      "exit": 0
+    }
+  ],
+  "independentReview": {
+    "status": "PASS",
+    "commit": "debb4b583e0a5e864b63865a46b9fa4a7be8f751",
+    "manifest": "/tmp/lean1229/independent-review/party-statblock-reviewed.json",
+    "report": "/tmp/lean1229/independent-review/party-statblock-review.md",
+    "receiptSha256": "080aa223f67698e9a16c4d163f34fb3ef4482555e1938fbac516be9311f829c8"
+  },
+  "limitations": [
+    "Production TypeScript has no team/winner service; its matching damage/death is not a production winner.",
+    "Party/foes and the native victory convention are oracle model choices, not an SRD team rule.",
+    "Invalid setup controls and invalid documents are not battles.",
+    "This is not a fresh rebuild of unchanged proofs: Dnd cache validation passed, then OracleRun/C/executable were built normally.",
+    "No full383 replay, default-pool expansion, suppression retirement, Quint MBT or MCP readiness claim.",
+    "No Core/Turn/Step/proof, production, Quint, generator, pool, known-pattern or workflow change.",
+    "The terminal foe starts at1HP: death and native winner are verified, not the exact overkill damage amount."
+  ]
+}

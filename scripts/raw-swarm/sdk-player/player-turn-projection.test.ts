@@ -183,6 +183,60 @@ const rolledStatBlockDamageSelection = [
 ] as const;
 
 describe("player current-turn projection", () => {
+  test("projects a pool of healing as points", () => {
+    const before = mutableClone(beforeSession);
+    const after = mutableClone(beforeSession);
+    const layOnHands = (pointsRemaining: number) => ({
+      resourcePoolRef: resourcePoolRefs.pointPool,
+      resource: {
+        kind: "charge_pool",
+        cap: {
+          kind: "linear_per_level",
+          axis: "class",
+          base: 5,
+          perLevel: 5,
+          startingAtLevel: 1,
+        },
+      },
+      pointsRemaining,
+    });
+    Object.assign(before.battle.state.combatants.$map[0][1].origin, {
+      resources: [layOnHands(15)],
+    });
+    Object.assign(after.battle.state.combatants.$map[0][1].origin, {
+      resources: [layOnHands(9)],
+    });
+
+    expect(
+      playerCurrentTurnProjection({
+        continuation: 1,
+        calls: [discoverBattleActsCall(before, after)],
+        beforeSession: before,
+        afterSession: after,
+        tacticalNote: "",
+      }),
+    ).toMatchObject({
+      tag: "valid",
+      projection: {
+        changes: [
+          {
+            kind: "combatant",
+            id: "fighter",
+            after: {
+              resources: [
+                {
+                  ref: resourcePoolRefs.pointPool,
+                  usage: "pointPool",
+                  pointsRemaining: 9,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+
   test("projects limited, unlimited, and point-pool character resources", () => {
     const before = mutableClone(beforeSession);
     const after = mutableClone(beforeSession);

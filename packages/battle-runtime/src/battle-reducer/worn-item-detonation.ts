@@ -46,11 +46,11 @@ import {
   extendSavingThrowOngoingFeatures,
   ongoingFeatureEnemyRelationshipDecisionRequired,
 } from "./attack-roll.ts";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { stateWithCreature } from "./held-potion-outcome.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { creatureCanTakeMagicItemAction } from "./magic-item-action.ts";
@@ -172,13 +172,16 @@ function detonationHoleKey(
   return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key) };
 }
 
-/** The save of every creature that the item's magic can reach. */
+/**
+ * The save of every creature that the item's magic can reach. Nothing passes the
+ * barrier of a Resilient Sphere, around the thrower or another creature.
+ */
 function detonationSave(
   state: BattleState,
   { thrower: { combatantId: actorId }, thrown: { detonation } }: ThrowableItem,
 ): Omit<DetonationSaveHole, "holeId" | "holeInstanceKey"> {
   const { save, throwRangeFeet, radiusFeet } = detonation;
-  const targetIds = combatantIdsOnBattlefield(state).filter(
+  const targetIds = combatantIdsReachableBy(state, actorId).filter(
     (targetId) =>
       magicalEffectTargetsInterdictionMessage({
         state,

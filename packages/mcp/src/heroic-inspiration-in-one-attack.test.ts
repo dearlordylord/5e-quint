@@ -1,10 +1,11 @@
 // Heroic Inspiration is one use, whichever roll of an attack it rerolls.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { redirectsAt } from "./attack-facts-answers.test-support.ts";
+import { redirects } from "./spell-target-answers.test-support.ts";
 import {
   attacksFrom,
   declines,
-  keepsListedOrder,
   noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -125,25 +126,6 @@ const failsItsSave = (
   };
 };
 
-const redirectsAtTheFighter: Answer = (hole) =>
-  hole.kind === "targetChoice" && hole.attack === undefined
-    ? {
-        value: FIGHTER,
-        spatialFacts: [
-          {
-            kind: "meleeRedirectTargetWithin5Feet",
-            sourceId: MONK,
-            targetId: FIGHTER,
-          },
-        ],
-      }
-    : undefined;
-
-const redirects: Answer = (hole) =>
-  hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
-    ? { value: "use" }
-    : undefined;
-
 const rollsRedirect: Answer = (hole) =>
   hole.label === "Attack damage reduction redirected damage"
     ? { value: [{ results: [2, 2] }] }
@@ -185,7 +167,8 @@ describe.each(SURFACES)(
       table: Table,
       answers: {
         readonly attack: Decision;
-        readonly damage: Answer;
+        /** Left out where no reroll of the damage may be offered. */
+        readonly damage?: Answer;
         readonly save: Readonly<Record<Reroll, Decision>>;
       },
     ) => {
@@ -207,11 +190,10 @@ describe.each(SURFACES)(
         [
           noting(questions),
           redirects,
-          redirectsAtTheFighter,
+          redirectsAt(FIGHTER),
           failsItsSave(answers.save),
           rollsRedirect,
-          answers.damage,
-          keepsListedOrder,
+          ...(answers.damage === undefined ? [] : [answers.damage]),
           rollsTwos,
           declines,
         ],
@@ -262,7 +244,6 @@ describe.each(SURFACES)(
       await Table.play(surface, inspiredFighterAndMonk(), async (table) => {
         const { questions, inspiration } = await exchange(table, {
           attack: { naturalD20: 15 },
-          damage: rerollsDamage,
           save: {
             heroicInspirationRerolls: { naturalD20: 4 },
             failedSavingThrowRerolls: "decline",

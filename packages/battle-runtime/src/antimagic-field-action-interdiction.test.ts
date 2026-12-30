@@ -1,3 +1,4 @@
+import { withMistCloudForm } from "./gaseous-form.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -67,6 +68,7 @@ import {
 import {
   characterCreature,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -133,6 +135,27 @@ describe("Antimagic Field action interdiction", () => {
     ).toBeDefined();
   });
 
+  test("origin-excluded aura does not block the origin creature's Magic action", () => {
+    const session = activeAntimagicAuraSession(
+      preserveLifeBattle(),
+      magicSuppressionEmanationMembershipForTest({
+        sourceCombatantId: spellCasterId,
+        originIncluded: false,
+        nonOriginCombatantIds: [],
+      }),
+    );
+
+    const act = preserveLifeAct(session);
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "hitPointHealingDistribution",
+    );
+  });
+
   test("non-origin aura membership blocks the current actor without geometry state", () => {
     const session = activeAntimagicAuraSession(
       spellInterdictionBattle(),
@@ -192,6 +215,38 @@ describe("Antimagic Field action interdiction", () => {
         subject: act.subject,
         fills: [],
       }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      message: "Magic Action is blocked inside a magic-suppression area.",
+    });
+  });
+
+  test("interdicts the Magic Action that ends a misty form", () => {
+    const base = preserveLifeBattle();
+    const misty = battleRuntimeSessionForTest({
+      ...base,
+      state: withMistCloudForm(base.state, spellCasterId),
+    });
+    const suppressed = activeAntimagicAuraSession(
+      misty,
+      magicSuppressionEmanationMembershipForTest({
+        sourceCombatantId: spellTargetId,
+        originIncluded: false,
+        nonOriginCombatantIds: [spellCasterId],
+      }),
+    );
+    const subject = {
+      tag: "action",
+      actorId: spellCasterId,
+      action: "endMistCloudForm",
+    } as const;
+
+    expect(
+      resolveBattleSubject({ state: misty.state, subject, fills: [] }).tag,
+    ).toBe("resolved");
+    expect(
+      resolveBattleSubject({ state: suppressed.state, subject, fills: [] }),
     ).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",

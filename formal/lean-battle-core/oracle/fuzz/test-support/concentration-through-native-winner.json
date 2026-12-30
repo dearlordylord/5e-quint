@@ -1,0 +1,65 @@
+{
+  "roster": [
+    {
+      "id": "caster",
+      "sheet": "cleric3",
+      "init": 30,
+      "team": "party",
+      "with": {
+        "spells": [
+          "bane",
+          "bless",
+          "hold-person"
+        ],
+        "slots": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "id": "target",
+      "sheet": "fighter1",
+      "init": 20,
+      "team": "party"
+    },
+    {
+      "id": "reactor",
+      "sheet": "wizard5",
+      "init": 5,
+      "team": "foes",
+      "with": {
+        "spells": [
+          "counterspell"
+        ],
+        "slots": [
+          4,
+          3,
+          2
+        ]
+      }
+    }
+  ],
+  "inputs": [
+    "bane target",
+    "decline counterspell",
+    "d20 1",
+    "end",
+    "end",
+    "end",
+    "bane target",
+    "decline counterspell",
+    "d20 10",
+    "end",
+    "attack reactor",
+    "d20 20 -1",
+    "dice 8 8",
+    "end",
+    "attack caster",
+    "d20 1",
+    "end",
+    "attack reactor",
+    "d20 20",
+    "dice 6 6"
+  ]
+}

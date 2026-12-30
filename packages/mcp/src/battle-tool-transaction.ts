@@ -1,6 +1,7 @@
 import {
   admitBattleRuntimeTransactionOperation,
   battlePendingTransactionView,
+  frontierWithPresentedTriggeredUses,
   sameBattleSubject,
   settleBattleRuntimeTransaction,
   type BattleFill,
@@ -16,6 +17,7 @@ import { Result, Match, Option } from "effect";
 
 import { publishAdminProjectionBestEffort } from "./admin-mirror.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
+import { attackTargetFactIdIssue } from "./attack-target-fact-ids.ts";
 import { attackTargetDistanceMessageForSelection } from "./attack-target-distance-message.ts";
 import { battleToolNames, type BattleToolCall } from "./battle-tool-input.ts";
 import { BattleResolutionOutputSchema } from "./battle-tool-output.ts";
@@ -78,6 +80,15 @@ export function handleFillBattleHoleToolCall(
   );
 }
 
+/** An Opportunity Attack has its distance from the walk, and the others from their answer. */
+const hasItsDistance = (
+  subject: BattleSubject,
+  { spatialFacts = [] }: Extract<BattleFill, { readonly kind: "targetChoice" }>,
+): boolean =>
+  (subject.tag === "runtimeCommand" &&
+    subject.command === "opportunityAttack") ||
+  spatialFacts.some(({ kind }) => kind === "attackTargetDistance");
+
 function attackTargetGuidedInvalidResult(
   result: BattleRuntimeTransactionResult,
   subject: BattleSubject,
@@ -87,8 +98,7 @@ function attackTargetGuidedInvalidResult(
     result.tag !== "invalid" ||
     result.resolution.reason !== "invalidFill" ||
     fill.kind !== "targetChoice" ||
-    fill.spatialFacts?.some((fact) => fact.kind === "attackTargetDistance") ===
-      true
+    hasItsDistance(subject, fill)
   ) {
     return result;
   }
@@ -125,7 +135,7 @@ function admitBattleFillToolInput(
     visibleSession.success,
   ).frontier;
   const frontierIssue = pendingFillFrontierIssue(
-    frontier,
+    frontierWithPresentedTriggeredUses(visibleSession.success, frontier),
     input.fill,
     input.subject,
   );
@@ -145,12 +155,36 @@ function admitBattleFillToolInput(
       }),
     );
   }
+  const factIdIssue = attackTargetFillFactIdIssue(
+    visibleSession.success,
+    frontier,
+    input,
+  );
+  if (factIdIssue !== null) {
+    return Result.fail(
+      errorContent(factIdIssue, {
+        code: "BATTLE_FILL_FACT_ID_MISMATCH",
+        requestedFill: input.fill,
+      }),
+    );
+  }
   return Result.succeed({
     session: visibleSession.success,
     previous,
     subject: input.subject,
     fill: input.fill,
   });
+}
+
+function attackTargetFillFactIdIssue(
+  { state }: BattleRuntimeSession,
+  frontier: Parameters<typeof currentAttackTargetHoleForFill>[0],
+  { subject, fill }: FillBattleHoleToolInput,
+): string | null {
+  const hole = currentAttackTargetHoleForFill(frontier, subject, fill);
+  return hole === undefined || fill.kind !== "targetChoice"
+    ? null
+    : attackTargetFactIdIssue({ state, attack: hole.attack, fill });
 }
 
 function battleFillPendingTransactionIssue(

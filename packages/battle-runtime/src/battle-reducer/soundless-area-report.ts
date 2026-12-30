@@ -1,0 +1,81 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-soundless-area
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SOUNDLESS_AREA
+//
+// The table reports which creatures are entirely inside a soundless area,
+// whenever that changes (ASSUMPTIONS.md A210).
+// RAW: .references/srd-5.2.1/spells.md, "Silence" ("creatures have the Deafened
+// condition while entirely inside it").
+import type {
+  BattleResolutionInputForSubject,
+  BattleResolutionResult,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  soundlessAreas,
+  stateWithCreaturesInsideSoundlessArea,
+} from "./soundless-area.ts";
+import {
+  creaturesInsideAreaIssue,
+  type ReportedCreaturesIssue,
+} from "./away-from-battlefield.ts";
+import { combatantIsEnclosed } from "./enclosing-barrier.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
+
+type ReportSoundlessAreaOccupantsSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: "reportSoundlessAreaOccupants";
+  }
+>;
+
+/** Why these can't be the creatures inside a soundless area, or undefined. */
+export function soundlessAreaInsideIdsIssue(
+  state: BattleState,
+  insideIds: readonly CombatantId[],
+): ReportedCreaturesIssue | undefined {
+  return (
+    creaturesInsideAreaIssue(state, insideIds, "a soundless area") ??
+    (insideIds.some((id) => combatantIsEnclosed(state, id))
+      ? {
+          reason: "unsupportedActOption",
+          message:
+            "A soundless area doesn't pass the barrier around a creature.",
+        }
+      : undefined)
+  );
+}
+
+/** Record the creatures the table reports entirely inside a soundless area. */
+export function resolveSoundlessAreaOccupantsReport(
+  input: BattleResolutionInputForSubject<ReportSoundlessAreaOccupantsSubject>,
+): BattleResolutionResult {
+  if (input.fills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Reporting the creatures inside a soundless area accepts no fills.",
+    );
+  }
+  const { effectOwnerId, effectRef, insideIds } = input.subject;
+  const area = soundlessAreas(input.state).find(
+    (candidate) =>
+      candidate.effectRef === effectRef &&
+      candidate.sourceCombatantId === effectOwnerId,
+  );
+  if (area === undefined) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The reported soundless area is no longer in the battle.",
+    );
+  }
+  const issue = soundlessAreaInsideIdsIssue(input.state, insideIds);
+  return issue === undefined
+    ? resolvedResult(
+        stateWithCreaturesInsideSoundlessArea(input.state, area, insideIds),
+      )
+    : invalidResult(input.state, issue.reason, issue.message);
+}

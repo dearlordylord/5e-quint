@@ -34,7 +34,8 @@
         },
         "effects": [
           {
-            "kind": "none"
+            "cursedMagicItem": "curse_remains_attunement_ends",
+            "kind": "end_all_curses"
           }
         ],
         "kind": "direct"

@@ -1,3 +1,8 @@
+import {
+  admitCharacterSpellInvocationBindings,
+  characterRetainedSpellProcedureExecution,
+} from "./character-execution-admission.ts";
+import { battleProcedureExecutionRefBelongsToScope } from "./identity.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
@@ -77,6 +82,8 @@ export function spellBattle(input: {
       { readonly kind: "character" }
     >["spellcasting"]
   >["featurePreparedSpells"];
+  /** The Stat Blocks of the creatures the caster's spells make. */
+  readonly casterSummonableStatBlocks?: readonly StatBlockRecord[];
   readonly attack?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -226,6 +233,10 @@ export function spellBattle(input: {
           spellbookRitualSpellAccesses: [],
           invocationSpellAccesses: [],
           spellSlots: input.spellSlots ?? [{ spellLevel: 1, count: 2 }],
+          ...optionalProperty(
+            "summonableStatBlocks",
+            input.casterSummonableStatBlocks,
+          ),
         },
         ...optionalProperty("conditions", input.casterConditions),
         ...optionalProperty("attack", input.attack),
@@ -558,4 +569,63 @@ export function counterspellSeesCasterFact(
     rangeFeet: movementFeet(60),
     reactorCanSeeCaster: true,
   } as const;
+}
+
+export function withRetainedSpellCastingForTest(
+  state: BattleState,
+  casterId: CombatantId,
+  spell: SpellRecord,
+  slotLevel: 1 | 2 | 3,
+) {
+  const caster = state.combatants.get(casterId);
+  if (caster?.origin.kind !== "character")
+    throw new Error("Expected character casting owner.");
+  const donor = spellBattle({
+    preparedSpells: [spell],
+    spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+    casterClassLevels: [{ className: "wizard", level: 5 }],
+  });
+  const source = donor.context.characters
+    .get(spellCasterId)
+    ?.spellPresentationSources.find(
+      ({ invocation }) => invocation.spell.id === spell.id,
+    );
+  if (source === undefined)
+    throw new Error("Expected admitted spell casting facts.");
+  const { sourceProcedureRef: donorRef, ...invocation } = source.invocation;
+  expect(donorRef).toBe(source.procedureRef);
+  const previous = caster.origin.execution;
+  const admitted = admitCharacterSpellInvocationBindings(
+    { ...previous, procedureBindings: [] },
+    [invocation],
+  );
+  const [binding] = admitted.execution.procedureBindings;
+  if (binding?.procedure.kind !== "spellInvocation")
+    throw new Error("Expected retained spell binding.");
+  const execution = {
+    ...admitted.execution,
+    procedureBindings: [
+      ...previous.procedureBindings,
+      ...admitted.execution.procedureBindings,
+    ],
+  };
+  expect(
+    battleProcedureExecutionRefBelongsToScope(
+      binding.procedureRef,
+      execution.scopeRef,
+    ),
+  ).toBe(true);
+  expect(
+    characterRetainedSpellProcedureExecution(execution, binding.procedureRef),
+  ).toEqual(binding.procedure.execution);
+  return {
+    sourceProcedureRef: binding.procedureRef,
+    state: {
+      ...state,
+      combatants: new Map(state.combatants).set(casterId, {
+        ...caster,
+        origin: { ...caster.origin, execution },
+      }),
+    },
+  };
 }

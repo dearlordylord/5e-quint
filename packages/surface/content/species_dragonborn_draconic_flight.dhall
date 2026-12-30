@@ -26,7 +26,7 @@ let draconicFlight =
       , acquiredAtCharacterLevel = 5
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "character-origins.md#Dragonborn"
+          , section = "character-origins.md:160"
           }
       , mechanics =
           { family = "activation"

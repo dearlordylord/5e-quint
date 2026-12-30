@@ -83,4 +83,12 @@ module unitFeatureClassCantripDamageModifierCoreExamples {
       assert(not(classCantripTemporaryHitPointsRecipientAllowed(OtherCreature(61), 60))),
     }
   }
+
+  // classes.md:3610: a Druid cantrip's damage adds the Wisdom modifier.
+  run test_potent_spellcasting_adds_wisdom_to_a_ten_damage_roll = assert(classCantripDamage({
+    isCantrip: true,
+    castThroughFeatureClass: true,
+    abilityModifier: 3,
+    rolledDamage: 10,
+  }) == 13)
 }

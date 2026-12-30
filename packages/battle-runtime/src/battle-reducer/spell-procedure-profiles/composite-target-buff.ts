@@ -206,7 +206,7 @@ const COMPOSITE_TARGET_BUFF_EFFECT_KINDS = [
   "effect_end_target_state",
 ] as const satisfies readonly EffectAtom["kind"][];
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for CompositeTargetBuffFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for CompositeTargetBuffFailedFact.
 const COMPOSITE_TARGET_BUFF_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -1082,7 +1082,6 @@ function hasNonCompositeTargetBuffWithAftermathFill(
     fillSet.conditionChoice !== undefined ||
     fillSet.compelledBehaviorOptionChoice !== undefined ||
     fillSet.areaChoice !== undefined ||
-    fillSet.teleportDestination !== undefined ||
     fillSet.movableLightPlacement !== undefined ||
     fillSet.damageTypeChoice !== undefined ||
     fillSet.savingThrowOutcomes !== undefined ||

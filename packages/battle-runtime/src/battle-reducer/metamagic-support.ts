@@ -28,6 +28,10 @@ import { isFixedDistancePointRange } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { type BattleCreatureState } from "../battle-state-execution.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
+import {
+  BattleSpellEffectLevel,
+  spellInvocationEffectiveSpellLevel,
+} from "./spells-effective-level.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type {
   BattleSubject,
@@ -547,19 +551,24 @@ export function metamagicSorceryPointCost(
   );
 }
 
-function spellInvocationSupportsSaveMetamagic(
-  invocation: RuntimeSpellProcedure,
-): boolean {
-  return (
-    invocation.procedure === "saveGatedDamage" ||
-    invocation.procedure === "saveGatedCondition" ||
-    invocation.procedure === "saveGatedConditionImmunity" ||
-    invocation.procedure === "saveGatedAttackRollAdvantage" ||
-    invocation.procedure === "saveGatedConditionWithRepeat" ||
-    invocation.procedure === "compelledNextTurnBehavior" ||
-    invocation.procedure === "persistentAreaSaveCondition" ||
-    invocation.procedure === "directionalPersistentArea"
-  );
+const SAVE_METAMAGIC_PROCEDURES: ReadonlySet<
+  RuntimeSpellProcedure["procedure"]
+> = new Set([
+  "saveGatedDamage",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "compelledNextTurnBehavior",
+  "saveGatedPhantasm",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+]);
+
+function spellInvocationSupportsSaveMetamagic({
+  procedure,
+}: RuntimeSpellProcedure): boolean {
+  return SAVE_METAMAGIC_PROCEDURES.has(procedure);
 }
 
 /* v8 ignore start -- @preserve -- Unsupported Transmuted Spell projection: supported selection binds one replacement type to an eligible action-time damage spell and excludes the source type; the projection remains measured. */
@@ -741,6 +750,14 @@ export function subtleSpellComponentProjectionIssue(input: {
   ) {
     return "Subtle Spell is supported only for action-time spell casts.";
   }
+  // Its Magic actions, components included, are over when the act that could
+  // take the option finishes the casting.
+  if (
+    "spellRuleFacts" in input.invocation &&
+    input.invocation.spellRuleFacts.longCastingTime !== undefined
+  ) {
+    return "Subtle Spell isn't supported for a spell that takes a minute or more to cast.";
+  }
   return subtleSpellComponentProjectionFact(input.invocation) === null
     ? "Subtle Spell requires at least one Verbal, Somatic, or Material component to project."
     : null;
@@ -838,6 +855,22 @@ export function twinnedSpellTargetCountProjectionIssue(input: {
     : null;
 }
 /* v8 ignore stop -- @preserve */
+
+/**
+ * The level that a casting counts as while it lasts. SRD 5.2.1 classes.md,
+ * "Twinned Spell": "increase the spell's effective level by 1."
+ */
+export function castEffectiveSpellLevel(
+  invocation: RuntimeSpellProcedureExecution,
+  applications: readonly CharacterBattleMetamagicOptionFact[] | undefined,
+): BattleSpellEffectLevel {
+  const level = spellInvocationEffectiveSpellLevel(invocation);
+  return applications?.some(
+    ({ effectKind }) => effectKind === TWINNED_METAMAGIC_EFFECT_KIND,
+  ) === true
+    ? BattleSpellEffectLevel.make(level + 1)
+    : level;
+}
 
 export function twinnedSpellTargetCountInvocation<
   I extends RuntimeSpellProcedure,

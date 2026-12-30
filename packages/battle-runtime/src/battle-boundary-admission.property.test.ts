@@ -207,6 +207,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { parseBattleSpellEffectLevel } from "./procedure-execution/spell-effect-level.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { withEnclosingBarrier } from "./resilient-sphere.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { castResolvedSpawnedCompanion } from "./companion-lifecycle.ts";
 
@@ -1761,7 +1762,7 @@ describe("battle boundary admission owners", () => {
       trigger: "creatureFalls" as const,
       fallingCreatureId: fighterId,
       reactionSpellTargetFacts: [],
-      landingMitigations: [],
+      fallDamageReductionAmount: damageAmount(0),
     } as never;
     const fallModifier = {
       kind: "fallDamageReduction" as const,
@@ -1802,6 +1803,13 @@ describe("battle boundary admission owners", () => {
         undefined,
       ),
     ).toContain(goblinId);
+    expect(
+      attackDamageReductionZeroDamageRedirectTargetChoices(
+        withEnclosingBarrier(state, goblinId),
+        fighterId,
+        undefined,
+      ),
+    ).not.toContain(goblinId);
     const redirect = {
       spends: { resourcePoolRef: "missing" as never, amount: 1 as never },
       saveAbility: "dex" as const,
@@ -2015,6 +2023,7 @@ describe("battle boundary admission owners", () => {
       redirectTarget: monkTarget,
       redirectSave: monkSave,
       redirectDamage: undefined,
+      redirectLoweringDice: { penalty: [], reduction: undefined },
       saveGatedConditionWithRepeatDamageRepeatSaves: [],
       damageRelationshipDecisions:
         relationshipParse.decisionsByRelationshipHole,
@@ -2147,6 +2156,7 @@ describe("battle boundary admission owners", () => {
         redirectSave: undefined,
         redirectDamageType: undefined,
         redirectDamage: undefined,
+        redirectLoweringDice: { penalty: [], reduction: undefined },
         saveGatedConditionWithRepeatDamageRepeatSaves: [],
         damageRelationshipDecisions:
           relationshipParse.decisionsByRelationshipHole,

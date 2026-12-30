@@ -1,0 +1,17 @@
+{
+  "testPath": "packages/mcp/src/potion-of-healing-created-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "potion_of_healing",
+      "place": "battle",
+      "profileIds": [
+        "magic-item.owned-consumable-healing"
+      ],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

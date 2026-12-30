@@ -1,0 +1,71 @@
+{
+  "acquiredAtLevel": 2,
+  "className": "cleric",
+  "id": "cleric_divine_spark",
+  "kind": "class_feature",
+  "mechanics": {
+    "activationCost": {
+      "action": "magic",
+      "kind": "standard_action"
+    },
+    "amount": {
+      "axis": "class",
+      "base": {
+        "abilityModifier": "wis",
+        "dice": 1,
+        "dieSize": 8
+      },
+      "kind": "threshold_tiers",
+      "tiers": [
+        {
+          "atLevel": 7,
+          "override": {
+            "dice": 2
+          }
+        },
+        {
+          "atLevel": 13,
+          "override": {
+            "dice": 3
+          }
+        },
+        {
+          "atLevel": 18,
+          "override": {
+            "dice": 4
+          }
+        }
+      ]
+    },
+    "damage": {
+      "damageTypeChoice": [
+        "necrotic",
+        "radiant"
+      ],
+      "onSuccess": "half_damage"
+    },
+    "family": "magic_action_heal_or_save_damage",
+    "healing": {
+      "kind": "restore_hit_points"
+    },
+    "save": {
+      "ability": "con",
+      "dc": {
+        "kind": "class_spellcasting_spell_save_dc"
+      }
+    },
+    "spends": {
+      "amount": 1,
+      "resourceUnitId": "cleric_channel_divinity"
+    },
+    "targetSelection": {
+      "kind": "another_visible_creature_within_range",
+      "rangeFeet": 30
+    }
+  },
+  "name": "Divine Spark",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 2: Channel Divinity"
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "revision": "3d514ffab30036f2610f305a755898ba3c005346",
+  "productionRevision": "45e71b9e65b80655e34725479f20d581596dd6d5",
+  "productionBundleSha256": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+  "ledgerSha256": "505d608bb5ef0e91e5c42ea8a6613b77549afa732a506c4f1f516859a265caa4",
+  "files": 382,
+  "collections": {
+    "cases": {
+      "actual-agreement": 299,
+      "known-divergence": 46,
+      "new-divergence": 0,
+      "skip": 1,
+      "infrastructure-failure": 0
+    },
+    "found": {
+      "actual-agreement": 8,
+      "known-divergence": 28,
+      "new-divergence": 0,
+      "skip": 0,
+      "infrastructure-failure": 0
+    }
+  },
+  "total": {
+    "actual-agreement": 307,
+    "known-divergence": 74,
+    "new-divergence": 0,
+    "skip": 1,
+    "infrastructure-failure": 0
+  },
+  "staleExpectations": [
+    "F79-leave-reach"
+  ],
+  "changedMetadata": [
+    {
+      "case": "ask-spiritual-weapon-critical",
+      "beforeKnown": {
+        "finding": "F43",
+        "says": "at input 1 \"spiritual-weapon ogre & d20 20 & dice 8 8\": TS [rejected: bad-dice; asks: dice 2d8] Lean [accepted; + cleric has concentrating; + cleric has spiritual-weapon; cleric.slot2: 3 -> 2; ogre.hp: 68 -> 49; turn.bonusAction: 1 -> 0; asks: command]"
+      },
+      "afterKnown": null
+    },
+    {
+      "case": "port-confusion-monster",
+      "beforeKnown": {
+        "finding": "F35",
+        "says": "at input 2 \"end & dice 2\": TS [rejected: unexpected-input] Lean [accepted]"
+      },
+      "afterKnown": null
+    },
+    {
+      "case": "port-stake-charmed",
+      "beforeKnown": {
+        "finding": "F30",
+        "says": "at input 1 \"hypnotic-pattern fighter & d20 2 20\": TS [rejected: bad-roll-shape; asks: save by fighter wis] Lean [accepted; turn.action: 1 -> 0; wizard.slot3: 3 -> 2; asks: command]"
+      },
+      "afterKnown": null
+    },
+    {
+      "case": "F109-magic-missile",
+      "beforeKnown": {
+        "finding": "F109",
+        "says": "at input 1 \"magic-missile ogre ogre ogre & shield & dice 1 for=ogre & dice 1 for=ogre & dice 1 for=ogre & ?decline counterspell\": TS [accepted; + b has shield; b.ac: 12 -> 17; b.reaction: true -> false; b.slot1: 4 -> 3] Lean [rejected: unexpected-input]"
+      },
+      "afterKnown": null
+    },
+    {
+      "case": "F82-end",
+      "beforeKnown": {
+        "finding": "F82",
+        "says": "at input 4 \"end & d20 15 for=fighter.wis\": TS [- fighter has prone] Lean []"
+      },
+      "afterKnown": null
+    },
+    {
+      "case": "F86-cure-wounds",
+      "beforeKnown": {
+        "finding": "F86",
+        "says": "at input 1 \"cure-wounds ranger & dice 1 1 & blessed-healer/1\": TS [] Lean [cleric.hp: 52 -> 55]"
+      },
+      "afterKnown": null
+    }
+  ],
+  "unchangedRows": 376,
+  "changedActualClassifications": 0,
+  "retiredCaseExpectations": 6,
+  "retiredClassifierPatterns": 4,
+  "remainingClassifierPatterns": 104,
+  "priorF80Retirement": {
+    "caseExpectations": 1,
+    "classifierPatterns": 1
+  },
+  "inputSha256": {
+    "formal/lean-battle-core/oracle/OracleRun.lean": "94ed12c8cf972577218d0f398a4af75905d67ce6374843ce8ba780db322b3a06",
+    "formal/lean-battle-core/oracle/compare.mjs": "0cd8a21caa0f8ed2914ea96a26b5b890f04d9d03ae2aa496af6af02c6e60357b",
+    "formal/lean-battle-core/oracle/adapters/ts.mjs": "3f378edbc460eb8cfd966d552ec14909663ccb2616ddf8e1dbd9b71ca7f07f0a",
+    "/tmp/lean1229/concentration-worktree/formal/lean-battle-core/oracle/.engine/engine.mjs": "37ae1468615ad2d584d2074dd4e5f5b5ce7eedfb0339804f33c184fe4a168be3",
+    "formal/lean-battle-core/.lake/build/bin/battle": "696fcc21fdaf803b93aa0b97f2a1b09120a176e8a4b1a4c33a239c8b970a2718",
+    "formal/lean-battle-core/.lake/build/bin/oracle-lean": "f2a84b248a6ad6df5bac3df972626fbc81ecb2b7c9c7afda2d41caa638c6496a",
+    "formal/lean-battle-core/.lake/build/bin/oracle-primitives": "65dcde6b425b2b0c6816e364843f6496bafff2ff4ae6270396cefea78976d2d6"
+  },
+  "fixtures": {
+    "selectedAndHashedSamePaths": true,
+    "beforeAfterEqual": true
+  },
+  "steps": [
+    {
+      "step": "gate",
+      "exit": 0
+    },
+    {
+      "step": "native-build",
+      "exit": 0
+    },
+    {
+      "step": "f43",
+      "exit": 0
+    },
+    {
+      "step": "f109",
+      "exit": 0
+    },
+    {
+      "step": "f82",
+      "exit": 0
+    },
+    {
+      "step": "f86",
+      "exit": 0
+    },
+    {
+      "step": "dice-inputs",
+      "exit": 0
+    },
+    {
+      "step": "automatic-inputs",
+      "exit": 0
+    },
+    {
+      "step": "f30",
+      "exit": 0
+    },
+    {
+      "step": "f35",
+      "exit": 0
+    },
+    {
+      "step": "concentration-winner",
+      "exit": 0
+    },
+    {
+      "step": "cases",
+      "exit": 0
+    },
+    {
+      "step": "found",
+      "exit": 1
+    },
+    {
+      "step": "resource-observation",
+      "exit": 0
+    },
+    {
+      "step": "compare-controls",
+      "exit": 0
+    },
+    {
+      "step": "live-fuzz",
+      "exit": 0
+    },
+    {
+      "step": "fixture-freeze",
+      "exit": 0
+    },
+    {
+      "step": "engine-freeze",
+      "exit": 0
+    }
+  ],
+  "fuzz": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "admittedHistories": 3,
+    "adoptedCommandGroups": 32,
+    "commandHorizons": 3,
+    "nativeWinners": 0,
+    "agreeThroughout": 2,
+    "historiesWithExistingF74": 1,
+    "newHistories": 0,
+    "failedOpenings": 0,
+    "stalls": 0,
+    "timeouts": 0,
+    "mutualRefusals": 0
+  },
+  "rawEvidence": "/tmp/lean1229/qualified-replay",
+  "setupFailuresExcluded": [
+    "/tmp/lean1229/post-parser-retirements",
+    "/tmp/lean1229/post-parser-retirements-built"
+  ]
+}

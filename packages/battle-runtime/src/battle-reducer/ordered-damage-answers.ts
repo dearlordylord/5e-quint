@@ -24,6 +24,10 @@ import {
   resolveSaveGatedConditionDamageRepeatSave,
   type BattleHitPointDamageApplication,
 } from "./damage-apply.ts";
+import {
+  damageRollAdjustmentRefusal,
+  type DamageRollAdjustmentInvalid,
+} from "./damage-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 
 type InvalidDamageAnswer = {
@@ -227,7 +231,7 @@ export function readDamageRollAdjustment<T extends { readonly tag: "ok" }>(
   { answers, occurrenceId }: DamageOccurrence,
   resolve: (roll?: Extract<BattleFill, { readonly kind: "rolledDice" }>) =>
     | T
-    | { readonly tag: "invalid" }
+    | DamageRollAdjustmentInvalid
     | {
         readonly tag: "needsHoles";
         readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
@@ -235,12 +239,20 @@ export function readDamageRollAdjustment<T extends { readonly tag: "ok" }>(
 ): T | PendingDamageAnswer {
   const first = resolve();
   if (first.tag === "ok") return first;
-  if (first.tag === "invalid") return invalidDamageAnswer();
+  if (first.tag === "invalid") return refusedRollAdjustment(first);
   const answer = answers.read(occurrenceId, first.holes[0]);
   if (answer.tag !== "answered") return answer;
   if (answer.fill.kind !== "rolledDice") return invalidDamageAnswer();
   const resolved = resolve(answer.fill);
-  return resolved.tag === "ok" ? resolved : invalidDamageAnswer();
+  return resolved.tag === "ok" ? resolved : refusedRollAdjustment(resolved);
+}
+
+/** Says what is wrong with the dice, if that is why the roll was refused. */
+function refusedRollAdjustment(
+  issue: Parameters<typeof damageRollAdjustmentRefusal>[0],
+): InvalidDamageAnswer {
+  const { tag, message } = invalidDamageAnswer();
+  return { tag, message: damageRollAdjustmentRefusal(issue, message) };
 }
 
 export function invalidDamageAnswer(): InvalidDamageAnswer {

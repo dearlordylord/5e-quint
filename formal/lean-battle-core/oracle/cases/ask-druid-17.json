@@ -1,0 +1,30 @@
+{
+ "about": "A Druid of level 17 with its eight Wild Shape forms can enter a battle.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "cure-wounds"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "cure-wounds druid",
+   "dice 8 8"
+  ],
+  "end"
+ ]
+}

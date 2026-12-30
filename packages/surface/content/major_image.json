@@ -3,13 +3,13 @@
   "kind": "spell",
   "mechanics": {
     "attachment": {
-      "holeId": "major_image_point",
+      "holeId": "major_image_spot",
       "kind": "hole",
-      "label": "spell origin point",
+      "label": "spot the caster can see within range",
       "value": {
         "kind": "area",
         "origin": {
-          "kind": "point_within_range"
+          "kind": "visible_point_within_range"
         },
         "shape": {
           "kind": "cube",
@@ -26,11 +26,25 @@
       "v": true
     },
     "duration": {
-      "kind": "concentration",
-      "upTo": {
-        "amount": 10,
-        "unit": "minute"
-      }
+      "base": {
+        "kind": "concentration",
+        "upTo": {
+          "amount": 10,
+          "unit": "minute"
+        }
+      },
+      "kind": "slot_tiered",
+      "tiers": [
+        {
+          "atSlot": 4,
+          "duration": {
+            "endsOn": [
+              "dispel"
+            ],
+            "kind": "permanent"
+          }
+        }
+      ]
     },
     "family": "ongoing_effect",
     "level": 3,
@@ -48,6 +62,49 @@
         },
         "trigger": {
           "kind": "passive"
+        }
+      },
+      {
+        "effect": {
+          "destination": {
+            "chooser": "caster",
+            "kind": "spot_within_spell_range"
+          },
+          "kind": "reposition_attachment"
+        },
+        "predicate": {
+          "kind": "table_witnessed_attachment_within_spell_range"
+        },
+        "trigger": {
+          "cost": {
+            "action": "magic",
+            "kind": "standard_action"
+          },
+          "kind": "on_caster_spends_action"
+        }
+      },
+      {
+        "effect": {
+          "ability": "int",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "ability_check_gate",
+          "onPass": {
+            "kind": "creature_discerns_illusion"
+          },
+          "skill": "investigation"
+        },
+        "trigger": {
+          "kind": "on_creature_studies"
+        }
+      },
+      {
+        "effect": {
+          "kind": "creature_discerns_illusion"
+        },
+        "trigger": {
+          "kind": "on_physical_interaction"
         }
       }
     ],

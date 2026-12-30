@@ -25,17 +25,18 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import grantedAreaSaveDamageActionInput from "../../surface/content/dragons_breath.json";
 
 import type { BattleActiveEffect } from "./active-effect/types.ts";
@@ -66,6 +67,7 @@ import {
   battleObjectId,
   discoverBattleActs,
   endTurn,
+  snapshotBattle,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
@@ -117,7 +119,6 @@ type SpellSequencingProjection = {
 
 type SpellSequencingRuntimeState = {
   readonly battle: BattleRuntimeSession;
-  readonly turnRole: SpellSequencingTurnRole;
   readonly lastResult: SpellSequencingLastResult;
 };
 
@@ -150,7 +151,6 @@ const driverSchema = {
   doEndCasterTurnForHeatMetal: {},
   doEndTargetTurnForHeatMetal: {},
   doRepeatHeatMetalContactDamage: {},
-  step: {},
 } as const;
 
 function createSpellSequencingIntegrationDriver() {
@@ -184,7 +184,6 @@ function createSpellSequencingIntegrationDriver() {
       doRepeatHeatMetalContactDamage: () => {
         state = repeatHeatMetalContactDamage(state);
       },
-      step: () => {},
       getState: () => spellSequencingProjection(state),
     };
   });
@@ -251,21 +250,23 @@ describe("Spell sequencing integration MBT", () => {
     });
   });
 
-  it("matches the bounded fixture sequence against Quint-owned traces", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-spell-sequencing-integration.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpellSequencingIntegrationDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(8),
-      stateCheck: spellSequencingStateCheck,
-    });
-  }, 120_000);
+  it(
+    "matches the bounded fixture sequence against Quint-owned traces",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-spell-sequencing-integration.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpellSequencingIntegrationDriver(),
+        maxSteps: 8,
+        stateCheck: spellSequencingStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialRuntimeState(): SpellSequencingRuntimeState {
@@ -292,7 +293,6 @@ function initialRuntimeState(): SpellSequencingRuntimeState {
         }),
       },
     }),
-    turnRole: "caster",
     lastResult: "init",
   };
 }
@@ -328,7 +328,6 @@ function castDragonsBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "castDragonsBreath",
   };
 }
@@ -345,7 +344,6 @@ function endCasterTurnForDragonsBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "targetTurnWithBreath",
   };
 }
@@ -413,7 +411,6 @@ function exhaleDragonsBreathAndMaintainConcentration(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "exhaledBreath",
   };
 }
@@ -430,7 +427,6 @@ function endTargetTurnAfterBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "casterTurnAfterBreath",
   };
 }
@@ -486,7 +482,6 @@ function castHeatMetalContact(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "castHeatMetal",
   };
 }
@@ -503,7 +498,6 @@ function endCasterTurnForHeatMetal(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "targetTurnWithHeatMetal",
   };
 }
@@ -520,7 +514,6 @@ function endTargetTurnForHeatMetalRepeat(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "casterTurnWithHeatMetalRepeat",
   };
 }
@@ -560,7 +553,6 @@ function repeatHeatMetalContactDamage(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "repeatHeatMetal",
   };
 }
@@ -574,7 +566,10 @@ function spellSequencingProjection(
     grantedAreaSaveDamageActionTargetEffect(state.battle.state) !== undefined;
   const heatMetalActive = heatMetalEffect(state.battle.state) !== undefined;
   const projection = {
-    turnRole: state.turnRole,
+    turnRole:
+      snapshotBattle(state.battle.state).currentActorId === spellCasterId
+        ? "caster"
+        : "target",
     magicActionAvailable: canSpendAction(
       state.battle.state.currentTurnResources,
       "magic",
@@ -738,7 +733,7 @@ function normalizeSpellSequencingQuintState(
     bonusActionAvailable: booleanField(state, "bonusActionAvailable"),
     grantedAreaSaveDamageActionActive: booleanField(
       state,
-      "grantedAreaSaveDamageActionActive",
+      "dragonsBreathActive",
     ),
     heatMetalActive: booleanField(state, "heatMetalActive"),
     concentrationSpell: concentrationSpellName(state["concentrationSpell"]),
@@ -772,13 +767,8 @@ function turnRole(raw: unknown): SpellSequencingTurnRole {
 function concentrationSpellName(
   raw: unknown,
 ): SpellSequencingConcentrationSpell {
-  if (
-    raw === "none" ||
-    raw === "grantedAreaSaveDamageAction" ||
-    raw === "heatMetal"
-  ) {
-    return raw;
-  }
+  if (raw === "none" || raw === "heatMetal") return raw;
+  if (raw === "dragonsBreath") return "grantedAreaSaveDamageAction";
   throw new Error(
     `Unknown spell sequencing Concentration spell: ${String(raw)}.`,
   );

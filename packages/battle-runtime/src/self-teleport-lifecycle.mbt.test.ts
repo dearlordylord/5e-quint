@@ -1,4 +1,5 @@
 import {
+  battleResolutionHolesForTest,
   battleStateWithAllocatedEffectForTest,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
@@ -25,22 +26,22 @@ import {
 //   Opportunity Attack, Teleportation, and Holding / Wielding.
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import type {
   BattleMagicSuppressionTransitWitness,
@@ -61,7 +62,10 @@ import {
   battleTablePositionId,
   movementFeet,
 } from "./unit-profile-admission.test-support.ts";
-import { magicSuppressionTransitInvalidReason } from "./battle-reducer/magic-suppression-transit-blocking.ts";
+import {
+  MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE,
+  magicSuppressionTransitInvalidReason,
+} from "./battle-reducer/magic-suppression-transit-blocking.ts";
 import {
   mistyStepUnitId,
   spellCasterId,
@@ -98,9 +102,12 @@ type SelfTeleportProjection = {
   readonly lastResult: LastResult;
 };
 
-type SelfTeleportOutcome = NonNullable<
-  Extract<BattleResolutionResult, { readonly tag: "resolved" }>["teleports"]
->[number];
+type SelfTeleportOutcome = Extract<
+  NonNullable<
+    Extract<BattleResolutionResult, { readonly tag: "resolved" }>["teleports"]
+  >[number],
+  { readonly kind: "selfTeleport" }
+>;
 
 type SelfTeleportRuntimeState = {
   readonly battle: BattleState;
@@ -125,7 +132,6 @@ const driverSchema = {
   doCastSelfTeleport: {},
   doRejectAntimagicDestinationTransit: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSelfTeleportLifecycleDriver() {
@@ -145,7 +151,6 @@ function createSelfTeleportLifecycleDriver() {
         state = castSelfTeleportIntoAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => selfTeleportProjection(state),
     };
   });
@@ -272,7 +277,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
           },
         ],
       }),
-    ).toBe("Teleportation into or out of an Antimagic Field aura is blocked.");
+    ).toBe(MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE);
   });
 
   it("requires an Antimagic Field transit witness for every active aura", () => {
@@ -309,7 +314,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
   it(
     "matches the focused self-teleport lifecycle against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-self-teleport-lifecycle.mbt.qnt",
@@ -317,9 +322,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSelfTeleportLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: selfTeleportStateCheck,
       });
     },
@@ -344,13 +347,16 @@ function requestDestinationWitness(
 ): SelfTeleportRuntimeState {
   const act = requireSelfTeleportAct(state.battle);
   const destinationHole = requireTeleportDestinationHole(act.initialHoles);
-  expect(
-    resolveBattleSubject({
-      state: state.battle,
-      subject: act.subject,
-      fills: [],
-    }),
-  ).toMatchObject({ tag: "needsHoles", holes: [destinationHole] });
+  const requested = resolveBattleSubject({
+    state: state.battle,
+    subject: act.subject,
+    fills: [],
+  });
+  expect(requested).toMatchObject({ tag: "needsHoles" });
+  if (requested.tag !== "needsHoles") {
+    throw new Error("Expected Misty Step to request its destination.");
+  }
+  expect(battleResolutionHolesForTest(requested)).toEqual([destinationHole]);
   return {
     ...state,
     lastAntimagicTransitWitness: undefined,
@@ -422,7 +428,7 @@ function castSelfTeleportIntoAntimagicAura(
   ).toMatchObject({
     tag: "invalid",
     reason: "invalidFill",
-    message: "Teleportation into or out of an Antimagic Field aura is blocked.",
+    message: MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE,
   });
 
   return {
@@ -523,7 +529,7 @@ function singleSelfTeleportOutcome(
 ): SelfTeleportOutcome {
   expect(result.teleports).toHaveLength(1);
   const teleport = result.teleports?.[0];
-  if (teleport === undefined) {
+  if (teleport?.kind !== "selfTeleport") {
     throw new Error("Expected Misty Step self-teleport outcome.");
   }
   return teleport;

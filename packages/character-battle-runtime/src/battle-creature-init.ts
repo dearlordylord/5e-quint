@@ -64,10 +64,12 @@ import {
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
+  characterSheetArmorClassState,
   characterSheetSpeciesTraitSpellFreeCastResources,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetDruidCircleLand,
+  type CharacterSheetFiendishResilience,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
 import {
@@ -82,6 +84,7 @@ import {
 import type { Language } from "@dnd/shared/game-facts";
 import type {
   ResourceExchange,
+  RestChoiceResistanceFacts,
   SpeciesRecord,
   UnitRecord,
   WeaponProficiency,
@@ -100,7 +103,6 @@ import {
   battleCreatureInitIssuesFromMessages,
   battleSupportProfileIssueLeaves,
   battleSupportProfileIssuesToBattleCreatureInitIssue,
-  characterArmorClassState,
   characterUnarmoredArmorClassBases,
   characterBattleWeaponAttackInitProjectionFromWeaponProficiencies,
   characterWeaponProficiencies,
@@ -117,6 +119,7 @@ import {
 import {
   characterBattleSupportAdmission,
   characterBattleWeaponMasterySelections,
+  restChoiceResistanceFacts,
   type CharacterBattleSupportAdmission,
 } from "./battle-support-profiles.ts";
 
@@ -160,10 +163,16 @@ export type CharacterBuildCreatureInput = {
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
+  readonly fiendishResilience?: CharacterSheetFiendishResilience;
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
+  /**
+   * Where the Stat Blocks are that the character's spells name for the creatures
+   * they make. Without it such a spell isn't offered in battle.
+   */
+  readonly statBlockCatalog?: StatBlockCatalog;
   readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
   readonly armorClassBaseChoices?:
     | {
@@ -203,10 +212,12 @@ export type CharacterSheetBattleInitInput = Omit<
   | "spellSlots"
   | "bookOfShadowsPresence"
   | "druidCircleLand"
+  | "fiendishResilience"
   | "resourceExpenditures"
   | "heroicInspiration"
   | "exhaustionLevel"
   | "druidWildShapeAvailableForms"
+  | "statBlockCatalog"
 > & {
   readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly unitLibrary: UnitCatalog;
@@ -344,6 +355,7 @@ function characterWeaponAndSupportAdmission(input: {
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly classLevels: ReadonlyNonEmptyArray<CharacterBattleClassLevelInit>;
+  readonly restChoices: RestChoiceResistanceFacts;
   readonly pactBladeBondedWeaponItemId: CharacterBuildCreatureInput["pactBladeBondedWeaponItemId"];
   readonly weaponProficiencies: readonly WeaponProficiency[];
 }): Result.Result<
@@ -358,6 +370,7 @@ function characterWeaponAndSupportAdmission(input: {
     input.unitLibrary,
     input.weaponMasteries,
     input.classLevels,
+    input.restChoices,
   );
   const weaponAttackOptions = characterBattleWeaponAttackOptions(input);
   if (Result.isFailure(support) && Result.isFailure(weaponAttackOptions)) {
@@ -631,13 +644,16 @@ export function battleCreatureInitFromCharacterBuild(
             ? input.armorClassBaseChoices.shielded
             : input.armorClassBaseChoices.unshielded
           : undefined;
-    const armorClass = yield* characterArmorClassState({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
-      ...(currentArmorClassBaseChoice === undefined
-        ? {}
-        : { baseChoice: currentArmorClassBaseChoice }),
-    });
+    const armorClass = yield* Result.orElse(
+      characterSheetArmorClassState({
+        build: input.build,
+        unitLibrary: input.unitLibrary,
+        ...(currentArmorClassBaseChoice === undefined
+          ? {}
+          : { baseChoice: currentArmorClassBaseChoice }),
+      }),
+      ({ message }) => battleCreatureInitIssue(message),
+    );
     const shieldedBaseChoice =
       input.armorClassBaseChoices?.kind === "byShieldUse"
         ? input.armorClassBaseChoices.shielded
@@ -688,6 +704,7 @@ export function battleCreatureInitFromCharacterBuild(
       unitLibrary: input.unitLibrary,
       weaponMasteries: weaponMasteries.success,
       classLevels,
+      restChoices: restChoiceResistanceFacts(input),
       pactBladeBondedWeaponItemId: input.pactBladeBondedWeaponItemId,
       weaponProficiencies,
     });
@@ -1388,25 +1405,15 @@ function characterBattleResourceInit(
   druidWildShapeFacts: CharacterBuildDruidWildShapeFacts | undefined,
   battleResource: CharacterBattleResourceExecutionFacts,
 ): Result.Result<CharacterBattleResourceInit, BattleCreatureInitIssue> {
-  if (battleResource.kind === "point_pool") {
-    const persistedPointsRemaining = characterBattlePersistedPointsRemaining(
-      build,
-      unit,
-      unitLibrary,
-      resourceExpenditures,
-      classLevels,
-      battleResource,
-    );
-    if (Result.isFailure(persistedPointsRemaining)) {
-      return Result.fail(persistedPointsRemaining.failure);
-    }
-    return Result.succeed({
-      unit,
-      ...(persistedPointsRemaining.success === undefined
-        ? {}
-        : { pointsRemaining: persistedPointsRemaining.success }),
-    });
-  }
+  const pointCountInit = characterBattlePointCountResourceInit(
+    build,
+    unit,
+    unitLibrary,
+    resourceExpenditures,
+    classLevels,
+    battleResource,
+  );
+  if (pointCountInit !== null) return pointCountInit;
   const persistedUsesRemaining = characterBattlePersistedUsesRemaining(
     build,
     unit,
@@ -1476,6 +1483,85 @@ function characterBattlePersistedPointsRemaining(
   if (expended > maxPoints) {
     return battleCreatureInitIssue(
       "Class feature point-pool expenditure exceeds its battle resource cap.",
+    );
+  }
+  return Result.succeed(Number(maxPoints) - Number(expended));
+}
+
+/** The points left in a resource the battle counts in points, or null for any other resource. */
+function characterBattlePointCountResourceInit(
+  build: CharacterBuildProjection,
+  unit: Extract<
+    UnitRecord,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+  unitLibrary: UnitCatalog,
+  resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
+  classLevels: CharacterBattleClassLevels,
+  battleResource: CharacterBattleResourceExecutionFacts,
+): Result.Result<CharacterBattleResourceInit, BattleCreatureInitIssue> | null {
+  if (battleResource.kind === "charge_pool") {
+    return Result.map(
+      characterBattlePersistedHealingPoolPoints(
+        unit,
+        resourceExpenditures,
+        classLevels,
+        battleResource,
+      ),
+      (pointsRemaining) => ({ unit, pointsRemaining }),
+    );
+  }
+  if (battleResource.kind !== "point_pool") return null;
+  return Result.map(
+    characterBattlePersistedPointsRemaining(
+      build,
+      unit,
+      unitLibrary,
+      resourceExpenditures,
+      classLevels,
+      battleResource,
+    ),
+    (pointsRemaining) =>
+      pointsRemaining === undefined ? { unit } : { unit, pointsRemaining },
+  );
+}
+
+/** The points left in the pool of healing (Lay On Hands) that the sheet records. */
+function characterBattlePersistedHealingPoolPoints(
+  unit: Extract<
+    UnitRecord,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+  resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
+  classLevels: CharacterBattleClassLevels,
+  battleResource: CharacterBattleResourceExecutionFacts,
+): Result.Result<number, BattleCreatureInitIssue> {
+  if (
+    unit.kind === "class_feature" &&
+    !classLevels.some((level) => level.className === unit.className)
+  ) {
+    return battleCreatureInitIssue(
+      `A pool of healing requires a ${unit.className} class level.`,
+    );
+  }
+  const maxPoints = characterBattleResourceMaxPointsForExecutionFacts({
+    unit,
+    resource: battleResource,
+    classLevels,
+  });
+  /* v8 ignore next 5 -- @preserve -- The one caller passes a charge pool, which counts points, and every cap kind of a point count has a value at every level. */
+  if (maxPoints === undefined) {
+    return battleCreatureInitIssue(
+      "A pool of healing requires a finite battle resource cap.",
+    );
+  }
+  const expended =
+    resourceExpenditures.find(
+      (expenditure) => expenditure.tag === "layOnHandsHealingPool",
+    )?.expended ?? resourceCount(0);
+  if (expended > maxPoints) {
+    return battleCreatureInitIssue(
+      "The pool of healing's expenditure exceeds its battle resource cap.",
     );
   }
   return Result.succeed(Number(maxPoints) - Number(expended));

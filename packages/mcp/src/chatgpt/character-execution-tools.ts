@@ -98,6 +98,16 @@ export const CHATGPT_CHARACTER_EXECUTION_TOOLS = {
       handle: (root, args) => applyCharacterSessionOperation(root, args),
     },
   ),
+  give_magic_item: defineChatGptStatefulTool({
+    name: "give_magic_item",
+    selection: { family: "characterMutations", operation: "giveMagicItem" },
+    schema: Schema.Struct({
+      characterId: CharacterSheetIdSchema,
+      operation: CHARACTER_SESSION_OPERATION_SCHEMAS.giveMagicItem,
+    }),
+    annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
+    handle: (root, args) => applyCharacterSessionOperation(root, args),
+  }),
   interrupt_long_rest: defineChatGptStatefulTool({
     name: "interrupt_long_rest",
     selection: { family: "characterMutations", operation: "interruptLongRest" },
@@ -127,6 +137,16 @@ export const CHATGPT_CHARACTER_EXECUTION_TOOLS = {
     schema: Schema.Struct({
       characterId: CharacterSheetIdSchema,
       operation: CHARACTER_SESSION_OPERATION_SCHEMAS.passCalendarTime,
+    }),
+    annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
+    handle: (root, args) => applyCharacterSessionOperation(root, args),
+  }),
+  pass_dawn: defineChatGptStatefulTool({
+    name: "pass_dawn",
+    selection: { family: "characterMutations", operation: "passDawn" },
+    schema: Schema.Struct({
+      characterId: CharacterSheetIdSchema,
+      operation: CHARACTER_SESSION_OPERATION_SCHEMAS.passDawn,
     }),
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     handle: (root, args) => applyCharacterSessionOperation(root, args),

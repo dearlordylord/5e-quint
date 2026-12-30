@@ -1,6 +1,7 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleProcedureExecutionRefForSpellHoleForTest } from "./battle-runtime.test-support.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-independent-attack-sequence
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -12,19 +13,14 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import eldritchBlastInput from "../../surface/content/eldritch_blast.json";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -52,6 +48,11 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 // Production path: Eldritch Blast is admitted through the independent spell
 // attack sequence support profile selected by `cantripSpellInvocationRef`;
@@ -103,7 +104,6 @@ const eldritchBlastDriverSchema = {
   doFillSecondAttackHit: {},
   doFillSecondDamageLow: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 function createEldritchBlastDriver() {
@@ -214,7 +214,6 @@ function createEldritchBlastDriver() {
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectEldritchBlastMbtState({
           state: projectionState,
@@ -238,7 +237,7 @@ describe("Eldritch Blast MBT parity", () => {
   it(
     "replays Eldritch Blast beam sequencing",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-eldritch-blast.mbt.qnt",
@@ -246,9 +245,7 @@ describe("Eldritch Blast MBT parity", () => {
         init: "init",
         step: "step",
         driver: createEldritchBlastDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: eldritchBlastStateCheck,
       });
     },

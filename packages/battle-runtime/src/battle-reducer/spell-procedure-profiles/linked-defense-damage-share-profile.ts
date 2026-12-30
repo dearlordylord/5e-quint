@@ -1,3 +1,5 @@
+import { spellTargetRefusal } from "../spells-targeting.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -42,7 +44,6 @@ import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult, resolutionFromStateResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import {
   applyLinkedDefenseResistanceDamageShareSpellEffect,
   linkedDefenseResistanceDamageShareCastFactsAreSatisfied,
@@ -131,7 +132,7 @@ type LinkedDefenseTargetSelection = Extract<
 type LinkedDefenseResistanceDamageShareFacts = SpellProcedureMechanicsFacts & {
   readonly durationTicks: ElapsedTimeTicks;
 };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for LinkedDefenseResistanceDamageShareFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for LinkedDefenseResistanceDamageShareFailedFact.
 const LINKED_DEFENSE_RESISTANCE_DAMAGE_SHARE_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -1139,6 +1140,27 @@ function discoverLinkedDefenseResistanceDamageShareCastAct(
   );
 }
 
+function linkedDefenseTargetRefusal(
+  input: SpellProcedureProfileResolveInput<LinkedDefenseResistanceDamageShareSpellInvocation>,
+  targetId: CombatantId,
+): string {
+  return linkedDefenseResistanceDamageShareCastFactsAreSatisfied({
+    casterId: input.actorId,
+    targetId: targetId,
+    invocation: input.invocation,
+    facts: input.fillSet.targetSpatialFacts,
+  })
+    ? spellTargetRefusal(
+        "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
+        input.input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      )
+    : "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.";
+}
+
 function resolveLinkedDefenseResistanceDamageShare(
   input: SpellProcedureProfileResolveInput<LinkedDefenseResistanceDamageShareSpellInvocation>,
 ): BattleResolutionResult {
@@ -1190,7 +1212,7 @@ function resolveLinkedDefenseResistanceDamageShare(
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
+      linkedDefenseTargetRefusal(input, input.fillSet.targetId),
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1199,7 +1221,6 @@ function resolveLinkedDefenseResistanceDamageShare(
     input,
     [target.combatantId],
     { kind: "magicAction" },
-    undefined,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -1211,11 +1232,9 @@ function resolveLinkedDefenseResistanceDamageShare(
     target.combatantId,
     input.invocation,
   );
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
   });
   return resolutionFromStateResult(resourced);
 }

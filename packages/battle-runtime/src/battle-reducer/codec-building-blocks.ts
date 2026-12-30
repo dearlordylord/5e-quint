@@ -41,6 +41,7 @@ import {
   DamageTypeSchema,
   DcSourceSchema,
   DiceExprSchema,
+  ReanimatedRemainsSchema,
   SizeSchema,
   StatBlockProcedureOrdinalSchema,
 } from "@dnd/surface/surface/schema";
@@ -107,6 +108,27 @@ export const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.brand("PositiveInteger"),
 );
 
+/** The creatures a summoning spell lets its caster choose from. */
+export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
+  Schema.Struct({
+    formOrdinal: PositiveIntegerSchema,
+    creatureType: Schema.Literals(CREATURE_TYPES),
+    size: SizeSchema,
+  }),
+);
+
+/** What a reanimating spell makes of each kind of remains. */
+export const SPELL_REANIMATION_FORM_FIELDS = {
+  formOrdinal: PositiveIntegerSchema,
+  remains: ReanimatedRemainsSchema,
+};
+
+/** The die that takes a creature to the Ethereal Plane as its turn ends. */
+export const TurnEndEtherealPhaseRollSchema = Schema.Struct({
+  expr: DiceExprSchema,
+  phasesOnAtLeast: PositiveIntegerSchema,
+});
+
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
   Schema.Struct({
@@ -168,6 +190,7 @@ export const IlluminationEmissionSchema = Schema.Union([
     kind: Schema.Literal("brightAndDim"),
     brightRadiusFeet: MovementFeet,
     dimAdditionalFeet: MovementFeet,
+    sunlight: Schema.optionalKey(Schema.Literal(true)),
   }),
 ]);
 
@@ -444,6 +467,12 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
     Schema.brand("SelectedStatBlockAttackDamage"),
   )
   .annotate({ identifier: "SelectedStatBlockAttackDamage" });
+
+/** The push a hit of the cast cantrip offers (Repelling Blast). */
+export const CantripHitPushSchema = Schema.Struct({
+  largestTargetSize: SizeSchema,
+  upToFeet: PositiveIntegerSchema,
+});
 
 const StatBlockAttackHitTargetSizePredicateSchema = Schema.Struct({
   kind: Schema.Literal("targetCreatureSizeAtMost"),
@@ -1064,6 +1093,9 @@ export const SpellConditionEscapeSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("targetDamagedByCasterOrAlly"),
+    alsoEndsWhen: Schema.optionalKey(
+      Schema.Literal("suggestedActivityCompleted"),
+    ),
   }),
 ]);
 

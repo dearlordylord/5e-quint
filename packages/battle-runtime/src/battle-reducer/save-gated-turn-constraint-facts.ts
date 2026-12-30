@@ -11,8 +11,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import type { SpellMetamagicApplicationFact } from "./metamagic-support.ts";
-import { subtleSpellComponentProjectionForApplications } from "./metamagic-support.ts";
-import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
+import { spellCastTakesComponent } from "./effective-spell-components.ts";
 import { saveGatedTurnConstraintBundleEffects } from "./save-gated-turn-constraint-turn-resources.ts";
 export { saveGatedTurnConstraintBundleEffects } from "./save-gated-turn-constraint-turn-resources.ts";
 
@@ -33,14 +32,11 @@ export function turnConstraintSomaticSpellFailureOutcomeHole(input: {
     effects.some(
       (effect) => effect.constraints.somaticFailurePercent !== failurePercent,
     ) ||
-    !spellInvocationRequiresEffectiveSomaticComponent(
-      input.metamagicApplications === undefined
-        ? { invocation: input.invocation }
-        : {
-            invocation: input.invocation,
-            metamagicApplications: input.metamagicApplications,
-          },
-    )
+    !spellCastTakesComponent({
+      component: "somatic",
+      invocation: input.invocation,
+      metamagicApplications: input.metamagicApplications,
+    })
   ) {
     return null;
   }
@@ -64,24 +60,4 @@ export function turnConstraintSomaticSpellFailureOutcomeHole(input: {
       sourceCombatantId: effect.sourceCombatantId,
     })),
   };
-}
-
-function spellInvocationRequiresEffectiveSomaticComponent(input: {
-  readonly invocation: BattleExecutableSpellInvocation;
-  readonly metamagicApplications?: readonly SpellMetamagicApplicationFact[];
-}): boolean {
-  if (
-    !spellInvocationIsSpellcasting(input.invocation) ||
-    !input.invocation.spellRuleFacts.components.somatic
-  ) {
-    return false;
-  }
-  const projection = subtleSpellComponentProjectionForApplications(
-    input.metamagicApplications,
-  );
-  return (
-    projection?.suppressedComponents.some(
-      (component) => component.kind === "somatic",
-    ) !== true
-  );
 }

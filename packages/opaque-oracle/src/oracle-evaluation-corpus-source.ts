@@ -37,6 +37,7 @@ import {
   type CreationFill,
   type CreationHole,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+  EQUIPMENT_PURCHASE_CHOICE_KEY,
 } from "@dnd/character-creation-runtime";
 
 import {
@@ -897,7 +898,8 @@ function battleExecutableChoiceOptions(
 ): Extract<CreationHole, { readonly kind: "choice" }>["options"] {
   if (
     hole.source.tag !== "unitChoice" ||
-    hole.source.choiceKey !== WEAPON_MASTERY_OPTIONS_CHOICE_KEY
+    (hole.source.choiceKey !== WEAPON_MASTERY_OPTIONS_CHOICE_KEY &&
+      hole.source.choiceKey !== EQUIPMENT_PURCHASE_CHOICE_KEY)
   ) {
     return hole.options;
   }

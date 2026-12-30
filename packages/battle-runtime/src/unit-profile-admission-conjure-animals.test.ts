@@ -133,7 +133,10 @@ function resolved(result: BattleResolutionResult): BattleState {
 
 function visibleSpace(
   casterSightFacts: ObserverSightSpatialFacts = POINT_IN_PLAIN_VIEW,
-): AreaFillValue {
+): Extract<
+  AreaFillValue,
+  { readonly kind: "unoccupiedSpaceOriginEmanationArea" }
+> {
   return {
     kind: "unoccupiedSpaceOriginEmanationArea",
     areaId: packAreaId,
@@ -436,6 +439,13 @@ describe("Conjure Animals cast", () => {
     [
       "a space out of sight",
       visibleSpace({ ...POINT_IN_PLAIN_VIEW, hasSightLine: false }),
+    ],
+    [
+      "a space more than 60 feet away",
+      visibleSpace({
+        ...POINT_IN_PLAIN_VIEW,
+        distanceFeet: movementFeet(65),
+      }),
     ],
     [
       "an area around the caster",

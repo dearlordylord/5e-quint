@@ -1,0 +1,31 @@
+grant 0 srd-bard-bardic-inspiration
+grant 0 srd-bard-font-of-inspiration
+grant 0 srd-sorcerer-font-of-magic
+grant 0 srd-fireball.cha
+grant 1 srd-paladin-lay-on-hands
+grant 1 srd-cleric-disciple-of-life
+grant 1 srd-cure-wounds.wis
+grant 2 srd-ogre
+srd-sorcerer-font-of-magic/slot-3
+srd-bard-font-of-inspiration/slot-3
+srd-bard-bardic-inspiration 1
+srd-bard-font-of-inspiration/slot-3
+srd-bard-font-of-inspiration/slot-3
+srd-sorcerer-font-of-magic/create-1
+srd-fireball.cha 2
+end
+attack 1
+d20 19
+dice 5
+end
+end
+srd-paladin-lay-on-hands/6 1
+srd-paladin-lay-on-hands/3 1
+srd-cure-wounds.wis 1
+dice 2
+end
+end
+end
+end
+srd-paladin-lay-on-hands/3 1
+srd-paladin-lay-on-hands/2 1

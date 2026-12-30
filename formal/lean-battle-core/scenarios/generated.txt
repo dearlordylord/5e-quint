@@ -1,0 +1,18 @@
+grant 1 srd-flame-strike.wis
+grant 2 srd-brown-bear
+grant 3 srd-fire-giant
+end
+end
+multiattack
+attack-again 0 #0
+d20 14
+dice 3
+attack-again 0 #1
+d20 14
+dice 1
+end
+srd-flame-strike.wis 2 3
+dice 20 10
+d20 2
+d20 15
+srd-flame-strike.wis 3

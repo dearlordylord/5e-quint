@@ -112,7 +112,7 @@ type WeaponAttackOverrideMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly durationValue: SpellCanonicalDurationValue;
   readonly damageDie: WeaponAttackOverrideDamageDieFacts;
 };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for WeaponAttackOverrideFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for WeaponAttackOverrideFailedFact.
 const WEAPON_ATTACK_OVERRIDE_FAILED_FACTS = [
   "level",
   "school",

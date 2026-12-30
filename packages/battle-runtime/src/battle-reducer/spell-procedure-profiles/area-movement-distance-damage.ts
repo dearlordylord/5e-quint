@@ -130,7 +130,7 @@ type AreaMovementDistanceDamageMechanicsFacts = SpellProcedureMechanicsFacts & {
   readonly damagePerFeet: MovementFeetType;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for AreaMovementDistanceDamageFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for AreaMovementDistanceDamageFailedFact.
 const AREA_MOVEMENT_DISTANCE_DAMAGE_FAILED_FACTS = [
   "mechanics",
   "level",
@@ -1180,12 +1180,7 @@ function admitAreaMovementDistanceDamage(
 function resolveAreaMovementDistanceDamage(
   input: AreaMovementDistanceDamageResolveInput,
 ): BattleResolutionResult {
-  return resolveAreaMovementDistanceDamageSpellAct({
-    input: input.input,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-  });
+  return resolveAreaMovementDistanceDamageSpellAct(input);
 }
 
 const AreaMovementDistanceDamageInvocationSchema =

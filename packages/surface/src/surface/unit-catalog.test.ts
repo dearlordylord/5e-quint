@@ -15,6 +15,7 @@ import magicWeaponInput from "../../content/magic_weapon.json";
 import meldIntoStoneInput from "../../content/meld_into_stone.json";
 import moonbeamInput from "../../content/moonbeam.json";
 import phantomSteedInput from "../../content/phantom_steed.json";
+import majorImageInput from "../../content/major_image.json";
 import phantasmalForceInput from "../../content/phantasmal_force.json";
 import shieldOfFaithInput from "../../content/shield_of_faith.json";
 import spikeGrowthInput from "../../content/spike_growth.json";
@@ -415,8 +416,8 @@ describe("SRD Unit catalog boundary", () => {
   });
 
   // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
-  // the spells with no Surface record yet: Faithful Hound, Giant Insect,
-  // Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret Chest.
+  // the spells with no Surface record yet: Giant Insect, Hallucinatory
+  // Terrain, Private Sanctum and Secret Chest.
   // A list goes up to the highest Spell Slot of its class's progression, so
   // the Ranger's stops at level 4.
   test.each([
@@ -561,12 +562,14 @@ describe("SRD Unit catalog boundary", () => {
         "dimension_door",
         "divination",
         "fabricate",
+        "faithful_hound",
         "fire_shield",
         "greater_invisibility",
         "ice_storm",
         "locate_creature",
         "phantasmal_killer",
         "polymorph",
+        "resilient_sphere",
         "stone_shape",
         "stoneskin",
         "vitriolic_sphere",
@@ -832,6 +835,58 @@ describe("SRD Unit catalog boundary", () => {
     };
 
     expect(Result.isFailure(decodeUnitRecordResult(contradictory))).toBe(true);
+  });
+
+  test("installs Major Image with its spot, slot durations, move, and both ways to see through it", () => {
+    const decoded = decodeUnitRecordSync(majorImageInput);
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+    if (result.tag !== "ok") throw new Error("Expected a catalog.");
+    expect(result.catalog.requireUnit("major_image")).toEqual(decoded);
+    expect(decoded).toMatchObject({
+      mechanics: {
+        attachment: {
+          value: {
+            origin: { kind: "visible_point_within_range" },
+            shape: { kind: "cube", sideFeet: 20 },
+          },
+        },
+        duration: {
+          kind: "slot_tiered",
+          base: {
+            kind: "concentration",
+            upTo: { amount: 10, unit: "minute" },
+          },
+          tiers: [
+            { atSlot: 4, duration: { kind: "permanent", endsOn: ["dispel"] } },
+          ],
+        },
+        operations: [
+          { effect: { kind: "create_illusion" } },
+          {
+            effect: {
+              kind: "reposition_attachment",
+              destination: { kind: "spot_within_spell_range" },
+            },
+          },
+          {
+            trigger: { kind: "on_creature_studies" },
+            effect: { onPass: { kind: "creature_discerns_illusion" } },
+          },
+          {
+            trigger: { kind: "on_physical_interaction" },
+            effect: { kind: "creature_discerns_illusion" },
+          },
+        ],
+        range: { feet: 120, kind: "point" },
+      },
+    });
+    const excerpt = publishedRulesExcerpt(decoded.id);
+    for (const sentence of [
+      "The image appears at a spot that you can see within range",
+      "Physical interaction with the image reveals it to be an illusion",
+      "The spell lasts until dispelled, without requiring Concentration",
+    ])
+      expect(excerpt).toContain(sentence);
   });
 
   test("decodes camouflaged-area recognition as table-owned authored facts", () => {
@@ -1173,7 +1228,10 @@ describe("SRD Unit catalog boundary", () => {
         duration: {
           kind: "concentration",
           upTo: { unit: "hour", amount: 8 },
-          earlyEnd: [{ kind: "target_damaged_by_caster_or_ally" }],
+          earlyEnd: [
+            { kind: "target_damaged_by_caster_or_ally" },
+            { kind: "target_completes_suggested_activity" },
+          ],
         },
         phases: [
           {
@@ -1186,6 +1244,8 @@ describe("SRD Unit catalog boundary", () => {
                 selection: {
                   mode: "one",
                   targetKinds: ["creature"],
+                  visibility: "caster_can_see",
+                  comprehension: "hears_and_understands_caster",
                 },
               },
             },
@@ -3533,6 +3593,53 @@ describe("SRD Unit catalog boundary", () => {
     }
   });
 
+  test("decodes Daylight as sunlight from a point or an object", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    expect(result.catalog.requireUnit("daylight")).toMatchObject({
+      kind: "spell",
+      mechanics: {
+        family: "ongoing_effect",
+        level: 3,
+        castingTime: { kind: "action" },
+        range: { kind: "point", feet: 60 },
+        duration: { kind: "timed", value: { unit: "hour", amount: 1 } },
+        components: { v: true, s: true, m: false },
+        attachment: {
+          kind: "hole",
+          value: {
+            kind: "area",
+            shape: { kind: "sphere", radiusFeet: 60 },
+            origin: {
+              kind: "point_or_object_within_range",
+              objectTargetRelation: "not_worn_or_carried",
+            },
+          },
+        },
+        operations: [
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "emit_bright_and_dim_illumination",
+              brightRadiusFeet: 60,
+              dimAdditionalFeet: 60,
+              sunlight: true,
+            },
+          },
+          {
+            trigger: { kind: "passive" },
+            effect: {
+              kind: "end_overlapping_spell_created_darkness",
+              maxSpellLevel: 3,
+            },
+          },
+        ],
+      },
+    });
+  });
+
   test("decodes Moonbeam with lossless Dim Light source fact, shared per-turn save limiter, and conditional shape-shift rider", () => {
     const moonbeam = decodeUnitRecordSync(moonbeamInput);
     expect(moonbeam.kind).toBe("spell");
@@ -4516,6 +4623,7 @@ describe("SRD Unit catalog boundary", () => {
             mode: "one",
             targetKinds: ["creature"],
           },
+          isCurse: true,
           transfer: {
             onEvent: { kind: "target_drops_to_0_hp" },
             availability: { kind: "later_turn_after_trigger" },
@@ -5691,7 +5799,7 @@ describe("SRD Unit catalog boundary", () => {
     );
   });
 
-  test("decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission", () => {
+  test("decodes Remove Curse as a touch that ends all curses on one creature or object", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -5730,7 +5838,12 @@ describe("SRD Unit catalog boundary", () => {
             },
           },
         },
-        effects: [{ kind: "none" }],
+        effects: [
+          {
+            kind: "end_all_curses",
+            cursedMagicItem: "curse_remains_attunement_ends",
+          },
+        ],
       },
     ]);
     expect(publishedRulesExcerpt(removeCurse.id)).toContain(
@@ -8408,8 +8521,7 @@ describe("SRD Unit catalog boundary", () => {
       },
       provenance: {
         kind: "srd-5.2.1",
-        section:
-          "classes.md#Sorcerer Class Features; classes.md#Level 2: Font of Magic",
+        section: "classes.md:7224-7603; classes.md#Level 2: Font of Magic",
       },
     });
   });
@@ -8707,7 +8819,7 @@ describe("SRD Unit catalog boundary", () => {
     ).toBe(true);
   });
 
-  test("keeps Monk Unarmored Movement as catalog Speed metadata", () => {
+  test("keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -8730,7 +8842,22 @@ describe("SRD Unit catalog boundary", () => {
             ],
           },
           family: "passive",
-          grants: [{ delta: 10, kind: "modify_speed", unit: "feet" }],
+          grants: [
+            {
+              delta: 10,
+              kind: "modify_speed",
+              scaling: {
+                axis: "class",
+                tiers: [
+                  { atLevel: 6, delta: 15 },
+                  { atLevel: 10, delta: 20 },
+                  { atLevel: 14, delta: 25 },
+                  { atLevel: 18, delta: 30 },
+                ],
+              },
+              unit: "feet",
+            },
+          ],
         },
         provenance: {
           kind: "srd-5.2.1",
@@ -9002,8 +9129,10 @@ describe("SRD Unit catalog boundary", () => {
         },
         resource: {
           cap: {
-            kind: "fixed",
-            uses: 2,
+            kind: "threshold_tiers",
+            axis: "class",
+            base: 2,
+            tiers: [{ atLevel: 11, value: 3 }],
           },
           kind: "use_count",
         },
@@ -9125,7 +9254,7 @@ describe("SRD Unit catalog boundary", () => {
       },
     });
     // Taking its turn after the caster's and acting on its own hold only while
-    // the caster is Incapacitated; 0 Hit Points aren't the caster's death.
+    // the caster is Incapacitated.
     expect(findSteed).toHaveProperty("mechanics.control", {
       initiative: "shared_with_caster",
       commandCost: { kind: "no_action_required" },
@@ -9134,6 +9263,7 @@ describe("SRD Unit catalog boundary", () => {
     });
     expect(findSteed).toHaveProperty("mechanics.dismissal", {
       onZeroHp: "disappears",
+      casterDies: "disappears",
       onSpellEnd: "persists",
       leavesBehind: "equipment",
     });

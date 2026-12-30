@@ -314,12 +314,13 @@ export function reactionSpellRouteSubjectForInterruptFrame(
   if (!isReactionSpellCastingTimeFrame(frame)) {
     return undefined;
   }
+  const reactionSpellChoices = frame.choices.filter(
+    isTriggeredReactionSpellChoice,
+  );
+  if (reactionSpellChoices.length === 0) return undefined;
   const subjects = new Set(
-    frame.choices.flatMap(
+    reactionSpellChoices.flatMap(
       (choice): readonly ReactionInterruptPayloadRouteSubject[] => {
-        if (!isTriggeredReactionSpellChoice(choice)) {
-          return [];
-        }
         const subject = reactionInterruptPayloadRouteSubjectForChoice(
           state,
           frame,

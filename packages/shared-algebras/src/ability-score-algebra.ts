@@ -1,4 +1,4 @@
-import { Match, Option, Result } from "effect";
+import { Option, Result } from "effect";
 import { traverseValidation } from "@dnd/shared/validation";
 import {
   ABILITIES,
@@ -141,58 +141,107 @@ export function totalPointBuyCost(
   );
 }
 
+export type AbilityScoreMethodIssue =
+  | {
+      readonly tag: "scoreOutsideMethodRange";
+      readonly ability: Ability;
+      readonly value: number;
+      readonly min: number;
+      readonly max: number;
+    }
+  | {
+      readonly tag: "pointBuyBudgetExceeded";
+      readonly total: number;
+      readonly budget: number;
+    }
+  | {
+      readonly tag: "standardArrayMismatch";
+      readonly missing: readonly number[];
+      readonly extra: readonly number[];
+    };
+
+/** The reasons an assignment cannot be used with the selected method. */
+export function abilityScoreMethodIssues(
+  method: SupportedAbilityScoreMethod,
+  scores: AbilityScoreAssignment,
+): readonly AbilityScoreMethodIssue[] {
+  switch (method) {
+    case "standardArray":
+      return standardArrayIssues(scores);
+    case "randomGeneration":
+      return scoreRangeIssues(
+        scores,
+        RANDOM_GENERATION_MIN_SCORE,
+        RANDOM_GENERATION_MAX_SCORE,
+      );
+    case "pointBuy": {
+      const rangeIssues = scoreRangeIssues(
+        scores,
+        POINT_BUY_MIN_SCORE,
+        POINT_BUY_MAX_SCORE,
+      );
+      if (rangeIssues.length > 0) return rangeIssues;
+      const total = totalPointBuyCost(scores);
+      return Option.isSome(total) && total.value > POINT_BUY_BUDGET
+        ? [
+            {
+              tag: "pointBuyBudgetExceeded",
+              total: total.value,
+              budget: POINT_BUY_BUDGET,
+            },
+          ]
+        : [];
+    }
+  }
+}
+
+function standardArrayIssues(
+  scores: AbilityScoreAssignment,
+): readonly AbilityScoreMethodIssue[] {
+  const remaining: number[] = [...STANDARD_ARRAY_SCORES];
+  const extra: number[] = [];
+  for (const score of abilityScoreValues(scores)) {
+    const index = remaining.indexOf(score);
+    if (index === -1) extra.push(score);
+    else remaining.splice(index, 1);
+  }
+  return remaining.length === 0 && extra.length === 0
+    ? []
+    : [{ tag: "standardArrayMismatch", missing: remaining, extra }];
+}
+
+function scoreRangeIssues(
+  scores: AbilityScoreAssignment,
+  min: number,
+  max: number,
+): readonly AbilityScoreMethodIssue[] {
+  return ABILITIES.flatMap((ability): readonly AbilityScoreMethodIssue[] => {
+    const value = scores[ability];
+    return Number.isInteger(value) && value >= min && value <= max
+      ? []
+      : [{ tag: "scoreOutsideMethodRange", ability, value, min, max }];
+  });
+}
+
 export function isStandardArrayAssignment(
   scores: AbilityScoreAssignment,
 ): boolean {
-  return sameNumberMultiset(abilityScoreValues(scores), STANDARD_ARRAY_SCORES);
+  return abilityScoreMethodIssues("standardArray", scores).length === 0;
 }
 
 export function isRandomGenerationAssignment(
   scores: AbilityScoreAssignment,
 ): boolean {
-  return abilityScoreValues(scores).every(
-    (score) =>
-      Number.isInteger(score) &&
-      score >= RANDOM_GENERATION_MIN_SCORE &&
-      score <= RANDOM_GENERATION_MAX_SCORE,
-  );
+  return abilityScoreMethodIssues("randomGeneration", scores).length === 0;
 }
 
 export function isPointBuyAssignment(scores: AbilityScoreAssignment): boolean {
-  const totalCost = totalPointBuyCost(scores);
-  return (
-    abilityScoreValues(scores).every(
-      (score) =>
-        Number.isInteger(score) &&
-        score >= POINT_BUY_MIN_SCORE &&
-        score <= POINT_BUY_MAX_SCORE,
-    ) &&
-    Option.isSome(totalCost) &&
-    totalCost.value <= POINT_BUY_BUDGET
-  );
+  return abilityScoreMethodIssues("pointBuy", scores).length === 0;
 }
 
 export function isValidAbilityScoreAssignment(
   method: SupportedAbilityScoreMethod,
   scores: AbilityScoreAssignment,
 ): boolean {
-  return Match.value(method).pipe(
-    Match.when("standardArray", () => isStandardArrayAssignment(scores)),
-    Match.when("randomGeneration", () => isRandomGenerationAssignment(scores)),
-    Match.when("pointBuy", () => isPointBuyAssignment(scores)),
-    Match.exhaustive,
-  );
-}
-
-function sameNumberMultiset(
-  left: readonly number[],
-  right: readonly number[],
-): boolean {
-  const sortedLeft = [...left].sort((a, b) => a - b);
-  const sortedRight = [...right].sort((a, b) => a - b);
-
-  return (
-    sortedLeft.length === sortedRight.length &&
-    sortedLeft.every((value, index) => value === sortedRight[index])
-  );
+  return abilityScoreMethodIssues(method, scores).length === 0;
 }
