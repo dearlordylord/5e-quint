@@ -18,7 +18,6 @@ import {
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import {
   battleId,
@@ -73,6 +72,7 @@ const creature = (
   spells: readonly string[],
   className: NonNullable<Seed["classLevels"]>[number]["className"] = "bard",
   weapon: Seed["attack"] = null,
+  slotLevels: readonly (1 | 2 | 3)[] = [1, 2, 3],
 ) =>
   characterSeed({
     combatantId: id,
@@ -86,11 +86,7 @@ const creature = (
       className,
       cantrips: [],
       preparedSpells: spells.map(spellRecord),
-      spellSlots: [
-        { spellLevel: 1, count: 4 },
-        { spellLevel: 2, count: 3 },
-        { spellLevel: 3, count: 2 },
-      ],
+      spellSlots: slotLevels.map((spellLevel) => ({ spellLevel, count: 3 })),
     }),
   });
 
@@ -362,30 +358,27 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
           20,
           ["bane", "ensnaring_strike"],
           "ranger",
-          zeroAbilityWeaponAttackWithSyntheticMastery("weapon_shortbow"),
+          zeroAbilityWeaponAttackWithSyntheticMastery("weapon_mace"),
+          [1],
         ),
         creature(targetId, 10, [], "fighter"),
       ],
     });
     const turn = nextTurnOf(holds(opened, casterId, "bane"), casterId);
-    const shot = discoverBattleActs(turn).find(
+    const swing = discoverBattleActs(turn).find(
       ({ subject, presentation }) =>
         subject.tag === "action" &&
         subject.action === "attack" &&
         presentation.kind === "attack",
     );
-    if (shot === undefined) throw new Error("Expected the bow's attack.");
+    if (swing === undefined) throw new Error("Expected the mace's attack.");
     const played = play(
       turn,
-      shot.subject,
+      swing.subject,
       {
         targetChoice: (hole) => attackTargetFill(hole, casterId, targetId),
         attackRoll: (hole) => attack(hole, 15),
-        simultaneousEffectOrder: (hole) =>
-          simultaneousEffectOrderFill(hole, [
-            ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
-            "The attack's damage",
-          ]),
+        simultaneousEffectOrder: (hole) => simultaneousEffectOrderFill(hole),
         triggeredUseDecision: (hole) => triggeredUseDecisionFill(hole, "use"),
         rolledDice: (hole) => dice(hole, [1]),
         ...failsAnySave,
@@ -483,10 +476,11 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     );
   });
 
+  // Not Hold Person: nobody is asked for a Counterspell against it (#1240).
   describe("under a Counterspell", () => {
     const against = (spellId: string, counters: boolean) => {
-      const opened = table(["bane", spellId], ["counterspell"]);
-      const turn = nextTurnOf(holds(opened, casterId, "bane"), casterId);
+      const opened = table(["bless", spellId], ["counterspell"]);
+      const turn = nextTurnOf(holds(opened, casterId, "bless"), casterId);
       const facts: BattleFill = {
         kind: "targetSpatialFacts",
         holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
@@ -512,7 +506,10 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
       return play(
         turn,
         castAct(turn, spellId).subject,
-        targetsAndFails(spellId),
+        {
+          ...targetsAndFails(spellId),
+          targetChoice: (hole) => targetFill(hole, targetId),
+        },
         {
           restore,
           opening: [facts],
@@ -549,16 +546,16 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     };
 
     test("the old spell is gone though the new one is countered", () => {
-      const played = against("hold_person", true);
+      const played = against("bane", true);
       expect(askedOf(played, "savingThrowOutcome")).toEqual([]);
       expect(effectsFrom(played.session, casterId)).toBe(0);
       expect(concentrates(played.session, casterId)).toBe(false);
-      // spells.md:1497: "the slot isn't expended". Bane's one is.
+      // spells.md:1497: "the slot isn't expended". Bless's one is.
       expect(slotsSpent(played.session, casterId)).toBe(1);
     });
 
     test("the new spell's save has no d4 when it survives", () => {
-      const played = against("hold_person", false);
+      const played = against("bane", false);
       expect(askedOf(played, "savingThrowOutcome").map(changes)).toEqual([
         UNCHANGED,
       ]);
@@ -566,7 +563,7 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     });
 
     test("a countered spell without Concentration ends nothing", () => {
-      const played = against("command", true);
+      const played = against("guiding_bolt", true);
       expect(effectsFrom(played.session, casterId)).toBe(1);
       expect(concentrates(played.session, casterId)).toBe(true);
     });
