@@ -207,7 +207,9 @@ module ruleCoreAttackDamageDispositionMbt {
         true,
         offered,
         result.vitals.hitPoints,
-        result.vitals.unconscious,
+        // "Falling Unconscious": "If you reach 0 Hit Points and don't die
+        // instantly, you have the Unconscious condition".
+        result.vitals.unconscious and not(result.vitals.dead),
         result.vitals.dead,
         result.positiveHitPointUnconsciousRecovery == EndsWhenHitPointsRegained,
         deathSavingThrowFailures(result.deathSavingThrows),
