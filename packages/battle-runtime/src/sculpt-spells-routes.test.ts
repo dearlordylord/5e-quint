@@ -96,7 +96,7 @@ import {
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 // Burning Hands' 3d6 at level 1, and what a success leaves of its 9.
 const BURNING_HANDS_ROLL = [[4, 3, 2]] as const;

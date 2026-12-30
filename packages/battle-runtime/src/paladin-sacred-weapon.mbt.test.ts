@@ -17,15 +17,14 @@ import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   paladinId,
   requireSacredWeaponAct,
-  sacredWeaponBattle,
   sacredWeaponDismissAct,
   sacredWeaponProjection,
+  sacredWeaponSession,
   withPaladinIncapacitated,
 } from "./paladin-sacred-weapon-activation.test-support.ts";
-import {
-  resolveBattleSubject,
-  type BattleSubject,
-} from "./unit-profile-admission.test-support.ts";
+import type { BattleSubject } from "./index.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 
 const actions = {
   init: {},
@@ -37,18 +36,23 @@ const actions = {
 } as const;
 
 function createDriver() {
-  let state = sacredWeaponBattle({});
+  const { context, state: started } = sacredWeaponSession({});
+  let state = started;
   const take = (subject: BattleSubject) => {
-    const result = resolveBattleSubject({ state, subject, fills: [] });
-    if (result.tag !== "resolved")
+    const result = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest({ context, state }),
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills: [] },
+    });
+    if (result.tag !== "settled")
       throw new Error(
-        `Offered, but ${result.tag === "invalid" ? result.message : result.tag}`,
+        `Offered, but ${result.tag === "invalid" ? result.resolution.message : result.tag}`,
       );
-    state = result.state;
+    state = result.session.state;
   };
   return {
     init() {
-      state = sacredWeaponBattle({});
+      state = started;
     },
     uses: () => take(requireSacredWeaponAct(state).subject),
     ends() {

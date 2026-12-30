@@ -62,7 +62,7 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 const statBlock = (id: string) =>
   assertStatBlockForTest(statBlockCatalog, statBlockId(id));

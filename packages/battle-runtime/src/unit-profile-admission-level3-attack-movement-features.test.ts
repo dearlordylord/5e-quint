@@ -97,7 +97,7 @@ import { snapshotBattle } from "./index.ts";
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 const remarkableAthleteActorId = combatantId("remarkable-athlete-actor");
 const remarkableAthleteTargetId = combatantId("remarkable-athlete-target");

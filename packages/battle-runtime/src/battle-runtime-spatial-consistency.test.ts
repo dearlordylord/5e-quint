@@ -33,7 +33,7 @@ import {
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 function spellAttack(readied: boolean) {
   const session = startBattleSessionRight({

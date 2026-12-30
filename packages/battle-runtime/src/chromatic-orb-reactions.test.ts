@@ -54,10 +54,6 @@ import {
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-import {
-  FAILED_SAVE,
-  releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
 
 const CHROMATIC_ORB = "chromatic_orb";
 const allyId = combatantId("chromatic-orb-reactions-ally");
@@ -214,16 +210,25 @@ function castOrb({
     spellId: CHROMATIC_ORB,
     slotLevel: slotLevelFor(chain),
   }).subject,
+  otherwise,
   ...reactions
 }: {
   readonly session: BattleRuntimeSession;
   readonly chain: readonly ChainStep[];
+  /** Answers the wizard's own spell, which let a Readied orb go. */
+  readonly otherwise?: (hole: BattleHole) => BattleFill;
   readonly subject?: BattleSubject;
 } & Pick<Parameters<typeof castThroughReactions>[0], "decide" | "reopen">) {
+  const orb = orbAnswers(chain);
   const { state, ...cast } = castThroughReactions({
     session,
     subject,
-    answer: orbAnswers(chain),
+    answer: (hole) =>
+      otherwise !== undefined &&
+      battleProcedureExecutionRefForSpellHoleForTest(hole) ===
+        battleProcedureRefOf(subject)
+        ? otherwise(hole)
+        : orb(hole),
     ...reactions,
   });
   const damageTo = (id: CombatantId) =>
@@ -237,6 +242,9 @@ function castOrb({
     },
   };
 }
+
+const battleProcedureRefOf = (subject: BattleSubject) =>
+  "procedureRef" in subject ? subject.procedureRef : undefined;
 
 function hitPoints(state: BattleState, id: CombatantId): number {
   const creature = state.combatants.get(id);
@@ -491,24 +499,48 @@ describe("Reactions to Chromatic Orb", () => {
           state: session.state,
           actorId: attackerId,
           procedureRef: subject.procedureRef,
-          trigger: FAILED_SAVE,
+          trigger: "spellCast",
         }),
       );
+      // The wizard's own Ray of Frost, which misses, sets the orb off.
+      const wizardTurn = battleRuntimeSessionForTest({
+        ...session,
+        state: [attackerId, allyId, guardId].reduce(
+          (turn, actorId) =>
+            requireResolved(endTurn({ state: turn, actorId })).state,
+          state,
+        ),
+      });
+      const ray = spellAct({ session: wizardTurn, spellId: rayOfFrostUnitId });
 
-      const release = releasedAtFailedSave(state, attackerId);
       expect(
         castOrb({
-          session: battleRuntimeSessionForTest({
-            ...session,
-            state: release.state,
-          }),
-          subject: release.subject,
+          session: wizardTurn,
+          subject: ray.subject,
           chain: at(wizardId, allyId),
-          decide: nobodyReacts,
+          otherwise: (hole) =>
+            hole.kind === "targetChoice"
+              ? spellTargetFill(hole, rayOfFrostUnitId, wizardId, guardId)
+              : attackRollFill(requireHole([hole], "attackRoll"), {
+                  total: 5,
+                  naturalD20: 2,
+                }),
+          decide: (responderId) =>
+            responderId === attackerId
+              ? {
+                  kind: "resolve",
+                  responderId,
+                  choice: {
+                    kind: "releaseReadiedSpell",
+                    procedureRef: subject.procedureRef,
+                    fills: [],
+                  },
+                }
+              : nobodyReacts(responderId),
         }),
       ).toEqual({
         outcome: "settled",
-        windows: [reactor],
+        windows: [attackerId, reactor],
         damage: { ...NO_DAMAGE, wizard: HIT_DAMAGE, ally: HIT_DAMAGE },
       });
     },

@@ -127,7 +127,7 @@ import {
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 const expectedRerollProfile = {
   optional: true,

@@ -137,11 +137,6 @@ export type OfferedTriggeredUse<
   readonly canStillBeTaken?: (state: BattleState) => boolean;
 };
 
-/** Whether a use's owner has nothing left to decide about it. */
-function isRuledOut(use: OfferedTriggeredUse, state: BattleState): boolean {
-  return use.canStillBeTaken?.(state) === false;
-}
-
 /** A use with one body, which its owner takes or declines. */
 export function offeredTriggeredUse(
   use: Omit<OfferedTriggeredUse, "choices">,
@@ -291,6 +286,18 @@ export function triggeredUseDecision<
   return isTakenChoice(choice)
     ? { tag: "chosen", choice }
     : { tag: "declined" };
+}
+
+/** The decision, or none taken when its owner has nothing left to decide. */
+function decisionStillOpen<Decision extends { readonly tag: string }>(
+  decision: Decision,
+  use: OfferedTriggeredUse,
+  state: BattleState,
+): Decision | { readonly tag: "declined" } {
+  return decision.tag === "needsDecision" &&
+    use.canStillBeTaken?.(state) === false
+    ? { tag: "declined" }
+    : decision;
 }
 
 /** What a chosen use's body asks for and does at its point. */
@@ -894,10 +901,13 @@ function attackDamageUsesDecided(
   const chosen: ChosenAttackDamageUse[] = [];
   const holes: BattleTriggeredUseDecisionHole[] = [];
   for (const use of damageUses) {
-    const decision = triggeredUseDecision(decisions, point, use);
+    const decision = decisionStillOpen(
+      triggeredUseDecision(decisions, point, use),
+      use,
+      state,
+    );
     if (decision.tag === "invalid") return decision;
-    if (decision.tag === "needsDecision" && !isRuledOut(use, state))
-      holes.push(decision.hole);
+    if (decision.tag === "needsDecision") holes.push(decision.hole);
     if (decision.tag === "chosen")
       chosen.push({ useRef: use.useRef, choice: decision.choice });
   }
@@ -1416,7 +1426,11 @@ function runUseBodies<Window extends TriggeredUseReactionWindow>(
   };
   for (const entry of entries) {
     const earlier = earlierWith(before, done);
-    const decision = entry.decide(input.fills.decisions, input.point, earlier);
+    const decision = decisionStillOpen(
+      entry.decide(input.fills.decisions, input.point, earlier),
+      entry.offered,
+      done.state,
+    );
     if (decision.tag === "invalid") return decision;
     const issue = triggeredUseStepsIssue(
       input.fills,
@@ -1427,7 +1441,6 @@ function runUseBodies<Window extends TriggeredUseReactionWindow>(
     );
     if (issue !== null) return { tag: "invalid", message: issue };
     if (decision.tag === "needsDecision") {
-      if (isRuledOut(entry.offered, done.state)) continue;
       return { tag: "needsHoles", holes: [decision.hole] };
     }
     if (decision.tag !== "chosen") continue;

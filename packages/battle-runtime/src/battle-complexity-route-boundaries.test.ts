@@ -53,7 +53,7 @@ import { speciesHalflingLuckUnitId } from "./unit-profile-admission-catalog.test
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 function startFighterOpportunityAttackAfterMovement(
   state: BattleState,

@@ -94,7 +94,7 @@ import { SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE } from "./unit-featu
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
 const CLASS_LEVELS = ELEMENTAL_AFFINITY_CLASS_LEVELS;

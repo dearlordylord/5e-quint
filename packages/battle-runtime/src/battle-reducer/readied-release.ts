@@ -184,46 +184,65 @@ export function resolveReleaseReadiedActionCommand(
   });
 }
 
-export function resolveReleaseReadiedSpellCommand(
-  input: BattleResolutionInputForSubject<
-    Extract<
-      BattleSubject,
-      {
-        readonly tag: "runtimeCommand";
-        readonly command: "releaseReadiedSpell";
-      }
-    >
-  >,
+type ReleaseReadiedSpellInput = BattleResolutionInputForSubject<
+  Extract<
+    BattleSubject,
+    {
+      readonly tag: "runtimeCommand";
+      readonly command: "releaseReadiedSpell";
+    }
+  >
+>;
+
+/** The spell the caster holds, once its trigger lets it go. */
+function spellHeldForRelease(
+  { state, subject }: ReleaseReadiedSpellInput,
   options: BattleInterruptConsumerOptions,
-): BattleResolutionResult {
-  const subject = input.subject;
+):
+  | {
+      readonly tag: "held";
+      readonly invocation: NonNullable<
+        ReturnType<typeof heldReadiedSpellInvocation>
+      >;
+    }
+  | ReturnType<typeof invalidResult> {
   const casterId = subject.readiedSpellCasterId;
   if (
     options.replayingInterruptedProcedure !== true &&
-    !releaseAnswersItsTrigger(input.state, casterId, subject)
+    !releaseAnswersItsTrigger(state, casterId, subject)
   ) {
     return invalidResult(
-      input.state,
+      state,
       "staleSubject",
       "A readied spell is released only when its trigger occurs.",
     );
   }
-  const readied = input.state.readiedSpells.get(casterId);
-  if (readied === undefined || readied.procedureRef !== subject.procedureRef) {
+  const readied = state.readiedSpells.get(casterId);
+  if (readied?.procedureRef !== subject.procedureRef) {
     return invalidResult(
-      input.state,
+      state,
       "staleSubject",
       "No matching readied spell is currently being held.",
     );
   }
-  const invocation = heldReadiedSpellInvocation(input.state, casterId, readied);
-  if (invocation === undefined) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "The readied spell procedure is no longer available.",
-    );
-  }
+  const invocation = heldReadiedSpellInvocation(state, casterId, readied);
+  return invocation === undefined
+    ? invalidResult(
+        state,
+        "staleSubject",
+        "The readied spell procedure is no longer available.",
+      )
+    : { tag: "held", invocation };
+}
+
+export function resolveReleaseReadiedSpellCommand(
+  input: ReleaseReadiedSpellInput,
+  options: BattleInterruptConsumerOptions,
+): BattleResolutionResult {
+  const casterId = input.subject.readiedSpellCasterId;
+  const held = spellHeldForRelease(input, options);
+  if (held.tag === "invalid") return held;
+  const { invocation } = held;
 
   const targetQuestions = readiedSpellTargetQuestions(
     input.state,
@@ -248,7 +267,7 @@ export function resolveReleaseReadiedSpellCommand(
   > = {
     tag: "actionSpell",
     actorId: casterId,
-    procedureRef: readied.procedureRef,
+    procedureRef: input.subject.procedureRef,
     mode: { tag: "cast" },
   };
   const released = resolveSpellRelease(

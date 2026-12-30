@@ -51,7 +51,7 @@ import {
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 /** The save DCs among the spell's acts, each once. */
 function saveDcsOf(session: Session, spellId: string, state?: BattleState) {

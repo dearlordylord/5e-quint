@@ -35,7 +35,7 @@ import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.tes
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 describe("battle runtime: Fire Bolt object targets", () => {
   test("a readied Fire Bolt exposes both creature and object target holes on release", () => {

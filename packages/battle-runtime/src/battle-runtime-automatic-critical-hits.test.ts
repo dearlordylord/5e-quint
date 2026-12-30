@@ -34,7 +34,7 @@ import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 // RAW: .references/srd-5.2.1/rules-glossary.md, Paralyzed and Unconscious,
 // "Automatic Critical Hits.": "Any attack roll that hits you is a Critical Hit

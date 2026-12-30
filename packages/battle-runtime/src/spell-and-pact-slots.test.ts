@@ -45,7 +45,7 @@ import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-suppor
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
+} from "./readied-object-spell.test-support.ts";
 
 const twoSpellSlots = {
   slotPool: "spellcasting",

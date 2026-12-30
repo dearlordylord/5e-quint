@@ -25,7 +25,6 @@ import {
   concentrationSavingThrowFill,
   damageRollFill,
   damageRollFillWithGroups,
-  discoverBattleActCandidates,
   discoverBattleActs,
   endTurn,
   expendedLevelOneSlots,
@@ -79,15 +78,7 @@ import {
 import {
   FAILED_SAVE,
   releasedAtFailedSave,
-} from "./readied-spell-trigger.test-support.ts";
-
-function readiedSpellProcedureRef(state: BattleState) {
-  const readied = state.readiedSpells.get(wizardId);
-  if (readied === undefined) {
-    throw new Error("Expected the Wizard to hold a readied spell.");
-  }
-  return readied.procedureRef;
-}
+} from "./readied-object-spell.test-support.ts";
 
 describe("battle runtime: Concentration and readied spells", () => {
   test("readied spell attack misses consume next-attack spell riders", () => {

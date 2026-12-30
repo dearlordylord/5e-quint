@@ -1,3 +1,4 @@
+import type { UnitFeatureProcedureExecution } from "./character-execution-vocabulary.ts";
 import {
   monkFocusResourceForActor,
   monkFocusFlurryOfBlowsStrikeCount,
@@ -1947,14 +1948,23 @@ function unitActSummary(
     actor.origin.execution,
     subject.procedureRef,
   )?.procedure;
-  const execution =
-    procedure?.kind === "unitFeature" ? procedure.execution : undefined;
-  if (execution?.kind === "paladinSacredWeapon") return `End ${name}.`;
-  const grant =
-    execution?.kind === "ongoingFeature"
-      ? senseGrantSummary(execution)
-      : undefined;
-  return grant ?? `Use ${name}.`;
+  return (
+    (procedure?.kind === "unitFeature"
+      ? unitFeatureSummary(procedure.execution, name)
+      : undefined) ?? `Use ${name}.`
+  );
+}
+
+/** What the act of a Unit feature does, where its name alone would mislead. */
+function unitFeatureSummary(
+  execution: UnitFeatureProcedureExecution,
+  name: string,
+): string | undefined {
+  // The act that uses it starts the Attack action, and is another subject.
+  if (execution.kind === "paladinSacredWeapon") return `End ${name}.`;
+  return execution.kind === "ongoingFeature"
+    ? senseGrantSummary(execution)
+    : undefined;
 }
 
 /** A round is about 6 seconds (SRD 5.2.1 playing-the-game.md). */
