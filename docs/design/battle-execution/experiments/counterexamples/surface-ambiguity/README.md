@@ -64,7 +64,8 @@ counts against it.
 
 ## Every Unit
 
-"Asked" means that the question about the target says `requiresSight`. The
+"Asked" means that the question about the target says `requiresSight`, or that the
+answer has to call the space or object visible. The
 evidence of each result is a scene unless the last column says otherwise.
 
 | Level | Unit                                                       | Gap in the record                                   | Result                                                                        | Native reader                                                                                                  |
@@ -126,9 +127,10 @@ Surface lets an author say `affects: "self_roll"` or `"rolls_against_self"`.
 [words.ts](words.ts) gives each record the word that contradicts it. The readers of
 Blur and Vicious Mockery refuse such a record. Those of Faerie Fire
 (`saveGatedAttackRollAdvantage`), Guiding Bolt (`spellAttackDamage`) and Ray of
-Enfeeblement (`abilityD20TestRollModeSaveGate`) admit it and play the old meaning.
+Enfeeblement (`abilityD20TestRollModeSaveGate`) admit it.
 No published record is hit. An author's own Guiding Bolt that gives its target
-Advantage plays as the SRD's, and a red scene shows it.
+Advantage plays as the SRD's, and a red scene shows it. The other two weren't
+played.
 
 ## What Surface could say
 
@@ -183,6 +185,11 @@ Disadvantage is used up, and it does.
 wrong shape. A quarry with 5 of 5 Hit Points died of massive damage and had no turn.
 I had given Charm Person's record a second field besides the sight word, and
 its reader refused that field and not the word.
+
+**What only an exploratory run showed.** The committed scenes check that an unseen
+target is offered, and Hold Person's plays on to the Paralyzed creature. That the
+other 21 spells also take the target, Invisible or from a Blinded caster, and that a
+volunteered `targetSightFacts` is refused, I saw in a run that isn't kept as a test.
 
 ## Limits
 
