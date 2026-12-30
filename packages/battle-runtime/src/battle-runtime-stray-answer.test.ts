@@ -2,7 +2,7 @@
 // one or alone, would be kept, and every right answer after it refused.
 import { DieRollResult } from "@dnd/shared/types";
 import { expect, test } from "vitest";
-import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-reaction-answer.ts";
+import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-answer.ts";
 import {
   attackRollFill,
   attackTargetFill,

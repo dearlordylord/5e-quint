@@ -7,10 +7,6 @@ import { DieRollResult, proficiencyBonus } from "@dnd/shared/types";
 import { Match } from "effect";
 import { describe, expect, test } from "vitest";
 import { battlePendingActionCancellationForSession } from "./battle-runtime-transaction.ts";
-import {
-  ANSWER_AHEAD_OF_REACTION_MESSAGE,
-  LOWERING_DIE_NOT_ASKED_MESSAGE,
-} from "./battle-runtime-stray-reaction-answer.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleTable } from "./battle-table.test-support.ts";
 import {
@@ -245,7 +241,9 @@ describe("a die that lowers damage, sent before the damage asks for it", () => {
     const refused = table.tryAnswer(subject, type, ...EARLY_DICE);
     if (refused.tag !== "invalid" || refused.transaction === null)
       throw new Error("Expected a refusal that keeps the question open.");
-    expect(refused.resolution.message).toBe(LOWERING_DIE_NOT_ASKED_MESSAGE);
+    expect(refused.resolution.message).toBe(
+      "No open question asks for this die that lowers the damage. Send it when the damage asks for it.",
+    );
     expect(
       battlePendingActionCancellationForSession(refused.transaction, session),
     ).toEqual({ kind: "available" });
@@ -260,7 +258,9 @@ describe("a die that lowers damage, sent before the damage asks for it", () => {
     const table = battleTable(warded(session, "fire", false));
     const refused = table.tryAnswer(subject, ...answers);
     if (refused.tag !== "invalid") throw new Error("Expected a refusal.");
-    expect(refused.resolution.message).toBe(ANSWER_AHEAD_OF_REACTION_MESSAGE);
+    expect(refused.resolution.message).toBe(
+      "A Reaction comes before the damage. Send the die that lowers it, Resistance's 1d4 or Ray of Enfeeblement's 1d8, when it is asked.",
+    );
     const window = table.answer(subject, ...answers.slice(0, -1));
     if (window.kind !== "interruptDecision")
       throw new Error("Expected Shield to be offered.");
