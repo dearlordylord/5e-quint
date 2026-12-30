@@ -1,0 +1,32 @@
+{
+  "testPath": "packages/mcp/src/gaseous-form-potion-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "dispel_magic",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "magic_item_potion_of_gaseous_form",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

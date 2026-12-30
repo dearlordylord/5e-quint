@@ -613,6 +613,10 @@ function runtimeCommandSubjectKind(
     .pipe(
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
       byCommand("endOngoingFeature", () => "runtimeEffectCleanup" as const),
+      byCommand(
+        "endMistCloudFormWithBonusAction",
+        () => "runtimeEffectCleanup" as const,
+      ),
       byCommand("reportReadyTrigger", () => "runtimeTableDecision" as const),
       byCommand(
         "reportEmanationAuraMembers",

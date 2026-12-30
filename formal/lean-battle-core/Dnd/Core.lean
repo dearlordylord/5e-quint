@@ -811,6 +811,7 @@ inductive ContributionRequirement
 
 structure EffectKind where
   id : EffectId
+  isCurse : Bool := false
   contribution : Contribution := {}
   /-- All must hold for its own contribution; its conditions still contribute independently. -/
   contributionRequires : List ContributionRequirement := []

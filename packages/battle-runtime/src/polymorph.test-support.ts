@@ -9,6 +9,7 @@ import {
 } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { statBlockCatalog } from "./battle-runtime.test-support.ts";
 import { turnEnded } from "./gaseous-form.test-support.ts";
 import {
@@ -133,7 +134,10 @@ export function untilTurnOf(
   return current;
 }
 
-/** The acting creature hits with the attack: each group's dice, then what is added. */
+/**
+ * The acting creature hits with the attack: each group's dice, then what is
+ * added. An attack without dice deals its damage at once.
+ */
 export function hitWith(
   session: BattleRuntimeSession,
   targetId: CombatantId,
@@ -149,17 +153,21 @@ export function hitWith(
     aimed,
     attackTargetFill(askedHole(aimed, "targetChoice"), actorId, targetId),
   );
+  const roll = askedHole(targeted, "attackRoll");
   const hit = answered(
     targeted,
-    attackRollFill(askedHole(targeted, "attackRoll"), {
+    attackRollFill(roll, {
       total: 25,
       naturalD20: 15,
+      ...optionalProperty("rollMode", roll.rollMode),
     }),
   );
-  return answered(
-    hit,
-    damageRollFillWithGroups(askedHole(hit, "rolledDice"), dice),
-  );
+  return dice.length === 0
+    ? hit
+    : answered(
+        hit,
+        damageRollFillWithGroups(askedHole(hit, "rolledDice"), dice),
+      );
 }
 
 export const formOf = (

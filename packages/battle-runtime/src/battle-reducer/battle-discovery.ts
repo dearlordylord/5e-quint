@@ -18,7 +18,7 @@ import {
   awayFromBattlefieldSubjectIssue,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
-import { creatureIsMistCloud } from "../active-effect/mist-cloud-form.ts";
+import { mistCloudFormEndedBy } from "../active-effect/mist-cloud-form.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
 import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
@@ -2748,23 +2748,46 @@ function extinguishFireActs(
     : [];
 }
 
-/** The misty actor's Magic action to end the spell on itself. */
+/** The misty actor's Magic action or Bonus Action to end the form on itself. */
 function endMistCloudFormActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
-  return creatureIsMistCloud(actor) &&
-    combatantCanTakeActions(state, actor) &&
+  if (!combatantCanTakeActions(state, actor)) return [];
+  const byMagicAction =
+    mistCloudFormEndedBy(actor, "magicAction") !== undefined &&
     !actorHasStatBlockMultiattackActionResource(state, actorId) &&
-    canSpendAction(state.currentTurnResources, "magic")
-    ? [
-        {
-          subject: { tag: "action", actorId, action: "endMistCloudForm" },
-          initialHoles: [],
-        },
-      ]
-    : [];
+    canSpendAction(state.currentTurnResources, "magic");
+  const byBonusAction =
+    mistCloudFormEndedBy(actor, "bonusAction") !== undefined &&
+    canSpendBonusAction(state.currentTurnResources);
+  return [
+    ...(byMagicAction
+      ? [
+          {
+            subject: {
+              tag: "action" as const,
+              actorId,
+              action: "endMistCloudForm" as const,
+            },
+            initialHoles: [],
+          },
+        ]
+      : []),
+    ...(byBonusAction
+      ? [
+          {
+            subject: {
+              tag: "runtimeCommand" as const,
+              actorId,
+              command: "endMistCloudFormWithBonusAction" as const,
+            },
+            initialHoles: [],
+          },
+        ]
+      : []),
+  ];
 }
 
 /** The enclosed actor's action to roll the barrier around it. */

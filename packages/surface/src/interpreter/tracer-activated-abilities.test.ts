@@ -230,6 +230,30 @@ describe("Surface activated-ability tracing", () => {
     );
   });
 
+  test("traces an effect that its bearer can end", () => {
+    const { nodes, edges } = traceState();
+
+    traceConsumableEffectsMagicItem(
+      {
+        family: "consumable_effects",
+        ...potionUse,
+        duration: {
+          kind: "timed",
+          value: { amount: 1, unit: "hour" },
+          earlyEnd: [{ kind: "dismissed_by_target", action: "bonus_action" }],
+        },
+        effects: [{ kind: "effect_of_spell", spellId: unitId("gaseous_form") }],
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    expect(nodes.find(({ atomKind }) => atomKind === "expire")?.label).toBe(
+      "expire\n1 hour\nor early on: dismissed_by_target:bonus_action",
+    );
+  });
+
   test("traces a duration that is rolled", () => {
     const { nodes, edges } = traceState();
 

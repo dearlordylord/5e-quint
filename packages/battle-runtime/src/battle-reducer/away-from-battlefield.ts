@@ -221,6 +221,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   pickUpWeaponToCarry: false,
   changeWeaponAfterAttack: false,
   consumeHeldPotion: false,
+  endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
   // The item rolls, not the creature.
   rollHeldItemDestruction: true,

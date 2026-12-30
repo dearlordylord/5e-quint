@@ -1368,6 +1368,84 @@ theorem turnFrames_arrivals (hrs : ∀ r ∈ rs.reactions, r.WF) (s : State) (t 
   · rfl
   · exact spawn_arrivals hrs s _ t
 
+
+theorem spawn_noJoin (hrs : ∀ r ∈ rs.reactions, r.WF) {s : State} {ctx : Ctx} {t : Trigger}
+    {f : Frame} (hf : f ∈ spawn rs s ctx t) : f.NoJoin := by
+  obtain ⟨r, _, x, hx, _, _, ⟨hf, h⟩ | ⟨_, rfl⟩⟩ := mem_spawn_iff.mp hf
+  · have hw := (hrs x hx).1.1
+    simp only [hf, Bool.true_or, ite_true] at hw
+    have hn : ∀ i ∈ x.body, ∀ c k, i.op ≠ .summon c k := by
+      intro i hi c k hop
+      have hg := (hw i hi).2
+      simp [hop, Op.gainsBelow] at hg
+    rcases mem_consequences h with rfl | ⟨_, _, _, _, _, _, _, _, _, _, rfl, _, _, _, _, rfl | rfl⟩
+    · unfold consequence
+      split
+      · trivial
+      · exact hn
+    · exact hn
+    · exact fun i hi => hn i (List.mem_filter.mp hi).1
+  · trivial
+
+theorem turnFrames_noJoin (hrs : ∀ r ∈ rs.reactions, r.WF) (s : State) (t : Trigger)
+    (fs : Facts := {}) : ∀ f ∈ turnFrames rs s t fs, f.NoJoin := by
+  unfold turnFrames
+  cases s.actorId?
+  · simp
+  · exact fun _ hf => spawn_noJoin hrs hf
+
+theorem endEffects_order_length {rs : RuleSet} (hrs : rs.WF) (s : State) :
+    (StablePublic.endEffects rs s).order = s.order ∧
+      (StablePublic.endEffects rs s).roster.length = s.roster.length := by
+  apply unwind_order_length_of_noJoin
+  intro f hf
+  rcases List.mem_append.mp hf with hf | hf
+  · exact turnFrames_noJoin hrs.2.1 s .turnEnds s.heard f hf
+  · obtain ⟨r, _, rfl⟩ := List.mem_map.mp hf
+    trivial
+
+
+theorem State.mapEffects_seats (s : State) (f : List EffectInstance → List EffectInstance) :
+    (s.mapEffects f).seats rs = s.seats rs := by
+  unfold seats
+  rw [mapEffects_length, total_mapEffects purse_uses]
+
+theorem State.refresh_seats (s : State) (ids : List CreatureId) :
+    (s.refresh ids).seats rs = s.seats rs := by
+  have h : (s.refresh ids).total (usesTotal ·.resources) = s.total (usesTotal ·.resources) := by
+    unfold total refresh
+    dsimp only
+    congr 1
+    refine List.ext_getElem? fun j => ?_
+    simp only [List.getElem?_map, List.getElem?_mapIdx, Option.map_map]
+    congr 1
+    funext c
+    dsimp only [Function.comp]
+    split <;> rfl
+  unfold seats
+  rw [(State.refresh_same s ids).length, h]
+
+theorem State.wipe_seats (s : State) (ids : List CreatureId) :
+    (s.wipe ids).seats rs = s.seats rs := by
+  have h : (s.wipe ids).total (usesTotal ·.resources) = s.total (usesTotal ·.resources) := by
+    unfold total wipe
+    dsimp only
+    congr 1
+    refine List.ext_getElem? fun j => ?_
+    simp only [List.getElem?_map, List.getElem?_mapIdx, Option.map_map]
+    rfl
+  unfold seats
+  rw [(State.wipe_same s ids).length, h]
+
+theorem StablePublic.begin_seats (s : State) : (begin s).seats rs = s.seats rs := by
+  unfold begin
+  rw [State.wipe_seats, State.refresh_seats, State.mapEffects_seats]
+
+theorem StablePublic.endBoundary_seats (s : State) : (endBoundary s).seats rs = s.seats rs :=
+  State.mapEffects_seats ..
+
+theorem StablePublic.select_seats (s : State) (p : Nat) : (select s p).seats rs = s.seats rs := rfl
+
 end Energy
 
 end Dnd

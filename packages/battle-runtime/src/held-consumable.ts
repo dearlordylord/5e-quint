@@ -78,6 +78,14 @@ const HeldConsumableTimedEffectSchema = Schema.Union([
     actionRestriction:
       AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
   }),
+  Schema.Struct({
+    /** Gaseous Form, which its creature can end with a Bonus Action. */
+    kind: Schema.Literal("mistCloudForm"),
+    hoverSpeedFeet: MovementFeet,
+    damageResistances: Schema.NonEmptyArray(DamageTypeSchema),
+    conditionImmunities: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+    savingThrowAdvantages: Schema.NonEmptyArray(AbilitySchema),
+  }),
 ]);
 export type HeldConsumableTimedEffect =
   typeof HeldConsumableTimedEffectSchema.Type;

@@ -40,6 +40,7 @@ const RUNTIME_NEEDS = {
   endTurn: null,
   endConcentration: null,
   endOngoingFeature: null,
+  endMistCloudFormWithBonusAction: null,
   startSpellCasting: null,
   continueSpellCasting: null,
   move: null,

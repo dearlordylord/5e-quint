@@ -40,6 +40,8 @@ import {
   type BattleInterruptProcedureSelection,
 } from "./battle-state-execution.ts";
 import { discoverBattleActs } from "./battle-act-composition.ts";
+import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
+import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
 import type {
   BattleFill,
@@ -267,6 +269,34 @@ const taken = (
       procedureRef: subject.procedureRef,
       fills: [],
     };
+  if (subject.command === "releaseReadiedAttack") {
+    // The window offers a release at each creature in reach.
+    const { firstTarget = targetId } = at.play.answers;
+    const readied = attackActionOptionsForActor(
+      at.session.state,
+      subject.reactorId,
+    ).find(({ procedureRef }) => procedureRef === subject.procedureRef);
+    if (readied === undefined) throw new Error("Expected the readied attack.");
+    return {
+      kind: "releaseReadiedAttack",
+      targetId: firstTarget,
+      procedureRef: subject.procedureRef,
+      fills: [
+        {
+          kind: "targetSpatialFacts",
+          holeId: ATTACK_TARGET_HOLE_ID,
+          spatialFacts: [
+            attackTargetDistanceSpatialFact(
+              subject.reactorId,
+              firstTarget,
+              attackExecutionSelectionForOption(readied),
+              movementFeet(5),
+            ),
+          ],
+        },
+      ],
+    };
+  }
   if (subject.command !== "retaliationAttack")
     throw new Error(`Unexpected Reaction ${subject.command}.`);
   const selection = attackExecutionSelectionForSubjectForTest(

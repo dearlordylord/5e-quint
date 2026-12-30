@@ -47,6 +47,11 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  catalogStatBlocks,
+  POLYMORPH,
+  polymorphed,
+} from "./polymorph.test-support.ts";
+import {
   resilientSphereCast,
   resilientSphereUnitId,
 } from "./resilient-sphere.test-support.ts";
@@ -86,24 +91,29 @@ const blinkUnitId = "blink";
 
 /** The foe has a spell for each of its turns in a long fight. */
 const CASTING_FOE: SteedBattle = {
-  targetSpellcasting: wizardSpellcasting({
-    preparedSpells: [
-      commandUnitId,
-      thunderwaveUnitId,
-      gaseousFormUnitId,
-      resilientSphereUnitId,
-      dimensionDoorUnitId,
-    ].map((unitId) => spellRecord(unitId)),
-    spellSlots: [
-      { spellLevel: 1, count: 4 },
-      { spellLevel: 2, count: 4 },
-      { spellLevel: 3, count: 1 },
-      { spellLevel: 4, count: 4 },
-    ],
-  }),
+  targetSpellcasting: {
+    ...wizardSpellcasting({
+      preparedSpells: [
+        commandUnitId,
+        thunderwaveUnitId,
+        gaseousFormUnitId,
+        resilientSphereUnitId,
+        dimensionDoorUnitId,
+        POLYMORPH,
+      ].map((unitId) => spellRecord(unitId)),
+      spellSlots: [
+        { spellLevel: 1, count: 4 },
+        { spellLevel: 2, count: 4 },
+        { spellLevel: 3, count: 1 },
+        { spellLevel: 4, count: 5 },
+      ],
+    }),
+    shapeShiftStatBlocks: catalogStatBlocks,
+  },
 };
 export const besideSteedAndCaster = (): BattlePlay => besideSteed(CASTING_FOE);
-/** The caster's turn beside its steed, once it has cast Blink. */
+
+/** A Small caster's turn beside its steed, once it has cast Blink. */
 export function blinkingBesideSteedAndCaster(): BattlePlay {
   const play = nextRound(
     besideSteed({
@@ -118,7 +128,7 @@ export function blinkingBesideSteedAndCaster(): BattlePlay {
     }),
   );
   return begun(
-    play,
+    withCreature(play, riderId, (rider) => ({ ...rider, size: "small" })),
     spellAct({ session: play.session, spellId: blinkUnitId, slotLevel: 3 }),
   );
 }
@@ -191,6 +201,13 @@ export const enclosed = (
   targetId: CombatantId,
 ): BattlePlay =>
   openedPlay(resilientSphereCast(session, targetId, "failed", spellTargetId));
+
+/** A Beast of Challenge Rating 0 that is larger than a Small rider. */
+export const HYENA = "stat_block_hyena";
+
+/** The foe's Polymorph, against which the steed fails its save. */
+export const steedMadeBeast = ({ session }: BattlePlay): BattlePlay =>
+  openedPlay(polymorphed(session, HYENA, steedId, spellTargetId));
 
 /** Dimension Door of whoever's turn it is, which brings a willing creature. */
 export const broughtAlong = (

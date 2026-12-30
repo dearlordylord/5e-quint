@@ -15,6 +15,8 @@
 //   "If an effect increases or decreases your Speed for a time, any special
 //   speed you have increases or decreases by an equal amount for the same
 //   duration."
+// - .references/srd-5.2.1/rules-glossary.md#Shape-Shifting: "You revert to your
+//   true form if you die."
 // - .references/srd-5.2.1/spells.md, "Dispel Magic": "Any ongoing spell of
 //   level 3 or lower on the target ends. For each ongoing spell of level 4 or
 //   higher on the target, make an ability check using your spellcasting ability
@@ -76,6 +78,8 @@ module spellMistCloudForm {
 
   type FormEnd =
     | DropsToZeroHitPoints(str)
+    // A creature that took the form at 0 Hit Points can die without dropping.
+    | Dies(str)
     | EndsOwnForm(str)
     // An effect that returns a shape-shifter to its true form (Moonbeam).
     | ReturnsToTrueForm(str)
@@ -92,6 +96,7 @@ module spellMistCloudForm {
   pure def afterFormEnd(casting: Casting, end: FormEnd): Casting =
     match end {
       | DropsToZeroHitPoints(creature) => endedOn(casting, creature)
+      | Dies(creature) => endedOn(casting, creature)
       | EndsOwnForm(creature) => endedOn(casting, creature)
       | ReturnsToTrueForm(creature) => endedOn(casting, creature)
       | Dispelled(creature) => endedOn(casting, creature)

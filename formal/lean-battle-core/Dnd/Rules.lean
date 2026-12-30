@@ -1100,17 +1100,266 @@ theorem endTurn_waits (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.st
   unfold settle unwindTurn; rw [ho']; dsimp only
   rw [show (endTurn rs s).stack = f :: rest from hf, unwind_hole hn']; simp [endTurn]
 
+
+def State.AdjacentTurn (s : State) (p : Nat) : Prop :=
+  (p = s.turn + 1 ∧ p < s.order.length) ∨ (s.turn + 1 = s.order.length ∧ p = 0)
+
+instance (s : State) (p : Nat) : Decidable (s.AdjacentTurn p) :=
+  inferInstanceAs (Decidable ((_ ∧ _) ∨ (_ ∧ _)))
+
+private theorem adjacent_next {s : State} {p : Nat} (h : s.AdjacentTurn p)
+    (ha : s.actsAt p = true) : s.nextTurn? = some p := by
+  unfold State.nextTurn?
+  simp only [Option.or_eq_some_iff, List.find?_range'_eq_some,
+    List.find?_range'_eq_none, List.find?_range_eq_some, List.mem_range'_1, List.mem_range,
+    Bool.not_eq_true']
+  rcases h with ⟨rfl,hlt⟩ | ⟨hl,rfl⟩
+  · left; exact ⟨ha, by omega, by omega⟩
+  · right; exact ⟨by omega, ha, by omega, by omega⟩
+
+private theorem adjacent_skipped {s : State} {p : Nat} (h : s.AdjacentTurn p) :
+    s.skipped p = [] := by
+  rcases h with ⟨rfl,hlt⟩ | ⟨hl,rfl⟩
+  · simp [State.skipped]
+  · simp [State.skipped,hl]
+
+private theorem adjacent_itinerary {s : State} {p : Nat} (h : s.AdjacentTurn p) :
+    ∃ ps, StablePublic.itinerary s = p :: ps := by
+  rcases h with ⟨rfl,hlt⟩ | ⟨hl,rfl⟩
+  · unfold StablePublic.itinerary
+    rw [List.range_eq_range', List.drop_range']
+    have hn : s.order.length - (s.turn + 1) = (s.order.length - (s.turn + 2)) + 1 := by omega
+    rw [hn,List.range'_succ]
+    exact ⟨List.range' (s.turn + 2) (s.order.length - (s.turn + 2)) ++
+      (List.range' 0 s.order.length).take (s.turn + 1), by simp [Nat.add_assoc]⟩
+  · unfold StablePublic.itinerary
+    have hd : (List.range (s.turn + 1)).drop (s.turn + 1) = [] := by simp
+    have ht : (List.range (s.turn + 1)).take (s.turn + 1) = List.range (s.turn + 1) := by simp
+    rw [←hl,hd,ht,List.nil_append,List.range_succ_eq_map]
+    exact ⟨_,rfl⟩
+
+private theorem state_eq_of_fields {a b : State}
+    (hr : a.roster = b.roster) (ho : a.order = b.order) (ht : a.turn = b.turn)
+    (hn : a.round = b.round) (hs : a.stack = b.stack) (he : a.ending = b.ending)
+    (hh : a.heard = b.heard) (hw : a.winner = b.winner) : a = b := by
+  cases a; cases b; simp_all
+
+private theorem passTurn_begin {s : State} {p : Nat} (hn : s.nextTurn? = some p)
+    (hk : s.skipped p = []) :
+    StablePublic.begin (StablePublic.select (StablePublic.endBoundary s) p) = s.passTurn := by
+  let m := ((s.mapEffects (tickAll (s.boundaries p))).refresh (s.skipped p)).wipe
+    (s.skipped p ++ (s.order[p]?).toList)
+  have hm : s.SameBody m := ((s.mapEffects_same _).trans (State.refresh_same _ _)).trans
+    (State.wipe_same _ _)
+  have hn' : m.nextTurn? = some p := by
+    rw [←hn]; unfold State.nextTurn?
+    rw [show m.actsAt = s.actsAt from funext hm.actsAt, hm.turn, hm.order]
+  obtain ⟨id,c,hid,hc,ha,he⟩ := advanceTurn_of_next hn'
+  have hp : s.order[p]? = some id := hid
+  have hs : s.passTurn =
+      (StablePublic.select m p).updateCreature id Creature.refreshBudget := by
+    rw [State.passTurn,hn]
+    exact he
+  apply state_eq_of_fields
+  · apply List.ext_getElem?; intro j
+    change (StablePublic.begin (StablePublic.select (StablePublic.endBoundary s) p)).creature? j =
+      s.passTurn.creature? j
+    rw [passTurn_creature? hn]
+    simp only [StablePublic.begin, State.wipe_creature?, State.refresh_creature?,
+      State.mapEffects_creature?]
+    have hab : (StablePublic.select (StablePublic.endBoundary s) p).actorId? = s.order[p]? := rfl
+    have hcb : (StablePublic.select (StablePublic.endBoundary s) p).creature? j =
+        (StablePublic.endBoundary s).creature? j := rfl
+    rw [hab,hcb]
+    simp only [StablePublic.endBoundary, State.mapEffects_creature?, Option.map_map]
+    simp only [State.boundaries,hk,hp,List.flatMap_nil,List.nil_append,List.append_nil,
+      Option.toList_some,List.not_mem_nil,false_or,Option.some.injEq,List.mem_singleton]
+    congr 1; funext x
+    simp only [Function.comp, tickAll, List.foldl_append]
+    by_cases hj : j = id
+    · subst hj; simp only [eq_self,ite_true]
+      unfold Creature.refreshBudget Creature.renewed Creature.fresh TurnBudget.fresh
+      split <;> rfl
+    · simp only [hj, Ne.symm hj, ite_false]
+      unfold Creature.renewed
+      split <;> rfl
+  all_goals rw [hs] <;> rfl
+
+private theorem phaseFrames_of_acts {rs : RuleSet} {s : State}
+    (h : s.actsAt s.turn = true) : StablePublic.phaseFrames rs s = startFrames rs s := by
+  obtain ⟨a,c,ha,hc,hact⟩ := State.actsAt_iff.mp h
+  have ha' : s.actorId? = some a := ha
+  cases hl : c.life with
+  | alive =>
+    simp [StablePublic.phaseFrames, startFrames, State.saveDue, ha', State.lifeOf, hc, hl]
+  | dead => simp [Creature.acts, hl] at hact
+  | dying =>
+    have hs : c.stable = false := by simpa [Creature.acts,hl] using hact
+    simp [StablePublic.phaseFrames, startFrames, State.saveDue, ha', State.lifeOf, hc, hl,
+      Frame.need, need, RuleSet.holds, hs]
+
+private theorem acts_not_dead {s : State} (h : s.actsAt s.turn = true) :
+    s.lifeOf (s.actorId?.getD 0) ≠ .dead := by
+  obtain ⟨a,c,ha,hc,hact⟩ := State.actsAt_iff.mp h
+  have ha' : s.actorId? = some a := ha
+  simp only [ha', Option.getD_some, State.lifeOf, hc, Option.map_some, Option.getD_some]
+  cases hl : c.life <;> simp_all [Creature.acts]
+
+private theorem adjacent_enter {rs : RuleSet} {s : State} {p : Nat}
+    (hwf : s.WF) (ho : s.outcome? = none)
+    (hn : s.nextTurn? = some p) (hk : s.skipped p = []) :
+    StablePublic.enter rs (StablePublic.select (StablePublic.endBoundary s) p) = nextTurn rs s := by
+  unfold StablePublic.enter
+  rw [passTurn_begin hn hk]
+  dsimp only
+  rw [phaseFrames_of_acts (State.advance_acts hwf ho)]
+  rfl
+
+private theorem adjacent_visit {rs : RuleSet} {s : State} {p : Nat}
+    (hrs : rs.WF) (hwf : s.WF) (ho : s.outcome? = none)
+    (hp : s.AdjacentTurn p) (ha : s.actsAt p = true) :
+    ∃ why, StablePublic.visit rs (StablePublic.endBoundary s) p =
+      .stopped why (nextTurn rs s) := by
+  have hn := adjacent_next hp ha
+  have hk := adjacent_skipped hp
+  have hlt := State.actsAt_lt ha
+  have hb : (StablePublic.select (StablePublic.endBoundary s) p).actsAt
+      (StablePublic.select (StablePublic.endBoundary s) p).turn = true := by
+    change (StablePublic.endBoundary s).actsAt p = true
+    rw [(StablePublic.endBoundary_same s).actsAt,ha]
+  have hd := acts_not_dead hb
+  have henter := adjacent_enter (rs := rs) hwf ho hn hk
+  obtain ⟨hsame,hw,hframes,hhole⟩ := nextTurn_spec hrs hwf ho
+  have hord : (nextTurn rs s).order = (StablePublic.endBoundary s).order := by
+    rw [hsame.order,State.passTurn_order]; rfl
+  have hout : (nextTurn rs s).outcome? = none := by
+    rw [hsame.outcome?,State.passTurn_outcome?,ho]
+  have he : (StablePublic.endBoundary s).outcome? = none :=
+    (StablePublic.endBoundary_same s).outcome?.trans ho
+  unfold StablePublic.visit
+  rw [he]
+  simp only [show p < (StablePublic.endBoundary s).order.length from hlt, ite_true]
+  simp only [hd]
+  rw [henter]
+  simp only [hord,hout]
+  by_cases hstack : (nextTurn rs s).stack = []
+  · have hlive : (nextTurn rs s).aliveAt (nextTurn rs s).turn = true := by
+      have hh := hhole
+      simp only [State.AtHole,hstack] at hh
+      exact hh.2
+    exact ⟨.living,by simp [hstack,hlive]⟩
+  · exact ⟨.startPending,by simp [hstack]⟩
+
+private theorem adjacent_advance {rs : RuleSet} {s : State} {p : Nat}
+    (hrs : rs.WF) (hwf : s.WF) (ho : s.outcome? = none)
+    (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none)
+    (hp : s.AdjacentTurn p) (ha : s.actsAt p = true) :
+    (StablePublic.advance rs s).state = nextTurn rs s := by
+  obtain ⟨ps,hps⟩ := adjacent_itinerary hp
+  obtain ⟨why,hvisit⟩ := adjacent_visit hrs hwf ho hp ha
+  simp only [StablePublic.advance,hs,he,hw,and_self,ite_true,hps,StablePublic.scan,hvisit]
+
+theorem StablePublic.advance_adjacent {rs : RuleSet} {s : State} {p : Nat}
+    (hrs : rs.WF) (hwf : s.WF) (ho : s.outcome? = none)
+    (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none)
+    (hp : s.AdjacentTurn p) (ha : s.actsAt p = true) :
+    (StablePublic.advance rs s).state = nextTurn rs s :=
+  adjacent_advance hrs hwf ho hs he hw hp ha
+
 /-- With nothing due at its end, and nobody who could take a legendary action, the turn passes at
-once. -/
+once, visiting quiet turns up to the next question or living actor. -/
 theorem endTurn_passes (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.stack = [])
     (hf : (endTurn rs s).stack = []) :
-    step rs s (.command .endTurn) = .ok (nextTurn rs { s with ending := true, heard := {} }) := by
+    step rs s (.command .endTurn) =
+      .ok (StablePublic.advance rs { s with ending := true, heard := {} }).state := by
   rw [endTurn_accepted hw hs]
   have ho' : (endTurn rs s).outcome? = none := ho
   have he : endTurn rs s = { s with ending := true, heard := {} } := by
     have : endTurn rs s = { s with stack := (endTurn rs s).stack, ending := true, heard := {} } := rfl
     rw [this, hf, ← hs]
   unfold settle unwindTurn; rw [ho', hf]; simp [he, unwind, unwindWith, hs]
+
+
+theorem endTurn_passes_nextTurn (hrs : rs.WF) (hwf : s.WF)
+    (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.stack = [])
+    (hf : (endTurn rs s).stack = []) {p : Nat}
+    (hp : s.AdjacentTurn p) (ha : s.actsAt p = true) :
+    step rs s (.command .endTurn) = .ok (nextTurn rs { s with ending := true, heard := {} }) := by
+  rw [endTurn_passes hw ho hs hf]
+  have hwf' : ({ s with ending := true, heard := {} } : State).WF :=
+    ⟨hwf.roster_wf,hwf.order_perm,hwf.turn_lt,hwf.roster_ne⟩
+  rw [adjacent_advance hrs (s := { s with ending := true, heard := {} }) hwf' ho hs rfl hw hp ha]
+
+private def adjacentLiving (t : Team) : Creature :=
+  { team := t, type := .humanoid, level := 1,
+    abilities := { str := 10, dex := 10, con := 10, int := 10, wis := 10, cha := 10 },
+    maxHp := 10, hp := 10, armorClass := 10,
+    weapon := { diceCount := 1, diceSides := 4, ability := .str, damageType := .bludgeoning } }
+
+private theorem adjacentLiving_wf (t : Team) : (adjacentLiving t).WF := by
+  constructor <;> simp [adjacentLiving]
+
+private def adjacentPair : State :=
+  { roster := [adjacentLiving .party,adjacentLiving .foes],order := [0,1],turn := 1 }
+
+private theorem adjacentPair_wf : adjacentPair.WF := by
+  constructor
+  · intro c hc
+    simp [adjacentPair] at hc
+    rcases hc with rfl | rfl <;> exact adjacentLiving_wf _
+  · decide
+  · decide
+  · decide
+
+private def adjacentDying : State :=
+  { roster := [{adjacentLiving .party with hp := 0,life := .dying},
+      {adjacentLiving .party with hp := 0,life := .dying,deathSaves := {passed := 3}},
+      adjacentLiving .party,adjacentLiving .foes], order := [0,1,2,3],turn := 3 }
+
+private theorem adjacentDying_wf : adjacentDying.WF := by
+  constructor
+  · intro c hc
+    simp [adjacentDying] at hc
+    rcases hc with rfl | rfl | rfl | rfl
+    · constructor <;> simp [adjacentLiving]
+    · constructor <;> simp [adjacentLiving]
+    · exact adjacentLiving_wf _
+    · exact adjacentLiving_wf _
+  · decide
+  · decide
+  · decide
+
+theorem endTurn_passes_nextTurn_domain_nonempty :
+    ∃ s : State, s.WF ∧ s.Ready ({} : RuleSet) ∧ s.winner = none ∧ s.outcome? = none ∧
+      s.stack = [] ∧ (endTurn ({} : RuleSet) s).stack = [] ∧ s.AdjacentTurn 0 ∧
+      s.actsAt 0 = true ∧ s.aliveAt 0 = true ∧
+      step ({} : RuleSet) s (.command .endTurn) =
+        .ok (nextTurn ({} : RuleSet) { s with ending := true,heard := {} }) := by
+  refine ⟨adjacentPair,adjacentPair_wf,?_,by decide,by decide,by decide,by decide,
+    by decide,by decide,by decide,?_⟩
+  · apply State.Ready.pending
+    · exact ⟨adjacentPair_wf,by decide,by simp [adjacentPair]⟩
+    · rfl
+    · change false = false ∧ true = true
+      exact ⟨rfl,rfl⟩
+  · exact endTurn_passes_nextTurn (by decide) adjacentPair_wf (by decide) (by decide)
+      (by decide) (by decide) (p := 0) (by decide) (by decide)
+
+theorem endTurn_passes_nextTurn_unstable_domain :
+    ∃ s : State, s.WF ∧ s.Ready ({} : RuleSet) ∧ s.winner = none ∧ s.outcome? = none ∧
+      s.stack = [] ∧ (endTurn ({} : RuleSet) s).stack = [] ∧ s.AdjacentTurn 0 ∧
+      s.actsAt 0 = true ∧ s.aliveAt 0 = false ∧ s.actsAt 1 = false ∧
+      step ({} : RuleSet) s (.command .endTurn) =
+        .ok (nextTurn ({} : RuleSet) { s with ending := true,heard := {} }) := by
+  refine ⟨adjacentDying,adjacentDying_wf,?_,by decide,by decide,by decide,by decide,
+    by decide,by decide,by decide,by decide,?_⟩
+  · apply State.Ready.pending
+    · exact ⟨adjacentDying_wf,by decide,by simp [adjacentDying]⟩
+    · rfl
+    · change false = false ∧ true = true
+      exact ⟨rfl,rfl⟩
+  · exact endTurn_passes_nextTurn (by decide) adjacentDying_wf (by decide) (by decide)
+      (by decide) (by decide) (p := 0) (by decide) (by decide)
 
 /-- What is due at the start of a turn comes before the first command of that turn. A Death
 Saving Throw is the first of it, see `nextTurn_save`. -/

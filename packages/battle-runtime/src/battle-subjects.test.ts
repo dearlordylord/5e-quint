@@ -200,6 +200,7 @@ describe("BattleSubject identity", () => {
           "runtime-command-held-wand",
         ),
       },
+      endMistCloudFormWithBonusAction: {},
       consumeHeldPotion: {
         instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
           "runtime-command-held-potion",

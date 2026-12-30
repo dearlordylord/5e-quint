@@ -67,9 +67,9 @@ theorem dying_turn (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
     (hstep : step rs s (.d20 first second extra) = .ok s') :
     ((d20Total (rs.contribution c).deathModes.resolve first second).val = 20 → s'.stack = [] ∧ s'.actorId? = some t ∧
       ∃ d, s'.creature? t = some d ∧ d.life = .alive ∧ d.hp = 1) ∧
-    ((d20Total (rs.contribution c).deathModes.resolve first second).val ≠ 20 → s' = nextTurn rs (endTurn rs
+    ((d20Total (rs.contribution c).deathModes.resolve first second).val ≠ 20 → s' = (StablePublic.advance rs (endTurn rs
       { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with
-        stack := [] } s.heard)) := by
+        stack := [] } s.heard)).state) := by
   let u := s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra)
   have hcu : u.creature? t = some (c.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) := State.updateCreature_read hc _
   have hout := Creature.deathSave_outcome hwc hl hs (d20Total (rs.contribution c).deathModes.resolve first second) extra
@@ -118,7 +118,7 @@ theorem dying_turn (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
       unwind rs e.stack e else v) = _
     simp [he', hendUnwind]
   have hset : settle rs { u with stack := [.proc { source := t, target := t } []] } =
-      if u.aliveAt u.turn = false then nextTurn rs e else v := by
+      if u.aliveAt u.turn = false then (StablePublic.advance rs e).state else v := by
     unfold settle
     rw [show ({ u with stack := [.proc { source := t, target := t } []] } : State).outcome? = none from hu]
     dsimp only
@@ -144,6 +144,49 @@ theorem dying_turn (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
     have hdown : u.aliveAt u.turn = false := by
       rw [← Bool.not_eq_true]; exact fun h => h20 (hout.1.mp (hal.mp h))
     rw [ite_eq_left hdown]
+
+theorem dying_turn_nextTurn (hrs : rs.WF) (hr : s.Ready rs) (hw : s.winner = none) {t : CreatureId}
+    (ha : s.actorId? = some t) (hc : s.creature? t = some c) (hwc : c.WF)
+    (hl : c.life = .dying) (hs : c.stable = false) (he : s.ending = false)
+    (hstack : s.stack = [.proc { source := t, target := t } [{ op := .deathSave }]])
+    (hquiet : ∀ r ∈ rs.reactions, r.trigger ≠ .turnStarts)
+    {first : D20} {second : Option D20} {extra : Int}
+    (hquietEnd : (endTurn rs
+      { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with stack := [] }
+      s.heard).stack = [])
+    (hstep : step rs s (.d20 first second extra) = .ok s') {p : Nat}
+    (hAdjacent : (endTurn rs
+      {s.updateCreature t (·.deathSave
+        (d20Total (rs.contribution c).deathModes.resolve first second) extra) with stack := []}
+      s.heard).AdjacentTurn p)
+    (hActs : (endTurn rs
+      {s.updateCreature t (·.deathSave
+        (d20Total (rs.contribution c).deathModes.resolve first second) extra) with stack := []}
+      s.heard).actsAt p = true) :
+    ((d20Total (rs.contribution c).deathModes.resolve first second).val = 20 → s'.stack = [] ∧ s'.actorId? = some t ∧
+      ∃ d, s'.creature? t = some d ∧ d.life = .alive ∧ d.hp = 1) ∧
+    ((d20Total (rs.contribution c).deathModes.resolve first second).val ≠ 20 → s' = nextTurn rs (endTurn rs
+      { s.updateCreature t (·.deathSave (d20Total (rs.contribution c).deathModes.resolve first second) extra) with
+        stack := [] } s.heard)) := by
+  obtain ⟨h20,hdown⟩ := dying_turn hr hw ha hc hwc hl hs he hstack hquiet hquietEnd hstep
+  refine ⟨h20,fun hnot20 => ?_⟩
+  let u := s.updateCreature t (·.deathSave
+    (d20Total (rs.contribution c).deathModes.resolve first second) extra)
+  let e := endTurn rs {u with stack := []} s.heard
+  have huwf : u.WF := hr.wf.updateCreature t fun _ h => Creature.deathSave_wf h _ _
+  have hewf : e.WF := ⟨huwf.roster_wf,huwf.order_perm,huwf.turn_lt,huwf.roster_ne⟩
+  have huo : u.outcome? = none := by
+    obtain ⟨hp,hf⟩ := State.outcome?_eq_none.mp (Ready.undecided hr hw)
+    have keep : ∀ x, s.teamAlive x = true → u.teamAlive x = true := by
+      intro x hx
+      obtain ⟨j,y,hy,hty,hly⟩ := State.teamAlive_iff.mp hx
+      have hj : j ≠ t := by rintro rfl; cases hy.symm.trans hc; rw [hl] at hly; cases hly
+      exact State.teamAlive_iff.mpr ⟨j,y,by rwa [State.updateCreature_ne _ _ _ hj],hty,hly⟩
+    exact State.outcome?_eq_none.mpr ⟨keep _ hp,keep _ hf⟩
+  have heo : e.outcome? = none := huo
+  have hew : e.winner = none := hw
+  have hbridge := StablePublic.advance_adjacent hrs hewf heo hquietEnd rfl hew hAdjacent hActs
+  exact (hdown hnot20).trans hbridge
 
 /-- SRD "Damage at 0 Hit Points": any damage to a dying creature is a failed save, two from
 a Critical Hit, and ends being Stable. The third failure kills. -/
