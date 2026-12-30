@@ -9990,58 +9990,53 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
-export type BattleUnitFeatureSavingThrowOutcomeHole =
-  BattleDamageTakenReactionRequests & {
-    readonly holeInstanceKey: HoleInstanceKey;
-    readonly holeId: BattleHoleId;
-    readonly kind: "savingThrowOutcome";
-    readonly label: string;
-    readonly ability: Ability;
-    readonly dc: DcSource;
-    readonly targetIds: readonly CombatantId[];
-    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
-    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
-    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
-    readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
-    readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
-    readonly heroicInspirationRerolls?: readonly [
-      BattleHeroicInspirationRerollOption,
-    ];
-    readonly failedSavingThrowRerolls?: readonly [
-      BattleFailedSavingThrowRerollOption,
-    ];
-    readonly failedSavingThrowSuccesses?: readonly [
-      BattleFailedSavingThrowSuccessOption,
-    ];
-    readonly bardicInspirationDice?: readonly [
-      BattleBardicInspirationDieOption,
-    ];
-    readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
-    readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
-  } & (
-      | {
-          readonly areaInput: {
-            readonly kind: "areaMembership";
-            readonly originAnchorId: CombatantId;
-            readonly shapeChoices: Extract<
-              UnitFeatureProcedureExecution,
-              { readonly kind: "attackActionAreaSaveDamageReplacement" }
-            >["breath"]["area"]["shapeChoice"];
-          };
-          readonly targetSpatialFactRequest?: never;
-        }
-      | {
-          readonly areaInput?: never;
-          readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
-          /** Present when the feature's targets are creatures its user sees. */
-          readonly targetSightRequest?: BattleTargetSightRequest;
-        }
-      | {
-          readonly areaInput?: never;
-          readonly targetSpatialFactRequest?: never;
-        }
-    );
+export type BattleUnitFeatureSavingThrowOutcomeHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "savingThrowOutcome";
+  readonly label: string;
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly targetIds: readonly CombatantId[];
+  readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+  readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
+  readonly heroicInspirationRerolls?: readonly [
+    BattleHeroicInspirationRerollOption,
+  ];
+  readonly failedSavingThrowRerolls?: readonly [
+    BattleFailedSavingThrowRerollOption,
+  ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
+  ];
+  readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
+  readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
+  readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
+} & (
+  | {
+      readonly areaInput: {
+        readonly kind: "areaMembership";
+        readonly originAnchorId: CombatantId;
+        readonly shapeChoices: Extract<
+          UnitFeatureProcedureExecution,
+          { readonly kind: "attackActionAreaSaveDamageReplacement" }
+        >["breath"]["area"]["shapeChoice"];
+      };
+      readonly targetSpatialFactRequest?: never;
+    }
+  | {
+      readonly areaInput?: never;
+      readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
+      /** Present when the feature's targets are creatures its user sees. */
+      readonly targetSightRequest?: BattleTargetSightRequest;
+    }
+  | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
+);
 /**
  * The target evidence a feature's saving throw hole asks the table for: each
  * target visible and within range, or only within range.

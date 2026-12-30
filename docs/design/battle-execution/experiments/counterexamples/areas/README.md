@@ -7,10 +7,6 @@ The breaks are at the edges: a turn that ends in two areas, a familiar that
 leaves the battle while something is still open, and Hit Points read once for
 everybody.
 
-Violation 7 has been repaired since, and [what that repair showed](#violation-7-the-damage-was-shared-and-the-questions-were-not)
-changes how to look for the next one. The rest of this record describes the
-search as it was run, before the repair.
-
 Base: `5155aac409`. Layer: Battle Runtime, played through the host transaction
 (`settleBattleRuntimeTransaction`). Quint and MCP play were not run. Seven rules
 are broken. Each fails the same way live and when every pause is saved and
@@ -96,7 +92,7 @@ These are from reading, except where a test is named.
 | An end-of-turn save is itself the End Turn                  | 1          | `movableZoneSave` and `persistentAreaSaveConditionSave` go on into `resolveDelegatedEndTurnCommand`. Spirit Guardians' save doesn't, so it can come before Moonbeam's (a lawful scene)                                               |
 | Every target's damage is worked out on the state before any | 4          | `spells-resolve-save-gates.ts` and `spells-resolve-prepared-slot.ts` fix the amounts and then apply them in turn                                                                                                                     |
 | A push is checked and then dropped                          | 3          | `creaturePushes` in `spells-resolve-save-gates.ts` is validated only                                                                                                                                                                 |
-| A procedure deals shared damage without its questions       | 7          | `applyUnitFeatureAreaDamageEntries` in `unit-features.ts`, as it was then                                                                                                                                                            |
+| A procedure with its own damage code leaves a question out  | 7          | `resolveAttackActionAreaSaveDamageReplacementUnitFeature` in `unit-features.ts`                                                                                                                                                      |
 | The Reaction to damage doesn't look at the source's life    | 6          | `damage-taken-reaction-trigger-match.ts`                                                                                                                                                                                             |
 
 A steed is the contrast for the first cause. `summoned-creature-departure.ts`
@@ -112,62 +108,6 @@ lets it leave only when no procedure is open, and the scene with it is right.
   Resistance.
 
 A search of the tracker found nothing for 1, 2, 5 and 6.
-
-## Violation 7: the damage was shared, and the questions were not
-
-This record first said that the Breath Weapon had damage code of its own. It
-didn't. Its Hit Points were taken by the shared procedure, which also counted
-Temporary Hit Points, Resistance, Massive Damage and Warding Bond's share. The
-caller has to ask what the damage asks and hand the answers over, and this one
-handed over none. The shared procedure took silence for "nothing was asked".
-
-```text
-Breath, 8 damage, Orc at 5 Hit Points      asked                  Orc
-Before   save, roll, damage                -                      0, dying
-Now      save, roll, choice, damage        1 Hit Point or 0       as chosen
-```
-
-So a search for code that writes Hit Points finds nothing here, and a search for
-callers that leave the answers out finds it at once. The same procedure dealt the
-damage of Land's Aid (Druid 3) and Sear Undead (Cleric 5), and the repair covers
-all three. It asks each creature in turn, on what the damage before it left:
-
-- the choice at 0 Hit Points, for damage of its own and for damage it shares;
-- a save to keep Concentration, which was never asked, so that the damage could
-  not end Concentration (#1427);
-- after the use, the Reactions to the damage, such as Hellish Rebuke;
-- Warding Bond by A172, as in violation 4: a caster of the bond who drops first
-  leaves the other without its Resistance.
-
-Scenes: [breath-weapon-damage.test.ts](../../../../../../packages/battle-runtime/src/breath-weapon-damage.test.ts),
-live and restored. Until now no model reached this. Quint had the
-rules of the trait and of the breath as separate cores, and nothing replayed
-either against a battle. A [new model](../../../../../../packages/battle-runtime/battle-runtime-breath-weapon-damage.mbt.qnt)
-imports both, and its replay fails on the old Runtime at the missing choice.
-
-Two guards stand against the next case. A procedure that deals damage through
-`settleAttributedCreatureDamage` now has to say what was answered, or it doesn't
-compile. [A test](../../../../../../packages/battle-runtime/src/hit-point-loss-owners.test.ts)
-finds production code that writes Hit Points anywhere but in the shared
-procedure. Neither sees a caller that states an answer without asking, as the
-next table shows.
-
-### Damage that still leaves a question out
-
-Found by listing every caller of the shared damage procedure with the answers it
-passes. All but the last two were played on the repaired Runtime.
-
-| First level | Shortest scene                                                                                             | Left out                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| 3           | An Orc at 5 Hit Points ends its turn in Moonbeam or beside Flaming Sphere, and fails for 8                 | The choice at 0 Hit Points (#1184)                     |
-| 3           | A Warlock with Hellish Rebuke ends its turn in either, and fails for 8                                     | The Reaction                                           |
-| 3           | Dragon's Breath deals 8 to a Warlock with Hellish Rebuke                                                   | The Reaction. The choice at 0 Hit Points is offered    |
-| 3           | An Orc Cleric at 11 Hit Points warded a Fighter. Burning Hands deals 8 to the Fighter and then the Cleric  | The choice, when its own 8 follows the shared 4        |
-| 3           | A Monk redirects an attack (Deflect Attacks) at an Orc at 5 Hit Points, or at a creature that concentrates | The choice, and the save to keep Concentration (#1427) |
-| 3           | Aid ends on an Orc at 5 Hit Points                                                                         | The choice. This is a loss of Hit Points, not damage   |
-
-The last two come from reading the callers. #1427 has a run of the redirect
-without the Concentration save.
 
 ## Seen, and not counted
 
@@ -233,9 +173,8 @@ an exploratory run had shown the behaviour. The same is true of lawful scenes 2,
 
 In `packages/battle-runtime`:
 
-- `pnpm exec vitest run src/hunt-areas-violations.test.ts` is red on purpose. 28
-  failed when the search ended, with 20 control runs passing. Since the repair of
-  violation 7, 26 fail and 22 pass.
+- `pnpm exec vitest run src/hunt-areas-violations.test.ts` is red on purpose: 28
+  fail, and the 20 control runs pass.
 - `pnpm exec vitest run src/hunt-areas-lawful.test.ts`: 58 runs pass.
 
 ## Not covered
