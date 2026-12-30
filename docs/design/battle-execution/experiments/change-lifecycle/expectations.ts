@@ -293,12 +293,19 @@ export const controls = [
     id: "heroism-absorbs-then-ends/take",
     diverges:
       'after "stab damage dagger": expected "stab: bard Concentration DC 10 fails?", asked "nothing more"',
+    // Added after the first run. The prediction forgot the next turn's Heroism.
+    observed:
+      'after "stab damage dagger": expected "stab: bard Concentration DC 10 fails?", asked "bard replace 1 Temporary Hit Points with 3?"',
   },
   {
     without: "lose Concentration when Incapacitated",
     id: "relentless-concentration/without-relentless",
     diverges:
       'at the end: orc concentration "Bless" instead of none, effects ["Bless"] instead of []',
+    // Added after the first run. The prediction forgot that a creature still
+    // concentrating owes a save.
+    observed:
+      'after "swing damage mace": expected "nothing more", asked "swing: orc Concentration DC 10 fails?"',
   },
   {
     without: "end what Concentration held",
@@ -339,6 +346,7 @@ export const controls = [
   without: string;
   id: string;
   diverges: string;
+  observed?: string;
 }[];
 
 export type Step = (typeof controls)[number]["without"];

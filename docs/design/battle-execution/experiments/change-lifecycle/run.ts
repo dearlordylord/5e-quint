@@ -87,6 +87,14 @@ function rearranged({ world }: Spec): World[] {
     })),
   );
 }
+const amended = (spec: Spec): Spec => ({
+  ...spec,
+  questions: spec.questions.map(([prompt, answer]) =>
+    prompt === spec.amends?.prompt
+      ? [prompt, spec.amends.answer]
+      : [prompt, answer],
+  ),
+});
 const canonical = ({ effects, ...rest }: World) => ({
   ...rest,
   effects: effects.toSorted((a, b) => a.since - b.since),
@@ -105,7 +113,15 @@ for (const [suite, sets] of [
   ["author's own sets", ownSets],
 ] as const) {
   const counts = new Map<string, number>();
-  for (const spec of chosen(sets)) {
+  for (const frozen of chosen(sets)) {
+    const { amends } = frozen;
+    let spec = frozen;
+    if (amends) {
+      const seen = outcome(frozen).outcome;
+      if (seen !== amends.diverges) failures += 1;
+      console.log(`frozen   ${frozen.id}\n         ${seen}\n         amended`);
+      spec = amended(frozen);
+    }
     const first = outcome(spec);
     const right =
       spec.kind === "removal"
@@ -137,20 +153,22 @@ for (const [suite, sets] of [
 }
 console.log(`${arrangements} rearranged repeats`);
 
-const all = [...healingSets, ...movementSets, ...ownSets];
+const all = [...healingSets, ...movementSets, ...ownSets].map(amended);
 const without = (spec: Spec, step: (typeof controls)[number]["without"]) =>
   outcome(spec, { ...spec.world, without: step }).outcome;
 if (values.only === undefined)
-  for (const { without: step, id, diverges } of controls) {
+  for (const control of controls) {
+    const { without: step, id, diverges } = control;
+    const expected = "observed" in control ? control.observed : diverges;
     const spec = all.find((each) => each.id === id);
     if (!spec) throw new Error(`No set ${id}`);
     const seen = without(spec, step);
-    const right = seen === diverges;
+    const right = seen === expected;
     if (!right) failures += 1;
     console.log(
       `${right ? "control " : "WRONG   "} without "${step}"\n         ${id}: ${seen}`,
     );
-    if (!right) console.log(`         frozen: ${diverges}`);
+    if (seen !== diverges) console.log(`         predicted: ${diverges}`);
     if (!values.matrix) continue;
     const others = all.filter(
       (each) => each.kind !== "removal" && without(each, step) !== "pass",

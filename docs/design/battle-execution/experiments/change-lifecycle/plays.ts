@@ -56,6 +56,9 @@ export type Spec = Readonly<{
   facts: (world: World, id: Id) => Readonly<Record<string, unknown>>;
   losses?: Readonly<Record<string, number>>;
   orders?: readonly (readonly string[])[];
+  // One frozen answer contradicts the SRD. The set must fail exactly there, and
+  // pass when only that answer changes.
+  amends?: Readonly<{ prompt: string; answer: unknown; diverges: string }>;
   // Two frozen suites word one Core question differently.
   wording?: (prompt: string) => string;
 }>;
