@@ -27,12 +27,7 @@ export function projectSpellDefinitionRuleFacts(
     ...(castingTime !== null && isLongCastingTime(castingTime)
       ? { longCastingTime: castingTime }
       : {}),
-    ...(spellTargetSelections(mechanics).some(
-      (selection) =>
-        "visibility" in selection && selection.visibility === "caster_can_see",
-    )
-      ? { casterMustSeeTargets: true }
-      : {}),
+    ...casterSightOfTargetsFact(mechanics),
     components: {
       verbal: mechanics.components.v,
       somatic: mechanics.components.s,
@@ -47,6 +42,17 @@ export function projectSpellDefinitionRuleFacts(
     },
     twinnedTargetCount: spellTwinnedTargetCountFacts(mechanics),
   };
+}
+
+function casterSightOfTargetsFact(
+  mechanics: SpellMechanics,
+): Pick<SpellDefinitionRuleFacts, "casterMustSeeTargets"> {
+  return spellTargetSelections(mechanics).some(
+    (selection) =>
+      "visibility" in selection && selection.visibility === "caster_can_see",
+  )
+    ? { casterMustSeeTargets: true }
+    : {};
 }
 
 function spellTwinnedTargetCountFacts(
