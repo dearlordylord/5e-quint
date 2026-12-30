@@ -6,7 +6,7 @@
 // (save DC 15). You can hurl multiple beads, or even the whole necklace, at one
 // time. When you do so, increase the damage of the Fireball by 1d6 for each bead
 // after the first (maximum 12d6)."
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { statBlockId } from "@dnd/shared/game-facts";
 import { DieRollResult, movementFeet, resourceCount } from "@dnd/shared/types";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -61,7 +61,6 @@ import {
   nearId,
   farId,
   instanceId,
-  necklace,
   necklaceSession,
   throws,
   throwOf,

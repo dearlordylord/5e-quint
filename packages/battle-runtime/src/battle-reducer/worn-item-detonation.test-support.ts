@@ -46,7 +46,7 @@ type Seed = Omit<
   "combatantId" | "selectedLoadout"
 >;
 
-export const necklace = (beads: number): WornItem => ({
+const necklace = (beads: number): WornItem => ({
   instanceId,
   unitId: unitId("magic_item_necklace_of_fireballs"),
   benefits: [
