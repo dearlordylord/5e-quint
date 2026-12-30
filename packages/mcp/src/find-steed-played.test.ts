@@ -373,8 +373,7 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
       await table.endTurn();
       await table.endTurn();
       await table.act(
-        ({ summary }) =>
-          summary.startsWith("Ready Scorching Ray for an attack hit."),
+        ({ summary }) => summary === "Ready Fire Bolt for an attack hit.",
         [],
       );
       await table.endTurn();
@@ -385,14 +384,14 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
         noting(questions),
         castsAt(STEED, undefined, { distanceFeet: 30 }),
         hitsCritically,
-        rollsSpellDamage(6, 6, 6, 6),
+        rollsSpellDamage(8, 8, 8, 8),
       ]);
 
-      // The second ray drops the steed, which has 25 Hit Points. The third ray
-      // and the Greatclub have nobody left to strike, and roll nothing.
+      // The bolt drops the steed, which has 25 Hit Points. The Greatclub has
+      // nobody left to strike, and rolls nothing.
       expect(
         questions.filter(({ kind }) => kind === "rolledDice"),
-      ).toHaveLength(2);
+      ).toHaveLength(1);
       expect(creatureOf(dropped, STEED)).toBeUndefined();
       expect(checkpointOf(dropped).currentActorId).toBe(MONSTER);
       expect((await table.acts()).map(({ label }) => label)).not.toContain(
