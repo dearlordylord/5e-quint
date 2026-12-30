@@ -1,7 +1,6 @@
 // The one owner of the refusal of a stray answer: one that came with the choice
 // of a Reaction and answers no question of it.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
-import { tableFactsSaidBy } from "./asked-table-facts.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
 import type {
   BattleFill,
@@ -20,8 +19,9 @@ export const STRAY_REACTION_ANSWER_MESSAGE =
  * refuse every right answer after it.
  *
  * An answer to a question listed with the choice, or to one that is open now, is
- * never stray: it may come before the others. The facts of the table have a
- * check of their own. Once the Reaction is over, nothing is kept.
+ * never stray: it may come before the others. Facts sent without a target have a
+ * check of their own, and may say nothing. Once the Reaction is over, nothing is
+ * kept.
  */
 export function sendsStrayReactionAnswer(input: {
   readonly reaction: BattleSubject;
@@ -45,7 +45,7 @@ export function sendsStrayReactionAnswer(input: {
   return fills.some(
     (fill, index) =>
       !answersFirst(questions, fills, index) &&
-      tableFactsSaidBy(fill).length === 0 &&
+      fill.kind !== "targetSpatialFacts" &&
       stopsAt(stop, resolveWith(fills.filter((_, other) => other !== index))),
   );
 }
