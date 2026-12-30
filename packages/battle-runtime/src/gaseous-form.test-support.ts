@@ -126,6 +126,24 @@ export const turnEnded = (
 ): BattleRuntimeSession =>
   acted(session, commandAct(openedPlay(session), "endTurn"));
 
+/** Each creature that lost its Fly Speed stood on the ground. */
+export function landed(play: BattlePlay): BattlePlay {
+  const act = commandAct(play, "resolveGrantedFlightEnd");
+  return act === undefined
+    ? play
+    : landed(
+        playedThrough(play, act, (hole) => {
+          if (hole.kind !== "grantedFlightEndDisposition")
+            throw new Error(`Unexpected question: ${hole.kind}.`);
+          return {
+            kind: hole.kind,
+            holeId: hole.holeId,
+            value: { kind: "notAloft" },
+          };
+        }),
+      );
+}
+
 /** Names the cast's targets, and says which of them are willing. */
 export function formTargetsFill(
   hole: BattleHole,
@@ -172,13 +190,20 @@ export function gaseousFormCast(
   session: BattleRuntimeSession,
   targetIds: readonly CombatantId[],
   slotLevel = 3,
+  casterId: CombatantId = spellCasterId,
 ) {
   const asked = begun(
     openedPlay(session),
     spellAct({ session, spellId: gaseousFormUnitId, slotLevel }),
   );
   const hole = onlyHole(asked);
-  return { hole, answer: tryAnswer(asked, formTargetsFill(hole, targetIds)) };
+  return {
+    hole,
+    answer: tryAnswer(
+      asked,
+      formTargetsFill(hole, targetIds, targetIds, casterId),
+    ),
+  };
 }
 
 export function castGaseousForm(

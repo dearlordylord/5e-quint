@@ -25,7 +25,6 @@ import {
   commandAct,
   onlyHole,
   openedPlay,
-  playedThrough,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
@@ -61,6 +60,7 @@ import {
 } from "./index.ts";
 import {
   formTargetsFill,
+  landed,
   moonbeamOn,
   sessionWithState,
   turnEnded,
@@ -173,24 +173,6 @@ function required(act: AvailableBattleAct | undefined): AvailableBattleAct {
   if (act === undefined)
     throw new Error("Expected the battle to offer the act.");
   return act;
-}
-
-/** Each creature that lost its Fly Speed stood on the ground. */
-function landed(play: BattlePlay): BattlePlay {
-  const act = commandAct(play, "resolveGrantedFlightEnd");
-  return act === undefined
-    ? play
-    : landed(
-        playedThrough(play, act, (hole) => {
-          if (hole.kind !== "grantedFlightEndDisposition")
-            throw new Error(`Unexpected question: ${hole.kind}.`);
-          return {
-            kind: hole.kind,
-            holeId: hole.holeId,
-            value: { kind: "notAloft" },
-          };
-        }),
-      );
 }
 
 /** Damage takes all its Hit Points, and healing gives them back. */

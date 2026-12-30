@@ -34,6 +34,8 @@
 // - .references/srd-5.2.1/magic-items.md#Potion of Gaseous Form: "you gain the
 //   effect of the Gaseous Form spell for 1 hour (no Concentration required) or
 //   until you end the effect as a Bonus Action."
+// - .references/srd-5.2.1/rules-glossary.md#Shape-Shifting: "You revert to your
+//   true form if you die."
 // - .references/srd-5.2.1/rules-glossary.md#Temporary Hit Points: they don't
 //   add together.
 // - .references/srd-5.2.1/spells.md#Combining Spell Effects.
@@ -154,11 +156,16 @@ module ownedPotionEffectsCore {
     })
   }
 
-  // Dropping to 0 Hit Points ends every form of mist, and nothing else here.
+  // Dropping to 0 Hit Points ends every form of mist, and nothing else here. A
+  // creature that is at 0 Hit Points when it swallows the potion takes the form.
   pure def afterDroppingToZeroHitPoints(recipient: PotionRecipient): PotionRecipient = {
     ...recipient,
     effects: recipient.effects.select(timed => timed.effect != MistForm),
   }
+
+  // Dying ends every form of mist too, also at 0 Hit Points already.
+  pure def afterDying(recipient: PotionRecipient): PotionRecipient =
+    afterDroppingToZeroHitPoints(recipient)
 
   // The creature makes an attack roll, deals damage or casts a spell.
   pure def afterRecipientActs(recipient: PotionRecipient): PotionRecipient = {

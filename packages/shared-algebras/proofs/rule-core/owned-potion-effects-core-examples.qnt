@@ -267,6 +267,7 @@ module ownedPotionEffectsCoreExamples {
       assert(afterDroppingToZeroHitPoints(misty) == untouched),
       assert(afterDroppingToZeroHitPoints(afterSwallowing(misty, flying))
         == afterSwallowing(untouched, flying)),
+      assert(afterDying(misty) == untouched),
       // Attacks and spells end only the Invisible condition.
       assert(afterRecipientActs(misty) == misty),
     }

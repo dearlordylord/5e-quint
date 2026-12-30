@@ -262,15 +262,18 @@ export function battleWithShapeShiftOfAct(
 }
 
 /**
- * The battle without the forms that are over: their creature died or has no
- * Temporary Hit Points left, or their effect ended with the casting. Any
- * procedure can do either, so this runs whenever one stops.
+ * The battle without the forms that are over: their creature died, or a Beast's
+ * has no Temporary Hit Points left, or their effect ended with the casting. Any
+ * procedure can do these, so this runs whenever one stops.
  */
 export function battleWithoutEndedShapeShifts(state: BattleState): BattleState {
   let current = state;
-  for (const { combatantId, trueForm } of state.combatants.values()) {
-    if (trueForm === undefined) continue;
-    current = battleWithSettledShapeShift(current, combatantId);
+  for (const creature of state.combatants.values()) {
+    const { combatantId, trueForm } = creature;
+    if (zeroHpLifecycleIsTerminal(creature))
+      current = battleWithoutMistCloudForms(current, combatantId);
+    if (trueForm !== undefined)
+      current = battleWithSettledShapeShift(current, combatantId);
   }
   return battleWithTurnResourcesOfCurrentForm(
     battleWithGrapplesOfCurrentForms(

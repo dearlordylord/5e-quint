@@ -62,6 +62,7 @@ module spellMistCloudFormExamples {
     val one = { misty: Set("wizard"), concentrating: true }
     all {
       assert(afterFormEnd(both, DropsToZeroHitPoints("fighter")) == one),
+      assert(afterFormEnd(both, Dies("fighter")) == one),
       assert(afterFormEnd(both, EndsOwnForm("fighter")) == one),
       assert(afterFormEnd(both, ReturnsToTrueForm("fighter")) == one),
       assert(afterFormEnd(both, Dispelled("fighter")) == one),
