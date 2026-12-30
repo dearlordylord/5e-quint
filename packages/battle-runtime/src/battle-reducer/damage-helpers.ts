@@ -718,10 +718,19 @@ function availableSpellDamageReductionEffect(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): AvailableSpellDamageReduction | null {
+  // A creature benefits from Resistance once per turn, whichever casting gave
+  // it (spells.md:4632).
+  if (
+    target.activeEffects.some(
+      (candidate) =>
+        candidate.kind === "spellDamageReduction" && candidate.usedThisTurn,
+    )
+  ) {
+    return null;
+  }
   const effectIndex = target.activeEffects.findIndex(
     (candidate) =>
       candidate.kind === "spellDamageReduction" &&
-      !candidate.usedThisTurn &&
       (damageByType.get(candidate.damageType) ?? 0) > 0,
   );
   const effect = target.activeEffects[effectIndex];

@@ -72,11 +72,11 @@ function availableSlashingReduction() {
   const fireAllocation = allocateBattleEffectExecutionRefForCreature({
     owner: targetWithEligibleEffect,
   });
-  const spentAllocation = allocateBattleEffectExecutionRefForCreature({
+  const secondAllocation = allocateBattleEffectExecutionRefForCreature({
     owner: fireAllocation.owner,
   });
   const target = {
-    ...spentAllocation.owner,
+    ...secondAllocation.owner,
     activeEffects: [
       neighboringReductionEffect(
         fireAllocation.effectRef,
@@ -86,10 +86,10 @@ function availableSlashingReduction() {
       ),
       eligibleEffect,
       neighboringReductionEffect(
-        spentAllocation.effectRef,
-        "spent-resistance-caster",
+        secondAllocation.effectRef,
+        "second-resistance-caster",
         "slashing",
-        true,
+        false,
       ),
     ],
   };
@@ -374,6 +374,42 @@ describe("damage reduction helper boundaries", () => {
       reason: "invalidDice",
       message: "filled die roll 5 is outside d4",
     });
+  });
+});
+
+describe("Resistance once per turn", () => {
+  // spells.md:4632, Resistance: "A creature can benefit from this spell only
+  // once per turn." spells.md:254: "the effects of the same spell cast
+  // multiple times don't combine."
+  test("gives one die in a turn, however many castings protect the creature", () => {
+    // The fixture also holds an unused slashing and an unused fire casting.
+    const { target, damageByType, hole } = availableSlashingReduction();
+    const applied = applyAvailableSpellDamageReduction(
+      target,
+      damageByType,
+      damageRollFillWithGroups(hole, [[3]]),
+    );
+    if (applied.tag !== "ok") {
+      throw new Error("Expected the first Resistance die to apply.");
+    }
+    const noDie = (damage: ReadonlyMap<DamageType, number>) => ({
+      tag: "ok",
+      target: applied.target,
+      damageByType: damage,
+      consumption: { kind: "none" },
+    });
+
+    expect(
+      applyAvailableSpellDamageReduction(
+        applied.target,
+        damageByType,
+        undefined,
+      ),
+    ).toEqual(noDie(damageByType));
+    const fire = new Map<DamageType, number>([["fire", 6]]);
+    expect(
+      applyAvailableSpellDamageReduction(applied.target, fire, undefined),
+    ).toEqual(noDie(fire));
   });
 });
 
