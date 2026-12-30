@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 309,
-    "covered": 292,
+    "total": 311,
+    "covered": 294,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 261,
+      "battle": 262,
       "character-creation": 22,
-      "character-sheet": 21,
+      "character-sheet": 22,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 292,
+      "covered": 294,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 282,
+    "total": 283,
     "bySubject": {
       "battle-hole-family": 148,
       "battle-fill-kind": 85,
-      "battle-subject-kind": 49
+      "battle-subject-kind": 50
     },
     "byClassification": {
-      "semantic-frontier": 202,
+      "semantic-frontier": 203,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 80,
       "unsupported-dead-branch": 0
@@ -10137,6 +10137,54 @@
       "title": "Attunement: a Short Rest focused on one owned magic item attunes a character who meets its prerequisites, to three items at most and one copy of each; an unattuned item gives only its nonmagical benefits"
     },
     {
+      "id": "SHEET.ITEM.WEAPON_DAWN_USE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-weapon-dawn-use.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-reset.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["magic-item.thrown-weapon-bolt"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt"
+      ],
+      "reason": "The owned equipment counts how many copies of a weapon have spent their use, never more than are owned. A battle opens with the use left on the first copies it binds, the ones in hand before the others, and settles by writing back how many are spent; it can't give one back. An identified dawn gives every copy its use back once, so a dawn already counted can't restore a use spent after it. A dawn on the sheet does so for every such weapon, and refuses a dawn that already counted.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
+        "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+        "packages/character-sheet-runtime/src/dawn.ts",
+        "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
+        "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Javelin of Lightning"
+      ],
+      "title": "Copies of a magic weapon spend a use in battle and get it back at an identified dawn"
+    },
+    {
       "id": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
       "kind": "projection-scalar",
       "parityWitnesses": [
@@ -10313,6 +10361,7 @@
         "packages/shared-algebras/src/worn-item-algebra.ts",
         "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
         "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
+        "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
         "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
         "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts",
         "packages/battle-runtime/src/battle-reducer/area-object-ignition.ts"
@@ -10325,6 +10374,52 @@
         ".references/srd-5.2.1/playing-the-game.md#Damage against Multiple Targets"
       ],
       "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
+    },
+    {
+      "id": "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.thrown-weapon-bolt"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+        "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt"
+      ],
+      "reason": "A character with the weapon in hand, or carried with a hand free to draw it, gives up one attack of the Attack action and the weapon's one use to throw it as a bolt. The table picks a target creature within the range the weapon prints and names it and every other creature in the Line except the thrower. Each saves against the printed DC, and one roll of the printed dice is dealt to all of them, half on a success. The weapon is in the thrower's hand afterwards and has no bolt for the rest of the battle. A weapon on the ground, a spent use, a Wild Shape form that doesn't wield the weapon, Gaseous Form, an Antimagic Field and an Attack action without an attack left offer no throw. The bolt doesn't reach into an Antimagic Field or past the barrier of Resilient Sphere. An ordinary hit with the weapon can deal the magic damage type instead of the one it replaces, unless its wielder or its target is inside an Antimagic Field.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt.ts",
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-target-permission.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Javelin of Lightning",
+        ".references/srd-5.2.1/equipment.md#Thrown",
+        ".references/srd-5.2.1/playing-the-game.md#Damage against Multiple Targets"
+      ],
+      "title": "A magic weapon thrown as a bolt takes the place of an attack, deals its damage in a Line and returns to hand"
     },
     {
       "id": "BATTLE.SPELL.DIRECTED_MOVEMENT",
@@ -12099,12 +12194,13 @@
       "coveredByObligationIds": [
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
-        "BATTLE.ITEM.WORN_THROWN_DETONATION"
+        "BATTLE.ITEM.WORN_THROWN_DETONATION",
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleUnitFeatureSavingThrowOutcomeHole",
-      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path. A held item's charge asks for its creature and that creature's save through the same hole, and its own transition settles them. Charges thrown off a worn item ask for the creatures in their area and those creatures' saves the same way.",
+      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path. A held item's charge asks for its creature and that creature's save through the same hole, and its own transition settles them. Charges thrown off a worn item ask for the creatures in their area and those creatures' saves the same way. A weapon thrown as a bolt asks for the creatures in its Line and their saves the same way.",
       "subject": "battle-hole-family"
     },
     {
@@ -12113,12 +12209,13 @@
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.ITEM.HELD_CHARGE_HEALING",
         "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
-        "BATTLE.ITEM.WORN_THROWN_DETONATION"
+        "BATTLE.ITEM.WORN_THROWN_DETONATION",
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleUnitFeatureRollHole",
-      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions, and the d20 after a spell takes the last charge maps to its own. The damage of charges thrown off a worn item is one roll, which its own transition deals to the whole area.",
+      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions, and the d20 after a spell takes the last charge maps to its own. The damage of charges thrown off a worn item is one roll, which its own transition deals to the whole area. The damage of a weapon thrown as a bolt is one roll for its whole Line.",
       "subject": "battle-hole-family"
     },
     {
@@ -13790,6 +13887,18 @@
       "reason": "The admitted runtime command names one worn copy and how many of its charges are thrown together. The owning transition binds the area's saves and its one damage roll to that throw and settles the charges, the Magic action and every creature's damage together.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeWornItemChargeThrow"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeWeaponBoltThrow",
+      "reason": "The admitted runtime command names one weapon of the acting character. The owning transition binds the saves in the Line and its one damage roll to that throw, and settles the attack it replaces, the weapon's use, the weapon's return to hand and every creature's damage together.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeWeaponBoltThrow"
     },
     {
       "classification": "semantic-frontier",
@@ -15538,6 +15647,13 @@
     {
       "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
       "profileId": "magic-item.worn-thrown-detonation"
+    },
+    {
+      "obligationIds": [
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+        "SHEET.ITEM.WEAPON_DAWN_USE"
+      ],
+      "profileId": "magic-item.thrown-weapon-bolt"
     },
     {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
@@ -20776,6 +20892,36 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Owns when a weapon can be thrown as a bolt, what the throw costs and leaves, what the one roll does to a creature in the Line, the damage types of an ordinary hit, and how the owner's copies spend the use and get it back at dawn.",
+      "obligationIds": [
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+        "SHEET.ITEM.WEAPON_DAWN_USE"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises a held and a drawn throw, every throw that is refused, the bounds of the damage roll, both saves, an Antimagic Field and a barrier, the damage type choice, spent copies and a dawn that counts once.",
+      "obligationIds": [
+        "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+        "SHEET.ITEM.WEAPON_DAWN_USE"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the uses and attacks left, and every creature's Hit Points.",
+      "obligationIds": ["BATTLE.ITEM.THROWN_WEAPON_BOLT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random battles and dawns of a character with one to three javelins, some of the dawns named twice, checked against the bolt model through the uses spent and left, the dawns that counted and whether the sheet refused one.",
+      "obligationIds": ["SHEET.ITEM.WEAPON_DAWN_USE"],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Owns when a character qualifies for a new class: a score of at least 13 in the primary ability of the new class and of every current class, with the either-or and both-of primary abilities.",
       "obligationIds": ["CREATION.MULTICLASS.PREREQUISITE_ADMISSION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt",
@@ -24493,6 +24639,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -32871,6 +33027,35 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "record",
+        "record-update",
+        "variant",
+        "pattern-match",
+        "set",
+        "set-operators",
+        "membership",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block"
+      ],
+      "obligationId": "SHEET.ITEM.WEAPON_DAWN_USE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "pure-def",
         "int",
@@ -32914,6 +33099,35 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "record",
+        "record-update",
+        "variant",
+        "pattern-match",
+        "set",
+        "set-operators",
+        "membership",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block"
+      ],
+      "obligationId": "BATTLE.ITEM.THROWN_WEAPON_BOLT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt"
       ],
       "status": "semantic-core-candidate"
     },
@@ -34108,6 +34322,7 @@
     "magic-item.owned-consumable-healing",
     "magic-item.owned-consumable-poison",
     "magic-item.owned-consumable-restoration",
+    "magic-item.thrown-weapon-bolt",
     "magic-item.weapon-bonus-template",
     "magic-item.worn-ability-check-bonus",
     "magic-item.worn-ability-score",

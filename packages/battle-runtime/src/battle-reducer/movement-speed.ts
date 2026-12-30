@@ -12,7 +12,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT
 
-import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { attackMayTarget } from "./attack-target-permission.ts";
 import { attachmentsLetAttackTarget, attachmentsOf } from "./attachments.ts";
 import {
   barrierSeparates,
@@ -445,7 +445,7 @@ export function opportunityAttackOptionsForReactor(
   return attackActionOptionsForActor(state, reactorId).flatMap((attack) => {
     const constraint = attackTargetConstraint(attack);
     return constraint.kind === "meleeReach" &&
-      attackerHoldsLetAttackTarget({
+      attackMayTarget({
         state,
         attackerId: reactorId,
         targetId,

@@ -706,6 +706,7 @@ function runtimeCommandSubjectKind(
         "throwWornItemCharges",
         () => "runtimeWornItemChargeThrow" as const,
       ),
+      byCommand("throwWeaponAsBolt", () => "runtimeWeaponBoltThrow" as const),
       byCommand(
         "rollHeldItemDestruction",
         () => "runtimeHeldItemDestructionRoll" as const,

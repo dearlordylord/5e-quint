@@ -139,6 +139,7 @@ import {
   statBlockLegendaryActionWindowIsOpen,
 } from "./creature-state-execution.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
+import { resolveWeaponBoltThrow } from "./thrown-weapon-bolt-resolution.ts";
 import { resolveWornItemChargeThrow } from "./worn-item-detonation.ts";
 import { consumeOrCloseLegendaryActionWindow } from "./legendary-action-window.ts";
 import {
@@ -1780,7 +1781,8 @@ type ItemUseSubject = Extract<
     readonly command:
       | "consumeHeldPotion"
       | "activateHeldItemCharge"
-      | "throwWornItemCharges";
+      | "throwWornItemCharges"
+      | "throwWeaponAsBolt";
   }
 >;
 
@@ -1789,11 +1791,12 @@ function isItemUseSubject(subject: BattleSubject): subject is ItemUseSubject {
     subject.tag === "runtimeCommand" &&
     (subject.command === "consumeHeldPotion" ||
       subject.command === "activateHeldItemCharge" ||
-      subject.command === "throwWornItemCharges")
+      subject.command === "throwWornItemCharges" ||
+      subject.command === "throwWeaponAsBolt")
   );
 }
 
-/** A creature uses up or spends charges of an item that it holds or wears. */
+/** A creature uses up an item, or spends the charges or the use of one. */
 function resolveItemUse(
   input: BattleResolutionInputForSubject<ItemUseSubject>,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
@@ -1807,6 +1810,13 @@ function resolveItemUse(
     ),
     Match.when({ command: "throwWornItemCharges" }, (subject) =>
       resolveWornItemChargeThrow({
+        ...input,
+        subject,
+        ...optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
+      }),
+    ),
+    Match.when({ command: "throwWeaponAsBolt" }, (subject) =>
+      resolveWeaponBoltThrow({
         ...input,
         subject,
         ...optionalProperty("handledInterruptTrigger", handledInterruptTrigger),

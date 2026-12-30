@@ -62,7 +62,10 @@ import {
   type SpellHostedWeaponAttackInvocation,
 } from "../../battle-state-execution.ts";
 import { BattleObjectId, type CombatantId } from "../../identity.ts";
-import { weaponAttackWithWeaponAttackDamageEnhancement } from "../attack-damage-apply.ts";
+import {
+  damageTypesWithMagicHitDamageType,
+  weaponAttackWithWeaponAttackDamageEnhancement,
+} from "../attack-damage-apply.ts";
 import { resolveSelectedAttackProcedure } from "../attack-main.ts";
 import { isCharacterBattleCreatureState } from "../creature-state-execution.ts";
 import { activeDruidWildShapeEffect } from "../druid-wild-shape.ts";
@@ -847,10 +850,12 @@ function admitSpellHostedWeaponAttack(
         ),
         damageTypeChoices: [
           ...new Set(
-            facts.damageTypeChoices.map((choice) =>
+            facts.damageTypeChoices.flatMap((choice) =>
               choice === "weapon_normal"
-                ? attack.weapon.damage.damageType
-                : "radiant",
+                ? damageTypesWithMagicHitDamageType(attack.weapon, [
+                    attack.weapon.damage.damageType,
+                  ])
+                : ["radiant" as const],
             ),
           ),
         ],

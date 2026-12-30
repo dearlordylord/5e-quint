@@ -103,6 +103,10 @@ import {
   mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
+import {
+  javelinOfLightning,
+  javelinUnitId,
+} from "./battle-reducer/thrown-weapon-bolt.test-support.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./battle-reducer/statblock-attack-hit-condition-riders.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
@@ -2201,6 +2205,81 @@ test("uses a practical worn Wild Shape weapon when form limbs can handle objects
   }
   expect(damage.label).toBe("weapon_longsword damage (1d8+3-slashing)");
 });
+
+// RAW: classes.md, "Wild Shape": "Worn equipment functions as normal".
+test.each([
+  ["worn by a form that can handle it", "worn", "canHandleObjects", true],
+  ["worn by a form that can't handle it", "worn", "cannotHandleObjects", false],
+  ["merged into the form", "merges", "canHandleObjects", false],
+] as const)(
+  "a Javelin of Lightning %s: thrown as a bolt or not",
+  (_, disposition, limbs, throwsBolt) => {
+    const itemId = battleObjectId("main:weapon_javelin");
+    const initial = druidWildShapeBattle({
+      attack: javelinOfLightning(),
+      selectedLoadout: {
+        weapon: { itemId, unitId: javelinUnitId, grip: "one_handed" },
+      },
+    });
+    const bolts = (state: BattleState) =>
+      discoverBattleActCandidates(state).filter(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "throwWeaponAsBolt",
+      );
+    expect(bolts(initial)).toHaveLength(1);
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const { state } = requireResolved(
+      resolveDruidWildShape(initial, subject, [
+        wildShapeDispositionFill(
+          hole,
+          hole.candidates.map((item) =>
+            disposition === "worn"
+              ? {
+                  item,
+                  disposition,
+                  practicality: { kind: "practicalToWear" as const },
+                }
+              : { item, disposition },
+          ),
+          { kind: limbs },
+        ),
+      ]),
+    );
+    const [act] = bolts(state);
+    expect(act !== undefined).toBe(throwsBolt);
+    if (act === undefined) return;
+    const save = findHole(act.initialHoles, "savingThrowOutcome");
+    const thrown = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [
+        {
+          kind: "savingThrowOutcome",
+          holeId: save.holeId,
+          value: {
+            area: { originAnchorId: druidId, affectedTargetIds: [goblinId] },
+            outcomes: [
+              { targetId: goblinId, succeeded: false, withoutRoll: true },
+            ],
+          },
+        },
+      ],
+    });
+    if (thrown.tag !== "needsHoles") throw new Error("Expected the damage.");
+    const damage = findHole(battleResolutionHolesForTest(thrown), "rolledDice");
+    expect(damage.label).toBe("Thrown weapon bolt damage (4d6 lightning)");
+  },
+);
 
 test("drops a worn Wild Shape Dagger's attacks once the Dagger is thrown to the ground", () => {
   const daggerId = battleObjectId("main:weapon_dagger");

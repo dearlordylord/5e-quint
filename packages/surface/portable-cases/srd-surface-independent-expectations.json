@@ -3714,6 +3714,22 @@
           }
         ]
       }
+    },
+    {
+      "name": "canonical dependency role: unit.weaponApplicability.weaponId",
+      "inputSha256": "0551be9e9981746fa1a611368e9f5f131b0b53c1282918e8e732de7911068f89",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].weaponApplicability.weaponId",
+            "targetKind": "unit",
+            "targetId": "weapon_javelin",
+            "relation": "item-reference"
+          }
+        ]
+      }
     }
   ]
 }

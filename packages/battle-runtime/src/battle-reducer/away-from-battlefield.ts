@@ -224,6 +224,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   endMistCloudFormWithBonusAction: false,
   activateHeldItemCharge: false,
   throwWornItemCharges: false,
+  throwWeaponAsBolt: false,
   // The item rolls, not the creature.
   rollHeldItemDestruction: true,
   changeWeaponGrip: false,

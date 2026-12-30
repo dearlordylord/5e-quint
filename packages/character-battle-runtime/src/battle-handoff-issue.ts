@@ -31,6 +31,7 @@ export type CharacterSheetBattleHandoffValidationCheck =
   | "heldItemOwnershipMismatch"
   | "heldItemLoadoutInvalid"
   | "wornItemOwnershipMismatch"
+  | "weaponDawnUseMismatch"
   | "maximumHitPointMismatch"
   | "currentHitPointsExceedMaximum"
   | "activeDruidWildShape"

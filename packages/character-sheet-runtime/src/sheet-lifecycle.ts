@@ -865,6 +865,9 @@ function parseFreshBuildClaims(
         ...(claims.attunements === undefined
           ? {}
           : { attunements: claims.attunements }),
+        ...(claims.weaponDawnUses === undefined
+          ? {}
+          : { weaponDawnUses: claims.weaponDawnUses }),
       }),
       sheetSchemaIssue,
     );

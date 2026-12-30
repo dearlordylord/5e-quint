@@ -7,6 +7,7 @@ import {
 } from "./mutable-class-choices.ts";
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
 import { characterBuildAttunementIssues } from "./character-build-attunement.ts";
+import { characterBuildWeaponDawnUseIssues } from "./character-build-weapon-dawn-use.ts";
 import {
   ownedItemInstanceIssues,
   validateCharacterBuildEquipmentLoadout,
@@ -444,6 +445,7 @@ export function validateRetainedCharacterEquipment(input: {
   const causes = nonEmptyReadonlyArray([
     ...ownedItemInstanceIssues(input.equipment.owned, input.unitLibrary),
     ...characterBuildAttunementIssues(input),
+    ...characterBuildWeaponDawnUseIssues(input),
     // The owned item's own issue already says that it needs a damage type.
     ...loadoutIssues.filter(
       (issue) =>

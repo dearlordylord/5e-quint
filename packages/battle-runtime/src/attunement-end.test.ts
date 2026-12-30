@@ -2,7 +2,9 @@ import { unitId } from "@dnd/shared/game-facts";
 import {
   OwnedItemInstanceIdSchema,
   abilityScore,
+  DifficultyClass,
   Hp,
+  movementFeet,
   deathSaveCount,
 } from "@dnd/shared/types";
 import {
@@ -57,6 +59,7 @@ import {
   spellRecord,
   startBattleSessionRight,
   statBlockCreatureInit,
+  testCharacterWeaponAttackForUnit,
   testLongswordAttack,
   testUnarmedStrikeDamageAttack,
   wizardSpellcasting,
@@ -84,9 +87,12 @@ const periapt: WornItem = {
   benefits: [{ kind: "conditionImmunity", condition: "poisoned" }],
 };
 
+type WearerWeapon = ReturnType<typeof testCharacterWeaponAttackForUnit>;
+
 /** The core accepts calculations already compiled by its host, not a Character Sheet. */
 function wearerSeed(
   boosted: boolean,
+  attack: WearerWeapon = testLongswordAttack(),
   alsoCleric = false,
 ): CharacterBattleCombatantInit {
   const ability = abilityModifier(boosted ? 4 : 2);
@@ -127,7 +133,7 @@ function wearerSeed(
         base: armorClass(boosted ? 14 : 12),
       },
     },
-    attack: { ...testLongswordAttack(), abilityModifier: ability },
+    attack: { ...attack, abilityModifier: ability },
     unarmedStrike: {
       ...testUnarmedStrikeDamageAttack(),
       attackAbilityModifier: ability,
@@ -135,8 +141,8 @@ function wearerSeed(
     },
     selectedLoadout: {
       weapon: {
-        itemId: battleObjectId("main:weapon_longsword"),
-        unitId: unitId("weapon_longsword"),
+        itemId: battleObjectId(`main:${attack.weapon.weaponUnitId}`),
+        unitId: attack.weapon.weaponUnitId,
         grip: "one_handed",
       },
       wornItems: boosted
@@ -176,9 +182,10 @@ function wearerSeed(
 }
 
 function withoutAttunementInit(
+  attack: WearerWeapon | undefined,
   alsoCleric: boolean,
 ): CharacterBattleAttunementEndInit {
-  const natural = wearerSeed(false, alsoCleric).creatureInit;
+  const natural = wearerSeed(false, attack, alsoCleric).creatureInit;
   return {
     armorClass: natural.armorClass,
     maxHp: natural.maxHp,
@@ -195,8 +202,12 @@ function withoutAttunementInit(
   };
 }
 
-function fixture(alsoCleric = false) {
-  const seed = wearerSeed(true, alsoCleric);
+function fixture(
+  attack?: WearerWeapon,
+  attackWithoutAttunement = attack,
+  alsoCleric = false,
+) {
+  const seed = wearerSeed(true, attack, alsoCleric);
   return startBattleSessionRight({
     battleId: battleId("battle:attunement-core"),
     combatants: [
@@ -205,7 +216,10 @@ function fixture(alsoCleric = false) {
         ...seed,
         creatureInit: {
           ...seed.creatureInit,
-          attunementEnd: withoutAttunementInit(alsoCleric),
+          attunementEnd: withoutAttunementInit(
+            attackWithoutAttunement,
+            alsoCleric,
+          ),
         },
       },
     ],
@@ -311,8 +325,51 @@ test("a fatal Death Saving Throw ends admitted item calculations without refilli
   expect(jsonRestored(returned).state).toEqual(returned.state);
 });
 
+test("ending Attunement leaves a Javelin of Lightning's bolt spent", () => {
+  const plain = testCharacterWeaponAttackForUnit(unitId("weapon_javelin"));
+  const javelin = (boltState: "ready" | "spentUntilDawn"): WearerWeapon => ({
+    ...plain,
+    weapon: {
+      ...plain.weapon,
+      magic: {
+        kind: "thrownBoltTemplate",
+        templateUnitId: unitId("magic_item_javelin_of_lightning"),
+        variantId: "magic_item_javelin_of_lightning",
+        hitDamageType: { from: "piercing", to: "lightning" },
+        bolt: {
+          targetRangeFeet: movementFeet(120),
+          lineWidthFeet: movementFeet(5),
+          save: { ability: "dex", dc: DifficultyClass.make(13) },
+          damage: { damageType: "lightning", dice: 4, dieSize: 6 },
+        },
+        boltState,
+      },
+    },
+  });
+  const session = fixture(javelin("spentUntilDawn"), javelin("ready"));
+  const waiting = requireNeedsHoles(
+    endTurn({ state: session.state, actorId: foeId }),
+  );
+  const { state } = requireResolved(
+    endTurn({
+      state: waiting.state,
+      actorId: foeId,
+      fills: [
+        deathSavingThrowFill(requireHole(waiting, "deathSavingThrow"), 5),
+      ],
+    }),
+  );
+  const { origin } = wearer(battleRuntimeSessionWithState(session, state));
+  expect(origin.attunement).toEqual({ kind: "ended" });
+  // The Gauntlets' Strength is gone from the javelin, and the bolt isn't back.
+  expect(origin.attack).toMatchObject({
+    abilityModifier: 2,
+    weapon: { magic: { boltState: "spentUntilDawn" } },
+  });
+});
+
 test("the end of Attunement changes only the class whose ability the item raised", () => {
-  const actor = wearer(jsonRestored(fixture(true)));
+  const actor = wearer(jsonRestored(fixture(undefined, undefined, true)));
   expect(actor.origin.spellcasting?.classSpellcastings).toEqual([
     { className: "wizard", abilityModifier: 4 },
     { className: "cleric", abilityModifier: 3 },
@@ -373,7 +430,7 @@ test("retained item-end facts reject a foreign binding and unknown fields before
 });
 
 test("retained item-end facts reject other spellcasting classes than the wearer's", () => {
-  const session = fixture(true);
+  const session = fixture(undefined, undefined, true);
   const retained = Result.getOrThrow(
     retainBattleRuntimeContinuation(session, null),
   );
@@ -423,7 +480,10 @@ test("a paid burst resumes after terminal readied damage ends the caster's item 
           ...alive,
           currentHp: Hp(1),
           maxHp: Hp(1),
-          attunementEnd: { ...withoutAttunementInit(false), maxHp: Hp(1) },
+          attunementEnd: {
+            ...withoutAttunementInit(undefined, false),
+            maxHp: Hp(1),
+          },
         },
       },
       characterSeed({

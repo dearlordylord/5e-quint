@@ -1752,6 +1752,10 @@ export type CharacterBuildEquipment = {
   readonly loadout: CharacterBuildLoadout;
   /** The owned magic items the character is attuned to. Omission means none. */
   readonly attunements?: NonNullable<RetainedCharacterEquipment["attunements"]>;
+  /** The weapons whose use returns at dawn. Omission means none is spent. */
+  readonly weaponDawnUses?: NonNullable<
+    RetainedCharacterEquipment["weaponDawnUses"]
+  >;
 };
 
 export type CharacterBuildClassFeatureLanguage =

@@ -1,68 +1,78 @@
 {
-  "destruction": {
-    "kind": "none"
-  },
   "id": "magic_item_javelin_of_lightning",
-  "kind": "magic_item",
-  "mechanics": {
-    "activationCost": {
-      "kind": "replace_attack"
-    },
-    "condition": {
-      "kind": "holding_item"
-    },
-    "family": "activation",
-    "phases": [
-      {
-        "ability": "dex",
-        "attachment": {
-          "kind": "area",
-          "origin": {
-            "kind": "self"
-          },
-          "shape": {
-            "kind": "line",
-            "lengthFeet": 120,
-            "widthFeet": 5
-          }
-        },
-        "dc": {
-          "dc": 13,
-          "kind": "fixed"
-        },
-        "kind": "save_gate",
-        "onFail": {
-          "amount": {
-            "expr": {
-              "dice": 4,
-              "dieSize": 6
-            },
-            "kind": "fixed"
-          },
-          "damageType": "lightning",
-          "kind": "damage"
-        },
-        "onSuccess": {
-          "kind": "half_damage"
-        }
-      }
-    ],
-    "resetCadence": {
-      "kind": "dawn"
-    },
-    "resource": {
-      "cap": {
-        "kind": "fixed",
-        "uses": 1
-      },
-      "kind": "use_count"
-    }
-  },
+  "kind": "weapon_template",
   "name": "Javelin of Lightning",
   "provenance": {
     "kind": "srd-5.2.1",
     "section": "magic-items.md#Javelin of Lightning"
   },
-  "rarity": "uncommon",
-  "requiresAttunement": false
+  "template": "named_weapon_magic",
+  "variants": [
+    {
+      "id": "magic_item_javelin_of_lightning",
+      "magic": {
+        "attunement": {
+          "requiresAttunement": false
+        },
+        "destruction": {
+          "kind": "none"
+        },
+        "mechanics": {
+          "activationCost": {
+            "kind": "replace_attack"
+          },
+          "afterward": {
+            "kind": "returns_to_hand"
+          },
+          "bolt": {
+            "damage": {
+              "amount": {
+                "dice": 4,
+                "dieSize": 6
+              },
+              "damageType": "lightning"
+            },
+            "line": {
+              "between": "thrower_and_target",
+              "widthFeet": 5
+            },
+            "onSuccess": {
+              "kind": "half_damage"
+            },
+            "save": {
+              "ability": "dex",
+              "dc": {
+                "dc": 13,
+                "kind": "fixed"
+              }
+            },
+            "targetRangeFeet": 120
+          },
+          "family": "thrown_weapon_bolt",
+          "hitDamage": {
+            "choice": "wielder_may",
+            "from": "piercing",
+            "kind": "replace_damage_type",
+            "to": "lightning"
+          },
+          "resetCadence": {
+            "kind": "dawn"
+          },
+          "resource": {
+            "cap": {
+              "kind": "fixed",
+              "uses": 1
+            },
+            "kind": "use_count"
+          }
+        },
+        "rarity": "uncommon"
+      },
+      "name": "Javelin of Lightning"
+    }
+  ],
+  "weaponApplicability": {
+    "kind": "named_weapon",
+    "weaponId": "weapon_javelin"
+  }
 }

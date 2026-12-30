@@ -281,6 +281,10 @@ function weaponTemplateApplies(
       categories.includes(weapon.category),
     ),
     Match.when({ kind: "any_melee_weapon" }, () => weapon.usage === "melee"),
+    Match.when(
+      { kind: "named_weapon" },
+      ({ weaponId }) => weapon.id === weaponId,
+    ),
     Match.when({ kind: "ammunition" }, () => false),
     Match.exhaustive,
   );

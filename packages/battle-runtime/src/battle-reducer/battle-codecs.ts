@@ -1095,6 +1095,14 @@ const UnitFeatureAreaInputRequestSchema = Schema.Struct({
     AttackActionAreaSaveDamageReplacementProcedureExecutionSchema.fields.breath
       .fields.area.fields.shapeChoice,
 });
+const UnitFeatureLineToTargetAreaInputRequestSchema = Schema.Struct({
+  kind: Schema.Literal("areaMembership"),
+  originAnchorId: CombatantId,
+  lineToTarget: Schema.Struct({
+    targetRangeFeet: MovementFeet,
+    widthFeet: MovementFeet,
+  }),
+});
 const UnitFeaturePointOriginSphereAreaInputRequestSchema = Schema.Struct({
   kind: Schema.Literal("pointOriginSphereSaveDamageArea"),
   rangeFeet: MovementFeet,
@@ -5662,6 +5670,31 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
+      ...BattleDamageTakenReactionRequestsFields,
+      kind: Schema.Literal("savingThrowOutcome"),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      areaInput: UnitFeatureLineToTargetAreaInputRequestSchema,
+      targetSpatialFactRequest: Schema.optionalKey(Schema.Never),
+      targetIds: Schema.Array(CombatantId),
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      ...BattleDamageTakenReactionRequestsFields,
       kind: Schema.Literal("savingThrowOutcome"),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -11659,6 +11692,7 @@ function serializedRuntimeCommandReferencePolicy(
       consumeHeldPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
       throwWornItemCharges: actorOwned,
+      throwWeaponAsBolt: actorOwned,
       rollHeldItemDestruction: actorOwned,
       changeWeaponGrip: actorOwned,
       exchangeSpellSlotForFeatureUse: actorOwned,

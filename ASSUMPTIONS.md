@@ -207,6 +207,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A156](docs/assumptions/spells-items-weapons-and-classes.md#a156-a-spell-from-an-item-uses-the-best-of-its-holders-spellcasting-abilities): A spell from an item uses the best of its holder's spellcasting abilities
 - [A159](docs/assumptions/spells-items-weapons-and-classes.md#a159-a-wand-of-paralysis-targets-any-creature-its-holder-sees-and-its-last-charge-is-rolled-for-after-the-save): A Wand of Paralysis targets any creature its holder sees, and its last charge is rolled for after the save
 - [A169](docs/assumptions/spells-items-weapons-and-classes.md#a169-beads-thrown-from-a-necklace-of-fireballs-detonate-together-and-nobody-casts-a-spell): Beads thrown from a Necklace of Fireballs detonate together, and nobody casts a spell
+- [A170](docs/assumptions/spells-items-weapons-and-classes.md#a170-a-javelin-of-lightning-becomes-a-bolt-in-the-place-of-one-attack-of-the-attack-action): A Javelin of Lightning becomes a bolt in the place of one attack of the Attack action
 
 ### Companions, Wild Shape, and Class or Species Features
 

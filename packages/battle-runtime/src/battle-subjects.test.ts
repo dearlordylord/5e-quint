@@ -202,6 +202,9 @@ describe("BattleSubject identity", () => {
         ),
         charges: resourceCount(2),
       },
+      throwWeaponAsBolt: {
+        weaponObjectId: battleObjectId("runtime-command-thrown-weapon"),
+      },
       rollHeldItemDestruction: {
         instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
           "runtime-command-held-wand",

@@ -175,8 +175,11 @@ export {
 } from "./character-development-schema.ts";
 export {
   CharacterItemAttunementSchema,
+  WeaponWithDawnUseSchema,
+  CheckedDawnOccurrenceSchema,
   DawnOccurrenceIdSchema,
   RetainedCharacterEquipmentSchema,
+  type CheckedDawnOccurrence,
   type DawnOccurrenceId,
 } from "./character-build-value-schemas.ts";
 export {
@@ -206,11 +209,24 @@ export {
   equipmentWithAttunements,
   equipmentWithoutAttunement,
   loadoutItemIsAttuned,
+  ownedCopiesQuantity,
   spareWeaponIsAttuned,
   unattunedTemplateMagic,
   type CharacterBuildAttunementIssue,
   type CharacterItemAttunement,
 } from "./character-build-attunement.ts";
+
+export {
+  characterBuildWeaponDawnUseIssueMessage,
+  characterBuildWeaponDawnUseIssues,
+  equipmentAfterWeaponDawn,
+  equipmentWithSpentWeaponDawnUses,
+  spentWeaponDawnUses,
+  weaponsWithDawnUse,
+  type CharacterBuildWeaponDawnUseIssue,
+  type WeaponDawnResetIssue,
+  type WeaponWithDawnUse,
+} from "./character-build-weapon-dawn-use.ts";
 
 export {
   characterBuildEquipmentWithMagicItem,
@@ -230,8 +246,6 @@ export {
   ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,
-  CheckedDawnOccurrenceSchema,
-  type CheckedDawnOccurrence,
   characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,
   characterBuildHeldItemLoadoutIssue,
