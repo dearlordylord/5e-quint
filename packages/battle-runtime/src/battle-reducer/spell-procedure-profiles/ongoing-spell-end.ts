@@ -982,17 +982,24 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
   }
 >;
 
-/** A spell effect on its target, which Dispel Magic ends there. */
+/**
+ * A spell effect on its target, which Dispel Magic ends there. An effect of one
+ * of these kinds without a spell level comes from a potion, which is no spell.
+ */
 type SpellOnItsTargetEffect = Extract<
   BattleActiveEffect,
-  { readonly kind: (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number] }
+  {
+    readonly kind: (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+  }
 >;
 
 function isSpellOnItsTarget(
   effect: BattleActiveEffect,
 ): effect is SpellOnItsTargetEffect {
-  return DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET.some(
-    (kind) => kind === effect.kind,
+  return (
+    "sourceSpellLevel" in effect &&
+    DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET.some((kind) => kind === effect.kind)
   );
 }
 

@@ -33,6 +33,7 @@ import {
   type PotionOutcomeInput,
   type PotionOutcomeResolution,
 } from "./held-potion-outcome.ts";
+import { mistCloudFormEffects } from "./mist-cloud-form-effects.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { battleStateWithCurrentActorSpellGrantedActionResourcesForTargets } from "./spell-granted-action-resource.ts";
 
@@ -180,6 +181,13 @@ function stateWithTimedEffect(
           ).reduce<BattleCreatureState>(creatureWithPotionEffect, creature),
         ),
         [creatureId],
+      ),
+    ),
+    Match.when({ kind: "mistCloudForm" }, (benefits) =>
+      changed((creature) =>
+        Object.values(mistCloudFormEffects(benefits, "bonusAction", fields))
+          .flat()
+          .reduce<BattleCreatureState>(creatureWithPotionEffect, creature),
       ),
     ),
     Match.exhaustive,

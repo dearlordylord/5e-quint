@@ -1,4 +1,4 @@
-// The steed of Find Steed under Polymorph.
+// Polymorph on a steed that a spell brought, and on its rider.
 // RAW: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat": "A willing
 // creature that is at least one size larger than a rider and that has an
 // appropriate anatomy can serve as a mount". Rulings: ASSUMPTIONS.md A213.
@@ -19,7 +19,13 @@ import {
   isProne,
   isRiding,
   riderId,
+  withCreature,
 } from "./mounted-combat.test-support.ts";
+import {
+  phantomBattle,
+  phantomId,
+  withPhantom,
+} from "./phantom-steed.test-support.ts";
 import {
   catalogStatBlocks,
   formChoice,
@@ -144,4 +150,50 @@ test("a steed can't become a Beast that could carry its rider", () => {
   ).toEqual(new Set([0]));
   const deer = settled(answered(failed, formChoice(failed, "stat_block_deer")));
   expectOnFoot(deer);
+});
+
+// The table hasn't said that a Beast has "an appropriate anatomy" for a rider.
+describe("a steed that becomes a Beast larger than its rider carries nobody", () => {
+  test("the steed of Find Steed, with a Small rider", () => {
+    const small = withCreature(openedPlay(ridden()), riderId, (rider) => ({
+      ...rider,
+      size: "small",
+    }));
+    expect(isRiding(small)).toBe(true);
+    expectOnFoot(polymorphed(small.session, "stat_block_hyena", steedId));
+  });
+
+  test("the steed of Phantom Steed, whose Challenge Rating allows larger Beasts", () => {
+    const start = phantomBattle({
+      preparedSpells: [spellRecord(POLYMORPH)],
+      spellSlots: [
+        { spellLevel: 3, count: 1 },
+        { spellLevel: 4, count: 1 },
+      ],
+      casterShapeShiftStatBlocks: catalogStatBlocks,
+      casterClassLevels: [{ className: "wizard", level: 7 }],
+    });
+    const onIt = commanded(openedPlay(withPhantom(start)), "mountCreature");
+    const casters = untilTurnOf(onIt.session, riderId);
+    const snake = openedPlay(
+      polymorphed(casters, "stat_block_constrictor_snake", phantomId),
+    );
+    expect(creature(snake, riderId).riding).toBeUndefined();
+    expect(commandAct(snake, "mountCreature")).toBeUndefined();
+    const back = acted(snake.session, commandAct(snake, "endConcentration"));
+    expect(formOf(back, phantomId)).toBe("stat_block_riding_horse");
+    expect(canMount(back)).toBe(true);
+  });
+});
+
+describe("a rider that becomes a Beast", () => {
+  test("stays on its steed and directs it while it is smaller", () => {
+    const rat = openedPlay(polymorphed(ridden(), RAT, riderId));
+    expect(isRiding(rat)).toBe(true);
+    expect(commandAct(rat, "moveMount")).toBeDefined();
+  });
+
+  test("is off it without a saving throw when it is as large", () => {
+    expectOnFoot(polymorphed(ridden(), "stat_block_riding_horse", riderId));
+  });
 });

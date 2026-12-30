@@ -269,11 +269,11 @@ import unitPeer267 from "../../../content/magic_item_elixir_of_health.json";
 import unitPeer268 from "../../../content/magic_item_gauntlets_of_ogre_power.json";
 import unitPeer269 from "../../../content/magic_item_headband_of_intellect.json";
 import unitPeer270 from "../../../content/magic_item_mithral_armor.json";
-import unitPeer271 from "../../../content/magic_item_necklace_of_fireballs.json";
-import unitPeer272 from "../../../content/magic_item_periapt_of_proof_against_poison.json";
-import unitPeer273 from "../../../content/magic_item_potion_of_climbing.json";
-import unitPeer274 from "../../../content/magic_item_potion_of_diminution.json";
-import unitPeer275 from "../../../content/magic_item_potion_of_flying.json";
+import unitPeer271 from "../../../content/magic_item_periapt_of_proof_against_poison.json";
+import unitPeer272 from "../../../content/magic_item_potion_of_climbing.json";
+import unitPeer273 from "../../../content/magic_item_potion_of_diminution.json";
+import unitPeer274 from "../../../content/magic_item_potion_of_flying.json";
+import unitPeer275 from "../../../content/magic_item_potion_of_gaseous_form.json";
 import unitPeer276 from "../../../content/magic_item_potion_of_giant_strength_cloud.json";
 import unitPeer277 from "../../../content/magic_item_potion_of_giant_strength_fire.json";
 import unitPeer278 from "../../../content/magic_item_potion_of_giant_strength_frost_or_stone.json";
@@ -1150,7 +1150,7 @@ export const srdUnitAggregateInputs = [
   unitPeer293,
   unitPeer264,
   unitPeer294,
-  unitPeer272,
+  unitPeer271,
   unitPeer265,
   unitPeer262,
   unitPeer268,
@@ -1161,8 +1161,8 @@ export const srdUnitAggregateInputs = [
   unitPeer286,
   unitPeer287,
   unitPeer289,
-  unitPeer273,
-  unitPeer275,
+  unitPeer272,
+  unitPeer274,
   unitPeer279,
   unitPeer278,
   unitPeer277,
@@ -1175,15 +1175,15 @@ export const srdUnitAggregateInputs = [
   unitPeer291,
   unitPeer288,
   unitPeer281,
-  unitPeer274,
+  unitPeer273,
   unitPeer290,
+  unitPeer275,
   unitPeer302,
   unitPeer300,
   unitPeer301,
   unitPeer299,
   unitPeer297,
   unitPeer303,
-  unitPeer271,
   unitPeer128,
   unitPeer26,
   unitPeer236,

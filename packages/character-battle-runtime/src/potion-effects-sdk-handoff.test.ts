@@ -65,6 +65,7 @@ describe("potions with lasting effects", () => {
     ["magic_item_potion_of_growth", undefined],
     ["magic_item_potion_of_diminution", undefined],
     ["magic_item_potion_of_speed", undefined],
+    ["magic_item_potion_of_gaseous_form", undefined],
   ] as const)(
     "%s goes from the sheet to the battle and is used up",
     (definitionId, damageType) => {

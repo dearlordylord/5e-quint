@@ -28,6 +28,13 @@ def ongoing_effect(node, rule):
     value = attachment.get("value", attachment)
     targeting = record.map("attachment", node["attachment"], rule)
     place = Place(rule)
+    attachment_node = node["attachment"]
+    if attachment_node.kind == "hole":
+        attachment_node = attachment_node["value"]
+    if value["kind"] == "mark" and "isCurse" in attachment_node:
+        if attachment_node["isCurse"] is not True:
+            raise Missing("value:mark.isCurse", "isCurse must be literal true when present")
+        place.effect("curse").more["isCurse"] = "true"
     place.mark, place.own, place.area = value["kind"] == "mark", value["kind"] == "self", value["kind"] in ("area", "spell_spatial_manifestation")
     place.bond = value["kind"] == "caster_target_bond"
     if place.area and value.get("origin", {}).get("kind") == "self":

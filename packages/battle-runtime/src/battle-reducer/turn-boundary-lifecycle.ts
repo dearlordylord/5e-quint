@@ -34,6 +34,7 @@ import {
   combatantOwnConditions,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
+import { creatureWithOtherTemporaryHitPoints } from "../active-effect/assumed-form.ts";
 import { activeEffectOutlivesSource } from "../active-effect/source.ts";
 import {
   combatantAfterTransportsLastedFullDuration,
@@ -5449,10 +5450,13 @@ function temporaryHitPointStateAfterOrderedChoice(input: {
   return input.choice === "replaceWithGranted"
     ? {
         ...input.state,
-        combatants: new Map(input.state.combatants).set(input.actorId, {
-          ...input.actor,
-          tempHp: Hp(input.grantedTemporaryHitPoints),
-        }),
+        combatants: new Map(input.state.combatants).set(
+          input.actorId,
+          creatureWithOtherTemporaryHitPoints(
+            input.actor,
+            Hp(input.grantedTemporaryHitPoints),
+          ),
+        ),
       }
     : input.state;
 }

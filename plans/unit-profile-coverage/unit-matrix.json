@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 603,
+      "denominator": 604,
       "numerator": 514,
-      "percent": "85.2%"
+      "percent": "85.1%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 691,
+      "denominator": 692,
       "numerator": 601,
-      "percent": "87%"
+      "percent": "86.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 265,
-      "numerator": 260,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "qntProofCoverage": {
-      "denominator": 265,
-      "numerator": 254,
+      "denominator": 264,
+      "numerator": 253,
       "percent": "95.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 311,
-      "numerator": 297,
+      "denominator": 310,
+      "numerator": 296,
       "percent": "95.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 311,
-      "numerator": 309,
+      "denominator": 310,
+      "numerator": 308,
       "percent": "99.4%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 265,
-      "numerator": 260,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 265,
-      "numerator": 260,
+      "denominator": 264,
+      "numerator": 259,
       "percent": "98.1%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9415,8 +9415,7 @@
         "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
-        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
       ],
       "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
       "taskRefs": [
@@ -9502,6 +9501,7 @@
       "profileKind": "persistent-effect",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
       ],
@@ -9513,13 +9513,16 @@
         "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
         "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
       ],
-      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
       "taskRefs": [
         "GH648-LASTING-POTIONS",
         "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-        "GH648-SIZE-AND-SPEED-POTIONS"
+        "GH648-SIZE-AND-SPEED-POTIONS",
+        "GH648-GASEOUS-FORM-POTION"
       ],
       "title": "Owned held potion gives whoever swallows it effects that last",
       "verificationOwners": [
@@ -9538,6 +9541,18 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
         }
       ]
     },
@@ -10282,6 +10297,7 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+        "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
         "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
         "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
         "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
@@ -10944,57 +10960,6 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
-        }
-      ]
-    },
-    {
-      "id": "magic-item.worn-thrown-detonation",
-      "profileKind": "resource",
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
-      ],
-      "runtimeOwners": [
-        "packages/shared-algebras/src/thrown-detonation-algebra.ts",
-        "packages/shared-algebras/src/worn-item-algebra.ts",
-        "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
-        "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
-        "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
-        "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
-      ],
-      "sourceBoundary": "A magic item with thrown_spell_detonation mechanics that its owner wears. The spell record it names gives the area, the save's ability, the damage and what the area burns; the item gives the level, the save DC, how far the charges go and what each further charge adds. The build admits a spell that is one Sphere around a point with a save for half damage and that burns loose flammable objects. The table owns where the charges land and what is in the area. The Character Sheet keeps the charges left, which never return.",
-      "taskRefs": [
-        "GH648-NECKLACE-OF-FIREBALLS"
-      ],
-      "title": "Charges thrown off a worn magic item detonate as a spell",
-      "verificationOwners": [
-        {
-          "kind": "qnt-proof",
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/shared-algebras/src/worn-item-algebra.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-detonation.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/battle-reducer/worn-item-detonation.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
         }
       ]
     },
@@ -11981,13 +11946,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 311,
-        "numerator": 297,
+        "denominator": 310,
+        "numerator": 296,
         "percent": "95.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 311,
-        "numerator": 309,
+        "denominator": 310,
+        "numerator": 308,
         "percent": "99.4%"
       }
     },
@@ -16179,7 +16144,7 @@
             "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
           }
         ],
         "profileId": "magic-item.owned-consumable-effects",
@@ -16187,6 +16152,7 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
         ]
       },
@@ -16884,23 +16850,6 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
-        ]
-      },
-      {
-        "joinStatus": "covered",
-        "obligations": [
-          {
-            "obligationId": "BATTLE.ITEM.WORN_THROWN_DETONATION",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
-          }
-        ],
-        "profileId": "magic-item.worn-thrown-detonation",
-        "profileKind": "resource",
-        "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
-          "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
         ]
       },
       {
@@ -21608,29 +21557,6 @@
               "joinStatus": "covered",
               "obligations": [
                 {
-                  "obligationId": "BATTLE.ITEM.WORN_THROWN_DETONATION",
-                  "runtime": "battle",
-                  "status": "covered",
-                  "title": "Charges thrown off a worn item detonate as a spell that nobody casts"
-                }
-              ],
-              "profileId": "magic-item.worn-thrown-detonation",
-              "profileKind": "resource",
-              "qntOwners": [
-                "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
-                "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt"
-              ]
-            }
-          ],
-          "unitId": "magic_item_necklace_of_fireballs"
-        },
-        {
-          "joinStatus": "covered",
-          "profiles": [
-            {
-              "joinStatus": "covered",
-              "obligations": [
-                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -21672,7 +21598,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21680,6 +21606,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21696,7 +21623,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21704,6 +21631,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21720,7 +21648,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21728,6 +21656,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21744,7 +21673,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21752,6 +21681,32 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_gaseous_form"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21768,7 +21723,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21776,6 +21731,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21792,7 +21748,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21800,6 +21756,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21816,7 +21773,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21824,6 +21781,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21840,7 +21798,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21848,6 +21806,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21864,7 +21823,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21872,6 +21831,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21960,7 +21920,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21968,6 +21928,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -21984,7 +21945,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -21992,6 +21953,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -22008,7 +21970,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -22016,6 +21978,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -22056,7 +22019,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -22064,6 +22027,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -22080,7 +22044,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size, Haste without its lethargy and the form of a misty cloud"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -22088,6 +22052,7 @@
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
                 "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
@@ -26732,23 +26697,6 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
-        "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
-        "support": {
-          "profileIds": [
-            "magic-item.worn-thrown-detonation"
-          ],
-          "tag": "supported-profile"
-        },
-        "unitId": "magic_item_necklace_of_fireballs"
-      },
-      {
-        "catalogAdmissionStatus": "installed",
-        "collectionId": "srd-5.2.1",
-        "kind": "magic_item",
-        "selectedIdentity": {
-          "reason": "The Unit has no selected-identity-replay evidence.",
-          "status": "missing-witness"
-        },
         "sourceRecordPath": "packages/surface/content/magic_item_periapt_of_proof_against_poison.json",
         "support": {
           "profileIds": [
@@ -26809,6 +26757,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_potion_of_flying"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_gaseous_form.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_gaseous_form"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -33587,6 +33552,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The rule core proves that the form lasts an hour or until 0 Hit Points, that its creature ends the latest one with a Bonus Action it still has, and that the potion isn't for a creature held in its true form.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-GASEOUS-FORM-POTION"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published record from a character's owned copy through drinking and administering, and in Battle: the form's exact effects without Concentration, its hour, saving and restoring, 0 Hit Points, ending it with a Bonus Action and not a Magic action, a casting of Gaseous Form on the same creature, Dispel Magic, which leaves the potion's form, and a creature kept from shape-shifting. Random turns with castings and the potion agree with the mist cloud form model. Through the MCP tools, on both tool surfaces, a table plays the potion from the gift to the sheet without it: drunk and administered, with a Shield cast between, each wrong recipient, a cancelled use and the fall after the form.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-GASEOUS-FORM-POTION"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Held item spellcasting examples cover each level a wand casts at and its charges, balances that pay for only some of them, an item out of hand or unattuned, a casting nobody perceives, and the last charge's roll with every face of the d20.",
       "profileIds": [
         "magic-item.held-charge-spellcasting"
@@ -34171,22 +34152,6 @@
         "spell.invocation-source-turn-strike-save-damage"
       ],
       "taskId": "SPELLS-L4-FAITHFUL-HOUND"
-    },
-    {
-      "claimKind": "qnt-proof",
-      "note": "Worn item detonation examples cover the dice for one to nine charges, the charges and action a throw costs, more charges than are left, an item on the ground, a Wild Shape form, an Antimagic Field, a spent action, the range, the bounds of the damage roll, both saves and which objects burn.",
-      "profileIds": [
-        "magic-item.worn-thrown-detonation"
-      ],
-      "taskId": "GH648-NECKLACE-OF-FIREBALLS"
-    },
-    {
-      "claimKind": "completed-runtime-parity",
-      "note": "Runtime witnesses cover the published necklace from a character's owned copy: its bead count and cap, the area, save and dice taken from Fireball's record, a throw of each number of beads, both saves, an area without creatures, burning objects, refused areas and rolls, Concentration, a penalty to the roll, a creature's own damage reduction, a 0 Hit Point choice, Hellish Rebuke, Antimagic Fields, Wild Shape, a necklace on the ground, save and restore, and the beads left on the Character Sheet.",
-      "profileIds": [
-        "magic-item.worn-thrown-detonation"
-      ],
-      "taskId": "GH648-NECKLACE-OF-FIREBALLS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -52260,8 +52225,7 @@
             "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
           ],
           "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
+            "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
           ],
           "sourceBoundary": "A typed class feature links to its named mark spell. Positive damage to a creature with that owned mark can offer the spell's extra damage against one different visible creature within the authored distance of the first target, once per turn.",
           "taskRefs": [
@@ -63257,6 +63221,7 @@
           "packages/mcp/src/blink-played.test.ts",
           "packages/mcp/src/dispelled-charm-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
+          "packages/mcp/src/gaseous-form-potion-played.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/major-image-played.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
@@ -74413,6 +74378,7 @@
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/gaseous-form-played.test.ts",
+          "packages/mcp/src/gaseous-form-potion-played.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/magic-circle-play.test.ts",
           "packages/mcp/src/magic-item-tools-play.test.ts",
@@ -75461,6 +75427,7 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/mist-cloud-form.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
             "packages/battle-runtime/src/active-effect/mist-cloud-form.ts",
             "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
             "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
@@ -77355,8 +77322,7 @@
           "packages/mcp/src/free-rebuke-created-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/phantasmal-force-played.test.ts",
-          "packages/mcp/src/released-spell-rebuke-play.test.ts",
-          "packages/mcp/src/worn-item-detonation-play.test.ts"
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
       },
       "unitId": "hellish_rebuke"
@@ -80611,6 +80577,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80622,13 +80589,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -80647,6 +80617,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -80690,6 +80672,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80701,13 +80684,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -80726,6 +80712,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -80769,6 +80767,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80780,13 +80779,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -80805,6 +80807,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -80848,6 +80862,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80859,13 +80874,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -80884,6 +80902,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -80927,6 +80957,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -80938,13 +80969,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -80963,6 +80997,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81006,6 +81052,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81017,13 +81064,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81042,6 +81092,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81085,6 +81147,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81096,13 +81159,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81121,6 +81187,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81164,6 +81242,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81175,13 +81254,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81200,6 +81282,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81243,6 +81337,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81254,13 +81349,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81279,6 +81377,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81322,6 +81432,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81333,13 +81444,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81358,6 +81472,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81401,6 +81527,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81412,13 +81539,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81437,6 +81567,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81898,6 +82040,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81909,13 +82052,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -81934,6 +82080,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -81977,6 +82135,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -81988,13 +82147,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -82013,6 +82175,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -82056,6 +82230,7 @@
           "profileKind": "persistent-effect",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
           ],
@@ -82067,13 +82242,16 @@
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
             "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
-            "GH648-SIZE-AND-SPEED-POTIONS"
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -82092,6 +82270,18 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
             }
           ]
         }
@@ -82109,6 +82299,98 @@
         "testPaths": []
       },
       "unitId": "magic_item_potion_of_speed"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion turns its recipient into a misty cloud for 1 hour as the Gaseous Form spell does, without Concentration. The recipient can end the form with a Bonus Action."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-recipient-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, the effects of Haste without its aftermath, or the misty form of Gaseous Form, which its bearer can end with a Bonus Action, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS",
+            "GH648-GASEOUS-FORM-POTION"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-gaseous-form.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/gaseous-form-potion-played.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/mist-cloud-form.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_gaseous_form.json",
+      "tablePlays": {
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/gaseous-form-potion-played.test.ts"
+        ]
+      },
+      "unitId": "magic_item_potion_of_gaseous_form"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -82791,91 +83073,6 @@
         "testPaths": []
       },
       "unitId": "magic_item_wand_of_paralysis"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "collectionId": "srd-5.2.1",
-        "status": "installed"
-      },
-      "claim": {
-        "profileIds": [
-          "magic-item.worn-thrown-detonation"
-        ],
-        "supportedMechanics": [
-          "Worn by its owner, the necklace takes a Magic action to throw one or more of its beads up to 60 feet. They detonate together as a level 3 Fireball: each creature in a 20-foot-radius Sphere makes a DC 15 Dexterity saving throw and takes 8d6 Fire damage, or half as much on a success, with 1d6 more for each bead after the first, up to 12d6.",
-          "Flammable objects in the area that aren't being worn or carried start burning.",
-          "The Character Sheet records how many beads its owner found, up to 9, and keeps those that are left. Beads never return."
-        ],
-        "tag": "supported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [
-        {
-          "id": "magic-item.worn-thrown-detonation",
-          "profileKind": "resource",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
-            "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/shared-algebras/src/thrown-detonation-algebra.ts",
-            "packages/shared-algebras/src/worn-item-algebra.ts",
-            "packages/character-creation-runtime/src/character-build-worn-detonation.ts",
-            "packages/battle-runtime/src/battle-reducer/worn-item-detonation.ts",
-            "packages/battle-runtime/src/battle-reducer/saved-area-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/ordered-damage-answers.ts"
-          ],
-          "sourceBoundary": "A magic item with thrown_spell_detonation mechanics that its owner wears. The spell record it names gives the area, the save's ability, the damage and what the area burns; the item gives the level, the save DC, how far the charges go and what each further charge adds. The build admits a spell that is one Sphere around a point with a save for half damage and that burns loose flammable objects. The table owns where the charges land and what is in the area. The Character Sheet keeps the charges left, which never return.",
-          "taskRefs": [
-            "GH648-NECKLACE-OF-FIREBALLS"
-          ],
-          "title": "Charges thrown off a worn magic item detonate as a spell",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/shared-algebras/src/worn-item-algebra.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-detonation.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/battle-reducer/worn-item-detonation.test.ts"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/character-battle-runtime/src/worn-item-detonation-sdk-handoff.test.ts"
-            }
-          ]
-        }
-      ],
-      "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
-      "tablePlays": {
-        "isSubset": false,
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/worn-item-detonation-play.test.ts"
-        ]
-      },
-      "unitId": "magic_item_necklace_of_fireballs"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -85882,6 +86079,24 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_medallion_of_thoughts.json",
       "unitId": "magic_item_medallion_of_thoughts"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "disposition": {
+          "category": "intentional-backlog",
+          "planningLane": "future magic item profile intake",
+          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
+        },
+        "expectedCollectionId": "srd-5.2.1",
+        "status": "not-in-unit-catalog"
+      },
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/magic_item_necklace_of_fireballs.json",
+      "unitId": "magic_item_necklace_of_fireballs"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

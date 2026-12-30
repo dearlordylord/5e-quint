@@ -78,6 +78,8 @@ import {
   allocateBattleEffectOccurrenceForCreature,
   allocateBattleEffectOccurrencesForCreature,
 } from "../../effect-execution-ref.ts";
+import { creatureWithOtherTemporaryHitPoints } from "../../active-effect/assumed-form.ts";
+import { battleWithCreature } from "../battle-with-creature.ts";
 import { applyHitPointMaximumIncrease } from "../damage-apply.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
@@ -2104,6 +2106,7 @@ function scalarBuffTemporaryHitPointChoiceHole(input: {
 type ScalarBuffTemporaryHitPointSettlement =
   | {
       readonly tag: "ready";
+      /** What each creature gets that doesn't keep its own instead. */
       readonly amounts: ReadonlyMap<CombatantId, Hp>;
     }
   | { readonly tag: "result"; readonly result: BattleResolutionResult };
@@ -2146,12 +2149,8 @@ function scalarBuffTemporaryHitPointSettlement(
       continue;
     }
     answered.add(hole.holeId);
-    amounts.set(
-      recipientId,
-      choice.value === "replaceWithGranted"
-        ? grantedTemporaryHitPoints
-        : recipient.tempHp,
-    );
+    if (choice.value === "replaceWithGranted")
+      amounts.set(recipientId, grantedTemporaryHitPoints);
   }
   if (answered.size !== choices.length) {
     return {
@@ -2211,13 +2210,10 @@ function applyScalarBuffEffect(
       const tempHp = temporaryHitPointAmounts.get(targetId);
       return tempHp === undefined
         ? nextState
-        : {
-            ...nextState,
-            combatants: new Map(nextState.combatants).set(targetId, {
-              ...target,
-              tempHp,
-            }),
-          };
+        : battleWithCreature(
+            nextState,
+            creatureWithOtherTemporaryHitPoints(target, tempHp),
+          );
     }
     if (scalarEffect.kind === "hitPointMaximumIncrease") {
       const allocation = allocateBattleEffectOccurrenceForCreature({

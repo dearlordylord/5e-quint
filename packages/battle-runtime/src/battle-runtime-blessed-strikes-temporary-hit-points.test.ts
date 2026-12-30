@@ -1,11 +1,9 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.class-cantrip-damage-modifier
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
-import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   attackRollFill,
   requireResolved,
-  syntheticClassFeatureForTest,
 } from "./battle-runtime.test-support.ts";
 import {
   combatantId,
@@ -13,11 +11,11 @@ import {
   type BattleHole,
   type BattleResolutionResult,
 } from "./index.ts";
+import { potentSpellcastingCleric } from "./potent-spellcasting.test-support.ts";
 import {
   sacredFlameUnitId,
   spellCasterId,
   spellTargetId,
-  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
@@ -31,7 +29,6 @@ import {
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
@@ -52,26 +49,8 @@ function potentSpellcastingClericBattle(input: {
   readonly casterTempHp?: number;
   readonly wisdom?: number;
 }) {
-  const classLevels = [
-    { className: "cleric", level: input.clericLevel },
-  ] as const;
-  const blessedStrikes = unitLibrary.requireUnit("cleric_blessed_strikes");
-  if (blessedStrikes.kind !== "class_feature") {
-    throw new Error("Expected Blessed Strikes to be a class feature.");
-  }
-  const potent = syntheticClassFeatureForTest(blessedStrikes, classLevels, {
-    kind: "classFeatureOption",
-    optionId: "potent_spellcasting",
-  });
   const session = spellBattle({
-    cantrips: [spellRecord(input.cantripId ?? sacredFlameUnitId)],
-    casterClassLevels: classLevels,
-    casterSpellcastingSourceClassName: "cleric",
-    casterD20Statistics: testCharacterD20Statistics({
-      wis: input.wisdom ?? 16,
-    }),
-    casterUnitRefs: [potent.unitRef],
-    casterUnitFeatures: [potent.feature],
+    ...potentSpellcastingCleric(input.clericLevel, input),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [ALLY_ID],

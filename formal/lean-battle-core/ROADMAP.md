@@ -2,24 +2,25 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Start-turn repair and the public Stable contract
+## Current wave · Stable public qualification
 
-[Wave 6](oracle/reports/2026-12-30-wave6-start-turn-stable.md) starts at `89c8833be7`, which already includes the production start-turn repair `36b60fdfe4` and its added test `9c188caf14`. Independent before/after/current verification targets an accepted versus declined Readied Ray of Frost between two real Faithful Hound start obligations. The parent repeats the first 4 damage as 8 and additionally refuses the second declined-window damage answer. Both histories pass at the repair and current base; independent current replay passes with both raw histories matching exactly. Zero-test loader failures remain instrument failures, not production findings.
+[Wave 9](oracle/reports/2026-12-30-wave9-stable-public.md) closes the staged finite scheduler qualification. The specifically authorized non-20 `Dying.dying_turn` result uses actual finite advancement with all original premises, Natural 20 recovery and exact ended-state handling preserved. The restricted literal corollary has a checked adjacent-active domain, permitting Stable creatures elsewhere. The [existing oracle](oracle/StableDyingTurnObstruction.lean) retains the negative and proves both positive branches. Prior public resource, pending-frame, life and same-turn guarantees keep their statements; [Wave 8](oracle/reports/2026-12-30-wave8-stable-dying.md) records the earlier boundary.
 
-The unchanged native replay completes the original 18-input Stable Heroism history and five controls against current production. The original gap remains: production grants 3 Temporary Hit Points while Lean grants none. All five controls agree. No new native or full fixed inventory is credited.
+Fresh ordinary gate, native and OracleRun pass. On current production after #1771, the historical native fails the original input18 temporary-HP grant; final native passes it and five controls. Six histories contain 115 accepted inputs, one expected refusal and 159 callbacks; none is a completed battle. Independent final18 execution and nonauthor proof/code/raw reviews pass. All 114 scenarios retain their outputs. The fixed 384 files return 312 agreements, 71 existing known divergences and one explicit skip, with no new signatures or infrastructure failures and all deltas explained.
 
-An actual, unshipped public `step` candidate reaches the Stable question, preserves it on refusal and resumes on a valid answer without duplicate effects. Independent ordinary-kernel checks prove why it cannot retain the literal old `settle_cases`: every allowed intermediate state either keeps the old turn or reaches an actor with `actsAt=true`; the desired Stable pending actor has `actsAt=false`. Fresh Invariant compilation fails at that exact equality. The next decision is to replace the internal single-transition decomposition while preserving public readiness/frame/turn/fuel/stack guarantees. Seven direct proof consumers are identified; the estimated 6–10 active hours plus validation and proof risk is not a delivery promise. Initiative changes remain another unproved obligation. No partial scheduler is committed.
+The first full replay exposed unread Hex curse metadata. Its target effect now retains that data, restoring existing partial support without adding ignores, cuts or normalization exceptions. Remove Curse and the structured Major Image profile remain unsupported. F79 stale metadata and the owed-Attack skip stay explicit. These Lean/native/SDK checks do not replace Quint MBT or MCP play.
 
-[Wave 5](oracle/reports/2026-12-29-wave5-finite-ready.md) retains finite traversal and Ready payment evidence. Further Ready or #1716 permutations have poor returns. Production, Quint, workflow, suppression and BEDR sources and the MBT bridge remain outside this wave's edits.
+The [#1333 diagnostic](oracle/issue1333.md) remains historical at production `0b267d62…`: eight Sphere/Cloudkill/Readied Ray histories, three RAW passes and five failures, all independently replayed. [The existing issue](https://github.com/dearlordylord/5e-quint/issues/1333#issuecomment-8209805687) remains open; no new repetition, production fix or closure is claimed. More Ready/#1716/Stable variants have poor returns.
+
+Authored scope remains formal only; production, Quint, workflows, BEDR and suppressions are unchanged. While `MASTER-HOLD` exists, only the integrator pushes master. A complete reviewed candidate can land by normal fast-forward only when the hold is absent.
 
 ## Next waves
 
-| Candidate | New decision | Evidence needed |
+| Candidate | Concrete boundary | Evidence needed |
 | --- | --- | --- |
-| Public Stable contract revision | Authorize replacing the internal single-transition `settle_cases` decomposition without weakening public guarantees | Derive a phase-traversal certificate, reprove its direct consumers, close dynamic order and pending ownership, then gate, matched old/new native, six controls, scenarios and full fixed collection with explained deltas. |
-| Initiative-changing quiet effects | Continue after summons or removal instead of the explicit changed-order stop | A new finite progress argument grounded in actual reachable effects; do not reuse the fixed itinerary after its order changes. |
+| Mounted movement interrupted by a lethal Opportunity Attack | Find Steed disappears; Phantom Steed retains its dead fading body and rider | One actual cast/mount/move pair, accepted lethal Reaction, canceled movement payment, preserved resource/source identity and next lawful decision. Keep its Quint MBT owner; no broad corpus expansion. |
 
-When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Report the two results separately. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
+When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
 
 ## Later candidates
 

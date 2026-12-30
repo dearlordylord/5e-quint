@@ -33,7 +33,6 @@ import {
   revertShapeShiftedCombatantToTrueForm,
 } from "./battle-reducer/shape-shifting.ts";
 import { spellCastInterruptionReactionCapableReactors } from "./battle-reducer/spell-cast-interruption-reaction-discovery.ts";
-import { addMovablePersistentAreaShapeShiftSuppression } from "./battle-reducer/spells-active-effects.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { withGrapple } from "./freedom-of-movement.test-support.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
@@ -79,6 +78,7 @@ import {
   gaseousBattle,
   gaseousFormCast,
   gaseousFormUnitId,
+  moonbeamOn,
   sessionWithState,
   settledSession,
   turnEnded,
@@ -113,7 +113,6 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   knownWillingSpellTargetFill,
-  moonbeamAreaFill,
   savingThrowOutcomeFill,
   spellAct,
   spellManufacturedMetalObjectTargetFill,
@@ -823,35 +822,9 @@ function moonbeamOnAlly(): BattleRuntimeSession {
       spellSlots: [{ spellLevel: 2, count: 1 }],
     }),
   });
-  const beamTurn = turnEnded(start);
-  const lit = settledSession(
-    playedThrough(
-      openedPlay(beamTurn),
-      spellAct({ session: beamTurn, spellId: moonbeamUnitId, slotLevel: 2 }),
-      (hole) => {
-        if (hole.kind !== "spellAreaChoice")
-          throw new Error(`Unexpected question: ${hole.kind}.`);
-        return moonbeamAreaFill(hole);
-      },
-    ),
+  return turnEnded(
+    turnEnded(moonbeamOn(turnEnded(start), spellTargetId, allyId)),
   );
-  const beam = requireCombatant(lit.state, spellTargetId).activeEffects.find(
-    (effect) =>
-      effect.kind === "persistentAreaSaveDamage" &&
-      effect.lifecycle === "directedReposition",
-  );
-  if (
-    beam?.kind !== "persistentAreaSaveDamage" ||
-    beam.lifecycle !== "directedReposition"
-  )
-    throw new Error("Expected Moonbeam's area.");
-  const allyTurn = turnEnded(
-    sessionWithState(
-      lit,
-      addMovablePersistentAreaShapeShiftSuppression(lit.state, allyId, beam),
-    ),
-  );
-  return turnEnded(allyTurn);
 }
 
 /** Heat Metal on what the target holds, until its failed save is recorded. */

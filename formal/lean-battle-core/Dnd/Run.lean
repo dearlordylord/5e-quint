@@ -79,12 +79,12 @@ theorem step_fuel {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s
     (s.TurnBefore s' ∧
       ((s.ending = true ∨ i.endsTurn = true) ∨ s'.aliveAt s.turn = false)) := by
   obtain ⟨live, hw, hole, ha⟩ := h.accepted hs
-  obtain ⟨id, x, m, rfl, hx, _, hf, ⟨hlt, _⟩, hend, _⟩ := accepts_settle hrs live hw hole ha
+  obtain ⟨id, x, m, rfl, hx, hmw, hf, ⟨hlt, _⟩, hend, _⟩ := accepts_settle hrs live hw hole ha
   · obtain ⟨ht, hr⟩ := hx.clock
     have hwf := (hx.keeps live.wf live.undecided).1
-    obtain ⟨_, _, he⟩ | ⟨t, ho, hm, hc, _, ⟨hle, _⟩, ⟨_, he⟩ | ⟨_, hdown, he⟩⟩ := settle_cases hrs hwf hf <;>
-      rw [he]
-    · refine .inl ⟨⟨hr, ht⟩, ?_, fun he => .inl (hend he)⟩
+    obtain ⟨_, _, he⟩ | ⟨t, ho, hm, hc, _, ⟨hle, _⟩, he | ⟨_, hending, hphase, hbefore⟩⟩ := settle_cases hrs hwf hmw hf
+    · rw [he]
+      refine .inl ⟨⟨hr, ht⟩, ?_, fun he => .inl (hend he)⟩
       refine Nat.lt_of_le_of_lt ?_ hlt
       simp only [State.fuel, State.clockFuel, stackWeight_nil]
       have h₁ : State.room rs { m with stack := [], winner := some ‹Team› } ≤ m.room rs :=
@@ -92,39 +92,34 @@ theorem step_fuel {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s
       have h₂ := m.energy_mono rs h₁; have h₃ := m.clockFuel_mono rs h₁
       unfold State.clockFuel at h₃
       change m.energy rs _ + 0 + _ ≤ _; omega
-    · refine .inl ⟨⟨hm.round.trans hr, hm.turn.trans ht⟩, by omega, ?_⟩
+    · rw [he]
+      refine .inl ⟨⟨hm.round.trans hr, hm.turn.trans ht⟩, by omega, ?_⟩
       intro he
       rcases hc.2 he with he | hd
       · exact .inl (hend he)
       · exact .inr (by simpa [hm.turn, ht] using hd)
-    · have hn := nextTurn_same hrs t
-      have hb := State.passTurn_turnBefore (hm.wf hwf) (hm.undecided ho)
-      have hreason : (s.ending = true ∨ i.endsTurn = true) ∨ t.aliveAt t.turn = false := by
-        rcases hdown with he | hd
-        · exact (hc.2 he).imp hend (fun x => x)
-        · exact .inr hd
-      refine .inr ⟨?_, hreason.imp (fun x => x) fun hd => ?_⟩
-      · unfold State.TurnBefore at *
-        rw [hm.round, hm.turn, hr, ht] at hb; rw [hn.round, hn.turn]; exact hb
-      · exact (hn.aliveAt _).trans ((State.passTurn_aliveAt ..).trans (by simpa [hm.turn, ht] using hd))
+    · have hreason : (s.ending = true ∨ i.endsTurn = true) ∨ t.aliveAt t.turn = false :=
+        (hc.2 hending).imp hend (fun x => x)
+      refine .inr ⟨?_, hreason.imp (fun x => x) (fun hd => ?_)⟩
+      · unfold State.TurnBefore
+        rw [hm.round, hm.turn, hr, ht] at hbefore
+        exact hbefore
+      · simpa only [hm.turn, ht] using hphase.down t.turn hd
 
 /-- Whoever joins, the turn stays with the same creature. -/
 theorem step_actor {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s.Ready rs)
     (hs : step rs s i = .ok s') (hsame : s.SameTurn s') : s'.actorId? = s.actorId? := by
   obtain ⟨live, hw, hole, ha⟩ := h.accepted hs
-  obtain ⟨_, _, m, rfl, hx, _, hf, _⟩ := accepts_settle hrs live hw hole ha
+  obtain ⟨_, _, m, rfl, hx, hmw, hf, _⟩ := accepts_settle hrs live hw hole ha
   have hact : m.actorId? = s.actorId? := by
     unfold State.actorId?; rw [hx.clock.1, State.Drops.order hx]; rfl
   have hwf := (hx.keeps live.wf live.undecided).1
-  obtain ⟨_, _, he⟩ | ⟨t, ho, hm, _, _, _, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;>
-    rw [he] at hsame ⊢
-  · exact hact
-  · exact (hm.actor hwf.turn_lt).trans hact
-  · have hn := nextTurn_same hrs t
-    have hb := State.passTurn_turnBefore (hm.wf hwf) (hm.undecided ho)
-    have := hx.clock
-    unfold State.TurnBefore State.SameTurn at *
-    rw [hn.round, hn.turn] at hsame; rw [hm.round, hm.turn] at hb; omega
+  obtain ⟨_, _, he⟩ | ⟨t, _, hm, _, _, _, he | ⟨_, _, _, hb⟩⟩ := settle_cases hrs hwf hmw hf
+  · rw [he]; exact hact
+  · rw [he]; exact (hm.actor hwf.turn_lt).trans hact
+  · simp only [State.SameTurn] at hsame
+    rw [hm.round, hm.turn, hx.clock.1, hx.clock.2] at hb
+    omega
 
 /-- A run either reaches a later turn or is no longer than the fuel it burns. -/
 theorem run_fuel {rs : RuleSet} (hrs : rs.WF) {s s' : State} {is : List Input} (h : s.Ready rs)
@@ -202,21 +197,7 @@ theorem step_room {rs : RuleSet} (hrs : rs.WF) {s s' : State} {i : Input} (h : s
   obtain ⟨live, hw, hole, ha⟩ := h.accepted hs
   obtain ⟨_, _, m, rfl, hx, _, hf, ⟨_, hr⟩, _⟩ := accepts_settle hrs live hw hole ha
   have hwf := (hx.keeps live.wf live.undecided).1
-  obtain ⟨_, _, he⟩ | ⟨t, _, hm, _, _, ⟨_, ht⟩, ⟨_, he⟩ | ⟨_, _, he⟩⟩ := settle_cases hrs hwf hf <;> rw [he]
-  · exact Nat.le_trans (Nat.le_add_right _ _) hr
-  · omega
-  · -- A turn that passes refreshes budgets, not resources.
-    have hu := (unwind_spec hrs _ (startFrames rs t.passTurn) t.passTurn (startFrames_ok hrs.2.1
-        (State.passTurn_wf (hm.wf (hx.keeps live.wf live.undecided).1))) (Nat.le_refl _)).room
-    have h0 : stackArrivals (startFrames rs t.passTurn) = 0 := stackArrivals_zero fun f hf => by
-      rcases mem_startFrames hf with hf | ⟨_, op, _, _, rfl, hop⟩
-      · unfold turnFrames at hf
-        cases ha : t.passTurn.actorId? <;> simp only [ha, Option.elim] at hf
-        · cases hf
-        · exact spawn_arrives hrs.2.1 hf
-      · cases op <;> first | (cases hop; done) | rfl
-    rw [t.passTurn_seats, h0] at hu
-    exact Nat.le_trans (Nat.le_trans hu (Nat.le_add_right _ _)) (Nat.le_trans ht hr)
+  exact Nat.le_trans (settle_room hrs hwf hf) hr
 
 /-- However long the battle lasts and whatever is cast, it has at most this many creatures,
 counting those that have left. -/

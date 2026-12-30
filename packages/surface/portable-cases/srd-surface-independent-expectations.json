@@ -1388,7 +1388,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[86].mechanics.creature.monsterId",
+            "path": "$.units[87].mechanics.creature.monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_riding_horse",
             "relation": "monster-reference"
@@ -2326,56 +2326,63 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[80].mechanics.castings[0].spellId",
+            "path": "$.units[80].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "magic_missile",
+            "targetId": "gaseous_form",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[81].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "fireball",
+            "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[82].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "lightning_bolt",
+            "targetId": "fireball",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "command",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[83].mechanics.castings[1].spellId",
-            "targetKind": "unit",
-            "targetId": "fear",
+            "targetId": "lightning_bolt",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[84].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "cure_wounds",
+            "targetId": "command",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[84].mechanics.castings[1].spellId",
             "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[85].mechanics.castings[1].spellId",
+            "targetKind": "unit",
             "targetId": "lesser_restoration",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[84].mechanics.castings[2].spellId",
+            "path": "$.units[85].mechanics.castings[2].spellId",
             "targetKind": "unit",
             "targetId": "mass_cure_wounds",
             "relation": "spell-reference"
@@ -2529,7 +2536,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[85].mechanics.detonation.spellId",
+            "path": "$.units[86].mechanics.detonation.spellId",
             "targetKind": "unit",
             "targetId": "fireball",
             "relation": "spell-reference"
