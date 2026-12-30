@@ -37,6 +37,8 @@ Astra received the question without the source files, because the coordinator's 
 
 A [fresh author](../second-author/README.md) wrote fifteen SRD rules from the two READMEs and types alone. Five came out whole or nearly so, six partly, and four could not be written: Uncanny Dodge, Mirror Image, Fire Shield and Holy Aura's blinding. The first failure is the case that decided the table above. "Damage first?" let the attacker put the damage before the Reaction that halves it. Thirty-two questions had no answer from the outside. This ran on the two older prototypes and says nothing yet about the contract on this page.
 
+The [frozen expectations](expectations/README.md) for the first fight were written from the SRD by someone who does not write the interpreter.
+
 ## What would overturn this
 
 The interpreter reads rules only from JSON. The contract fails if any scene needs a function in a rule, a rule's name inside Core, or a sixth kind of statement; if reversing the installed rules changes a question or a result; if restarting at any question changes it or accepts an answer meant for another; or if a frozen expectation must change.
