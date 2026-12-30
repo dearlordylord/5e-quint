@@ -1,3 +1,4 @@
+import { targetSelectionHasOnlyKeys } from "../spells-execution-facts.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-save-or-attack
@@ -499,7 +500,7 @@ function repeatedDamageSelectionSupported(
   return (
     selection !== undefined &&
     selection.repeatsAllowed === true &&
-    spellMechanicsObjectHasOnlyKeys(selection, SELECTION_FIELDS)
+    targetSelectionHasOnlyKeys(selection, SELECTION_FIELDS)
   );
 }
 

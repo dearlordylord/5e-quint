@@ -1,3 +1,4 @@
+import { targetSelectionHasOnlyKeys } from "../spells-execution-facts.ts";
 import { spellTargetRefusal } from "../spells-targeting.ts";
 import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { attackOutcomeTriggerFiresForEveryAttack } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
@@ -402,14 +403,11 @@ const MARKED_DAMAGE_RIDER_MARK_VALUE_FIELDS = [
   "selection",
   "transfer",
 ] as const satisfies ReadonlyArray<keyof MarkedDamageRiderMarkAttachmentValue>;
-type FieldOf<T> = T extends unknown ? keyof T : never;
 const MARKED_DAMAGE_RIDER_SELECTION_FIELDS = [
   "mode",
   "targetKinds",
   "visibility",
-] as const satisfies ReadonlyArray<
-  FieldOf<MarkedDamageRiderMarkAttachmentValue["selection"]>
->;
+] as const;
 const MARKED_DAMAGE_RIDER_TRANSFER_FIELDS = [
   "onEvent",
   "availability",
@@ -640,10 +638,7 @@ function markedDamageRiderSelectionIsSupported(
 ): boolean {
   if (selection === undefined) return false;
   return [
-    spellMechanicsObjectHasOnlyKeys(
-      selection,
-      MARKED_DAMAGE_RIDER_SELECTION_FIELDS,
-    ),
+    targetSelectionHasOnlyKeys(selection, MARKED_DAMAGE_RIDER_SELECTION_FIELDS),
     selection.mode === "one" && selection.targetKinds !== undefined,
     selection.targetKinds !== undefined && selection.targetKinds.length === 1,
     selection.targetKinds !== undefined &&
