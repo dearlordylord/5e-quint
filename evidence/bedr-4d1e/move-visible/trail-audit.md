@@ -1,0 +1,9 @@
+# Trail audit at Move landing
+
+Run 01a2c71a-a2aa-7770-8789-b5146881a5e9. Current rollout selected by the threads.rollout_path entry in state_5.sqlite, not filename order. Its session_meta id and cwd verified. Public messages and tool events only are exported in public-transcript.jsonl; private reasoning, compaction summaries, system/developer entries and internal metadata are excluded. Public-messages.md is a readable index; use selective searches in the full public tool record for spot checks.
+
+Own audit matched the append-only TSV's decisions to actual public actions and retained receipts. The original seed731 green result is in baseline-seed731.tar.gz; further original seeds in baseline-seeds.tar.gz; static in static.tar.gz; full proposed-driver seeds and four causal controls in validation.tar.gz and validation/. The old reported ten failures were not reproduced on the assigned production base; no repair claim is made for those. The canceled pre-start seed request and frozen replacement are logged, as is srv's snapshot-at-slot rule. Later pending rows are superseded by completed-results rows, not rewritten.
+
+The lab-test repair and damage-owner intake are separate from the Move code. Their exact limits remain in ../damage-event-intake/state.md and strong-mutant-assessment.md. Neither diagnostic source nor unreviewed branch was merged. The source-size FAILED criterion remains. Cross-family trail review is pending with the bounded Neon code review, not counted as self-review complete.
+
+Transcript limitation: peer delegations are absent from ordinary response_item/message records in this runtime. assignment.md preserves the visible coordinator execution assignment and later correction, explicitly labeled as copies without invented timestamps. Use it with ../goal.md when assessing scope; the initial registration-only turn had already ended before the attached execution assignment.

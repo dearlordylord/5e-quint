@@ -1,0 +1,107 @@
+[
+  {
+    "path": "readied-weapon/boundary-assessment.md",
+    "bytes": 13218,
+    "sha256": "21a93ac2e8fea9df48cbf4d1c52c9416cc46a715df3b2ee15aea3c6243fb1285"
+  },
+  {
+    "path": "readied-weapon/next-boundary-question.md",
+    "bytes": 4310,
+    "sha256": "985223bef4434ea747f356ab7e8102c8e129a054c8ea615eccf178742d6fecaa"
+  },
+  {
+    "path": "readied-weapon/sol-review-8ae.md",
+    "bytes": 1694,
+    "sha256": "f8ec68fbf16b696fab048671c9b4fc66156871516f8879a6757adacf05fb9ffe"
+  },
+  {
+    "path": "readied-weapon/sol-review-c794.md",
+    "bytes": 2870,
+    "sha256": "916b8435d633bc04f19fc5c1cc6f10d015b7ca785a4447cfb6686ad06d031a51"
+  },
+  {
+    "path": "readied-weapon/receipt-index.json",
+    "bytes": 5867,
+    "sha256": "e36199e54e43a4449e3a8ab30c5b197db9bd992dff05a545525f060d663a72ff"
+  },
+  {
+    "path": "readied-weapon/final-status.json",
+    "bytes": 1291,
+    "sha256": "a79866c7f5329e86659b14646dbe0c4352d332250d9026c300b4c46bee6e62e7"
+  },
+  {
+    "path": "readied-weapon/state.md",
+    "bytes": 22233,
+    "sha256": "f8866b32f07dfcf3502e124bc7dec2847769a74094deb73a94cfb7d7a0256476"
+  },
+  {
+    "path": "readied-weapon/owned-question.tar.gz",
+    "bytes": 42998,
+    "sha256": "e9d466b40c001b649d923384e10798108ae6587d6cdce70a4b5a492ec2efdd03"
+  },
+  {
+    "path": "readied-weapon/first-model-receipts.tar.gz",
+    "bytes": 7989,
+    "sha256": "83ae780d4fbedff47b21203aea7630d277bb09884c792febbdebb1e26f8e67e5"
+  },
+  {
+    "path": "readied-weapon/cold-public-first.tar.gz",
+    "bytes": 5104,
+    "sha256": "51d2c3ed777573f2bdc590f1db84dc47f5749d8bdb869c54112f2dcbc2606de2"
+  },
+  {
+    "path": "readied-weapon/model-both-walks.tar.gz",
+    "bytes": 5085,
+    "sha256": "9eb4dba33272f4ce1d9473a12bbc4d1768ef6e5eecb39917492104f4d1cd6b9e"
+  },
+  {
+    "path": "readied-weapon/late-failed-receipts.tar.gz",
+    "bytes": 7132,
+    "sha256": "2b504d407e221f326597755b1c6b64736a6426751978215ebd5c6b3cd2520477"
+  },
+  {
+    "path": "readied-weapon/boundary-attempts.tar.gz",
+    "bytes": 5270,
+    "sha256": "5f901bf2d0ca96cd8c92e2278beca341d6754e2de9548e5a65a7c17a124f073a"
+  },
+  {
+    "path": "readied-weapon/requested-after-damage-limit.tar.gz",
+    "bytes": 1880,
+    "sha256": "fb832d749631c611071961d76bcd27ccbcfa151072aa37c9cda3ea23b1ca7fea"
+  },
+  {
+    "path": "move-visible/sol-review-ff491.md",
+    "bytes": 2150,
+    "sha256": "41f1fc865c37306ef4ef6b409c091e5bcdafbbbe91e475d09125e68a0792b187"
+  },
+  {
+    "path": "move-visible/neon-review.md",
+    "bytes": 4836,
+    "sha256": "cd7c3e5cf21aaf534eeafa432e026c697b1c3f628ac34e148a1a0dc08ac9d9c3"
+  },
+  {
+    "path": "move-visible/trail-audit.md",
+    "bytes": 1913,
+    "sha256": "de275534eab51f491f23f2cbf83f86e68a5c9bc5ed0cd9646bf1232b4a097292"
+  },
+  {
+    "path": "move-visible/registration-check.json",
+    "bytes": 508,
+    "sha256": "719ffdd886268976a53abeb32fd66a1537b50e6ee1604558da14c0edc9ebd3f9"
+  },
+  {
+    "path": "move-visible/validation.tar.gz",
+    "bytes": 46303,
+    "sha256": "b8a46b786fdd01fb6cef3c1e10cd828595cfde4c1dc29ff4e04b65890ff1fac3"
+  },
+  {
+    "path": "move-visible/static.tar.gz",
+    "bytes": 1614,
+    "sha256": "1892aa9ef73d8d572f74956f8487a2ab64b36ba34b51f80c653ad0ccc917f067"
+  },
+  {
+    "path": "move-visible/returned-checkpoint-control.tar.gz",
+    "bytes": 25405,
+    "sha256": "2502f5c2486f198ab863de6a44835bd509f9780e8efddc28db4b43fa026cfd5f"
+  }
+]
