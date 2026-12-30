@@ -4290,10 +4290,12 @@ export function resolveAttackHitWorkAfterDamage(input: {
   let uses = input.uses;
   // A step after the damage whose result can be reacted to opens its window
   // there (ASSUMPTIONS.md A90). Its continuation is the hit's work from the
-  // step after it, as a Reaction to the damage resumes it.
+  // step after it, as a Reaction to the damage resumes it. A Reaction attack's
+  // hit opens none (A90, implementation limit).
   const reactionWindows: TriggeredUseReactionWindows<
     TriggeredUseReactionWindow
   > = (step) => {
+    if (input.followUp.subject.tag === "runtimeCommand") return null;
     const result = hitOrderStepReactionWindow({
       step,
       state: step.state,
