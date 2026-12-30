@@ -46,6 +46,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A201](docs/assumptions/rolls-hits-and-reactions.md#a201-stones-endurance-is-offered-once-an-attacks-damage-is-rolled-and-reduces-it-before-resistance): Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
 - [A202](docs/assumptions/rolls-hits-and-reactions.md#a202-cleaves-or-horde-breakers-attack-that-a-ward-makes-its-attacker-lose-is-spent): Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
 - [A224](docs/assumptions/rolls-hits-and-reactions.md#a224-storms-thunder-is-offered-once-a-creatures-damage-is-dealt-and-its-1d8-is-damage-from-the-goliath): Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
+- [A228](docs/assumptions/rolls-hits-and-reactions.md#a228-cleave-can-follow-the-one-melee-attack-of-a-reaction): Cleave can follow the one melee attack of a Reaction
 
 ### Stat Block Attacks and On-Hit Effects
 

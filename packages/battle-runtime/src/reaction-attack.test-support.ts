@@ -38,6 +38,7 @@ import {
   testGrazeWeaponUnitRef,
   unitLibrary,
   retaliationDamageSourceFactForTest,
+  savingThrowOutcomeFill,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -60,8 +61,11 @@ export function retaliationBattle(
   > = grazeSeed,
   extra: Pick<Parameters<typeof characterSeed>[0], "resources"> & {
     readonly classLevels?: Parameters<typeof characterSeed>[0]["classLevels"];
+    /** Others in the battle, after the Goblin and the Fighter. */
+    readonly others?: Parameters<typeof startBattleRight>[0]["combatants"];
   } = {},
 ): BattleState {
+  const { others = [], ...character } = extra;
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
   if (Result.isFailure(profiles)) throw new Error(profiles.failure.message);
@@ -71,11 +75,11 @@ export function retaliationBattle(
       statBlockCreatureInit({ initiative: 20 }),
       characterSeed({
         ...seed,
-        ...extra,
+        ...character,
         initiative: 10,
         classLevels: [
           { className: "barbarian", level: 10 },
-          ...(extra.classLevels ?? []),
+          ...(character.classLevels ?? []),
         ],
         unitFeatures: [
           characterBattleFeatureInitForTest(unit, [
@@ -87,12 +91,89 @@ export function retaliationBattle(
           { unit, supportProfiles: profiles.success },
         ],
       }),
+      ...others,
+    ],
+  });
+}
+
+/** The Fighter ends its turn, failing a save that the turn's end asks for. */
+function fighterEndsTurn(state: BattleState): BattleState {
+  const ended = endTurn({ state, actorId: fighterId });
+  if (ended.tag !== "needsHoles") return requireResolved(ended).state;
+  const save = requireHole(ended, "savingThrowOutcome");
+  return requireResolved(
+    endTurn({
+      state,
+      actorId: fighterId,
+      fills: [
+        savingThrowOutcomeFill(save, [
+          { targetId: fighterId, succeeded: false, withoutRoll: true },
+        ]),
+      ],
+    }),
+  ).state;
+}
+
+export type ReactionAttackKind =
+  | "opportunityAttack"
+  | "releaseReadiedAttack"
+  | "retaliationAttack";
+
+/** The Goblin's Scimitar hits the Fighter beside it, with a 4 on its die. */
+export function goblinHitsFighter(state: BattleState) {
+  const subject = goblinAttackSubject(state, "Scimitar");
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills });
+  const targeted = targetFill(
+    requireHole(resolve([]), "targetChoice"),
+    fighterId,
+    [
+      attackTargetDistanceSpatialFact(
+        goblinId,
+        fighterId,
+        attackExecutionSelectionForSubjectForTest(subject),
+        movementFeet(5),
+      ),
+    ],
+  );
+  const rolled = [
+    targeted,
+    attackRollFill(requireHole(resolve([targeted]), "attackRoll"), HIT),
+  ];
+  return resolve([
+    ...rolled,
+    damageRollFill(requireHole(resolve(rolled), "rolledDice"), 4),
+  ]);
+}
+
+/** The mover, on its turn, provokes an Opportunity Attack of the reactor's. */
+export function leavesReach(
+  state: BattleState,
+  actorId: typeof goblinId,
+  reactorId: typeof goblinId,
+  selection: ReturnType<typeof attackExecutionSelectionForSubjectForTest>,
+) {
+  const subject = { tag: "runtimeCommand", actorId, command: "move" } as const;
+  const movement = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "movement",
+  );
+  return resolveBattleSubject({
+    state,
+    subject,
+    fills: [
+      movementFill(movement, {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [
+          { reactorId, distanceFeet: movementFeet(5), ...selection },
+        ],
+      }),
     ],
   });
 }
 
 export function beginReaction(
-  kind: "opportunityAttack" | "releaseReadiedAttack" | "retaliationAttack",
+  kind: ReactionAttackKind,
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
   weapon: string = WEAPON,
@@ -138,33 +219,7 @@ export function beginReaction(
   };
   const awaiting = ((): ReturnType<typeof resolveBattleSubject> => {
     if (kind === "retaliationAttack") {
-      const subject = goblinAttackSubject(state, "Scimitar");
-      const target = requireHole(
-        resolveBattleSubject({ state, subject, fills: [] }),
-        "targetChoice",
-      );
-      const targeted = targetFill(target, fighterId, [
-        attackTargetDistanceSpatialFact(
-          goblinId,
-          fighterId,
-          attackExecutionSelectionForSubjectForTest(subject),
-          movementFeet(5),
-        ),
-      ]);
-      const roll = requireHole(
-        resolveBattleSubject({ state, subject, fills: [targeted] }),
-        "attackRoll",
-      );
-      const rolled = attackRollFill(roll, HIT);
-      const damage = requireHole(
-        resolveBattleSubject({ state, subject, fills: [targeted, rolled] }),
-        "rolledDice",
-      );
-      return resolveBattleSubject({
-        state,
-        subject,
-        fills: [targeted, rolled, damageRollFill(damage, 4)],
-      });
+      return goblinHitsFighter(state);
     } else if (kind === "releaseReadiedAttack") {
       const subject = {
         tag: "action",
@@ -195,9 +250,7 @@ export function beginReaction(
           ],
         }),
       );
-      const next = requireResolved(
-        endTurn({ state: readied.state, actorId: fighterId }),
-      ).state;
+      const next = fighterEndsTurn(readied.state);
       return resolveBattleSubject({
         state: next,
         subject: {
@@ -209,41 +262,33 @@ export function beginReaction(
         fills: [],
       });
     } else {
-      const next = requireResolved(
-        endTurn({ state, actorId: fighterId }),
-      ).state;
-      const subject = {
-        tag: "runtimeCommand",
-        actorId: goblinId,
-        command: "move",
-      } as const;
-      const movement = requireHole(
-        resolveBattleSubject({ state: next, subject, fills: [] }),
-        "movement",
+      return leavesReach(
+        fighterEndsTurn(state),
+        goblinId,
+        fighterId,
+        selection,
       );
-      return resolveBattleSubject({
-        state: next,
-        subject,
-        fills: [
-          movementFill(movement, {
-            distanceFeet: 5,
-            provokedOpportunityAttacks: [
-              {
-                reactorId: fighterId,
-                distanceFeet: movementFeet(5),
-                ...selection,
-              },
-            ],
-          }),
-        ],
-      });
     }
   })();
+  return { ...reactionTaken(kind, awaiting, facts, selection), initial: state };
+}
+
+/** The Fighter takes the Reaction that `awaiting` offers it on the Goblin. */
+export function reactionTaken(
+  kind: ReactionAttackKind,
+  awaiting: ReturnType<typeof resolveBattleSubject>,
+  facts: BattleFill,
+  selection: ReturnType<typeof attackExecutionSelectionForSubjectForTest>,
+) {
   if (awaiting.tag !== "needsHoles")
     throw new Error("Expected reaction interrupt.");
   const pending = battleFrontierInterruptDecisionForState(awaiting.state);
+  // A readied attack offers a choice for each creature it can be released on.
   const choice = pending?.choices.find(
-    (c) => c.kind === "nestedProcedure" && c.subject.command === kind,
+    (c) =>
+      c.kind === "nestedProcedure" &&
+      c.subject.command === kind &&
+      c.subject.targetId === goblinId,
   );
   if (pending == null || choice?.kind !== "nestedProcedure")
     throw new Error("Expected reaction choice.");
@@ -268,5 +313,5 @@ export function beginReaction(
   });
   if (started.tag !== "needsHoles")
     throw new Error("Expected reaction attack roll.");
-  return { started, subject: choice.subject, facts, initial: state };
+  return { started, subject: choice.subject, facts };
 }

@@ -1049,8 +1049,8 @@ function entryInPlay(
 
 /**
  * The uses ordered after the damage of an attack whose hit offers no follow-up
- * attack (a Reaction attack): the run never stops for one, and a follow-up
- * attack among the things after the damage is invalid.
+ * attack (Horde Breaker's attack): the run never stops for one, and a
+ * follow-up attack among the things after the damage is invalid.
  */
 export function resolveTriggeredUseBodiesAfterAttackDamage(
   input: Omit<
