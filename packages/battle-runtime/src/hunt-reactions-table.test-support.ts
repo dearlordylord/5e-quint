@@ -27,6 +27,7 @@ import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   admitBattleRuntimeTransactionOperation,
+  battlePendingTransactionEnvelopeForSession,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
@@ -200,14 +201,26 @@ const offersThatFail = (
   return [...reports, ...passes, ...releases];
 };
 
+type Frontier = Needs["resolution"]["envelope"]["frontier"];
+const frontierOf = (
+  transaction: NonNullable<Transaction>,
+  session: BattleRuntimeSession,
+): Frontier => {
+  const view = battlePendingTransactionEnvelopeForSession(transaction, session);
+  if (view.tag !== "valid") throw new Error(view.tag);
+  return view.envelope.frontier;
+};
+
 export function huntTable(
   initial: BattleRuntimeSession,
   saved: boolean,
   triesEveryOffer = true,
+  /** The act that waits for an answer when the table takes the battle over. */
+  begun: Transaction = null,
 ) {
   let session = initial;
-  let transaction: Transaction = null;
-  let frontier: Needs["resolution"]["envelope"]["frontier"] | null = null;
+  let transaction = begun;
+  let frontier = begun === null ? null : frontierOf(begun, initial);
   let moves: readonly {
     readonly moverId: CombatantId;
     readonly feet: number;
@@ -432,6 +445,11 @@ export function huntTable(
     answer,
     refusal,
     session: () => session,
+    /** The battle with the act that waits for an answer, as a save keeps it. */
+    pending: () => {
+      if (transaction === null) throw new Error("Nothing waits for an answer.");
+      return { session, transaction };
+    },
     state: () => session.state,
     hp: (id: CombatantId) => Number(session.state.combatants.get(id)?.hp),
     creature: (id: CombatantId) => {
