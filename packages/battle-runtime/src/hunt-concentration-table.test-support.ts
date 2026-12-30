@@ -89,11 +89,9 @@ const restored = (
 ) =>
   Result.getOrThrow(
     restoreBattleRuntimeContinuation(
-      JSON.parse(
-        JSON.stringify(
-          Result.getOrThrow(
-            retainBattleRuntimeContinuation(session, transaction),
-          ),
+      structuredClone(
+        Result.getOrThrow(
+          retainBattleRuntimeContinuation(session, transaction),
         ),
       ),
     ),
