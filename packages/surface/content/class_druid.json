@@ -366,6 +366,10 @@
           "spellLevel": 4
         },
         {
+          "spellId": "giant_insect",
+          "spellLevel": 4
+        },
+        {
           "spellId": "ice_storm",
           "spellLevel": 4
         },

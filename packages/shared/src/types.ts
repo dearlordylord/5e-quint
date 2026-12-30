@@ -491,6 +491,15 @@ export function attackBonus(n: number): AttackBonus {
   return AttackBonus.make(Math.floor(n));
 }
 
+/**
+ * RAW: .references/srd-5.2.1/rules-glossary.md, "Round Down": "Whenever you
+ * divide or multiply a number in the game, round down if you end up with a
+ * fraction, even if the fraction is one-half or greater."
+ */
+export function roundDown(n: number): number {
+  return Math.floor(n);
+}
+
 /** SRD ability score to modifier: floor((score - 10) / 2). */
 export function abilityScoreToMod(score: number): number {
   return Math.floor((score - 10) / 2);

@@ -23,10 +23,9 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
-  actOf,
-  answered,
   attacked,
   castSteed,
+  concentrationEnded,
   damaged,
   findSteedUnitId,
   has,
@@ -86,20 +85,6 @@ const summoned = (session = battle(), slotLevel = 2) =>
 
 const concentration = ({ state }: BattleRuntimeSession) =>
   requireCombatant(state, spellCasterId).concentration;
-
-const concentrationEnded = (session: BattleRuntimeSession) =>
-  settled(
-    answered(
-      session,
-      actOf(
-        session,
-        ({ subject }) =>
-          subject.tag === "runtimeCommand" &&
-          subject.command === "endConcentration",
-      ),
-      [],
-    ),
-  );
 
 const currentActorOf = ({ state }: BattleRuntimeSession) =>
   snapshotBattle(state).currentActorId;

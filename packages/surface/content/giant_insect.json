@@ -1,0 +1,429 @@
+{
+  "id": "giant_insect",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": false,
+      "s": true,
+      "v": true
+    },
+    "control": {
+      "commandCost": {
+        "kind": "no_action_required"
+      },
+      "defaultBehavior": "dodge_and_avoid",
+      "initiative": "shared_with_caster",
+      "turnOrder": "immediately_after_caster"
+    },
+    "creature": {
+      "kind": "inline",
+      "statBlock": {
+        "abilityScores": {
+          "cha": 3,
+          "con": 15,
+          "dex": 13,
+          "int": 4,
+          "str": 17,
+          "wis": 14
+        },
+        "ac": {
+          "axis": "slot",
+          "base": 15,
+          "kind": "linear_per_level",
+          "perLevel": 1,
+          "startingAtLevel": 4
+        },
+        "creatureType": "beast",
+        "displayName": "Giant Insect",
+        "hp": {
+          "axis": "slot",
+          "base": 30,
+          "kind": "linear_per_level",
+          "perLevel": 10,
+          "startingAtLevel": 4
+        },
+        "languages": "caster_languages",
+        "senses": [
+          {
+            "kind": "darkvision",
+            "rangeFeet": 60
+          }
+        ],
+        "size": "large",
+        "speeds": [
+          {
+            "feet": {
+              "kind": "literal",
+              "value": 40
+            },
+            "kind": "walk"
+          },
+          {
+            "feet": {
+              "kind": "literal",
+              "value": 40
+            },
+            "kind": "climb"
+          }
+        ],
+        "traits": [
+          {
+            "description": "The insect can climb difficult surfaces, including along ceilings, without needing to make an ability check.",
+            "name": "Spider Climb"
+          }
+        ]
+      }
+    },
+    "dismissal": {
+      "onSpellEnd": "disappears",
+      "onZeroHp": "disappears"
+    },
+    "duration": {
+      "kind": "concentration",
+      "upTo": {
+        "amount": 10,
+        "unit": "minute"
+      }
+    },
+    "family": "spawned_creature",
+    "level": 4,
+    "mode": {
+      "label": "giant insect",
+      "options": [
+        {
+          "displayName": "Giant Centipede",
+          "id": "centipede",
+          "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Poison Jab",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 6,
+                          "flat": 7
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 4
+                      },
+                      "damageType": "piercing",
+                      "kind": "damage"
+                    },
+                    {
+                      "amount": {
+                        "expr": {
+                          "dice": 1,
+                          "dieSize": 4
+                        },
+                        "kind": "fixed"
+                      },
+                      "damageType": "poison",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 10
+                }
+              ],
+              "multiattacks": [
+                {
+                  "dispatches": [
+                    {
+                      "anyOf": [
+                        "Poison Jab"
+                      ],
+                      "count": {
+                        "kind": "half_spell_level",
+                        "rounding": "down"
+                      }
+                    }
+                  ],
+                  "name": "Multiattack"
+                }
+              ]
+            },
+            "bonusActions": {
+              "saves": [
+                {
+                  "ability": "con",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "name": "Venomous Spew",
+                  "onFail": {
+                    "condition": "poisoned",
+                    "duration": "start_of_source_next_turn",
+                    "kind": "apply_condition"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "target": {
+                    "kind": "one_creature_in_range",
+                    "rangeFeet": 10,
+                    "visibility": "creature_can_see"
+                  }
+                }
+              ]
+            },
+            "speeds": [
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "walk"
+              },
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "climb"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Giant Spider",
+          "id": "spider",
+          "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Poison Jab",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 6,
+                          "flat": 7
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 4
+                      },
+                      "damageType": "piercing",
+                      "kind": "damage"
+                    },
+                    {
+                      "amount": {
+                        "expr": {
+                          "dice": 1,
+                          "dieSize": 4
+                        },
+                        "kind": "fixed"
+                      },
+                      "damageType": "poison",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 10
+                },
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "ranged",
+                  "name": "Web Bolt",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 10,
+                          "flat": 7
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 4
+                      },
+                      "damageType": "bludgeoning",
+                      "kind": "damage"
+                    },
+                    {
+                      "expiresAt": {
+                        "kind": "source_next_turn_start"
+                      },
+                      "kind": "reduce_speed_to_zero"
+                    }
+                  ],
+                  "rangeFeet": {
+                    "long": 60,
+                    "normal": 60
+                  }
+                }
+              ],
+              "multiattacks": [
+                {
+                  "dispatches": [
+                    {
+                      "anyOf": [
+                        "Poison Jab",
+                        "Web Bolt"
+                      ],
+                      "count": {
+                        "kind": "half_spell_level",
+                        "rounding": "down"
+                      }
+                    }
+                  ],
+                  "name": "Multiattack"
+                }
+              ]
+            },
+            "speeds": [
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "walk"
+              },
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "climb"
+              }
+            ]
+          }
+        },
+        {
+          "displayName": "Giant Wasp",
+          "id": "wasp",
+          "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Poison Jab",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 6,
+                          "flat": 7
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 4
+                      },
+                      "damageType": "piercing",
+                      "kind": "damage"
+                    },
+                    {
+                      "amount": {
+                        "expr": {
+                          "dice": 1,
+                          "dieSize": 4
+                        },
+                        "kind": "fixed"
+                      },
+                      "damageType": "poison",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 10
+                }
+              ],
+              "multiattacks": [
+                {
+                  "dispatches": [
+                    {
+                      "anyOf": [
+                        "Poison Jab"
+                      ],
+                      "count": {
+                        "kind": "half_spell_level",
+                        "rounding": "down"
+                      }
+                    }
+                  ],
+                  "name": "Multiattack"
+                }
+              ]
+            },
+            "speeds": [
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "walk"
+              },
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "climb"
+              },
+              {
+                "feet": {
+                  "kind": "literal",
+                  "value": 40
+                },
+                "kind": "fly"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "placement": {
+      "chooser": "caster",
+      "kind": "visible_unoccupied_space_within_range"
+    },
+    "range": {
+      "feet": 60,
+      "kind": "point"
+    },
+    "school": "conjuration"
+  },
+  "name": "Giant Insect",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Giant Insect; spells.md:2749-2822"
+  }
+}

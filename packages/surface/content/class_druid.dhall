@@ -129,6 +129,7 @@
       , { spellId = "dominate_beast", spellLevel = 4 }
       , { spellId = "fire_shield", spellLevel = 4 }
       , { spellId = "freedom_of_movement", spellLevel = 4 }
+      , { spellId = "giant_insect", spellLevel = 4 }
       , { spellId = "ice_storm", spellLevel = 4 }
       , { spellId = "locate_creature", spellLevel = 4 }
       , { spellId = "polymorph", spellLevel = 4 }

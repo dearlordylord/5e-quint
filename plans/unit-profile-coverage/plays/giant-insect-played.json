@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/giant-insect-played.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "giant_insect",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

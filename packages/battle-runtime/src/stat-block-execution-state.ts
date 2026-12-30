@@ -44,7 +44,7 @@ import type {
   StatBlockProcedureResourceOrdinal,
   StatBlockTextOnlyReason,
 } from "@dnd/surface/surface/stat-block-types";
-import type { Size } from "@dnd/shared/types";
+import type { Condition, Size } from "@dnd/shared/types";
 import type {
   StatBlockAttackActionOption,
   StatBlockAttackSection,
@@ -589,20 +589,33 @@ export type BattleStatBlockRuntimeProcedure =
     }
   | BattleStatBlockRuntimeSpellcastingProcedure;
 
+export const STAT_BLOCK_BONUS_ACTION_CONDITIONS = [
+  "frightened",
+  "poisoned",
+] as const satisfies readonly Condition[];
+export type StatBlockBonusActionCondition =
+  (typeof STAT_BLOCK_BONUS_ACTION_CONDITIONS)[number];
+
+/** The end of the summoner's next turn, or the start of the user's own. */
+export const STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS = [
+  "summonerNextTurnEnd",
+  "ownNextTurnStart",
+] as const;
+export type StatBlockBonusActionConditionEnd =
+  (typeof STAT_BLOCK_BONUS_ACTION_CONDITION_ENDS)[number];
+
 /**
  * What a printed Bonus Action does by itself, rather than as a standard
  * action, an attack or a spell.
  */
 export type StatBlockBonusActionEffect =
   | {
-      /**
-       * One creature the user can see saves or has the condition, until the
-       * next turn of the one who summoned the user ends.
-       */
+      /** One creature the user can see saves or has the condition for a while. */
       readonly kind: "savingThrowCondition";
       readonly ability: Ability;
       readonly dc: DifficultyClass;
-      readonly condition: "frightened";
+      readonly condition: StatBlockBonusActionCondition;
+      readonly until: StatBlockBonusActionConditionEnd;
       readonly rangeFeet: MovementFeet;
     }
   | {

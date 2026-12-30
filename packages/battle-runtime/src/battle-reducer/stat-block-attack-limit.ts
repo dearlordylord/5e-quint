@@ -4,6 +4,10 @@
 import { movementDeltaFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
+import type {
+  StatBlockAttackSpeedModifier,
+  StatBlockAttackSpeedZeroModifier,
+} from "../active-effect/speed-modifier.ts";
 import type { StatBlockAttackLimit } from "../battle-action-options.ts";
 import type { BattleState } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -39,17 +43,35 @@ export function battleWithStatBlockAttackLimit(
       }),
     ),
     Match.when({ kind: "speedDecreased" }, ({ feet }) =>
-      battleWithDecreasedSpeed(hit, limit.procedureRef, Number(feet)),
+      battleWithSpeedModifier(hit, limit.procedureRef, {
+        change: {
+          kind: "delta",
+          deltaFeet: movementDeltaFeet(-Number(feet)),
+        },
+        overlap: { kind: "eachApplies", feature: "statBlockAttack" },
+        expiresAt: endOfNextTurnExpiration(
+          hit.state,
+          hit.targetId,
+          END_OF_NEXT_TURN_DURING_TURN,
+        ),
+      }),
+    ),
+    Match.when({ kind: "speedReducedToZero" }, () =>
+      battleWithSpeedModifier(hit, limit.procedureRef, {
+        change: { kind: "zero" },
+        overlap: { kind: "eachApplies", feature: "statBlockAttackSpeedZero" },
+        expiresAt: { kind: "startOfTurn", combatantId: hit.attackerId },
+      }),
     ),
     Match.exhaustive,
   );
 }
 
-/** Each hit's decrease is its own, so two add up (ASSUMPTIONS A137). */
-function battleWithDecreasedSpeed(
+/** Each hit's change is its own, so two decreases add up (ASSUMPTIONS A137). */
+function battleWithSpeedModifier(
   { state, attackerId, targetId }: StatBlockAttackLimitHit,
   procedureRef: StatBlockAttackLimit["procedureRef"],
-  feet: number,
+  modifier: StatBlockAttackSpeedModifier | StatBlockAttackSpeedZeroModifier,
 ): BattleState {
   const target = state.combatants.get(targetId);
   if (target === undefined) return state;
@@ -59,13 +81,7 @@ function battleWithDecreasedSpeed(
       kind: "speedModifier",
       sourceProcedureRef: procedureRef,
       sourceCombatantId: attackerId,
-      change: { kind: "delta", deltaFeet: movementDeltaFeet(-feet) },
-      overlap: { kind: "eachApplies", feature: "statBlockAttack" },
-      expiresAt: endOfNextTurnExpiration(
-        state,
-        targetId,
-        END_OF_NEXT_TURN_DURING_TURN,
-      ),
+      ...modifier,
     },
   });
   return {

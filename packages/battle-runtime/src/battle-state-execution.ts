@@ -2429,6 +2429,8 @@ export type BattleSummonedCreaturePlacement = {
   readonly positionId: BattleTablePositionId;
   readonly distanceFeet: MovementFeet;
   readonly occupancy: "unoccupied";
+  /** The caster's view of the space, where the caster must see it. */
+  readonly casterSightFacts?: ObserverSightSpatialFacts;
   /** Its Initiative roll, when it has a count of its own. */
   readonly initiativeD20?: D20Roll;
 };
@@ -7856,6 +7858,8 @@ export type BattleSummonedCreaturePlacementHole = {
   readonly label: string;
   readonly summonerId: CombatantId;
   readonly rangeFeet: MovementFeet;
+  /** The caster must see the space: the answer takes `casterSightFacts`. */
+  readonly requiresCasterSight?: true;
   readonly forms: ReadonlyNonEmptyArray<
     SpellCreatureSummoning["forms"][number] & {
       /** Present when the creature rolls an Initiative of its own. */

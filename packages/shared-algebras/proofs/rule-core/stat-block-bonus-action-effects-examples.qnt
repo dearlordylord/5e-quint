@@ -4,7 +4,7 @@ module statBlockBonusActionEffectsExamples {
   import statBlockBonusActionEffects.* from "./stat-block-bonus-action-effects"
 
   pure val READY: Taker =
-    { usesLeft: 1, canAct: true, limit: Unlimited, spent: NOTHING_SPENT }
+    { uses: UsesLeft(1), canAct: true, limit: Unlimited, spent: NOTHING_SPENT }
   pure def under(limit: TurnLimit, spent: TurnSpent): Taker =
     { ...READY, limit: limit, spent: spent }
 
@@ -14,7 +14,7 @@ module statBlockBonusActionEffectsExamples {
   run test_a_bonus_action_effect_is_taken_once =
     all {
       assert(canTakeBonusActionEffect(READY)),
-      assert(not(canTakeBonusActionEffect({ ...READY, usesLeft: 0 }))),
+      assert(not(canTakeBonusActionEffect({ ...READY, uses: UsesLeft(0) }))),
       assert(not(canTakeBonusActionEffect({ ...READY, canAct: false }))),
       // A new turn doesn't bring the use back.
       assert(not(canTakeBonusActionEffect({
@@ -33,6 +33,14 @@ module statBlockBonusActionEffectsExamples {
         under(Unlimited, afterSpending(NOTHING_SPENT, BonusActionPart))
       ))),
     }
+
+  run test_a_bonus_action_at_will_is_taken_again_on_the_next_turn = {
+    val taken = afterTakingBonusActionEffect({ ...READY, uses: AtWill })
+    all {
+      assert(not(canTakeBonusActionEffect(taken))),
+      assert(canTakeBonusActionEffect({ ...taken, spent: NOTHING_SPENT })),
+    }
+  }
 
   run test_effects_limit_what_a_turn_has_left =
     all {
@@ -57,6 +65,9 @@ module statBlockBonusActionEffectsExamples {
       assert(not(canGlareAt(61, false, true, false))),
       assert(not(canGlareAt(5, false, false, false))),
       assert(not(canGlareAt(0, true, true, false))),
+      assert(canSpewAt(10, false, true, false)),
+      assert(not(canSpewAt(11, false, true, false))),
+      assert(not(canSpewAt(5, false, false, false))),
       assert(canTeleportTo(60, true)),
       assert(not(canTeleportTo(61, true))),
       assert(not(canTeleportTo(0, true))),
@@ -79,6 +90,17 @@ module statBlockBonusActionEffectsExamples {
       assert(isAfraid(afterwards)),
       assert(not(isAfraid(afterSummonersTurnEnds(afterwards)))),
       assert(not(isAfraid(fearAfterSave(NotAfraid, true, true)))),
+    }
+  }
+
+  run test_poison_lasts_until_the_poisoner_starts_its_next_turn = {
+    val poisoned = poisonersAfterSave(Set(), "insect", false)
+    all {
+      assert(poisoned == Set("insect")),
+      assert(poisonersAfterSave(Set(), "insect", true) == Set()),
+      assert(poisonersAfterTurnStarts(poisoned, "target") == Set("insect")),
+      assert(poisonersAfterTurnStarts(poisoned, "insect") == Set()),
+      assert(poisonersStillThere(poisoned, Set("target")) == Set()),
     }
   }
 }

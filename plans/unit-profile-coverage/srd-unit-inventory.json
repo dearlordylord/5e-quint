@@ -345,7 +345,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 128,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 83,
+    "levelFourInstalledSpellPressureRows": 84,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -421,8 +421,8 @@
       "numerator": 90,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 66,
-        "accepted-no-battle-effect": 24
+        "accepted": 67,
+        "accepted-no-battle-effect": 23
       }
     },
     "levelFiveSpellBattleReadiness": {
@@ -546,12 +546,12 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 817,
+      "catalog-installed-owner-evidence-present": 818,
       "non-runtime": 240,
       "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
       "catalog-only/dead-for-now": 219,
-      "missing-authored-runtime-closed": 7,
+      "missing-authored-runtime-closed": 6,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
     },
@@ -568,12 +568,12 @@
       "catalog-only/dead-for-now": 36
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 66,
-      "missing-authored-runtime-closed": 7,
+      "catalog-installed-owner-evidence-present": 67,
+      "missing-authored-runtime-closed": 6,
       "catalog-only/dead-for-now": 17
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 66,
+      "catalog-installed-owner-evidence-present": 67,
       "catalog-only/dead-for-now": 17
     },
     "levelFiveSpellPressureRowsByDisposition": {
@@ -63112,25 +63112,38 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "giant_insect",
+        "sourceRecordPath": "packages/surface/content/giant_insect.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "giant_insect"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "companion-control-boundary",
-        "owner": "future summoned creature lifecycle/control owner plus stat-block attack procedure owners",
-        "reason": "A future owner must create and remove the summoned creature, retain form choice, slot-scaled AC/HP/attacks, Initiative sharing, ally relation, command/default behavior, movement, Multiattack, Poison Jab, Spider Web Bolt Speed 0 rider, and Centipede Poisoned save. It must consume generic companion-control, stat-block attack, condition, speed-effect, and Character Sheet handoff owners instead of adding spell-local creature state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "table and controller of the insect; table spatial owner; future readied summoning spell owner",
+        "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none.; The table knows the surfaces, and the battle asks for no check to climb them.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.; The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit giant_insect is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-GIANT-INSECT at packages/battle-runtime/src/unit-profile-admission-giant-insect.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_hallucinatory_terrain",

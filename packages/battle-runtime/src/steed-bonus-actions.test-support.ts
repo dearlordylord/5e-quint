@@ -1,4 +1,5 @@
-// The Bonus Actions of Find Steed's creature, and how the table answers them.
+// The Bonus Actions of a creature that a spell brought, mostly those of Find
+// Steed's, and how the table answers them.
 import {
   begun,
   openedPlay,
@@ -23,7 +24,7 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
-import { movementFeet } from "@dnd/shared/types";
+import { movementFeet, type Condition } from "@dnd/shared/types";
 import {
   battleTablePositionId,
   discoverBattleActs,
@@ -107,7 +108,7 @@ export const bonusActionAct = ({
 
 export function bonusActionBegun(play: BattlePlay): BattlePlay {
   const act = bonusActionAct(play);
-  if (act === undefined) throw new Error("The steed has no Bonus Action.");
+  if (act === undefined) throw new Error("The creature has no Bonus Action.");
   return begun(play, act);
 }
 
@@ -116,9 +117,11 @@ type Answers = {
   readonly dice?: readonly number[];
   readonly succeeded?: boolean;
   readonly feet?: number;
+  /** How near the table says that the target is; what the rule asks if omitted. */
+  readonly targetWithinFeet?: number;
 };
 
-/** What the table says when the steed takes its Bonus Action. */
+/** What the table says when the creature takes its Bonus Action. */
 export function bonusActionAnswer(
   hole: BattleHole,
   {
@@ -126,6 +129,7 @@ export function bonusActionAnswer(
     dice = [3, 4],
     succeeded = false,
     feet = 60,
+    targetWithinFeet,
   }: Answers = {},
 ): BattleFill {
   if (
@@ -142,7 +146,16 @@ export function bonusActionAnswer(
   if (hole.kind === "savingThrowOutcome" && "targetSpatialFactRequest" in hole)
     return {
       ...savingThrowOutcomeFill(hole, [{ targetId, succeeded }]),
-      spatialFacts: [{ ...hole.targetSpatialFactRequest, targetId }],
+      spatialFacts: [
+        {
+          ...hole.targetSpatialFactRequest,
+          targetId,
+          rangeFeet:
+            targetWithinFeet === undefined
+              ? hole.targetSpatialFactRequest.rangeFeet
+              : movementFeet(targetWithinFeet),
+        },
+      ],
     };
   if (hole.kind === "teleportDestination")
     return {
@@ -165,7 +178,7 @@ export function bonusActionTaken(
   answers: Answers = {},
 ): BattlePlay {
   const act = bonusActionAct(play);
-  if (act === undefined) throw new Error("The steed has no Bonus Action.");
+  if (act === undefined) throw new Error("The creature has no Bonus Action.");
   return playedThrough(play, act, (hole) => bonusActionAnswer(hole, answers));
 }
 
@@ -261,8 +274,12 @@ export function withSlowedSteed(play: BattlePlay): BattlePlay {
   );
 }
 
-export const isFrightened = (play: BattlePlay, id: CombatantId): boolean =>
-  hasCondition(
-    combatantConditions(play.session.state, creature(play, id)),
-    "frightened",
-  );
+const has =
+  (condition: Condition) =>
+  (play: BattlePlay, id: CombatantId): boolean =>
+    hasCondition(
+      combatantConditions(play.session.state, creature(play, id)),
+      condition,
+    );
+export const isFrightened = has("frightened");
+export const isPoisoned = has("poisoned");
