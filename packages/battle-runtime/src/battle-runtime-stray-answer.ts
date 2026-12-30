@@ -16,10 +16,13 @@ import { sameBattleSubject, type BattleSubject } from "./battle-subjects.ts";
 export const STRAY_REACTION_ANSWER_MESSAGE =
   "Fills sent with this Reaction must answer its questions.";
 
-export const LOWERING_DIE_NOT_ASKED_MESSAGE =
+const LOWERING_DIE_NOT_ASKED_MESSAGE =
   "No open question asks for this die that lowers the damage. Send it when the damage asks for it.";
 
-export const ANSWER_AHEAD_OF_REACTION_MESSAGE =
+const LOWERING_DIE_AHEAD_OF_REACTION_MESSAGE =
+  "A Reaction comes before the damage. Send the die that lowers it, Resistance's 1d4 or Ray of Enfeeblement's 1d8, when it is asked.";
+
+const ANSWER_AHEAD_OF_REACTION_MESSAGE =
   "Another Reaction comes before the rest of this one. Send the answers up to it now, and the later ones when they are asked.";
 
 /**
@@ -56,7 +59,9 @@ export function strayAnswerIssue(input: {
   );
   if (!isStray) return null;
   if (frontier.kind === "interruptDecision")
-    return ANSWER_AHEAD_OF_REACTION_MESSAGE;
+    return isReaction
+      ? ANSWER_AHEAD_OF_REACTION_MESSAGE
+      : LOWERING_DIE_AHEAD_OF_REACTION_MESSAGE;
   return isReaction
     ? STRAY_REACTION_ANSWER_MESSAGE
     : LOWERING_DIE_NOT_ASKED_MESSAGE;

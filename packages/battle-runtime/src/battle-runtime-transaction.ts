@@ -168,7 +168,7 @@ import {
   unaskedTableFactIssue,
 } from "./asked-table-facts.ts";
 import { battleHoleAcceptsFill } from "./battle-reducer/hole-helpers.ts";
-import { strayAnswerIssue } from "./battle-runtime-stray-reaction-answer.ts";
+import { strayAnswerIssue } from "./battle-runtime-stray-answer.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";

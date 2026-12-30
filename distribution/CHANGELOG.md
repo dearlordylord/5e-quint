@@ -953,7 +953,9 @@
 - Fixed: Chromatic Orb, Ice Knife's burst and Heat Metal ask for the Resistance
   die of the creature they damage. A die of Resistance or Ray of Enfeeblement
   that an SDK host sends before the damage asks for it is refused at once, in
-  every act; it used to block the battle.
+  every act; a die that no damage asked for used to block the battle. A host that
+  sends all answers at once must now hold back Resistance's 1d4 and Ray of
+  Enfeeblement's 1d8 until they are asked, if a Reaction can come before them.
 - Fixed: a poison that keeps its target from regaining Hit Points stops doing so
   while a worn magic item or an aura makes the target immune to Poisoned.
 - The Death Dog's and the Otyugh's Bites say which saving throw their target
