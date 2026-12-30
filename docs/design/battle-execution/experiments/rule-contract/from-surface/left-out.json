@@ -1,0 +1,114 @@
+{
+  "about": "Sentences of the 31 rules that matter in battle and that the published record does not hold. `probe` must not match the record, so an entry falls when Surface learns the sentence.",
+  "shield": [
+    {
+      "quote": "Until the start of your next turn",
+      "probe": "turn",
+      "says": "It says 1 round, and not at which moment that round is over."
+    }
+  ],
+  "hold_person": [{ "quote": "that you can see", "probe": "isible|sight" }],
+  "bane": [{ "quote": "that you can see", "probe": "isible|sight" }],
+  "magic_missile": [
+    { "quote": "that you can see", "probe": "isible|sight" },
+    {
+      "quote": "The darts all strike simultaneously",
+      "probe": "simultaneous|once"
+    }
+  ],
+  "warding_bond": [{ "quote": "another creature", "probe": "other|exclud" }],
+  "mastery_graze": [
+    {
+      "quote": "with this weapon",
+      "probe": "this_",
+      "says": "It says a weapon. That it is this one follows only from the kind of the Unit."
+    }
+  ],
+  "mastery_push": [
+    {
+      "quote": "with this weapon",
+      "probe": "this_",
+      "says": "It says a weapon. That it is this one follows only from the kind of the Unit."
+    }
+  ],
+  "mastery_topple": [
+    {
+      "quote": "with this weapon",
+      "probe": "this_",
+      "says": "It says a weapon. That it is this one follows only from the kind of the Unit."
+    }
+  ],
+  "counterspell": [
+    {
+      "quote": "The creature makes a Constitution saving throw",
+      "probe": "trigger(ing)?_(caster|creature)",
+      "says": "It says that one target is chosen. That this is the caster stands in no field."
+    },
+    { "quote": "the slot isn't expended", "probe": "slot" }
+  ],
+  "hellish_rebuke": [
+    {
+      "quote": "The creature that damaged you",
+      "probe": "trigger(ing)?_(attacker|creature)",
+      "says": "It says that one target is chosen. Only the label calls it the damaging creature."
+    }
+  ],
+  "mastery_nick": [
+    {
+      "quote": "That extra attack must be made with a different Light weapon, and you don't add your ability modifier to the extra attack's damage unless that modifier is negative",
+      "probe": "different|modifier",
+      "says": "It names the extra attack of the Light property. What that attack is stands in no record."
+    }
+  ],
+  "flaming_sphere": [
+    { "quote": "in an unoccupied space on the ground", "probe": "unoccupied" },
+    { "quote": "the sphere stops moving for the turn", "probe": "stop" },
+    {
+      "quote": "you can direct it over barriers up to 5 feet tall",
+      "probe": "barrier"
+    }
+  ],
+  "aid": [
+    {
+      "quote": "Hit Point maximum and current Hit Points increase",
+      "probe": "current"
+    }
+  ],
+  "entangle": [
+    {
+      "quote": "these plants turn the ground in the area into Difficult Terrain",
+      "probe": "errain"
+    },
+    { "quote": "(other than you)", "probe": "other|exclud" },
+    {
+      "quote": "A Restrained creature can take an action to make a Strength (Athletics) check",
+      "probe": "athletics|check"
+    }
+  ],
+  "alter_self": [
+    {
+      "quote": "you can take a Magic action to change your appearance in this way again",
+      "probe": "again"
+    }
+  ],
+  "barbarian_extra_attack": [
+    {
+      "quote": "whenever you take the Attack action on your turn",
+      "probe": "action|turn"
+    }
+  ],
+  "monk_martial_arts": [
+    {
+      "quote": "Martial Melee weapons that have the Light property",
+      "probe": "martial|property",
+      "says": "It names Monk weapons and does not say which they are."
+    }
+  ],
+  "feat_magic_initiate_cleric": [
+    { "quote": "You learn two cantrips of your choice", "probe": "cantrip" },
+    {
+      "quote": "You can cast it once without a spell slot",
+      "probe": "slot|once|free"
+    }
+  ]
+}

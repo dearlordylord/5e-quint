@@ -1,0 +1,93 @@
+{
+  "id": "flaming_sphere",
+  "name": "Flaming Sphere",
+  "srd": [
+    {
+      "at": "spells.md:2524",
+      "quote": "Concentration, up to 1 minute"
+    },
+    {
+      "at": "spells.md:2526",
+      "quote": "Any creature that ends its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6 Fire damage on a failed save or half as much damage on a successful one."
+    }
+  ],
+  "omits": [
+    "You create a 5-foot-diameter sphere of fire in an unoccupied space on the ground within range. (The table puts the sphere on the board and the casting targets it.)",
+    "As a Bonus Action, you can move the sphere up to 30 feet, rolling it along the ground."
+  ],
+  "spell": {
+    "level": 2,
+    "time": "action",
+    "targets": {
+      "who": "another",
+      "upTo": 1
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "another"
+      },
+      "do": [
+        {
+          "kind": "begin",
+          "on": "target",
+          "lasts": {
+            "kind": "concentration",
+            "upTo": {
+              "amount": 1,
+              "unit": "minute"
+            }
+          },
+          "statements": [
+            {
+              "kind": "after",
+              "event": {
+                "kind": "turn_ends",
+                "creature": "anyone"
+              },
+              "if": [
+                {
+                  "kind": "within_feet",
+                  "from": "me",
+                  "to": "creature",
+                  "feet": 5
+                }
+              ],
+              "do": [
+                {
+                  "kind": "save",
+                  "who": "creature",
+                  "ability": "dex",
+                  "dc": {
+                    "kind": "spell_save_dc",
+                    "of": "source"
+                  },
+                  "onFail": [
+                    {
+                      "kind": "damage",
+                      "dealer": "source",
+                      "to": "creature",
+                      "amount": {
+                        "kind": "dice",
+                        "count": 2,
+                        "sides": 6,
+                        "plus": 0
+                      },
+                      "type": "fire"
+                    }
+                  ],
+                  "onSuccess": "half_damage"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

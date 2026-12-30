@@ -1,0 +1,61 @@
+{
+  "id": "feather_fall",
+  "name": "Feather Fall, cast in advance as Resistance to Bludgeoning damage",
+  "srd": [
+    {
+      "at": "spells.md:2273",
+      "quote": "Reaction, which you take when you or a creature you can see within 60 feet of you falls"
+    },
+    {
+      "at": "spells.md:2278",
+      "quote": "If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature."
+    }
+  ],
+  "omits": [
+    "Everything about falling. It must be cast in advance, it halves the damage, and it halves a club's damage too."
+  ],
+  "spell": {
+    "level": 1
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "if": [
+        {
+          "kind": "within_feet",
+          "from": "me",
+          "to": "target",
+          "feet": 60
+        }
+      ],
+      "do": [
+        {
+          "kind": "begin",
+          "on": "target",
+          "lasts": {
+            "kind": "timed",
+            "value": {
+              "amount": 1,
+              "unit": "minute"
+            }
+          },
+          "statements": [
+            {
+              "kind": "give",
+              "effect": {
+                "kind": "resistance",
+                "to": "bludgeoning"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

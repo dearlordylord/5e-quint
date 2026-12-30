@@ -1,0 +1,58 @@
+{
+  "id": "rogue_cunning_action",
+  "name": "Cunning Action",
+  "srd": [
+    {
+      "at": "classes.md:7057",
+      "quote": "On your turn, you can take one of the following actions as a Bonus Action: Dash, Disengage, or Hide."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Dash",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "take",
+            "action": "dash",
+            "who": "me"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Disengage",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "take",
+            "action": "disengage",
+            "who": "me"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "give",
+      "effect": {
+        "kind": "option",
+        "name": "Hide",
+        "pay": ["bonus_action"],
+        "do": [
+          {
+            "kind": "take",
+            "action": "hide",
+            "who": "me"
+          }
+        ]
+      }
+    }
+  ]
+}

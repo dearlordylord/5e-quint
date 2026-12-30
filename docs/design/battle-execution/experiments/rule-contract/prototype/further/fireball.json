@@ -1,0 +1,63 @@
+{
+  "id": "fireball",
+  "name": "Fireball",
+  "srd": [
+    {
+      "at": "spells.md:2440",
+      "quote": "Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one."
+    },
+    {
+      "at": "spells.md:2444",
+      "quote": "The damage increases by 1d6 for each spell slot level above 3."
+    }
+  ],
+  "omits": [
+    "Flammable objects in the area that aren't being worn or carried start burning."
+  ],
+  "spell": {
+    "level": 3,
+    "time": "action",
+    "area": {
+      "radius": 20,
+      "within": 150
+    }
+  },
+  "statements": [
+    {
+      "kind": "after",
+      "event": {
+        "kind": "spell_cast",
+        "spell": "this_spell",
+        "caster": "me",
+        "target": "anyone"
+      },
+      "do": [
+        {
+          "kind": "save",
+          "who": "target",
+          "ability": "dex",
+          "dc": {
+            "kind": "spell_save_dc",
+            "of": "me"
+          },
+          "onFail": [
+            {
+              "kind": "damage",
+              "dealer": "me",
+              "to": "target",
+              "amount": {
+                "kind": "dice",
+                "count": 8,
+                "sides": 6,
+                "plus": 0,
+                "morePerSlotLevel": 1
+              },
+              "type": "fire"
+            }
+          ],
+          "onSuccess": "half_damage"
+        }
+      ]
+    }
+  ]
+}

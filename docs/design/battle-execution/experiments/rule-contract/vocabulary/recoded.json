@@ -1,0 +1,110 @@
+{
+  "pass": "second",
+  "units": [
+    {
+      "id": "false_life",
+      "skeleton": "after on:spell_cast { do:temporary_hit_points amt:dice amt:per_slot }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "condition_restrained",
+      "skeleton": "give:set_speed change:cannot_be_increased; give:advantage_against; give:disadvantage[attack,save_dex]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_reckless_attack",
+      "skeleton": "before on:attack_aimed if:my_turn if:first_this_turn pay:nothing { do:begin lasts:until_start_of_next_turn { give:advantage[attack] if:attack_is[strength]; give:advantage_against } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_grappler",
+      "skeleton": "after on:attack_hit if:attack_is[unarmed,attack_action] if:my_turn pay:once_per_turn { do:grapple }; give:advantage[attack] if:has_condition[grappled] if:caused_by_me; change:drag_cost if:size_is[mine]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_halfling_naturally_stealthy",
+      "skeleton": "change:may_hide_behind if:size_is[larger]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "wizard_potent_cantrip",
+      "skeleton": "after on:attack_missed if:caused_by_me if:spell_is[cantrip] { do:damage[that_spell] amt:half_of amt:damage_of_that_spell }; after on:save_made if:caused_by_me if:spell_is[cantrip] { do:damage[that_spell] amt:half_of amt:damage_of_that_spell }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "plant_growth",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:create_area[sphere] who:except_areas lasts:until_removed { give:movement_cost[four] if:terrain_is[plants] } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "enhance_ability",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to amt:per_slot { do:choose_one[ability] { do:begin lasts:concentration { give:advantage[check] } } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "monk_monks_focus",
+      "skeleton": "give:option pay:bonus_action pay:uses[focus_point,short_rest] amt:class_level { do:attack_roll[unarmed] }; give:option pay:bonus_action { do:take_action[disengage] }; give:option pay:bonus_action pay:uses[focus_point] { do:take_action[disengage,dodge] }; give:option pay:bonus_action { do:take_action[dash] }; give:option pay:bonus_action pay:uses[focus_point] { do:take_action[disengage,dash]; do:begin lasts:this_turn { give:multiply_jump } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_dragonborn_breath_weapon",
+      "skeleton": "give:option pay:replace_attack if:my_turn pay:uses[long_rest] amt:proficiency_bonus { do:choose_one[shape] { do:save[dex] who:each_in_area[cone,line] amt:dc_ability_and_proficiency fail { do:damage[ancestry] amt:dice amt:per_character_level } success { do:damage[ancestry] amt:half_of } } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_primal_knowledge",
+      "skeleton": "change:use_other_ability[check] if:rule_active[rage]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "condition_exhaustion",
+      "skeleton": "give:counter; give:modify_attack_rolls amt:own_counter; give:modify_saving_throws amt:own_counter; give:modify_checks amt:own_counter; give:modify_speed amt:own_counter; after on:this_begins { do:change_counter }; after on:this_begins if:counter_is { do:die }; after on:rest_finished { do:change_counter }; end if:counter_is",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "sacred_flame",
+      "skeleton": "after on:spell_cast if:within_feet if:sees { do:save[dex] amt:spell_save_dc change:ignore_cover fail { do:damage[radiant] amt:dice amt:per_character_level } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_magic_initiate_cleric",
+      "skeleton": "do:choose_one[spell] { give:spell }; do:choose_one[spell] { give:spell pay:uses[long_rest] }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_vex",
+      "skeleton": "after on:damage_dealt if:attack_is[this_item] { do:begin lasts:until_end_of_next_turn { give:advantage[attack]; end on:attack_hit; end on:attack_missed } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "relentless_endurance",
+  "name": "Relentless Endurance",
+  "srd": [
+    {
+      "at": "character-origins.md:323",
+      "quote": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest."
+    }
+  ],
+  "omits": [],
+  "statements": [
+    {
+      "kind": "before",
+      "event": {
+        "kind": "drops_to_0",
+        "creature": "me"
+      },
+      "may": {
+        "by": "me",
+        "pay": ["once_per_long_rest"]
+      },
+      "do": [
+        {
+          "kind": "set_hit_points",
+          "who": "me",
+          "to": 1
+        }
+      ]
+    }
+  ]
+}

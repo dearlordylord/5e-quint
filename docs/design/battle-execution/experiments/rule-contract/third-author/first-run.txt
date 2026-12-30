@@ -1,0 +1,51 @@
+ok   unarmored-defense-by-one without a rule, 3 questions
+ok   unarmored-defense-under-shield without a rule, 3 questions
+FAIL extra-attack-is-two without a rule, 3 questions
+       extra-attack-is-two at a2: {"action":{"kind":"attack","attacker":"barbarian","target":"ogre","weapon":"greataxe"}} is accepted
+FAIL extra-attack-with-nick without a rule, 7 questions
+       extra-attack-with-nick at a2.damage: {"action":{"kind":"attack","attacker":"barbarian","target":"ogre","weapon":"handaxe"}} is accepted
+ok   shield-of-faith-until-it-breaks with my rule, 6 questions
+  ctl  emptied: shield-of-faith-until-it-breaks at a1: cleric.concentration is "none", not "shield_of_faith"
+ok   shield-of-faith-on-the-bonded with my rule, 5 questions
+  ctl  emptied: shield-of-faith-on-the-bonded at a1: cleric.concentration is "none", not "shield_of_faith"
+FAIL entangle-holds-one-of-two without a rule, 0 questions
+       entangle-holds-one-of-two at start: unknown event: entangle-holds-one-of-two 0: Casts Entangle on a square that holds both Goblins (save DC 13)
+FAIL entangle-on-the-blessed without a rule, 0 questions
+       entangle-on-the-blessed at start: unknown event: entangle-on-the-blessed 0: Casts Entangle on the blessed Fighter's square (save DC 13)
+FAIL second-story-up-and-over without a rule, 0 questions
+       second-story-up-and-over at start: unknown event: second-story-up-and-over 0: Climbs 30 feet to a balcony (Speed 30)
+ok   second-story-while-aiming without a rule, 2 questions
+       unread: rogue.movement is nowhere in the world
+       unread: rogue.height is nowhere in the world
+ok   magic-initiate-casts-once without a rule, 3 questions
+       unread: fighter.action is nowhere in the world
+FAIL magic-initiate-is-countered without a rule, 2 questions
+       magic-initiate-is-countered at a1: undeclared: {"kind":"cancelled","what":"spell","by":"fighter","name":"Bless"}
+FAIL aid-for-three without a rule, 0 questions
+       aid-for-three at start: unknown event: aid-for-three 0: Casts Aid with a level 2 slot on itself, the Fighter and the Wizard
+FAIL aid-keeps-the-bond without a rule, 0 questions
+       aid-keeps-the-bond at start: unknown event: aid-keeps-the-bond 0: Casts Aid with a level 3 slot on itself and the bonded Rogue
+FAIL primal-knowledge-hides without a rule, 0 questions
+       primal-knowledge-hides at start: unknown event: primal-knowledge-hides 0: Takes the Hide action behind Total Cover, out of every enemy's sight
+FAIL primal-knowledge-finds-the-hidden without a rule, 0 questions
+       primal-knowledge-finds-the-hidden at c1: undeclared: {"kind":"took","action":"hide","who":"rogue"}
+FAIL martial-arts-two-strikes with my rule, 4 questions
+       martial-arts-two-strikes at a2.damage: no damage is told
+  ctl  emptied: martial-arts-two-strikes at a2: Error: monk has no such option
+ok   martial-arts-or-light with my rule, 4 questions
+       unread: monk.action is nowhere in the world
+  ctl  emptied: martial-arts-or-light at a2: Error: monk has no such option
+FAIL topple-then-advantage without a rule, 1 questions
+       topple-then-advantage at a1.order: it asks ["570c0e7c65691cb7a7901e2101fb5ec1",["action",0],["attack","fighter","tough","battleaxe"],"attack_hit",["asks","damage roll"],["of","fighter"]]
+FAIL topple-against-shield without a rule, 3 questions
+       topple-against-shield at a2.order: it asks ["39b13f70d5c8d30297c34c0e991b8f1e",["action",1],["attack","fighter","rogue","battleaxe"],"attack_hit",["asks","damage roll"],["of","fighter"]]
+FAIL second-wind-twice without a rule, 0 questions
+       second-wind-twice at start: unknown event: second-wind-twice 0: Uses Second Wind (Fighter level 2)
+FAIL second-wind-after-nick without a rule, 5 questions
+       second-wind-after-nick at n.damage: unknown event: second-wind-after-nick 8: Uses Second Wind (Fighter level 1)
+FAIL alter-self-claws-then-gills with my rule, 0 questions
+       alter-self-claws-then-gills at option: wizard.concentration is "none", not "alter_self"
+  ctl  emptied: alter-self-claws-then-gills at option: wizard.concentration is "none", not "alter_self"
+FAIL alter-self-lets-go with my rule, 0 questions
+       alter-self-lets-go at option: wizard.concentration is "none", not "alter_self"
+  ctl  emptied: alter-self-lets-go at option: wizard.concentration is "hold_person", not "alter_self"
