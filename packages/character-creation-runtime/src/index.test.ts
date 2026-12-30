@@ -11562,7 +11562,7 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("finalizes public builds from support-profile-selected loadout Unit refs", () => {
+  test("finalizes public builds from the owned items picked for each loadout slot", () => {
     const complete = completeManifestDraft();
     const supportProfile = supportProfileWith({
       purchasableEquipmentUnitIds: [

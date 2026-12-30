@@ -399,10 +399,6 @@ export function unitChoiceSourceUnitId(
 export type LoadoutEquipmentUnitId = UnitRecord["id"] &
   Brand.Brand<"LoadoutEquipmentUnitId">;
 const LoadoutEquipmentUnitId = Brand.nominal<LoadoutEquipmentUnitId>();
-export const loadoutEquipmentUnitIdFromUnitId = (
-  value: UnitRecord["id"],
-): LoadoutEquipmentUnitId => LoadoutEquipmentUnitId(value);
-
 export type LoadoutEquipmentUnitIdIssue = {
   readonly tag: "loadoutEquipmentUnitIdEmpty";
   readonly value: string;

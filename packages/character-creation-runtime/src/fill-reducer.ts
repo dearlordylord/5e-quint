@@ -25,7 +25,7 @@ import { equipmentLoadoutStructureIssueMessage } from "./character-build-equipme
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
 import { invocationsMissingRequiredInvocation } from "./eldritch-invocations.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
-import { loadoutPickForOption } from "./loadout-options.ts";
+import { twoHandedWeaponBesideShield } from "./loadout-options.ts";
 import {
   parseBackgroundAbilityScoreIncreaseOptionId,
   selectedChoiceOption,
@@ -70,7 +70,6 @@ import {
   type FillIndex,
   characterEquipmentItemId,
   characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId,
-  type LoadoutEquipmentUnitId,
   type LoadoutSource,
   type LoadoutSelectedChoiceOption,
   type NonEmptyReadonlyArray,
@@ -1197,10 +1196,22 @@ export function applyLoadoutFill(
   acceptedFill: AcceptedLoadoutFill,
   fillIndex: FillIndex,
 ): ApplyCreationFillResult<CharacterDraftSelections> {
-  const twoHandedWeapon = loadoutTwoHandedShieldConflict(
-    selections,
-    acceptedFill,
-  );
+  const twoHandedWeapon = twoHandedWeaponBesideShield([
+    ...selections.choices.flatMap((selection) =>
+      selection.kind === "loadout"
+        ? [
+            {
+              slot: selection.source.slot,
+              optionId: selection.options[0].optionId,
+            },
+          ]
+        : [],
+    ),
+    {
+      slot: acceptedFill.hole.source.slot,
+      optionId: acceptedFill.selectedOption.optionId,
+    },
+  ]);
   if (twoHandedWeapon !== undefined) {
     return Result.fail({
       tag: "illegalFill",
@@ -1231,43 +1242,6 @@ export function applyLoadoutFill(
       },
     ],
   });
-}
-
-/**
- * A weapon held two-handed leaves no hand for a Shield. Returns the weapon
- * when this answer and an earlier one put both in the loadout.
- */
-function loadoutTwoHandedShieldConflict(
-  selections: CharacterDraftSelections,
-  acceptedFill: AcceptedLoadoutFill,
-): LoadoutEquipmentUnitId | undefined {
-  const picks = [
-    ...selections.choices.flatMap((selection) =>
-      selection.kind === "loadout"
-        ? [
-            {
-              slot: selection.source.slot,
-              optionId: selection.options[0].optionId,
-            },
-          ]
-        : [],
-    ),
-    {
-      slot: acceptedFill.hole.source.slot,
-      optionId: acceptedFill.selectedOption.optionId,
-    },
-  ].map(({ slot, optionId }) => ({
-    slot,
-    pick: loadoutPickForOption(slot, optionId),
-  }));
-  const weapon = picks.find(
-    ({ slot, pick }) =>
-      slot === "weapon" && pick?.tag === "item" && pick.grip === "two_handed",
-  )?.pick;
-  const hasShield = picks.some(
-    ({ slot, pick }) => slot === "shield" && pick?.tag === "item",
-  );
-  return hasShield && weapon?.tag === "item" ? weapon.unitId : undefined;
 }
 
 function selectedUnitIds(

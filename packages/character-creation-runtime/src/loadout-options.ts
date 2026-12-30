@@ -17,10 +17,11 @@ export const LOADOUT_EMPTY_OPTION_ID = creationChoiceOptionId("none");
 /** What a loadout option puts in its slot. */
 export type LoadoutPick =
   | { readonly tag: "empty" }
+  | { readonly tag: "worn"; readonly unitId: LoadoutEquipmentUnitId }
   | {
-      readonly tag: "item";
+      readonly tag: "held";
       readonly unitId: LoadoutEquipmentUnitId;
-      readonly grip?: WeaponGrip;
+      readonly grip: WeaponGrip;
     };
 
 const EMPTY_LABELS: Record<LoadoutSlot, string> = {
@@ -100,7 +101,7 @@ export function loadoutPickForOption(
   if (slot !== "weapon") {
     const unitId = loadoutEquipmentUnitId(optionId);
     return Result.isSuccess(unitId)
-      ? { tag: "item", unitId: unitId.success }
+      ? { tag: "worn", unitId: unitId.success }
       : undefined;
   }
   const separator = optionId.lastIndexOf(":");
@@ -109,6 +110,29 @@ export function loadoutPickForOption(
   return separator > 0 &&
     (grip === "one_handed" || grip === "two_handed") &&
     Result.isSuccess(unitId)
-    ? { tag: "item", unitId: unitId.success, grip }
+    ? { tag: "held", unitId: unitId.success, grip }
     : undefined;
+}
+
+/**
+ * A weapon held two-handed leaves no hand for a Shield. Gives that weapon
+ * when the answers put both in the loadout.
+ */
+export function twoHandedWeaponBesideShield(
+  answers: readonly {
+    readonly slot: LoadoutSlot;
+    readonly optionId: CreationChoiceOptionId;
+  }[],
+): LoadoutEquipmentUnitId | undefined {
+  const picks = answers.map(({ slot, optionId }) =>
+    loadoutPickForOption(slot, optionId),
+  );
+  const hasShield = answers.some(
+    ({ slot }, index) => slot === "shield" && picks[index]?.tag === "worn",
+  );
+  const weapon = picks.find(
+    (pick): pick is Extract<LoadoutPick, { readonly tag: "held" }> =>
+      pick?.tag === "held" && pick.grip === "two_handed",
+  );
+  return hasShield ? weapon?.unitId : undefined;
 }

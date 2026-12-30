@@ -79,10 +79,10 @@ describe("one loadout question for each slot", () => {
         "weapon",
         creationChoiceOptionId("weapon_longsword:two_handed"),
       ),
-    ).toEqual({ tag: "item", unitId: "weapon_longsword", grip: "two_handed" });
+    ).toEqual({ tag: "held", unitId: "weapon_longsword", grip: "two_handed" });
     expect(
       loadoutPickForOption("armor", creationChoiceOptionId("armor_leather")),
-    ).toEqual({ tag: "item", unitId: "armor_leather" });
+    ).toEqual({ tag: "worn", unitId: "armor_leather" });
     expect(
       loadoutPickForOption("armor", creationChoiceOptionId(" ")),
     ).toBeUndefined();

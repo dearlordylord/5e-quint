@@ -89,7 +89,11 @@ import {
   magicInitiateSpellListsForUnitIds,
   loadoutSlotHoles,
 } from "./discovery.ts";
-import { loadoutPickForOption } from "./loadout-options.ts";
+import {
+  loadoutPickForOption,
+  twoHandedWeaponBesideShield,
+  type LoadoutPick,
+} from "./loadout-options.ts";
 import { characterBuildSpeciesOriginFeatUnitIds } from "./magic-initiate-spell-access.ts";
 import { type CharacterProgression } from "./character-progression-algebra.ts";
 import {
@@ -263,6 +267,7 @@ import {
   type MagicInitiateSpellcastingAbility,
   type CharacterBuildHitPoints,
   type CharacterBuildLoadout,
+  type LoadoutSlot,
   type CharacterBuildProficiencies,
   type CharacterBuildProficiencyChoiceSubject,
   type CharacterBuildProjectionCause,
@@ -3942,7 +3947,13 @@ export function allFinalizedChoicesSupported(
         context.supportedLoadoutHoles,
         supportProfile,
       ),
-    )
+    ) &&
+    twoHandedWeaponBesideShield(
+      context.loadoutChoices.map(({ source, options }) => ({
+        slot: source.slot,
+        optionId: options[0].optionId,
+      })),
+    ) === undefined
   );
 }
 
@@ -5429,42 +5440,48 @@ function purchasedEquipmentCost(unit: PurchasedEquipmentUnit) {
     : undefined;
 }
 
+function withLoadoutPick(
+  loadout: CharacterBuildLoadout,
+  slot: LoadoutSlot,
+  pick: LoadoutPick | undefined,
+): CharacterBuildLoadout {
+  /* v8 ignore next -- @preserve -- The support gate accepts only options of the slot question, and each of them reads back. */
+  if (pick === undefined) return loadout;
+  if (pick.tag === "empty") return loadout;
+  const unitId = characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId(
+    pick.unitId,
+  );
+  if (pick.tag === "held")
+    return {
+      ...loadout,
+      weapon: {
+        itemId: characterEquipmentItemId({ slot: "main", unitId }),
+        grip: pick.grip,
+      },
+    };
+  return slot === "armor"
+    ? { ...loadout, armor: characterEquipmentItemId({ slot: "armor", unitId }) }
+    : {
+        ...loadout,
+        shield: characterEquipmentItemId({ slot: "shield", unitId }),
+      };
+}
+
 function finalizedBuildEquipmentForSupportedLoadoutChoices(
   selections: FinalizedCharacterSelections,
   loadoutChoices: readonly LoadoutChoiceSelection[],
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterBuildEquipment, ProjectionIssues> {
   const loadout = loadoutChoices.reduce<CharacterBuildLoadout>(
-    (equipment, selection) => {
-      const option = selection.options[0];
-      const pick = loadoutPickForOption(selection.source.slot, option.optionId);
-      /* v8 ignore start -- @preserve -- The support gate accepts only options of the slot question, and each of them reads back. */
-      if (pick === undefined || pick.tag === "empty") {
-        return equipment;
-      }
-      /* v8 ignore stop -- @preserve */
-      const unitId = characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId(
-        pick.unitId,
-      );
-      if (selection.source.slot === "weapon") {
-        return {
-          ...equipment,
-          weapon: {
-            itemId: characterEquipmentItemId({ slot: "main", unitId }),
-            grip: pick.grip ?? "one_handed",
-          },
-        };
-      }
-      return selection.source.slot === "armor"
-        ? {
-            ...equipment,
-            armor: characterEquipmentItemId({ slot: "armor", unitId }),
-          }
-        : {
-            ...equipment,
-            shield: characterEquipmentItemId({ slot: "shield", unitId }),
-          };
-    },
+    (equipment, selection) =>
+      withLoadoutPick(
+        equipment,
+        selection.source.slot,
+        loadoutPickForOption(
+          selection.source.slot,
+          selection.options[0].optionId,
+        ),
+      ),
     {},
   );
   const purchased = traverseValidation(
