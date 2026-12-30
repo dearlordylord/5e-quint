@@ -6002,8 +6002,9 @@ test("a Light Club offers Slow after resuming damage without applying the damage
 });
 
 /**
- * A Greataxe hit on the Goblin for 1 and Cleave's hit on the Skeleton for 4,
- * with Resistance against Slashing on the creatures named (spells.md:4632).
+ * A Greataxe hit on the Goblin for 4 (a 1 and the Strength modifier) and
+ * Cleave's hit on the Skeleton for 4, with Resistance against Slashing on
+ * the creatures named (spells.md:4632).
  */
 function cleaveOnWarded(wardedIds: readonly CombatantId[]) {
   const baseState = startBattleRight({
@@ -6124,5 +6125,8 @@ test("Cleave's hit asks the second target for its own die after the first target
   const resolved = requireResolved(
     resolve(...hit, damageRollFillWithGroups(secondDie, [[2]])),
   );
+  // 10, less the first hit's 4 Slashing lowered by 1; 10, less Cleave's 4
+  // lowered by 2.
+  expect(resolved.state.combatants.get(goblinId)?.hp).toBe(Hp(7));
   expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(8));
 });

@@ -3853,7 +3853,7 @@ test("Horde Breaker's hit asks for the Resistance die of a second target warded 
   const fresh = requireResolved(
     resolveBattleSubject({ state: session.state, subject, fills: hit }),
   );
-  // The die takes 4 off the 5 Slashing.
+  // The die takes 4 off the Longsword's Slashing.
   expect(
     Number(resolved.state.combatants.get(skeletonId)?.hp) -
       Number(fresh.state.combatants.get(skeletonId)?.hp),

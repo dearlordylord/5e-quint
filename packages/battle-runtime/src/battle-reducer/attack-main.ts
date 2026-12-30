@@ -7293,9 +7293,11 @@ function rolledDiceAfterFollowUpDecision(
     (fill) =>
       fill.kind === "unitFeatureDecision" && fill.holeId === decisionHoleId,
   );
-  return fills
-    .slice(decisionIndex + 1)
-    .filter((fill) => fill.kind === "rolledDice");
+  return decisionIndex === -1
+    ? []
+    : fills
+        .slice(decisionIndex + 1)
+        .filter((fill) => fill.kind === "rolledDice");
 }
 
 function followUpAttackDamageSourceWithEntries(
