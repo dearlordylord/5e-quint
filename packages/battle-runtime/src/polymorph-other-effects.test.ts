@@ -73,8 +73,11 @@ import {
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
+  bonusSpellAct,
+  flamingSphereAreaFill,
   knownWillingSpellTargetFill,
   moonbeamAreaFill,
+  moonbeamRepositionMovementFill,
   savingThrowOutcomeFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -340,6 +343,83 @@ test("a creature whose form a Moonbeam's own damage ended can't take another unt
   const back = untilTurnOf(held, spellTargetId);
   const left = settled(command(back, "persistentAreaSaveDamageExit"));
   expect(formOf(polymorphed(untilTurnOf(left, spellCasterId), RAT))).toBe(RAT);
+});
+
+describe("a Beast's own spell from before", () => {
+  const casting = (spellId: string) =>
+    untilTurnOf(
+      polymorphBattle({
+        targetClassLevels: [{ className: "wizard", level: 5 }],
+        targetSpellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord(spellId)],
+          spellSlots: [{ spellLevel: 2, count: 1 }],
+        }),
+      }),
+      spellTargetId,
+    );
+  const asWolf = (cast: BattleRuntimeSession) =>
+    untilTurnOf(
+      polymorphed(untilTurnOf(cast, spellCasterId), DIRE_WOLF),
+      spellTargetId,
+    );
+
+  // spells.md, "Polymorph": "it can't speak or cast spells". Moving the beam
+  // casts nothing.
+  test("lets it move the Moonbeam", () => {
+    const wolf = asWolf(withMoonbeam(casting("moonbeam")));
+    const asked = command(wolf, "movableZoneReposition");
+    const moved = settled(
+      answered(
+        asked,
+        moonbeamRepositionMovementFill(
+          askedHole(asked, "movableZoneRepositionMovement"),
+        ),
+      ),
+    );
+    expect(formOf(moved)).toBe(DIRE_WOLF);
+    expect(
+      commandAct(openedPlay(moved), "movableZoneReposition"),
+    ).toBeUndefined();
+    expect(effectKinds(moved.state, spellTargetId)).toContain(
+      "persistentAreaSaveDamage",
+    );
+  });
+
+  test("lets it ram with the Flaming Sphere", () => {
+    const session = casting("flaming_sphere");
+    const asked = begun(
+      openedPlay(session),
+      spellAct({ session, spellId: "flaming_sphere", slotLevel: 2 }),
+    );
+    const wolf = asWolf(
+      settled(
+        answered(
+          asked,
+          flamingSphereAreaFill(askedHole(asked, "spellAreaChoice")),
+        ),
+      ),
+    );
+    expect(commandAct(openedPlay(wolf), "movableZoneRam")).toBeDefined();
+  });
+
+  test("gives it no later attack with Flame Blade", () => {
+    const session = casting("flame_blade");
+    const attacks = (battle: BattleRuntimeSession) =>
+      discoverBattleActs(battle).some(
+        ({ subject }) => subject.tag === "actionSpell",
+      );
+    const blade = settled(
+      begun(
+        openedPlay(session),
+        bonusSpellAct({ session, spellId: "flame_blade" }),
+      ),
+    );
+    expect(attacks(blade)).toBe(true);
+    const wolf = asWolf(blade);
+    expect(effectKinds(wolf.state, spellTargetId)).toHaveLength(2);
+    expect(attacks(wolf)).toBe(false);
+  });
 });
 
 test("an effect of the creature's own class features ends for good", () => {
