@@ -1,0 +1,602 @@
+{
+  "pass": "first",
+  "units": [
+    {
+      "id": "shield",
+      "skeleton": "before on:attack_hit pay:reaction pay:casting { do:begin lasts:until_start_of_next_turn { give:modify_ac; change:no_damage[spell] } }; before on:spell_cast pay:reaction pay:casting { do:begin lasts:until_start_of_next_turn { give:modify_ac; change:no_damage[spell] } }",
+      "laws": ["reaction_spells_are_announced"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "rogue_uncanny_dodge",
+      "skeleton": "after on:attack_hit if:sees pay:reaction { do:begin lasts:this_attack { change:half_damage } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "hold_person",
+      "skeleton": "after on:spell_cast if:within_feet if:sees if:creature_type[humanoid] who:chosen_up_to amt:per_slot { do:save[wis] amt:spell_save_dc fail { do:begin lasts:concentration { give:condition[paralyzed]; after on:turn_ends { do:save[wis] amt:spell_save_dc success { do:end_this } } } } }",
+      "laws": ["one_casting_ends_as_one"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "warding_bond",
+      "skeleton": "after on:spell_cast if:within_feet if:willing { do:begin lasts:timed { give:modify_ac if:within_feet; give:modify_saving_throws if:within_feet; give:resistance[all] if:within_feet; after on:damage_taken { do:damage[untyped] amt:same_as_damage_taken }; end if:at_0_hit_points; end if:beyond_feet; end on:spell_cast } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_graze",
+      "skeleton": "after on:attack_missed if:attack_is[this_item] pay:nothing { do:damage[weapon] amt:attack_ability_modifier change:cannot_be_increased }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_push",
+      "skeleton": "after on:attack_hit if:attack_is[this_item] if:size_is[large] pay:nothing { do:push }",
+      "laws": ["reaction_before_other_consequences"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "flaming_sphere",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:create_area[sphere] lasts:concentration { give:light; after on:turn_ends if:within_feet { do:save[dex] amt:spell_save_dc fail { do:damage[fire] amt:dice amt:per_slot } success { do:damage[fire] amt:half_of } }; give:option pay:bonus_action { do:move_area }; after on:enters_area { do:save[dex] amt:spell_save_dc fail { do:damage[fire] amt:dice amt:per_slot } success { do:damage[fire] amt:half_of } } } }",
+      "laws": ["light_and_sight", "areas_on_the_board"],
+      "beyond": [],
+      "omits": ["it jumps pits and barriers", "loose objects start burning"]
+    },
+    {
+      "id": "hellish_rebuke",
+      "skeleton": "after on:damage_dealt if:sees if:within_feet pay:reaction pay:casting { do:save[dex] amt:spell_save_dc fail { do:damage[fire] amt:dice amt:per_slot } success { do:damage[fire] amt:half_of } }",
+      "laws": ["reaction_spells_are_announced"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "bane",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to amt:per_slot { do:save[cha] amt:spell_save_dc fail { do:begin lasts:concentration { give:roll_with_die[-,attack_roll,saving_throw] } } }",
+      "laws": ["one_casting_ends_as_one"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "magic_missile",
+      "skeleton": "after on:spell_cast if:within_feet if:sees who:split_among amt:per_slot { do:damage[force] amt:dice }",
+      "laws": ["many_targets_are_one_event"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "counterspell",
+      "skeleton": "before on:spell_cast if:sees if:within_feet if:spell_is[any,components] pay:reaction pay:casting { do:save[con] amt:spell_save_dc fail { do:cancel; do:refund_slot } }",
+      "laws": [
+        "reaction_spells_are_announced",
+        "casting_is_proposed_before_it_is_paid"
+      ],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "fireball",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:save[dex] who:each_in_area[sphere] amt:spell_save_dc fail { do:damage[fire] amt:dice amt:per_slot } success { do:damage[fire] amt:half_of } }",
+      "laws": ["one_roll_for_all_targets", "many_targets_are_one_event"],
+      "beyond": [],
+      "omits": ["loose objects start burning"]
+    },
+    {
+      "id": "fire_shield",
+      "skeleton": "after on:spell_cast { do:choose_one { do:begin lasts:timed { give:light; give:resistance[cold]; after on:attack_hit if:attack_is[melee] if:within_feet { do:damage[fire] amt:dice } } } }",
+      "laws": ["light_and_sight"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feather_fall",
+      "skeleton": "after on:falls if:within_feet who:chosen_up_to pay:reaction pay:casting { do:begin lasts:timed { change:fall_rate; change:no_damage[fall]; end on:lands } }",
+      "laws": ["falling", "reaction_spells_are_announced"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_nick",
+      "skeleton": "change:price if:attack_is[light_extra] pay:part_of_attack_action pay:once_per_turn",
+      "laws": ["attack_action_composition"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_great_weapon_fighting",
+      "skeleton": "change:die_minimum if:attack_is[melee,two_handed,versatile] if:grip[two_hands]",
+      "laws": ["order_of_two_changes"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_savage_attacker",
+      "skeleton": "after on:attack_hit if:attack_is[weapon] pay:once_per_turn { do:begin lasts:this_attack { change:roll_again } }",
+      "laws": ["order_of_two_changes"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "bless",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to amt:per_slot { do:begin lasts:concentration { give:roll_with_die[+,attack_roll,saving_throw] } }",
+      "laws": ["one_casting_ends_as_one", "same_spell_counts_once"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "sanctuary",
+      "skeleton": "after on:spell_cast if:within_feet { do:begin lasts:timed { before on:attack_aimed { do:save[wis] amt:spell_save_dc fail { do:choose_one { do:choose_new_target; do:cancel } } }; before on:spell_cast if:spell_is[damaging,not_area] { do:save[wis] amt:spell_save_dc fail { do:choose_one { do:choose_new_target; do:cancel } } }; end on:attack_hit; end on:attack_missed; end on:spell_cast if:spell_is[any]; end on:damage_dealt } }",
+      "laws": ["casting_is_proposed_before_it_is_paid"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "orc_relentless_endurance",
+      "skeleton": "before on:drops_to_0 if:not if:killed_outright pay:nothing pay:uses[long_rest] { do:leave_1_hit_point }",
+      "laws": ["death_and_dying"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "entangle",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:create_area[square] lasts:concentration { give:movement_cost[difficult] }; do:save[str] who:each_in_area amt:spell_save_dc fail { do:begin lasts:concentration { give:condition[restrained]; give:option pay:action { do:check[athletics] amt:spell_save_dc success { do:end_this } } } } }",
+      "laws": [
+        "one_casting_ends_as_one",
+        "areas_on_the_board",
+        "movement_and_terrain",
+        "ability_checks"
+      ],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "daylight",
+      "skeleton": "after on:spell_cast if:within_feet do:choose_one { who:point; who:object } { do:create_area[sphere,emanation] lasts:timed { give:light; do:end_other_spell if:areas_overlap if:spell_is[level]; end if:covered } }",
+      "laws": ["light_and_sight", "areas_on_the_board"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "burning_hands",
+      "skeleton": "after on:spell_cast { do:save[dex] who:each_in_area[cone] amt:spell_save_dc fail { do:damage[fire] amt:dice amt:per_slot } success { do:damage[fire] amt:half_of } }",
+      "laws": ["one_roll_for_all_targets", "many_targets_are_one_event"],
+      "beyond": [],
+      "omits": ["loose objects start burning"]
+    },
+    {
+      "id": "pass_without_trace",
+      "skeleton": "after on:spell_cast { do:create_area[emanation] lasts:concentration who:chosen_in_area { give:modify_checks[stealth] } }",
+      "laws": ["areas_on_the_board", "hiding"],
+      "beyond": [],
+      "omits": ["leave no tracks"]
+    },
+    {
+      "id": "plant_growth",
+      "skeleton": "after on:spell_cast if:within_feet who:point who:except_areas { do:create_area[sphere] lasts:until_removed { give:movement_cost[four] } }",
+      "laws": ["areas_on_the_board", "movement_and_terrain"],
+      "beyond": [],
+      "omits": ["the Enrichment effect"]
+    },
+    {
+      "id": "calm_emotions",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:save[cha] who:each_in_area[sphere] if:creature_type[humanoid] amt:spell_save_dc fail { do:choose_one { do:begin lasts:concentration { give:condition_immunity[charmed,frightened]; change:suppress_condition[charmed,frightened] }; do:begin lasts:concentration { give:attitude; end on:damage_taken; end on:damage_taken if:ally if:sees } } } }",
+      "laws": ["one_casting_ends_as_one"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "sacred_flame",
+      "skeleton": "after on:spell_cast if:within_feet if:sees { do:save[dex] amt:spell_save_dc change:ignore_cover fail { do:damage[radiant] amt:dice amt:per_character_level } }",
+      "laws": ["cover"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "haste",
+      "skeleton": "after on:spell_cast if:within_feet if:sees if:willing { do:begin lasts:concentration { give:multiply_speed; give:modify_ac; give:advantage[save_dex]; give:extra_action[attack,dash,disengage,hide,utilize]; after on:this_ends { do:begin lasts:until_end_of_next_turn { give:condition[incapacitated]; give:set_speed } } } }",
+      "laws": ["action_economy"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "shocking_grasp",
+      "skeleton": "after on:spell_cast if:within_feet { do:attack_roll[melee_spell] hit { do:damage[lightning] amt:dice amt:per_character_level; do:begin lasts:until_start_of_next_turn { give:forbid[opportunity_attack] } } }",
+      "laws": ["spell_attacks_are_attacks", "opportunity_attacks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "shield_of_faith",
+      "skeleton": "after on:spell_cast if:within_feet { do:begin lasts:concentration { give:modify_ac } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "dragons_breath",
+      "skeleton": "after on:spell_cast if:within_feet if:willing { do:choose_one[damage_type] { do:begin lasts:concentration { give:option pay:action[magic] { do:save[dex] who:each_in_area[cone] amt:spell_save_dc fail { do:damage[chosen] amt:dice amt:per_slot } success { do:damage[chosen] amt:half_of } } } } }",
+      "laws": ["one_roll_for_all_targets", "many_targets_are_one_event"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "meld_into_stone",
+      "skeleton": "after on:spell_cast if:object_is[stone] { do:begin lasts:timed { give:undetectable; give:sees_nothing; give:disadvantage[perception]; give:set_speed; give:option pay:movement { do:place_creature; do:end_this }; after on:object_damaged { do:damage[force] amt:dice; do:place_creature; do:begin lasts:until_removed { give:condition[prone] }; do:end_this } } }",
+      "laws": ["light_and_sight", "objects_have_hit_points"],
+      "beyond": [],
+      "omits": ["the passage of time"]
+    },
+    {
+      "id": "aid",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to { do:begin lasts:timed { give:max_hit_points amt:per_slot }; do:heal amt:per_slot }",
+      "laws": ["hit_point_maximum"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "acid_splash",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:save[dex] who:each_in_area[sphere] amt:spell_save_dc fail { do:damage[acid] amt:dice amt:per_character_level } }",
+      "laws": ["one_roll_for_all_targets", "many_targets_are_one_event"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "shillelagh",
+      "skeleton": "after on:spell_cast if:holds[club,quarterstaff] { do:begin lasts:timed { change:use_other_ability[attack,damage] if:attack_is[melee,this_item]; change:weapon_die amt:per_character_level; change:damage_type_choice; end on:spell_cast; end if:not if:holds } }",
+      "laws": ["order_of_two_changes"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "alter_self",
+      "skeleton": "after on:spell_cast { do:choose_one { do:begin lasts:concentration { give:speed_kind[swim] }; do:begin lasts:concentration { change:weapon_die if:attack_is[unarmed]; change:damage_type_choice; change:use_other_ability[attack,damage] } }; give:option pay:action[magic] { do:choose_one } }",
+      "laws": ["one_casting_ends_as_one", "order_of_two_changes"],
+      "beyond": [],
+      "omits": ["breathe underwater", "change your appearance"]
+    },
+    {
+      "id": "dispel_magic",
+      "skeleton": "after on:spell_cast if:within_feet who:object who:each_spell_on_target { do:end_other_spell if:spell_is[level] amt:per_slot; do:check[spellcasting] amt:dc_from_spell_level success { do:end_other_spell } }",
+      "laws": ["ability_checks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "speak_with_plants",
+      "skeleton": "after on:spell_cast { do:create_area[emanation] lasts:timed { do:choose_one { give:movement_cost[ordinary] if:terrain_is; give:movement_cost[difficult] if:terrain_is } } }",
+      "laws": ["areas_on_the_board", "movement_and_terrain"],
+      "beyond": [],
+      "omits": ["talk with plants"]
+    },
+    {
+      "id": "inflict_wounds",
+      "skeleton": "after on:spell_cast if:within_feet { do:save[con] amt:spell_save_dc fail { do:damage[necrotic] amt:dice amt:per_slot } success { do:damage[necrotic] amt:half_of } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "resistance",
+      "skeleton": "after on:spell_cast if:within_feet if:willing { do:choose_one[damage_type] { do:begin lasts:concentration { change:less_damage[chosen] amt:dice pay:once_per_turn } } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "ray_of_frost",
+      "skeleton": "after on:spell_cast if:within_feet { do:attack_roll[ranged_spell] hit { do:damage[cold] amt:dice amt:per_character_level; do:begin lasts:until_start_of_next_turn { give:modify_speed } } }",
+      "laws": ["spell_attacks_are_attacks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "cure_wounds",
+      "skeleton": "after on:spell_cast if:within_feet { do:heal amt:dice amt:ability_modifier[spellcasting] amt:per_slot }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "find_familiar",
+      "skeleton": "after on:spell_cast { do:choose_one[form] { do:create_creature } }; give:option pay:bonus_action if:within_feet { do:begin lasts:until_start_of_next_turn { give:senses_of_another } }; before on:spell_cast if:spell_is[touch] if:within_feet pay:reaction { change:casting_origin }; give:forbid[attack]; after on:drops_to_0 { do:remove_creature }; give:option pay:action[magic] { do:remove_creature }; give:option pay:action[magic] if:within_feet { do:create_creature }",
+      "laws": ["creatures_join_the_fight", "initiative", "light_and_sight"],
+      "beyond": [],
+      "omits": ["talk by telepathy", "a second casting changes the form"]
+    },
+    {
+      "id": "enhance_ability",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to amt:per_slot { do:choose_one[ability] { do:begin lasts:concentration { give:advantage[check] } } }",
+      "laws": ["one_casting_ends_as_one", "ability_checks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "false_life",
+      "skeleton": "after on:spell_cast { do:temporary_hit_points amt:dice amt:per_slot }",
+      "laws": ["temporary_hit_points"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "invisibility",
+      "skeleton": "after on:spell_cast if:within_feet who:chosen_up_to amt:per_slot { do:begin lasts:concentration { give:condition[invisible]; end on:attack_hit; end on:attack_missed; end on:damage_dealt; end on:spell_cast if:spell_is[any] } }",
+      "laws": ["one_casting_ends_as_one"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "hunters_mark",
+      "skeleton": "after on:spell_cast if:within_feet if:sees { do:begin lasts:concentration amt:per_slot { change:extra_damage[force] amt:dice; give:advantage[perception,survival]; after on:drops_to_0 { give:option pay:bonus_action if:sees if:within_feet { do:move_this } } } }",
+      "laws": ["ability_checks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "chill_touch",
+      "skeleton": "after on:spell_cast if:within_feet { do:attack_roll[melee_spell] hit { do:damage[necrotic] amt:dice amt:per_character_level; do:begin lasts:until_end_of_next_turn { change:no_healing } } }",
+      "laws": ["spell_attacks_are_attacks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "fly",
+      "skeleton": "after on:spell_cast if:within_feet if:willing who:chosen_up_to amt:per_slot { do:begin lasts:concentration { give:speed_kind[fly,hover] } }",
+      "laws": ["one_casting_ends_as_one", "falling"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "spike_growth",
+      "skeleton": "after on:spell_cast if:within_feet who:point { do:create_area[sphere] lasts:concentration { give:movement_cost[difficult]; after on:moves_in_area { do:damage[piercing] amt:dice amt:per_feet_moved }; give:camouflaged if:not if:sees; give:option pay:action[search] { do:check[perception,survival] amt:spell_save_dc } } }",
+      "laws": ["areas_on_the_board", "movement_and_terrain", "ability_checks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mass_healing_word",
+      "skeleton": "after on:spell_cast if:within_feet if:sees who:chosen_up_to { do:heal amt:dice amt:ability_modifier[spellcasting] amt:per_slot }",
+      "laws": ["many_targets_are_one_event"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "ice_knife",
+      "skeleton": "after on:spell_cast if:within_feet { do:attack_roll[ranged_spell] hit { do:damage[piercing] amt:dice }; do:save[dex] who:each_in_area[emanation] amt:spell_save_dc fail { do:damage[cold] amt:dice amt:per_slot } }",
+      "laws": [
+        "one_roll_for_all_targets",
+        "many_targets_are_one_event",
+        "spell_attacks_are_attacks"
+      ],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "spider_climb",
+      "skeleton": "after on:spell_cast if:within_feet if:willing who:chosen_up_to amt:per_slot { do:begin lasts:concentration { give:speed_kind[climb]; give:walk_on_ceilings } }",
+      "laws": ["one_casting_ends_as_one", "movement_and_terrain"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "fighter_remarkable_athlete",
+      "skeleton": "give:advantage[initiative,athletics]; after on:attack_hit if:attack_is[critical] pay:nothing { do:move amt:half_of amt:speed change:no_opportunity_attacks }",
+      "laws": ["initiative", "opportunity_attacks", "ability_checks"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_unarmored_defense",
+      "skeleton": "give:base_ac amt:ability_modifier[dex,con] if:not if:wearing_armor",
+      "laws": ["one_base_armor_class"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_extra_attack",
+      "skeleton": "give:attacks_per_action",
+      "laws": ["attack_action_composition"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "warlock_dark_ones_blessing",
+      "skeleton": "after on:drops_to_0 if:enemy if:caused_by_me { do:temporary_hit_points amt:ability_modifier[cha] amt:class_level amt:at_least }; after on:drops_to_0 if:enemy if:within_feet { do:temporary_hit_points amt:ability_modifier[cha] amt:class_level amt:at_least }",
+      "laws": ["temporary_hit_points"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "monk_unarmored_defense",
+      "skeleton": "give:base_ac amt:ability_modifier[dex,wis] if:not if:wearing_armor if:not if:holds[shield]",
+      "laws": ["one_base_armor_class"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "rogue_sneak_attack",
+      "skeleton": "after on:attack_hit pay:once_per_turn if:attack_is[finesse,ranged] if:any_of { if:roll_had[advantage]; if:ally if:within_feet if:not if:has_condition[incapacitated] if:not if:roll_had[disadvantage] } { do:begin lasts:this_attack { change:extra_damage[weapon] amt:dice amt:class_level } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_primal_knowledge",
+      "skeleton": "change:use_other_ability[checks] if:rule_active[rage]",
+      "laws": ["ability_checks"],
+      "beyond": [],
+      "omits": ["proficiency in a skill"]
+    },
+    {
+      "id": "monk_martial_arts",
+      "skeleton": "give:option pay:bonus_action if:not if:wearing_armor if:not if:holds[shield] { do:attack_roll[unarmed] }; change:weapon_die amt:class_level if:attack_is[unarmed,simple_melee,martial_light]; change:use_other_ability[attack,damage,grapple_dc]",
+      "laws": ["order_of_two_changes", "unarmed_strike_options"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "wizard_potent_cantrip",
+      "skeleton": "after on:attack_missed if:spell_is[cantrip,damaging] { do:damage[that_spell] amt:half_of amt:damage_of_that_spell }; after on:save_made if:spell_is[cantrip,damaging] { do:damage[that_spell] amt:half_of amt:damage_of_that_spell }",
+      "laws": ["spell_attacks_are_attacks"],
+      "beyond": ["reads the damage of another rule that did not happen"],
+      "omits": []
+    },
+    {
+      "id": "cleric_preserve_life",
+      "skeleton": "give:option pay:action[magic] pay:uses[channel_divinity] who:chosen_in_area if:has_condition[bloodied] { do:heal amt:class_level amt:divided_among amt:at_most }",
+      "laws": ["many_targets_are_one_event"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "rogue_second_story_work",
+      "skeleton": "give:speed_kind[climb]; change:use_other_ability[jump]",
+      "laws": ["jumping"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "fighter_improved_critical",
+      "skeleton": "give:critical_range if:attack_is[weapon,unarmed]",
+      "laws": ["critical_hits"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "barbarian_reckless_attack",
+      "skeleton": "before on:attack_aimed if:my_turn if:first_this_turn pay:nothing { do:begin lasts:until_start_of_next_turn { give:advantage[attack_str]; give:advantage_against } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "monk_monks_focus",
+      "skeleton": "give:option pay:bonus_action pay:uses[focus_point,short_rest] { do:attack_roll[unarmed] }; give:option pay:bonus_action { do:take_action[disengage] }; give:option pay:bonus_action pay:uses[focus_point] { do:take_action[disengage,dodge] }; give:option pay:bonus_action { do:take_action[dash] }; give:option pay:bonus_action pay:uses[focus_point] { do:take_action[disengage,dash]; do:begin lasts:this_turn { give:multiply_jump } }",
+      "laws": ["standard_actions", "jumping"],
+      "beyond": [],
+      "omits": ["the save DC of other Focus features"]
+    },
+    {
+      "id": "fighter_second_wind",
+      "skeleton": "give:option pay:bonus_action pay:uses[short_rest_one,long_rest] { do:heal amt:dice amt:class_level }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_gnome_gnomish_cunning",
+      "skeleton": "give:advantage[save_int,save_wis,save_cha]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_halfling_naturally_stealthy",
+      "skeleton": "change:may_hide_behind if:size_is[larger]",
+      "laws": ["hiding"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_tiefling_fiendish_legacy",
+      "skeleton": "do:choose_one[legacy] { give:resistance[poison,necrotic,fire]; give:spell; give:spell if:character_level pay:uses[long_rest] }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "species_dragonborn_breath_weapon",
+      "skeleton": "give:option pay:replace_attack pay:uses[long_rest] amt:proficiency_bonus { do:choose_one[shape] { do:save[dex] who:each_in_area[cone,line] amt:dc_ability_and_proficiency fail { do:damage[ancestry] amt:dice amt:per_character_level } success { do:damage[ancestry] amt:half_of } } }",
+      "laws": [
+        "one_roll_for_all_targets",
+        "many_targets_are_one_event",
+        "attack_action_composition"
+      ],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "dwarf_dwarven_resilience",
+      "skeleton": "give:resistance[poison]; give:advantage[save] if:save_against[poisoned]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_archery",
+      "skeleton": "give:modify_attack_rolls if:attack_is[ranged_weapon]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "feat_magic_initiate_cleric",
+      "skeleton": "give:spell; give:spell pay:uses[long_rest]",
+      "laws": [],
+      "beyond": [],
+      "omits": ["the change of a spell at a new level"]
+    },
+    {
+      "id": "feat_grappler",
+      "skeleton": "after on:attack_hit if:attack_is[unarmed,attack_action] if:my_turn pay:once_per_turn { do:grapple }; give:advantage[attack] if:has_condition[grappled]; change:drag_cost if:size_is[mine]",
+      "laws": ["unarmed_strike_options", "movement_and_terrain"],
+      "beyond": [],
+      "omits": ["an ability score increase"]
+    },
+    {
+      "id": "mastery_slow",
+      "skeleton": "after on:damage_dealt if:attack_is[this_item] pay:nothing { do:begin lasts:until_start_of_next_turn { give:modify_speed change:not_cumulative } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_vex",
+      "skeleton": "after on:damage_dealt if:attack_is[this_item] { do:begin lasts:until_end_of_next_turn lasts:until_used { give:advantage[attack] } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "mastery_topple",
+      "skeleton": "after on:attack_hit if:attack_is[this_item] pay:nothing { do:save[con] amt:dc_ability_and_proficiency fail { do:begin lasts:until_removed { give:condition[prone] } } }",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "condition_restrained",
+      "skeleton": "give:set_speed; give:advantage_against; give:disadvantage[attack]; give:disadvantage[save_dex]",
+      "laws": [],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "condition_unconscious",
+      "skeleton": "give:condition[incapacitated]; give:condition[prone]; after on:this_begins { do:drop_held }; after on:this_ends { do:begin lasts:until_removed { give:condition[prone] } }; give:set_speed; give:advantage_against; give:automatic_failure[save_str,save_dex]; change:hit_is_critical if:within_feet",
+      "laws": ["critical_hits"],
+      "beyond": [],
+      "omits": ["unaware of your surroundings"]
+    },
+    {
+      "id": "condition_grappled",
+      "skeleton": "give:set_speed; give:disadvantage[attack] if:not if:target_is_source; change:drag_cost if:size_is[tiny,two_smaller]",
+      "laws": ["movement_and_terrain"],
+      "beyond": [],
+      "omits": []
+    },
+    {
+      "id": "condition_exhaustion",
+      "skeleton": "give:counter; give:modify_attack_rolls amt:own_counter; give:modify_saving_throws amt:own_counter; give:modify_checks amt:own_counter; give:modify_speed amt:own_counter; after on:this_begins if:counter_is { do:die }; after on:rest_finished { do:change_counter }; end if:counter_is",
+      "laws": ["death_and_dying"],
+      "beyond": ["one instance that grows when it is received again"],
+      "omits": []
+    }
+  ]
+}

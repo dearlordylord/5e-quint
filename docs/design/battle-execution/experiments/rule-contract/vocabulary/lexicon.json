@@ -1,0 +1,571 @@
+{
+  "definition": "A word is something an author can write in one place of a rule and that needs a meaning of its own in Core. The places are on (event), if (condition), pay (price or limit), who (targets), do (operation), give, change, amt (amount) and lasts (lifetime). The same name in two places is two words. Not words: numbers, names, participants, and an argument taken from a closed list that the SRD prints elsewhere, such as an ability, a skill, a damage type, a condition's name, a creature type, a size, a weapon property or a standard action.",
+  "finer": "The same, but every different argument makes another word. give:condition[prone] and give:condition[paralyzed] are two.",
+  "coarser": "Words that Core could serve with one mechanism count once. The mechanism is the word's `coarse` name.",
+  "law": "A sentence of the SRD that the author need not write, because it holds for every rule. It costs Core code and no word.",
+  "beyond": "A sentence that none of the five kinds of statement can hold, even with new words.",
+  "words": {
+    "on:attack_hit": {
+      "coarse": "event_attack",
+      "prototype": true
+    },
+    "on:attack_missed": {
+      "coarse": "event_attack",
+      "prototype": true
+    },
+    "on:damage_taken": {
+      "coarse": "event_damage",
+      "prototype": true
+    },
+    "on:damage_dealt": {
+      "coarse": "event_damage",
+      "prototype": true
+    },
+    "on:turn_ends": {
+      "coarse": "event_turn",
+      "prototype": true
+    },
+    "on:spell_cast": {
+      "coarse": "event_casting",
+      "prototype": true
+    },
+    "if:sees": {
+      "coarse": "sees",
+      "prototype": true
+    },
+    "if:within_feet": {
+      "coarse": "distance",
+      "prototype": true
+    },
+    "if:beyond_feet": {
+      "coarse": "distance",
+      "prototype": true
+    },
+    "if:at_0_hit_points": {
+      "coarse": "creature_state",
+      "prototype": true
+    },
+    "if:creature_type": {
+      "coarse": "creature_is",
+      "prototype": true
+    },
+    "if:size_is": {
+      "coarse": "creature_is",
+      "prototype": true
+    },
+    "if:attack_is": {
+      "coarse": "attack_is",
+      "prototype": true
+    },
+    "pay:nothing": {
+      "coarse": "price",
+      "prototype": true
+    },
+    "pay:reaction": {
+      "coarse": "price",
+      "prototype": true
+    },
+    "pay:casting": {
+      "coarse": "price",
+      "prototype": true
+    },
+    "do:damage": {
+      "coarse": "damage",
+      "prototype": true
+    },
+    "do:save": {
+      "coarse": "roll_against",
+      "prototype": true
+    },
+    "do:begin": {
+      "coarse": "begin",
+      "prototype": true
+    },
+    "do:end_this": {
+      "coarse": "end_rule",
+      "prototype": true
+    },
+    "do:push": {
+      "coarse": "move_creature",
+      "prototype": true
+    },
+    "give:modify_ac": {
+      "coarse": "number_plus",
+      "prototype": true
+    },
+    "give:modify_saving_throws": {
+      "coarse": "number_plus",
+      "prototype": true
+    },
+    "give:roll_with_die": {
+      "coarse": "number_plus",
+      "prototype": true
+    },
+    "give:resistance": {
+      "coarse": "resistance",
+      "prototype": true
+    },
+    "give:condition": {
+      "coarse": "condition",
+      "prototype": true
+    },
+    "change:half_damage": {
+      "coarse": "scale_damage",
+      "prototype": true
+    },
+    "change:no_damage": {
+      "coarse": "scale_damage",
+      "prototype": true
+    },
+    "amt:attack_ability_modifier": {
+      "coarse": "sheet_number",
+      "prototype": true
+    },
+    "amt:same_as_damage_taken": {
+      "coarse": "event_number",
+      "prototype": true
+    },
+    "amt:dice": {
+      "coarse": "dice",
+      "prototype": true
+    },
+    "amt:half_of": {
+      "coarse": "fraction",
+      "prototype": true
+    },
+    "amt:spell_save_dc": {
+      "coarse": "dc",
+      "prototype": true
+    },
+    "lasts:this_attack": {
+      "coarse": "until_moment",
+      "prototype": true
+    },
+    "lasts:until_start_of_next_turn": {
+      "coarse": "until_moment",
+      "prototype": true
+    },
+    "lasts:timed": {
+      "coarse": "span",
+      "prototype": true
+    },
+    "lasts:concentration": {
+      "coarse": "concentration",
+      "prototype": true
+    },
+    "on:attack_aimed": {
+      "coarse": "event_attack"
+    },
+    "on:save_made": {
+      "coarse": "event_casting"
+    },
+    "on:rest_finished": {
+      "coarse": "event_turn"
+    },
+    "on:drops_to_0": {
+      "coarse": "event_zero"
+    },
+    "on:this_ends": {
+      "coarse": "event_rule"
+    },
+    "on:this_begins": {
+      "coarse": "event_rule"
+    },
+    "on:enters_area": {
+      "coarse": "event_board"
+    },
+    "on:moves_in_area": {
+      "coarse": "event_board"
+    },
+    "on:falls": {
+      "coarse": "event_fall"
+    },
+    "on:lands": {
+      "coarse": "event_fall"
+    },
+    "on:object_damaged": {
+      "coarse": "event_damage"
+    },
+    "if:not": {
+      "coarse": "logic"
+    },
+    "if:any_of": {
+      "coarse": "logic"
+    },
+    "if:grip": {
+      "coarse": "attack_is"
+    },
+    "if:willing": {
+      "coarse": "creature_is"
+    },
+    "if:ally": {
+      "coarse": "creature_is"
+    },
+    "if:enemy": {
+      "coarse": "creature_is"
+    },
+    "if:has_condition": {
+      "coarse": "creature_state"
+    },
+    "if:killed_outright": {
+      "coarse": "creature_state"
+    },
+    "if:areas_overlap": {
+      "coarse": "board_state"
+    },
+    "if:covered": {
+      "coarse": "board_state"
+    },
+    "if:object_is": {
+      "coarse": "board_state"
+    },
+    "if:terrain_is": {
+      "coarse": "board_state"
+    },
+    "if:holds": {
+      "coarse": "sheet_state"
+    },
+    "if:wearing_armor": {
+      "coarse": "sheet_state"
+    },
+    "if:character_level": {
+      "coarse": "sheet_state"
+    },
+    "if:rule_active": {
+      "coarse": "sheet_state"
+    },
+    "if:my_turn": {
+      "coarse": "turn_state"
+    },
+    "if:first_this_turn": {
+      "coarse": "turn_state"
+    },
+    "if:spell_is": {
+      "coarse": "event_detail"
+    },
+    "if:roll_had": {
+      "coarse": "event_detail"
+    },
+    "if:save_against": {
+      "coarse": "event_detail"
+    },
+    "if:caused_by_me": {
+      "coarse": "event_detail"
+    },
+    "if:target_is_source": {
+      "coarse": "event_detail"
+    },
+    "if:counter_is": {
+      "coarse": "own_memory"
+    },
+    "give:counter": {
+      "coarse": "own_memory"
+    },
+    "do:change_counter": {
+      "coarse": "own_memory"
+    },
+    "amt:own_counter": {
+      "coarse": "own_memory"
+    },
+    "pay:action": {
+      "coarse": "price"
+    },
+    "pay:bonus_action": {
+      "coarse": "price"
+    },
+    "pay:movement": {
+      "coarse": "price"
+    },
+    "pay:replace_attack": {
+      "coarse": "price"
+    },
+    "pay:part_of_attack_action": {
+      "coarse": "price"
+    },
+    "pay:uses": {
+      "coarse": "limit"
+    },
+    "pay:once_per_turn": {
+      "coarse": "limit"
+    },
+    "who:chosen_up_to": {
+      "coarse": "choose_targets"
+    },
+    "who:split_among": {
+      "coarse": "choose_targets"
+    },
+    "do:choose_new_target": {
+      "coarse": "choose_targets"
+    },
+    "who:each_in_area": {
+      "coarse": "area_targets"
+    },
+    "who:chosen_in_area": {
+      "coarse": "area_targets"
+    },
+    "who:except_areas": {
+      "coarse": "area_targets"
+    },
+    "who:point": {
+      "coarse": "point"
+    },
+    "who:object": {
+      "coarse": "other_things"
+    },
+    "who:each_spell_on_target": {
+      "coarse": "other_things"
+    },
+    "give:option": {
+      "coarse": "option"
+    },
+    "do:choose_one": {
+      "coarse": "choose_one"
+    },
+    "do:create_area": {
+      "coarse": "area_on_board"
+    },
+    "do:move_area": {
+      "coarse": "area_on_board"
+    },
+    "do:create_creature": {
+      "coarse": "creature_on_board"
+    },
+    "do:remove_creature": {
+      "coarse": "creature_on_board"
+    },
+    "do:attack_roll": {
+      "coarse": "attack"
+    },
+    "do:take_action": {
+      "coarse": "attack"
+    },
+    "do:grapple": {
+      "coarse": "attack"
+    },
+    "do:check": {
+      "coarse": "roll_against"
+    },
+    "do:heal": {
+      "coarse": "heal"
+    },
+    "do:temporary_hit_points": {
+      "coarse": "heal"
+    },
+    "do:leave_1_hit_point": {
+      "coarse": "heal"
+    },
+    "do:end_other_spell": {
+      "coarse": "end_rule"
+    },
+    "do:move_this": {
+      "coarse": "end_rule"
+    },
+    "do:cancel": {
+      "coarse": "cancel"
+    },
+    "do:refund_slot": {
+      "coarse": "cancel"
+    },
+    "do:place_creature": {
+      "coarse": "move_creature"
+    },
+    "do:move": {
+      "coarse": "move_creature"
+    },
+    "do:drop_held": {
+      "coarse": "drop_or_die"
+    },
+    "do:die": {
+      "coarse": "drop_or_die"
+    },
+    "give:advantage": {
+      "coarse": "roll_mode"
+    },
+    "give:disadvantage": {
+      "coarse": "roll_mode"
+    },
+    "give:advantage_against": {
+      "coarse": "roll_mode"
+    },
+    "give:automatic_failure": {
+      "coarse": "roll_mode"
+    },
+    "give:modify_speed": {
+      "coarse": "number_plus"
+    },
+    "give:modify_checks": {
+      "coarse": "number_plus"
+    },
+    "give:modify_attack_rolls": {
+      "coarse": "number_plus"
+    },
+    "give:max_hit_points": {
+      "coarse": "number_plus"
+    },
+    "give:set_speed": {
+      "coarse": "number_set"
+    },
+    "give:base_ac": {
+      "coarse": "number_set"
+    },
+    "give:multiply_speed": {
+      "coarse": "number_set"
+    },
+    "give:multiply_jump": {
+      "coarse": "number_set"
+    },
+    "give:attacks_per_action": {
+      "coarse": "number_set"
+    },
+    "give:critical_range": {
+      "coarse": "number_set"
+    },
+    "give:movement_cost": {
+      "coarse": "terrain"
+    },
+    "change:drag_cost": {
+      "coarse": "terrain"
+    },
+    "give:speed_kind": {
+      "coarse": "move_kind"
+    },
+    "give:walk_on_ceilings": {
+      "coarse": "move_kind"
+    },
+    "give:light": {
+      "coarse": "senses"
+    },
+    "give:undetectable": {
+      "coarse": "senses"
+    },
+    "give:sees_nothing": {
+      "coarse": "senses"
+    },
+    "give:senses_of_another": {
+      "coarse": "senses"
+    },
+    "give:camouflaged": {
+      "coarse": "senses"
+    },
+    "change:may_hide_behind": {
+      "coarse": "senses"
+    },
+    "give:forbid": {
+      "coarse": "permission"
+    },
+    "give:extra_action": {
+      "coarse": "permission"
+    },
+    "change:no_opportunity_attacks": {
+      "coarse": "permission"
+    },
+    "give:spell": {
+      "coarse": "spell_access"
+    },
+    "change:casting_origin": {
+      "coarse": "spell_access"
+    },
+    "give:condition_immunity": {
+      "coarse": "condition"
+    },
+    "change:suppress_condition": {
+      "coarse": "condition"
+    },
+    "give:attitude": {
+      "coarse": "attitude"
+    },
+    "change:use_other_ability": {
+      "coarse": "other_number"
+    },
+    "change:weapon_die": {
+      "coarse": "other_number"
+    },
+    "change:damage_type_choice": {
+      "coarse": "other_number"
+    },
+    "change:roll_again": {
+      "coarse": "dice_change"
+    },
+    "change:die_minimum": {
+      "coarse": "dice_change"
+    },
+    "change:extra_damage": {
+      "coarse": "add_damage"
+    },
+    "change:less_damage": {
+      "coarse": "add_damage"
+    },
+    "change:no_healing": {
+      "coarse": "scale_damage"
+    },
+    "change:hit_is_critical": {
+      "coarse": "scale_damage"
+    },
+    "change:cannot_be_increased": {
+      "coarse": "stacking"
+    },
+    "change:not_cumulative": {
+      "coarse": "stacking"
+    },
+    "change:price": {
+      "coarse": "price_change"
+    },
+    "change:ignore_cover": {
+      "coarse": "cover"
+    },
+    "change:fall_rate": {
+      "coarse": "fall"
+    },
+    "amt:per_slot": {
+      "coarse": "scaling"
+    },
+    "amt:per_character_level": {
+      "coarse": "scaling"
+    },
+    "amt:class_level": {
+      "coarse": "scaling"
+    },
+    "amt:ability_modifier": {
+      "coarse": "sheet_number"
+    },
+    "amt:speed": {
+      "coarse": "sheet_number"
+    },
+    "amt:proficiency_bonus": {
+      "coarse": "sheet_number"
+    },
+    "amt:dc_ability_and_proficiency": {
+      "coarse": "dc"
+    },
+    "amt:dc_from_spell_level": {
+      "coarse": "dc"
+    },
+    "amt:per_feet_moved": {
+      "coarse": "event_number"
+    },
+    "amt:damage_of_that_spell": {
+      "coarse": "event_number"
+    },
+    "amt:at_least": {
+      "coarse": "bound"
+    },
+    "amt:at_most": {
+      "coarse": "bound"
+    },
+    "amt:divided_among": {
+      "coarse": "fraction"
+    },
+    "lasts:until_end_of_next_turn": {
+      "coarse": "until_moment"
+    },
+    "lasts:this_turn": {
+      "coarse": "until_moment"
+    },
+    "lasts:until_removed": {
+      "coarse": "until_event"
+    },
+    "lasts:until_used": {
+      "coarse": "until_event"
+    }
+  }
+}

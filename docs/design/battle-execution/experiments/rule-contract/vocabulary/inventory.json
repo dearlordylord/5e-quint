@@ -1,0 +1,2477 @@
+{
+  "units": [
+    {
+      "id": "acid_arrow",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:262-274",
+      "battle": "yes"
+    },
+    {
+      "id": "acid_splash",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:275-287",
+      "battle": "yes"
+    },
+    {
+      "id": "aid",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:288-300",
+      "battle": "yes"
+    },
+    {
+      "id": "alert",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:21-29",
+      "battle": "yes"
+    },
+    {
+      "id": "alter_self",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:316-332",
+      "battle": "yes"
+    },
+    {
+      "id": "animal_friendship",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:333-346",
+      "battle": "yes"
+    },
+    {
+      "id": "animal_messenger",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:347-361",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "animate_dead",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:377-393",
+      "battle": "yes"
+    },
+    {
+      "id": "arcanists_magic_aura",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:585-599",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "augury",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:619-662",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "bane",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:688-700",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:286-288",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "barbarian_danger_sense",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:268-271",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_extra_attack",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:290-292",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_fast_movement",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:294-297",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_frenzy",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:355-358",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_primal_knowledge",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:280-285",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_rage",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:234-257",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_reckless_attack",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:272-275",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_unarmored_defense",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:258-260",
+      "battle": "yes"
+    },
+    {
+      "id": "barbarian_weapon_mastery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:262-266",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "bard_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:904-906",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "bard_bardic_inspiration",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:852-863",
+      "battle": "yes"
+    },
+    {
+      "id": "bard_bonus_proficiencies",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:1729-1731",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "bard_cutting_words",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:1733-1736",
+      "battle": "yes"
+    },
+    {
+      "id": "bard_expertise",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:888-893",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "bard_font_of_inspiration",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:908-912",
+      "battle": "yes"
+    },
+    {
+      "id": "bard_jack_of_all_trades",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:894-899",
+      "battle": "yes"
+    },
+    {
+      "id": "barkskin",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:716-727",
+      "battle": "yes"
+    },
+    {
+      "id": "beacon_of_hope",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:728-738",
+      "battle": "yes"
+    },
+    {
+      "id": "bestow_curse",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:754-771",
+      "battle": "yes"
+    },
+    {
+      "id": "bless",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:800-813",
+      "battle": "yes"
+    },
+    {
+      "id": "blindness_deafness",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:829-841",
+      "battle": "yes"
+    },
+    {
+      "id": "blink",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:842-855",
+      "battle": "yes"
+    },
+    {
+      "id": "blur",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:856-866",
+      "battle": "yes"
+    },
+    {
+      "id": "burning_hands",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:867-881",
+      "battle": "yes"
+    },
+    {
+      "id": "call_lightning",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:882-900",
+      "battle": "yes"
+    },
+    {
+      "id": "calm_emotions",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:901-914",
+      "battle": "yes"
+    },
+    {
+      "id": "charm_person",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:942-954",
+      "battle": "yes"
+    },
+    {
+      "id": "chill_touch",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:955-967",
+      "battle": "yes"
+    },
+    {
+      "id": "chromatic_orb",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:968-982",
+      "battle": "yes"
+    },
+    {
+      "id": "clairvoyance",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:996-1010",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "cleric_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:2231-2233",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "cleric_channel_divinity",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:1800-2179",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "cleric_disciple_of_life",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:2964-2967",
+      "battle": "yes"
+    },
+    {
+      "id": "cleric_divine_order",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:2205-2212",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "cleric_divine_spark",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:2213-2226",
+      "battle": "yes"
+    },
+    {
+      "id": "cleric_life_domain_spells",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:2968-3000",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "cleric_preserve_life",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:3001-3004",
+      "battle": "yes"
+    },
+    {
+      "id": "cleric_sear_undead",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:2235-2238",
+      "battle": "yes"
+    },
+    {
+      "id": "cleric_turn_undead",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:2213-2226",
+      "battle": "yes"
+    },
+    {
+      "id": "color_spray",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1040-1050",
+      "battle": "yes"
+    },
+    {
+      "id": "command",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1051-1073",
+      "battle": "yes"
+    },
+    {
+      "id": "conjure_animals",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:1190-1207",
+      "battle": "yes"
+    },
+    {
+      "id": "continual_flame",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:1335-1345",
+      "battle": "yes"
+    },
+    {
+      "id": "counterspell",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:1488-1498",
+      "battle": "yes"
+    },
+    {
+      "id": "create_food_and_water",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:1499-1509",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "cure_wounds",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1592-1604",
+      "battle": "yes"
+    },
+    {
+      "id": "dancing_lights",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1605-1616",
+      "battle": "yes"
+    },
+    {
+      "id": "darkness",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:1617-1631",
+      "battle": "yes"
+    },
+    {
+      "id": "darkvision",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:1632-1642",
+      "battle": "yes"
+    },
+    {
+      "id": "elf_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:188-188",
+      "battle": "yes"
+    },
+    {
+      "id": "daylight",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:1643-1657",
+      "battle": "yes"
+    },
+    {
+      "id": "detect_evil_and_good",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1704-1716",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "detect_magic",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1717-1729",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "detect_poison_and_disease",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1730-1742",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "detect_thoughts",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:1743-1761",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "disguise_self",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1776-1790",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "dispel_magic",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:1823-1835",
+      "battle": "yes"
+    },
+    {
+      "id": "dissonant_whispers",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1836-1848",
+      "battle": "yes"
+    },
+    {
+      "id": "divine_favor",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1862-1872",
+      "battle": "yes"
+    },
+    {
+      "id": "divine_smite",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:1873-1885",
+      "battle": "yes"
+    },
+    {
+      "id": "dragons_breath",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:1976-1988",
+      "battle": "yes"
+    },
+    {
+      "id": "druid_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:3596-3598",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "druid_circle_of_the_land_spells",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:4410-4529",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "druid_druidic",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:3515-3520",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "druid_lands_aid",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:4530-4535",
+      "battle": "yes"
+    },
+    {
+      "id": "druid_primal_order",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:3521-3528",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "druid_wild_companion",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:3586-3590",
+      "battle": "yes"
+    },
+    {
+      "id": "druid_wild_resurgence",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:3600-3604",
+      "battle": "yes"
+    },
+    {
+      "id": "druid_wild_shape",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:3529-3585",
+      "battle": "yes"
+    },
+    {
+      "id": "druidcraft",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2006-2024",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "eldritch_blast",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2046-2058",
+      "battle": "yes"
+    },
+    {
+      "id": "elementalism",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2059-2079",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "enhance_ability",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2080-2092",
+      "battle": "yes"
+    },
+    {
+      "id": "enlarge_reduce",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2093-2109",
+      "battle": "yes"
+    },
+    {
+      "id": "ensnaring_strike",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2110-2124",
+      "battle": "yes"
+    },
+    {
+      "id": "entangle",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2125-2137",
+      "battle": "yes"
+    },
+    {
+      "id": "enthrall",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2138-2148",
+      "battle": "yes"
+    },
+    {
+      "id": "expeditious_retreat",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2168-2178",
+      "battle": "yes"
+    },
+    {
+      "id": "faerie_fire",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2213-2225",
+      "battle": "yes"
+    },
+    {
+      "id": "false_life",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2243-2255",
+      "battle": "yes"
+    },
+    {
+      "id": "fear",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:2256-2268",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_ability_score_improvement",
+      "kind": "feat",
+      "level": 4,
+      "at": "feats.md:61-67",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "feat_archery",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:85-90",
+      "battle": "yes"
+    },
+    {
+      "id": "defense",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:91-95",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_grappler",
+      "kind": "feat",
+      "level": 4,
+      "at": "feats.md:69-81",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_great_weapon_fighting",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:97-101",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_magic_initiate_cleric",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:31-43",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_magic_initiate_druid",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:31-43",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "feat_magic_initiate_wizard",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:31-43",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "feat_savage_attacker",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:45-49",
+      "battle": "yes"
+    },
+    {
+      "id": "feat_skilled",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:51-57",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "feat_two_weapon_fighting",
+      "kind": "feat",
+      "level": 1,
+      "at": "feats.md:103-107",
+      "battle": "yes"
+    },
+    {
+      "id": "feather_fall",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2269-2279",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:4822-4824",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "fighter_action_surge",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:4808-4813",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_extra_attack",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:4826-4828",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "fighter_fighting_style",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:4788-4793",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "fighter_improved_critical",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:4866-4869",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_remarkable_athlete",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:4869-4874",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_second_wind",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:4794-4801",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_tactical_mind",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:4814-4816",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_tactical_shift",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:4830-4832",
+      "battle": "yes"
+    },
+    {
+      "id": "fighter_weapon_mastery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:4802-4806",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "find_familiar",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2280-2300",
+      "battle": "yes"
+    },
+    {
+      "id": "find_steed",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2301-2319",
+      "battle": "yes"
+    },
+    {
+      "id": "find_traps",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2405-2417",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "fire_bolt",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2446-2458",
+      "battle": "yes"
+    },
+    {
+      "id": "fireball",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:2431-2445",
+      "battle": "yes"
+    },
+    {
+      "id": "flame_blade",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2487-2503",
+      "battle": "yes"
+    },
+    {
+      "id": "flaming_sphere",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2517-2533",
+      "battle": "yes"
+    },
+    {
+      "id": "fly",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:2564-2576",
+      "battle": "yes"
+    },
+    {
+      "id": "fog_cloud",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2577-2589",
+      "battle": "yes"
+    },
+    {
+      "id": "gaseous_form",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:2669-2685",
+      "battle": "yes"
+    },
+    {
+      "id": "glyph_of_warding",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:2850-2877",
+      "battle": "yes"
+    },
+    {
+      "id": "grease",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2891-2903",
+      "battle": "yes"
+    },
+    {
+      "id": "guidance",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2973-2983",
+      "battle": "yes"
+    },
+    {
+      "id": "guiding_bolt",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:2984-2996",
+      "battle": "yes"
+    },
+    {
+      "id": "gust_of_wind",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:2997-3013",
+      "battle": "yes"
+    },
+    {
+      "id": "haste",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3072-3084",
+      "battle": "yes"
+    },
+    {
+      "id": "healing_word",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3098-3110",
+      "battle": "yes"
+    },
+    {
+      "id": "heat_metal",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3111-3124",
+      "battle": "yes"
+    },
+    {
+      "id": "hellish_rebuke",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3125-3137",
+      "battle": "yes"
+    },
+    {
+      "id": "heroism",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3151-3163",
+      "battle": "yes"
+    },
+    {
+      "id": "hex",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3164-3178",
+      "battle": "yes"
+    },
+    {
+      "id": "hideous_laughter",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3179-3193",
+      "battle": "yes"
+    },
+    {
+      "id": "hold_person",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3207-3219",
+      "battle": "yes"
+    },
+    {
+      "id": "hunters_mark",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3231-3245",
+      "battle": "yes"
+    },
+    {
+      "id": "hypnotic_pattern",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3246-3258",
+      "battle": "yes"
+    },
+    {
+      "id": "ice_knife",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3259-3271",
+      "battle": "yes"
+    },
+    {
+      "id": "identify",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3286-3298",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "illusory_script",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3299-3312",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "inflict_wounds",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3355-3367",
+      "battle": "yes"
+    },
+    {
+      "id": "invisibility",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3411-3423",
+      "battle": "yes"
+    },
+    {
+      "id": "jump",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3424-3436",
+      "battle": "yes"
+    },
+    {
+      "id": "knock",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3437-3452",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "lesser_restoration",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3468-3478",
+      "battle": "yes"
+    },
+    {
+      "id": "levitate",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3479-3493",
+      "battle": "yes"
+    },
+    {
+      "id": "light",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3494-3506",
+      "battle": "yes"
+    },
+    {
+      "id": "lightning_bolt",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3507-3519",
+      "battle": "yes"
+    },
+    {
+      "id": "locate_animals_or_plants",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3520-3530",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "locate_object",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3546-3560",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "longstrider",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3561-3573",
+      "battle": "yes"
+    },
+    {
+      "id": "mage_armor",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3574-3584",
+      "battle": "yes"
+    },
+    {
+      "id": "mage_hand",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3585-3601",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "magic_circle",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3602-3622",
+      "battle": "yes"
+    },
+    {
+      "id": "magic_missile",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3646-3658",
+      "battle": "yes"
+    },
+    {
+      "id": "magic_mouth",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3659-3673",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "magic_weapon",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3674-3686",
+      "battle": "yes"
+    },
+    {
+      "id": "major_image",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3706-3722",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "mass_healing_word",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3747-3759",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_cleave",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:98-98",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_graze",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:100-100",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_nick",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:102-102",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_push",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:104-104",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_sap",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:106-106",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_slow",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:108-108",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_topple",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:110-110",
+      "battle": "yes"
+    },
+    {
+      "id": "mastery_vex",
+      "kind": "mastery",
+      "level": 1,
+      "at": "equipment.md:112-112",
+      "battle": "yes"
+    },
+    {
+      "id": "meld_into_stone",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3790-3804",
+      "battle": "yes"
+    },
+    {
+      "id": "mending",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3805-3817",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "message",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3818-3829",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "mind_spike",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3854-3868",
+      "battle": "yes"
+    },
+    {
+      "id": "minor_illusion",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:3869-3885",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "mirror_image",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3904-3918",
+      "battle": "yes"
+    },
+    {
+      "id": "misty_step",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3934-3944",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:5186-5188",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "monk_deflect_attacks",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:5176-5181",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_extra_attack",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:5194-5196",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "monk_martial_arts",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:5130-5144",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_monks_focus",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:5149-5165",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_open_hand_technique",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:5264-5273",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_slow_fall",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:5190-5193",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_stunning_strike",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:5198-5201",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_unarmored_defense",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:5145-5147",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_unarmored_movement",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:5166-5169",
+      "battle": "yes"
+    },
+    {
+      "id": "monk_uncanny_metabolism",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:5170-5175",
+      "battle": "yes"
+    },
+    {
+      "id": "moonbeam",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:3966-3979",
+      "battle": "yes"
+    },
+    {
+      "id": "nondetection",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:3997-4008",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "orc_adrenaline_rush",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:315-319",
+      "battle": "yes"
+    },
+    {
+      "id": "orc_relentless_endurance",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:323-323",
+      "battle": "yes"
+    },
+    {
+      "id": "paladin_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:5682-5684",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "paladin_channel_divinity",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:5661-5666",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "paladin_divine_sense",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:5676-5676",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "paladin_extra_attack",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:5686-5688",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "paladin_faithful_steed",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:5690-5695",
+      "battle": "yes"
+    },
+    {
+      "id": "paladin_fighting_style",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:5651-5655",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "paladin_lay_on_hands",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:5619-5626",
+      "battle": "yes"
+    },
+    {
+      "id": "paladin_oath_of_devotion_spells",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:6006-6042",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "paladin_paladins_smite",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:5657-5660",
+      "battle": "yes"
+    },
+    {
+      "id": "paladin_sacred_weapon",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:6043-6050",
+      "battle": "yes"
+    },
+    {
+      "id": "paladin_weapon_mastery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:5645-5649",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "pass_without_trace",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4022-4032",
+      "battle": "yes"
+    },
+    {
+      "id": "phantasmal_force",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4033-4049",
+      "battle": "yes"
+    },
+    {
+      "id": "plant_growth",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:4124-4138",
+      "battle": "yes"
+    },
+    {
+      "id": "poison_spray",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4139-4151",
+      "battle": "yes"
+    },
+    {
+      "id": "prayer_of_healing",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4203-4215",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "prestidigitation",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4216-4238",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "produce_flame",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4377-4391",
+      "battle": "yes"
+    },
+    {
+      "id": "protection_from_energy",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:4425-4435",
+      "battle": "yes"
+    },
+    {
+      "id": "protection_from_evil_and_good",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4436-4448",
+      "battle": "yes"
+    },
+    {
+      "id": "protection_from_poison",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4449-4459",
+      "battle": "yes"
+    },
+    {
+      "id": "ranger_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:6445-6447",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "ranger_deft_explorer",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:6427-6433",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "ranger_extra_attack",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:6449-6451",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "ranger_favored_enemy",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:6122-6394",
+      "battle": "yes"
+    },
+    {
+      "id": "ranger_fighting_style",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:6435-6439",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "ranger_hunters_lore",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:6813-6816",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "ranger_hunters_prey",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:6817-6823",
+      "battle": "yes"
+    },
+    {
+      "id": "ranger_weapon_mastery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:6420-6425",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "ray_of_enfeeblement",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4488-4500",
+      "battle": "yes"
+    },
+    {
+      "id": "ray_of_frost",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4501-4513",
+      "battle": "yes"
+    },
+    {
+      "id": "ray_of_sickness",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4525-4537",
+      "battle": "yes"
+    },
+    {
+      "id": "remove_curse",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:4594-4605",
+      "battle": "yes"
+    },
+    {
+      "id": "resistance",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4623-4633",
+      "battle": "yes"
+    },
+    {
+      "id": "revivify",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:4663-4673",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:7067-7069",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "rogue_cunning_action",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:7055-7057",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_cunning_strike",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:7071-7084",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_expertise",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:7033-7038",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "rogue_fast_hands",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:7135-7142",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_second_story_work",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:7143-7150",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_sneak_attack",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:6898-7031",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_steady_aim",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:7063-7065",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_thieves_cant",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:7045-7048",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "rogue_uncanny_dodge",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:7085-7088",
+      "battle": "yes"
+    },
+    {
+      "id": "rogue_weapon_mastery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:7049-7053",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "rope_trick",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4674-4686",
+      "battle": "yes"
+    },
+    {
+      "id": "sacred_flame",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4687-4699",
+      "battle": "yes"
+    },
+    {
+      "id": "sanctuary",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4700-4710",
+      "battle": "yes"
+    },
+    {
+      "id": "scorching_ray",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4711-4723",
+      "battle": "yes"
+    },
+    {
+      "id": "searing_smite",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4787-4799",
+      "battle": "yes"
+    },
+    {
+      "id": "see_invisibility",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4815-4825",
+      "battle": "yes"
+    },
+    {
+      "id": "sending",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:4843-4857",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "shatter",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4890-4904",
+      "battle": "yes"
+    },
+    {
+      "id": "shield",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4905-4916",
+      "battle": "yes"
+    },
+    {
+      "id": "shield_of_faith",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4917-4927",
+      "battle": "yes"
+    },
+    {
+      "id": "shillelagh",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4928-4942",
+      "battle": "yes"
+    },
+    {
+      "id": "shining_smite",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4943-4955",
+      "battle": "yes"
+    },
+    {
+      "id": "shocking_grasp",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:4956-4968",
+      "battle": "yes"
+    },
+    {
+      "id": "silence",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:4969-4979",
+      "battle": "yes"
+    },
+    {
+      "id": "sleep",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5011-5023",
+      "battle": "yes"
+    },
+    {
+      "id": "sleet_storm",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5024-5036",
+      "battle": "yes"
+    },
+    {
+      "id": "slow",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5037-5051",
+      "battle": "yes"
+    },
+    {
+      "id": "sorcerer_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:7700-7702",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "sorcerer_draconic_resilience",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:8633-8638",
+      "battle": "yes"
+    },
+    {
+      "id": "sorcerer_draconic_spells",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:8639-8671",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "sorcerer_font_of_magic",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:7224-7603",
+      "battle": "yes"
+    },
+    {
+      "id": "sorcerer_innate_sorcery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:7627-7634",
+      "battle": "yes"
+    },
+    {
+      "id": "sorcerer_metamagic",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:7688-7695",
+      "battle": "yes"
+    },
+    {
+      "id": "sorcerer_sorcerous_restoration",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:7704-7707",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "sorcerous_burst",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5052-5066",
+      "battle": "yes"
+    },
+    {
+      "id": "spare_the_dying",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5067-5079",
+      "battle": "yes"
+    },
+    {
+      "id": "speak_with_animals",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5080-5092",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "speak_with_dead",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5093-5105",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "speak_with_plants",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5106-5122",
+      "battle": "yes"
+    },
+    {
+      "id": "species_dragonborn_breath_weapon",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:152-154",
+      "battle": "yes"
+    },
+    {
+      "id": "species_dragonborn_damage_resistance",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:156-156",
+      "battle": "yes"
+    },
+    {
+      "id": "species_dragonborn_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:158-158",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "species_dragonborn_draconic_flight",
+      "kind": "species_trait",
+      "level": 5,
+      "at": "character-origins.md:160-160",
+      "battle": "yes"
+    },
+    {
+      "id": "dwarf_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:170-170",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "dwarf_dwarven_resilience",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:172-172",
+      "battle": "yes"
+    },
+    {
+      "id": "dwarf_dwarven_toughness",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:174-174",
+      "battle": "yes"
+    },
+    {
+      "id": "species_dwarf_stonecunning",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:176-178",
+      "battle": "yes"
+    },
+    {
+      "id": "species_elf_elven_lineage",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:190-227",
+      "battle": "yes"
+    },
+    {
+      "id": "species_elf_fey_ancestry",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:229-229",
+      "battle": "yes"
+    },
+    {
+      "id": "species_elf_keen_senses",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:231-231",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "species_elf_trance",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:233-233",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "species_gnome_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:243-243",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "species_gnome_gnomish_cunning",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:245-245",
+      "battle": "yes"
+    },
+    {
+      "id": "species_gnome_gnomish_lineage",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:247-251",
+      "battle": "yes"
+    },
+    {
+      "id": "species_goliath_giant_ancestry",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:261-273",
+      "battle": "yes"
+    },
+    {
+      "id": "species_goliath_large_form",
+      "kind": "species_trait",
+      "level": 5,
+      "at": "character-origins.md:275-275",
+      "battle": "yes"
+    },
+    {
+      "id": "species_goliath_powerful_build",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:277-277",
+      "battle": "yes"
+    },
+    {
+      "id": "species_halfling_brave",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:287-287",
+      "battle": "yes"
+    },
+    {
+      "id": "species_halfling_luck",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:291-291",
+      "battle": "yes"
+    },
+    {
+      "id": "species_halfling_naturally_stealthy",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:293-293",
+      "battle": "yes"
+    },
+    {
+      "id": "species_halfling_nimbleness",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:289-289",
+      "battle": "yes"
+    },
+    {
+      "id": "species_human_resourceful",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:303-303",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "species_human_skillful",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:305-305",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "species_human_versatile",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:307-307",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "orc_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:321-321",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "species_tiefling_darkvision",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:333-333",
+      "battle": "same_text_as_another"
+    },
+    {
+      "id": "species_tiefling_fiendish_legacy",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:335-372",
+      "battle": "yes"
+    },
+    {
+      "id": "species_tiefling_otherworldly_presence",
+      "kind": "species_trait",
+      "level": 1,
+      "at": "character-origins.md:374-374",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "spider_climb",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5123-5135",
+      "battle": "yes"
+    },
+    {
+      "id": "spike_growth",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5136-5148",
+      "battle": "yes"
+    },
+    {
+      "id": "spirit_guardians",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5149-5163",
+      "battle": "yes"
+    },
+    {
+      "id": "spiritual_weapon",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5164-5178",
+      "battle": "yes"
+    },
+    {
+      "id": "starry_wisp",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5179-5191",
+      "battle": "yes"
+    },
+    {
+      "id": "stinking_cloud",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5192-5204",
+      "battle": "yes"
+    },
+    {
+      "id": "suggestion",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5247-5259",
+      "battle": "yes"
+    },
+    {
+      "id": "thaumaturgy",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5543-5565",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "thunderwave",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5566-5580",
+      "battle": "yes"
+    },
+    {
+      "id": "tiny_hut",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5594-5610",
+      "battle": "yes"
+    },
+    {
+      "id": "tongues",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5611-5621",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "true_strike",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5699-5711",
+      "battle": "yes"
+    },
+    {
+      "id": "vampiric_touch",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5744-5758",
+      "battle": "yes"
+    },
+    {
+      "id": "vicious_mockery",
+      "kind": "spell",
+      "level": 1,
+      "at": "spells.md:5759-5771",
+      "battle": "yes"
+    },
+    {
+      "id": "warding_bond",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5871-5883",
+      "battle": "yes"
+    },
+    {
+      "id": "warlock_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:9006-9008",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "warlock_dark_ones_blessing",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:9745-9748",
+      "battle": "yes"
+    },
+    {
+      "id": "warlock_eldritch_invocations",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:8743-8960",
+      "battle": "yes"
+    },
+    {
+      "id": "warlock_fiend_spells",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:9749-9781",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "warlock_magical_cunning",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:8998-9001",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "warlock_pact_magic",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:8743-8960",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "water_breathing",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5884-5894",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "water_walk",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5895-5907",
+      "battle": "yes"
+    },
+    {
+      "id": "web",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:5908-5926",
+      "battle": "yes"
+    },
+    {
+      "id": "wind_wall",
+      "kind": "spell",
+      "level": 5,
+      "at": "spells.md:5953-5967",
+      "battle": "yes"
+    },
+    {
+      "id": "wizard_ability_score_improvement_l4",
+      "kind": "class_feature",
+      "level": 4,
+      "at": "classes.md:10265-10267",
+      "battle": "grants_another_unit"
+    },
+    {
+      "id": "wizard_arcane_recovery",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:10241-10245",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "wizard_evocation_savant",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:11522-11526",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "wizard_memorize_spell",
+      "kind": "class_feature",
+      "level": 5,
+      "at": "classes.md:10269-10272",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "wizard_potent_cantrip",
+      "kind": "class_feature",
+      "level": 3,
+      "at": "classes.md:11528-11531",
+      "battle": "yes"
+    },
+    {
+      "id": "wizard_ritual_adept",
+      "kind": "class_feature",
+      "level": 1,
+      "at": "classes.md:10237-10239",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "wizard_scholar",
+      "kind": "class_feature",
+      "level": 2,
+      "at": "classes.md:10247-10250",
+      "battle": "only_during_a_rest_or_study"
+    },
+    {
+      "id": "zone_of_truth",
+      "kind": "spell",
+      "level": 3,
+      "at": "spells.md:6014-6026",
+      "battle": "information_social_or_scenery"
+    },
+    {
+      "id": "condition_blinded",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:255-262",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_charmed",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:434-441",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_deafened",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:676-681",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_exhaustion",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:774-785",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_frightened",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:816-823",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_grappled",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:824-833",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_incapacitated",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:923-934",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_invisible",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:988-997",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_paralyzed",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1123-1136",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_petrified",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1147-1164",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_poisoned",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1169-1174",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_prone",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1183-1190",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_restrained",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1214-1223",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_stunned",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1419-1428",
+      "battle": "yes"
+    },
+    {
+      "id": "condition_unconscious",
+      "kind": "condition",
+      "level": 1,
+      "at": "rules-glossary.md:1503-1518",
+      "battle": "yes"
+    }
+  ],
+  "sample": [
+    "entangle",
+    "daylight",
+    "burning_hands",
+    "pass_without_trace",
+    "plant_growth",
+    "calm_emotions",
+    "sacred_flame",
+    "haste",
+    "shocking_grasp",
+    "shield_of_faith",
+    "dragons_breath",
+    "meld_into_stone",
+    "aid",
+    "acid_splash",
+    "shillelagh",
+    "alter_self",
+    "dispel_magic",
+    "speak_with_plants",
+    "inflict_wounds",
+    "resistance",
+    "ray_of_frost",
+    "cure_wounds",
+    "find_familiar",
+    "enhance_ability",
+    "false_life",
+    "invisibility",
+    "hunters_mark",
+    "chill_touch",
+    "fly",
+    "spike_growth",
+    "mass_healing_word",
+    "ice_knife",
+    "spider_climb",
+    "fighter_remarkable_athlete",
+    "barbarian_unarmored_defense",
+    "barbarian_extra_attack",
+    "warlock_dark_ones_blessing",
+    "monk_unarmored_defense",
+    "rogue_sneak_attack",
+    "barbarian_primal_knowledge",
+    "monk_martial_arts",
+    "wizard_potent_cantrip",
+    "cleric_preserve_life",
+    "rogue_second_story_work",
+    "fighter_improved_critical",
+    "barbarian_reckless_attack",
+    "monk_monks_focus",
+    "fighter_second_wind",
+    "species_gnome_gnomish_cunning",
+    "species_halfling_naturally_stealthy",
+    "species_tiefling_fiendish_legacy",
+    "species_dragonborn_breath_weapon",
+    "dwarf_dwarven_resilience",
+    "feat_archery",
+    "feat_magic_initiate_cleric",
+    "feat_grappler",
+    "mastery_slow",
+    "mastery_vex",
+    "mastery_topple",
+    "condition_restrained",
+    "condition_unconscious",
+    "condition_grappled",
+    "condition_exhaustion"
+  ]
+}
