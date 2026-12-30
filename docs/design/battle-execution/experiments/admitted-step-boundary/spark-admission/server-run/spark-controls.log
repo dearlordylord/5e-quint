@@ -1,0 +1,43 @@
+== none (exit 0)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+PASS 5 same answer twice
+PASS 6 admission never issued
+== label (exit 1)
+FAIL 1 same admission, new label: Expected values to be strictly equal: 14 !== 18 
+FAIL 2 new admission, same label: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 3 pause inside the response
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 5 same answer twice
+FAIL 6 admission never issued: Missing expected exception.
+== payload (exit 1)
+PASS 1 same admission, new label
+FAIL 2 new admission, same label: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+FAIL 3 pause inside the response: Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { creatures: { striker: { ac: 15, hp: 22, ... losses: { + '["striker","target",4]': 4 - Sparkle: 4 }, turn: 1 } 
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'finished' 
+PASS 5 same answer twice
+FAIL 6 admission never issued: Missing expected exception.
+== finished-admission-runs-again (exit 1)
+FAIL 1 same admission, new label: Expected values to be strictly equal: 14 !== 18 
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+FAIL 4 two applications in one parent: Expected values to be strictly equal: 10 !== 14 
+PASS 5 same answer twice
+FAIL 6 admission never issued: Missing expected exception.
+== finish-at-damage (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+FAIL 3 pause inside the response: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 4 two applications in one parent: Expected values to be strictly equal: + actual - expected + 'settled' - 'waiting' 
+FAIL 5 same answer twice: Expected values to be strictly equal: + actual - expected + 'refused' - 'waiting' 
+PASS 6 admission never issued
+== unchecked-answer (exit 1)
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+FAIL 5 same answer twice: second Spark Hellish Rebuke? + actual - expected + 'waiting' - 'refused' 
+PASS 6 admission never issued
+Every control failed first at its expected row.
