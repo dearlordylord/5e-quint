@@ -244,7 +244,7 @@ export function checkControls(
 
 /**
  * The slyest lie: damage that doesn't say so, that shows itself only above 9 Hit
- * Points and so not in the trial, and that stands behind a save that was made.
+ * Points and only when 2d6 make 7, and that stands behind a save that was made.
  * It never runs, so nothing can be compared, and half of it is lost.
  */
 export function checkSly(
@@ -254,7 +254,9 @@ export function checkSly(
     fields: Schema.Struct({ kind: Schema.Literal("sly") }),
     tells: () => ({}),
     *now(_, id, tools) {
-      if (tools.world.creatures[id].hp > 9)
+      const seven =
+        (yield* tools.roll("sly", { count: 2, sides: 6, plus: 0 })) === 7;
+      if (seven && tools.world.creatures[id].hp > 9)
         yield* (tools as any).hurt(id, { count: 2, sides: 6, plus: 0 }, "fire");
     },
   };

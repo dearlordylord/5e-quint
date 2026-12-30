@@ -387,9 +387,10 @@ export function kernelOf<Step>(
     const half = onSuccess === "half_damage";
     // Unread: what is done only on a failure never runs for whoever saved. If it
     // were damage and hadn't said so, their half would be lost without a trace.
+    const cause = causeOf(doing, path);
     for (const one of half ? onFail : []) {
       const unread = unreadIn(one);
-      if (unread) for (const id of made) host.possible(id, unread.words);
+      if (unread) for (const id of made) host.possible(id, cause, unread.words);
     }
     const isDamage = (one: Operation) => {
       const unread = unreadIn(one);
@@ -475,13 +476,14 @@ export function kernelOf<Step>(
    */
   const canDo = (doing: Doing, operations: readonly Operation[]) =>
     operations.some((one) => {
+      const cause = causeOf(doing, doing.path);
       const unread = unreadIn(one);
       if (unread)
         return everybody(doing, unread.to).some((id) =>
-          host.possible(id, unread.words),
+          host.possible(id, cause, unread.words),
         );
       if (one.kind === "save")
-        return everybody(doing, one.who).some((id) => host.possible(id));
+        return everybody(doing, one.who).some((id) => host.possible(id, cause));
       return (
         one.kind !== "attack" || attackFrom(doing, one).possible.length > 0
       );

@@ -55,6 +55,7 @@ import type {
 } from "./host";
 import {
   asWritten,
+  checkChanges,
   decodeAll,
   entryOf,
   historyOf,
@@ -263,12 +264,13 @@ function hostOf(
     },
     end: (instances) => end(battle(), instances),
     tells: (words) => tellsOf(battle(), opened(words)),
-    possible: (who, words) => possible(battle(), who, words && opened(words)),
+    possible: (who, cause, words) =>
+      possible(battle(), who, cause, words && opened(words)),
     *perform(cause, { words: given, to }) {
       const words = opened(given);
       const entry = entryOf(words);
       for (const id of to) {
-        if (!possible(battle(), id, words)) continue;
+        if (!possible(battle(), id, cause, words)) continue;
         const { tools, by } = toolsOf(battle(), cause, id);
         yield* watched(battle(), words, (now) =>
           entry.now!(words, id, tools(now), from(battle(), cause, by)),
@@ -1002,6 +1004,12 @@ function* beginRule(
           entryOf(words).settle?.(words, from(battle, cause, source)) ?? 0,
         ]),
       );
+    if (battle.settings.checks !== "none")
+      for (const { index, words } of unread)
+        checkChanges(
+          ...([words, entryOf(words), tellsOf(battle, words)] as const),
+          record.settled![index],
+        );
     // A later attack reads this record alone, so nothing unread may stay in it.
     record.states = states.flatMap((statement) => {
       const said = statement.kind === "give" && unreadIn(statement.effect);
@@ -1115,7 +1123,12 @@ const tellsOf = ({ settings }: Battle, words: Words): Tells =>
  * because the kernel offers nothing that this denies, and does nothing at all to
  * whoever made a save.
  */
-function possible(battle: Battle, id: Id, words?: Words): boolean {
+function possible(
+  battle: Battle,
+  id: Id,
+  cause: Cause,
+  words?: Words,
+): boolean {
   const { settings, world } = battle;
   const creature = world.creatures[id];
   const { possible } = words ? entryOf(words) : {};
@@ -1124,7 +1137,10 @@ function possible(battle: Battle, id: Id, words?: Words): boolean {
   if (settings.checks === "none") return said;
   const isTouched =
     settings.checks !== "no trial" && words
-      ? trial(world, id, words, entryOf(words), tellsOf(battle, words))
+      ? trial(world, id, words, entryOf(words), tellsOf(battle, words), {
+          cause,
+          from: from(battle, cause, cause.instance.source ?? cause.instance.on),
+        })
       : !creature.dead;
   if (!said && isTouched)
     throw new Error(`${words?.kind ?? "A save"} could still concern ${id}`);

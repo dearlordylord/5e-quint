@@ -4,8 +4,8 @@
 // field without a reason stops the action, and nothing of an action that stops
 // is saved.
 import type { World } from "../prototype/world";
-import type { Event, Id, Tells, Words } from "./host";
-import type { Dice, Entry } from "./words";
+import type { Cause, Event, Id, Tells, Words } from "./host";
+import type { Dice, Entry, From } from "./words";
 
 /** What a change of this field needs. */
 const FIELDS: Readonly<
@@ -125,10 +125,22 @@ export class Watch {
   }
 }
 
+/** More totals than this are more than anybody should try. */
+const MOST = 5000;
+/** The procedure wants another roll. These are the totals it can have. */
+class Rolls {
+  constructor(readonly totals: readonly number[]) {}
+}
+const totalsOf = ({ count, sides, plus }: Dice) =>
+  Array.from(
+    { length: count * (sides - 1) + 1 },
+    (_, more) => count + more + plus,
+  );
+
 /**
- * Runs the procedures of these words on a copy of the world, once with the
- * lowest dice and once with the highest. Their tools only take notes. Compares
- * as above. True if anything happened to `id`.
+ * Runs the procedures of these words on copies of the world, once for every
+ * total that their dice can have, and compares as above. Their tools only take
+ * notes. True if anything could happen to `id`.
  */
 export function trial(
   world: World,
@@ -136,44 +148,63 @@ export function trial(
   words: Words,
   { now, begins, ends }: Entry,
   { lasts, damage }: Tells,
+  given?: Readonly<{ cause: Cause; from: From }>,
 ): boolean {
-  return [false, true].map((isHigh) => once(isHigh)).includes(true);
-  function once(isHigh: boolean) {
+  const [by] = Object.keys(world.creatures);
+  const who = { target: [id], attacker: [by], creature: [id], caster: [by] };
+  const sample = {
+    cause: { instance: { on: by, source: by }, event: { who } },
+    from: {
+      ...{ level: 1, weapon: { attackBonus: 0, abilityModifier: 0 } },
+      sheet: { classLevel: 1, characterLevel: 1, ...world.creatures[id] },
+    },
+  };
+  const { cause, from } = given ?? sample;
+  /** With these totals. Asks for more by throwing. */
+  function once(totals: readonly number[]): boolean {
     const copy = structuredClone(world);
-    const { creatures } = copy;
     const watch = new Watch(copy, words.kind);
     let touched = false;
+    let rolled = 0;
     const touch = () => {
-      touched ||= !creatures[id].dead;
+      touched ||= !copy.creatures[id].dead;
     };
     function* touches() {
       touch();
     }
-    const [by] = Object.keys(creatures);
-    const who = { target: [id], attacker: [by], creature: [id], caster: [by] };
     const tools: any = {
-      ...{ world: copy, by, heal: touch, take: touch, push: touches },
-      cause: { instance: { on: id, source: by }, event: { who } },
-      fallProne: touch,
-      *roll(_: string, { count, sides, plus }: Dice) {
-        return count * (isHigh ? sides : 1) + plus;
-      },
-      *lose() {
-        touch();
+      ...{ world: copy, by, cause, heal: touch, take: touch, push: touches },
+      ...{ fallProne: touch, lose: touches },
+      *roll(_: string, dice: Dice) {
+        if (rolled === totals.length) throw new Rolls(totalsOf(dice));
+        rolled += 1;
+        return totals[rolled - 1];
       },
       *hurt() {
         touch();
         watch.reports([{ path: [], kind: "damage_taken", who }]);
       },
     };
-    const sheet = { classLevel: 1, characterLevel: 1, ...creatures[id] };
-    const weapon = { attackBonus: 0, abilityModifier: 0 };
-    const from = { level: 1, sheet, weapon };
     const plays = lasts
       ? [begins?.(words, id, 5, tools), ends?.(words, id, 5, tools)]
       : [damage ? undefined : now?.(words, id, tools, from)];
-    for (const play of plays) while (play && !play.next(1).done);
+    for (const play of plays) while (play && !play.next().done);
     watch.compare();
     return touched || !same(copy, world);
   }
+  const open: (readonly number[])[] = [[]];
+  let tried = 0;
+  let isTouched = false;
+  for (let totals = open.pop(); totals; totals = open.pop()) {
+    tried += 1;
+    if (tried > MOST)
+      throw new Error(`${words.kind} rolls too much to be tried`);
+    try {
+      isTouched = once(totals) || isTouched;
+    } catch (more) {
+      if (!(more instanceof Rolls)) throw more;
+      for (const total of more.totals) open.push([...totals, total]);
+    }
+  }
+  return isTouched;
 }

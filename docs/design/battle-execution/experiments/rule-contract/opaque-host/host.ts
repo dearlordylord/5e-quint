@@ -82,7 +82,7 @@ export type Host<Step> = Omit<
     /** 14. Facts one to three. */
     tells: (words: Words) => Tells;
     /** 15. Fact four: could this, or anything, still concern this creature? */
-    possible: (who: Id, words?: Words) => boolean;
+    possible: (who: Id, cause: Plain.Cause, words?: Words) => boolean;
     /** 16. Fact five: every damage and drop comes back as an event. */
     perform: (
       cause: Plain.Cause,

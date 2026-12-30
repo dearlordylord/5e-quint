@@ -36,8 +36,17 @@ function checkEntry(words: Words, entry: Entry, tells: Tells) {
       throw new Refused(`${words.kind} says that it ${what}, and it doesn't`);
   if (tells.lasts && tells.damage)
     throw new Refused(`${words.kind} is two things at once`);
-  const states = tells.lasts ? entry.meanwhile!(words, 0) : [];
-  const really = states.flatMap((one) =>
+  if (tells.lasts) checkChanges(words, entry, tells, 0);
+  else if (tells.changes) throw new Refused(`${words.kind} can't change it`);
+}
+/** Whether these words name exactly the amounts that they change. */
+export function checkChanges(
+  words: Words,
+  entry: Entry,
+  tells: Tells,
+  settled: unknown,
+) {
+  const really = entry.meanwhile!(words, settled).flatMap((one) =>
     one.kind === "change"
       ? [one.amount]
       : one.kind === "resistance"
