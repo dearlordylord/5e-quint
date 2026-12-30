@@ -29,6 +29,7 @@ test.each([false, true].flatMap((saved) => faults.map((fault) => ({ saved, fault
     let injected = false;
     let call: core.CoreWaitBinding | undefined;
     let lastInput: Parameters<typeof settle>[0] | undefined;
+    let lastResult: ReturnType<typeof settle> | undefined;
     const deployment = {
       ...readiedWeaponDeployment,
       selectOfferedInterruptProcedure: (subject: Parameters<typeof readiedWeaponDeployment.selectOfferedInterruptProcedure>[0]) =>
@@ -39,7 +40,8 @@ test.each([false, true].flatMap((saved) => faults.map((fault) => ({ saved, fault
     };
     vi.spyOn(transactions, "settleBattleRuntimeTransaction").mockImplementation((input) => {
       lastInput = input;
-      return settle({ ...input, interruptProcedureDeployment: deployment });
+      lastResult = settle({ ...input, interruptProcedureDeployment: deployment });
+      return lastResult;
     });
     vi.spyOn(transactions, "restoreBattleRuntimeContinuation").mockImplementation((saved, catalog) =>
       restore(saved, catalog, deployment.dependencies));
@@ -107,6 +109,8 @@ test.each([false, true].flatMap((saved) => faults.map((fault) => ({ saved, fault
       expect(() => table.damage([4])).toThrow(/foreignTransaction/);
       expect(injected).toBe(true);
       expect(table.state()).toBe(before);
+      expect(lastResult).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+      expect(lastResult?.resolution.session.state).toEqual(before);
       expect(resumeCounts.map((count) => count())).toEqual(counts);
     }
     table.damage([4]);
@@ -126,6 +130,8 @@ test.each([false, true].flatMap((saved) => faults.map((fault) => ({ saved, fault
       expect(() => table.answer(triggeredUseDecisionFill(slow, "use"))).toThrow(/foreignTransaction/);
       expect(injected).toBe(true);
       expect(table.state()).toBe(before);
+      expect(lastResult).toMatchObject({ tag: "defect", issue: { tag: "foreignTransaction" } });
+      expect(lastResult?.resolution.session.state).toEqual(before);
       expect(resumeCounts.map((count) => count())).toEqual(counts);
     }
     table.answer(triggeredUseDecisionFill(slow, "use"));
