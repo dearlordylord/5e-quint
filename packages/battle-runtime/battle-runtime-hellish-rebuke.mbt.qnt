@@ -55,6 +55,8 @@ module battleRuntimeHellishRebukeMbt {
     PAYMENTS.filter(payment =>
       afterDamageSaveReactionEligible(
         seesDamager,
+        // Nobody deals it as much as its Hit Points.
+        true,
         spellAccessPaymentIsAvailable(rebuke, resources, payment),
         resources.actionsRemaining > 0,
         paymentAllowedThisTurn(payment, not(slotSpentThisTurn))

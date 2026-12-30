@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.reaction-hellish-rebuke
 
 module battleRuntimeHellishRebukeTests {
+  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeSpellAccessCasting as SpellAccess from "./battle-runtime-spell-access-casting"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
@@ -66,26 +67,31 @@ module battleRuntimeHellishRebukeTests {
       true,
       slot(1),
     )
+    // The Goblin is a Stat Block creature, so 0 Hit Points is its death.
+    val deadGoblin = { ...initialState, goblin: { ...initialState.goblin, hp: 0 } }
     val available = {
       hellishRebukeAvailable: true,
       reactionAvailable: true,
       paymentAvailable: true,
     }
     all {
-      assert(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, available)),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeNoDamageTaken, available))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageNotFromCreature, available))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamagerNotVisible, available))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamagerOutside60Feet, available))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, hellishRebukeAvailable: false }))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, reactionAvailable: false }))),
-      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, { ...available, paymentAvailable: false }))),
+      assert(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, available)),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, false, available))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeNoDamageTaken, true, available))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageNotFromCreature, true, available))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamagerNotVisible, true, available))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamagerOutside60Feet, true, available))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, { ...available, hellishRebukeAvailable: false }))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, { ...available, reactionAvailable: false }))),
+      assert(not(hellishRebukeAfterDamageReactionEligible(HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, { ...available, paymentAvailable: false }))),
       assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeNoDamageTaken, true, slot(1)) == initialState),
       assert(openHellishRebukeAfterDamageReactionWindow(noReaction, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == noReaction),
       assert(openHellishRebukeAfterDamageReactionWindow(noSlot, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == noSlot),
       assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, false, slot(1)) == initialState),
       assert(openHellishRebukeAfterDamageReactionWindow(initialState, Fighter, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == initialState),
       assert(openHellishRebukeAfterDamageReactionWindow(initialState, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(0)) == initialState),
+      assert(combatantIsDead(deadGoblin.goblin)),
+      assert(openHellishRebukeAfterDamageReactionWindow(deadGoblin, Goblin, Fighter, HellishRebukeDamageFromVisibleCreatureWithin60Feet, true, slot(1)) == deadGoblin),
       assert(offTurnWindow.interruptStack.length() == 1),
     }
   }

@@ -11,6 +11,7 @@ module battleRuntimeHellishRebukeReaction {
   import battleRuntimeSpellAccessCasting as SpellAccess from "./battle-runtime-spell-access-casting"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
+  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
   import battleRuntimeSaveGatedDamageTarget.* from "./battle-runtime-save-gated-damage-target"
   import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
@@ -31,10 +32,12 @@ module battleRuntimeHellishRebukeReaction {
 
   pure def hellishRebukeAfterDamageReactionEligible(
     triggerFacts: HellishRebukeAfterDamageTrigger,
+    damagerIsAlive: bool,
     availability: HellishRebukeAfterDamageAvailability,
   ): bool =
     afterDamageSaveReactionEligible(
       triggerFacts == HellishRebukeDamageFromVisibleCreatureWithin60Feet,
+      damagerIsAlive,
       availability.hellishRebukeAvailable,
       availability.reactionAvailable,
       availability.paymentAvailable,
@@ -55,6 +58,7 @@ module battleRuntimeHellishRebukeReaction {
       damager != damaged and
       hellishRebukeAfterDamageReactionEligible(
         triggerFacts,
+        not(combatantIsDead(combatantForActor(state, damager))),
         {
           hellishRebukeAvailable: hellishRebukeAvailable,
           reactionAvailable: reactorCanReact(state, damaged),
