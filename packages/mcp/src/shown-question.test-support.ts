@@ -8,11 +8,11 @@ import type { McpPlaySessionRoot } from "./composition-root.ts";
 type Root = Pick<McpPlaySessionRoot, "sessionStore">;
 
 /** An id that a tool has shown, which the test copied already. */
-const isShown = (id: string): boolean => /@\d+\.\d+$/u.test(id);
+const isShown = (id: string): boolean => /#\d+\.\d+$/u.test(id);
 
 /** The battle's own id of a question that a tool shows. A saved game has this. */
 export const bareId = (shown: string): string =>
-  shown.replace(/@\d+\.\d+$/u, "");
+  shown.replace(/#\d+\.\d+$/u, "");
 
 /** The id under which the tools show this question of the battle now. */
 export const shownId = ({ sessionStore }: Root, id: string): string =>
@@ -49,10 +49,10 @@ export function copiedFill<Fill extends object>(
     ...holes,
     ...(decisionHole === undefined ? [] : [decisionHole]),
     ...acts.flatMap(({ initialHoles }) => initialHoles),
-  ].find((open) => open.holeId.startsWith(`${id}@`));
+  ].find((open) => open.holeId.startsWith(`${id}#`));
   return shown === undefined ? fill : { ...fill, holeId: shown.holeId };
 }
 
 /** What a tool shows, without which asking of its questions it shows. */
 export const withoutInstances = (shown: unknown): unknown =>
-  JSON.parse(JSON.stringify(shown).replaceAll(/@\d+\.\d+(?=\\*")/gu, ""));
+  JSON.parse(JSON.stringify(shown).replaceAll(/#\d+\.\d+(?=\\*")/gu, ""));

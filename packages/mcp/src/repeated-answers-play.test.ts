@@ -344,13 +344,13 @@ describe.each(SURFACES)("the id of a question on the %s surface", (surface) => {
           "This question was already answered, or its action was cancelled. This answer changed nothing. Go on with the open question in battleEnvelope.frontier.",
         details: {
           code: "BATTLE_QUESTION_OVER",
-          envelope: { frontier: { kind: "interruptDecision" } },
+          battleEnvelope: { frontier: { kind: "interruptDecision" } },
         },
       });
       const { holeId } = roll;
-      const [asked] = String(holeId).split("@");
+      const [asked] = String(holeId).split("#");
       // Without the mark, of an act that has not begun, and of another asking.
-      for (const unknown of [asked, `${asked}@99.1`, `${asked}@2.9`, "x@1"])
+      for (const unknown of [asked, `${asked}#99.1`, `${asked}#2.9`, "x#1"])
         expect(
           (await tries({ ...roll, holeId: unknown })).refused,
           String(unknown),
@@ -370,7 +370,7 @@ describe.each(SURFACES)("the id of a question on the %s surface", (surface) => {
           "This question was already answered, or its action was cancelled. This answer changed nothing. No question is open: go on with an act from battleEnvelope.frontier.",
         details: {
           code: "BATTLE_QUESTION_OVER",
-          envelope: { frontier: { kind: "acts" } },
+          battleEnvelope: { frontier: { kind: "acts" } },
         },
       });
     });
@@ -384,7 +384,7 @@ it("keeps the id of a question while acts that ask nothing are over", async () =
         .find(isMove)
         ?.initialHoles?.map(({ holeId }) => holeId);
     const before = await walkIds();
-    expect(before).toEqual(["battle:movement@1.1"]);
+    expect(before).toEqual(["battle:movement#1.1"]);
     await table.act(({ label }) => label === "Drop Prone", []);
     expect(await walkIds()).toEqual(before);
   });

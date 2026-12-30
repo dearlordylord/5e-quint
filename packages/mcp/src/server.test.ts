@@ -3676,7 +3676,7 @@ describe("MCP server route", () => {
           initialHoles: [
             expect.objectContaining({
               kind: "targetChoice",
-              holeId: "battle:attack:target",
+              holeId: "battle:attack:target#1.1",
               choices: ["goblin"],
             }),
           ],
@@ -4310,7 +4310,7 @@ describe("MCP server route", () => {
           holes: [
             {
               kind: "rolledDice",
-              holeId: "battle:attack:damage-result:1d4+3-piercing",
+              holeId: "battle:attack:damage-result:1d4+3-piercing#1.1",
               attackDamageRiders: [
                 {
                   procedureRef: sneakAttackProcedureRef,

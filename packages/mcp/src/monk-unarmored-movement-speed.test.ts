@@ -346,9 +346,10 @@ describe.each(SURFACES)("a Monk 6 on the %s surface", (surface) => {
       ).toBe("Movement cost exceeds the combatant's remaining Movement.");
       await table.cancel();
 
-      const walked = await (
-        await table.openAct("Use Move.")
-      ).answer(walk(question.holeId, 45));
+      const again = await table.openAct("Use Move.");
+      const walked = await again.answer(
+        walk(again.question("movement").holeId, 45),
+      );
       expect(resultTag(walked)).toBe("resolved");
       expect(movementOf(walked, "monk")).toMatchObject({ remainingFeet: 0 });
 

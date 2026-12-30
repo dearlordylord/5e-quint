@@ -1,6 +1,6 @@
 import { battlePendingTransactionViewForSession } from "@dnd/battle-runtime";
 import { Result } from "effect";
-import { questionOverContent } from "../battle-question-instance.ts";
+import { questionOverContent } from "../battle-question-over.ts";
 import { handleFillBattleHoleToolCall } from "../battle-tool-transaction.ts";
 import { decodeToolArgs } from "../schema-codec.ts";
 import { errorContent } from "../tool-content.ts";

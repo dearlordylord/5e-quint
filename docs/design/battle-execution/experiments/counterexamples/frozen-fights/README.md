@@ -85,7 +85,7 @@ token still leads to the old question. MCP keeps the token itself and paired eve
 answer with the current one. There the identity was lost.
 
 So the tools show each question under an id with a mark, such as
-`battle:attack:roll@3.2`: the third act begun at this table, and the second time
+`battle:attack:roll#3.2`: the third act begun at this table, and the second time
 that it asks this. Both numbers come from what a saved game holds anyway. The
 Runtime's ids stay as they are. A repeat is refused, and the refusal carries the
 battle as it stands, so the host goes on from it. Renaming the ids in the Runtime

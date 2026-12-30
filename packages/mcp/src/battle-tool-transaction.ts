@@ -34,11 +34,8 @@ import {
   currentAttackTargetHoleForFill,
   pendingFillFrontierIssue,
 } from "./battle-tool-frontier.ts";
-import {
-  fillAsAsked,
-  frontierAsShown,
-  questionOverContent,
-} from "./battle-question-instance.ts";
+import { fillAsAsked, frontierAsShown } from "./battle-question-instance.ts";
+import { questionOverContent } from "./battle-question-over.ts";
 import { schemaJsonContent, type ToolError } from "./schema-codec.ts";
 import { errorContent } from "./tool-content.ts";
 import type { BattleToolResult } from "./battle-tool-types.ts";

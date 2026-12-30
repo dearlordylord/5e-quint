@@ -1,4 +1,4 @@
-import { asSent } from "./shown-question.test-support.ts";
+import { asSent, bareId } from "./shown-question.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
 import { characterId, combatantId } from "@dnd/battle-runtime";
@@ -623,7 +623,7 @@ describe("MCP continuation progress", () => {
       const retained = retainedRay(session);
       expect(retained.pending?.frontier).toMatchObject({
         kind: "spellAttackSequenceHoles",
-        holeIds: [pendingHole.holeId],
+        holeIds: [bareId(pendingHole.holeId)],
       });
       const state = retained.sessions[retained.currentSession]?.state;
       if (state === undefined)

@@ -262,7 +262,7 @@ async function playColdTwoRays(surface: Surface, path: string) {
           );
           afterRay(returnedA, hp);
           expect(envelope(returnedA).frontier.decisionHole).toMatchObject({
-            holeId: envelope(a.response).frontier.decisionHole?.holeId,
+            holeId: expect.stringMatching(/^battle:interrupt:decision#/u),
             trigger: "afterDamage",
             eligibleResponders: [FIGHTER],
           });

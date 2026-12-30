@@ -81,6 +81,14 @@ const Operation = Schema.Struct({
   operation: Schema.Struct({ result: BattleResolutionOutputSchema }),
 });
 
+const ReadOperation = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({ frontier: Schema.Unknown }),
+    }),
+  }),
+});
+
 /** A server on this storage, which reads the game back for every call. */
 async function serverOn(path: string) {
   const services = createMcpApplicationServices();
@@ -151,7 +159,7 @@ async function savedBattle(sheets: readonly Sheet[]) {
     ) {
       let holes: readonly BattleHole[] = initialHoles;
       for (const answer of answers) {
-        const read = Schema.decodeUnknownSync(Operation)(
+        const read = Schema.decodeUnknownSync(ReadOperation)(
           (await accepted("read_battle_state")).structuredContent,
         );
         const response = await accepted("fill_battle_hole", {

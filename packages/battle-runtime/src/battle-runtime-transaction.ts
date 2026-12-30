@@ -4510,12 +4510,7 @@ function questionsAfterAnswers(
   input: OperationToResolve,
   index: number,
 ): QuestionsForAnswer | "notAskedYet" | null {
-  const evaluated = resolveOperationAnswers({
-    ...input,
-    operation: operationUpToAnswer(input.operation, index),
-  });
-  const before =
-    evaluated.kind === "deferredCoreReturn" ? undefined : evaluated.resolution;
+  const before = resolutionBeforeAnswer(input, index);
   const answered = answersOf(input.operation)[index]?.holeId;
   const asks = ({ holes }: QuestionsForAnswer) =>
     holes.some(({ holeId }) => holeId === answered);
@@ -4526,6 +4521,20 @@ function questionsAfterAnswers(
   // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
   if (open !== undefined || index === 0 || asks(offered)) return offered;
   return stopsAnswers(before) ? null : "notAskedYet";
+}
+
+/** What the answers before this one lead to, unless a Core's return is due. */
+function resolutionBeforeAnswer(
+  input: OperationToResolve,
+  index: number,
+): BattleRuntimeResolutionResult | undefined {
+  const evaluated = resolveOperationAnswers({
+    ...input,
+    operation: operationUpToAnswer(input.operation, index),
+  });
+  return evaluated.kind === "deferredCoreReturn"
+    ? undefined
+    : evaluated.resolution;
 }
 
 function questionsOpenAfter(

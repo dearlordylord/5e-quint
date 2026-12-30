@@ -11,7 +11,7 @@ import {
   handleBattleToolCall,
   handleResolveBattleActToolCall,
 } from "../battle-tools.ts";
-import { questionOverContent } from "../battle-question-instance.ts";
+import { questionOverContent } from "../battle-question-over.ts";
 import { decodeToolArgs } from "../schema-codec.ts";
 import { errorContent } from "../tool-content.ts";
 import { DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS } from "../tool-definition-contract.ts";

@@ -1,4 +1,5 @@
-import { asSent } from "./shown-question.test-support.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { asSent, bareId } from "./shown-question.test-support.ts";
 import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
@@ -173,7 +174,15 @@ function submitContinuationFill(
   const result = settleBattleRuntimeTransaction({
     session,
     transaction: root.sessionStore.getPendingBattleTransaction(),
-    operation: { kind: "ordinarySubject", subject, fills },
+    // The Runtime has its own ids, without the mark of a question's asking.
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: fills.map((fill) => ({
+        ...fill,
+        holeId: holeId(bareId(fill.holeId)),
+      })),
+    },
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
   });
   assert(
