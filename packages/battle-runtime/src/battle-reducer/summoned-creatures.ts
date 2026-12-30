@@ -4,7 +4,8 @@
 // Creatures that a spell brought into the battle, and what ends their stay.
 // RAW: .references/srd-5.2.1/spells.md, "Find Steed" ("If you already have a
 // steed from this spell, the steed is replaced by the new one. ... The steed
-// disappears if it drops to 0 Hit Points or if you die.").
+// disappears if it drops to 0 Hit Points or if you die."), "Find Familiar"
+// ("When the familiar drops to 0 Hit Points, it disappears.").
 
 import type { StatBlockCombatantTemplate } from "../stat-block-combatant-template.ts";
 import type {
@@ -19,6 +20,11 @@ import {
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 
 type SummoningBattle = Pick<BattleState, "combatants">;
+/** What tells whether a creature that a spell brought is still there. */
+export type SummonedCreaturesBattle = Pick<
+  BattleState,
+  "combatants" | "companions"
+>;
 
 /**
  * Whether the creature has to leave the battle, because what its spell says
@@ -26,9 +32,10 @@ type SummoningBattle = Pick<BattleState, "combatants">;
  * removed once no procedure is open.
  */
 export function summonedCreatureIsLeaving(
-  state: SummoningBattle,
+  state: SummonedCreaturesBattle,
   creature: BattleCreatureState,
 ): boolean {
+  if (familiarHasDropped(state, creature)) return true;
   if (creature.summoning === undefined) return false;
   const { departure, summonerId } = creature.summoning;
   const summoner = state.combatants.get(summonerId);
@@ -37,6 +44,20 @@ export function summonedCreatureIsLeaving(
     (departure.whenSummonerDies &&
       summoner !== undefined &&
       zeroHpLifecycleIsTerminal(summoner))
+  );
+}
+
+/** Whether the creature is a familiar that dropped to 0 Hit Points. */
+export function familiarHasDropped(
+  { companions }: Pick<BattleState, "companions">,
+  { combatantId, hp }: BattleCreatureState,
+): boolean {
+  return (
+    Number(hp) === 0 &&
+    [...companions.values()].some(
+      (companion) =>
+        companion.status === "present" && companion.combatantId === combatantId,
+    )
   );
 }
 

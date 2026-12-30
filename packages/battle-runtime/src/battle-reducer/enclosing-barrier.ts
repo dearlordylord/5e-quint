@@ -9,6 +9,7 @@
 // sphere is immune to all damage, and a creature or object inside can't be
 // damaged by attacks or effects originating from outside, nor can a creature
 // inside the sphere damage anything outside it.").
+import type { SummonedCreaturesBattle } from "./summoned-creatures.ts";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
@@ -57,7 +58,7 @@ export function barrierSeparates(
 
 /** The creatures on the battlefield that no barrier keeps from the actor. */
 export function combatantsReachableBy(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   actorId: CombatantId,
 ): readonly BattleCreatureState[] {
   return combatantsOnBattlefield(state).filter(
@@ -66,7 +67,7 @@ export function combatantsReachableBy(
 }
 
 export function combatantIdsReachableBy(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   actorId: CombatantId,
 ): readonly CombatantId[] {
   return combatantsReachableBy(state, actorId).map(

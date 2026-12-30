@@ -31,7 +31,10 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { targetingSaveInterdictionNewTarget } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
-import { summonedCreatureIsLeaving } from "./summoned-creatures.ts";
+import {
+  summonedCreatureIsLeaving,
+  type SummonedCreaturesBattle,
+} from "./summoned-creatures.ts";
 
 type CombatantsBattle = Pick<BattleState, "combatants">;
 
@@ -75,7 +78,7 @@ export function combatantIsAwayFromBattlefield(
  * over.
  */
 export function combatantIsOffBattlefield(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   combatant: BattleCreatureState,
 ): boolean {
   return (
@@ -86,7 +89,7 @@ export function combatantIsOffBattlefield(
 
 /** The creature, or undefined when it isn't on the battlefield. */
 export function combatantOnBattlefield(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
   combatantId: CombatantId,
 ): BattleCreatureState | undefined {
   const combatant = state.combatants.get(combatantId);
@@ -97,7 +100,7 @@ export function combatantOnBattlefield(
 
 /** The battle's creatures that are on the battlefield, in the battle's order. */
 export function combatantsOnBattlefield(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
 ): readonly BattleCreatureState[] {
   return [...state.combatants.values()].filter(
     (combatant) => !combatantIsOffBattlefield(state, combatant),
@@ -105,7 +108,7 @@ export function combatantsOnBattlefield(
 }
 
 export function combatantIdsOnBattlefield(
-  state: CombatantsBattle,
+  state: SummonedCreaturesBattle,
 ): readonly CombatantId[] {
   return combatantsOnBattlefield(state).map(({ combatantId }) => combatantId);
 }

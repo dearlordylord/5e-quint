@@ -588,12 +588,12 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return battleStateWithReconciledActionBar(
     normalizeBattleHolds(
-      ended.interruptStack.length > 0 ||
-        ended.subjectResolutionPhase.kind === "subjectContinuation"
-        ? ended
-        : battleWithoutLeavingSummonedCreatures(
-            battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
-          ),
+      battleWithoutLeavingSummonedCreatures(
+        ended.interruptStack.length > 0 ||
+          ended.subjectResolutionPhase.kind === "subjectContinuation"
+          ? ended
+          : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
+      ),
     ),
   );
 }

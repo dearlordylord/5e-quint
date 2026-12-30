@@ -40,10 +40,12 @@ export type CombatantConditionsBattle = EmanationAuraBattle &
   Pick<BattleState, "grapples">;
 
 /**
- * Battle facts with no auras, no grapples and nothing on the ground: what a
- * creature's conditions read apart from the battle around it.
+ * Battle facts with no auras, no grapples, no familiars and nothing on the
+ * ground: what a creature's conditions read apart from the battle around it.
  */
-export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle = {
+export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle &
+  Pick<BattleState, "companions"> = {
+  companions: new Map(),
   combatants: new Map(),
   emanationAuraMembers: [],
   grapples: [],

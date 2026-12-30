@@ -1,3 +1,4 @@
+import { fallen, landed } from "./fall-damage.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -1113,6 +1114,19 @@ function damageRollFill(
     ],
   };
 }
+
+/** The battle after a fall whose damage drops the creature. */
+const afterDroppingFall = (state: BattleState, id: CombatantId): BattleState =>
+  landed(
+    fallen(
+      battleRuntimeSessionForTest({
+        state,
+        context: emptyBattleRuntimeContext(),
+      }),
+      id,
+    ),
+    60,
+  );
 
 function spawnedCompanionConnectionFill(
   hole: Extract<BattleHole, { readonly kind: "spawnedCompanionConnection" }>,
@@ -3067,18 +3081,7 @@ describe("Find Familiar lifecycle", () => {
     const cast = castCatFamiliar(startFixtureBattle({ includeEnemy: true }));
     expect(cast.tag).toBe("resolved");
     if (cast.tag !== "resolved") return;
-    const familiar = cast.state.combatants.get(familiarId);
-    expect(familiar).toBeDefined();
-    if (familiar === undefined) return;
-
-    const damaged = applyBattleHitPointDamage({
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      state: cast.state,
-      target: familiar,
-      damageAmount: Number(familiar.hp),
-      damageTypes: ["slashing"],
-      deathFailuresAtZeroHp: 1,
-    });
+    const damaged = afterDroppingFall(cast.state, familiarId);
 
     expect(damaged.combatants.has(familiarId)).toBe(false);
     expect(spawnedCompanionForOwner(damaged, casterId)).toMatchObject({
@@ -3488,17 +3491,7 @@ describe("Find Familiar lifecycle", () => {
       false,
     );
 
-    const familiar = delivered.state.combatants.get(familiarId);
-    expect(familiar).toBeDefined();
-    if (familiar === undefined) return;
-    const disappeared = applyBattleHitPointDamage({
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      state: delivered.state,
-      target: familiar,
-      damageAmount: Number(familiar.hp) + 1,
-      damageTypes: ["slashing"],
-      deathFailuresAtZeroHp: 1,
-    });
+    const disappeared = afterDroppingFall(delivered.state, familiarId);
     expect(spawnedCompanionForOwner(disappeared, casterId)).toMatchObject({
       status: "disappearedAtZeroHitPoints",
       reactionAvailable: false,
