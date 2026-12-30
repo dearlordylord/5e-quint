@@ -116,6 +116,7 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
         const returned = (yield {
           kind: "awaitNativeWindow",
           result: native,
+          returns: "attackDefense",
         }) as CandidateAttackDefenseReturn;
         completedWindow = returned.native;
         observations.push("Core resumed");
