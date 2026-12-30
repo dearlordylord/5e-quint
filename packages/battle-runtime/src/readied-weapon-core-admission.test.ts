@@ -162,7 +162,6 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
   expect(observations.indexOf("Core waits")).toBe(
     observations.indexOf("native defense") + 1,
   );
-  expect(observations).not.toContain("Core resumed");
   expect(table.hp(B)).toBe(30);
   if (nativeWindow?.tag !== "needsHoles")
     throw new Error("Expected the real native window.");

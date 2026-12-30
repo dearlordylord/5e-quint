@@ -307,6 +307,13 @@ export function resolveOpportunityAttackCommand(
           resolveReactionAttackCommand,
         )
       : resolveReactionAttackCommand(input);
+  return finishReadiedAttackRelease(input, result);
+}
+
+function finishReadiedAttackRelease(
+  input: OpportunityAttackResolutionInput,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
   if (
     input.subject.command !== "releaseReadiedAttack" ||
     result.tag !== "resolved"
@@ -320,6 +327,97 @@ export function resolveOpportunityAttackCommand(
   if (!releasedReadiedResponse) return result;
   const state = { ...result.state, readiedResponses };
   return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+// Laboratory entry: production continues through resolveOpportunityAttackCommand.
+// The accepted roll and its committed costs survive the native defense return.
+export function prepareCoreReadiedWeaponRoll(
+  input: OpportunityAttackResolutionInput,
+) {
+  if (input.subject.command !== "releaseReadiedAttack")
+    return {
+      tag: "result" as const,
+      result: invalidResult(
+        input.state,
+        "invalidFill",
+        "Expected an admitted readied weapon attack.",
+      ),
+    };
+  const command = prepareReactionAttackCommand(input);
+  if (command.tag === "result") return command;
+  const { context } = command;
+  const rollPreparation = prepareReactionAttackRoll(context);
+  if (rollPreparation.tag === "result") return rollPreparation;
+  const afterRoll: ReactionAttackAfterRollInput = {
+    context,
+    rollPreparation,
+    pendingAttackDamageReductions: input.pendingAttackDamageReductions ?? [],
+  };
+  const state = reactionAttackRolledState(afterRoll);
+  const prepared = prepareReactionAttackHit(afterRoll, state);
+  if (prepared.tag === "result")
+    return {
+      ...prepared,
+      result: finishReadiedAttackRelease(input, prepared.result),
+    };
+  const wouldHit = (
+    battle: BattleState,
+    roll: BattleAttackRollResult,
+  ): boolean => {
+    const target = battle.combatants.get(input.subject.targetId);
+    return (
+      target !== undefined &&
+      !context.targetAdmission.projectileDeflected &&
+      attackRollHitsWithCriticalThreshold(
+        roll,
+        armorClassAgainstAttack(battle, target, context.targetAdmission.cover),
+        rollPreparation.criticalThreshold,
+      )
+    );
+  };
+  return {
+    tag: "ready" as const,
+    state,
+    roll: rollPreparation.effectiveAttackRoll,
+    wouldHit,
+    defense: () => openReactionAttackDefense(prepared.value),
+    complete: (result: BattleResolutionResult) =>
+      finishReadiedAttackRelease(input, result),
+    finish(
+      battle: BattleState,
+      roll: BattleAttackRollResult,
+      damageReductions: readonly BattlePendingAttackDamageReduction[],
+      hit: boolean,
+    ) {
+      const target = battle.combatants.get(input.subject.targetId);
+      const reactor = battle.combatants.get(input.subject.reactorId);
+      if (target === undefined || reactor === undefined)
+        return invalidResult(
+          battle,
+          "staleSubject",
+          "The readied weapon attack's creature is unavailable.",
+        );
+      const returned: ReactionAttackAfterRollInput = {
+        context: {
+          ...context,
+          input: { ...input, state: battle },
+          reactor,
+          target,
+        },
+        rollPreparation: {
+          ...rollPreparation,
+          effectiveAttackRoll: roll,
+          hits: hit,
+        },
+        pendingAttackDamageReductions: damageReductions,
+      };
+      const hit = prepareReactionAttackHit(returned, battle);
+      return finishReadiedAttackRelease(
+        input,
+        hit.tag === "result" ? hit.result : finishReactionAttackHit(hit.value),
+      );
+    },
+  };
 }
 
 function reactionAttackRollHoleWithRelationshipFacts(input: {
@@ -707,8 +805,23 @@ function reactionAttackUnsettledRollModeResult(
 function resolveReactionAttackCommand(
   input: OpportunityAttackResolutionInput,
 ): BattleResolutionResult {
-  const pendingAttackDamageReductions =
-    input.pendingAttackDamageReductions ?? [];
+  const prepared = prepareReactionAttackCommand(input);
+  if (prepared.tag === "result") return prepared.result;
+  const { context } = prepared;
+  const rollPreparation = prepareReactionAttackRoll(context);
+  if (rollPreparation.tag === "result") return rollPreparation.result;
+  return resolveReactionAttackAfterRoll({
+    context,
+    pendingAttackDamageReductions: input.pendingAttackDamageReductions ?? [],
+    rollPreparation,
+  });
+}
+
+function prepareReactionAttackCommand(
+  input: OpportunityAttackResolutionInput,
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "ready"; readonly context: ReactionAttackCommandContext } {
   const subject = input.subject;
   const commandLabel = Match.value(subject.command).pipe(
     Match.when("retaliationAttack", () => "Retaliation" as const),
@@ -717,10 +830,10 @@ function resolveReactionAttackCommand(
     Match.exhaustive,
   );
   const binding = reactionAttackBinding(input, commandLabel);
-  if (binding.tag === "result") return binding.result;
+  if (binding.tag === "result") return binding;
   const { reactor, target, attack } = binding;
   const fillSet = reactionAttackFillSet(input, commandLabel);
-  if (fillSet.tag === "result") return fillSet.result;
+  if (fillSet.tag === "result") return fillSet;
   const targetSpatialFacts = reactionAttackTargetSpatialFacts({
     state: input.state,
     commandLabel,
@@ -729,12 +842,18 @@ function resolveReactionAttackCommand(
     fillSet,
   });
   if (targetSpatialFacts.tag === "needsTargetFacts") {
-    return needsHolesResult(input.state, subject, [
-      fixedReactionAttackTargetHole(input.state, subject, attack),
-    ]);
+    return {
+      tag: "result",
+      result: needsHolesResult(input.state, subject, [
+        fixedReactionAttackTargetHole(input.state, subject, attack),
+      ]),
+    };
   }
   if (targetSpatialFacts.tag !== "ok")
-    return reactionAttackTargetRefusal(input, fillSet, targetSpatialFacts);
+    return {
+      tag: "result",
+      result: reactionAttackTargetRefusal(input, fillSet, targetSpatialFacts),
+    };
   const attackCircumstances = {
     state: input.state,
     attackerId: subject.reactorId,
@@ -752,7 +871,7 @@ function resolveReactionAttackCommand(
       }),
     }),
   });
-  if (beforeRoll.tag === "result") return beforeRoll.result;
+  if (beforeRoll.tag === "result") return beforeRoll;
   const context: ReactionAttackCommandContext = {
     input,
     commandLabel,
@@ -764,13 +883,7 @@ function resolveReactionAttackCommand(
     targetAdmission: targetSpatialFacts.targetAdmission,
     enemyProximity: targetSpatialFacts.enemyProximity,
   };
-  const rollPreparation = prepareReactionAttackRoll(context);
-  if (rollPreparation.tag === "result") return rollPreparation.result;
-  return resolveReactionAttackAfterRoll({
-    context,
-    pendingAttackDamageReductions,
-    rollPreparation,
-  });
+  return { tag: "ready", context };
 }
 
 /** The answers to the Reaction attack's questions, or why they are refused. */
@@ -1251,26 +1364,46 @@ function stateWithReactionAttackWeaponExpended(
   });
 }
 
+type PreparedReactionAttackHit = ReactionAttackDamagePathInput & {
+  readonly brutalStrikePending: BrutalStrikePending | null;
+};
+
 function resolveReactionAttackRolled(
   afterRollInput: ReactionAttackAfterRollInput,
 ): BattleResolutionResult {
-  const {
-    input: resolutionInput,
-    target,
-    attack,
-    fillSet,
-  } = afterRollInput.context;
-  const { subject } = resolutionInput;
-  const {
-    effectiveAttackRoll,
-    hiddenBeforeAttack,
-    attackRollRelationshipFacts,
-    ownTurnUses: { activation, brutalStrike, brutalStrikePending },
-  } = afterRollInput.rollPreparation;
-  const { pendingAttackDamageReductions } = afterRollInput;
-  const input = resolutionInput;
-  const { hits: hit, criticalThreshold } = afterRollInput.rollPreparation;
-  const attackRolledState = stateWithReactionAttackWeaponExpended(
+  const prepared = prepareReactionAttackHit(
+    afterRollInput,
+    reactionAttackRolledState(afterRollInput),
+  );
+  if (prepared.tag === "result") return prepared.result;
+  return (
+    openReactionAttackDefense(prepared.value) ??
+    finishReactionAttackHit(prepared.value)
+  );
+}
+
+function finishReactionAttackHit(
+  prepared: PreparedReactionAttackHit,
+): BattleResolutionResult {
+  return resolveReactionAttackDamagePath({
+    ...prepared,
+    attackRolledState: battleStateAfterBrutalStrikeAttackCompletion(
+      prepared.attackRolledState,
+      prepared.brutalStrikePending,
+    ),
+  });
+}
+
+function reactionAttackRolledState(
+  afterRollInput: ReactionAttackAfterRollInput,
+): BattleState {
+  const { input } = afterRollInput.context;
+  const { subject } = input;
+  const { activation, brutalStrikePending } =
+    afterRollInput.rollPreparation.ownTurnUses;
+  const { attackRollRelationshipFacts, hits: hit } =
+    afterRollInput.rollPreparation;
+  return stateWithReactionAttackWeaponExpended(
     afterRollInput.context,
     battleStateAfterBrutalStrikeRollSelection(
       consumeHelpAttackForAttackRoll(
@@ -1294,6 +1427,29 @@ function resolveReactionAttackRolled(
       brutalStrikePending,
     ),
   );
+}
+
+function prepareReactionAttackHit(
+  afterRollInput: ReactionAttackAfterRollInput,
+  attackRolledState: BattleState,
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "ready"; readonly value: PreparedReactionAttackHit } {
+  const {
+    input: resolutionInput,
+    target,
+    attack,
+    fillSet,
+  } = afterRollInput.context;
+  const { subject } = resolutionInput;
+  const {
+    effectiveAttackRoll,
+    hiddenBeforeAttack,
+    ownTurnUses: { brutalStrike, brutalStrikePending },
+  } = afterRollInput.rollPreparation;
+  const { pendingAttackDamageReductions } = afterRollInput;
+  const input = resolutionInput;
+  const { hits: hit, criticalThreshold } = afterRollInput.rollPreparation;
   const critical = attackRollHitIsCritical({
     battle: attackRolledState,
     roll: effectiveAttackRoll,
@@ -1317,14 +1473,17 @@ function resolveReactionAttackRolled(
     triggeredUseFills: fillSet.triggeredUseFills,
     targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),
   });
-  if (duplicateHit.tag === "result") return duplicateHit.result;
+  if (duplicateHit.tag === "result") return duplicateHit;
   if (duplicateHit.tag === "hitDuplicate") {
-    return resolvedResult(
-      battleStateAfterBrutalStrikeAttackCompletion(
-        duplicateHit.state,
-        brutalStrikePending,
+    return {
+      tag: "result",
+      result: resolvedResult(
+        battleStateAfterBrutalStrikeAttackCompletion(
+          duplicateHit.state,
+          brutalStrikePending,
+        ),
       ),
-    );
+    };
   }
   const decisions = hitDamageDecisions({
     resolution: input,
@@ -1337,7 +1496,7 @@ function resolveReactionAttackRolled(
     attackRolledState,
     attackKey: SINGLE_ATTACK_KEY,
   });
-  if (decisions.tag === "result") return decisions.result;
+  if (decisions.tag === "result") return decisions;
   const hitFacts = reactionAttackHitFacts({
     state: attackRolledState,
     targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
@@ -1358,6 +1517,45 @@ function resolveReactionAttackRolled(
     spellWeaponDamageRiders,
     spellTargetDamageRiders,
   } = hitFacts;
+  return {
+    tag: "ready",
+    value: {
+      context: afterRollInput.context,
+      pendingAttackDamageReductions,
+      attackRolledState,
+      brutalStrikePending,
+      brutalStrike,
+      target,
+      attack,
+      fillSet,
+      effectiveAttackRoll,
+      critical,
+      hit,
+      eligibleDamageRiders,
+      eligibleDamageDiceChoiceUnitIds,
+      eligibleDamageDieFloorChoiceUnitIds,
+      spellWeaponDamageRiders,
+      spellTargetDamageRiders,
+      hiddenBeforeAttack,
+    },
+  };
+}
+
+function openReactionAttackDefense(
+  prepared: PreparedReactionAttackHit,
+): BattleResolutionResult | null {
+  const {
+    context,
+    attackRolledState,
+    effectiveAttackRoll,
+    critical,
+    hit,
+    eligibleDamageRiders,
+    spellWeaponDamageRiders,
+    spellTargetDamageRiders,
+  } = prepared;
+  const { input, attack } = context;
+  const { subject } = input;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
     const reactionWindow = maybeOpenAttackHitReactionWindow({
       stateBeforeRoll: input.state,
@@ -1400,29 +1598,7 @@ function resolveReactionAttackRolled(
       return reactionWindow;
     }
   }
-  return resolveReactionAttackDamagePath({
-    context: afterRollInput.context,
-    pendingAttackDamageReductions,
-    // The hit's window was the last to replay the roll, so Brutal Strike's one
-    // roll of the turn is used from here on.
-    attackRolledState: battleStateAfterBrutalStrikeAttackCompletion(
-      attackRolledState,
-      brutalStrikePending,
-    ),
-    brutalStrike,
-    target,
-    attack,
-    fillSet,
-    effectiveAttackRoll,
-    critical,
-    hit,
-    eligibleDamageRiders,
-    eligibleDamageDiceChoiceUnitIds,
-    eligibleDamageDieFloorChoiceUnitIds,
-    spellWeaponDamageRiders,
-    spellTargetDamageRiders,
-    hiddenBeforeAttack,
-  });
+  return null;
 }
 
 type ReactionAttackHitFacts = {
