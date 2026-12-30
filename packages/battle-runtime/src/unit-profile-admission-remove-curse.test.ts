@@ -6,6 +6,7 @@
 // curses affecting one creature or object end."
 import { Hp } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import { catalogStatBlock } from "./animate-dead.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
   askedHole,
@@ -16,6 +17,7 @@ import {
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { curseRemovalProfile } from "./battle-reducer/spell-procedure-profiles/curse-removal.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -23,6 +25,7 @@ import { expendedSlotsForSpellLevel } from "./battle-runtime.test-support.ts";
 import {
   battleWithLaid,
   bystanderId,
+  castAt,
   curseRemovalBattle,
   laidSpells,
   lays,
@@ -36,6 +39,7 @@ import {
 import {
   battleFrontierInterruptDecisionForState,
   battleObjectId,
+  combatantId,
   discoverBattleActs,
   type BattleFill,
   type BattleState,
@@ -460,4 +464,44 @@ describe("curseRemoval admission", () => {
       issues: [{ failedFact }],
     });
   });
+});
+
+// RAW: .references/srd-5.2.1/monsters-A-Z.md:5027, "Divine Aid (2/Day)".
+test("a Deva lifts a curse with its Bonus Action, twice a day", () => {
+  const devaId = combatantId("curse-removal-deva");
+  const curseRemovalActs = (play: BattlePlay) =>
+    discoverBattleActs(play.session).filter(
+      (act) =>
+        battleActSpellPresentation(act)?.invocation.procedure ===
+        "curseRemoval",
+    );
+  let play = battleWithLaid(["hex"], {
+    statBlockTargets: [
+      {
+        combatantId: devaId,
+        statBlock: catalogStatBlock("stat_block_deva"),
+        initiative: 9,
+      },
+    ],
+  });
+  const toDevaTurn = (from: BattlePlay): BattlePlay =>
+    currentActorId(from.session.state) === devaId
+      ? from
+      : toDevaTurn(turnEnded(from));
+
+  for (const castsLeft of [1, 0]) {
+    play = toDevaTurn(play);
+    const [act] = curseRemovalActs(play);
+    if (act === undefined) throw new Error("Expected Divine Aid.");
+    play = castAt(play, act, removeCurseUnitId, spellTargetId);
+    const { state } = play.session;
+    expect(laidSpells(state)).toEqual([]);
+    expect(concentrates(state, spellCasterId)).toBe(false);
+    expect(state.currentTurnResources.actionTakenThisTurn).toBe(false);
+    expect(curseRemovalActs(play)).toEqual([]);
+    play = turnEnded(play);
+    expect(curseRemovalActs(toDevaTurn(play))).toHaveLength(
+      castsLeft === 0 ? 0 : 1,
+    );
+  }
 });

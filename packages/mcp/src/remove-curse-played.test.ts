@@ -272,7 +272,7 @@ describe.each(SURFACES)("Remove Curse on the %s tools", (surface) => {
     [
       "a creature behind Total Cover",
       castsAt(OGRE, () => [], { cover: "total" }),
-      NOT_IN_REACH,
+      "Total Cover prevents directly targeting this spell target.",
     ],
     [
       "a creature that is too far away",
