@@ -354,33 +354,33 @@ describe("nested releases", () => {
     },
   );
 
-  test("a save needs the implementation of every release that its answers began", () => {
-    const selection = selectionFor(ALL_REPLAYED);
-    const table = open(selection);
-    const [scene] = SCENES;
-    const begun = new Set<CombatantId>();
-    for (const step of scene?.steps ?? []) {
-      for (const missing of RAYS) {
-        const known = RAYS.filter((caster) => caster !== missing).flatMap(
-          (caster) => selection.get(caster) ?? [],
-        );
+  test.for(RAYS.map((missing) => ({ missing })))(
+    "a save needs the implementation of $missing once its answers began that release",
+    ({ missing }) => {
+      const selection = selectionFor(ALL_REPLAYED);
+      const table = open(selection);
+      const known = RAYS.filter((caster) => caster !== missing).flatMap(
+        (caster) => selection.get(caster) ?? [],
+      );
+      let begun = false;
+      for (const step of SCENES[0]?.steps ?? []) {
         const opened = table.restore(known);
-        expect({
+        expect({ step: step.step, opens: Result.isSuccess(opened) }).toEqual({
           step: step.step,
-          missing,
-          opens: Result.isSuccess(opened),
-        }).toEqual({ step: step.step, missing, opens: !begun.has(missing) });
+          opens: !begun,
+        });
         if (Result.isFailure(opened))
           expect(opened.failure).toMatch(
             /selected procedure dependency is unavailable|does not replay/,
           );
+        // The refused save cost nothing: the same question goes on.
+        take(table, step);
+        begun ||= step.by.includes(missing);
       }
-      // The refused save cost nothing: the same question goes on.
-      take(table, step);
-      for (const caster of step.by) begun.add(caster);
-    }
-    expect(ended(table)).toEqual({ outcome: "settled", windows: 0 });
-  });
+      expect(begun).toBe(true);
+      expect(ended(table)).toEqual({ outcome: "settled", windows: 0 });
+    },
+  );
 
   test("a release whose implementation the host lacks is refused before it is paid", () => {
     const selection = selectionFor(ALL_REPLAYED);
