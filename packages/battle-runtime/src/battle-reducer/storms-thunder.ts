@@ -4,6 +4,7 @@
 // the roll, then what changes the roll and what the target resists, then what
 // taking damage asks (SRD 5.2.1 character-origins.md, Goliath; ASSUMPTIONS.md
 // A224). The creature it damages can react in turn.
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
@@ -67,6 +68,36 @@ type Context = {
 };
 
 export function resolveRetaliationDamage(
+  input: BattleResolutionInputForSubject<RetaliationDamageSubject>,
+): BattleResolutionResult {
+  const result = resolveAnswers(input);
+  return result.tag === "needsHoles" &&
+    input.fills.some((fill) => changesNoQuestion(input, fill, result))
+    ? unexpectedFill(input.state)
+    : result;
+}
+
+/**
+ * Whether the Reaction asks the same without this answer. A transaction would
+ * keep such an answer and refuse every right one after it.
+ */
+function changesNoQuestion(
+  input: BattleResolutionInputForSubject<RetaliationDamageSubject>,
+  answer: BattleFill,
+  asked: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
+): boolean {
+  const without = resolveAnswers({
+    ...input,
+    fills: input.fills.filter((fill) => fill !== answer),
+  });
+  return (
+    without.tag === "needsHoles" &&
+    canonicalStructuralKey(without.frontier) ===
+      canonicalStructuralKey(asked.frontier)
+  );
+}
+
+function resolveAnswers(
   input: BattleResolutionInputForSubject<RetaliationDamageSubject>,
 ): BattleResolutionResult {
   const { state, subject, fills } = input;
