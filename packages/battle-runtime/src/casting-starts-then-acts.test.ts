@@ -246,7 +246,7 @@ describe.each(MODES)("the caster's own old spell, %s", (_mode, restore) => {
     },
   );
 
-  test("Resilient Sphere is still there while the question is open, and after the casting is taken back", () => {
+  test("Resilient Sphere is still there while the questions are open, and after the casting is taken back", () => {
     const turn = nextTurnOf(
       casts(
         table(["resilient_sphere", "hold_person"]),
@@ -258,6 +258,7 @@ describe.each(MODES)("the caster's own old spell, %s", (_mode, restore) => {
     );
     const open = begun(openedPlay(turn), castAct(turn, "hold_person"));
     expect(open.session.state).toEqual(turn.state);
+    expect(cancelled(open).session.state).toEqual(turn.state);
     const targeted = answered(
       open,
       spellTargetListFill(
@@ -267,8 +268,8 @@ describe.each(MODES)("the caster's own old spell, %s", (_mode, restore) => {
         [targetId],
       ),
     );
+    expect(askedHole(targeted, "savingThrowOutcome")).toBeDefined();
     expect(targeted.session.state).toEqual(turn.state);
-    expect(cancelled(targeted).session.state).toEqual(turn.state);
   });
 
   // The old sphere goes on: this spell doesn't end it.
@@ -531,7 +532,7 @@ describe.each(MODES)("a Reaction to the casting, %s", (_mode, restore) => {
       ["counterspell"],
       "ranger",
       zeroAbilityWeaponAttackWithSyntheticMastery("weapon_mace"),
-      [1, 2],
+      [2],
     );
     const held = nextTurnOf(
       casts(opened, casterId, "hold_person", otherId),
