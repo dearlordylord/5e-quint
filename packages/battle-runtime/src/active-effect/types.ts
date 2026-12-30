@@ -336,8 +336,8 @@ export type SpellCurse =
         readonly damageType: DamageType;
       };
     };
-/** How long a curse lasts; the casting's level decides which. */
-export type SpellCurseExpiration = Extract<
+/** How long a spell lasts whose casting level decides it. */
+export type SpellSlotDurationExpiration = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" | "duration" | "untilDispelled" }
 >;
@@ -346,7 +346,7 @@ export type SpellCurseActiveEffect = BattleSpellEffectBase & {
   /** The spell that made it: castings of one spell don't combine. */
   readonly spellCombiningKey: SpellCombiningKey;
   readonly curse: SpellCurse;
-  readonly expiresAt: SpellCurseExpiration;
+  readonly expiresAt: SpellSlotDurationExpiration;
 };
 /** What a phantasm lets its target and its caster do while it lasts. */
 export type SpellPhantasmFacts = {
@@ -373,6 +373,25 @@ export type PhantasmActiveEffect = BattleSpellEffectBase &
       BattleActiveEffectExpiration,
       { readonly kind: "concentration" }
     >;
+  };
+/** What an illusory image lets its caster and the other creatures do. */
+export type SpellIllusoryImageFacts = {
+  /** The check a creature makes with a Study action to see through it. */
+  readonly disbeliefCheck: { readonly ability: Ability; readonly skill: Skill };
+  /** How far from the caster the image can be when moved, and moved to. */
+  readonly rangeFeet: MovementFeet;
+};
+/** An image that every creature perceives, held by its caster (Major Image). */
+export type IllusoryImageActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect &
+  SpellIllusoryImageFacts & {
+    readonly kind: "illusoryImage";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly areaId: BattleAreaId;
+    /** The creatures that know it for an illusion and see through it. */
+    readonly discernedByIds: readonly CombatantId[];
+    readonly expiresAt: SpellSlotDurationExpiration;
   };
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
@@ -1004,6 +1023,7 @@ export type BattleActiveEffect = (
   | SpellShapeShiftedFormActiveEffect
   | SpellCurseActiveEffect
   | PhantasmActiveEffect
+  | IllusoryImageActiveEffect
   | ControlledVerticalSuspensionActiveEffect
   | EnclosingBarrierActiveEffect
   | (BattleSpellEffectBase &
@@ -1754,6 +1774,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "magicalDarknessPointOrigin",
   "creatureTypeWardedArea",
   "soundlessArea",
+  "illusoryImage",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",

@@ -53,5 +53,13 @@ export function targetSpatialFacts(question: Spatial): Handling {
       [phantasm(false, NEAR_FEET), phantasm(true, beyond(NEAR_FEET))],
     );
   }
+  if ("illusoryImageMoveRequest" in question)
+    return anything([
+      report({
+        ...question.illusoryImageMoveRequest,
+        imageDistanceFeet: NEAR_FEET,
+        newSpotDistanceFeet: NEAR_FEET,
+      }),
+    ]);
   return anything([report(...reported(question))]);
 }

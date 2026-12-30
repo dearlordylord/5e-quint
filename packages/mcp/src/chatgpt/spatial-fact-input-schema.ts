@@ -36,11 +36,12 @@ function onlyFactRequest(hole: BattleHole) {
     const { maxDistanceFeet: _limit, ...request } = hole.linkedEffectSeparation;
     return request;
   }
-  return reachFactRequest(hole);
+  return distanceFactRequest(hole);
 }
 
-/** The fact that one creature is within reach of another. */
-function reachFactRequest(hole: BattleHole) {
+/** The fact of a hole that asks only how far something is. */
+function distanceFactRequest(hole: BattleHole) {
+  if ("illusoryImageMoveRequest" in hole) return hole.illusoryImageMoveRequest;
   if ("attachedMonsterReachRequest" in hole)
     return hole.attachedMonsterReachRequest;
   return "mountReachRequest" in hole ? hole.mountReachRequest : undefined;

@@ -1073,6 +1073,7 @@ export function spellAreaChoiceHole(
           | "sunlightEmission"
           | "soundlessArea"
           | "movementCostArea"
+          | "illusoryImage"
           | "magicSuppressionEmanation"
           | "magicSuppressionOngoingSpellEffect"
           | "persistentAreaSaveDamage"
@@ -1096,7 +1097,8 @@ export function spellAreaChoiceHole(
     label: `Spell area`,
     sourceProcedureRef: invocation.sourceProcedureRef,
     area:
-      invocation.procedure === "creatureTypeWardedArea"
+      invocation.procedure === "creatureTypeWardedArea" ||
+      invocation.procedure === "illusoryImage"
         ? { ...invocation.targeting, rangeFeet: invocation.rangeFeet }
         : invocation.targeting,
     ...(spellAreaNeedsCasterSight(invocation, chosenBy)
@@ -1110,9 +1112,10 @@ export function spellAreaChoiceHole(
 
 /**
  * Whether the caster picks a point or a space that it must see: Call Lightning
- * "at a point you can see", Black Tentacles "on ground that you can see",
- * Guardian of Faith "in an unoccupied space that you can see". A glyph centers
- * its spell on the creature that triggered it, and nobody picks.
+ * "at a point you can see", Major Image "at a spot that you can see", Black
+ * Tentacles "on ground that you can see", Guardian of Faith "in an unoccupied
+ * space that you can see". A glyph centers its spell on the creature that
+ * triggered it, and nobody picks.
  */
 export function spellAreaNeedsCasterSight(
   invocation: Parameters<typeof spellAreaChoiceHole>[0],
@@ -1121,6 +1124,7 @@ export function spellAreaNeedsCasterSight(
   return (
     invocation.procedure === "repeatableAreaSaveDamage" ||
     invocation.procedure === "creatureTypeWardedArea" ||
+    invocation.procedure === "illusoryImage" ||
     invocation.targeting.kind === "unoccupiedSpaceOriginEmanation" ||
     (invocation.targeting.kind === "pointOriginGroundSquare" &&
       chosenBy === "caster")
@@ -1138,6 +1142,7 @@ export function spellAreaChoiceHoleId(
         | "sunlightEmission"
         | "soundlessArea"
         | "movementCostArea"
+        | "illusoryImage"
         | "magicSuppressionEmanation"
         | "magicSuppressionOngoingSpellEffect"
         | "persistentAreaSaveDamage"

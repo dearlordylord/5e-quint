@@ -190,6 +190,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportLightExposure: true,
   reportCreatureTypeWardedAreaOccupants: true,
   reportSoundlessAreaOccupants: true,
+  reportIllusoryImageDiscerners: true,
   endPersistentAreaSaveDamageForEnvironment: true,
   endBurningForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,
@@ -255,6 +256,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   // The phantasm is in the target's mind, but the caster has to be there.
   dealPhantasmDamage: false,
   orderSummonedCreatures: false,
+  moveIllusoryImage: false,
   replaceSelfTransformationMode: false,
   executeCompelledGrovel: false,
   executeCompelledDrop: false,

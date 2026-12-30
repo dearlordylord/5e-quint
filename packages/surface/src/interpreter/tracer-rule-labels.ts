@@ -498,6 +498,8 @@ export function describeAreaOrigin(
       return `origin: point within ${describeAttachmentRange(range, rangeOrigin)}`;
     case "point_or_object_within_range":
       return `origin: point, or object ${o.objectTargetRelation.replaceAll("_", " ")}, within ${describeAttachmentRange(range, rangeOrigin)}`;
+    case "visible_point_within_range":
+      return `origin: visible point within ${describeAttachmentRange(range, rangeOrigin)}`;
     case "on_primary_target":
       return "origin: primary target";
     case "on_attached_creature":

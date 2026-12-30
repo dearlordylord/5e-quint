@@ -17,6 +17,7 @@ import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type {
   SpellBonusActionStandardAction,
+  IllusoryImageActiveEffect,
   PhantasmActiveEffect,
   WoundActiveEffect,
 } from "../active-effect/types.ts";
@@ -127,6 +128,7 @@ import {
 import {
   escapeSpellRestraintAbilityCheckHoleKey,
   stanchWoundAbilityCheckHoleKey,
+  studyIllusoryImageAbilityCheckHoleKey,
   studyPhantasmAbilityCheckHoleKey,
 } from "./selected-effect-hole-key.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
@@ -394,17 +396,41 @@ export function studyPhantasmSkillCheck(
   actorId: CombatantId,
   phantasm: PhantasmActiveEffect,
 ): BattleSkillCheck {
-  const { sourceCombatantId, sourceProcedureRef, disbeliefCheck } = phantasm;
-  // Admission requires the caster's spell save DC, and the caster of a spell
-  // that lasts with its Concentration is still in the battle.
+  return studyIllusionSkillCheck(state, actorId, phantasm, {
+    studied: "phantasm",
+    key: studyPhantasmAbilityCheckHoleKey(phantasm.effectRef),
+  });
+}
+
+/** The check that a creature's Study action makes to see through an image. */
+export function studyIllusoryImageSkillCheck(
+  state: BattleState,
+  actorId: CombatantId,
+  image: IllusoryImageActiveEffect,
+): BattleSkillCheck {
+  return studyIllusionSkillCheck(state, actorId, image, {
+    studied: "image",
+    key: studyIllusoryImageAbilityCheckHoleKey(image.effectRef),
+  });
+}
+
+function studyIllusionSkillCheck(
+  state: BattleState,
+  actorId: CombatantId,
+  illusion: PhantasmActiveEffect | IllusoryImageActiveEffect,
+  hole: { readonly studied: "phantasm" | "image"; readonly key: string },
+): BattleSkillCheck {
+  const { sourceCombatantId, sourceProcedureRef, disbeliefCheck } = illusion;
+  // Admission requires the caster's spell save DC, and the caster is still in
+  // the battle: a phantasm lasts with its Concentration, and an image is its
+  // own effect.
   const dc =
     spellSaveDcForCaster(state, sourceCombatantId, sourceProcedureRef) ??
     difficultyClass(1);
-  const key = studyPhantasmAbilityCheckHoleKey(phantasm.effectRef);
   return skillCheck(state, actorId, disbeliefCheck, {
-    holeInstanceKey: holeInstanceKey(key),
-    holeId: holeId(key),
-    label: `Study phantasm check (DC ${dc})`,
+    holeInstanceKey: holeInstanceKey(hole.key),
+    holeId: holeId(hole.key),
+    label: `Study ${hole.studied} check (DC ${dc})`,
     dc,
   });
 }

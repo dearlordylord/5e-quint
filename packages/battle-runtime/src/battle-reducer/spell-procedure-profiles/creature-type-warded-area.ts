@@ -44,7 +44,7 @@ import type {
 import type { CombatantId } from "../../identity.ts";
 import { timeSpanAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
-import { casterSeesPoint } from "../caster-sight.ts";
+import { casterSeesPoint, spellSpotOutOfReachReason } from "../caster-sight.ts";
 import {
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
@@ -331,8 +331,11 @@ function resolveCreatureTypeWardedArea(
     );
   }
   const invalidReason =
-    wardPointInvalidReason(areaChoice, input.invocation) ??
-    wardedAreaChoiceInvalidReason(state, areaChoice, input.invocation);
+    spellSpotOutOfReachReason(
+      "The point the warded area is centered on",
+      areaChoice.casterSightFacts,
+      input.invocation.rangeFeet,
+    ) ?? wardedAreaChoiceInvalidReason(state, areaChoice, input.invocation);
   if (invalidReason !== undefined) {
     return invalidResult(state, "invalidFill", invalidReason);
   }
@@ -348,20 +351,6 @@ function resolveCreatureTypeWardedArea(
         input.invocation,
       ),
   });
-}
-
-// RAW: .references/srd-5.2.1/spells.md, "Magic Circle" ("Range: 10 feet") and
-// "A Clear Path to the Target".
-function wardPointInvalidReason(
-  { casterSightFacts }: BattleCreatureTypeWardedAreaChoice,
-  { rangeFeet }: Pick<CreatureTypeWardedAreaInvocation, "rangeFeet">,
-): string | undefined {
-  if (casterSightFacts.distanceFeet > rangeFeet) {
-    return `The point the warded area is centered on must be within ${rangeFeet} feet of the caster.`;
-  }
-  return casterSightFacts.cover === "total"
-    ? "The point the warded area is centered on can't be behind Total Cover."
-    : undefined;
 }
 
 function wardedAreaChoiceInvalidReason(

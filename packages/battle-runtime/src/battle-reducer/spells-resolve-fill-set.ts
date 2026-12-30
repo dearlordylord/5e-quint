@@ -448,6 +448,7 @@ const SPELL_AREA_CHOICE_PROCEDURES = [
   "sunlightEmission",
   "soundlessArea",
   "movementCostArea",
+  "illusoryImage",
   "magicSuppressionEmanation",
   "persistentAreaSaveDamage",
   "areaMovementDistanceDamage",

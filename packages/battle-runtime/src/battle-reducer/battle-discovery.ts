@@ -151,6 +151,7 @@ import {
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
   stanchWoundSkillCheck,
+  studyIllusoryImageSkillCheck,
   studyPhantasmSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
@@ -268,6 +269,8 @@ import { creatureTypeWardedAreaCrossingSaveHoles } from "./creature-type-warded-
 import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
 import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
 import { soundlessAreas } from "./soundless-area.ts";
+import { creatureIsFooledByImage, illusoryImages } from "./illusory-image.ts";
+import { illusoryImageMoveFactsHole } from "./illusory-image-commands.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -914,6 +917,7 @@ function discoverBattleActsWithoutRouteEvents(
     ...reportCreatureTypeWardedAreaOccupantsActs(state, actorId),
     ...creatureTypeWardedAreaCrossingSaveActs(state),
     ...reportSoundlessAreaOccupantsActs(state, actorId),
+    ...reportIllusoryImageDiscernersActs(state, actorId),
     ...persistentAreaReportActs(state, battleObserverSenses),
   ];
   const acts: BattleActDiscoveryCandidate[] = [
@@ -940,6 +944,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   acts.push(...dealPhantasmDamageActs(state, actorId));
   acts.push(...orderSummonedCreaturesActs(state, actorId));
+  acts.push(...moveIllusoryImageActs(state, actorId));
   appendOrdinaryAttackActs(state, actorId, acts);
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
@@ -1054,7 +1059,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
-  acts.push(...studyPhantasmActs(state, actorId));
+  acts.push(...studyIllusionActs(state, actorId));
   acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
   acts.push(...endMistCloudFormActs(state, actorId));
@@ -1697,6 +1702,23 @@ function reportSoundlessAreaOccupantsActs(
       effectOwnerId: area.sourceCombatantId,
       effectRef: area.effectRef,
       insideIds: area.insideIds,
+    },
+    initialHoles: [],
+  }));
+}
+
+function reportIllusoryImageDiscernersActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return illusoryImages(state).map((image) => ({
+    subject: {
+      tag: "runtimeCommand" as const,
+      actorId,
+      command: "reportIllusoryImageDiscerners" as const,
+      effectOwnerId: image.sourceCombatantId,
+      effectRef: image.effectRef,
+      discernedByIds: image.discernedByIds,
     },
     initialHoles: [],
   }));
@@ -2872,8 +2894,8 @@ function stanchWoundActs(
   );
 }
 
-/** The actor's Study action to see through a phantasm it perceives. */
-function studyPhantasmActs(
+/** The actor's Study actions to see through the illusions that fool it. */
+function studyIllusionActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
@@ -2885,15 +2907,58 @@ function studyPhantasmActs(
   ) {
     return [];
   }
-  return perceivedPhantasms(state, actor).map((phantasm) => ({
-    subject: {
-      tag: "action" as const,
-      actorId,
-      action: "studyPhantasm" as const,
-      effectRef: phantasm.effectRef,
-    },
-    initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
-  }));
+  return [
+    ...perceivedPhantasms(state, actor).map((phantasm) => ({
+      subject: {
+        tag: "action" as const,
+        actorId,
+        action: "studyPhantasm" as const,
+        effectRef: phantasm.effectRef,
+      },
+      initialHoles: [studyPhantasmSkillCheck(state, actorId, phantasm).hole],
+    })),
+    ...illusoryImages(state)
+      .filter((image) => creatureIsFooledByImage(image, actorId))
+      .map((image) => ({
+        subject: {
+          tag: "action" as const,
+          actorId,
+          action: "studyIllusoryImage" as const,
+          effectOwnerId: image.sourceCombatantId,
+          effectRef: image.effectRef,
+        },
+        initialHoles: [
+          studyIllusoryImageSkillCheck(state, actorId, image).hole,
+        ],
+      })),
+  ];
+}
+
+/** The Magic action with which the actor moves an image of its own. */
+function moveIllusoryImageActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  if (
+    !combatantCanTakeActions(state, actor) ||
+    !canSpendAction(state.currentTurnResources, "magic") ||
+    combatantInsideActiveMagicSuppressionEmanation(state, actorId)
+  ) {
+    return [];
+  }
+  return illusoryImages(state)
+    .filter((image) => image.sourceCombatantId === actorId)
+    .map((image) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "moveIllusoryImage" as const,
+        areaId: image.areaId,
+        effectRef: image.effectRef,
+      },
+      initialHoles: [illusoryImageMoveFactsHole(image)],
+    }));
 }
 
 /** The damage the actor's phantasms can deal on its turn, which costs nothing. */

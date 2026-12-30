@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "ca11aed6ef1334cfbefc7478c14aec551521c1f054de7d601dff06ea8f43282d"
+        "sha256": "9f79d64c3a3dcd8aa820d155c212f246a42ccc9f4fe727189b09ae5ccb3547e3"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "5013bfbca73eb70123ab1891e648555608472d6c4e6dfa597d32be734930e31c"
+        "sha256": "37c859d07944e69442346773d10971407147b239b190c8f9ebfb586652d5d70b"
       }
     ]
   },
@@ -114,6 +114,7 @@
     "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
     "BATTLE.SPELL.PHANTASM",
     "BATTLE.SPELL.SOUNDLESS_AREA",
+    "BATTLE.SPELL.ILLUSORY_IMAGE",
     "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
     "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
     "BATTLE.SPELL.MOVEMENT_COST_AREA"
@@ -195,6 +196,7 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.ILLUSORY_IMAGE",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
       "BATTLE.SPELL.MOVEMENT_COST_AREA"
@@ -275,6 +277,7 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.ILLUSORY_IMAGE",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
       "BATTLE.SPELL.MOVEMENT_COST_AREA"
@@ -355,6 +358,7 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.ILLUSORY_IMAGE",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
       "BATTLE.SPELL.MOVEMENT_COST_AREA"
@@ -469,6 +473,7 @@
       "BATTLE.SPELL.SUNLIGHT_EMISSION_LIFECYCLE",
       "BATTLE.SPELL.PHANTASM",
       "BATTLE.SPELL.SOUNDLESS_AREA",
+      "BATTLE.SPELL.ILLUSORY_IMAGE",
       "BATTLE.SPELL.CREATURE_TYPE_WARDED_AREA",
       "BATTLE.SPELL.TURN_END_ETHEREAL_PHASE",
       "BATTLE.SPELL.MOVEMENT_COST_AREA"
@@ -654,6 +659,8 @@
     "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts",
     "packages/battle-runtime/src/battle-reducer/healing-dice.ts",
+    "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+    "packages/battle-runtime/src/battle-reducer/illusory-image.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts",
@@ -714,6 +721,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/enclosing-barrier.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/granted-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/illusory-image.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/levitated-creature.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.ts",
@@ -772,7 +780,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
     "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts",
     "packages/battle-runtime/src/battle-reducer/statblock.ts",
-    "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+    "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
     "packages/battle-runtime/src/battle-reducer/suggested-activity.ts",
     "packages/battle-runtime/src/battle-reducer/sunlight-and-darkness.ts",
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
@@ -808,6 +816,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
@@ -893,6 +902,8 @@
     "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
     "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+    "packages/battle-runtime/src/illusory-image.mbt.test.ts",
+    "packages/battle-runtime/src/illusory-image.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts",
@@ -967,6 +978,7 @@
     "packages/battle-runtime/src/unit-profile-admission-insect-plague-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-levitate.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts",
@@ -1017,6 +1029,7 @@
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-illusory-image.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
@@ -1048,13 +1061,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 167,
+      "semanticCore": 168,
       "bridge": 4,
       "mbtFixture": 6,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 189
+      "totalResolvedOwnerPaths": 190
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1202,6 +1215,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-enclosing-barrier.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-mist-cloud-form.qnt",
@@ -1301,10 +1315,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 87,
-    "sourceOrPure": 357,
-    "parityOrFixture": 162,
-    "qntFixtureSpec": 46,
+    "obligationCount": 88,
+    "sourceOrPure": 361,
+    "parityOrFixture": 165,
+    "qntFixtureSpec": 47,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

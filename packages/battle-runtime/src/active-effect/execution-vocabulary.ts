@@ -135,6 +135,7 @@ type BattleOngoingSpellActiveEffectKind =
   | "condition"
   | "creatureTypeWardedArea"
   | "soundlessArea"
+  | "illusoryImage"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 
 type BattleSpellIlluminationEmitterRef = {

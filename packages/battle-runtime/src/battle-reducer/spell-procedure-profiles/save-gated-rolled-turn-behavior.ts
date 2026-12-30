@@ -7,7 +7,6 @@
 // of each. This file casts the spell. rolled-turn-behavior.ts reads the effect
 // and turn-boundary-lifecycle.ts asks for its rolls and saves.
 
-import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import {
   movementFeet,
   PositiveInteger,
@@ -77,6 +76,7 @@ import {
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import {
+  sameStructure,
   combineSpellProcedureValidations,
   isSpellCanonicalDurationValue,
   spellDefinitionPointRangeFeet,
@@ -126,10 +126,6 @@ function issue(
     mechanicsPath,
     message: `Unsupported rolled turn behavior fact: ${failedFact}.`,
   };
-}
-
-function sameStructure(left: unknown, right: unknown): boolean {
-  return canonicalStructuralKey(left) === canonicalStructuralKey(right);
 }
 
 function failedSaveEffects(phase: SaveGatePhase): readonly EffectAtom[] {

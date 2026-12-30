@@ -35,6 +35,21 @@ function casterSenses(
   return combatantSenses(state, caster.combatantId, battleObserverSenses);
 }
 /**
+ * Why the caster can't target a spot with a spell, or undefined when it can.
+ * RAW: .references/srd-5.2.1/spells.md, "Range" and "A Clear Path to the
+ * Target" ("it can't be behind Total Cover").
+ */
+export function spellSpotOutOfReachReason(
+  spot: string,
+  { cover, distanceFeet }: ObserverSightSpatialFacts,
+  rangeFeet: number,
+): string | undefined {
+  if (distanceFeet > rangeFeet) {
+    return `${spot} must be within ${rangeFeet} feet of the caster.`;
+  }
+  return cover === "total" ? `${spot} can't be behind Total Cover.` : undefined;
+}
+/**
  * Whether the caster sees a point it chooses: its own conditions and senses,
  * with the table's facts about the point. A point is never Invisible or
  * hidden. Range, cover from the spell and where the point lies stay the

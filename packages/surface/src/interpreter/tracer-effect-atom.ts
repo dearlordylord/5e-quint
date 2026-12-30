@@ -127,6 +127,7 @@ export function traceEffectAtom(
       "conditional_by_current_hp",
       "kill_target",
       "end_current_effect",
+      "creature_discerns_illusion",
       "effect_end_target_state",
       "repeat_save_for_condition",
       "repeat_save_counter",

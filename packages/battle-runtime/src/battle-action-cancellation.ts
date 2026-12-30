@@ -162,6 +162,7 @@ const CANCELLABLE_COMMANDS = {
   grantedAreaSaveDamageAction: true,
   dealPhantasmDamage: true,
   orderSummonedCreatures: true,
+  moveIllusoryImage: true,
   interactWithObject: true,
   linkedDefenseResistanceDamageShareSeparation: true,
   movableZoneRam: true,
@@ -182,6 +183,7 @@ const CANCELLABLE_COMMANDS = {
   reportCreatureTypeWardedAreaOccupants: false,
   creatureTypeWardedAreaCrossingSave: false,
   reportSoundlessAreaOccupants: false,
+  reportIllusoryImageDiscerners: false,
   creatureFalls: false,
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,
@@ -249,6 +251,8 @@ type CreatureFieldOf<Act> = Act extends unknown
 const CREATURE_FIELDS = {
   actorId: "own",
   companionId: "own",
+  // The act is aimed at the effect, not at the creature that keeps it up.
+  effectOwnerId: "own",
   familiarId: "own",
   mountId: "own",
   targetId: "target",

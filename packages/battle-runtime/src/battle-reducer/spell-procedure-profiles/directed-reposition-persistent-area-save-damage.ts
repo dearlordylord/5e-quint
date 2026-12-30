@@ -298,6 +298,7 @@ function movablePersistentAreaOperationRole(
       "on_attached_spends_action",
       "on_affected_creature_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,
