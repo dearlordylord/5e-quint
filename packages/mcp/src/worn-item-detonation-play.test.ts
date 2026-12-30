@@ -372,8 +372,16 @@ describe.each(SURFACES)(
               : await table.call("resolve_battle_act", {
                   subject: endTurn?.subject,
                 });
-          const { refused } = await table.call("end_battle", {});
-          expect([ended.refused, refused]).toEqual([true, true]);
+          expect(ended.refused).toBe(true);
+          // While the act is open, a ChatGPT host has no key for another one.
+          expect(ended.text).toContain(
+            surface === "chatgpt"
+              ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
+              : "BATTLE_FILLS_PENDING",
+          );
+          const ending = await table.call("end_battle", {});
+          expect(ending.refused).toBe(true);
+          expect(ending.text).toContain("BATTLE_FILLS_PENDING");
         };
 
         // A ChatGPT host selects the act before its first question.

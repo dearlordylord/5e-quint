@@ -10247,6 +10247,12 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/worn-item-detonation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/shared-algebras/src/thrown-detonation-algebra.test.ts"
         },
@@ -10270,9 +10276,10 @@
       "profiles": ["magic-item.worn-thrown-detonation"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
+        "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt"
       ],
-      "reason": "The wearer of an admitted item spends the Magic action and any number of the charges it has left to throw them together, and the charges never return. The table places the Sphere within the range the item prints and names every creature and object in it. Each creature saves against the printed DC, and one roll of the dice that the number of charges gives, up to the printed maximum, is dealt to all of them, half on a success. What each creature takes is worked out from the battle before any of the damage, then its own Concentration, damage reduction, 0 Hit Point choices and Reactions follow. Flammable objects that aren't worn or carried burn. An item on the ground, a Wild Shape form, an Antimagic Field and an item without charges offer no throw.",
+      "reason": "The wearer of an admitted item spends the Magic action and any number of the charges it has left to throw them together, and the charges never return. The table places the Sphere within the range the item prints and names every creature and object in it. Each creature saves against the printed DC, and one roll of the dice that the number of charges gives, up to the printed maximum, is dealt to all of them, half on a success. What each creature takes is worked out from the battle before any of the damage, then its own Concentration, damage reduction, 0 Hit Point choices and Reactions follow. Flammable objects that aren't worn or carried burn. An item on the ground, a Wild Shape form, Gaseous Form, an Antimagic Field and an item without charges offer no throw. The detonation reaches no creature inside an Antimagic Field or past the barrier of a Resilient Sphere.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/shared-algebras/src/thrown-detonation-algebra.ts",
@@ -20543,6 +20550,12 @@
       "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-detonation-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Random rounds of a wearer who throws any number of the charges left at any of the creatures near it, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the wearer or on another creature, checked against the detonation model through the throws that the battle offers, the creatures each one lists, and every creature's Hit Points.",
+      "obligationIds": ["BATTLE.ITEM.WORN_THROWN_DETONATION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-worn-item-detonation.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "Owns when a character qualifies for a new class: a score of at least 13 in the primary ability of the new class and of every current class, with the either-or and both-of primary abilities.",

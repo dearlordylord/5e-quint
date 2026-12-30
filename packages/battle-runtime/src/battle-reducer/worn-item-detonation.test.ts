@@ -7,44 +7,24 @@
 // time. When you do so, increase the damage of the Fireball by 1d6 for each bead
 // after the first (maximum 12d6)."
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import {
-  DieRollResult,
-  DifficultyClass,
-  OwnedItemInstanceIdSchema,
-  movementFeet,
-  resourceCount,
-} from "@dnd/shared/types";
+import { DieRollResult, movementFeet, resourceCount } from "@dnd/shared/types";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import {
-  wornItemThrownDetonation,
-  type WornItem,
-} from "@dnd/shared-algebras/worn-item-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
-  magicSuppressionEmanationEffectTemplateForTest,
-  magicSuppressionEmanationMembershipForTest,
-} from "../antimagic-field.test-support.ts";
-import {
-  battleAreaId,
-  battleId,
   battleObjectId,
   battleProcedureExecutionRefForTest,
-  battleStateWithAllocatedEffectForTest,
   battleTablePositionId,
-  characterSeed,
   combatantId,
   damageRollFillWithGroups,
   evasionFeature,
   findHole,
   goblinId,
+  rageResource,
   resolveBattleSubject,
-  savingThrowOutcomeFill,
   spellRecord,
-  startBattleSessionRight,
   statBlockCatalog,
-  statBlockCreatureInit,
   supportedBattleUnitRef,
   targetFill,
   unitFeatureDecisionFill,
@@ -57,11 +37,8 @@ import {
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
 } from "../battle-runtime-transaction.ts";
-import type {
-  BattleFill,
-  BattleHole,
-  BattleState,
-} from "../battle-state-execution.ts";
+import type { BattleFill, BattleState } from "../battle-state-execution.ts";
+import { begun, openedPlay, turnEnded } from "../battle-play.test-support.ts";
 import { battleTable } from "../battle-table.test-support.ts";
 import {
   BattleHoleSchema,
@@ -77,122 +54,24 @@ import { withMistCloudForm } from "../gaseous-form.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
-
-const throwerId = combatantId("bead-thrower");
-const nearId = combatantId("bead-near");
-const farId = combatantId("bead-far");
-const instanceId = OwnedItemInstanceIdSchema.make("necklace:worn");
-
-type Seed = Omit<
-  Partial<Parameters<typeof characterSeed>[0]>,
-  "combatantId" | "selectedLoadout"
->;
-
-const necklace = (beads: number): WornItem => ({
+import {
+  throwerId,
+  nearId,
+  farId,
   instanceId,
-  unitId: unitId("magic_item_necklace_of_fireballs"),
-  benefits: [
-    {
-      kind: "thrownDetonation",
-      detonation: {
-        throwRangeFeet: movementFeet(60),
-        radiusFeet: movementFeet(20),
-        save: { ability: "dex", dc: DifficultyClass.make(15) },
-        damage: {
-          damageType: "fire",
-          dieSize: 6,
-          dice: 8,
-          dicePerFurtherCharge: 1,
-          maximumDice: 12,
-        },
-      },
-      remaining: resourceCount(beads),
-    },
-  ],
-});
-
-function necklaceSession({
-  beads = 3,
-  thrower = {},
-  near = {},
-  statBlocks = [],
-}: {
-  readonly beads?: number;
-  readonly thrower?: Seed;
-  readonly near?: Seed;
-  readonly statBlocks?: readonly Parameters<typeof statBlockCreatureInit>[0][];
-} = {}): BattleRuntimeSession {
-  const other = { initiative: 10, currentHp: 60, maxHp: 60 };
-  return startBattleSessionRight({
-    battleId: battleId("battle:necklace-of-fireballs"),
-    combatants: [
-      characterSeed({
-        initiative: 20,
-        attack: null,
-        ...thrower,
-        combatantId: throwerId,
-        selectedLoadout: { wornItems: [necklace(beads)] },
-      }),
-      characterSeed({ ...other, ...near, combatantId: nearId }),
-      characterSeed({ ...other, initiative: 5, combatantId: farId }),
-      ...statBlocks.map(statBlockCreatureInit),
-    ],
-  });
-}
-
-/** The offered throws, one for each number of beads. */
-function throws(session: BattleRuntimeSession) {
-  return discoverBattleActs(session).flatMap(({ subject, initialHoles }) =>
-    subject.tag === "runtimeCommand" &&
-    subject.command === "throwWornItemCharges"
-      ? [{ subject, hole: findHole(initialHoles, "savingThrowOutcome") }]
-      : [],
-  );
-}
-
-function throwOf(session: BattleRuntimeSession, charges = 1) {
-  const act = throws(session).find(
-    ({ subject }) => Number(subject.charges) === charges,
-  );
-  if (act === undefined)
-    throw new Error(`Expected a throw of ${charges} beads.`);
-  return act;
-}
-
-type SaveFill = ReturnType<typeof savingThrowOutcomeFill>;
-type Ignition = Extract<
-  NonNullable<Extract<SaveFill["value"], { readonly area: object }>["area"]>,
-  { readonly kind: "pointOriginSphereSaveDamageArea" }
->["objectIgnitionFacts"][number];
-
-/** The table's creatures in the area, by whether each one saved. */
-function areaFill(
-  hole: BattleHole,
-  saved: readonly (readonly [CombatantId, boolean])[],
-  objectIgnitionFacts: readonly Ignition[] = [],
-): SaveFill {
-  const { value, ...fill } = savingThrowOutcomeFill(
-    hole,
-    saved.map(([targetId, succeeded]) => ({
-      targetId,
-      succeeded,
-      withoutRoll: true as const,
-    })),
-  );
-  return {
-    ...fill,
-    value: {
-      area: {
-        kind: "pointOriginSphereSaveDamageArea",
-        originAnchor: { kind: "tableSelectedPoint" },
-        affectedTargetIds: saved.map(([targetId]) => targetId),
-        objectIgnitionFacts,
-      },
-      outcomes: value.outcomes,
-    },
-  };
-}
+  necklace,
+  necklaceSession,
+  throws,
+  throwOf,
+  areaFill,
+  damageTo,
+  beadsLeft,
+  withEffect,
+  withAntimagicField,
+  type SaveFill,
+} from "./worn-item-detonation.test-support.ts";
 
 const ones = (count: number) => [Array.from({ length: count }, () => 1)];
 const sixes = (count: number) => [Array.from({ length: count }, () => 6)];
@@ -253,23 +132,6 @@ function settledState({
   return result.session.state;
 }
 
-function damageTo(
-  before: BattleRuntimeSession,
-  after: BattleState,
-  id: CombatantId,
-) {
-  return requireCombatant(before.state, id).hp - requireCombatant(after, id).hp;
-}
-
-function beadsLeft(state: BattleState) {
-  const thrower = state.combatants.get(throwerId);
-  if (!isCharacterBattleCreatureState(thrower))
-    throw new Error("Expected the necklace's wearer.");
-  const [item] = thrower.origin.selectedLoadout.wornItems ?? [];
-  if (item === undefined) throw new Error("Expected the necklace.");
-  return Number(wornItemThrownDetonation(item)?.remaining ?? 0);
-}
-
 function withCombatant(
   session: BattleRuntimeSession,
   id: CombatantId,
@@ -282,36 +144,6 @@ function withCombatant(
       ...changes,
     }),
   });
-}
-
-function withEffect(
-  session: BattleRuntimeSession,
-  ownerId: CombatantId,
-  effect: Parameters<typeof battleStateWithAllocatedEffectForTest>[0]["effect"],
-) {
-  return battleRuntimeSessionWithState(
-    session,
-    battleStateWithAllocatedEffectForTest({
-      state: session.state,
-      ownerId,
-      effect,
-    }),
-  );
-}
-
-function withAntimagicField(session: BattleRuntimeSession, id: CombatantId) {
-  return withEffect(
-    session,
-    id,
-    magicSuppressionEmanationEffectTemplateForTest({
-      areaId: battleAreaId("necklace:antimagic"),
-      aura: magicSuppressionEmanationMembershipForTest({
-        sourceCombatantId: id,
-        originIncluded: true,
-        nonOriginCombatantIds: [],
-      }),
-    }),
-  );
 }
 
 describe("a Necklace of Fireballs", () => {
@@ -558,6 +390,17 @@ test("a Rakshasa in the battle leaves a question that a host can read", () => {
       hole,
     ),
   ).toMatchObject({ targetAutomaticSuccesses: [goblinId] });
+  const { value, ...fill } = areaFill(hole, [[goblinId, false]]);
+  const rolled = value.outcomes.map(({ targetId, succeeded }) => ({
+    targetId,
+    succeeded,
+    d20TestRoll: { tag: "single" as const, naturalD20: DieRollResult(3) },
+  }));
+  expect(
+    refusal(session, [
+      { ...fill, value: { ...value, outcomes: rolled } } as SaveFill,
+    ]),
+  ).toContain("automatically succeeds on this saving throw");
 });
 
 // classes.md, "Evasion": "When you're subjected to an effect that allows you to
@@ -712,6 +555,41 @@ describe("what the detonation's damage asks", () => {
     expect(requireCombatant(state, farId).concentration).not.toBeNull();
   });
 
+  // playing-the-game.md, "Damage against Multiple Targets": "roll the damage once
+  // for all the targets". Everybody takes it at once (ASSUMPTIONS A169).
+  test("a protection that lapses with one creature's Concentration still counts for another", () => {
+    const { effectKind: _spell, ...held } = concentrating.concentration;
+    const session = withEffect(
+      withCombatant(necklaceSession(), nearId, concentrating),
+      farId,
+      {
+        ...held,
+        kind: "damageResistance",
+        sourceCombatantId: nearId,
+        damageType: "fire",
+        expiresAt: { kind: "concentration", combatantId: nearId },
+      },
+    );
+    const { table, subject, damage } = thrown(session, [
+      [nearId, false],
+      [farId, false],
+    ]);
+    const save = table.hole(
+      table.answer(subject, damageRollFillWithGroups(damage, sixes(8))),
+      "concentrationSavingThrow",
+    );
+    const state = settledState(
+      table.tryAnswer(subject, {
+        kind: "concentrationSavingThrow",
+        holeId: save.holeId,
+        value: { succeeded: false, withoutRoll: true },
+      }),
+    );
+    expect(requireCombatant(state, farId).activeEffects).toEqual([]);
+    expect(damageTo(session, state, nearId)).toBe(48);
+    expect(damageTo(session, state, farId)).toBe(24);
+  });
+
   test("the thrower's penalty comes off the one roll, and a creature's own reduction off its share", () => {
     const reduced = withEffect(
       withEffect(necklaceSession(), throwerId, {
@@ -753,6 +631,9 @@ describe("what the detonation's damage asks", () => {
     );
     expect(damageTo(reduced, state, nearId)).toBe(36);
     expect(damageTo(reduced, state, farId)).toBe(20);
+    expect(requireCombatant(state, nearId).activeEffects).toMatchObject([
+      { kind: "spellDamageReduction", usedThisTurn: true },
+    ]);
   });
 
   test("a creature that would fall can use what keeps it up", () => {
@@ -969,6 +850,60 @@ describe("what the detonation's damage asks", () => {
     expect(damageTo(session, declined.session.state, nearId)).toBe(8);
     expect(beadsLeft(declined.session.state)).toBe(2);
   });
+});
+
+// classes.md, "Rage": "you can extend the Rage for another round by doing one of
+// the following", "Force an enemy to make a saving throw."
+test("a throw that forces an enemy's save keeps a Rage going", () => {
+  let play = openedPlay(
+    necklaceSession({
+      thrower: {
+        classLevels: [{ className: "barbarian", level: 1 }],
+        resources: [rageResource()],
+        characterUnitRefs: [
+          supportedBattleUnitRef(unitLibrary.requireUnit("barbarian_rage")),
+        ],
+      },
+    }),
+  );
+  const rage = discoverBattleActs(play.session).find(
+    ({ subject }) => subject.tag === "unitFeature",
+  );
+  if (rage === undefined) throw new Error("Expected Rage.");
+  play = begun(play, rage);
+  do play = turnEnded(play);
+  while (currentActorId(play.session.state) !== throwerId);
+  const { session } = play;
+
+  const { hole } = throwOf(session);
+  expect(hole).toMatchObject({
+    relationshipFactRequest: {
+      kind: "savingThrowTargetIsEnemy",
+      actorId: throwerId,
+    },
+  });
+  const saved = [
+    [nearId, false],
+    [farId, true],
+  ] as const;
+  const { relationshipFacts, ...unrelated } = areaFill(hole, saved);
+  expect(relationshipFacts).toHaveLength(2);
+  expect(refusal(session, [unrelated])).toBe(
+    "Relationship facts must answer the saving throw's request.",
+  );
+  const rageEnds = ({ combatants }: BattleState) =>
+    [
+      ...(combatants.get(throwerId)?.activeOngoingFeatureOccurrences.values() ??
+        []),
+    ].map(
+      (occurrence) =>
+        occurrence.kind === "roundExtended" && occurrence.expiresAt,
+    );
+  const ending = (round: number) => [{ combatantId: throwerId, round }];
+  expect(rageEnds(session.state)).toMatchObject(ending(2));
+  const after = settledState(thrown(session, saved).result);
+  expect(rageEnds(after)).toMatchObject(ending(3));
+  expect(beadsLeft(after)).toBe(2);
 });
 
 test("a saved battle needs the necklace's own procedure", () => {

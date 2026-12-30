@@ -22,7 +22,11 @@ module wornItemDetonationCoreExamples {
     magicActionAvailable: true,
   }
 
-  pure val creature: AreaCreature = { hitPoints: 40, insideAntimagic: false }
+  pure val creature: AreaCreature = {
+    hitPoints: 40,
+    insideAntimagic: false,
+    behindBarrier: false,
+  }
 
   pure def throwing(item_: ThrowingItem, count: int): ThrowResult =
     throwCharges(item_, beads, { count: count, distanceFeet: 60, rolled: 30 })
@@ -74,9 +78,13 @@ module wornItemDetonationCoreExamples {
     assert(afterDetonation(beads, 48, creature, 1) == { ...creature, hitPoints: 0 }),
   }
 
-  run test_antimagic_keeps_the_detonation_out = {
+  run test_antimagic_and_a_barrier_keep_the_detonation_out = {
     val shielded = { ...creature, insideAntimagic: true }
-    assert(afterDetonation(beads, 48, shielded, 1) == shielded)
+    val enclosed = { ...creature, behindBarrier: true }
+    all {
+      assert(afterDetonation(beads, 48, shielded, 1) == shielded),
+      assert(afterDetonation(beads, 48, enclosed, 1) == enclosed),
+    }
   }
 
   run test_only_loose_flammable_objects_burn = {
