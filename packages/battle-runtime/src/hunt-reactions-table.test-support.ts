@@ -687,7 +687,7 @@ export const person = (
 
 export const spells = (
   prepared: readonly string[],
-  spellLevel: 1 | 2 | 3 = 1,
+  spellLevel: 1 | 2 | 3 | 4 = 1,
   cantrips: readonly string[] = [],
   count = 2,
 ): Traits => ({

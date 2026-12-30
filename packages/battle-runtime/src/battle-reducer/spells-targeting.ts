@@ -922,14 +922,27 @@ function spellTargetListFactRequest(
     : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
 }
 
+/**
+ * Haste, Magic Missile, Enlarge/Reduce and Levitate, whose text needs a target
+ * "you can see". Resilient Sphere's doesn't: "a Large or smaller creature or
+ * object within range".
+ */
+const PROCEDURES_THAT_SEE_THEIR_TARGET = [
+  "compositeTargetBuffWithAftermath",
+  "repeatedDamageAllocation",
+  "creatureSizeIncrease",
+  "creatureSizeDecrease",
+  "controlledVerticalSuspension",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+
 /** The spells whose text says that their caster can see the target. */
 const spellTargetMustBeSeen = (
   invocation: BattleExecutableSpellInvocation,
 ): boolean =>
   ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
-  invocation.procedure === "compositeTargetBuffWithAftermath" ||
-  invocation.procedure === "repeatedDamageAllocation" ||
-  spellSavesOnlyUnwillingTargets(invocation) ||
+  PROCEDURES_THAT_SEE_THEIR_TARGET.some(
+    (procedure) => procedure === invocation.procedure,
+  ) ||
   spellSpeaksToItsTarget(invocation);
 
 /**
@@ -1327,15 +1340,15 @@ export function spellTargetRefusal(
     return "Total Cover prevents directly targeting this spell target.";
   return (
     spellTargetSightRefusal(state, actorId, targetId, invocation, facts) ??
-    // A leap's range is counted from the target before it.
-    (options?.attackOrigin === "previousTarget"
-      ? null
-      : spellTargetDistanceRefusal(actorId, targetId, invocation, facts)) ??
+    spellTargetDistanceRefusal(actorId, targetId, invocation, facts, options) ??
     otherwise
   );
 }
 
-/** Why the caster can't see the target that its spell needs to see, or null. */
+/**
+ * Why the caster can't see the target that its spell needs to see, or null. A
+ * target that the spell can't take at all is refused for that.
+ */
 function spellTargetSightRefusal(
   state: BattleState,
   actorId: CombatantId,
@@ -1343,7 +1356,8 @@ function spellTargetSightRefusal(
   invocation: BattleExecutableSpellInvocation,
   facts: readonly BattleTargetSpatialFact[],
 ): string | null {
-  return spellTargetMustBeSeen(invocation)
+  return spellTargetMustBeSeen(invocation) &&
+    spellTargetHasNonSpatialPrerequisites(state, actorId, targetId, invocation)
     ? spellTargetSightIssue(state, actorId, targetId, invocation, facts)
     : null;
 }
@@ -1354,8 +1368,8 @@ function spellTargetDistanceRefusal(
   targetId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
   facts: readonly BattleTargetSpatialFact[],
+  options: SpellTargetLegalityOptions = {},
 ): string | null {
-  const rangeFeet = spellTargetFarthestFeet(invocation);
   const fact = facts.find(
     (candidate) =>
       candidate.kind === "spellTarget" &&
@@ -1363,11 +1377,26 @@ function spellTargetDistanceRefusal(
       candidate.targetId === targetId,
   );
   return fact?.kind === "spellTarget" &&
-    fact.distanceFeet !== undefined &&
-    rangeFeet !== null &&
-    fact.distanceFeet > rangeFeet
-    ? `The spellTarget fact puts ${targetId} at ${fact.distanceFeet} feet, past the spell's range of ${rangeFeet} feet.`
+    statedDistanceIsPastRange(fact, invocation, options)
+    ? `The spellTarget fact puts ${targetId} at ${fact.distanceFeet} feet, past the spell's range of ${spellTargetFarthestFeet(invocation)} feet.`
     : null;
+}
+
+/** A leap's range is counted from the target before it, not from the caster. */
+function statedDistanceIsPastRange(
+  {
+    distanceFeet,
+  }: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+  invocation: BattleExecutableSpellInvocation,
+  { attackOrigin }: SpellTargetLegalityOptions,
+): boolean {
+  const rangeFeet = spellTargetFarthestFeet(invocation);
+  return (
+    attackOrigin !== "previousTarget" &&
+    distanceFeet !== undefined &&
+    rangeFeet !== null &&
+    distanceFeet > rangeFeet
+  );
 }
 
 function spellTargetNonDispositionAdmission(
@@ -1468,7 +1497,7 @@ export function spellTargetSpatialFactMatches(
 function spellTargetFactMatchesProcedureRange(
   fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
   invocation: BattleExecutableSpellInvocation,
-  { attackOrigin }: SpellTargetLegalityOptions,
+  options: SpellTargetLegalityOptions,
 ): boolean {
   if (
     spellAttackRequiresExactDistance(invocation) ||
@@ -1476,19 +1505,11 @@ function spellTargetFactMatchesProcedureRange(
   ) {
     return (
       fact.distanceFeet !== undefined &&
-      (attackOrigin === "previousTarget" ||
+      (options.attackOrigin === "previousTarget" ||
         fact.distanceFeet <= invocation.rangeFeet)
     );
   }
-  const rangeFeet = spellTargetFarthestFeet(invocation);
-  if (
-    attackOrigin !== "previousTarget" &&
-    rangeFeet !== null &&
-    fact.distanceFeet !== undefined &&
-    fact.distanceFeet > rangeFeet
-  ) {
-    return false;
-  }
+  if (statedDistanceIsPastRange(fact, invocation, options)) return false;
   return !(
     invocation.procedure === "directHitPointRestoration" &&
     invocation.targeting.kind === "pointOriginSphereTargetList"

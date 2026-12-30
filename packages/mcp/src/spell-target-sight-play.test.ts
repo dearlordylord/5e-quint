@@ -2,9 +2,14 @@
 // surfaces: what the question says, what is refused, and that the question
 // stays open for another target, also in a saved game. The rule itself is in
 // battle-runtime/src/spell-target-sight.test.ts.
-import { combatantId } from "@dnd/battle-runtime";
+import {
+  BattleProcedureExecutionRef,
+  CombatantId,
+  combatantId,
+} from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
+import { MovementFeet, movementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { withSightConditions } from "../../battle-runtime/src/creature-sight-cases.test-support.ts";
@@ -21,11 +26,11 @@ import { rollsSpellDamage } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Battle,
-  type Json,
   SURFACES,
   Table,
   casts,
 } from "./damage-reaction-table.test-support.ts";
+import { spellTargetFact } from "./spell-dialogue/target-facts.test-support.ts";
 
 const WIZARD = "wizard";
 const SKELETON = "skeleton";
@@ -36,12 +41,12 @@ const hasCreationHistory = (
   sheet: ReturnType<typeof characterSheet>["sheet"],
 ): sheet is CharacterSheet => sheet.build.development !== undefined;
 
-/** A created Wizard 5, a Skeleton and an Invisible Skeleton. */
+/** A created Wizard 8, a Skeleton and an Invisible Skeleton. */
 function wizardAndUnseenSkeleton(wizard: { blinded?: true } = {}): Battle {
   const caster = characterSheet({
     characterIdText: "character:wizard",
     combatantId: combatantId(WIZARD),
-    build: createClassLevelPathBuild(wizardLevelPathScenario, unitLibrary, 5),
+    build: createClassLevelPathBuild(wizardLevelPathScenario, unitLibrary, 8),
     initiative: 20,
     unitLibrary,
   });
@@ -63,8 +68,8 @@ function wizardAndUnseenSkeleton(wizard: { blinded?: true } = {}): Battle {
   };
 }
 
-const LIT = { hasSightLine: true, illumination: "brightLight" };
-const FOG = { ...LIT, obscuredBy: "heavyObscurement" };
+const LIT = { hasSightLine: true, illumination: "brightLight" } as const;
+const FOG = { ...LIT, obscuredBy: "heavyObscurement" } as const;
 
 const OpenedSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -73,6 +78,18 @@ const OpenedSchema = Schema.Struct({
         frontier: Schema.Struct({ holes: Schema.Array(JsonSchema) }),
       }),
     }),
+  }),
+});
+
+type Place = Parameters<typeof spellTargetFact>[2];
+const DartsSchema = Schema.Struct({
+  holeId: Schema.String,
+  allocationCount: Schema.Finite,
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: CombatantId,
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    rangeFeet: MovementFeet,
+    visibility: Schema.Literal("requiresSight"),
   }),
 });
 
@@ -106,19 +123,19 @@ async function aimsMagicMissile(
       sightFactsRequiredFor: [],
     },
   });
-  return (targetId: string, facts: Json = {}) =>
+  const { holeId, allocationCount, spellTargetSpatialFactRequest } =
+    Schema.decodeUnknownSync(DartsSchema)(darts);
+  return (targetId: string, facts: Place = {}) =>
     table.answer(missile.subject, {
       kind: "spellTargetAllocation",
-      holeId: darts?.holeId,
-      value: { allocations: [{ targetId, count: darts?.allocationCount }] },
+      holeId,
+      value: { allocations: [{ targetId, count: allocationCount }] },
       spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId: WIZARD,
-          targetId,
-          sourceProcedureRef: darts?.sourceProcedureRef,
-          ...facts,
-        },
+        spellTargetFact(
+          spellTargetSpatialFactRequest,
+          combatantId(targetId),
+          facts,
+        ),
       ],
     });
 }
@@ -141,17 +158,26 @@ describe.each(SURFACES)("Magic Missile on the %s surface", (surface) => {
       );
       expect(
         refusal(
-          await aims(SKELETON, { distanceFeet: 30, targetSightFacts: FOG }),
+          await aims(SKELETON, {
+            distanceFeet: movementFeet(30),
+            targetSightFacts: FOG,
+          }),
         ),
       ).toMatch(/can't see skeleton.*targetSightFacts/);
       await table.reopen();
       expect(
         refusal(
-          await aims(SKELETON, { distanceFeet: 125, targetSightFacts: LIT }),
+          await aims(SKELETON, {
+            distanceFeet: movementFeet(125),
+            targetSightFacts: LIT,
+          }),
         ),
       ).toMatch(/125 feet, past the spell's range of 120 feet/);
       const struck = await table.settle(
-        await aims(SKELETON, { distanceFeet: 30, targetSightFacts: LIT }),
+        await aims(SKELETON, {
+          distanceFeet: movementFeet(30),
+          targetSightFacts: LIT,
+        }),
         [rollsSpellDamage(1, 1, 1)],
       );
       expect(struck.operation.result.result?.tag).toBe("resolved");

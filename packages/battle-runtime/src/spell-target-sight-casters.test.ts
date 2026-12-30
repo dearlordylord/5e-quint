@@ -143,6 +143,7 @@ test("a ward's new target has to be seen too, and its question takes the table's
   castAt(t, D, "sanctuary", B);
   t.endTurn(D);
   t.cast("magic_missile");
+  const atC = names(targetHole(t), A, C);
   t.answer(names(targetHole(t), A, B));
   const ward = t.hole("targetingSaveInterdictionOutcome");
   expect(ward).toMatchObject({
@@ -156,21 +157,24 @@ test("a ward's new target has to be seen too, and its question takes the table's
     t.refusal({
       kind: "ordinarySubject",
       subject: t.holes().replaySubject,
-      fills: [movedTo(ward, feet)],
+      fills: [movedTo(ward, atC, feet)],
     });
   expect(refused()).toMatch(/supply distanceFeet and targetSightFacts/);
   expect(refused(35)).toMatch(/can't see C/);
   expect(refused(30)).toBeNull();
 });
 
-/** The save fails, and C is the new target, at this distance. */
+/** The save fails, and the darts go to C, at this distance. */
 function movedTo(
   hole: Extract<
     BattleHole,
     { readonly kind: "targetingSaveInterdictionOutcome" }
   >,
+  darts: BattleFill,
   feet: number | undefined,
 ): BattleFill {
+  if (darts.kind !== "spellTargetAllocation")
+    throw new Error("Expected the darts.");
   return {
     kind: "targetingSaveInterdictionOutcome",
     holeId: hole.holeId,
@@ -181,17 +185,15 @@ function movedTo(
         kind: "newTarget",
         replacementTargetKind: "nonAttack",
         targetId: C,
-        spatialFacts: [
-          {
-            kind: "spellTarget",
-            casterId: A,
-            targetId: C,
-            sourceProcedureRef: hole.triggeringProcedureRef,
-            ...(feet === undefined
-              ? {}
-              : { distanceFeet: movementFeet(feet), targetSightFacts: LIT }),
-          },
-        ],
+        spatialFacts: darts.spatialFacts.map((fact) =>
+          fact.kind !== "spellTarget" || feet === undefined
+            ? fact
+            : {
+                ...fact,
+                distanceFeet: movementFeet(feet),
+                targetSightFacts: LIT,
+              },
+        ),
       },
     },
   };
