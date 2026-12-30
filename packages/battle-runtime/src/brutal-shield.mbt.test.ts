@@ -1,9 +1,13 @@
+import { armorClassAgainstAttack } from "./battle-reducer/armor-class-collector.ts";
 import { Result } from "effect";
 import * as orderedHit from "./ordered-hit.ts";
 import * as attackResolution from "./battle-reducer/attack-resolution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import type { ResumeInterruptContinuation } from "./battle-reducer/interrupt-lifecycle.ts";
-import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  armorClass,
+  abilityModifier,
+} from "@dnd/shared-algebras/armor-class-algebra";
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -14,6 +18,7 @@ import * as brutal from "./battle-reducer/brutal-strike-attack-roll.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   settleBattleRuntimeTransaction,
+  battlePendingTransactionEnvelopeForSession,
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
 } from "./battle-runtime-transaction.ts";
@@ -35,6 +40,7 @@ import {
   attackTargetFill,
   battleId,
   characterSeed,
+  testCharacterD20Statistics,
   characterAttackSubjectForTest,
   fighterId,
   wizardId,
@@ -72,7 +78,7 @@ type Projection = {
   total: number;
 };
 
-function session() {
+function session(baseAc: 10 | 12 = 10) {
   const initial = startBattleSessionRight({
     battleId: battleId("c1-brutal-shield"),
     combatants: [
@@ -92,6 +98,10 @@ function session() {
       characterSeed({
         combatantId: wizardId,
         initiative: 10,
+        d20Statistics: testCharacterD20Statistics({
+          str: 16,
+          dex: baseAc === 10 ? 10 : 14,
+        }),
         currentHp: 200,
         maxHp: 200,
         spellcasting: wizardSpellcasting({
@@ -110,21 +120,38 @@ function session() {
     abilityModifiers: ["dex"],
     source: "default_unarmored",
   } as const;
-  return battleRuntimeSessionWithState(initial, {
+  const battle = battleRuntimeSessionWithState(initial, {
     ...initial.state,
     combatants: new Map(initial.state.combatants).set(wizardId, {
       ...target,
-      armorClass: { ...target.armorClass, base },
+      armorClass: {
+        ...target.armorClass,
+        base,
+        abilityModifiers: {
+          ...target.armorClass.abilityModifiers,
+          dex: abilityModifier(baseAc === 10 ? 0 : 2),
+        },
+      },
       origin: {
         ...target.origin,
         unarmoredArmorClassBases: { shielded: base, unshielded: base },
       },
     }),
   });
+  const defender = battle.state.combatants.get(wizardId);
+  if (defender === undefined) throw new Error("Expected Shield caster.");
+  expect(armorClassAgainstAttack(battle.state, defender, "none")).toBe(baseAc);
+  return battle;
 }
 
-function table(saved: boolean, core = false) {
-  let current = session();
+function table(saved: boolean, core = false, baseAc: 10 | 12 = 10) {
+  let current = session(baseAc);
+  const submittedRolls: {
+    total: number;
+    bonus: number;
+    natural: number;
+    mode: string;
+  }[] = [];
   let transaction: Parameters<
     typeof settleBattleRuntimeTransaction
   >[0]["transaction"] = null;
@@ -167,13 +194,23 @@ function table(saved: boolean, core = false) {
         }));
     }
   };
+  const currentFrontier = () => {
+    if (transaction === null) throw new Error("Expected pending questions.");
+    const published = battlePendingTransactionEnvelopeForSession(
+      transaction,
+      current,
+    );
+    if (published.tag !== "valid")
+      throw new Error(
+        `Expected the current owner's questions: ${published.tag}`,
+      );
+    return published.envelope.frontier;
+  };
   const hole = <K extends BattleHole["kind"]>(kind: K) => {
-    if (
-      latest.tag !== "needsHoles" ||
-      latest.resolution.envelope.frontier.kind !== "holes"
-    )
+    const frontier = currentFrontier();
+    if (frontier.kind !== "holes")
       throw new Error(`Expected an ordinary ${kind} question.`);
-    return findHole(latest.resolution.envelope.frontier.holes, kind);
+    return findHole(frontier.holes, kind);
   };
   const answer = (...fills: readonly BattleFill[]) =>
     commit({ kind: "ordinarySubject", subject, fills });
@@ -185,11 +222,19 @@ function table(saved: boolean, core = false) {
     const activation = asked.ongoingFeatureActivations?.[0];
     if (activation === undefined)
       throw new Error("Reckless must be available to this first roll.");
-    const natural = value - Number(asked.attackBonus);
+    // The unchanged Quint model uses AC10; only the supplied total is translated.
+    const physicalTotal = value + baseAc - 10;
+    const natural = physicalTotal - Number(asked.attackBonus);
+    submittedRolls.push({
+      total: physicalTotal,
+      bonus: Number(asked.attackBonus),
+      natural,
+      mode,
+    });
     expect(natural).toBeGreaterThan(1);
     expect(natural).toBeLessThan(20);
     return attackRollFill(asked, {
-      total: value,
+      total: physicalTotal,
       naturalD20: natural,
       rollMode: mode,
       activatedOngoingFeatureProcedureRef: activation.procedureRef,
@@ -210,6 +255,9 @@ function table(saved: boolean, core = false) {
     };
   };
   return {
+    observedRolls() {
+      return submittedRolls;
+    },
     pending() {
       return { session: current, transaction, subject };
     },
@@ -248,8 +296,79 @@ function table(saved: boolean, core = false) {
     shield(ordinaryProcedureReturn?: ResumeInterruptContinuation) {
       commit(shieldOperation(), ordinaryProcedureReturn);
     },
-    damage() {
+    order() {
       answer(simultaneousEffectOrderFill(hole("simultaneousEffectOrder")));
+    },
+    invalidOrderTail() {
+      const before = transaction;
+      const order = simultaneousEffectOrderFill(
+        hole("simultaneousEffectOrder"),
+      );
+      const refused = settleBattleRuntimeTransaction({
+        session: current,
+        transaction,
+        ...(core ? { ordinaryAttackCore: true as const } : {}),
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [
+            order,
+            {
+              kind: "concentrationSavingThrow",
+              holeId: order.holeId,
+              value: { succeeded: true, withoutRoll: true },
+            },
+          ],
+        },
+      });
+      expect(refused).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          reason: "invalidFill",
+          message: expect.stringMatching(
+            /No open question asks for this Concentration/,
+          ),
+        },
+      });
+      if (refused.tag !== "invalid" || refused.transaction === null)
+        throw new Error("Expected the accepted order's retry owner.");
+      expect(refused.transaction).not.toBe(before);
+      expect(refused.resolution.envelope.frontier.kind).toBe("holes");
+      if (refused.resolution.envelope.frontier.kind !== "holes")
+        throw new Error("Expected questions after the accepted order.");
+      const retained = retainBattleRuntimeContinuation(
+        refused.resolution.session,
+        refused.transaction,
+      );
+      if (Result.isFailure(retained)) throw new Error(retained.failure);
+      const kept = retained.success.pending?.fills ?? [];
+      expect(kept).toContainEqual(order);
+      expect(kept.some(({ kind }) => kind === "attackRoll")).toBe(true);
+      expect(kept.some(({ kind }) => kind === "targetChoice")).toBe(true);
+      console.log("D2 retry retained prefix", {
+        saved,
+        core,
+        fills: kept.map(({ kind, holeId }) => ({ kind, holeId })),
+        offered: refused.resolution.envelope.frontier.holes.map(
+          ({ kind }) => kind,
+        ),
+      });
+      latest = refused;
+      current = refused.resolution.session;
+      transaction = refused.transaction;
+      if (saved)
+        ({ session: current, transaction } = reopenedCast({
+          session: current,
+          transaction,
+        }));
+    },
+    damage() {
+      const frontier = currentFrontier();
+      if (
+        frontier.kind === "holes" &&
+        frontier.holes.some((h) => h.kind === "simultaneousEffectOrder")
+      )
+        answer(simultaneousEffectOrderFill(hole("simultaneousEffectOrder")));
       answer(
         triggeredUseDecisionFill(
           hole("triggeredUseDecision"),
@@ -318,14 +437,17 @@ const check = stateCheck(
 );
 
 test.each(
-  [false, true].flatMap((core) =>
-    [false, true].flatMap((saved) =>
-      [false, true].map((hit) => ({ core, saved, hit })),
+  ([10, 12] as const).flatMap((baseAc) =>
+    [false, true].flatMap((core) =>
+      [false, true].flatMap((saved) =>
+        [false, true].map((hit) => ({ baseAc, core, saved, hit })),
+      ),
     ),
   ),
 )(
   "C1 Quint ordinary Brutal Strike through Shield %j",
-  async ({ core, saved, hit }) => {
+  async ({ baseAc, core, saved, hit }) => {
+    let observed: ReturnType<typeof table> | undefined;
     const shared = vi.spyOn(orderedHit, "resolveOrderedHit");
     const validator = vi.spyOn(brutal, "brutalStrikeAttackRollIssue");
     const selection = vi.spyOn(brutal, "brutalStrikeOnAttackRoll");
@@ -342,7 +464,8 @@ test.each(
         let battle: ReturnType<typeof table>;
         return {
           init: () => {
-            battle = table(saved, core);
+            battle = table(saved, core, baseAc);
+            observed = battle;
           },
           doInvalid: () => battle.invalid(),
           doHitRoll: () => battle.roll(15),
@@ -364,6 +487,13 @@ test.each(
       needsAllSteps: true,
       driver,
       stateCheck: check,
+    });
+    console.info("D2 legal Shield boundary", {
+      baseAc,
+      core,
+      saved,
+      hit,
+      rolls: observed?.observedRolls(),
     });
     if (core) {
       expect(shared).toHaveBeenCalled();
@@ -610,6 +740,35 @@ test.each(["accepted-roll", "reaction-cost"] as const)(
       hp: 191,
       slot: 1,
       reaction: false,
+    });
+  },
+);
+
+test.each(
+  [false, true].flatMap((saved) =>
+    [false, true].flatMap((core) =>
+      [false, true].map((invalidTail) => ({ saved, core, invalidTail })),
+    ),
+  ),
+)(
+  "D2 accepted order and legal correction, restored=$saved Core=$core invalidTail=$invalidTail",
+  ({ saved, core, invalidTail }) => {
+    const battle = table(saved, core);
+    battle.roll(15);
+    battle.shield();
+    const rollSelection = vi.spyOn(brutal, "brutalStrikeOnAttackRoll");
+    if (invalidTail) battle.invalidOrderTail();
+    else battle.order();
+    battle.damage();
+    // Restore deliberately reconstructs the accepted roll from recorded inputs.
+    if (core && !saved) expect(rollSelection).not.toHaveBeenCalled();
+    expect(battle.project()).toMatchObject({
+      phase: "done",
+      hp: 191,
+      slot: 1,
+      reaction: false,
+      brutal: "spent",
+      actionSpent: true,
     });
   },
 );

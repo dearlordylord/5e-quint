@@ -1,5 +1,6 @@
 import { battleResolutionWithExecutionSnapshot } from "./battle-execution-composition.ts";
 import {
+  carryOrdinaryAttackExecution,
   ordinaryAttackExecutionOf,
   withoutOrdinaryAttackExecution,
   startOrdinaryAttackCore,
@@ -3194,8 +3195,10 @@ function invalidTransactionWithRetryOwner(
   },
   resolution: InvalidResolution,
 ): BattleRuntimeTransactionResult {
-  const acceptedOperation = acceptedOperationBeforeInvalid(input);
+  const accepted = acceptedOperationBeforeInvalid(input);
+  const acceptedOperation = accepted?.operation ?? null;
   if (
+    accepted === null ||
     acceptedOperation === null ||
     resolution.envelope.frontier.kind !== "holes" ||
     !sameBattleSubject(
@@ -3228,11 +3231,14 @@ function invalidTransactionWithRetryOwner(
     );
   }
   const frontier = resolution.envelope.frontier;
-  const retryResolution: NeedsHolesResolution = {
-    tag: "needsHoles",
-    session: resolution.session,
-    envelope: { ...resolution.envelope, frontier },
-  };
+  const retryResolution: NeedsHolesResolution = carryOrdinaryAttackExecution(
+    accepted.resolution,
+    {
+      tag: "needsHoles",
+      session: resolution.session,
+      envelope: { ...resolution.envelope, frontier },
+    },
+  );
   const transaction = transactionForNeedsHoles(
     { ...input, operation: acceptedOperation },
     retryResolution,
@@ -3247,12 +3253,13 @@ function invalidTransactionWithRetryOwner(
       );
 }
 
-function acceptedOperationBeforeInvalid(
-  input: OperationToResolve,
-): Extract<
-  BattleRuntimeTransactionOperation,
-  { readonly kind: "ordinarySubject" }
-> | null {
+function acceptedOperationBeforeInvalid(input: OperationToResolve): {
+  readonly operation: Extract<
+    BattleRuntimeTransactionOperation,
+    { readonly kind: "ordinarySubject" }
+  >;
+  readonly resolution: NeedsHolesResolution;
+} | null {
   if (
     input.operation.kind !== "ordinarySubject" ||
     input.operation.fills.length === 0
@@ -3284,7 +3291,7 @@ function acceptedOperationBeforeInvalid(
       }),
       input.session,
     );
-    if (next.tag === "invalid") return operation;
+    if (next.tag === "invalid") return { operation, resolution: prefix };
   }
   return null;
 }
