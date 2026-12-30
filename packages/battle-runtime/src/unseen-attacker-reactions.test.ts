@@ -5,12 +5,14 @@
 // makes a damage roll or succeeds on an ability check or attack roll".
 import { classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   attackerUnseenFacts,
   attackRollFill,
   attackTargetFill,
   characterAttackSubjectForTest,
   characterBattleFeatureInitForTest,
+  difficultyClass,
   cuttingWordsResource,
   cuttingWordsUnit,
   reactionModifierUnitRef,
@@ -27,6 +29,7 @@ import {
   B,
   C,
   battleOf,
+  huntTable,
   longsword,
   person,
   PLAYS,
@@ -71,7 +74,7 @@ type Said = {
   readonly feet?: number;
 };
 
-/** A's Longsword against the target, up to the answer to its roll. */
+/** A's Longsword against the target, up to the answer to its roll, whose mode it returns. */
 function strike(t: HuntTable, target: CombatantId, said: Said, total = 18) {
   t.begin(characterAttackSubjectForTest(t.state(), A, "Longsword"));
   const asked = t.hole("targetChoice");
@@ -99,6 +102,7 @@ function strike(t: HuntTable, target: CombatantId, said: Said, total = 18) {
       ...(roll.rollMode === undefined ? {} : { rollMode: roll.rollMode }),
     }),
   );
+  return roll.rollMode;
 }
 
 const DODGE = "attackHit? B:attackDamageReduction";
@@ -176,6 +180,39 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     });
     t.roll(18);
     expect(t.asks()).toBe(asks);
+  });
+
+  // rules-glossary.md:877: "You stop being hidden immediately after any of the
+  // following occurs: [...] you make an attack roll". The hit comes after it.
+  test.each<[string, Said, string]>([
+    ["in good light is seen at its hit", {}, DODGE],
+    ["in darkness isn't", { unseen: true }, "rolledDice"],
+  ])("a hidden attacker %s", (_name, said, asks) => {
+    const { session, creature } = battleOf(
+      saved,
+      person(A, 30, 30, longsword),
+      person(B, 20, 30, rogue()),
+    );
+    const { combatants } = session().state;
+    const t = huntTable(
+      battleRuntimeSessionForTest({
+        ...session(),
+        state: {
+          ...session().state,
+          combatants: new Map(combatants).set(A, {
+            ...creature(A),
+            hidden: { discoveryDc: difficultyClass(15) },
+          }),
+        },
+      }),
+      saved,
+    );
+    // Hiding gives the roll its Advantage without the table's word.
+    expect(strike(t, B, said)).toBe("advantage");
+    expect(t.asks()).toBe(asks);
+    if (asks === DODGE) t.pass(B);
+    t.damage([1]);
+    expect(t.creature(A).hidden).toBeNull();
   });
 
   test("a miss asks nobody", () => {

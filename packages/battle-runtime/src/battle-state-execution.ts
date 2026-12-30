@@ -2533,6 +2533,12 @@ export type BattleTargetSpatialFact =
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
     }
+  /**
+   * Light, obscurement or the sight line keeps the target from seeing the
+   * attacker, for this attack's roll, hit and damage. Not for an attacker that
+   * is unseen only as hidden or Invisible, which the battle knows and ends
+   * itself (ASSUMPTIONS.md A196).
+   */
   | {
       readonly kind: "attackTargetCannotSeeAttacker";
       readonly attackerId: CombatantId;
