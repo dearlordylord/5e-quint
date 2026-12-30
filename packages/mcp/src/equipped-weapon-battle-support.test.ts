@@ -2011,7 +2011,7 @@ test.each([
               activationId: "restore_spark",
               result: 1,
               preSpendRemaining: 2,
-              holeId: terminal.holeId,
+              holeId: bareId(terminal.holeId),
             }
           : { kind: "live", remaining: 0 },
       );
