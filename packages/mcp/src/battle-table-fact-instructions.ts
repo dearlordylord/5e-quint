@@ -206,6 +206,12 @@ export const IMPOSSIBLE_REACTION_INSTRUCTIONS = [
 export const ETHEREAL_PHASE_INSTRUCTION =
   "When hole.turnEndEtherealPhase is present, a roll of roll.phasesOnAtLeast or higher takes the creature to the Ethereal Plane until the start of its next turn, or until the spell ends if that comes first. From there it sees the plane it left, in shades of gray, no farther than 60 feet. The table places it when it returns: in an unoccupied space of its choice that it can see within 10 feet of the space it left, or, if there is none, in the nearest unoccupied space.";
 
+/** What fill_battle_hole says about where a creature that leaves its space arrives. */
+export const ARRIVAL_INSTRUCTIONS = [
+  ETHEREAL_PHASE_INSTRUCTION,
+  TELEPORT_DESTINATION_INSTRUCTION,
+] as const;
+
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =
   "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}; for a familiar's touch, casterId is the ownerId of its targetSpatialFactRequest. Without it the first two refuse the target, and with the last it makes a saving throw.";

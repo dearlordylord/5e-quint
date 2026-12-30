@@ -90,6 +90,20 @@ function spellcastingHasBlockedInvocation(
   return !spellcasting.canCastSpells;
 }
 
+function summonableStatBlockFacts({
+  summonableStatBlocks,
+}: CharacterBattleSpellcastingState): ReadonlyMap<
+  string,
+  SummonableStatBlockFacts
+> {
+  return new Map(
+    summonableStatBlocks?.flatMap(
+      ({ id, statBlock: { creatureType, size } }) =>
+        typeof size === "string" ? [[id, { creatureType, size }] as const] : [],
+    ),
+  );
+}
+
 export function admittedSpellActs(
   actor: BattleCreatureState,
   state: BattleState,
@@ -113,12 +127,7 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
-  const summonableStatBlocks = new Map<string, SummonableStatBlockFacts>(
-    spellcasting.summonableStatBlocks?.flatMap(
-      ({ id, statBlock: { creatureType, size } }) =>
-        typeof size === "string" ? [[id, { creatureType, size }]] : [],
-    ),
-  );
+  const summonableStatBlocks = summonableStatBlockFacts(spellcasting);
   const actorResources = actor.origin.resources;
   const castOptions = (
     spell: CharacterBattleAdmittedSpell,

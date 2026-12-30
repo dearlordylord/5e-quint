@@ -1000,6 +1000,20 @@ const TRAIT_LIGHT_NAMES = {
   brightLight: "Bright Light",
 } as const satisfies Record<BattleTraitLight, string>;
 
+/** Which steed the act is about, and whose. */
+function steedActSummary(
+  state: BattleState,
+  subject: RuntimeCommandSubject,
+): string | undefined {
+  if (subject.command === "saveToStayMounted")
+    return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
+  if (subject.command === "mountCreature") return `Mount ${subject.mountId}.`;
+  if (subject.command !== "shareRegainedHitPoints") return undefined;
+  const summonerId = state.combatants.get(subject.actorId)?.summoning
+    ?.summonerId;
+  return `Report how far ${subject.actorId} is from ${summonerId}, to share the Hit Points that ${summonerId} regained.`;
+}
+
 /** Which creature, aura or area the table reports on, and what it last reported. */
 function tableReportSummary(
   state: BattleState,
@@ -1007,14 +1021,6 @@ function tableReportSummary(
   subject: IntrinsicBattleSubject,
 ): string | undefined {
   if (subject.tag !== "runtimeCommand") return undefined;
-  if (subject.command === "saveToStayMounted")
-    return `Resolve ${subject.actorId}'s Dexterity saving throw to stay mounted.`;
-  if (subject.command === "mountCreature") return `Mount ${subject.mountId}.`;
-  if (subject.command === "shareRegainedHitPoints") {
-    const summonerId = state.combatants.get(subject.actorId)?.summoning
-      ?.summonerId;
-    return `Report how far ${subject.actorId} is from ${summonerId}, to share the Hit Points that ${summonerId} regained.`;
-  }
   if (subject.command === "reportLightExposure") {
     return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
   }
@@ -1031,7 +1037,7 @@ function tableReportSummary(
   if (subject.command === "reportSoundlessAreaOccupants") {
     return `Report which creatures are entirely inside the soundless area of ${subject.effectOwnerId}. Last report: ${reportedCreatures(subject.insideIds)}.`;
   }
-  return undefined;
+  return steedActSummary(state, subject);
 }
 
 function reportedCreatures(ids: readonly CombatantId[]): string {

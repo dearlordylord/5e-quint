@@ -14,10 +14,8 @@ import {
   UNIT_FEATURE_EXPOSURE,
   UNIT_SUPPORT_EXPOSURE,
 } from "./unit-procedure-exposure.ts";
-import {
-  SPELL_PROCEDURE_EXPOSURE,
-  SPELL_OPERATION_EXPOSURE,
-} from "./spell-operation-exposure.ts";
+import { SPELL_PROCEDURE_EXPOSURE } from "./spell-operation-exposure.ts";
+import { SPELL_OPERATION_EXPOSURE } from "./spell-operation-tools.ts";
 export { CHATGPT_TOOL_PLAN };
 export type {
   ChatGptToolName,
