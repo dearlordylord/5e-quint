@@ -1,6 +1,5 @@
 // The MCP tools against repeated-answers.mbt.qnt: two Fists of an Ape ask a
 // concentrating Wizard alike, and the host sends earlier answers again.
-import { combatantId } from "@dnd/battle-runtime";
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,

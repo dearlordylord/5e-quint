@@ -16,6 +16,7 @@ import {
 import {
   JsonSchema,
   OtherSubjectPendingSchema,
+  type Played,
 } from "./damage-reaction-played.test-support.ts";
 import { ogre } from "./damage-reaction-battle.test-support.ts";
 import {
@@ -157,12 +158,13 @@ const GAMES: Readonly<Record<string, Game>> = {
       battle([wizard(CASTER, 20)], [ogre(OGRE, 10), ogre(SECOND_OGRE, 9)]),
     async play(table) {
       await table.act(casts("Haste"), [castsAtWilling(CASTER)]);
-      let offered = await table.act(isMove, [walks(OGRE, SECOND_OGRE)]);
-      for (const _ of [OGRE, SECOND_OGRE])
-        offered = await table.passes(
+      const strikes = async (offered: Played) =>
+        table.passes(
           await table.react(offered, "opportunityAttack", FOLLOWS),
           FOLLOWS,
         );
+      const provoked = await table.act(isMove, [walks(OGRE, SECOND_OGRE)]);
+      await strikes(await strikes(provoked));
     },
   },
   "two concentrating targets of a Fireball": {

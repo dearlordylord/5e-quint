@@ -12,7 +12,10 @@ import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { Match } from "effect";
 import { map as mapNonEmpty } from "effect/Array";
 import { selectionNumber } from "./battle-action-selection-store.ts";
+import type { McpPlaySessionRoot } from "./composition-root.ts";
+import type { ToolError } from "./schema-codec.ts";
 import type { McpSessionStore } from "./session-store-types.ts";
+import { errorContent } from "./tool-content.ts";
 
 type Frontier = (
   | BattleCheckpointFrontierEnvelope
@@ -51,7 +54,7 @@ export const shownHoleId = (store: Store, asked: HoleId): HoleId =>
 const SHOWN_HOLE_ID = /^(?<asked>.+)@(?<act>[1-9]\d*)\.(?<nth>[1-9]\d*)$/su;
 
 /** Whether the tools showed this id earlier and its question isn't open any more. */
-export function questionIsOver(store: Store, shown: HoleId): boolean {
+function questionIsOver(store: Store, shown: HoleId): boolean {
   const { asked, act, nth } = SHOWN_HOLE_ID.exec(shown)?.groups ?? {};
   if (asked === undefined) return false;
   const current = actNumber(store);
@@ -104,3 +107,26 @@ export const fillAsAsked = (fill: BattleFill): BattleFill => ({
   ...fill,
   holeId: holeId(fill.holeId.slice(0, fill.holeId.lastIndexOf(INSTANCE_MARK))),
 });
+
+/**
+ * A host sends an answer again when the reply to it was lost. Every refusal
+ * carries the battle as it stands (battleEnvelope), so the host goes on from it.
+ */
+export function questionOverContent(
+  { sessionStore }: McpPlaySessionRoot,
+  fill: BattleFill,
+): ToolError | undefined {
+  if (
+    sessionStore.battleState.tag !== "activeBattle" ||
+    !questionIsOver(sessionStore, fill.holeId)
+  )
+    return undefined;
+  const goOn =
+    sessionStore.getPendingBattleTransaction() === null
+      ? "No question is open: go on with an act from battleEnvelope.frontier."
+      : "Go on with the open question in battleEnvelope.frontier.";
+  return errorContent(
+    `This question was already answered, or its action was cancelled. This answer changed nothing. ${goOn}`,
+    { code: "BATTLE_QUESTION_OVER" },
+  );
+}

@@ -4419,13 +4419,6 @@ function unaskedReplyRefusal(
   for (const [index, fill] of answersOf(input.operation).entries()) {
     const asked = questionsForAnswer(input, index);
     if (asked === null) return null;
-    // A Reaction window, or the act's end, comes first: nobody has asked yet.
-    if (asked === "notAskedYet")
-      return invalidTransactionRetryResolution(
-        input.session,
-        input.transaction,
-        { reason: "invalidFill", message: ANSWER_AHEAD_OF_QUESTION_MESSAGE },
-      );
     if (
       evaluated.kind === "battleResult" &&
       evaluated.resolution.tag === "invalid" &&
@@ -4437,6 +4430,13 @@ function unaskedReplyRefusal(
       )
     )
       return null;
+    // A Reaction window, or the act's end, comes first: nobody has asked yet.
+    if (asked === "notAskedYet")
+      return invalidTransactionRetryResolution(
+        input.session,
+        input.transaction,
+        { reason: "invalidFill", message: ANSWER_AHEAD_OF_QUESTION_MESSAGE },
+      );
     const message = unaskedFactIssue(input, asked.holes, fill);
     if (message !== null)
       return {
@@ -4517,19 +4517,21 @@ function questionsAfterAnswers(
   });
   const before =
     evaluated.kind === "deferredCoreReturn" ? undefined : evaluated.resolution;
+  const answered = answersOf(operation)[index]?.holeId;
   // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
   if (
     before?.tag !== "needsHoles" ||
     before.envelope.frontier.kind !== "holes"
   ) {
-    if (index === 0) return { holes: questionsOffered(input) };
+    const offered = questionsOffered(input);
+    if (index === 0 || offered.some(({ holeId }) => holeId === answered))
+      return { holes: offered };
     return before === undefined || before.tag === "invalid"
       ? null
       : "notAskedYet";
   }
   const { session, envelope } = before;
   const { holes } = before.envelope.frontier;
-  const answered = answersOf(operation)[index]?.holeId;
   // The act begun doesn't ask what only its offer lists, so it isn't begun then.
   return holes.some(({ holeId }) => holeId === answered)
     ? { holes, retry: { session, envelope } }
