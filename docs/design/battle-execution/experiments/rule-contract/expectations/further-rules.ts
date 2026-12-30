@@ -2,27 +2,38 @@
 // change it. One frozen scene each. Fireball and its lawful order need two.
 import type { Scene } from "./types";
 
-/** Only what the scenes below reach. Creatures from the fight keep their sheets. */
+/**
+ * Only what the scenes below reach. Creatures from the fight keep their sheets.
+ * Species, background and subclass are chosen so that none of them changes a
+ * roll, an amount or a list of options here. An Elf has Advantage only against
+ * being Charmed, and the Evoker's Sculpt Spells needs level 6. Magic Initiate
+ * gives the Sage Identify and the Acolyte Cure Wounds, which are no Reactions.
+ */
 export const furtherCast = {
   enemyWizard:
-    "Wizard 5, Intelligence 18, save DC 15. Casts Fireball. Its Reaction is spent.",
+    "Elf Wizard 5 (Evoker), Sage background. Intelligence 18, save DC 15. Casts Fireball. Its Reaction is spent.",
   wizard:
-    "Wizard 5 with Intelligence 18, Dexterity 14, Constitution 14: maximum 32 Hit Points, save DC 15, Constitution save +2, Dexterity save +2.",
+    "Elf Wizard 5 (Evoker), Sage background. Intelligence 18, Dexterity 14, Constitution 14: maximum 32 Hit Points, save DC 15, Constitution save +2, Dexterity save +2.",
   rescuer:
-    "Wizard 5 allied with the enemy Wizard, Intelligence 18, save DC 15. 100 feet from the enemy Wizard and 50 feet from the Wizard.",
+    "Elf Wizard 5 (Evoker), Sage background, allied with the enemy Wizard. Intelligence 18, save DC 15. 100 feet from the enemy Wizard and 50 feet from the Wizard.",
   blesser:
-    "The Cleric's sheet: maximum 38 Hit Points, Dexterity save +0, Constitution save +2. Concentrates on Bless, which covers the holder but not itself.",
+    "Human Cleric 5 (Life), Acolyte background, with the Cleric's sheet: maximum 38 Hit Points, Dexterity save +0, Constitution save +2. Versatile gives Skilled. Heroic Inspiration is already spent. Concentrates on Bless, which covers the holder but not itself.",
   holder:
-    "The Wizard's sheet, concentrating on Hold Person on a creature outside the area. No Counterspell prepared.",
+    "Elf Wizard 5 (Evoker), Sage background, with the Wizard's sheet, concentrating on Hold Person on a creature outside the area. No Counterspell prepared.",
+  allyOne:
+    "Elf Fighter 2, Soldier background, Constitution 14: maximum 20 Hit Points, 10 + 2 and then 6 + 2. Nothing it has softens a fall.",
+  allyTwo:
+    "Elf Fighter 2, Soldier background, with the same sheet as the other ally.",
   goblinBoss:
     "Stat block Goblin Boss: 21 Hit Points, Armor Class 17, Dexterity save +2, Scimitar +4 for 1d6 + 2. A monster, so it dies at 0. It never has an ally beside it, so it cannot use Redirect Attack.",
   fighter:
-    "Human Fighter 1, Soldier background, Strength 17. Attack +5, damage +3, Wisdom save +1. Savage Attacker from the background, Great Weapon Fighting from the class. Heroic Inspiration is already spent.",
+    "Human Fighter 1, Soldier background, Strength 17. Attack +5, damage +3, Wisdom save +1. Savage Attacker from the background, Great Weapon Fighting from the class, Skilled from Versatile. Heroic Inspiration is already spent.",
   warlock:
-    "Warlock 2, Charisma 16, Constitution 14: maximum 17 Hit Points, save DC 13, two level 1 slots. Armor Class 13.",
-  orcCleric: "The Cleric's sheet with the Orc species in place of Human.",
+    "Elf Warlock 2, Acolyte background, Charisma 16, Constitution 14, Dexterity 14: maximum 17 Hit Points, save DC 13, two level 1 slots and no other. Armor Class 13 in Leather Armor. Its three invocations give no Reaction and no Armor Class.",
+  orcCleric:
+    "Orc Cleric 5 (Life), Acolyte background, with the Cleric's sheet: maximum 38 Hit Points, Constitution save +2. It wears the other ring of Warding Bond.",
   fireShieldWizard:
-    "In the Fire Shield scene `wizard` is a Wizard 7, maximum 44 Hit Points, Armor Class 12, with a warm shield. Its Reaction is spent.",
+    "Elf Wizard 7 (Evoker), Sage background, who is `wizard` in the Fire Shield scene: maximum 44 Hit Points, Armor Class 12 without Mage Armor, with a warm shield. Its Reaction is spent. Sculpt Spells spares creatures a save, and Fire Shield has none.",
 } as const;
 
 const strike = { from: "Strength 3 + Proficiency 3", amount: 6 } as const;
@@ -211,7 +222,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "The rescuer about Fireball itself. It is more than 60 feet away",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Only one creature can answer each casting.",
+    mistake:
       "Two instances of one rule are open at once. If they are told apart by position, the save goes to the wrong caster.",
     restart: [
       {
@@ -364,7 +376,7 @@ export const furtherScenes: readonly Scene[] = [
     title:
       "The hit drops the shielded Wizard to 0, and Fire Shield still burns the attacker",
     cites: ["fireShield", "knockOut", "dropToZero", "unconscious"],
-    rulings: ["A112", "A102"],
+    rulings: ["A112", "A102", "A190"],
     start: {
       "attacker.hp": 54,
       "wizard.hp": 5,
@@ -446,7 +458,7 @@ export const furtherScenes: readonly Scene[] = [
       "wizard.conditions": ["Incapacitated", "Prone", "Unconscious"],
     },
     reverseWouldBreak:
-      "If the flames run before the damage in one order and after it in the other, a dying attacker could change the hit.",
+      "Only the order of the dice. Flames before the damage would ask for `fireShield.dice` before `a1.dice`, against A112. The end would be the same: the attacker keeps 45 Hit Points, and a hit goes on even if its attacker drops (A190).",
     restart: [
       {
         at: "fireShield.dice",
@@ -457,7 +469,15 @@ export const furtherScenes: readonly Scene[] = [
   {
     id: "feather-fall-chooses-two",
     title: "A bridge breaks. Feather Fall saves two allies and not the goblin",
-    cites: ["featherFallTrigger", "featherFall", "falling", "reactionOnce"],
+    cites: [
+      "featherFallTrigger",
+      "featherFall",
+      "slotOfAnySize",
+      "falling",
+      "reactionOnce",
+    ],
+    setUp:
+      "The Wizard's slots of level 2 and 3 are spent, so a level 1 slot is the only way to cast Feather Fall.",
     start: {
       "wizard.reaction": "ready",
       "wizard.slots1": 4,
@@ -535,7 +555,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "Falling dice for the two allies",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Feather Fall is the only rule that answers.",
+    mistake:
       "If the fall's damage is asked for before the Reaction, the spell comes too late.",
     restart: [
       {
@@ -548,8 +569,21 @@ export const furtherScenes: readonly Scene[] = [
     id: "nick-keeps-the-bonus-action",
     title:
       "The Rogue's Dagger attack joins the Attack action, and the Bonus Action is still free",
-    cites: ["light", "nick", "cunningAction"],
+    cites: [
+      "light",
+      "lightExtraAttack",
+      "nick",
+      "cunningAction",
+      "fastHands",
+      "sleightOfHand",
+      "useAnObject",
+      "steadyAim",
+      "hide",
+      "bonusActionTiming",
+    ],
     rulings: ["A105"],
+    setUp:
+      "The Rogue stands in the open, 5 feet from the goblin, which sees it. It has not moved this turn. The goblin has a pouch on its belt. The Rogue carries a Bell, which takes the Utilize action to ring (`equipment.md:1324`), and no magic item.",
     start: {
       "goblinBoss.hp": 21,
       "rogue.bonusAction": "ready",
@@ -640,7 +674,14 @@ export const furtherScenes: readonly Scene[] = [
         id: "turn.bonusAction",
         decider: "rogue",
         question: "Take a Bonus Action?",
-        legal: ["dash", "disengage", "hide", "steadyAim", "decline"],
+        legal: [
+          "dash",
+          "disengage",
+          "sleightOfHand",
+          "useAnObject",
+          "steadyAim",
+          "decline",
+        ],
         answer: "disengage",
         then: { "rogue.bonusAction": "spent" },
       },
@@ -693,7 +734,7 @@ export const furtherScenes: readonly Scene[] = [
         step: "roll",
         id: "a1.dice.first",
         kind: "dice",
-        purpose: "First roll, 6 on the dice and 6 with Great Weapon Fighting",
+        purpose: "Greatsword damage, first roll",
         by: "fighter",
         dice: "2d6",
         values: [3, 3],
@@ -703,12 +744,19 @@ export const furtherScenes: readonly Scene[] = [
         step: "roll",
         id: "a1.dice.second",
         kind: "dice",
-        purpose: "Second roll, 5 on the dice and 7 with Great Weapon Fighting",
+        purpose: "Greatsword damage, second roll",
         by: "fighter",
         dice: "2d6",
         values: [1, 4],
-        add: [{ from: "Great Weapon Fighting: the 1 counts as 3", amount: 2 }],
-        total: 7,
+        total: 5,
+      },
+      {
+        step: "choice",
+        id: "a1.dice.second.floor",
+        decider: "fighter",
+        question: "The second roll shows a 1. Treat it as a 3?",
+        legal: ["treat as 3", "leave at 1"],
+        answer: "treat as 3",
       },
       {
         step: "choice",
@@ -732,10 +780,20 @@ export const furtherScenes: readonly Scene[] = [
     end: { "goblinBoss.hp": 11 },
     reverseWouldBreak:
       "If the roll is picked before the 1 counts as 3, the player is shown 6 against 5.",
+    notAsked: [
+      {
+        after: "a1.dice.first",
+        what: "Great Weapon Fighting. Neither die shows a 1 or a 2",
+      },
+    ],
     restart: [
       {
+        at: "a1.dice.second.floor",
+        keep: "Both rolls. The question is about the 1 of the second one.",
+      },
+      {
         at: "a1.which",
-        keep: "Both rolls, each with its own dice. Savage Attacker is used for this turn.",
+        keep: "Both rolls, each with its own dice, and that the 1 counts as 3. Savage Attacker is used for this turn.",
       },
     ],
   },
@@ -961,6 +1019,7 @@ export const furtherScenes: readonly Scene[] = [
       "rogue.hp": 43,
       "rogue.ac": 17,
       "rogue.reaction": "spent",
+      "rogue.resistsAllDamage": true,
       "orcCleric.hp": 6,
       "orcCleric.conditions": [],
       "orcCleric.enduranceUses": 1,
@@ -1168,7 +1227,8 @@ export const furtherScenes: readonly Scene[] = [
         what: "The second attack's target or roll",
       },
     ],
-    reverseWouldBreak:
+    reverseWouldBreak: "Nothing. Hellish Rebuke is the only rule that answers.",
+    mistake:
       "If the second attack is already in a list, it runs for a dead goblin.",
     restart: [
       {

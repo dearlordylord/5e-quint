@@ -1,6 +1,6 @@
 // The fight in which Shield, Uncanny Dodge, Hold Person, Warding Bond and Graze
 // meet. Frozen from the SRD before any interpreter exists. Plain JSON values.
-import type { Scene, State, WrongAnswer } from "./types";
+import type { Scene, State, Step, WrongAnswer } from "./types";
 
 /** Everything true at once on a creature's sheet that a scene can reach. */
 export const cast = {
@@ -14,6 +14,8 @@ export const cast = {
     ac: 16,
     acWork: "Studded Leather 12 + Dexterity 4. Warding Bond makes it 17",
     holds: "A Shortsword. The other hand is free for Shield's gesture",
+    wears:
+      "One of the two platinum rings of Warding Bond, see `wardingBondRings`",
     rules: ["shield", "uncannyDodge"],
     resources: {
       shieldCastings: 1,
@@ -24,12 +26,13 @@ export const cast = {
   cleric: {
     role: "Casts Warding Bond on the Rogue and concentrates on Hold Person",
     build:
-      "Human Cleric 5 (Life), Acolyte background. Heroic Inspiration is already spent.",
+      "Human Cleric 5 (Life), Acolyte background. Magic Initiate (Cleric) gives Cure Wounds, and Versatile gives Skilled, so nothing gives it a Reaction. Heroic Inspiration is already spent.",
     scores: { str: 14, dex: 10, con: 14, int: 8, wis: 18, cha: 13 },
     maxHp: 38,
     hpWork: "8 + 2, then 4 levels of 5 + 2",
     ac: 16,
     acWork: "Scale Mail 14 + Dexterity 0 + Shield 2",
+    wears: "The other platinum ring of Warding Bond, see `wardingBondRings`",
     spellSaveDc: 15,
     constitutionSave: 2,
     rules: ["wardingBond", "holdPerson"],
@@ -69,23 +72,31 @@ export const cast = {
   },
   wizard: {
     role: "Only in the two Flaming Sphere scenes: an ally of the Cleric who concentrates on it",
-    build: "Wizard 5, Intelligence 18",
+    build:
+      "Elf Wizard 5 (Evoker), Sage background, Intelligence 18. Nothing from these changes a roll: the Evoker's Sculpt Spells comes at level 6",
     spellSaveDc: 15,
     rules: ["flamingSphere"],
   },
   tieflingCleric: {
     role: "Only in the Concentration and Reaction variants: the attacker's target",
     build:
-      "Tiefling Cleric 5, Infernal legacy with Wisdom, otherwise the Cleric above. The legacy casts Hellish Rebuke once without a slot.",
+      "Tiefling Cleric 5 (Life), Acolyte background, Infernal legacy with Wisdom, otherwise the Cleric above. The legacy casts Hellish Rebuke once without a slot.",
     maxHp: 38,
     ac: 16,
     spellSaveDc: 15,
     constitutionSave: 2,
     rules: ["holdPerson", "hellishRebuke", "bane"],
+    resources: {
+      rebukeCastings: 1,
+      spellSlots: 0,
+      spent:
+        "All nine slots, in earlier fights and on the spell it concentrates on. So only the legacy's own casting of Hellish Rebuke is left",
+      reaction: "one until its next turn starts",
+    },
   },
   initiative: ["attacker", "rogue", "cleric", "tough"],
   positions:
-    "All stand on one line, `x` in feet. The attacker is 5 feet from its target. Nobody else is within 5 feet of the target, so Horde Breaker has no second target.",
+    "The fight is on a grid of 5-foot squares. All stand on one line, `x` in feet. The attacker is 5 feet from its target. Nobody else is within 5 feet of the target, so Horde Breaker has no second target.",
 } as const;
 
 const base: State = {
@@ -154,7 +165,7 @@ const strength = { from: "Strength", amount: 3 } as const;
 const constitution = { from: "Constitution", amount: 2 } as const;
 const bothReactions = ["shield", "uncannyDodge", "decline"] as const;
 
-export const scenes: readonly Scene[] = [
+const fixedOrders: readonly Scene[] = [
   {
     id: "shield-then-graze",
     title:
@@ -791,6 +802,8 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If the Bond ends before the first damage is reduced, the Rogue takes 15 and not 7.",
     restart: [
       {
@@ -958,6 +971,8 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If Shield's +5 belongs only to the triggering attack, the second attack hits Armor Class 17.",
     restart: [
       {
@@ -1113,6 +1128,8 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If each rule keeps its own idea of the Reaction, Shield is offered at the second hit.",
     restart: [
       {
@@ -1271,6 +1288,8 @@ export const scenes: readonly Scene[] = [
       "cleric.hp": 36,
     },
     reverseWouldBreak:
+      "Nothing. Shield's end and the Reaction's return both come at the start of the Rogue's turn, but they change different things.",
+    mistake:
       "If Shield's end and the Reaction's return depend on their order, the Rogue may start the turn with 22 or without a Reaction.",
     restart: [
       {
@@ -1374,6 +1393,8 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Nothing. Shield alone is offered, and Warding Bond alone acts on the damage.",
+    mistake:
       "If one eligible rule opens the question for all, Uncanny Dodge appears beside Shield.",
     restart: [
       {
@@ -1895,7 +1916,7 @@ export const scenes: readonly Scene[] = [
       "cleric.concentration": "none",
     },
     reverseWouldBreak:
-      "The order of the two saves would follow the order in which the spells were installed. It is the Tough's player who decides.",
+      "The order of the two saves would follow the order in which the spells were installed. It is the GM who decides, on the Tough's turn.",
     restart: [
       {
         at: "tough.turnEnd.flamingSphere",
@@ -1989,7 +2010,7 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
-      "The order of the two saves would follow the order in which the spells were installed. It is the Tough's player who decides.",
+      "The order of the two saves would follow the order in which the spells were installed. It is the GM who decides, on the Tough's turn.",
     restart: [
       {
         at: "tough.turnEnd.holdPerson",
@@ -2096,6 +2117,8 @@ export const scenes: readonly Scene[] = [
       "tough.conditions": [],
     },
     reverseWouldBreak:
+      "If Warding Bond shares the damage before Uncanny Dodge halves it, the Cleric takes 7 and loses 3 Hit Points.",
+    mistake:
       "If the share reads Hit Points lost instead of damage taken, it shares 0.",
     restart: [
       {
@@ -2276,6 +2299,8 @@ export const scenes: readonly Scene[] = [
       },
     ],
     reverseWouldBreak:
+      "Only the offer at the hit: Shield and Uncanny Dodge must both be in it, whichever is installed first.",
+    mistake:
       "If the share reads the Hit Points that were lost, the Cleric takes 4 and then 0 instead of 7 and 4.",
     restart: [
       {
@@ -2835,6 +2860,56 @@ export const scenes: readonly Scene[] = [
     ],
   },
 ];
+
+/**
+ * The third reading of the two Bane scenes: the save and the Reaction happen at
+ * the same time, so the attacker, whose turn it is, decides their order. The
+ * steps after its choice are those of the scene with that order.
+ */
+const attackerOrders = fixedOrders
+  .filter(({ variantOf }) => variantOf?.group === "save-or-reaction-bane")
+  .map((scene): Scene => {
+    const isSaveFirst = scene.id === "save-first-bane";
+    const order: Step = {
+      step: "choice",
+      id: "a1.order",
+      decider: "attacker",
+      question:
+        "The damage calls for a Concentration save and allows a Reaction. Which comes first?",
+      legal: ["concentrationSave", "reaction"],
+      answer: isSaveFirst ? "concentrationSave" : "reaction",
+    };
+    return {
+      ...scene,
+      id: `attacker-orders-${scene.id}`,
+      title: isSaveFirst
+        ? "The attacker decides the order and puts the Tiefling's save first, so Bane is over when it saves"
+        : "The attacker decides the order and puts the Tiefling's Reaction first, so Bane still weakens its save",
+      cites: [...scene.cites, "simultaneous"],
+      variantOf: {
+        group: "save-or-reaction-bane",
+        label: isSaveFirst
+          ? "The attacker decides: Concentration save"
+          : "The attacker decides: Reaction",
+      },
+      steps: scene.steps.flatMap((step) =>
+        step.step === "damage" && step.id === "a1.damage"
+          ? [step, order]
+          : [step],
+      ),
+      reverseWouldBreak:
+        "If the order follows registration, the attacker is never asked and one of the two results disappears.",
+      restart: [
+        {
+          at: "a1.order",
+          keep: "The 11 damage is taken. The save and the offer are both still owed.",
+        },
+        ...scene.restart,
+      ],
+    };
+  });
+
+export const scenes: readonly Scene[] = [...fixedOrders, ...attackerOrders];
 
 /** What holds at every choice and every roll of every scene, further rules included. */
 export const atEveryQuestion = {

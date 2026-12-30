@@ -36,6 +36,11 @@ export const quotes = {
     line: [5880, 5880],
     text: "Also, each time it takes damage, you take the same amount of damage.",
   },
+  wardingBondRings: {
+    file: "spells.md",
+    line: [5877, 5877],
+    text: "a pair of platinum rings worth 50+ GP each, which you and the target must wear for the duration",
+  },
   wardingBondEnds: {
     file: "spells.md",
     line: [5882, 5882],
@@ -55,6 +60,11 @@ export const quotes = {
     file: "equipment.md",
     line: [104, 104],
     text: "If you hit a creature with this weapon, you can push the creature up to 10 feet straight away from yourself if it is Large or smaller.",
+  },
+  gridSquares: {
+    file: "playing-the-game.md",
+    line: [921, 921],
+    text: "Each square represents 5 feet.",
   },
   concentrationEnds: {
     file: "rules-glossary.md",
@@ -236,6 +246,21 @@ export const quotes = {
     line: [3129, 3129],
     text: "Reaction, which you take in response to taking damage from a creature that you can see within 60 feet of yourself",
   },
+  fiendishLegacySlots: {
+    file: "character-origins.md",
+    line: [337, 337],
+    text: "You can also cast the spell using any spell slots you have of the appropriate level.",
+  },
+  oneOrMoreTargets: {
+    file: "spells.md",
+    line: [226, 226],
+    text: "A typical spell requires the caster to pick one or more targets to be affected by the spell's magic.",
+  },
+  slotOfAnySize: {
+    file: "spells.md",
+    line: [87, 87],
+    text: "A level 1 spell fits into a slot of any size",
+  },
   hellishRebuke: {
     file: "spells.md",
     line: [3134, 3134],
@@ -306,6 +331,41 @@ export const quotes = {
     line: [7057, 7057],
     text: "On your turn, you can take one of the following actions as a Bonus Action: Dash, Disengage, or Hide.",
   },
+  lightExtraAttack: {
+    file: "equipment.md",
+    line: [76, 76],
+    text: "When you take the Attack action on your turn and attack with a Light weapon, you can make one extra attack as a Bonus Action later on the same turn.",
+  },
+  bonusActionTiming: {
+    file: "playing-the-game.md",
+    line: [689, 689],
+    text: "You choose when to take a Bonus Action during your turn unless the Bonus Action's timing is specified.",
+  },
+  sleightOfHand: {
+    file: "classes.md",
+    line: [7139, 7139],
+    text: "Make a Dexterity (Sleight of Hand) check to pick a lock or disarm a trap with Thieves' Tools or to pick a pocket.",
+  },
+  useAnObject: {
+    file: "classes.md",
+    line: [7141, 7141],
+    text: "Take the Utilize action, or take the Magic action to use a magic item that requires that action.",
+  },
+  fastHands: {
+    file: "classes.md",
+    line: [7137, 7137],
+    text: "As a Bonus Action, you can do one of the following.",
+  },
+  steadyAim: {
+    file: "classes.md",
+    line: [7065, 7065],
+    text: "You can use this feature only if you haven't moved during this turn",
+  },
+  hide: {
+    file: "rules-glossary.md",
+    line: [873, 873],
+    text: "you must succeed on a DC 15 Dexterity (Stealth) check while you're Heavily Obscured or behind Three-Quarters Cover or Total Cover, and you must be out of any enemy's line of sight",
+  },
   greatWeaponFighting: {
     file: "feats.md",
     line: [101, 101],
@@ -365,5 +425,9 @@ export const rulings = {
   A112: {
     file: "rolls-hits-and-reactions.md",
     text: "It applies even if the hit drops the caster to 0 Hit Points or ends the spell, unless the attacker has died by then.",
+  },
+  A190: {
+    file: "rolls-hits-and-reactions.md",
+    text: "A weapon attack that has hit goes on in the same way.",
   },
 } as const satisfies Record<string, Readonly<{ file: string; text: string }>>;

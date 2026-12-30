@@ -69,7 +69,7 @@ type Then = Readonly<{ then?: State }>;
 /** Something that happens without asking anybody. */
 type EventStep = Then & Readonly<{ step: "event"; text: string }>;
 
-/** A creature's player decides. `legal` is a set: its order means nothing. */
+/** A creature's player decides, which is the GM for a stat block. `legal` is a set: its order means nothing. */
 type ChoiceStep = Then &
   Readonly<{
     step: "choice";
@@ -145,8 +145,10 @@ export type Scene = Readonly<{
   title: string;
   cites: readonly QuoteId[];
   rulings?: readonly RulingId[];
-  /** Two scenes that differ only in one open reading or one lawful order. */
+  /** Scenes that differ only in one open reading or one lawful order. */
   variantOf?: Readonly<{ group: string; label: string }>;
+  /** What must be true at the start and no key of `start` can say. */
+  setUp?: string;
   start: State;
   steps: readonly Step[];
   /** Exactly the keys whose value differs from `start`. */
@@ -155,8 +157,18 @@ export type Scene = Readonly<{
   notAsked?: readonly Readonly<{ after: string; what: string }>[];
   /** What would differ if registration order decided. Nothing may differ. */
   reverseWouldBreak: string;
+  /** A likely mistake that shows here in every order of installation. */
+  mistake?: string;
   /** What a restart at this question is most likely to lose. */
   restart: readonly Readonly<{ at: string; keep: string }>[];
+}>;
+
+/** Why an option is offered, or why one that a reader may expect is not. */
+export type Reason = Readonly<{ by: QuoteId | RulingId; so: string }>;
+/** For one choice. `offered` has exactly the options in `legal`. */
+export type OptionReasons = Readonly<{
+  offered: Readonly<Record<string, Reason>>;
+  absent: Readonly<Record<string, Reason>>;
 }>;
 
 export type WrongAnswer = Readonly<{
