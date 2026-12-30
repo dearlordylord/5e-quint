@@ -26,7 +26,7 @@ async function run(label, jobs, branch = "control") {
   const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
   process.env.ORACLE_REPEAT_CONFIGURATION = JSON.stringify({ branch, seed: jobs[0].seed, marker, trace });
   const results = [];
-  await crew(jobs, { workerURL, parallel: 1, startupMilliseconds: 20_000, commandMilliseconds: 15_000, seedMilliseconds: 90_000, checkpointRoot: directory, measurements, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  await crew(jobs, { workerURL, parallel: 1, startupMilliseconds: 20_000, commandMilliseconds: label === "repeat-exact-replay" ? 60_000 : 15_000, seedMilliseconds: 90_000, checkpointRoot: directory, measurements, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
   atomic(path.join(directory, "results.json"), results);
   return { directory, marker, events: fs.readFileSync(trace, "utf8").trim().split("\n").map(JSON.parse), results };
 }

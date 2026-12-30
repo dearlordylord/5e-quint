@@ -2,22 +2,22 @@
 
 Use whole battles to find mistakes that survive isolated rule checks. Count a new production finding only when someone can replay it on a named revision and explain the expected result from the SRD or a documented ruling. [Quint MBT](../../ARCHITECTURE.md#executable-owners) continues to check the production implementation against the rule slices.
 
-## Current wave · Ready payment law and phase resumption
+## Current wave · Finite Stable selection and selected Ready slots
 
-[Wave 4](oracle/reports/2026-12-29-wave4-ready-phases.md) starts at `d1b8601eb3`. The [Ready observer](oracle/fuzz/ready-ledger.md) derives payment from declared allowances and accepted choices. Six real histories check preparation, release/decline, expiry, Concentration loss and Reaction refresh. Three accepted interventions detect missing/double debit and extra debit to another actor. Existing formal controls retain these checks and raw receipts. Scope is the documented Wizard3 profile; pending reservation/admission remains outside the law.
+[Wave 5](oracle/reports/2026-12-29-wave5-finite-ready.md) starts at `7eb0a37a6d`. The [finite driver](oracle/reports/2026-12-29-stable-finite-traversal.md) derives a complete initiative itinerary and proves no exhaustion or invalid slot, with at most one visit per position. From a completed empty end in an undecided battle, it returns a `Ready` frontier or explicitly stops when effects change initiative order. Actual quiet work supplies the progress argument. The wrapper ticks the previous actor's end once.
 
-The [#1716 neighbor](oracle/fuzz/readied-slot-resumption-report.md) resolves two boundaries. Acid Splash permits Shield's first slot. Grease hit 20 accepts paid Shield then rejects damage; hit 14 rejects Shield itself, preserving A while B's prior release stays spent. Declining then recovers. Five histories include four completed neighbors and a carried blocked anchor; old fixtures/faults are separately requalified.
+The same driver checks consecutive Stable slots, a living successor, real unstable saves/Nat20, dead callback exclusion and pending internal answer/retry without replay or double ticking. An actual end-damage answer through public `step` finishes battle before the next start. The checked public bridge still fails: old `settle` skips the Stable question. Public scheduler integration and the original 18-input Heroism repair remain open; all old proof statements remain unchanged.
 
-The [Stable relation](oracle/reports/2026-12-29-stable-phase-relation.md) proves prefix composition and resumed paths corresponding to public Lean run. A genuine Stable question resumes without repeating discharged work; redispatch duplicates its mark. Selected-slot entry remains isolated. Old scheduler and global proof contracts remain unchanged.
+The [Ready observer](oracle/fuzz/ready-ledger.md) covers actual offered first- and second-level Ready choices, deriving payment from declared allowances and accepted invocation identity. Eight SDK histories include the prior six plus a matched slot-level pair. Four accepted-debit faults include same-total wrong-level payment. Initial full formal-control execution exposed two missing isolated-copy imports; those manifests are repaired. After two upstream runtime merges, fresh qualification on `c0b3738e66` passes the literal full owner: all 26 control files and six setup steps. Two regeneration runs leave all 11,790 tracked files byte-identical. Earlier failed full-run receipts remain explicit; the positive replay alone gains time headroom, while negative deadline limits stay unchanged. The latest Ready matrix passes a focused independent rerun with all 12 raw files matching; identical proof inputs reuse the checked kernel result.
 
-Independent checks/corrected integration failures are in the report/checkpoint. No production/Quint/workflow/suppression/BEDR change or new native/MBT/MCP qualification. Engine/cache reuse avoids unchanged full controls, scenarios, collection and seeds. [Wave 3](oracle/reports/2026-12-29-wave3-interruptions.md) retains its evidence.
+Independent kernel, rules and code/evidence reviews pass the frozen lane sources. This work changes no production/Quint/workflow/suppression/BEDR source and claims no new native/MBT/MCP qualification. [Wave 4](oracle/reports/2026-12-29-wave4-ready-phases.md) retains the #1716 neighboring resumption evidence; further small variants have falling returns.
 
 ## Next waves
 
 | Candidate | New decision | Evidence needed |
 | --- | --- | --- |
-| End phases and finite selection | Compose duration/end work and terminal precedence | Checked relation/progress, old helpers and public readiness/frame/turn/fuel preserved; full integration bar before scheduler changes. |
-| Higher-level Ready slots | Charge only the selected pool/level and keep release free | Full-slot Wizard profile, independent balances and wrong-pool control. More small #1716 variants have falling returns. |
+| Public Stable phase integration | Resume nonterminal questions through public `settle` while retaining cursor and duration ownership | Bridge the checked finite driver to existing frame/turn/fuel/stack guarantees, then old failure/new pass, six controls, gate, scenarios and full fixed collection with explained deltas. |
+| Initiative-changing quiet effects | Continue after summons or removal instead of the explicit changed-order stop | A new finite progress argument grounded in actual reachable effects; do not reuse the fixed itinerary after its order changes. |
 
 When a battle cannot run, identify whether the rule, translation, adapter or generator prevents it. Fix the smallest formal obstacle. Independent [battle laws](oracle/fuzz/README.md) can proceed while differential replay is blocked. Report the two results separately. Track outstanding law coverage against [#1380](https://github.com/dearlordylord/5e-quint/issues/1380).
 
