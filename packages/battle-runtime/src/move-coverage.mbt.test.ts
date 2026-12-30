@@ -407,8 +407,7 @@ function createDriver(spy: DamageSpy) {
    */
   function watching<Value>(
     play: () => Value,
-    stateAfter: (value: Value) => BattleState,
-    cold = 0,
+    outcome: (value: Value) => { state: BattleState; cold: number },
   ) {
     const before = session.state;
     const written = thornsWritten(spy);
@@ -417,7 +416,7 @@ function createDriver(spy: DamageSpy) {
     const value = play();
     if (pinned === undefined) return value;
     nativeWrites += thornsWritten(spy) - written - writesInsideCallee;
-    const after = stateAfter(value);
+    const { state: after, cold } = outcome(value);
     for (const id of before.combatants.keys()) {
       const explained = calls
         .slice(earlierCalls)
@@ -511,8 +510,11 @@ function createDriver(spy: DamageSpy) {
                 },
               }),
         }),
-      (result) => result.resolution.session.state,
-      cold,
+      ({ tag, resolution }) => ({
+        state: resolution.session.state,
+        // A refused step rolls no damage of the Ray.
+        cold: tag === "settled" || tag === "needsHoles" ? cold : 0,
+      }),
     );
   }
 
@@ -898,10 +900,12 @@ function createDriver(spy: DamageSpy) {
             rayDependencies,
             dependencies,
           ),
-        (opened) =>
-          Result.isSuccess(opened)
+        (opened) => ({
+          state: Result.isSuccess(opened)
             ? opened.success.session.state
             : session.state,
+          cold: 0,
+        }),
       );
     } finally {
       restoring = false;
