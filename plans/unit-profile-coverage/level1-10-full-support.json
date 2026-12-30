@@ -4667,6 +4667,44 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "companion-control-boundary"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "The caster's commands cost no action, so whoever plays the insect takes the Dodge action and moves it when the caster gives none.; The table knows the surfaces, and the battle asks for no check to climb them.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.; The battle doesn't know which creatures that a spell made stand inside the aura. The table does, and leaves such an insect out of play.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Giant Insect admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/giant_insect.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Druid spell list Giant Insect",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_giant_insect",
+          "levelBand": "spell-level-4",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 4076,
+            "lineStart": 4076,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-companion-control-boundary",
+      "strictTargetClosed": true,
+      "unitId": "giant_insect"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "follow-up-split"
       ],
       "collectionId": "srd-5.2.1",
@@ -10771,7 +10809,7 @@
       ]
     },
     {
-      "count": 8,
+      "count": 9,
       "description": "Companion lifecycle and control residuals are closed at the companion control boundary.",
       "status": "closed-companion-control-boundary",
       "unitIds": [
@@ -10779,6 +10817,7 @@
         "animate_objects",
         "druid_wild_companion",
         "find_steed",
+        "giant_insect",
         "paladin_faithful_steed",
         "phantom_steed",
         "planar_binding",
@@ -10822,8 +10861,8 @@
       "numerator": 1092,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 798,
-        "accepted-no-battle-effect": 294,
+        "accepted": 799,
+        "accepted-no-battle-effect": 293,
         "owner-evidence-required": 3
       }
     },
@@ -10848,13 +10887,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 390,
+      "denominator": 391,
       "numerator": 228,
-      "percent": "58.5%"
+      "percent": "58.3%"
     },
     "strictTargetClosure": {
-      "denominator": 390,
-      "numerator": 390,
+      "denominator": 391,
+      "numerator": 391,
       "percent": "100%"
     }
   },
@@ -10986,47 +11025,6 @@
           }
         ],
         "unitId": "floating_disk"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future summoned creature lifecycle/control owner plus stat-block attack procedure owners",
-              "reason": "A future owner must create and remove the summoned creature, retain form choice, slot-scaled AC/HP/attacks, Initiative sharing, ally relation, command/default behavior, movement, Multiattack, Poison Jab, Spider Web Bolt Speed 0 rider, and Centipede Poisoned save. It must consume generic companion-control, stat-block attack, condition, speed-effect, and Character Sheet handoff owners instead of adding spell-local creature state.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid spell list Giant Insect",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_giant_insect",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Druid spell list Giant Insect",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_giant_insect",
-            "levelBand": "spell-level-4",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 4076,
-              "lineStart": 4076,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "giant_insect"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -22291,16 +22289,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 340,
-      "numerator": 340,
+      "denominator": 341,
+      "numerator": 341,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 87,
+      "not-applicable": 88,
       "witness-present": 253
     },
     "rowsByStatus": {
-      "not-applicable": 87,
+      "not-applicable": 88,
       "not-required": 50,
       "witness-present": 253
     }
@@ -24028,8 +24026,8 @@
         "group": "class-starting-equipment-unit-refs",
         "label": "SRD class concrete equipment refs",
         "metrics": {
-          "denominator": 31,
-          "numerator": 31,
+          "denominator": 38,
+          "numerator": 38,
           "percent": "100%"
         },
         "rows": [
@@ -24053,6 +24051,16 @@
             "sourceRecordPath": "packages/surface/content/weapon_handaxe.json",
             "status": "installed",
             "unitId": "weapon_handaxe"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_bard",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24094,6 +24102,26 @@
             "sourceRecordPath": "packages/surface/content/weapon_mace.json",
             "status": "installed",
             "unitId": "weapon_mace"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "shield",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/equipment_shield.json",
+            "status": "installed",
+            "unitId": "equipment_shield"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24209,6 +24237,26 @@
           },
           {
             "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_chain_mail.json",
+            "status": "installed",
+            "unitId": "armor_chain_mail"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "shield",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/equipment_shield.json",
+            "status": "installed",
+            "unitId": "equipment_shield"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
             "kind": "weapon",
             "ownerUnitId": "class_paladin",
             "ready": true,
@@ -24227,6 +24275,16 @@
             "sourceRecordPath": "packages/surface/content/weapon_javelin.json",
             "status": "installed",
             "unitId": "weapon_javelin"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_ranger",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_studded_leather_armor.json",
+            "status": "installed",
+            "unitId": "armor_studded_leather_armor"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24322,6 +24380,16 @@
           },
           {
             "group": "starting-equipment-unit-refs",
+            "kind": "armor",
+            "ownerUnitId": "class_warlock",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/armor_leather.json",
+            "status": "installed",
+            "unitId": "armor_leather"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
             "kind": "weapon",
             "ownerUnitId": "class_warlock",
             "ready": true,
@@ -24354,7 +24422,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 31
+          "installed": 38
         }
       },
       {
@@ -24392,7 +24460,7 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "armor",
-            "ownerUnitId": "class_rogue",
+            "ownerUnitId": "class_bard",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
             "sourceRecordPath": "packages/surface/content/armor_leather.json",
@@ -24579,8 +24647,8 @@
       }
     ],
     "metrics": {
-      "denominator": 226,
-      "numerator": 226,
+      "denominator": 233,
+      "numerator": 233,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24589,20 +24657,20 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 112,
+      "profile-subset-supported": 113,
       "supported-profile": 228,
       "unsupported-profile": 50
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 4,
       "closed-character-fact-and-runtime-detached-split": 4,
-      "closed-companion-control-boundary": 8,
+      "closed-companion-control-boundary": 9,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 51,
       "closed-runtime-detached-table-adjudication": 94,
       "supported-profile": 228
     },
-    "nonSupportedFrontier": 162,
-    "strictDenominator": 390
+    "nonSupportedFrontier": 163,
+    "strictDenominator": 391
   }
 }

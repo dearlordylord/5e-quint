@@ -9,7 +9,8 @@
 //   replaced by the new one. ... In combat, it shares your Initiative count
 //   ... The steed disappears if it drops to 0 Hit Points or if you die."
 // - .references/srd-5.2.1/spells.md, "Giant Insect": "The creature disappears
-//   when it drops to 0 Hit Points or when the spell ends."
+//   when it drops to 0 Hit Points or when the spell ends." It appears "in an
+//   unoccupied space you can see within range".
 //
 // Scope: which creatures a summoning spell leaves in the battle, and in what
 // Initiative order. The summoned creature's turn comes directly after its
@@ -25,7 +26,8 @@ module spellCreatureSummoning {
     whenSpellEnds: bool,
   }
 
-  type Summoning = { rangeFeet: int, forms: int, departure: Departure }
+  // `needsSight` is whether the spell says that the summoner sees the space.
+  type Summoning = { rangeFeet: int, needsSight: bool, forms: int, departure: Departure }
 
   type Origin =
     | JoinedByItself
@@ -45,6 +47,7 @@ module spellCreatureSummoning {
     creature: str,
     form: int,
     distanceFeet: int,
+    seen: bool,
   }
 
   pure def without(battle: Battle, leaves: (Creature) => bool): Battle =
@@ -64,6 +67,7 @@ module spellCreatureSummoning {
     casting.form >= 1,
     casting.form <= summoning.forms,
     casting.distanceFeet <= summoning.rangeFeet,
+    summoning.needsSight implies casting.seen,
     not(
       battle
         .without(creature => isReplacedBy(creature, casting))

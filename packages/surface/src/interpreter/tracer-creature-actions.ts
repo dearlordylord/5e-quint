@@ -14,6 +14,7 @@ import type {
   SpawnedCreatureStatBlock,
   StatBlockValue,
 } from "../surface/types.ts";
+import { multiattackDispatchActionNames } from "../surface/schema.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   describeAreaShapeFixed,
@@ -63,22 +64,25 @@ export function traceSpawnedCreature(
     id: createId,
     category: "effect",
     atomKind: "create_companion",
-    label: `create_companion\n${describeSpawnedCreatureDisplayName(m.creature)}`,
+    label: [
+      "create_companion",
+      describeSpawnedCreatureDisplayName(m.creature),
+      ...(m.placement === undefined
+        ? []
+        : [`placement: ${m.placement.kind} (${m.placement.chooser})`]),
+    ].join("\n"),
   });
   edges.push({ from: ctx.procId, to: createId, relation: "grants" });
   edges.push({ from: createId, to: compId, relation: "attaches_to" });
 
-  if (m.mode !== undefined) {
-    const modeId = ids("chz");
-    nodes.push({
-      id: modeId,
-      category: "procedure",
-      atomKind: "choose",
-      label: `choose\n${m.mode.label}\n${m.mode.options.map((o) => o.displayName).join(" | ")}`,
-    });
-    edges.push({ from: ctx.procId, to: modeId, relation: "prompts" });
-    edges.push({ from: modeId, to: compId, relation: "modifies" });
-  }
+  const creatureCtx = {
+    procId: ctx.procId,
+    slotId: ctx.slotId,
+    nodes,
+    edges,
+    ids,
+  };
+  if (m.mode !== undefined) traceCreatureMode(creatureCtx, compId, m.mode);
 
   if (m.control !== undefined) {
     const cmdId = ids("eff");
@@ -103,26 +107,57 @@ export function traceSpawnedCreature(
     edges.push({ from: compId, to: damageEndId, relation: "triggers" });
   }
 
-  if (m.creature.kind === "inline") {
-    for (const [slot, kind] of [
-      [m.creature.statBlock.actions, "action"],
-      [m.creature.statBlock.bonusActions, "bonus_action"],
-      [m.creature.statBlock.reactions, "reaction"],
-    ] as const) {
-      if (slot === undefined) continue;
-      traceCreatureActions(
-        {
-          procId: ctx.procId,
-          compId,
-          slotId: ctx.slotId,
-          kind,
-          nodes,
-          edges,
-          ids,
-        },
-        slot,
-      );
-    }
+  if (m.creature.kind === "inline")
+    traceEveryActionKind({ ...creatureCtx, compId }, m.creature.statBlock);
+}
+
+/** The forms to choose from, and the actions that only one of them has. */
+function traceCreatureMode(
+  ctx: Omit<CreatureCtx, "compId" | "kind">,
+  compId: TraceNodeId,
+  { label, options }: NonNullable<SpawnedCreaturePayload["mode"]>,
+): void {
+  const modeId = ctx.ids("chz");
+  ctx.nodes.push({
+    id: modeId,
+    category: "procedure",
+    atomKind: "choose",
+    label: `choose\n${label}\n${options.map((o) => o.displayName).join(" | ")}`,
+  });
+  ctx.edges.push({ from: ctx.procId, to: modeId, relation: "prompts" });
+  ctx.edges.push({ from: modeId, to: compId, relation: "modifies" });
+  for (const { displayName, overrides } of options) {
+    if (!hasActions(overrides)) continue;
+    const formId = ctx.ids("cmp");
+    ctx.nodes.push({
+      id: formId,
+      category: "attachment",
+      atomKind: "companion",
+      label: `companion form\n${displayName}`,
+    });
+    ctx.edges.push({ from: modeId, to: formId, relation: "modifies" });
+    traceEveryActionKind({ ...ctx, compId: formId }, overrides);
+  }
+}
+
+type ActionsByKind = Pick<
+  CreatureStatBlock,
+  "actions" | "bonusActions" | "reactions"
+>;
+
+const hasActions = ({ actions, bonusActions, reactions }: ActionsByKind) =>
+  [actions, bonusActions, reactions].some((slot) => slot !== undefined);
+
+function traceEveryActionKind(
+  ctx: Omit<CreatureCtx, "kind">,
+  { actions, bonusActions, reactions }: ActionsByKind,
+): void {
+  for (const [slot, kind] of [
+    [actions, "action"],
+    [bonusActions, "bonus_action"],
+    [reactions, "reaction"],
+  ] as const) {
+    if (slot !== undefined) traceCreatureActions({ ...ctx, kind }, slot);
   }
 }
 
@@ -153,11 +188,11 @@ function traceCreatureMultiattacks(
   definedNames: ReadonlySet<string>,
 ): void {
   multiattacks?.forEach((ma, idx) => {
-    for (const d of ma.dispatches) {
+    for (const name of ma.dispatches.flatMap(multiattackDispatchActionNames)) {
       /* v8 ignore start -- @preserve -- a dispatch to an absent named action is malformed Stat Block action composition */
-      if (!definedNames.has(d.name)) {
+      if (!definedNames.has(name)) {
         throw new Error(
-          `multiattack "${ma.name}" dispatches to unknown action "${d.name}"`,
+          `multiattack "${ma.name}" dispatches to unknown action "${name}"`,
         );
       }
       /* v8 ignore stop -- @preserve */
@@ -739,7 +774,8 @@ type ShortLivedEffect = Extract<
       | "next_attack_roll_disadvantage"
       | "next_attack_roll_advantage"
       | "prevent_reactions"
-      | "decrease_speed";
+      | "decrease_speed"
+      | "reduce_speed_to_zero";
   }
 >;
 
@@ -750,7 +786,8 @@ function isShortLivedEffect<Effect extends { readonly kind: string }>(
     effect.kind === "next_attack_roll_disadvantage" ||
     effect.kind === "next_attack_roll_advantage" ||
     effect.kind === "prevent_reactions" ||
-    effect.kind === "decrease_speed"
+    effect.kind === "decrease_speed" ||
+    effect.kind === "reduce_speed_to_zero"
   );
 }
 
@@ -766,6 +803,7 @@ function traceShortLivedEffect(
       next_attack_roll_advantage: ({ appliesTo }) => [appliesTo],
       prevent_reactions: () => [],
       decrease_speed: ({ feet }) => [`-${feet} feet`],
+      reduce_speed_to_zero: () => [],
     }),
   );
   nodes.push({
@@ -1058,6 +1096,14 @@ export function traceCreatureActionOption(
   ctx.edges.push({ from: optionId, to: ctx.compId, relation: "available_to" });
 }
 
+function describeMultiattackCount(
+  count: CreatureNamedMultiattack["dispatches"][number]["count"],
+): string {
+  return count.kind === "half_spell_level"
+    ? `half the spell's level (round ${count.rounding})`
+    : describeStatBlockValue(count);
+}
+
 export function traceMultiattack(
   ctx: CreatureCtx,
   ma: CreatureNamedMultiattack,
@@ -1065,7 +1111,10 @@ export function traceMultiattack(
 ): void {
   const dirId = ctx.ids("dir");
   const dispatches = ma.dispatches
-    .map((d) => `${describeStatBlockValue(d.count)}× ${d.name}`)
+    .map(
+      (d) =>
+        `${describeMultiattackCount(d.count)}× ${multiattackDispatchActionNames(d).join(" or ")}`,
+    )
     .join(" + ");
   ctx.nodes.push({
     id: dirId,

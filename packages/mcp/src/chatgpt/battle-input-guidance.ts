@@ -37,7 +37,10 @@ import {
   FALL_DAMAGE_LANDING_INSTRUCTION,
   GRANTED_FLIGHT_END_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
-import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
+import {
+  battleAreaInputInstructions,
+  battleFeatureAreaInstructions,
+} from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import {
   attackDiceInstructions,
@@ -235,14 +238,8 @@ const lightedObject = ({ maxSize }: { readonly maxSize: string }): string =>
 function savingThrowSpatialInstructions(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
 ): readonly string[] {
-  if (
-    "areaInput" in hole &&
-    hole.areaInput !== undefined &&
-    "shapeChoices" in hole.areaInput
-  )
-    return [
-      "Use the acting creature as originAnchorId. The table computes one of areaInput.shapeChoices and reports every affectedTargetId; geometry is not inferred by the engine.",
-    ];
+  const featureArea = battleFeatureAreaInstructions(hole);
+  if (featureArea !== undefined) return featureArea;
   if ("grantedAreaSaveDamageAction" in hole)
     return [
       hole.grantedAreaSaveDamageAction.area.kind === "attachedCreatureCone"

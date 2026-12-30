@@ -433,6 +433,7 @@ function stunningStrikeExecution(
       effectOccurrenceSource: () => undefined,
       heldConsumable: () => undefined,
       heldChargedItem: () => undefined,
+      wornChargedItem: () => undefined,
     }),
   );
 }

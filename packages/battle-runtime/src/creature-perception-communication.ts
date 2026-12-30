@@ -38,6 +38,7 @@ import { combatantStatBlockPresentation } from "./battle-runtime-context.ts";
 import type {
   BattleRuntimeContext,
   BattleRuntimeSession,
+  SummonedCreatureCommunication,
 } from "./battle-runtime-context.ts";
 import type { CombatantId } from "./identity.ts";
 import {
@@ -314,8 +315,11 @@ function combatantCommunicationProjection(
 }
 
 function statBlockCommunicationText(
-  communication: StatBlockCommunication,
+  communication: StatBlockCommunication | SummonedCreatureCommunication,
 ): BattleStatBlockCommunicationText {
+  if (communication.kind === "understands_caster_languages") {
+    return { kind: "casterLanguagesReference" };
+  }
   if (
     communication.kind !== "spoken_and_understood" &&
     communication.kind !== "understood_but_cannot_speak"

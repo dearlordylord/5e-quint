@@ -968,16 +968,16 @@ export function characterExecutionFromUnits(input: {
   });
 }
 
-/** The execution with a procedure for the item in hand. */
-export function characterExecutionWithHeldItem(
+/** The execution with a procedure for each item that is a source of effects. */
+export function characterExecutionWithItems(
   execution: CharacterExecutionState,
-  procedure: CharacterHeldItemProcedure,
+  procedures: readonly CharacterHeldItemProcedure[],
 ): CharacterExecutionState {
   const allocated = allocateCharacterProcedureOccurrences(
     execution.scopeRef,
     execution.nextProcedureOrdinal,
-    [procedure],
-    () => ({ procedure }),
+    procedures,
+    (procedure) => ({ procedure }),
   );
   return CharacterExecutionState({
     scopeRef: execution.scopeRef,
@@ -2135,6 +2135,12 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         name: value.name,
         reduction: value.reduction,
+      }),
+      giantAncestryRetaliatoryDamage: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        trigger: value.trigger,
+        damage: value.damage,
       }),
       d20TestNaturalOneReroll: (value) => ({
         kind: value.kind,

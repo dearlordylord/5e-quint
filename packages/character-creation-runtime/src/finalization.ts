@@ -55,6 +55,7 @@ import {
 } from "@dnd/surface/surface/character-creation-readers";
 import {
   d20TestFeatureDieOwnUse,
+  giantAncestryBenefitBattleRun,
   shortRestExhaustionActivation,
 } from "@dnd/surface/surface/mechanics-admission";
 import {
@@ -6983,7 +6984,7 @@ function speciesTraitBuildResource(
     return mechanics.options.some(
       (option) =>
         option.id === benefitId &&
-        ("afterHit" in option || "damageTaken" in option),
+        giantAncestryBenefitBattleRun(option) !== "notRunYet",
     )
       ? { unitId, resource: mechanics.resource }
       : undefined;

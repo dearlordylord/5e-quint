@@ -38,7 +38,7 @@ export const CASTER_AMONG_TARGETS_INSTRUCTION =
 
 /** SRD 5.2.1 "Call Lightning", "Black Tentacles", "Guardian of Faith" and "Conjure Animals". */
 export const CASTER_SIGHT_INSTRUCTION =
-  "When a spellAreaChoice hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
+  "When a spellAreaChoice or summonedCreaturePlacement hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
 
 /** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
 export const ATTACK_SIGHT_INSTRUCTION =
@@ -266,9 +266,9 @@ export const REANIMATED_CREATURES_INSTRUCTION =
 export const SUMMONED_CREATURE_ORDERS_INSTRUCTION =
   "For a summonedCreatureOrders hole, a creature gives orders to creatures that its spell made. value.creatures names each one that gets them, from hole.creatureChoices, with distanceFeet, its distance from the creature that gives them, at most the choice's withinFeet. value.orders is nextTurn for what they do on their next turn alone, or untilComplete for a general order that stands until another replaces it. They replace earlier orders. A creature without orders Dodges on its turn and moves only to avoid harm.";
 
-/** SRD 5.2.1 "Find Steed" and "Phantom Steed". */
+/** SRD 5.2.1 "Find Steed", "Giant Insect" and "Phantom Steed". */
 export const SUMMONED_CREATURE_INSTRUCTION =
-  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. When the form has an initiativeModifier, the creature rolls an Initiative of its own: send the d20 without the modifier as value.initiativeD20. Without one, leave initiativeD20 out: its turn comes directly after its caster's.";
+  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses; a form's optionId is the spell's name for that choice. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. With requiresCasterSight, value.casterSightFacts has the same distanceFeet. When the form has an initiativeModifier, the creature rolls an Initiative of its own: send the d20 without the modifier as value.initiativeD20. Without one, leave initiativeD20 out: its turn comes directly after its caster's.";
 
 /** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
 export const SUNLIGHT_AREA_INSTRUCTION =
@@ -282,11 +282,16 @@ export const MOVEMENT_COST_AREA_INSTRUCTION =
 export const SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION =
   "For each entry of hole.spellCreatedLightOverlapChoices whose Bright or Dim Light (for sunlight, only its Bright Light) shares any of the new Darkness's area, put {kind: spellCreatedLightOverlapsArea, effectRef} in value.spellCreatedLightOverlaps.";
 
-/** What fill_battle_hole says about spell areas that ask for more than a place. */
+/** SRD 5.2.1 "Necklace of Fireballs" (ASSUMPTIONS A169). */
+export const THROWN_ITEM_AREA_INSTRUCTION =
+  "When a savingThrowOutcome hole's areaInput has radiusFeet, charges are thrown off a worn item. The table picks a point within areaInput.rangeFeet of the acting creature, computes the Sphere of areaInput.radiusFeet around it, and reports every affectedTargetId; geometry is not inferred by the engine. If that point is inside an Antimagic Field, nothing detonates: report no affectedTargetIds and no objectIgnitionFacts. Nothing passes the barrier of a Resilient Sphere: a creature inside one can only pick a point in there with it, and only what is in there is affected.";
+
+/** What fill_battle_hole says about areas that ask for more than a place. */
 export const SPELL_AREA_INSTRUCTIONS = [
   MOVEMENT_COST_AREA_INSTRUCTION,
   SUNLIGHT_AREA_INSTRUCTION,
   SPELL_CREATED_LIGHT_OVERLAP_INSTRUCTION,
+  THROWN_ITEM_AREA_INSTRUCTION,
 ] as const;
 
 /** What fill_battle_hole says about a walk, a flight that ends, and a fall. */

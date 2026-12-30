@@ -25,6 +25,7 @@ import type {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.giant-ancestry-after-hit
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.giant-ancestry-damage-taken
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.giant-ancestry-retaliatory-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import {
@@ -191,6 +192,8 @@ export const D20_TEST_NATURAL_ONE_REROLL_SUPPORT_PROFILE =
 export const GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE = "giantAncestryAfterHit";
 export const GIANT_ANCESTRY_DAMAGE_TAKEN_SUPPORT_PROFILE =
   "giantAncestryDamageTaken";
+export const GIANT_ANCESTRY_RETALIATORY_DAMAGE_SUPPORT_PROFILE =
+  "giantAncestryRetaliatoryDamage";
 export const PASSIVE_SAVING_THROW_ROLL_MODE_SUPPORT_PROFILE =
   "passiveSavingThrowRollMode";
 export const PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE =
@@ -476,6 +479,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
   GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE,
   GIANT_ANCESTRY_DAMAGE_TAKEN_SUPPORT_PROFILE,
+  GIANT_ANCESTRY_RETALIATORY_DAMAGE_SUPPORT_PROFILE,
 ] as const;
 export type PassiveRangedAttackRollBonusProfile = {
   readonly bonus: 2;
@@ -592,6 +596,20 @@ export type BattleGiantAncestryDamageTakenSupportProfile = {
     readonly dice: 1;
     readonly dieSize: 12;
     readonly abilityModifier: "con";
+  };
+};
+/**
+ * Storm's Thunder: as a Reaction when a creature within range damages its
+ * Goliath, that creature takes the damage of the die.
+ */
+export type BattleGiantAncestryRetaliatoryDamageSupportProfile = {
+  readonly kind: typeof GIANT_ANCESTRY_RETALIATORY_DAMAGE_SUPPORT_PROFILE;
+  readonly name: string;
+  readonly trigger: DamageTakenReactionTrigger;
+  readonly damage: {
+    readonly dice: 1;
+    readonly dieSize: 8;
+    readonly damageType: "thunder";
   };
 };
 export type D20TestNaturalOneRerollProfile = {
@@ -1546,6 +1564,7 @@ export type BattleUnitSupportProfile =
   | BattleHuntersPreySupportProfile
   | BattleGiantAncestryAfterHitSupportProfile
   | BattleGiantAncestryDamageTakenSupportProfile
+  | BattleGiantAncestryRetaliatoryDamageSupportProfile
   | BattleAttackRollDefenseSupportProfile
   | BattleRogueSteadyAimSupportProfile
   | BattlePotentCantripSupportProfile
@@ -1572,6 +1591,7 @@ export type BattleUnitSupportProfile =
       | "attackActionAreaSaveDamageReplacement"
       | "giantAncestryAfterHit"
       | "giantAncestryDamageTaken"
+      | "giantAncestryRetaliatoryDamage"
       | "d20TestNaturalOneReroll"
       | "passiveSavingThrowRollMode"
       | "passiveAbilityCheckRollMode"
@@ -2244,6 +2264,10 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
       input.sourceFacts,
     ),
     ...battleGiantAncestryDamageTakenSupportsForUnit(
+      input.unit,
+      input.sourceFacts,
+    ),
+    ...battleGiantAncestryRetaliatoryDamageSupportsForUnit(
       input.unit,
       input.sourceFacts,
     ),
@@ -4350,6 +4374,44 @@ function battleGiantAncestryDamageTakenSupportsForUnit(
       kind: GIANT_ANCESTRY_DAMAGE_TAKEN_SUPPORT_PROFILE,
       name: chosen.displayName,
       reduction: { dice: dice.dice, dieSize: dice.dieSize, abilityModifier },
+    },
+  ];
+}
+
+/**
+ * Storm's Thunder, if the Goliath chose it: "When you take damage from a
+ * creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder
+ * damage to that creature" (SRD 5.2.1 character-origins.md, Goliath).
+ */
+function battleGiantAncestryRetaliatoryDamageSupportsForUnit(
+  unit: AuthoredUnitSource,
+  sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
+): readonly BattleGiantAncestryRetaliatoryDamageSupportProfile[] {
+  if (
+    unit.kind !== "species_trait" ||
+    unit.mechanics.family !== "species_ancestry_benefit_choice"
+  ) {
+    return [];
+  }
+  const chosen = unit.mechanics.options.find(
+    (option) => option.id === sourceFacts?.giantAncestryBenefitId,
+  );
+  if (chosen === undefined || !("retaliation" in chosen)) return [];
+  const { rangeFeet, damage } = chosen.retaliation;
+  return [
+    {
+      kind: GIANT_ANCESTRY_RETALIATORY_DAMAGE_SUPPORT_PROFILE,
+      name: chosen.displayName,
+      trigger: {
+        kind: "takesDamageFromCreature",
+        rangeFeet: movementFeet(rangeFeet),
+        requiresVisibleSource: false,
+      },
+      damage: {
+        dice: damage.dice.dice,
+        dieSize: damage.dice.dieSize,
+        damageType: damage.damageType,
+      },
     },
   ];
 }

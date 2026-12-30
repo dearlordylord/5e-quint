@@ -11,10 +11,11 @@ import type { Handling } from "./handling.test-support.ts";
 import { d20Test } from "./rolls.test-support.ts";
 import { damageReactionFacts } from "./target-facts.test-support.ts";
 
-type BattleSavingThrowOutcomeValue = Extract<
+type SavingThrowOutcomeFill = Extract<
   BattleFill,
   { readonly kind: "savingThrowOutcome" }
->["value"];
+>;
+type BattleSavingThrowOutcomeValue = SavingThrowOutcomeFill["value"];
 
 type Save = Asked<"savingThrowOutcome">;
 
@@ -55,7 +56,7 @@ function namedBy(
 const saved = (
   question: Save,
   value: BattleSavingThrowOutcomeValue,
-): BattleFill => ({
+): SavingThrowOutcomeFill => ({
   kind: "savingThrowOutcome",
   holeId: question.holeId,
   value,
@@ -109,6 +110,21 @@ function byTargets(question: Save, named: readonly CombatantId[]): Handling {
       : results,
   );
 }
+
+type ReachedSave = Extract<Save, { readonly targetSpatialFactRequest: object }>;
+
+/** Any one of the listed creatures, near enough, failing or succeeding. */
+const byReach = (question: ReachedSave): Handling =>
+  anything(
+    question.targetIds.flatMap((targetId) =>
+      [false, true].map((succeeded) => ({
+        ...saved(question, {
+          outcomes: [outcome(question, targetId, succeeded)],
+        }),
+        spatialFacts: [{ ...question.targetSpatialFactRequest, targetId }],
+      })),
+    ),
+  );
 
 type AreaSave = Extract<Save, { readonly areaInput: unknown }>;
 
@@ -166,4 +182,7 @@ export const savingThrowOutcome = (
     ? byArea(question, named)
     : "directionalPersistentArea" in question
       ? inLine(question)
-      : byTargets(question, named);
+      : "targetSpatialFactRequest" in question &&
+          question.targetSpatialFactRequest !== undefined
+        ? byReach(question)
+        : byTargets(question, named);

@@ -146,6 +146,7 @@ function runtimeCommandSubjectSpendsMagicAction(
 ): boolean {
   if (
     subject.command === "activateHeldItemCharge" ||
+    subject.command === "throwWornItemCharges" ||
     subject.command === "grantedAreaSaveDamageAction" ||
     subject.command === "controlledVerticalSuspensionAltitudeControl" ||
     subject.command === "moveIllusoryImage" ||

@@ -42,7 +42,7 @@ import {
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
 import { characterHeldItemProcedureRef } from "./character-execution-queries.ts";
-import { heldItemProcedureKind } from "./held-item-procedure.ts";
+import { characterItemProcedures } from "./held-item-procedure.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -681,7 +681,7 @@ function validateRetainedCombatants(
     if (origin.kind !== "character") continue;
     if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
-    const itemIssue = retainedHeldItemIssue(retained.state, id, origin);
+    const itemIssue = retainedCharacterItemIssue(retained.state, id, origin);
     if (itemIssue !== null) return Result.fail(itemIssue);
   }
   return Result.succeed(undefined);
@@ -706,7 +706,7 @@ function validateRetainedAttunements(
   return Result.succeed(undefined);
 }
 
-function retainedHeldItemIssue(
+function retainedCharacterItemIssue(
   state: BattleRuntimeSessionContinuation["state"],
   id: CombatantId,
   origin: CharacterBattleCreatureState["origin"],
@@ -717,23 +717,24 @@ function retainedHeldItemIssue(
   const itemIssue =
     poolIssue ??
     heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
-  if (itemIssue !== null || held === undefined) return itemIssue;
+  if (itemIssue !== null) return itemIssue;
   return (
-    retainedHeldItemProcedureIssue(origin, held) ??
-    retainedHeldItemCustodyIssue(state, id, origin, held)
+    retainedItemProcedureIssue(origin) ??
+    (held === undefined
+      ? null
+      : retainedHeldItemCustodyIssue(state, id, origin, held))
   );
 }
 
-function retainedHeldItemProcedureIssue(
+function retainedItemProcedureIssue(
   origin: CharacterBattleCreatureState["origin"],
-  { instanceId }: HeldOwnedItem,
 ): string | null {
-  const kind = heldItemProcedureKind(origin);
-  return kind === undefined ||
-    characterHeldItemProcedureRef(origin.execution, { kind, instanceId }) !==
-      undefined
+  return characterItemProcedures(origin).every(
+    (procedure) =>
+      characterHeldItemProcedureRef(origin.execution, procedure) !== undefined,
+  )
     ? null
-    : "Saved Battle held item has no procedure of its own.";
+    : "Saved Battle held or worn item has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(

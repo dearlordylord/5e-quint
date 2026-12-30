@@ -136,6 +136,7 @@ import {
   activeControlledVerticalSuspensionTargetsControlledBy,
   controlledVerticalSuspensionAltitudeChangeHole,
 } from "./controlled-vertical-suspension.ts";
+import { wornItemChargeThrowActs } from "./worn-item-detonation.ts";
 import { grantedAreaSaveDamageActionActs } from "./granted-area-save-damage-discovery.ts";
 import {
   combatantCanTakeActions,
@@ -1111,6 +1112,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(
     ...heldItemChargeActivationActs(state, actorId, battleObserverSenses),
   );
+  acts.push(...wornItemChargeThrowActs(state, actorId));
   const spellActs =
     executionRegistry !== null &&
     combatantCanTakeActions(state, state.combatants.get(actorId))

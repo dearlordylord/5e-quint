@@ -124,11 +124,10 @@ import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-k
 import {
   boundUnitFeatureProcedureFactsFromProfile,
   characterExecutionFromUnits,
-  characterExecutionWithHeldItem,
+  characterExecutionWithItems,
   type CharacterProcedureBinding,
 } from "../character-execution-admission.ts";
-import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
-import { heldItemProcedureKind } from "../held-item-procedure.ts";
+import { characterItemProcedures } from "../held-item-procedure.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -940,9 +939,9 @@ export function battleCreatureStateAdmissionFromInit(
       origin: {
         kind: "character",
         characterId: creatureInit.characterId,
-        execution: characterExecutionWithSelectedHeldItem(
+        execution: characterExecutionWithItems(
           execution.success.execution,
-          creatureInit,
+          characterItemProcedures(creatureInit),
         ),
         classLevels,
         knownLanguages: creatureInit.knownLanguages,
@@ -1412,23 +1411,6 @@ function characterBattleLoadoutTwoHandedGripIssues(
     ];
   }
   return [];
-}
-
-function characterExecutionWithSelectedHeldItem(
-  execution: CharacterExecutionState,
-  creatureInit: Pick<
-    CharacterBattleCreatureInit,
-    "heldConsumable" | "heldItemChargePool" | "selectedLoadout"
-  >,
-): CharacterExecutionState {
-  const { heldItem } = creatureInit.selectedLoadout;
-  const kind = heldItemProcedureKind(creatureInit);
-  return kind === undefined || heldItem === undefined
-    ? execution
-    : characterExecutionWithHeldItem(execution, {
-        kind,
-        instanceId: heldItem.instanceId,
-      });
 }
 
 function characterBattleHeldItemHandIssues(

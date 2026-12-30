@@ -25,7 +25,7 @@ export const GiveMagicItemOperationArgsSchema = Schema.Struct({
       charges: Schema.optionalKey(
         Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).annotate({
           description:
-            "The charges a wand or staff has when it is given. Omit it for all of them, and for an item without charges.",
+            "The charges a wand or staff has when it is given, or the beads on a Necklace of Fireballs. Omit it for all of a wand's or staff's charges, and for an item without charges. The table rolls a necklace's 1d6 + 3 beads, so always give their number.",
         }),
       ),
       damageType: Schema.optionalKey(

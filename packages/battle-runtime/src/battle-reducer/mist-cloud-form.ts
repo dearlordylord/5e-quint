@@ -262,6 +262,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   changeWeaponAfterAttack: "handleObjects",
   consumeHeldPotion: "handleObjects",
   activateHeldItemCharge: "handleObjects",
+  throwWornItemCharges: "handleObjects",
   // The item rolls, not the creature.
   rollHeldItemDestruction: null,
   changeWeaponGrip: "handleObjects",
@@ -279,6 +280,8 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   releaseGrapple: null,
   opportunityAttack: "attack",
   retaliationAttack: "attack",
+  // Storm's Thunder is neither an attack nor a spell.
+  retaliationDamage: null,
   persistentAreaSaveConditionSave: null,
   persistentAreaSaveConditionEscapeSave: null,
   persistentAreaSaveCompositeSave: null,

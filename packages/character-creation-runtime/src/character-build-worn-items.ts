@@ -23,6 +23,7 @@ import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Match, Option, Result, Schema } from "effect";
 
 import { itemInstanceLacksAttunement } from "./character-build-attunement.ts";
+import { wornThrownDetonationDefinition } from "./character-build-worn-detonation.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   nonEmptyReadonlyArray,
@@ -248,11 +249,26 @@ export function wornItemDamageTypeOptions(
   );
 }
 
-/** The benefits of one copy, or undefined while its damage type is unsettled. */
+/**
+ * The benefits of one copy, undefined for a Unit without any while worn and
+ * null while the copy's damage type is unsettled.
+ */
 function wornItemBenefits(
-  benefits: ReadonlyNonEmptyArray<WornItemDefinitionBenefit>,
-  damageType: DamageType | undefined,
-): ReadonlyNonEmptyArray<WornItemBenefit> | undefined {
+  { damageType, remaining }: CharacterBuildOwnedItemInstance,
+  unit: UnitRecord,
+  unitLibrary: UnitCatalog,
+): ReadonlyNonEmptyArray<WornItemBenefit> | null | undefined {
+  const thrown = wornThrownDetonationDefinition(unit, unitLibrary);
+  if (thrown !== undefined)
+    return [
+      {
+        kind: "thrownDetonation",
+        detonation: thrown.detonation,
+        remaining,
+      },
+    ];
+  const benefits = wornItemDefinitionBenefits(unit);
+  if (benefits === undefined) return undefined;
   const settled = benefits.flatMap((benefit): readonly WornItemBenefit[] => {
     if (benefit.kind !== "damageResistanceChoice") return [benefit];
     return damageType !== undefined && benefit.damageTypes.includes(damageType)
@@ -261,7 +277,7 @@ function wornItemBenefits(
   });
   return settled.length === benefits.length
     ? nonEmptyReadonlyArray(settled)
-    : undefined;
+    : null;
 }
 
 /**
@@ -326,12 +342,11 @@ function wornItem(input: {
   if (copy === undefined)
     return Result.fail({ tag: "wornItemNotOwned", instanceId });
   const unit = Option.getOrUndefined(unitLibrary.getUnit(copy.definitionId));
-  const definition =
-    unit === undefined ? undefined : wornItemDefinitionBenefits(unit);
-  if (unit === undefined || definition === undefined)
+  const benefits =
+    unit === undefined ? undefined : wornItemBenefits(copy, unit, unitLibrary);
+  if (unit === undefined || benefits === undefined)
     return Result.fail({ tag: "wornItemUnsupported", instanceId });
-  const benefits = wornItemBenefits(definition, copy.damageType);
-  if (benefits === undefined)
+  if (benefits === null)
     return Result.fail({ tag: "wornItemDamageTypeUnsettled", instanceId });
   return Result.succeed({
     instanceId,

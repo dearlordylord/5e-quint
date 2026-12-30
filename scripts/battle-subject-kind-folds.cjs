@@ -80,6 +80,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "opportunityAttack":
     case "releaseReadiedAction":
     case "releaseReadiedAttack":
+    case "retaliationDamage":
       return "runtimeReaction";
     case "retaliationAttack":
       return "runtimeCommandRetaliationAttack";
@@ -145,6 +146,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeSpellSlotForFeatureUseExchange";
     case "activateHeldItemCharge":
       return "runtimeHeldItemChargeActivation";
+    case "throwWornItemCharges":
+      return "runtimeWornItemChargeThrow";
     case "rollHeldItemDestruction":
       return "runtimeHeldItemDestructionRoll";
     case "protectionRelevantEffectSave":

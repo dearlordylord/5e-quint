@@ -14,6 +14,7 @@ import {
   ownedConsumableDefinition,
   ownedItemChargePoolDefinition,
 } from "./character-build-equipment.ts";
+import { wornThrownDetonationDefinition } from "./character-build-worn-detonation.ts";
 import { validateRetainedCharacterEquipment } from "./character-development.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
@@ -36,7 +37,10 @@ export type CharacterMagicItemGift =
   | {
       readonly kind: "itemInstance";
       readonly definitionId: CharacterBuildOwnedItemInstance["definitionId"];
-      /** The charges it has when it is given. Omission means all of them. */
+      /**
+       * The charges it has when it is given. Omission means all of them, and is
+       * refused for an item whose table rolls how many it starts with.
+       */
       readonly remaining?: ResourceCount;
       /** The damage type, for an item whose record leaves it to the GM. */
       readonly damageType?: DamageType;
@@ -67,7 +71,7 @@ export function characterBuildEquipmentWithMagicItem(input: {
   return Result.gen(function* () {
     const given = yield* Match.value(gift).pipe(
       Match.when({ kind: "itemInstance" }, (instance) =>
-        Result.succeed(withItemInstance(owned, instance, unitLibrary)),
+        withItemInstance(owned, instance, unitLibrary),
       ),
       Match.when({ kind: "catalogItem" }, (template) =>
         withTemplateItem(owned, template, unitLibrary),
@@ -94,28 +98,42 @@ function withItemInstance(
   owned: RetainedCharacterEquipment["owned"],
   gift: Extract<CharacterMagicItemGift, { readonly kind: "itemInstance" }>,
   unitLibrary: UnitCatalog,
-): OwnedWithGift {
+): Result.Result<OwnedWithGift, { readonly message: string }> {
   const { definitionId, damageType } = gift;
   const instanceId = unusedInstanceId(owned, definitionId);
   const definition = Option.getOrUndefined(unitLibrary.getUnit(definitionId));
-  return {
+  const remaining = gift.remaining ?? unspentUses(definition, unitLibrary);
+  if (remaining === undefined)
+    return Result.fail({
+      message: `Say how many charges ${definitionId} has. The table rolls for them.`,
+    });
+  return Result.succeed({
     owned: [
       ...owned,
       {
         kind: "itemInstance",
         instanceId,
         definitionId,
-        remaining: gift.remaining ?? unspentUses(definition),
+        remaining,
         ...(damageType === undefined ? {} : { damageType }),
       },
     ],
     item: { kind: "itemInstance", instanceId },
-  };
+  });
 }
 
-/** What a copy that nobody has used has left: worn items count no uses. */
-function unspentUses(definition: UnitRecord | undefined): ResourceCount {
+/**
+ * What a copy that nobody has used has left: most worn items count no uses.
+ * Undefined for charges that the item's own dice decide, such as the "1d6 + 3
+ * beads" of a Necklace of Fireballs.
+ */
+function unspentUses(
+  definition: UnitRecord | undefined,
+  unitLibrary: UnitCatalog,
+): ResourceCount | undefined {
   if (definition === undefined) return resourceCount(0);
+  if (wornThrownDetonationDefinition(definition, unitLibrary) !== undefined)
+    return undefined;
   if (ownedConsumableDefinition(definition) !== undefined)
     return resourceCount(1);
   const charged = ownedItemChargePoolDefinition(definition);

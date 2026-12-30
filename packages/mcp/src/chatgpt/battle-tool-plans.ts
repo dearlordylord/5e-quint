@@ -14,7 +14,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   activate_held_magic_item: {
     family: "battleActions",
     description:
-      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, Saving Throw, healing roll, or last-charge roll it requests.",
+      "Choose an offered held magic item activation, a throw of a worn item's charges, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, area, Saving Throw, healing or damage roll, or last-charge roll it requests.",
   },
   attack: {
     family: "battleActions",
@@ -151,6 +151,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when a combatant prepares an available action or movement for a future trigger. Record the chosen response and trigger, then wait for that trigger before releasing the response.",
+  },
+  deal_reaction_damage: {
+    family: "reactions",
+    description:
+      "Use an admitted Reaction procedure to deal damage to the creature that damaged the reactor.",
   },
   reduce_ability_check: {
     family: "reactions",

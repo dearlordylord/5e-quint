@@ -25,6 +25,7 @@
     "./spell-slot-healing-caster-recovery-algebra": "./src/spell-slot-healing-caster-recovery-algebra.ts",
     "./zero-hit-point-replacement-algebra": "./src/zero-hit-point-replacement-algebra.ts",
     "./character-advancement-algebra": "./src/character-advancement-algebra.ts",
+    "./thrown-detonation-algebra": "./src/thrown-detonation-algebra.ts",
     "./speed-algebra": "./src/speed-algebra.ts",
     "./movement-cost-algebra": "./src/movement-cost-algebra.ts",
     "./multiclass-prerequisite-algebra": "./src/multiclass-prerequisite-algebra.ts",

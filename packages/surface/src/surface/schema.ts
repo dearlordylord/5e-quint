@@ -256,6 +256,7 @@ export {
   TargetTypeFilterSchema,
   TimedPermanentAfterSchema,
   TriggeredReactionMechanicsSchema,
+  multiattackDispatchActionNames,
 } from "./schema-spell.ts";
 export {
   AbilitySchema,
@@ -390,6 +391,8 @@ export {
   SpellcastingChargePoolMagicItemMechanicsSchema,
   itemChargeSpellCastingCost,
   type ItemChargeSpellCasting,
+  ThrownSpellDetonationMagicItemMechanicsSchema,
+  type ThrownSpellDetonationMagicItemMechanics,
   MagicItemRecordSchema,
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,

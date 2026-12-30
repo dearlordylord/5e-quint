@@ -545,7 +545,7 @@ test("a restored battle needs the held potion's own procedure", () => {
     })),
   });
   expect(Result.isFailure(restored) ? restored.failure : undefined).toBe(
-    "Saved Battle held item has no procedure of its own.",
+    "Saved Battle held or worn item has no procedure of its own.",
   );
 });
 

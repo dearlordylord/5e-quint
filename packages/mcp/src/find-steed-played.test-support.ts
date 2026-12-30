@@ -179,3 +179,42 @@ export const checkpointOf = (played: Played) =>
   played.operation.result.envelope.checkpoint;
 export const creatureOf = (played: Played, id: string) =>
   checkpointOf(played).combatants.find(({ combatantId }) => combatantId === id);
+
+export const labelsOf = ({ operation }: Played) =>
+  operation.result.envelope.frontier.acts?.map(({ label }) => label);
+
+export const conditionsOf = (played: Played, id: string) =>
+  creatureOf(played, id)?.conditions;
+
+const RangeRequestSchema = Schema.Struct({
+  targetSpatialFactRequest: JsonSchema,
+});
+/** The fact about the target, which is near enough and seen, as it is asked. */
+export const isInRange = (
+  hole: Json,
+  targetId: string,
+  change: Json = {},
+): Json => {
+  const { targetSpatialFactRequest } =
+    Schema.decodeUnknownSync(RangeRequestSchema)(hole);
+  return { ...targetSpatialFactRequest, targetId, ...change };
+};
+
+/** The table names who saves against an act, in range, with this roll. */
+export const makesSave =
+  (targetId: string, naturalD20: number, change?: Json): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            outcomes: [
+              {
+                targetId,
+                succeeded: naturalD20 > 10,
+                d20TestRoll: { tag: "single", naturalD20 },
+              },
+            ],
+          },
+          spatialFacts: [isInRange(hole, targetId, change)],
+        }
+      : undefined;

@@ -417,7 +417,6 @@
   "rogue_weapon_mastery character-sheet.weapon-mastery-reselection sheet",
   "sacred_flame spell.invocation-damage-save-or-attack battle",
   "sacred_flame spell.readied-action-time-spell battle",
-  "sanctuary spell.invocation-sanctuary-targeting-interdiction battle",
   "scrying character-sheet.scrying-session-invocation sheet subset",
   "scrying table-caller.scrying-remote-sensor-perception sheet subset",
   "searing_smite spell.invocation-after-hit-timed-damage-save battle",

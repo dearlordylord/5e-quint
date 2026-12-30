@@ -301,7 +301,7 @@
   [ { coinsGp = 19
     , id = "option_a"
     , items = Some
-      [ { itemName = Some "Leather Armor", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      [ { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "armor_leather" }
       , { itemName = None Text, kind = "unit_ref", quantity = Some 2, unitId = Some "weapon_dagger" }
       , { itemName = Some "Musical Instrument", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
       , { itemName = Some "Entertainer's Pack", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }

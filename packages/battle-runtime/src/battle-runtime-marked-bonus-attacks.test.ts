@@ -750,8 +750,7 @@ test.each([
       } satisfies BattleFill;
       expect(current.apply([...completed, answer])).toMatchObject({
         tag: "invalid",
-        message:
-          "The answer does not settle the offered secondary damage lifecycle.",
+        message: "The answer does not settle the offered damage lifecycle.",
       });
       const settled = requireResolved(
         current.apply([...completed, ordinary, answer]),

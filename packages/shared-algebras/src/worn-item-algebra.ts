@@ -1,10 +1,11 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS BATTLE.ITEM.WORN_THROWN_DETONATION
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-thrown-detonation
 import type { UnitId } from "@dnd/shared/game-facts";
 import type {
   Ability,
@@ -12,12 +13,14 @@ import type {
   DamageType,
   OwnedItemInstanceId,
   ReadonlyNonEmptyArray,
+  ResourceCount,
 } from "@dnd/shared/types";
 
 import {
   armorClassDelta,
   type ArmorClassBonusSource,
 } from "./armor-class-algebra.ts";
+import type { ThrownDetonation } from "./thrown-detonation-algebra.ts";
 
 export const WORN_ITEM_BONUSES = [1, 2] as const;
 export type WornItemBonus = (typeof WORN_ITEM_BONUSES)[number];
@@ -97,7 +100,20 @@ export type WornItemBenefit =
       readonly kind: "abilityScoreFloor";
       readonly ability: Ability;
       readonly score: AbilityScore;
-    };
+    }
+  | WornThrownDetonation;
+
+/**
+ * SRD 5.2.1 magic-items.md "Necklace of Fireballs": "You can take a Magic
+ * action to detach a bead and throw it up to 60 feet away." `remaining` counts
+ * the charges still on the item, so unlike the other benefits this one changes
+ * as it is used.
+ */
+export type WornThrownDetonation = {
+  readonly kind: "thrownDetonation";
+  readonly detonation: ThrownDetonation;
+  readonly remaining: ResourceCount;
+};
 
 /**
  * A magic item its owner wears, or has on their person if that is all it asks
@@ -199,6 +215,38 @@ export function wornItemSetsAbilityScore(item: WornItem): boolean {
   return benefitsInEffect(item).some(
     ({ kind }) => kind === "abilityScoreFloor",
   );
+}
+
+/** The charges the item's wearer can throw, if it gives them any now. */
+export function wornItemThrownDetonation(
+  item: WornItem,
+): WornThrownDetonation | undefined {
+  return benefitsInEffect(item).find(
+    (benefit): benefit is WornThrownDetonation =>
+      benefit.kind === "thrownDetonation" && benefit.remaining > 0,
+  );
+}
+
+/** The charges left to throw, undefined for an item that never had any. */
+export function wornItemChargesLeft(item: WornItem): ResourceCount | undefined {
+  return item.benefits.find(
+    (benefit): benefit is WornThrownDetonation =>
+      benefit.kind === "thrownDetonation",
+  )?.remaining;
+}
+
+/** The item with this many charges left to throw. */
+export function wornItemWithChargesLeft(
+  item: WornItem,
+  remaining: ResourceCount,
+): WornItem {
+  const withCharges = (benefit: WornItemBenefit): WornItemBenefit =>
+    benefit.kind === "thrownDetonation" ? { ...benefit, remaining } : benefit;
+  const [first, ...rest] = item.benefits;
+  return {
+    ...item,
+    benefits: [withCharges(first), ...rest.map(withCharges)],
+  };
 }
 
 /**

@@ -23,6 +23,10 @@ const slower: HitEffect = {
   feet: PositiveInteger(10),
   expiresAt: { kind: "target_next_turn_end" },
 };
+const webbed: HitEffect = {
+  kind: "reduce_speed_to_zero",
+  expiresAt: { kind: "source_next_turn_start" },
+};
 const poisoned: HitEffect = {
   kind: "apply_condition",
   condition: "poisoned",
@@ -55,6 +59,11 @@ describe("Stat Block hit limit support", () => {
           expiresAt: "target_next_turn_end",
         },
       ],
+    ],
+    [
+      "Speed 0",
+      [damage, webbed],
+      [{ kind: "speedReducedToZero", expiresAt: "source_next_turn_start" }],
     ],
   ])("reads %s", (_shape, onHit, riders) => {
     expect(supportedStatBlockAttackLimitRiders(attackWith(onHit))).toEqual(

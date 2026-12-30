@@ -43,6 +43,7 @@ import {
   wornItemDefinitionBenefits,
   type CharacterBuildWornItemIssue,
 } from "./character-build-worn-items.ts";
+import { wornThrownDetonationDefinition } from "./character-build-worn-detonation.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -195,7 +196,7 @@ export function ownedItemInstanceIssues(
     seen.add(item.instanceId);
     const definition = unitLibrary.getUnit(item.definitionId);
     issues.push(
-      ...ownedItemStateIssues(item, definition),
+      ...ownedItemStateIssues(item, definition, unitLibrary),
       ...ownedItemDamageTypeIssues(item, definition),
     );
   }
@@ -234,6 +235,7 @@ function ownedItemDamageTypeIssues(
 function ownedItemStateIssues(
   item: CharacterBuildOwnedItemInstance,
   definition: Option.Option<UnitRecord>,
+  unitLibrary: UnitCatalog,
 ): readonly OwnedItemInstanceIssue[] {
   if (Option.isSome(definition)) {
     if (ownedConsumableDefinition(definition.value) !== undefined)
@@ -246,27 +248,32 @@ function ownedItemStateIssues(
             },
           ];
     if (wornItemDefinitionBenefits(definition.value) !== undefined)
-      return ownedItemWithoutChargesIssues(item);
+      return ownedItemWithoutRechargeIssues(item, 0);
+    const thrown = wornThrownDetonationDefinition(
+      definition.value,
+      unitLibrary,
+    );
+    if (thrown !== undefined)
+      return ownedItemWithoutRechargeIssues(item, thrown.cap);
   }
   const pool = ownedItemChargePool(item, definition);
   return Result.isFailure(pool) ? [pool.failure] : [];
 }
 
-/** An item without a charge pool holds no charges and recharges none. */
-function ownedItemWithoutChargesIssues({
-  instanceId,
-  remaining,
-  dawnRecharge,
-}: CharacterBuildOwnedItemInstance): readonly OwnedItemInstanceIssue[] {
+/** An item that recharges none of its charges, and holds up to `cap`. */
+function ownedItemWithoutRechargeIssues(
+  { instanceId, remaining, dawnRecharge }: CharacterBuildOwnedItemInstance,
+  cap: number,
+): readonly OwnedItemInstanceIssue[] {
   return [
-    ...(remaining === 0
+    ...(remaining <= cap
       ? []
       : [
           {
             tag: "ownedItemBalanceAboveCap" as const,
             instanceId,
             remaining,
-            cap: 0,
+            cap,
           },
         ]),
     ...(dawnRecharge === undefined
