@@ -221,7 +221,7 @@
   [ { coinsGp = 7
     , id = "option_a"
     , items = Some
-      [ { itemName = Some "Studded Leather Armor", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      [ { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "armor_studded_leather_armor" }
       , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_scimitar" }
       , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_shortsword" }
       , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_longbow" }

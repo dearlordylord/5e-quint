@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "af75c80a62b8073a21f350ee430ff20ab8b8f574274c57aded2ea4177ccbc482",
+      "inputSha256": "7fc19a733ecb3892ba79c2c5759d78f10af53e16c93552192aee1224f52d7b3e",
       "expected": {
         "tag": "accepted"
       }
@@ -423,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "adb58570920d615301d78dc653bf94a14b7d1671e65aa1573b7b6d2308c9fe80",
+      "inputSha256": "0f1c9be211444ffe1583444df0b98a04631bfa37254f592a8c3c6c067b91ba50",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -562,6 +562,13 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[1].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "armor_leather",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[2].featureGrants[0].unitId",
             "targetKind": "unit",
             "targetId": "cleric_divine_order",
@@ -636,6 +643,20 @@
             "targetKind": "unit",
             "targetId": "druid_ability_score_improvement_l4",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "armor_leather",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "equipment_shield",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -884,6 +905,20 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[6].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "armor_chain_mail",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[6].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "equipment_shield",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[7].featureGrants[1].unitId",
             "targetKind": "unit",
             "targetId": "ranger_weapon_mastery",
@@ -951,6 +986,13 @@
             "targetKind": "unit",
             "targetId": "ranger_ability_score_improvement_l12",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[7].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "armor_studded_leather_armor",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -1098,6 +1140,13 @@
             "targetKind": "unit",
             "targetId": "warlock_ability_score_improvement_l4",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[10].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "armor_leather",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",
