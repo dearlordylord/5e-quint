@@ -1,5 +1,5 @@
-// SRD 5.2.1: spells.md:4510,5145; playing-the-game.md:693-697,939,943,1255;
-// rules-glossary.md:453-459,666,723-725,1206.
+// SRD 5.2.1: spells.md:1066,4510,5145; playing-the-game.md:693-697,939,943,1255;
+// rules-glossary.md:453-459,666,723-725,1203,1206.
 // docs/assumptions: A160, A190.
 // A walker crosses a Spike Growth: A, whom the thorns only hurt, or the Druid D,
 // who holds the spell by its Concentration. "It takes 2d4 Piercing damage for every
@@ -8,6 +8,10 @@
 // for any damage. Then the rest of the walk is made if it still fits, and otherwise
 // it is over. Once the spell ends, what is left is plain ground and hurts nobody.
 // The table supplies the feet outside, inside and past the thorns.
+// A walks in one of three ways. Its own Move is paid from its turn's movement. The
+// step that it readied goes "up to your Speed" in B's turn, once, and is paid from
+// nothing else. Command's Flee "spends its turn moving away": the turn ends with the
+// walk, but one who is stopped on the way and can still move flees on.
 module battleRuntimeWalkHazardIncrementsMbt {
   import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
@@ -18,10 +22,13 @@ module battleRuntimeWalkHazardIncrementsMbt {
   type Path = { before: int, inside: int, after: int }
 
   type Battle = {
-    walker: str,
+    walker: str, way: str,
+    // The way was gone to its end: the step is taken, or the flight's turn is over.
+    done: bool,
     vitals: CreatureVitals,
     movement: MovementRule::MovementGrappleState,
-    // The walk that is being made, what is left of it, and what it has cost.
+    // The walk that is being made, what is left of it, and what it has cost. For a
+    // readied step, the movement counts the feet of the step against the Speed.
     question: Question, rest: Path, paid: int,
     // What the last finished walk moved the walker, in feet of cost.
     moved: List[int],
@@ -50,7 +57,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
   }
 
   action init = battle' = {
-    walker: "", vitals: creature(1, 0), movement: freshMovement,
+    walker: "", way: "Move", done: false, vitals: creature(1, 0), movement: freshMovement,
     question: Nobody, rest: nowhere, paid: 0, moved: [],
     thorns: true, rayHeld: false, dc: 0,
   }
@@ -58,6 +65,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
   action prepare = {
     nondet saved = oneOf(Set(true, false))
     nondet walker = oneOf(Set("A", "D"))
+    nondet way = oneOf(Set("Move", "Step", "Flee"))
     nondet hitPoints = oneOf(Set(3, 8, 13, 40))
     nondet temporary = oneOf(Set(0, 5))
     nondet holdsRay = oneOf(Set(true, false))
@@ -66,6 +74,7 @@ module battleRuntimeWalkHazardIncrementsMbt {
       saved or not(saved),
       battle' = {
         ...battle, walker: walker, rayHeld: holdsRay,
+        way: if (walker == "D") "Move" else way,
         // D never drops, so that a save is never asked of a creature at 0.
         vitals: creature(if (walker == "D") 60 else hitPoints, temporary),
       },
@@ -81,6 +90,18 @@ module battleRuntimeWalkHazardIncrementsMbt {
     extraCostFeet: if (thorns) path.inside else 0,
   }
   pure def isOver(path: Path): bool = path.before + path.inside + path.after == 0
+
+  pure def canStillMove(now: Battle): bool =
+    now.vitals.hitPoints > 0 and now.movement.movementSpentFeet < now.movement.speedFeet
+  // The walk is over, made to its end or cut short.
+  pure def over(now: Battle, made: bool): Battle = {
+    ...now, question: Nobody, rest: nowhere,
+    moved: if (now.paid > 0) [now.paid] else [],
+    done: or {
+      now.way == "Step",
+      now.way == "Flee" and (made or not(canStillMove(now))),
+    },
+  }
 
   // To the next 5 feet that hurt, or to the end: the walk has got as far as it can.
   pure def goesOn(now: Battle): Battle = {
@@ -104,13 +125,8 @@ module battleRuntimeWalkHazardIncrementsMbt {
         rest: {
           before: 0, inside: now.rest.inside - intervalFeet, after: now.rest.after,
         },
-      } else {
-        ...walked, question: Nobody, rest: nowhere, moved: [walked.paid],
-      }
-    } else {
-      ...now, question: Nobody, rest: nowhere,
-      moved: if (now.paid > 0) [now.paid] else [],
-    }
+      } else over(walked, true)
+    } else over(now, isOver(now.rest))
   }
 
   action walks = {
@@ -120,13 +136,14 @@ module battleRuntimeWalkHazardIncrementsMbt {
     val path = { before: before, inside: inside, after: after }
     all {
       battle.walker != "", battle.question == Nobody, battle.vitals.hitPoints > 0,
+      not(battle.done),
       MovementRule::canSpendMovement(battle.movement, pathCost(path, battle.thorns)),
       battle' = goesOn({ ...battle, rest: path, paid: 0, moved: [] }),
     }
   }
   action dashes = all {
     battle.walker != "", battle.question == Nobody, battle.vitals.hitPoints > 0,
-    battle.movement.turn.actionQuota == ActionAvailable,
+    battle.way == "Move", battle.movement.turn.actionQuota == ActionAvailable,
     battle' = {
       ...battle, moved: [],
       movement: {
@@ -192,8 +209,11 @@ module battleRuntimeWalkHazardIncrementsMbt {
     }
   }
 
+  // Nothing more to see: the trace may stay here.
+  action rests = all { battle.done, battle' = battle }
+
   action step = any {
-    prepare, walks, dashes, rolls, saves, passes, misses, hits, savesFromRay,
+    prepare, walks, dashes, rolls, saves, passes, misses, hits, savesFromRay, rests,
   }
 
   val walkHazardSafety = and {
@@ -201,5 +221,6 @@ module battleRuntimeWalkHazardIncrementsMbt {
     battle.question == Nobody implies isOver(battle.rest),
     // A walk that ends early was stopped, and what it didn't walk is not paid.
     battle.question != Nobody implies battle.paid > 0,
+    battle.done implies battle.question == Nobody and battle.way != "Move",
   }
 }

@@ -27,8 +27,10 @@ import {
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { commandOffered, E } from "./walk-hazard.test-support.ts";
 import {
   A,
+  B,
   C,
   D,
   huntTable,
@@ -36,13 +38,17 @@ import {
   spells,
   type HuntTable,
 } from "./hunt-reactions-table.test-support.ts";
-import { spikeGrowthAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  spellTargetListFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const actions = {
   init: {},
   prepare: {
     saved: mbtPickSchemas.bool,
     walker: mbtPickSchemas.stringLiteral("A", "D"),
+    way: mbtPickSchemas.stringLiteral("Move", "Step", "Flee"),
     hitPoints: mbtPickSchemas.int,
     temporary: mbtPickSchemas.int,
     holdsRay: mbtPickSchemas.bool,
@@ -59,11 +65,13 @@ const actions = {
   misses: {},
   hits: { cold: mbtPickSchemas.int },
   savesFromRay: { keeps: mbtPickSchemas.bool },
+  rests: {},
 } as const;
 
 type Preparation = {
   readonly saved: boolean;
   readonly walker: "A" | "D";
+  readonly way: "Move" | "Step" | "Flee";
   readonly hitPoints: number;
   readonly temporary: number;
   readonly holdsRay: boolean;
@@ -77,6 +85,7 @@ type Path = {
 function createDriver() {
   let table: HuntTable | undefined;
   let walkerId = A;
+  let way: Preparation["way"] = "Move";
   const t = () => {
     if (table === undefined) throw new Error("The battle hasn't begun.");
     return table;
@@ -101,8 +110,16 @@ function createDriver() {
     init() {
       table = undefined;
     },
-    prepare({ saved, walker, hitPoints, temporary, holdsRay }: Preparation) {
+    prepare({
+      saved,
+      walker,
+      way: chosen,
+      hitPoints,
+      temporary,
+      holdsRay,
+    }: Preparation) {
       const druidWalks = walker === "D";
+      way = druidWalks ? "Move" : chosen;
       walkerId = druidWalks ? D : A;
       const walks = { tempHp: temporary };
       table = huntTable(
@@ -113,8 +130,10 @@ function createDriver() {
               ...spells(["spike_growth"], 2),
               ...(druidWalks ? walks : {}),
             }),
+            ...(way === "Flee" ? [person(E, 45, 40, spells(["command"]))] : []),
             person(C, 40, 20, spells([], 1, ["ray_of_frost"])),
             person(A, 30, hitPoints, druidWalks ? {} : walks),
+            ...(way === "Step" ? [person(B, 20, 40)] : []),
           ],
         }),
         saved,
@@ -123,12 +142,39 @@ function createDriver() {
       table.cast("spike_growth");
       table.answer(spikeGrowthAreaFill(table.hole("spellAreaChoice")));
       table.endTurn(D);
+      if (way === "Flee") {
+        table.cast("command");
+        table.answer(
+          spellTargetListFill(table.hole("spellTargetList"), E, "command", [A]),
+        );
+        table.answer({
+          kind: "compelledBehaviorOptionChoice",
+          holeId: table.hole("compelledBehaviorOptionChoice").holeId,
+          value: "flee",
+        });
+        table.save(A);
+        table.endTurn(E);
+      }
       if (holdsRay) table.cast("ray_of_frost", "ready", "afterDamage");
       table.endTurn(C);
       if (druidWalks) table.endTurn(A);
+      if (way === "Step") {
+        table.ready(A, ({ kind }) => kind === "movement");
+        table.endTurn(A);
+      }
     },
     walks({ before, inside, after }: Path) {
-      t().begin({ tag: "runtimeCommand", actorId: walkerId, command: "move" });
+      if (way === "Step") {
+        t().trigger(B, A);
+        t().take(A, "releaseReadiedMovement");
+      } else if (way === "Flee")
+        t().begin(commandOffered(t(), "executeCompelledFlee"));
+      else
+        t().begin({
+          tag: "runtimeCommand",
+          actorId: walkerId,
+          command: "move",
+        });
       const hole = t().hole("movement");
       const request = hole.factRequests.find(
         ({ kind }) => kind === "areaDifficultTerrain",
@@ -160,20 +206,26 @@ function createDriver() {
           : {}),
       };
       const past = after === 0 ? [] : [{ distanceFeet: after }];
-      t().answer(
-        movementFill(hole, {
-          path:
-            before === 0
-              ? testMovementPath(amongSpikes, ...past)
-              : testMovementPath(
-                  { distanceFeet: before },
-                  amongSpikes,
-                  ...past,
-                ),
-          provokedOpportunityAttacks: [],
-          ...terrain,
-        }),
-      );
+      const fill = movementFill(hole, {
+        path:
+          before === 0
+            ? testMovementPath(amongSpikes, ...past)
+            : testMovementPath({ distanceFeet: before }, amongSpikes, ...past),
+        provokedOpportunityAttacks: [],
+        ...terrain,
+      });
+      if (way !== "Flee" || fill.value.brutalStrikeForcefulBlow !== undefined)
+        return t().answer(fill);
+      t().answer({
+        ...fill,
+        value: {
+          ...fill.value,
+          compelledFlee: {
+            kind: "compelledFleeFastestAvailableRouteAwayFromSource",
+            canGoNoFarther: true,
+          },
+        },
+      });
     },
     dashes: () =>
       t().begin({
@@ -197,6 +249,9 @@ function createDriver() {
       t().damage([cold]);
     },
     savesFromRay: saves,
+    rests: () => {
+      expect(t().asks()).toBe("nothing");
+    },
     getState() {
       if (table === undefined) return { walker: "" };
       const asks = question();
@@ -221,8 +276,14 @@ function createDriver() {
         hp: t().hp(walkerId),
         temporary: Number(walker.tempHp),
         dead: zeroHpLifecycleIsTerminal(walker),
-        spent: t().feetSpent(walkerId),
+        // The flight's turn may be over, and its movement with it.
+        ended: way === "Flee" && currentActorId(t().state()) !== A,
+        spent:
+          way === "Flee" && currentActorId(t().state()) !== A
+            ? 0
+            : t().feetSpent(walkerId),
         left:
+          way === "Move" &&
           asks === "nothing" &&
           moveNow?.kind === "movement" &&
           currentActorId(t().state()) === walkerId
@@ -265,14 +326,18 @@ function quintBattle(raw: unknown) {
   const turn = quintRecordField(movement, "turn");
   const hp = count(vitals, "hitPoints");
   const spent = count(movement, "movementSpentFeet");
+  const { way } = battle;
+  const ended = way === "Flee" && booleanField(battle, "done");
   return {
     ...open,
     hp,
     temporary: count(vitals, "temporaryHitPoints"),
     dead: booleanField(vitals, "dead"),
-    spent,
+    ended,
+    // A readied step costs none of the turn's movement.
+    spent: way === "Step" || ended ? 0 : spent,
     left:
-      tag === "Nobody" && hp > 0
+      way === "Move" && tag === "Nobody" && hp > 0
         ? Math.max(
             0,
             count(movement, "speedFeet") +

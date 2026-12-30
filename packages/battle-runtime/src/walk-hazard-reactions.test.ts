@@ -26,7 +26,6 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   characterBattleFeatureInitForTest,
-  classLevel,
   rageResource,
   wizardSpellcasting,
   supportedBattleUnitRef,
@@ -57,6 +56,7 @@ import {
   jumpSpellTargetListFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { classLevel } from "./unit-profile-admission.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   among,
