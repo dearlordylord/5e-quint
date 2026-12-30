@@ -16,7 +16,11 @@ import { attackWithSettledStraightMovementRider } from "./stat-block-straight-mo
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
-import { reactionAttackWardResult } from "./reaction-attack-ward.ts";
+import {
+  type ReactionAttackAtNewTarget,
+  reactionAttackAtAcceptedNewTarget,
+  reactionAttackWardResult,
+} from "./reaction-attack-ward.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -230,8 +234,8 @@ type OpportunityAttackResolutionInput =
     readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
     /**
      * The attack the table answered, when a ward moved this one to a new
-     * target. What resumes the attack names it, and replaying it moves the
-     * attack again.
+     * target. What resumes the attack names it, with the new target kept beside
+     * it (`acceptedNewTarget`).
      */
     readonly replay?: Pick<
       BattleResolutionInputForSubject<ReactionAttackSubject>,
@@ -737,6 +741,13 @@ function resolveReactionAttackCommand(
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
   const subject = input.subject;
+  const turned = reactionAttackAtAcceptedNewTarget({
+    state: input.state,
+    subject,
+    fills: input.fills,
+    atNewTarget: reactionAttackAtNewTarget(input),
+  });
+  if (turned !== null) return turned;
   const commandLabel = Match.value(subject.command).pipe(
     Match.when("retaliationAttack", () => "Retaliation" as const),
     Match.when("opportunityAttack", () => "Opportunity Attack" as const),
@@ -799,6 +810,16 @@ function resolveReactionAttackCommand(
     rollPreparation,
   });
 }
+
+/** Makes the attack at a new target, still replayed as the first ward's attack. */
+const reactionAttackAtNewTarget =
+  (input: OpportunityAttackResolutionInput): ReactionAttackAtNewTarget =>
+  (moved) =>
+    resolveReactionAttackCommand({
+      ...input,
+      ...moved,
+      replay: input.replay ?? { subject: input.subject, fills: input.fills },
+    });
 
 /** The answers to the Reaction attack's questions, or why they are refused. */
 function reactionAttackFillSet(
@@ -886,12 +907,7 @@ function reactionAttackBeforeRoll({
     subject,
     fills: input.fills,
     targetHole: fixedReactionAttackTargetHole(state, subject, attack),
-    atNewTarget: (moved) =>
-      resolveReactionAttackCommand({
-        ...input,
-        ...moved,
-        replay: input.replay ?? { subject, fills: input.fills },
-      }),
+    atNewTarget: reactionAttackAtNewTarget(input),
   });
   if (ward !== null) return { tag: "result", result: ward };
   const grantedBy = attackGrantForHostSubject(subject);

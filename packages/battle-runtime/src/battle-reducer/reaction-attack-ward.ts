@@ -6,14 +6,16 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
+import {
+  ATTACK_ROLL_HOLE_ID,
+  ATTACK_TARGET_HOLE_ID,
+} from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { attackTargetHole } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { ReactionAttackSubject } from "./reaction-attack-option.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
-  type AttackRollTargetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
   targetingSaveInterdictionCheck,
 } from "./targeting-save-interdiction.ts";
@@ -21,7 +23,10 @@ import {
   battleSubjectForReplay,
   sameBattleSubject,
 } from "../battle-subjects.ts";
-import { checkpointWithAcceptedSubjectReplayEvidence } from "./subject-continuation-phase.ts";
+import {
+  checkpointWithAcceptedSubjectReplayEvidence,
+  subjectContinuationPhaseFor,
+} from "./subject-continuation-phase.ts";
 import type { CombatantId } from "../identity.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { readiedAttackOption } from "./ready.ts";
@@ -37,6 +42,13 @@ export type ReactionAttackAtNewTarget = (moved: {
   readonly fills: readonly BattleFill[];
 }) => BattleResolutionResult;
 
+type ReactionAttackAtItsTarget = {
+  readonly state: BattleState;
+  readonly subject: ReactionAttackSubject;
+  readonly fills: readonly BattleFill[];
+  readonly atNewTarget: ReactionAttackAtNewTarget;
+};
+
 /**
  * The ward's save before a reaction attack's roll, or null once it is passed
  * or there is no ward. A failed save loses the attack: the Reaction is spent
@@ -45,14 +57,13 @@ export type ReactionAttackAtNewTarget = (moved: {
  * (ASSUMPTIONS.md A226). The table's answers stay with the attack it chose,
  * so the questions after the move still name that attack.
  */
-export function reactionAttackWardResult(input: {
-  readonly state: BattleState;
-  readonly subject: ReactionAttackSubject;
-  readonly fills: readonly BattleFill[];
-  readonly targetHole: ReturnType<typeof attackTargetHole>;
-  readonly atNewTarget: ReactionAttackAtNewTarget;
-}): BattleResolutionResult | null {
+export function reactionAttackWardResult(
+  input: ReactionAttackAtItsTarget & {
+    readonly targetHole: ReturnType<typeof attackTargetHole>;
+  },
+): BattleResolutionResult | null {
   const { state, subject, targetHole } = input;
+  if (isAtAcceptedNewTarget(state, subject)) return null;
   const {
     requiresThrownWeaponLanding: _landing,
     endsReactionIfImpossible: _impossible,
@@ -85,7 +96,15 @@ export function reactionAttackWardResult(input: {
   if (check.tag === "lost") {
     return { tag: "resolved", state, snapshot: snapshotBattle(state) };
   }
-  return check.tag === "newTarget" ? atNewTarget(input, check) : null;
+  return check.tag === "newTarget"
+    ? attackAtNewTarget(
+        input,
+        targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement({
+          fill: answeredTarget(subject, input.fills),
+          replacement: check,
+        }),
+      )
+    : null;
 }
 
 /**
@@ -120,30 +139,49 @@ function reactionAttackTargetChoices(
   );
 }
 
-function atNewTarget(
-  input: Parameters<typeof reactionAttackWardResult>[0],
-  check: Extract<
-    AttackRollTargetingSaveInterdictionCheck,
-    { readonly tag: "newTarget" }
-  >,
+/**
+ * The attack at the creature that wards already turned it to, or null when they
+ * turned it to none or it isn't rolled yet. The save is made when the attack
+ * chooses its target, so a ward that ends or starts later changes nothing.
+ */
+export function reactionAttackAtAcceptedNewTarget(
+  input: ReactionAttackAtItsTarget,
+): BattleResolutionResult | null {
+  const accepted = subjectContinuationPhaseFor(
+    input.state,
+    input.subject,
+  ).acceptedNewTarget;
+  return accepted === undefined || accepted.value === input.subject.targetId
+    ? null
+    : attackAtNewTarget(input, accepted);
+}
+
+/** Whether the attack, already rolled, was turned to this target by a ward. */
+function isAtAcceptedNewTarget(
+  state: BattleState,
+  subject: ReactionAttackSubject,
+): boolean {
+  return (
+    subjectContinuationPhaseFor(state, subject).acceptedNewTarget?.value ===
+    subject.targetId
+  );
+}
+
+function attackAtNewTarget(
+  input: ReactionAttackAtItsTarget,
+  newTarget: TargetChoiceFill,
 ): BattleResolutionResult {
   const { state, subject, fills } = input;
   const aboutTarget = (fill: BattleFill) =>
     (fill.kind === "targetChoice" || fill.kind === "targetSpatialFacts") &&
     fill.holeId === ATTACK_TARGET_HOLE_ID;
-  const movedSubject = { ...subject, targetId: check.targetId };
+  const movedSubject = { ...subject, targetId: newTarget.value };
   const moved = input.atNewTarget({
     state: withRecordsOf(state, subject, movedSubject),
     subject: movedSubject,
-    fills: [
-      ...fills.filter((fill) => !aboutTarget(fill)),
-      targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement({
-        fill: answeredTarget(subject, fills),
-        replacement: check,
-      }),
-    ],
+    fills: [...fills.filter((fill) => !aboutTarget(fill)), newTarget],
   });
-  return asOriginalAttack(input, movedSubject, moved);
+  return asOriginalAttack(input, movedSubject, newTarget, moved);
 }
 
 /**
@@ -162,6 +200,25 @@ function withRecordsOf(
     sameBattleSubject(phase.subject, from)
     ? { ...state, subjectResolutionPhase: { ...phase, subject: to } }
     : state;
+}
+
+/**
+ * The battle that a rolled attack waits in, with the creature that a ward
+ * turned it to. A second ward may have turned it on already.
+ */
+function withAcceptedNewTarget(
+  state: BattleState,
+  subject: ReactionAttackSubject,
+  newTarget: TargetChoiceFill,
+): BattleState {
+  const phase = subjectContinuationPhaseFor(state, subject);
+  return {
+    ...state,
+    subjectResolutionPhase: {
+      ...phase,
+      acceptedNewTarget: phase.acceptedNewTarget ?? newTarget,
+    },
+  };
 }
 
 /**
@@ -196,8 +253,9 @@ function withRecordsInNewCheckpoints(
  * is a wrong answer, not one that ends the Reaction.
  */
 function asOriginalAttack(
-  { state, subject }: Parameters<typeof reactionAttackWardResult>[0],
+  { state, subject, fills }: ReactionAttackAtItsTarget,
   movedSubject: ReactionAttackSubject,
+  newTarget: TargetChoiceFill,
   moved: BattleResolutionResult,
 ): BattleResolutionResult {
   if (moved.tag === "invalid" && moved.reactionCannotReachTarget === true) {
@@ -208,8 +266,14 @@ function asOriginalAttack(
     );
   }
   if (moved.tag === "invalid") return moved;
+  const recorded = withRecordsOf(moved.state, movedSubject, subject);
+  const isRolled = fills.some(
+    (fill) => fill.kind === "attackRoll" && fill.holeId === ATTACK_ROLL_HOLE_ID,
+  );
   const resultState = withRecordsInNewCheckpoints(
-    withRecordsOf(moved.state, movedSubject, subject),
+    moved.tag === "needsHoles" && isRolled
+      ? withAcceptedNewTarget(recorded, subject, newTarget)
+      : recorded,
     state.interruptStack.length,
   );
   const result = {
