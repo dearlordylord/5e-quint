@@ -1,12 +1,12 @@
-import { unitId } from "@dnd/shared/game-facts";
+import { unitId } from "../packages/shared/src/game-facts.ts";
 import {
   installSrdSurface,
   type InstalledUnitAdmissionInput,
-} from "@dnd/surface/surface/catalog-install";
-import { unitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
-import type { SurfaceMechanicsAdmission } from "@dnd/surface/surface/mechanics-admission";
-import { decodeMushroomCollections } from "@dnd/surface/surface/mushroom-collections";
-import { collectSurfaceUnitAuthoredRelations } from "@dnd/surface/surface/surface-relations";
+} from "../packages/surface/src/surface/catalog-install.ts";
+import { unitMechanicsPath } from "../packages/surface/src/surface/mechanics-graph-path.ts";
+import type { SurfaceMechanicsAdmission } from "../packages/surface/src/surface/mechanics-admission.ts";
+import { decodeMushroomCollections } from "../packages/surface/src/surface/mushroom-collections.ts";
+import { collectSurfaceUnitAuthoredRelations } from "../packages/surface/src/surface/surface-relations.ts";
 import { Option, Result } from "effect";
 import { expect, test } from "vitest";
 import { admitCompleteStatBlockMechanicsGraph } from "../packages/battle-runtime/src/stat-block-mechanics-admission.ts";
