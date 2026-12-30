@@ -13,6 +13,8 @@ import type {
   Lasts,
   Operation,
   Ref,
+  Rule,
+  Statement,
 } from "../prototype/schema";
 
 export type Procedure<Step, Value> = Generator<Step, Value, unknown>;
@@ -46,7 +48,7 @@ export type Event = Readonly<{
   happening?: string;
   weapon?: Readonly<{ name: string; melee: boolean; light: boolean }>;
   spell?: string;
-  /** The level of the slot, for whatever a casting does. */
+  /** A casting that has succeeded: the level of its slot. */
   level?: number;
   amount?: number;
   damage?: string;
@@ -57,6 +59,8 @@ export type Cause = Readonly<{
   path: Path;
   instance: Instance;
   event?: Event;
+  /** The level of the casting that does this, if one does. */
+  level?: number;
 }>;
 export type Price = Readonly<{
   pay: "nothing" | readonly Cost[];
@@ -74,6 +78,10 @@ export type Question = Readonly<{
     | Readonly<{ kind: "choose"; among: Choices }>
     | Readonly<{ kind: "choose_some"; among: Choices; upTo: number }>
   );
+/** `Lasts` of a rule, with the creature itself for its place in the rule. */
+export type Lifetime =
+  | Exclude<Lasts, { of: Ref }>
+  | Readonly<{ kind: "until_start_of_next_turn"; of: Id }>;
 /** One amount, rolled once, for everybody here at the same moment. */
 export type Damage = Readonly<{
   path: Path;
@@ -122,9 +130,12 @@ export type Host<Step> = Readonly<{
   /** 9. */
   begin: (
     cause: Cause,
-    begun: Readonly<{ on: readonly Id[]; at: string; lasts: Lasts }>,
+    begun: Readonly<{ on: readonly Id[]; at: string; lasts: Lifetime }>,
   ) => Procedure<Step, void>;
-  /** 10. These are over, and whatever ends with them. */
+  /**
+   * 10. All that is owed has been collected. These are over now, and so is
+   * whatever the last changes or this have ended. There may be none of either.
+   */
   end: (instances: readonly Id[]) => void;
   /** 11. */
   push: (
@@ -164,3 +175,43 @@ export type Work<Step> = Readonly<{
   isIdle?: () => boolean;
   run: () => Procedure<Step, void>;
 }>;
+
+/** What a gift or a change of a rule is, and whose. */
+export type Clause = Readonly<{
+  instance: Instance;
+  index: number;
+  statement: Extract<Statement, { kind: "give" | "change" }>;
+}>;
+/** What happens instead of the event that was proposed. */
+export type Instead = "cancelled" | "stays_at_1" | undefined;
+/** What the owner of the battle may ask of the kernel. */
+export type Kernel<Step> = Readonly<{
+  /** The gifts and changes this creature has, for this attack or fall if any. */
+  inForce: (creature: Id, happening?: string) => readonly Clause[];
+  /** What is over by its own conditions. */
+  over: () => readonly Id[];
+  /**
+   * Offers whatever may still change the event, until nothing is left or it no
+   * longer stands. Its owner is asked again each time whether it stands.
+   */
+  before: (
+    standing: () => Event | undefined,
+    own?: readonly Work<Step>[],
+  ) => Procedure<Step, Instead>;
+  /**
+   * These are facts, all at once. Does everything that they make due, together
+   * with the owner's `own`, and returns what is owed until the attack is over.
+   */
+  happened: (
+    path: Path,
+    events: readonly Event[],
+    own?: readonly Work<Step>[],
+  ) => Procedure<Step, readonly Work<Step>[]>;
+  /** What this creature may start now, and starting it. */
+  options: (who: Id) => readonly Readonly<{ id: string; name: string }>[];
+  use: (who: Id, option: string, path: Path) => Procedure<Step, void>;
+}>;
+export type KernelOf = <Step>(
+  rules: ReadonlyMap<string, Rule>,
+  host: Host<Step>,
+) => Kernel<Step>;
