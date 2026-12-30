@@ -151,7 +151,11 @@ function checkEmptied() {
       .filter((scene) => {
         // What stands since before the fight goes with the rule.
         const left = scene.rules.filter(({ rule, at }) => rule !== unit || !at);
-        return !play(core, scene, empty, left).problem;
+        try {
+          return !play(core, scene, empty, left).problem;
+        } catch {
+          return false;
+        }
       })
       .map(({ id }) => id);
     report(
