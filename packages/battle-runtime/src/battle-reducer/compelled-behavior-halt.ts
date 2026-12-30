@@ -161,6 +161,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   releaseGrapple: false,
   opportunityAttack: false,
   retaliationAttack: false,
+  retaliationDamage: false,
   persistentAreaSaveConditionSave: false,
   persistentAreaSaveConditionEscapeSave: false,
   persistentAreaSaveCompositeSave: false,

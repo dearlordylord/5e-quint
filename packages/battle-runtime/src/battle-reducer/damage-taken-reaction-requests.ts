@@ -6,6 +6,7 @@ import type {
   BattleDamageTakenReactionRequest,
   BattleExecutableSpellInvocation,
   BattleState,
+  CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
@@ -23,6 +24,7 @@ import {
 } from "./spell-turn-resources.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
+import { retaliatoryDamageTriggers } from "./storms-thunder-choices.ts";
 
 /**
  * The damage-taken trigger of a binding that grants a Retaliation-style
@@ -40,8 +42,8 @@ export function retaliationReactionAttackTrigger({
 }
 
 /**
- * The damage-taken Reactions the creature could take now. Each is an attack or
- * a spell, so a misty cloud has none.
+ * The damage-taken Reactions the creature could take now: Storm's Thunder, and
+ * the attacks and spells, which a misty cloud can't take.
  */
 function damageTakenReactions(
   state: BattleState,
@@ -50,11 +52,24 @@ function damageTakenReactions(
   const reactor = state.combatants.get(reactorId);
   if (
     !isCharacterBattleCreatureState(reactor) ||
-    !combatantCanTakeReactions(state, reactor) ||
-    creatureIsMistCloud(reactor)
+    !combatantCanTakeReactions(state, reactor)
   ) {
     return [];
   }
+  const thunders = retaliatoryDamageTriggers(state, reactor).map(
+    (candidate) => ({ ...candidate, reactorId }),
+  );
+  return creatureIsMistCloud(reactor)
+    ? thunders
+    : [...thunders, ...attackAndSpellReactions(state, reactor)];
+}
+
+/** The damage-taken Reactions of the creature that are attacks or spells. */
+function attackAndSpellReactions(
+  state: BattleState,
+  reactor: CharacterBattleCreatureState,
+): readonly DamageTakenReactionCandidate[] {
+  const reactorId = reactor.combatantId;
   const attacks = reactor.origin.execution.procedureBindings.flatMap(
     (binding): readonly DamageTakenReactionCandidate[] => {
       const trigger = retaliationReactionAttackTrigger(binding);

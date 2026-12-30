@@ -16,12 +16,15 @@
 --   Stone's Endurance: "When you take damage, you can take a Reaction to roll
 --    1d12. Add your Constitution modifier to the number rolled and reduce the
 --    damage by that total."
+--   Storm's Thunder: "When you take damage from a creature within 60 feet of
+--    you, you can take a Reaction to deal 1d8 Thunder damage to that
+--    creature."
 --
 -- Encoding:
 --   • one benefit chosen with the species (choiceKey = giant_ancestry)
 --   • Proficiency Bonus uses per Long Rest
---   • the three benefits after a hit and Stone's Endurance carry their
---     effect; Cloud's Jaunt and Storm's Thunder carry only their identity yet
+--   • the three benefits after a hit, Stone's Endurance and Storm's Thunder
+--     carry their effect; Cloud's Jaunt carries only its identity yet
 
 let Dice = { dice : Natural, dieSize : Natural }
 
@@ -36,11 +39,18 @@ let AfterHit =
 let DamageTaken =
       { trigger : Text, reduction : { dice : Dice, abilityModifier : Text } }
 
+let Retaliation =
+      { trigger : Text
+      , rangeFeet : Natural
+      , damage : { dice : Dice, damageType : Text }
+      }
+
 let Benefit =
       { id : Text
       , displayName : Text
       , afterHit : Optional AfterHit
       , damageTaken : Optional DamageTaken
+      , retaliation : Optional Retaliation
       }
 
 let hitDealingDamage = "attack_roll_hit_dealing_damage"
@@ -52,6 +62,7 @@ let identity =
         , displayName
         , afterHit = None AfterHit
         , damageTaken = None DamageTaken
+        , retaliation = None Retaliation
         }
 
 let giantAncestry =
@@ -72,6 +83,7 @@ let giantAncestry =
           , { id = "fires_burn"
             , displayName = "Fire's Burn"
             , damageTaken = None DamageTaken
+            , retaliation = None Retaliation
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -88,6 +100,7 @@ let giantAncestry =
           , { id = "frosts_chill"
             , displayName = "Frost's Chill"
             , damageTaken = None DamageTaken
+            , retaliation = None Retaliation
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -103,6 +116,7 @@ let giantAncestry =
           , { id = "hills_tumble"
             , displayName = "Hill's Tumble"
             , damageTaken = None DamageTaken
+            , retaliation = None Retaliation
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = None { dice : Dice, damageType : Text }
@@ -118,13 +132,24 @@ let giantAncestry =
           , { id = "stones_endurance"
             , displayName = "Stone's Endurance"
             , afterHit = None AfterHit
+            , retaliation = None Retaliation
             , damageTaken = Some
               { trigger = "reaction_when_you_take_damage"
               , reduction =
                 { dice = { dice = 1, dieSize = 12 }, abilityModifier = "con" }
               }
             }
-          , identity "storms_thunder" "Storm's Thunder"
+          , { id = "storms_thunder"
+            , displayName = "Storm's Thunder"
+            , afterHit = None AfterHit
+            , damageTaken = None DamageTaken
+            , retaliation = Some
+              { trigger = "reaction_when_you_take_damage_from_a_creature"
+              , rangeFeet = 60
+              , damage =
+                { dice = { dice = 1, dieSize = 8 }, damageType = "thunder" }
+              }
+            }
           ] : List Benefit
         }
       }

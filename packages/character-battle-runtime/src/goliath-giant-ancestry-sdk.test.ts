@@ -1,10 +1,13 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY species_goliath_giant_ancestry
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT species_goliath_giant_ancestry
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN species_goliath_giant_ancestry
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY-RETALIATORY-DAMAGE species_goliath_giant_ancestry
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.species-ancestry-benefit-choice
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-after-hit
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-damage-taken
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-retaliatory-damage
 import {
+  BattleHoleIdSchema,
   battleFrontierInterruptDecisionForState,
   combatantConditions,
   combatantId,
@@ -13,6 +16,7 @@ import {
   snapshotBattle,
   type BattleFill,
   type BattleHole,
+  type BattleHoleId,
   type BattleInterruptDecision,
   type BattleInterruptProcedureChoice,
   type BattlePendingTransaction,
@@ -37,7 +41,13 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { damageAmount, DieRollResult, movementFeet } from "@dnd/shared/types";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { describe, expect, test } from "vitest";
+
+import { openAfterDamageSequenceInterruptWindow } from "../../battle-runtime/src/battle-reducer/interrupt-execution.ts";
+import { withEnclosingBarrier } from "../../battle-runtime/src/resilient-sphere.test-support.ts";
+import { withMistCloudForm } from "../../battle-runtime/src/gaseous-form.test-support.ts";
 
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
@@ -58,10 +68,10 @@ const goliathId = combatantId("combatant:goliath");
 const opponentId = combatantId("opponent");
 const GIANT_ANCESTRY = unitId("species_goliath_giant_ancestry");
 
-/** A real-catalog Goliath Fighter of `level` with the benefit, Storm's Thunder by default. */
+/** A real-catalog Goliath Fighter of `level` with the benefit, Cloud's Jaunt by default. */
 function goliath(
   level: number,
-  benefit = "storms_thunder",
+  benefit = "clouds_jaunt",
   id = goliathId,
   className = "class_fighter",
 ) {
@@ -109,11 +119,11 @@ function giantAncestryUses(sheet: ReturnType<typeof goliath>["sheet"]) {
 describe("Giant Ancestry (SRD 5.2.1 character-origins.md:261)", () => {
   test("the build keeps the chosen benefit", () => {
     expect(goliath(1).sheet.build.speciesChoiceFacts).toEqual({
-      giantAncestry: { kind: "giantAncestry", benefitId: "storms_thunder" },
+      giantAncestry: { kind: "giantAncestry", benefitId: "clouds_jaunt" },
     });
   });
 
-  // No battle runs Storm's Thunder yet, so a battle offers no act
+  // No battle runs Cloud's Jaunt yet, so a battle offers no act
   // that spends a use, and the sheet counts none.
   test("neither the sheet nor a battle has uses of a benefit that nothing runs", () => {
     const hero = goliath(5);
@@ -771,5 +781,308 @@ describe("Stone's Endurance (SRD 5.2.1 character-origins.md:271)", () => {
       }),
     );
     expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 0 });
+  });
+});
+
+type Thunder = Extract<
+  BattleInterruptProcedureChoice,
+  { readonly kind: "nestedProcedure" }
+>;
+
+/**
+ * The Ogre's Greatclub hits the Goliath. Storm's Thunder, when offered, goes to `roll`,
+ * which answers it with the 1d8 roll or declines with null. Returns the
+ * Reactions offered, what the battle said to the roll, and the session after.
+ */
+function thunderAfterHit(
+  before: BattleRuntimeSession,
+  roll: (offered: Thunder) => readonly number[] | null,
+  striker: Striker = OGRE,
+  firstAnswersHole?: BattleHoleId,
+): {
+  readonly offered: readonly Thunder[];
+  readonly refusals: readonly string[];
+  readonly session: BattleRuntimeSession;
+} {
+  const session = strikerTurn(before, striker);
+  const subject = attackOf(session, striker);
+  if (subject === undefined) throw new Error(`No ${striker.attack} attack.`);
+  let current = session;
+  let transaction: BattlePendingTransaction | null = null;
+  let operation: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["operation"] = { kind: "ordinarySubject", subject, fills: [] };
+  const offered: Thunder[] = [];
+  const refusals: string[] = [];
+  let strayHole = firstAnswersHole;
+  for (;;) {
+    const result = settleBattleRuntimeTransaction({
+      session: current,
+      transaction,
+      operation,
+    });
+    if (result.tag === "settled")
+      return { offered, refusals, session: result.session };
+    if (result.tag === "invalid") {
+      refusals.push(result.resolution.message);
+      // A stray answer is followed by the right one, to the same question.
+      if (
+        operation.kind === "interruptDecision" &&
+        operation.fill.value.kind === "resolve" &&
+        operation.fill.value.choice.kind === "retaliationDamage" &&
+        firstAnswersHole !== undefined &&
+        refusals.length === 1
+      ) {
+        const { choice } = operation.fill.value;
+        const [rollHole] = offered[0]?.initialHoles ?? [];
+        if (rollHole === undefined) throw new Error("No roll is asked.");
+        operation = {
+          kind: "interruptDecision",
+          fill: {
+            ...operation.fill,
+            value: {
+              ...operation.fill.value,
+              choice: {
+                ...choice,
+                fills: choice.fills.map((fill) => ({
+                  ...fill,
+                  holeId: rollHole.holeId,
+                })),
+              },
+            },
+          },
+        };
+        continue;
+      }
+      return { offered, refusals, session: current };
+    }
+    if (result.tag !== "needsHoles")
+      throw new Error(`The attack stopped at ${result.tag}.`);
+    current = result.resolution.session;
+    transaction = result.transaction;
+    const { frontier } = result.resolution.envelope;
+    if (frontier.kind === "interruptDecision") {
+      const choice = battleFrontierInterruptDecisionForState(
+        current.state,
+      )?.choices.find(
+        (candidate): candidate is Thunder =>
+          candidate.kind === "nestedProcedure" &&
+          candidate.subject.command === "retaliationDamage" &&
+          candidate.subject.reactorId === goliathId,
+      );
+      if (choice === undefined) throw new Error("No Reaction for the Goliath.");
+      offered.push(choice);
+      const results = roll(choice);
+      const [rollHole] = choice.initialHoles;
+      const value: BattleInterruptDecision =
+        results === null ||
+        rollHole === undefined ||
+        choice.subject.command !== "retaliationDamage"
+          ? { kind: "decline", responderId: goliathId }
+          : {
+              kind: "resolve",
+              responderId: goliathId,
+              choice: {
+                kind: "retaliationDamage",
+                procedureRef: choice.subject.procedureRef,
+                fills: [
+                  {
+                    kind: "rolledDice",
+                    holeId: strayHole ?? rollHole.holeId,
+                    value: [{ results: results.map((r) => DieRollResult(r)) }],
+                  },
+                ],
+              },
+            };
+      strayHole = undefined;
+      operation = {
+        kind: "interruptDecision",
+        fill: {
+          kind: "interruptDecision",
+          holeId: frontier.decisionHole.holeId,
+          value,
+        },
+      };
+      continue;
+    }
+    const [hole] = frontier.holes;
+    if (hole === undefined) throw new Error("No hole is open.");
+    operation = {
+      kind: "ordinarySubject",
+      subject: frontier.replaySubject,
+      fills: [
+        hole.kind === "targetChoice"
+          ? attackTargetFill(hole, striker.id, goliathId, striker.attack)
+          : hole.kind === "attackRoll"
+            ? attackRollFill(hole, {
+                total: 25,
+                naturalD20: 15,
+              })
+            : hole.kind === "rolledDice" && "damageDice" in hole
+              ? damageRollFillWithGroups(
+                  hole,
+                  hole.damageDice.groups.map(({ dice }) =>
+                    Array.from({ length: Number(dice) }, () => striker.face),
+                  ),
+                )
+              : answer(hole, () => false, []),
+      ],
+    };
+  }
+}
+
+function stormBattle(opponent = "stat_block_ogre") {
+  const hero = goliath(5, "storms_thunder");
+  return {
+    hero,
+    session: battleSessionFromSheets({
+      battleIdText: "battle:goliath-storms-thunder",
+      characters: [hero],
+      monsters: [
+        monsterBattleInput(opponentId, 10, srdStatBlock(statBlockId(opponent))),
+      ],
+    }),
+  };
+}
+
+const STRAY_ANSWER = "Fills sent with this Reaction must answer its questions.";
+
+const ogreHp = (session: BattleRuntimeSession) =>
+  Number(requireCombatant(session.state, opponentId).hp);
+
+describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
+  test("the sheet and the battle count its uses", () => {
+    const { hero, session } = stormBattle();
+    expect(giantAncestryUses(hero.sheet)).toMatchObject({
+      count: 3,
+      expended: 0,
+    });
+    expect(
+      session.context.characters
+        .get(goliathId)
+        ?.unitProcedureOwnership.some(
+          (entry) => entry.unitId === GIANT_ANCESTRY,
+        ),
+    ).toBe(true);
+  });
+
+  // "you can take a Reaction to deal 1d8 Thunder damage to that creature."
+  test("the Reaction deals the 1d8 roll as Thunder damage to the creature that damaged the Goliath", () => {
+    const { session } = stormBattle();
+    const thundered = thunderAfterHit(session, () => [5]);
+    expect(thundered.offered).toHaveLength(1);
+    expect(thundered.offered[0]?.initialHoles[0]?.label).toBe(
+      "Storm's Thunder: the 1d8 roll of the Thunder damage to the creature that dealt this damage",
+    );
+    expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
+    const declined = thunderAfterHit(session, () => null);
+    expect(declined.offered).toHaveLength(1);
+    expect(ogreHp(declined.session)).toBe(ogreHp(session));
+  });
+
+  // monsters-A-Z.md, Earth Elemental: "Vulnerabilities Thunder"; Slam "Hit:
+  // 14 (2d8 + 5) Bludgeoning damage". rules-glossary.md:1529: "damage of that
+  // type is doubled against you".
+  test("the Thunder damage is doubled against a creature with Vulnerability to it", () => {
+    const { session } = stormBattle("stat_block_earth_elemental");
+    const slam: Striker = { id: opponentId, attack: "Slam", face: 2 };
+    const thundered = thunderAfterHit(session, () => [5], slam);
+    expect(thundered.offered).toHaveLength(1);
+    expect(ogreHp(session) - ogreHp(thundered.session)).toBe(10);
+  });
+
+  // spells.md, Gaseous Form: "the target can't attack or cast spells".
+  // Storm's Thunder is neither (ASSUMPTIONS.md A224).
+  test("a Goliath in the form of a misty cloud takes it", () => {
+    const { session } = stormBattle();
+    const misty = battleRuntimeSessionForTest({
+      context: session.context,
+      state: withMistCloudForm(session.state, goliathId),
+    });
+    const thundered = thunderAfterHit(misty, () => [5]);
+    expect(thundered.offered).toHaveLength(1);
+    expect(ogreHp(misty) - ogreHp(thundered.session)).toBe(5);
+  });
+
+  test("a roll the d8 can't make is refused", () => {
+    const { session } = stormBattle();
+    expect(thunderAfterHit(session, () => [9]).refusals).toEqual([
+      "Storm's Thunder needs one roll of its 1d8.",
+    ]);
+    expect(thunderAfterHit(session, () => [1, 2]).refusals).toEqual([
+      "Storm's Thunder needs one roll of its 1d8.",
+    ]);
+  });
+
+  test("a roll that answers no question is refused, and the Reaction stays answerable", () => {
+    const { session } = stormBattle();
+    const thundered = thunderAfterHit(
+      session,
+      () => [5],
+      OGRE,
+      BattleHoleIdSchema.make("no-such-question"),
+    );
+    expect(thundered.refusals).toEqual([STRAY_ANSWER]);
+    expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
+  });
+
+  // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
+  test("an Enclosing barrier between the two leaves nothing to react to", () => {
+    const { session } = stormBattle();
+    const offered = (state: BattleRuntimeSession["state"]) => {
+      const damaged = openAfterDamageSequenceInterruptWindow({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goliathId,
+          command: "endTurn",
+        },
+        events: [
+          {
+            damageSourceId: opponentId,
+            damagedId: goliathId,
+            damageAmount: damageAmount(3),
+            reactionSpellTargetFacts: [
+              {
+                kind: "attackTargetDistance",
+                actorId: opponentId,
+                targetId: goliathId,
+                distanceFeet: movementFeet(5),
+              },
+            ],
+          },
+        ],
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: undefined,
+      });
+      return damaged.tag === "needsHoles";
+    };
+    expect(offered(session.state)).toBe(true);
+    expect(offered(withEnclosingBarrier(session.state, opponentId))).toBe(
+      false,
+    );
+  });
+
+  test("each Reaction spends a use until none is left, and the sheet keeps them spent", () => {
+    const battle = stormBattle();
+    let { session } = battle;
+    for (let use = 1; use <= 3; use += 1) {
+      const thundered = thunderAfterHit(session, () => [1]);
+      expect(thundered.offered).toHaveLength(1);
+      session = thundered.session;
+    }
+    const spent = thunderAfterHit(session, () => [1]);
+    expect(spent.offered).toHaveLength(0);
+    const settled = requireResultSuccess(
+      settleCharacterSheetFromBattle({
+        sheet: battle.hero.sheet,
+        battleSession: spent.session,
+        combatantId: goliathId,
+        unitLibrary,
+      }),
+    );
+    expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 3 });
   });
 });

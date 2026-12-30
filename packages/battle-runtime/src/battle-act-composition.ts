@@ -1900,6 +1900,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   releaseGrapple: "Release Grapple",
   opportunityAttack: "Opportunity Attack",
   retaliationAttack: "Retaliation Attack",
+  retaliationDamage: "Reaction Damage",
   persistentAreaSaveConditionSave: "Area Saving Throw",
   persistentAreaSaveConditionEscapeSave: "Area Saving Throw",
   persistentAreaSaveCompositeSave: "Area Saving Throw",

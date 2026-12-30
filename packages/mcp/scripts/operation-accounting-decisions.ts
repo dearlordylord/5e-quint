@@ -1324,6 +1324,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.retaliationDamage": account(
+      "operation",
+      "runtimeCommand.retaliationDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/storms-thunder.ts",
+        "resolveRetaliationDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.standFromProne": account(
       "operation",
       "runtimeCommand.standFromProne",
@@ -1557,6 +1566,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
         "resolveOpportunityAttackCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.retaliationDamage": account(
+      "operation",
+      "runtimeCommand.retaliationDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/storms-thunder.ts",
+        "resolveRetaliationDamage",
       ),
       REASONS.admittedSubject,
     ),
@@ -2945,6 +2963,15 @@ export const OPERATION_ACCOUNTING = {
     retaliationAttack: account(
       "operation",
       "retaliationAttack",
+      at(
+        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+        "resolveInterruptLifecycleDecision",
+      ),
+      REASONS.interruptSelection,
+    ),
+    retaliationDamage: account(
+      "operation",
+      "retaliationDamage",
       at(
         "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
         "resolveInterruptLifecycleDecision",
@@ -5711,6 +5738,19 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
         "resolveReactionRollOrDamageReduction",
+      ),
+    ),
+    giantAncestryRetaliatoryDamage: account(
+      "continuation",
+      "giantAncestryRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/storms-thunder-choices.ts",
+        "retaliatoryDamageChoices",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/storms-thunder.ts",
+        "resolveRetaliationDamage",
       ),
     ),
     huntersPrey: account(

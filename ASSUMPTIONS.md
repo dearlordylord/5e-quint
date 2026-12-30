@@ -45,6 +45,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A200](docs/assumptions/rolls-hits-and-reactions.md#a200-fire-shields-damage-is-damage-from-the-shielded-creature): Fire Shield's damage is damage from the shielded creature
 - [A201](docs/assumptions/rolls-hits-and-reactions.md#a201-stones-endurance-is-offered-once-an-attacks-damage-is-rolled-and-reduces-it-before-resistance): Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
 - [A202](docs/assumptions/rolls-hits-and-reactions.md#a202-cleaves-or-horde-breakers-attack-that-a-ward-makes-its-attacker-lose-is-spent): Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
+- [A224](docs/assumptions/rolls-hits-and-reactions.md#a224-storms-thunder-is-offered-once-a-creatures-damage-is-dealt-and-its-1d8-is-damage-from-the-goliath): Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
 
 ### Stat Block Attacks and On-Hit Effects
 

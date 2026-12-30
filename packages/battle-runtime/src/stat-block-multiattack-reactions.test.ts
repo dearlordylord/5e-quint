@@ -251,6 +251,13 @@ const taken = (
       }),
       opportunityAttack: () =>
         opportunityAttackProcedureSelectionForTest(choice),
+      retaliationDamage: ({ procedureRef }) => ({
+        kind: "retaliationDamage" as const,
+        procedureRef,
+        fills: choice.initialHoles.map((hole) =>
+          damageRollFillWithGroups(hole, [[1]]),
+        ),
+      }),
       retaliationAttack: () => {
         const selection = attackExecutionSelectionForSubjectForTest(
           fighterAttackSubject(state),

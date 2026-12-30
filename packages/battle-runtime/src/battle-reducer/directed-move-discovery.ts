@@ -263,6 +263,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   endAttachment: false,
   opportunityAttack: false,
   retaliationAttack: false,
+  retaliationDamage: false,
   persistentAreaSaveConditionSave: false,
   persistentAreaSaveConditionEscapeSave: false,
   persistentAreaSaveCompositeSave: false,

@@ -1397,6 +1397,19 @@ export const GiantAncestryDamageTakenProcedureExecutionSchema = Schema.Struct({
   }),
 });
 
+/** Storm's Thunder, a Reaction to damage from a creature (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryRetaliatoryDamageProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("giantAncestryRetaliatoryDamage"),
+    name: Schema.String,
+    trigger: DamageTakenReactionTriggerSchema,
+    damage: Schema.Struct({
+      dice: Schema.Literal(1),
+      dieSize: Schema.Literal(8),
+      damageType: Schema.Literal("thunder"),
+    }),
+  });
+
 export const ZeroHitPointReplacementProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("zeroHitPointReplacement"),
   optional: Schema.Literal(true),
@@ -1856,6 +1869,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   AttackActionAreaSaveDamageReplacementProcedureExecutionSchema,
   GiantAncestryAfterHitProcedureExecutionSchema,
   GiantAncestryDamageTakenProcedureExecutionSchema,
+  GiantAncestryRetaliatoryDamageProcedureExecutionSchema,
   BonusActionDashTemporaryHitPointsProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
   SpellSlotHealingCasterRecoveryProcedureExecutionSchema,

@@ -532,6 +532,18 @@ A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "
 
 **Implementation limit:** A Battle offers Stone's Endurance only on the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, True Strike's weapon attack and an Opportunity Attack included. It doesn't offer it on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), on a character's spell attack, or on fixed damage such as Graze's. The creation question and the Character Sheet say so.
 
+## A224: Storm's Thunder is offered once a creature's damage is dealt, and its 1d8 is damage from the Goliath
+
+**Assumption:** A Battle offers Storm's Thunder to a Goliath that chose it once a creature's attack or spell has dealt damage to it, while the Goliath has its Reaction and a use left and the creature is within 60 feet. The creature that made the attack or cast the spell is the creature that dealt the damage. The Battle takes the distance from the attack or the spell when the table reported it; otherwise the question about the damage asks the table whether the creature is within 60 feet. The Goliath doesn't need to see the creature. The 1d8 Thunder damage is damage from the Goliath to that creature: Resistance and what else changes damage taken apply. A use is spent when the Reaction is taken.
+
+**Rules basis / gap:** `character-origins.md`, "Goliath", says "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature", but not when the damage counts as taken or how the distance is known. `playing-the-game.md`, "Reactions", says "a Reaction takes place immediately after its trigger unless the Reaction's description says otherwise", and the trigger is the damage taken, so the Reaction comes after it is dealt, as Hellish Rebuke's does. The rule names no sight, so a creature the Goliath can't see triggers it too.
+
+A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "Game Statistics"), so damage to a Goliath in a form offers no Storm's Thunder. Storm's Thunder is neither an attack nor a spell, so a Goliath in the form of a misty cloud can take it (`spells.md`, "Gaseous Form": "the target can't attack or cast spells"). A barrier that encloses one of the two creatures keeps the Reaction from the other, as it does for Retaliation.
+
+**Implementation limit:** A Battle offers Storm's Thunder only where it knows that the creature is within 60 feet: from an attack's or a spell's reported distance, or from the table's answer where the question about the damage asks it. Weapon and stat block attacks (an Opportunity Attack included), spell attacks, spells that target creatures, Hellish Rebuke and Fire Shield ask it. It isn't offered on the damage of an area that stays, damage at the start or end of a turn, a fall, a glyph, a granted area action or Deflect Attacks's redirected attack. Where a creature within 60 feet damages the Goliath and the Battle offers no Reaction, the table applies the benefit; the creation question and the inspection of the Character Sheet say so.
+
+The creature that the 1d8 damages can take a Reaction to it only where the Battle already knows what that Reaction needs, such as its own Storm's Thunder after an attack that reported the distance. The roll's question asks the table nothing more, so a Reaction that needs sight, such as Hellish Rebuke, isn't offered to it.
+
 ### Stat Block Attacks and On-Hit Effects
 
 ## A110: The table says how far an attacker moved straight at its target

@@ -240,6 +240,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   endAttachment: false,
   opportunityAttack: false,
   retaliationAttack: false,
+  retaliationDamage: false,
   persistentAreaSaveConditionSave: false,
   persistentAreaSaveConditionEscapeSave: false,
   persistentAreaSaveCompositeSave: false,

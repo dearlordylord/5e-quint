@@ -57,6 +57,7 @@ import {
   opportunityAttackSelectionForReactor,
 } from "./movement-speed.ts";
 import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
+import { retaliatoryDamageChoices } from "./storms-thunder-choices.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -1334,7 +1335,10 @@ function interruptChoicesByTrigger(
     frame,
     battleObserverSenses,
   );
-  const retaliationChoices = retaliationReactionAttackChoices(state, frame);
+  const retaliationChoices = [
+    ...retaliationReactionAttackChoices(state, frame),
+    ...retaliatoryDamageChoices(state, frame),
+  ];
   return frame.trigger === "opportunityAttack"
     ? [
         ...readiedChoices,

@@ -185,6 +185,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),
+  "runtimeCommand.retaliationDamage": tool("deal_reaction_damage"),
   "runtimeCommand.standFromProne": tool("stand_up"),
   "runtimeCommand.startTurn": tool("start_turn"),
   spawnedCompanionSharedSenses: tool("share_companion_senses"),
