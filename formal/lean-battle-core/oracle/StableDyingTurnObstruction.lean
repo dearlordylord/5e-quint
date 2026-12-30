@@ -1,4 +1,4 @@
-import Dnd.Roster
+import Dnd.Dying
 
 namespace Dnd.DyingTurnObstruction
 
@@ -113,5 +113,69 @@ theorem checked_counterexample : rules.WF ∧ pre.WF ∧ AllPremises ∧ total.v
 #print axioms all_premises
 #print axioms checked_counterexample
 #eval (actual.turn,actual.stack.length,actual.ending,legacy.turn,legacy.stack.length)
+
+theorem original_case_finite_advance : actual = (StablePublic.advance rules ended).state := by
+  have h := dying_turn (rs := rules) (s := pre) (s' := actual) (c := roller) (t := 0)
+    (first := ten) (second := none) (extra := 0)
+    pre_ready rfl rfl rfl roller_wf rfl (by decide) rfl rfl quiet_starts quiet_current_end public_step
+  exact h.2 (by decide)
+
+def adjacentPre : State := {pre with order := [0,2,1,3]}
+def twenty : D20 := ⟨20,by decide⟩
+def actualAt (face : D20) : State :=
+  settle rules (answer rules adjacentPre saveFrame [] (.d20 face none 0))
+def endedAt (face : D20) : State :=
+  endTurn rules {adjacentPre.updateCreature 0
+    (·.deathSave (d20Total (rules.contribution roller).deathModes.resolve face none) 0)
+    with stack := []} adjacentPre.heard
+
+theorem adjacent_wf : adjacentPre.WF :=
+  ⟨pre_wf.roster_wf,by decide,by decide,pre_wf.roster_ne⟩
+
+theorem adjacent_ready : adjacentPre.Ready rules := by
+  apply State.Ready.pending
+  · refine ⟨adjacent_wf,by decide,?_⟩
+    intro f hf
+    have heq : f = saveFrame := by simpa [adjacentPre,pre] using hf
+    subst f
+    simp [Frame.OK,saveFrame,adjacentPre,pre,Op.diceWF]
+  · rfl
+  · change (saveFrame.need rules adjacentPre).isSome = true
+    decide
+
+theorem legal_adjacent_domain :
+    rules.WF ∧ adjacentPre.WF ∧ adjacentPre.Ready rules ∧
+    (endedAt ten).AdjacentTurn 1 ∧ (endedAt ten).actsAt 1 = true ∧
+    (endedAt twenty).AdjacentTurn 1 ∧ (endedAt twenty).actsAt 1 = true ∧
+    (adjacentPre.creature? 1).any (fun c => c.stable) = true :=
+  ⟨rules_wf,adjacent_wf,adjacent_ready,by decide,by decide,by decide,by decide,by decide⟩
+
+theorem non20_adjacent_control :
+    actualAt ten = nextTurn rules (endedAt ten) ∧
+    (actualAt ten).actorId? = some 2 ∧ (actualAt ten).stack = [] := by
+  have h := dying_turn_nextTurn (rs := rules) (s := adjacentPre) (s' := actualAt ten)
+    (c := roller) (t := 0) (first := ten) (second := none) (extra := 0) (p := 1)
+    rules_wf adjacent_ready rfl rfl rfl roller_wf rfl (by decide) rfl rfl quiet_starts
+    (by decide) (by rfl) (by decide) (by decide)
+  exact ⟨h.2 (by decide),by decide,by decide⟩
+
+theorem nat20_adjacent_control :
+    (actualAt twenty).stack = [] ∧ (actualAt twenty).actorId? = some 0 ∧
+      ∃ d, (actualAt twenty).creature? 0 = some d ∧ d.life = .alive ∧ d.hp = 1 := by
+  have h := dying_turn_nextTurn (rs := rules) (s := adjacentPre) (s' := actualAt twenty)
+    (c := roller) (t := 0) (first := twenty) (second := none) (extra := 0) (p := 1)
+    rules_wf adjacent_ready rfl rfl rfl roller_wf rfl (by decide) rfl rfl quiet_starts
+    (by decide) (by rfl) (by decide) (by decide)
+  exact h.1 (by decide)
+
+#print axioms dying_turn
+#print axioms dying_turn_nextTurn
+#print axioms checked_counterexample
+#print axioms original_case_finite_advance
+#print axioms legal_adjacent_domain
+#print axioms non20_adjacent_control
+#print axioms nat20_adjacent_control
+#eval (actual.actorId?,actual.stack.length,(actualAt ten).actorId?,(actualAt ten).stack.length,
+  (actualAt twenty).actorId?,(actualAt twenty).stack.length)
 
 end Dnd.DyingTurnObstruction
