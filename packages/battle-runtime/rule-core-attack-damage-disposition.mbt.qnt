@@ -172,13 +172,17 @@ module ruleCoreAttackDamageDispositionMbt {
   // playing-the-game.md, "Knocking Out a Creature": the choice comes with every
   // melee attack that would reduce the target to 0 Hit Points, also when the
   // damage left over would kill it ("Massive Damage").
+  // Every trace first spares a target, then kills one outright. The later hits
+  // are drawn.
   action doSpellAttackHit = {
-    nondet meleeSpell = Set(false, true).oneOf()
-    nondet rolledDamage = 1.to(8).oneOf()
-    nondet hitPoints = 1.to(8).oneOf()
-    nondet temporaryHitPoints = 0.to(3).oneOf()
-    nondet woundedTarget = Set(false, true).oneOf()
-    nondet sparesTarget = Set(false, true).oneOf()
+    val spares = qReplayIndex == 3
+    val kills = qReplayIndex == 4
+    nondet meleeSpell = (if (spares or kills) Set(true) else Set(false, true)).oneOf()
+    nondet rolledDamage = (if (spares or kills) Set(8) else 1.to(8)).oneOf()
+    nondet hitPoints = (if (spares or kills) Set(3) else 1.to(8)).oneOf()
+    nondet temporaryHitPoints = (if (spares or kills) Set(0) else 0.to(3)).oneOf()
+    nondet woundedTarget = (if (spares) Set(true) else if (kills) Set(false) else Set(false, true)).oneOf()
+    nondet sparesTarget = (if (spares) Set(true) else if (kills) Set(false) else Set(false, true)).oneOf()
     val vitals = {
       ...targetVitals,
       hitPoints: hitPoints,
@@ -207,9 +211,7 @@ module ruleCoreAttackDamageDispositionMbt {
         true,
         offered,
         result.vitals.hitPoints,
-        // "Falling Unconscious": "If you reach 0 Hit Points and don't die
-        // instantly, you have the Unconscious condition".
-        result.vitals.unconscious and not(result.vitals.dead),
+        result.vitals.unconscious,
         result.vitals.dead,
         result.positiveHitPointUnconsciousRecovery == EndsWhenHitPointsRegained,
         deathSavingThrowFailures(result.deathSavingThrows),

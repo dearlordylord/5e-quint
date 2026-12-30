@@ -2664,7 +2664,7 @@ function applyInstantDeath(
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        applyCondition(combatant.standaloneConditions, "unconscious"),
+        combatant.standaloneConditions,
       ),
       zeroHpLifecycle: {
         ...lifecycle,

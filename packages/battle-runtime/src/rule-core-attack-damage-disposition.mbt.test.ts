@@ -475,10 +475,7 @@ function resolveSpellAttackHit(
   if (target === undefined) {
     throw new Error("Missing attack disposition target after the spell.");
   }
-  // Battle keeps Unconscious on a creature that died outright. The rules give it
-  // only to one that lives, so it is compared for the living alone.
-  const targetUnconscious =
-    !targetIsDead(target) && target.conditions.includes("unconscious");
+  const targetUnconscious = target.conditions.includes("unconscious");
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: "spell-attack-hit",
     accepted: true,
