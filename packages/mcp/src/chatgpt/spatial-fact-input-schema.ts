@@ -172,12 +172,13 @@ function linksAfterPush(hole: BattleHole) {
 }
 
 /** A linked effect's request as the fact copies it: without its limit. */
-function withoutDistanceLimit<
-  Request extends {
-    readonly kind: string;
-    readonly maxDistanceFeet: unknown;
-  },
->({ maxDistanceFeet: _limit, ...request }: Request) {
+function withoutDistanceLimit({
+  maxDistanceFeet: _limit,
+  ...request
+}: Extract<
+  BattleHole,
+  { readonly linkedEffectSeparation: unknown }
+>["linkedEffectSeparation"]) {
   return request;
 }
 
