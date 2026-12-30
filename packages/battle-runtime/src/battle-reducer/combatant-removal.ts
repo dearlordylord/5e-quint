@@ -4,7 +4,12 @@ import * as Option from "effect/Option";
 import { Result } from "effect";
 
 import { activeEffectOutlivesSource } from "../active-effect/source.ts";
-import type { BattleCompanionState } from "../companion-state.ts";
+import {
+  spawnedCompanionDisappearedAtZeroHitPointsState,
+  type BattleCompanionPresentState,
+  type BattleCompanionState,
+} from "../companion-state.ts";
+import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import {
   battleAttackExecutionScopeRefForProcedureRef,
@@ -36,6 +41,7 @@ import {
   isTableFallResolutionFrame,
 } from "./falling-creature.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
+import { familiarHasDropped } from "./summoned-creatures.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
 function retiredExecutionScopeOwnership(
@@ -348,9 +354,39 @@ function companionsAfterCombatantRemoval(
       companion.status === "present" &&
       removeIds.has(companion.combatantId)
     ) {
+      const dropped = droppedFamiliarRecord(state, companion);
+      if (dropped !== null) retainedEntries.push([ownerId, dropped]);
       continue;
     }
     retainedEntries.push([ownerId, companion]);
   }
   return new Map(retainedEntries);
+}
+
+/**
+ * How its owner's familiar is kept once it dropped to 0 Hit Points, so that it
+ * can reappear, or null for one that leaves in another way.
+ */
+function droppedFamiliarRecord(
+  state: BattleState,
+  companion: BattleCompanionPresentState,
+): BattleCompanionState | null {
+  const familiar = state.combatants.get(companion.combatantId);
+  const storedForm = retainedStoredFormForPresentCompanion({
+    state,
+    companionId: companion.combatantId,
+    companion,
+  });
+  return familiar === undefined ||
+    typeof storedForm === "string" ||
+    !familiarHasDropped(state, familiar)
+    ? null
+    : spawnedCompanionDisappearedAtZeroHitPointsState({
+        storedForm,
+        ownerId: companion.ownerId,
+        identity: companion.identity,
+        protocol: companion.protocol,
+        creatureTypeOverride: companion.creatureTypeOverride,
+        reactionAvailable: familiar.reactionAvailable,
+      });
 }
