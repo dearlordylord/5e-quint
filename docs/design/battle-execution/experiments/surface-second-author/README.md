@@ -53,7 +53,7 @@ grants in its test host. [Catalog builder](../../../../../packages/surface/src/s
 
 ## What earlier play establishes
 
-The [independent tool run](../contract-checks/README.md) already establishes
+The [independent tool run](https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/experiments/contract-checks/README.md) already establishes
 exact payment and refusal of an unrelated optional 3d6 source on both MCP
 surfaces using fixture installation. The fixture attaches synthetic member
 provenance and sets Rogue grants in TypeScript. The

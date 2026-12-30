@@ -8,7 +8,7 @@ The [independent expectations](independent-expectations.md) were frozen against 
 
 The [comparison script](compare-traces.py) compares Rust ITF states from e04 and the repaired model at seed 1349, one sample and 23 steps. [Its output](trace-comparison.log) confirms equality of all 24 states, including initialization, all 23 actions and every recorded choice. The terminal participant is Druid. Fighter has 11 HP, speed 20 and 20 feet of movement spent; the Ogre's Reaction remains available. This model comparison does not replace replay against actual Runtime.
 
-Reproduce the guarded commands with [checks.sh](checks.sh), providing installed dependencies as recorded in the successful log. Preserve both the original failed attempt and the successful repeat. The previous [e04 closure failure](../../offload-qualification/movement-final-mbt/quint-guards.md) remains historical evidence. This result does not switch production or complete the same-revision qualification.
+Reproduce the guarded commands with [checks.sh](checks.sh), providing installed dependencies as recorded in the successful log. Preserve both the original failed attempt and the successful repeat. The previous [e04 closure failure](https://github.com/dearlordylord/5e-quint/blob/34ed9f993ba2614020925b348cd92e61b8348415/docs/design/battle-execution/experiments/offload-qualification/movement-final-mbt/quint-guards.md) remains historical evidence. This result does not switch production or complete the same-revision qualification.
 
 ## Actual Runtime comparison and producer-only control
 
