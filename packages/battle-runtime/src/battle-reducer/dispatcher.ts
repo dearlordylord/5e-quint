@@ -1,4 +1,7 @@
-import type { MoveDamageCallee } from "../move-damage-deployment.ts";
+import {
+  NATIVE_MOVE_DAMAGE,
+  type MoveDamageRoute,
+} from "../move-damage-deployment.ts";
 import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import type { BattleProcedureRoute } from "../battle-procedure-route.ts";
 import { bindCorePause, isDeferredCoreReturn } from "../battle-core-wait.ts";
@@ -326,7 +329,7 @@ import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
-  readonly moveDamageCallee?: MoveDamageCallee;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
   readonly attackResolvers: BattleAttackRouteResolvers;
@@ -588,12 +591,12 @@ export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   interruptRouteOptions: BattleInterruptRouteOptions = {},
   procedureRoute?: BattleProcedureRoute,
-  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(input, {
-    ...optionalProperty("moveDamageCallee", moveDamageCallee),
+    moveDamageRoute,
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
@@ -611,6 +614,7 @@ export function resolveContinuedSubjectCompletion(input: {
   readonly subject: BattleSubject;
   readonly executionRegistry: SpellProcedureExecutionRegistry;
   readonly attackResolvers: BattleAttackRouteResolvers;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   return completeResolvedActiveInterruptForSubject(
@@ -618,6 +622,7 @@ export function resolveContinuedSubjectCompletion(input: {
     interruptLifecycleExecution(
       input.executionRegistry,
       input.attackResolvers,
+      input.moveDamageRoute,
       input.battleObserverSenses,
       input.procedureRoute,
     ),
@@ -629,6 +634,7 @@ export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
@@ -642,6 +648,7 @@ export function resolveAdmittedReplayContinuationSubject(
       {
         executionRegistry,
         attackResolvers,
+        moveDamageRoute,
         interruptRouteOptions: admitted.interruptRouteOptions,
         ...optionalProperty("procedureRoute", procedureRoute),
         ...optionalProperty(
@@ -703,6 +710,7 @@ function resolveAdmittedActiveInterruptSubject(
   admitted: AdmittedActiveInterruptProcedure,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
@@ -748,6 +756,7 @@ function resolveAdmittedActiveInterruptSubject(
     {
       executionRegistry,
       attackResolvers,
+      moveDamageRoute,
       interruptRouteOptions: admitted.interruptRouteOptions,
       ...optionalProperty("procedureRoute", procedureRoute),
     },
@@ -757,6 +766,7 @@ function resolveAdmittedActiveInterruptSubject(
 function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): InterruptLifecycleExecution {
@@ -766,6 +776,7 @@ function interruptLifecycleExecution(
         admitted,
         executionRegistry,
         attackResolvers,
+        moveDamageRoute,
         battleObserverSenses,
         procedureRoute,
       ),
@@ -774,9 +785,11 @@ function interruptLifecycleExecution(
         state,
         continuation,
         handledInterruptOccurrence,
+        moveDamageRoute,
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,
+          moveDamageRoute,
           battleObserverSenses,
           procedureRoute,
         ),
@@ -789,6 +802,7 @@ function interruptLifecycleExecution(
 function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): InterruptContinuationExecution {
@@ -796,6 +810,7 @@ function interruptContinuationExecution(
     replayContinuationExecution(
       executionRegistry,
       attackResolvers,
+      moveDamageRoute,
       battleObserverSenses,
       procedureRoute,
     ),
@@ -806,6 +821,7 @@ function interruptContinuationExecution(
 function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   battleObserverSenses?: BattleObserverSenses,
   procedureRoute?: BattleProcedureRoute,
 ): ReplayContinuationExecution {
@@ -816,6 +832,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         attackResolvers,
+        moveDamageRoute,
         battleObserverSenses,
         procedureRoute,
       ),
@@ -1087,6 +1104,7 @@ function resolvePendingInterruptSubject(input: {
       execution: interruptContinuationExecution(
         input.options.executionRegistry,
         input.options.attackResolvers,
+        input.options.moveDamageRoute,
         input.input.battleObserverSenses,
         input.options.procedureRoute,
       ),
@@ -1097,6 +1115,7 @@ function resolvePendingInterruptSubject(input: {
         interruptLifecycleExecution(
           input.options.executionRegistry,
           input.options.attackResolvers,
+          input.options.moveDamageRoute,
           input.input.battleObserverSenses,
           input.options.procedureRoute,
         ),
@@ -1116,6 +1135,7 @@ function resolvePendingInterruptSubject(input: {
         execution: interruptLifecycleExecution(
           input.options.executionRegistry,
           input.options.attackResolvers,
+          input.options.moveDamageRoute,
           input.input.battleObserverSenses,
           input.options.procedureRoute,
         ),
@@ -2016,7 +2036,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
     if (isMovementSubject(subject)) {
       return resolveMovementSubject({
         ...input,
-        ...optionalProperty("moveDamageCallee", options.moveDamageCallee),
+        moveDamageRoute: options.moveDamageRoute,
         subject,
         ...handledInterruptRouteOption,
       });
@@ -2459,14 +2479,31 @@ function isReleaseGrappleSubject(
   );
 }
 
+type BattleInterruptInput = {
+  readonly state: BattleState;
+  readonly battleObserverSenses?: BattleObserverSenses;
+  readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
+};
+
+/** Resolves a Reaction outside a transaction, where no Move names a route. */
 export function resolveBattleInterrupt(
-  input: {
-    readonly state: BattleState;
-    readonly battleObserverSenses?: BattleObserverSenses;
-    readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
-  },
+  input: BattleInterruptInput,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+): BattleResolutionResult {
+  return resolveRoutedBattleInterrupt(
+    input,
+    executionRegistry,
+    attackResolvers,
+    NATIVE_MOVE_DAMAGE,
+  );
+}
+
+export function resolveRoutedBattleInterrupt(
+  input: BattleInterruptInput,
+  executionRegistry: SpellProcedureExecutionRegistry,
+  attackResolvers: BattleAttackRouteResolvers,
+  moveDamageRoute: MoveDamageRoute,
   procedureRoute?: BattleProcedureRoute,
 ): BattleResolutionResult {
   const outcome = resolveInterruptLifecycleDecision({
@@ -2474,6 +2511,7 @@ export function resolveBattleInterrupt(
     execution: interruptLifecycleExecution(
       executionRegistry,
       attackResolvers,
+      moveDamageRoute,
       input.battleObserverSenses,
       procedureRoute,
     ),
@@ -2519,6 +2557,7 @@ export function endTurn(
     admission.input,
     executionRegistry,
     attackResolvers,
+    NATIVE_MOVE_DAMAGE,
   );
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
   return routeEvents === undefined ? result : { ...result, routeEvents };

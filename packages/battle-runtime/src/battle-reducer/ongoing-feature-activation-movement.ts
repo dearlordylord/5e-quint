@@ -22,6 +22,7 @@ import {
 } from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { NATIVE_MOVE_DAMAGE } from "../move-damage-deployment.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
@@ -261,6 +262,7 @@ function resolveActivationMovementEffects(
     subject: request.subject,
     movement,
     remainingFills: effectFills,
+    moveDamageRoute: NATIVE_MOVE_DAMAGE,
   });
   return result.tag === "needsHoles"
     ? {

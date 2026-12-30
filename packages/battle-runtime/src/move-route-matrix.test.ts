@@ -9,6 +9,7 @@ import { Result } from "effect";
 import { describe, expect, test, vi } from "vitest";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import { resolveRoutedBattleRuntimeSubject } from "./battle-session-execution.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
   restoreBattleRuntimeContinuation,
@@ -43,6 +44,7 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type {
+  BattleCarriedCreaturePlacement,
   BattleFill,
   BattleHole,
   BattleState,
@@ -55,8 +57,12 @@ import {
   type CombatantId,
 } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
-import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+import {
+  bindMoveDamageRoute,
+  type MoveDamageCallee,
+} from "./move-damage-deployment.ts";
 import { resolveNonHitDamage } from "./non-hit-damage.ts";
+import { optionalProperty } from "./optional-property.ts";
 import {
   spikeGrowthAreaId,
   spikeGrowthUnitId,
@@ -337,7 +343,6 @@ class Table {
     const frontier = this.frontier();
     if (frontier.kind === "interruptDecision")
       return `${frontier.trigger}: ${frontier.decisionHole.eligibleResponders.join()}`;
-    if (frontier.kind === "acts") return "acts";
     const [hole] = frontier.holes;
     return "areaMovementDistanceDamage" in hole
       ? `spikes: ${hole.areaMovementDistanceDamage.areaId} ${hole.areaMovementDistanceDamage.targetId}`
@@ -371,6 +376,10 @@ class Table {
     if (frontier.kind !== "interruptDecision")
       throw new Error(`Expected a Reaction, got ${this.question()}.`);
     return frontier;
+  }
+
+  choices(): number {
+    return this.decision().choices.length;
   }
 
   decline(responderId: CombatantId): void {
@@ -486,7 +495,8 @@ class Table {
 }
 
 type Path = {
-  readonly leavesOgre?: true;
+  /** Names the Greatclub, or every melee attack that the Ogre could make. */
+  readonly leavesOgre?: "greatclub" | "anyAttack";
   readonly drags?: true;
   /** Feet of the route inside each area. The route is as long as `feet`. */
   readonly feet?: number;
@@ -494,9 +504,7 @@ type Path = {
     readonly areaId: typeof firstArea;
     readonly feet: number;
   }[];
-  readonly carries?: NonNullable<
-    MovementFill["value"]["carriedCreaturePlacement"]
-  >;
+  readonly carries?: BattleCarriedCreaturePlacement;
 };
 
 function pathFill(
@@ -520,22 +528,25 @@ function pathFill(
       ...(inSpikes ? { difficultTerrain: "areaDifficultTerrain" } : {}),
       ...(drags ? { draggedGrappledTargetIds: [passenger] } : {}),
     }),
-    provokedOpportunityAttacks: leavesOgre
-      ? [
-          {
-            reactorId: ogre,
-            distanceFeet: movementFeet(5),
-            ...attackExecutionSelectionForSubjectForTest(
-              statBlockAttackSubjectForTest(
-                state,
-                ogre,
-                "Greatclub",
-                "actions",
-              ),
-            ),
-          },
-        ]
-      : [],
+    provokedOpportunityAttacks:
+      leavesOgre === undefined
+        ? []
+        : [
+            {
+              reactorId: ogre,
+              distanceFeet: movementFeet(5),
+              ...(leavesOgre === "greatclub"
+                ? attackExecutionSelectionForSubjectForTest(
+                    statBlockAttackSubjectForTest(
+                      state,
+                      ogre,
+                      "Greatclub",
+                      "actions",
+                    ),
+                  )
+                : {}),
+            },
+          ],
     ...(terrain === undefined || !inSpikes
       ? {}
       : {
@@ -559,9 +570,21 @@ function pathFill(
           },
         }),
   });
-  return carries === undefined
-    ? fill
-    : { ...fill, value: { ...fill.value, carriedCreaturePlacement: carries } };
+  if (carries === undefined) return fill;
+  const { speedKind, path, provokedOpportunityAttacks } = fill.value;
+  return {
+    ...fill,
+    value: {
+      speedKind,
+      path,
+      provokedOpportunityAttacks,
+      ...optionalProperty(
+        "areaDifficultTerrain",
+        fill.value.areaDifficultTerrain,
+      ),
+      carriedCreaturePlacement: carries,
+    },
+  };
 }
 
 function castSpikes(
@@ -633,28 +656,28 @@ type Row = {
 };
 
 const declined = (table: Table) => {
-  table.walk({ leavesOgre: true });
+  table.walk({ leavesOgre: "greatclub" });
   expect(table.question()).toBe(OGRE);
   table.decline(ogre);
 };
 const struck =
   (naturalD20: number, ...dice: number[]) =>
   (table: Table) => {
-    table.walk({ leavesOgre: true });
+    table.walk({ leavesOgre: "greatclub" });
     table.greatclub(naturalD20);
     if (dice.length === 0) return;
     table.roll(...dice);
     expect(table.question()).toBe(RAY);
   };
 const spentOgre = (table: Table) => {
-  table.walk({ leavesOgre: true, spikes: [] });
+  table.walk({ leavesOgre: "greatclub", spikes: [] });
   table.greatclub(6);
   expect(table.question()).toBe("settled");
   table.walk({ spikes: [] });
   expect(table.view()).toEqual({ ...untouched, ogre: false, spent: 10 });
-  table.walk({ leavesOgre: true });
-  if (table.result.tag === "needsHoles") return;
-  // The question names no reactor, so a path that still lists the Ogre is refused.
+  table.walk({ leavesOgre: "greatclub" });
+  // A194: the question names no spent reactor, so this path is not a movement.
+  expect(table.question()).toMatch(/^refused: /);
   expect(table.view()).toEqual({ ...untouched, ogre: false, spent: 10 });
   table.walk({});
 };
@@ -712,10 +735,21 @@ const COVERED: readonly Row[] = [
     offersAfterSpikes: 1,
   },
   {
-    row: "4. the Ogre has no Reaction left",
+    row: "4. the Ogre has no Reaction left when the path is asked",
     toSpikes: spentOgre,
     before: { spent: 10, ogre: false },
     after: { hp: 18, spent: 20, ogre: false },
+    offersAfterSpikes: 1,
+  },
+  {
+    row: "4. the Ogre is listed twice and spends its Reaction on the first",
+    toSpikes: (table) => {
+      table.walk({ leavesOgre: "anyAttack" });
+      expect(table.choices()).toBeGreaterThan(1);
+      table.greatclub(6);
+    },
+    before: { ogre: false },
+    after: { hp: 18, spent: 10, ogre: false },
     offersAfterSpikes: 1,
   },
   {
@@ -812,7 +846,7 @@ describe("a Move given to a selected implementation", () => {
   )("5. the Ogre drops the mover, $outcome, $pauses", (row) => {
     const callee = vi.fn<MoveDamageCallee>(() => ({ tag: "rejected" }));
     const table = seat({}, callee, row.reopens);
-    table.walk({ leavesOgre: true });
+    table.walk({ leavesOgre: "greatclub" });
     table.greatclub(20);
     table.roll(5, 5, 4, 4);
     table.reply(
@@ -967,7 +1001,10 @@ describe("a Move that the selected implementation cannot take", () => {
     ({ scene, path, reopens, leavesOgre }) => {
       const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
       const table = seat(scene, callee, reopens);
-      table.walk({ ...path, ...(leavesOgre ? { leavesOgre } : {}) });
+      table.walk({
+        ...path,
+        ...(leavesOgre ? { leavesOgre: "greatclub" as const } : {}),
+      });
       expect(table.question()).toBe(NOT_COVERED);
       expect(table.view()).toEqual(untouched);
       if (scene.passenger) expect(table.passengerHp()).toBe(12);
@@ -980,8 +1017,48 @@ describe("a Move that the selected implementation cannot take", () => {
   );
 });
 
+test("a selected route never applies the damage of two areas, asked past the path", () => {
+  const start = seat({ twoAreas: true }, undefined).current();
+  const table = new Table(start, undefined, false);
+  const hole = table.beginMove();
+  const { subject } = findAct(start, {
+    tag: "runtimeCommand",
+    command: "move",
+    actorId: mover,
+  });
+  const path = pathFill(
+    hole,
+    {
+      feet: 10,
+      spikes: [
+        { areaId: firstArea, feet: 5 },
+        { areaId: secondArea, feet: 5 },
+      ],
+    },
+    start.state,
+  );
+  table.reply(path);
+  const first = damageRollFillWithGroups(table.hole("rolledDice"), [[2, 2]]);
+  table.reply(first);
+  const second = damageRollFillWithGroups(table.hole("rolledDice"), [[1, 2]]);
+  const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
+  const result = resolveRoutedBattleRuntimeSubject({
+    session: start,
+    subject,
+    fills: [path, first, second],
+    moveDamageRoute: Result.getOrThrow(
+      bindMoveDamageRoute(
+        implementationId,
+        new Map([[implementationId, callee]]),
+      ),
+    ),
+  });
+  expect(result).toMatchObject({ tag: "invalid", message: REFUSED });
+  expect(callee).not.toHaveBeenCalled();
+});
+
 describe("a Monk that carries a creature", () => {
-  function carrying(callee: MoveDamageCallee | undefined, reopens: boolean) {
+  function carrying(callee: MoveDamageCallee, reopens: boolean) {
     const table = seat({ passenger: "carried" }, callee, reopens);
     const session = table.current();
     const focus = discoverBattleActs(session).find(
@@ -1013,46 +1090,46 @@ describe("a Monk that carries a creature", () => {
     };
   }
 
-  test.for(pauses)(
-    "$pauses: refused when the carried creature owes its own damage",
-    ({ reopens }) => {
-      const { table, placement } = carrying(resolveNonHitDamage, reopens);
+  test.for(
+    pauses.flatMap((pause) => [
+      { ...pause, passes: "through the spikes" },
+      { ...pause, passes: "beside the spikes" },
+    ]),
+  )(
+    "$pauses, the carried creature $passes: refused, then carried on clear ground",
+    ({ reopens, passes }) => {
+      const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
+      const { table, placement } = carrying(callee, reopens);
       const hole = table.beginMove();
-      const fill = pathFill(hole, {}, table.state);
-      table.reply({
-        ...fill,
-        value: {
-          ...fill.value,
-          carriedCreaturePlacement: {
-            ...placement,
-            areaCrossing: {
-              kind: "movementDistanceDamage",
-              sources: (fill.value.areaDifficultTerrain?.sources ?? []).filter(
-                (source) => source.kind === "areaMovementDistanceDamage",
-              ),
-            },
-          },
-        },
-      });
+      const [source] = (
+        pathFill(hole, {}, table.state).value.areaDifficultTerrain?.sources ??
+        []
+      ).filter((crossed) => crossed.kind === "areaMovementDistanceDamage");
+      if (source === undefined) throw new Error("Expected the spikes.");
+      const areaCrossing =
+        passes === "through the spikes"
+          ? {
+              kind: "movementDistanceDamage" as const,
+              sources: [source] as const,
+            }
+          : "none";
+      table.reply(
+        pathFill(
+          hole,
+          { carries: { ...placement, areaCrossing } },
+          table.state,
+        ),
+      );
       expect(table.question()).toBe(NOT_COVERED);
       expect(table.view()).toMatchObject({ hp: 22, spent: 0 });
       expect(table.passengerHp()).toBe(12);
-    },
-  );
-
-  test.for(pauses)(
-    "$pauses: the mover's own damage goes to the callee when the other owes none",
-    ({ reopens }) => {
-      const callee = vi.fn<MoveDamageCallee>(resolveNonHitDamage);
-      const { table, placement } = carrying(callee, reopens);
-      table.walk({ carries: { ...placement, areaCrossing: "none" } });
-      expect(table.question()).toBe(SPIKES);
-      table.roll(2, 2);
-      expect(callee).toHaveBeenCalled();
-      expect(table.view()).toMatchObject({ hp: 18, spent: 10 });
-      if (table.question() === RAY) table.decline(wizard);
+      expect(callee).not.toHaveBeenCalled();
+      table.walk({
+        spikes: [],
+        carries: { ...placement, areaCrossing: "none" },
+      });
       expect(table.question()).toBe("settled");
-      expect(table.passengerHp()).toBe(12);
+      expect(table.view()).toMatchObject({ hp: 22, spent: 5 });
     },
   );
 });

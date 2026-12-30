@@ -1,4 +1,8 @@
-import type { MoveDamageCallee } from "./move-damage-deployment.ts";
+import {
+  moveDamageRouteOf,
+  NATIVE_MOVE_DAMAGE,
+  type MoveDamageRoute,
+} from "./move-damage-deployment.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import type { BattleProcedureRoute } from "./battle-procedure-route.ts";
@@ -30,11 +34,11 @@ import { Match, Result } from "effect";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
 import {
-  completeContinuedBattleSubject,
+  completeRoutedBattleSubject,
   discoverBattleActCandidates,
   endTurn,
   openCreatureFallsInterruptWindow,
-  resolveAdmittedBattleSubject,
+  resolveRoutedBattleSubject,
   resolveAdmittedCompanionReappearanceSubject,
   resolveBattleInterruptForRuntimeSession,
   snapshotBattle,
@@ -87,13 +91,19 @@ import {
 } from "./d20-test-circumstance.ts";
 
 export type BattleRuntimeResolutionInput = {
-  readonly moveDamageCallee?: MoveDamageCallee;
   readonly procedureRoute?: BattleProcedureRoute;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 };
+
+/** A subject in a transaction, which says who applies the damage of its Move. */
+export type RoutedBattleRuntimeResolutionInput =
+  BattleRuntimeResolutionInput & {
+    readonly moveDamageRoute: MoveDamageRoute;
+    readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
+  };
 
 type ResolvedBattleResult = Extract<
   BattleResolutionResult,
@@ -302,12 +312,16 @@ function battleCurrentFrontierEnvelope(
   }
   const continuation = battleCurrentContinuation(state);
   if (continuation !== null) {
-    const pending = resolveBattleSubjectWithInterruptRoute({
-      state,
-      subject: continuation.subject,
-      fills: continuation.fills,
-      ...optionalProperty("battleObserverSenses", battleObserverSenses),
-    });
+    // Only the open question is read here: no answer to it applies damage.
+    const pending = resolveBattleSubjectWithInterruptRoute(
+      {
+        state,
+        subject: continuation.subject,
+        fills: continuation.fills,
+        ...optionalProperty("battleObserverSenses", battleObserverSenses),
+      },
+      NATIVE_MOVE_DAMAGE,
+    );
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
         state,
@@ -409,7 +423,7 @@ type BattleRetryFrontier = {
 };
 
 function precedingBattleRetryFrontier(
-  input: BattleRuntimeResolutionInput,
+  input: RoutedBattleRuntimeResolutionInput,
 ): BattleRetryFrontier {
   if (input.fills.length === 0) {
     return {
@@ -417,7 +431,7 @@ function precedingBattleRetryFrontier(
       envelope: currentBattleCheckpointFrontierEnvelope(input.session),
     };
   }
-  const preceding = resolveBattleRuntimeSubject({
+  const preceding = resolveRoutedBattleRuntimeSubject({
     ...input,
     fills: input.fills.slice(0, -1),
   });
@@ -436,7 +450,7 @@ function precedingBattleRetryFrontier(
 }
 
 function invalidBattleRuntimeResult(
-  input: BattleRuntimeResolutionInput,
+  input: RoutedBattleRuntimeResolutionInput,
   reason: Extract<
     BattleResolutionResult,
     { readonly tag: "invalid" }
@@ -492,8 +506,18 @@ function rolledSavingThrowTargetIds(
     : undefined;
 }
 
+/** Resolves a subject outside a transaction: only a transaction selects. */
 export function resolveBattleRuntimeSubject(
   input: BattleRuntimeResolutionInput,
+): BattleRuntimeResolutionResult {
+  return resolveRoutedBattleRuntimeSubject({
+    ...input,
+    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+  });
+}
+
+export function resolveRoutedBattleRuntimeSubject(
+  input: RoutedBattleRuntimeResolutionInput,
 ): BattleRuntimeResolutionResult {
   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
   return issue === null
@@ -505,18 +529,17 @@ export function resolveBattleRuntimeSubject(
 }
 
 /** Resolve the accepted prefix and new fills owned by a transaction layer. */
-type BattleRuntimeReplayInput = {
-  readonly moveDamageCallee?: MoveDamageCallee;
-  readonly procedureRoute?: BattleProcedureRoute;
-  readonly session: BattleRuntimeSession;
-  readonly subject: BattleSubject;
-  readonly fills: BattleResolutionInput["fills"];
-  readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-};
-
 export function resolveBattleRuntimeSubjectForReplay(
-  input: BattleRuntimeReplayInput,
+  input: Omit<RoutedBattleRuntimeResolutionInput, "moveDamageRoute">,
+): BattleRuntimeResolutionResult {
+  return resolveRoutedBattleRuntimeSubjectForReplay({
+    ...input,
+    moveDamageRoute: NATIVE_MOVE_DAMAGE,
+  });
+}
+
+export function resolveRoutedBattleRuntimeSubjectForReplay(
+  input: RoutedBattleRuntimeResolutionInput,
 ): BattleRuntimeResolutionResult {
   return runtimeResolutionOutsideTransaction(
     input.session,
@@ -525,7 +548,7 @@ export function resolveBattleRuntimeSubjectForReplay(
 }
 
 export function evaluateBattleRuntimeSubjectForReplay(
-  input: BattleRuntimeReplayInput,
+  input: RoutedBattleRuntimeResolutionInput,
 ): BattleOperationEvaluation {
   if (
     input.subject.tag === "companionLifecycle" &&
@@ -578,9 +601,9 @@ export function evaluateBattleRuntimeSubjectForReplay(
           input.session.context,
         ),
       },
+      input.moveDamageRoute,
       input.handledInterruptOccurrence,
       input.procedureRoute,
-      input.moveDamageCallee,
     ),
     "ordinary",
     input,
@@ -591,7 +614,7 @@ function battleOperationEvaluationFromMechanical(
   session: BattleRuntimeSession,
   result: BattleResolutionResult,
   checkpointMode: "ordinary" | "interrupt",
-  retryInput?: BattleRuntimeResolutionInput,
+  retryInput?: RoutedBattleRuntimeResolutionInput,
 ): BattleOperationEvaluation {
   const control = coreControl(result);
   if (control?.kind === "deferredCoreReturn" && result.tag === "resolved") {
@@ -634,13 +657,15 @@ export function evaluateCompletedSelectedCoreCall(input: {
   readonly session: BattleRuntimeSession;
   readonly result: BattleResolutionResult;
   readonly route: BattleProcedureRoute;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly checkpointMode: "ordinary" | "interrupt";
 }): BattleOperationEvaluation {
-  const { session, result, route, checkpointMode } = input;
+  const { session, result, route, moveDamageRoute, checkpointMode } = input;
   const completed =
     result.tag === "resolved"
-      ? completeContinuedBattleSubject({
+      ? completeRoutedBattleSubject({
           procedureRoute: route,
+          moveDamageRoute,
           inputState: session.state,
           result,
           subject: route.subject,
@@ -814,9 +839,10 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
     readonly tableD20TestCircumstanceDecisions: readonly TableD20TestCircumstanceDecision[];
   },
 ): BattleRuntimeTableD20TestResolutionResult {
+  const routed = { ...input, moveDamageRoute: NATIVE_MOVE_DAMAGE };
   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
   if (issue !== null)
-    return invalidBattleRuntimeResult(input, "invalidFill", issue);
+    return invalidBattleRuntimeResult(routed, "invalidFill", issue);
   const fills = input.fills.map(fillWithOwnRolls);
   const requests = subjectD20TestRequests({
     resolution: input,
@@ -831,7 +857,7 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
   if (Result.isFailure(admission)) {
     return {
       ...invalidBattleRuntimeResult(
-        input,
+        routed,
         "invalidFill",
         admission.failure.issues.map(({ message }) => message).join(" "),
       ),
@@ -861,7 +887,7 @@ function battleRuntimeResolutionFromMechanical(
   session: BattleRuntimeSession,
   result: BattleResolutionResult,
   checkpointMode: "ordinary" | "interrupt",
-  retryInput?: BattleRuntimeResolutionInput,
+  retryInput?: RoutedBattleRuntimeResolutionInput,
 ): BattleRuntimeResolutionResult {
   return Match.value(result).pipe(
     byBattleResolutionTag(
@@ -982,18 +1008,24 @@ export function resolveBattleRuntimeInterrupt(input: {
 }): BattleRuntimeResolutionResult {
   return runtimeResolutionOutsideTransaction(
     input.session,
-    evaluateBattleRuntimeInterrupt(input),
+    evaluateBattleRuntimeInterrupt({
+      ...input,
+      moveDamageRoute: NATIVE_MOVE_DAMAGE,
+    }),
   );
 }
 
 export function evaluateBattleRuntimeInterrupt(
-  input: Parameters<typeof resolveBattleRuntimeInterrupt>[0],
+  input: Parameters<typeof resolveBattleRuntimeInterrupt>[0] & {
+    readonly moveDamageRoute: MoveDamageRoute;
+  },
 ): BattleOperationEvaluation {
   return battleOperationEvaluationFromMechanical(
     input.session,
     resolveBattleInterruptForRuntimeSession(
       input.session,
       input.fill,
+      input.moveDamageRoute,
       input.procedureRoute,
     ),
     "interrupt",
@@ -1021,6 +1053,7 @@ export function endBattleRuntimeTurn(input: {
         command: "endTurn",
       },
       fills: input.fills ?? [],
+      moveDamageRoute: NATIVE_MOVE_DAMAGE,
     },
   );
 }
@@ -1160,23 +1193,26 @@ export function resolveBattleSubject({
       message: issue,
       snapshot: snapshotBattle(state),
     };
-  return resolveBattleSubjectWithInterruptRoute({ state, subject, fills });
+  return resolveBattleSubjectWithInterruptRoute(
+    { state, subject, fills },
+    NATIVE_MOVE_DAMAGE,
+  );
 }
 
 function resolveBattleSubjectWithInterruptRoute(
   input: BattleResolutionInput,
+  moveDamageRoute: MoveDamageRoute,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
   procedureRoute?: BattleProcedureRoute,
-  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   return resolveWithSavingThrowOutcomeCheck({
     fills: input.fills,
     resolveFills: (fills) =>
       resolveBattleSubjectFillsWithInterruptRoute(
         { ...input, fills },
+        moveDamageRoute,
         handledInterruptOccurrence,
         procedureRoute,
-        moveDamageCallee,
       ),
     invalid: (message) => ({
       tag: "invalid",
@@ -1189,9 +1225,9 @@ function resolveBattleSubjectWithInterruptRoute(
 
 function resolveBattleSubjectFillsWithInterruptRoute(
   input: BattleResolutionInput,
+  moveDamageRoute: MoveDamageRoute,
   handledInterruptOccurrence?: BattleHandledInterruptOccurrence,
   procedureRoute?: BattleProcedureRoute,
-  moveDamageCallee?: MoveDamageCallee,
 ): BattleResolutionResult {
   const phase = input.state.subjectResolutionPhase;
   const reportsReadyTrigger = isBattleReadyTriggerReportSubject(input.subject);
@@ -1217,7 +1253,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
     };
   }
   const mechanical = resolveSubjectMechanicalContinuation({
-    ...optionalProperty("moveDamageCallee", moveDamageCallee),
+    moveDamageRoute,
     ...optionalProperty("procedureRoute", procedureRoute),
     input: admission.input,
     phase,
@@ -1245,9 +1281,9 @@ function resolveBattleSubjectFillsWithInterruptRoute(
 }
 
 function resolveSubjectMechanicalContinuation(input: {
-  readonly moveDamageCallee?: MoveDamageCallee;
+  readonly moveDamageRoute: MoveDamageRoute;
   readonly procedureRoute?: BattleProcedureRoute;
-  readonly input: Parameters<typeof resolveAdmittedBattleSubject>[0];
+  readonly input: Parameters<typeof resolveRoutedBattleSubject>[0];
   readonly phase: BattleState["subjectResolutionPhase"];
   readonly reportsReadyTrigger: boolean;
   readonly routeOptions: BattleInterruptRouteOptions;
@@ -1258,11 +1294,11 @@ function resolveSubjectMechanicalContinuation(input: {
     phase.admittedMovement === undefined ||
     input.reportsReadyTrigger
   )
-    return resolveAdmittedBattleSubject(
+    return resolveRoutedBattleSubject(
       input.input,
+      input.moveDamageRoute,
       input.routeOptions,
       input.procedureRoute,
-      input.moveDamageCallee,
     );
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to
@@ -1286,6 +1322,7 @@ function resolveSubjectMechanicalContinuation(input: {
       subject: phase.subject,
       movement,
       remainingFills: admitted.fills,
+      moveDamageRoute: moveDamageRouteOf(phase.subject, input.moveDamageRoute),
     });
     // Keep the admitted path while asking for its remaining answers.
     // A Reaction to the completed movement owns its own next question.
@@ -1310,8 +1347,9 @@ function resolveSubjectMechanicalContinuation(input: {
           state: d20TestRerolls.state,
           fills: effectInput.fills,
         });
-  return completeContinuedBattleSubject({
+  return completeRoutedBattleSubject({
     ...optionalProperty("procedureRoute", input.procedureRoute),
+    moveDamageRoute: input.moveDamageRoute,
     inputState: input.input.state,
     result,
     subject: phase.subject,
