@@ -46,6 +46,37 @@ No row may add an identity, a replay key or an applied marker to a rule or a pro
 | The admission finishes as soon as its damage is written           | 3, the owed question is lost                  |
 | An answer is accepted without checking the question it belongs to | 5                                             |
 
+## Rows added after an independent review
+
+The first owner passed rows 1 to 5 and still showed a refused player the world from before the pending damage. It also accepted several wrong implementations. These rows were written before the repair, on the fixture source merged at `6df4ed645d`. Rebuke now needs sight facts for its source, so the fixture supplies adjacent, unobstructed sight of the striker.
+
+Row 5 already required that HP, Reaction and slot do not move on a refusal. It checked only the saved value. It must also compare the position shown with the refusal. After the first accepted answer that position is target 18, Reaction and slot spent, striker 22.
+
+Rows 3 and 4 cleared the outside observer's array between answers. They must state the whole list instead. Each rebuild tells the array again about earlier damage in the same admission, so the parent in row 4 ends with Spark three times and the Ray once.
+
+| Row                              | Play                                                                                                                                                                   | Expected                                                                                                                                                                                           |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6. Never issued                  | After one finished Spark, revisit admissions 0, -1, 0.5 and 2.                                                                                                         | Each stops with `was never issued`.                                                                                                                                                                |
+| 7. An older step, a waiting one  | Decline Rebuke for Spark 1, then admit Spark 2 and stop at its Rebuke question. Answer question 0 of admission 1. Revisit admission 1. Admit a third Spark.            | The answer is refused, admission 1 is settled and the third Spark is not admitted. The player still sees target 14, Reaction and slot intact, striker 22, and admission 2 still owes its question. |
+| 8. A different procedure returns | Stop at Rebuke with target 18. Return with no damage, with 20 damage, with a second Spark before the question, or without Rebuke. Try both a revisit and an answer.    | Every return stops with an error. The save is unchanged and the original procedure still finds target 18 and its question.                                                                         |
+| 9. The question's label          | Stop at `Spark Hellish Rebuke?`, revisit as `Sparkle`, then answer the question that was issued under the old label.                                                   | Accepted. A question is its admission and its position. Its text is for the player, so a renamed rule cannot make a lawful answer stale.                                                           |
+| 10. A pause after an effect ends | The target also holds Holy Aura. Spark ends its Concentration, then Rebuke is offered. Save and restore at both questions and decline Rebuke. The striker keeps 22 HP. | Both questions return at target 18. The ended aura does not survive the save as a different position.                                                                                              |
+
+In row 10 Spark's 4 damage asks for a Concentration save against DC 10, from `.references/srd-5.2.1/rules-glossary.md:457`:
+
+> The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.
+
+| Changed rule                                                         | First row that must fail |
+| -------------------------------------------------------------------- | ------------------------ |
+| A waiting battle shows the world it was admitted to                  | 3                        |
+| `answer` ignores the admission number                                | 7                        |
+| `revisit` ignores the admission number while another admission waits | 7                        |
+| `revisit` accepts any number up to the last settled one              | 6                        |
+| `admit` ignores a waiting admission                                  | 7                        |
+| A return may reach its question at another position                  | 8                        |
+| A return may finish without reaching its question                    | 8                        |
+| The question's label must match                                      | 9                        |
+
 ## Expected effect on the nine fixture commands
 
 Only the known Spark row of `composition-series` may differ. That row calls `run` twice and gives the second call nothing but a world, so it cannot say that the second call is a revisit. If its call site is not changed, it must keep reporting 14 against 18.

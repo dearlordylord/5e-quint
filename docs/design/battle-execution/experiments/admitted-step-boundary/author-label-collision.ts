@@ -11,7 +11,7 @@ import {
   type World,
 } from "../ordered-hit/core";
 import { suppliedAdjacentSight } from "../ordered-hit/fixture-observer-sight";
-import { hellishRebuke } from "../ordered-hit/rules";
+import { hellishRebuke, holyAura } from "../ordered-hit/rules";
 import {
   admit,
   answer,
@@ -158,7 +158,6 @@ function pauseInsideResponse() {
   assert.equal(offered.world.creatures.target.hp, 18);
   assert.deepEqual(seen, [sparkReceipt]);
 
-  seen.length = 0;
   const restored = revisit(
     throughSave(offered.battle),
     offered.admission,
@@ -174,8 +173,9 @@ function pauseInsideResponse() {
     ...offered.world,
     losses: { Sparkle: 4 },
   });
-  // The rebuilt run holds one application in total, not a second one.
-  assert.deepEqual(seen, [{ ...sparkReceipt, id: "Sparkle" }]);
+  // Each run holds one application. This array lies outside the world, so the
+  // rebuilt run tells it again.
+  assert.deepEqual(seen, [sparkReceipt, { ...sparkReceipt, id: "Sparkle" }]);
 
   const ended = playWithSaves(
     openBattle(initial),
@@ -237,10 +237,16 @@ function twoApplicationsInOneParent() {
   assert.deepEqual(seen, [sparkReceipt]);
   turn = answer(turn.battle, turn.question, [8], sparkThenRay(), options);
   assert.equal(turn.kind, "waiting");
-  seen.length = 0;
+  assert.deepEqual(seen, [sparkReceipt, sparkReceipt]);
   turn = answer(turn.battle, turn.question, [4], sparkThenRay(), options);
   assert.equal(turn.kind, "finished");
-  assert.deepEqual(seen, [sparkReceipt, rayReceipt]);
+  assert.equal(turn.world.creatures.target.hp, 14);
+  assert.deepEqual(seen, [
+    sparkReceipt,
+    sparkReceipt,
+    sparkReceipt,
+    rayReceipt,
+  ]);
 }
 
 function sameAnswerTwice() {
@@ -254,6 +260,9 @@ function sameAnswerTwice() {
       const second = answer(battle, question, value, procedure(), rebuke);
       assert.equal(second.kind, "refused", `second ${question.prompt}`);
       assert.deepEqual(second.battle, accepted.battle);
+      const { target } = second.world.creatures;
+      assert.equal(target.hp, 18, "HP shown with the refusal");
+      assert.deepEqual(second.world, accepted.world);
     }
     turn = accepted;
   }
@@ -264,15 +273,146 @@ function sameAnswerTwice() {
 
 function neverIssued() {
   const { first } = settledSpark();
-  assert.throws(
-    () =>
-      revisit(
-        first.battle,
-        (first.admission + 1) as Admission,
-        applyDamage(spark),
-      ),
-    { message: "Admission 2 was never issued" },
+  for (const number of [0, -1, 0.5, first.admission + 1]) {
+    assert.throws(
+      () => revisit(first.battle, number as Admission, applyDamage(spark)),
+      { message: `Admission ${number} was never issued` },
+    );
+  }
+}
+
+/** Admits Spark and stops at the target's Hellish Rebuke question. */
+function sparkOffersRebuke(battle = openBattle(initial)) {
+  const offered = admit(battle, applyDamage(spark), rebuke);
+  assert.equal(offered.kind, "waiting");
+  assert.equal(offered.question.prompt, "Spark Hellish Rebuke?");
+  return offered;
+}
+
+function olderStepWhileAnotherWaits() {
+  const older = sparkOffersRebuke();
+  const declined = answer(
+    older.battle,
+    older.question,
+    false,
+    applyDamage(spark),
+    rebuke,
   );
+  assert.equal(declined.kind, "finished");
+  const waiting = sparkOffersRebuke(declined.battle);
+  assert.deepEqual(waiting.world.creatures, {
+    ...initial.creatures,
+    target: { ...initial.creatures.target, hp: 14, dead: false },
+  });
+
+  const saved = throughSave(waiting.battle);
+  const late = answer(saved, older.question, true, applyDamage(spark), rebuke);
+  assert.equal(late.kind, "refused", "an older admission's answer");
+  const again = revisit(saved, older.admission, applyDamage(spark), rebuke);
+  assert.equal(again.kind, "settled", "the older admission");
+  assert.throws(() => admit(saved, applyDamage(spark), rebuke), {
+    message: "An earlier admission is still waiting",
+  });
+  for (const turn of [late, again]) {
+    assert.deepEqual(turn.battle, waiting.battle);
+    assert.deepEqual(turn.world, waiting.world);
+  }
+  const owed = revisit(saved, waiting.admission, applyDamage(spark), rebuke);
+  assert.equal(owed.kind, "waiting");
+  assert.deepEqual(owed.question, waiting.question);
+}
+
+function differentProcedureOnReturn() {
+  const offered = sparkOffersRebuke();
+  const saved = throughSave(offered.battle);
+  function* nothing() {}
+  function* twoSparks() {
+    yield* applyDamage(spark);
+    yield* applyDamage(spark);
+  }
+  // Rebuke answers only the second Spark.
+  const [damageTaken] = rebuke.rules.map((rule) => rule.damageTaken!);
+  let sparks = 0;
+  const secondOnly: Rules = {
+    *damageTaken(result) {
+      sparks++;
+      if (sparks % 2 === 0) yield* damageTaken(result);
+    },
+  };
+  const lost = /did not return to its question|Unused fixture answers/;
+  const substitutes: Record<
+    string,
+    readonly [procedure: () => Procedure<unknown>, options: FixtureOptions]
+  > = {
+    "no damage": [nothing, rebuke],
+    "20 damage": [() => applyDamage({ ...spark, amount: 20 }), rebuke],
+    "another Spark": [twoSparks, { rules: [secondOnly] }],
+    "no Rebuke": [() => applyDamage(spark), {}],
+  };
+  for (const [name, [procedure, options]] of Object.entries(substitutes)) {
+    assert.throws(
+      () => revisit(saved, offered.admission, procedure(), options),
+      lost,
+      `revisit with ${name}`,
+    );
+    assert.throws(
+      () => answer(saved, offered.question, true, procedure(), options),
+      lost,
+      `answer with ${name}`,
+    );
+  }
+  assert.deepEqual(saved, throughSave(offered.battle));
+  const again = revisit(saved, offered.admission, applyDamage(spark), rebuke);
+  assert.equal(again.kind, "waiting");
+  assert.equal(again.world.creatures.target.hp, 18);
+}
+
+function labelIsNotTheQuestion() {
+  const offered = sparkOffersRebuke();
+  const renamed = revisit(
+    throughSave(offered.battle),
+    offered.admission,
+    applyDamage(renamedSpark),
+    rebuke,
+  );
+  assert.equal(renamed.kind, "waiting");
+  assert.equal(renamed.question.prompt, "Sparkle Hellish Rebuke?");
+  const accepted = answer(
+    renamed.battle,
+    offered.question,
+    true,
+    applyDamage(renamedSpark),
+    rebuke,
+  );
+  assert.equal(accepted.kind, "waiting");
+  assert.equal(
+    accepted.question.prompt,
+    "Sparkle Hellish Rebuke save succeeds",
+  );
+  assert.equal(accepted.world.creatures.target.hp, 18);
+}
+
+function pauseAfterAnEffectEnds() {
+  const concentrating: World = {
+    ...initial,
+    creatures: {
+      ...initial.creatures,
+      target: { ...initial.creatures.target, aura: { id: "E1", dc: 17 } },
+    },
+  };
+  const ended = playWithSaves(
+    openBattle(concentrating),
+    () => applyDamage(spark),
+    [
+      ["Spark Concentration DC 10 at Advantage fails?", true, 18],
+      ["Spark Hellish Rebuke?", false, 18],
+    ],
+    { rules: [holyAura, ...rebuke.rules] },
+  );
+  const { striker, target } = ended.world.creatures;
+  assert.equal(striker.hp, 22);
+  assert.equal(target.hp, 18);
+  assert.equal(target.aura, undefined);
 }
 
 const rows = {
@@ -282,6 +422,10 @@ const rows = {
   "4 two applications in one parent": twoApplicationsInOneParent,
   "5 same answer twice": sameAnswerTwice,
   "6 admission never issued": neverIssued,
+  "7 older step while another waits": olderStepWhileAnotherWaits,
+  "8 different procedure on return": differentProcedureOnReturn,
+  "9 label is not the question": labelIsNotTheQuestion,
+  "10 pause after an effect ends": pauseAfterAnEffectEnds,
 };
 for (const [name, row] of Object.entries(rows)) {
   try {

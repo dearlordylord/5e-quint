@@ -1,0 +1,10 @@
+PASS 1 same admission, new label
+PASS 2 new admission, same label
+PASS 3 pause inside the response
+PASS 4 two applications in one parent
+FAIL 5 same answer twice: HP shown with the refusal 22 !== 18 
+FAIL 6 admission never issued: Missing expected exception.
+FAIL 7 older step while another waits: Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { creatures: { striker: { ac: 15, hp: 22, ... dead: false, + hp: 18, - hp: 14, maxHp: 22, reaction: true, slot: true } }, losses: { + Spark: 4 - Spark: 8 }, turn: 1 } 
+FAIL 8 different procedure on return: Missing expected exception: revisit with no damage
+PASS 9 label is not the question
+PASS 10 pause after an effect ends
