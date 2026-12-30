@@ -345,6 +345,25 @@ function naturalSpellActTurnResourceAvailable(
   );
 }
 
+/**
+ * The offer names the questions that the casting will ask, and only the targets
+ * that its caster reaches before the old spell ends.
+ */
+function battleThatCastingAsksOf(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): BattleState {
+  const started = stateAfterConcentrationCastingStarts(
+    state,
+    actorId,
+    invocation,
+  );
+  return broughtIntoReach(state, started, actorId).length === 0
+    ? started
+    : state;
+}
+
 export function discoverSupportedSpellInvocations(
   state: BattleState,
   actorId: CombatantId,
@@ -405,18 +424,9 @@ export function discoverSupportedSpellInvocations(
       if (!naturalTurnResourceAvailable && !quickenedTurnResourceAvailable) {
         return [];
       }
-      // The offer names the questions that the casting will ask, and only the
-      // targets that its caster reaches before the old spell ends.
-      const started = stateAfterConcentrationCastingStarts(
-        state,
-        actorId,
-        executionInvocation,
-      );
       return discoverRegisteredSpellProcedureCastAct(
         executionRegistry,
-        broughtIntoReach(state, started, actorId).length === 0
-          ? started
-          : state,
+        battleThatCastingAsksOf(state, actorId, executionInvocation),
         actorId,
         executionInvocation,
       );

@@ -5114,20 +5114,26 @@ function invocationRefHasAntimagicSuppressedRepeatResolverGuard(
 }
 /* v8 ignore stop -- @preserve */
 
+function characterProcedureOfSubject(
+  actor: BattleCreatureState | undefined,
+  subject: AdmittedBonusActionDashSpellBattleResolutionInput["subject"],
+) {
+  return actor?.origin.kind === "character"
+    ? characterSpellProcedure(
+        actor.origin.execution,
+        subject.procedureRef,
+        actor,
+      )
+    : undefined;
+}
+
 export function resolveBonusActionDashSpellAct(
   input: AdmittedBonusActionDashSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
   const subject = input.subject;
   const actor = input.state.combatants.get(subject.actorId);
-  const invocation =
-    actor?.origin.kind === "character"
-      ? characterSpellProcedure(
-          actor.origin.execution,
-          subject.procedureRef,
-          actor,
-        )
-      : undefined;
+  const invocation = characterProcedureOfSubject(actor, subject);
   /* v8 ignore start -- @preserve -- Bonus Action Dash admission carries a character actor and Expeditious Retreat procedure; this guard preserves a typed invalid result if that admission proof is ever bypassed. */
   if (
     actor?.origin.kind !== "character" ||
