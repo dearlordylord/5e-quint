@@ -53,6 +53,15 @@ async function declineAndDamage(
     "Nobody answers",
   );
   await table.reopen();
+  const optional = await openQuestion(table);
+  expect(optional.kind).toBe("triggeredUseDecision");
+  console.info({ optionalWeaponQuestion: optional.label });
+  await expect(
+    table.settle(await table.played("read_battle_state", {}), [
+      (hole) =>
+        hole.kind === "triggeredUseDecision" ? { value: "decline" } : undefined,
+    ]),
+  ).rejects.toThrow("Nobody answers");
   const question = await openQuestion(table);
   expect(question.kind).toBe("rolledDice");
   expect(await refusal(table, { value: [{ results: [9] }] })).not.toBe("");

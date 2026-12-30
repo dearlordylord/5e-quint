@@ -48,6 +48,10 @@ module battleRuntimeReadiedWeaponCoreMbt {
   action step = any { doRollHit, doShield, doDecline, doDamage }
 
   val hitWasOffered = battle.question == "attackHit"
+  // Fixed walks retain the shorter Shield branch instead of sampling it away.
+  action shieldStep = any { doRollHit, doShield }
+  action damageStep = any { doRollHit, doDecline, doDamage }
+
   val damageWasApplied = battle.question == "done" and battle.hp == 23
   val damageWasAsked = battle.question == "rolledDice"
   val shieldPreventedDamage = battle.question == "done"

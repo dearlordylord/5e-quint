@@ -105,9 +105,14 @@ const check = stateCheck(
   },
 );
 
-test.each([false, true])(
-  "Quint holds the selected weapon to Shield rules, saved=%s",
-  async (saved) => {
+test.each([
+  { saved: false, shield: true },
+  { saved: true, shield: true },
+  { saved: false, shield: false },
+  { saved: true, shield: false },
+])(
+  "Quint holds the selected weapon to Shield/damage rules: %j",
+  async ({ saved, shield }) => {
     selected();
     const counts: Record<string, number> = {};
     await runMbt({
@@ -116,15 +121,15 @@ test.each([false, true])(
         "../battle-runtime-readied-weapon-core.mbt.qnt",
       ),
       init: "init",
-      step: "step",
+      step: shield ? "shieldStep" : "damageStep",
       driver: driver(saved, counts),
-      maxSteps: 3,
+      maxSteps: shield ? 2 : 3,
+      needsAllSteps: true,
       stateCheck: check,
     });
-    expect(counts["shield"]).toBeGreaterThan(0);
-    expect(counts["decline"]).toBeGreaterThan(0);
-    expect(counts["damage"]).toBeGreaterThan(0);
-    console.info({ saved, counts });
+    expect(counts[shield ? "shield" : "damage"]).toBeGreaterThan(0);
+    if (!shield) expect(counts["decline"]).toBeGreaterThan(0);
+    console.info({ saved, shield, counts });
   },
   MBT_TEST_TIMEOUT_MS,
 );
