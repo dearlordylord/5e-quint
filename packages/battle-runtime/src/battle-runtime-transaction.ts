@@ -3140,7 +3140,7 @@ function rememberPendingTransactionStep(
   input: {
     readonly session: BattleRuntimeSession;
     readonly transaction: BattlePendingTransaction | null;
-    readonly procedureSelection?: BattleProcedureSelection;
+    readonly procedureStep: SelectedProcedureStep;
     readonly moveDamageRoute: MoveDamageRoute;
   },
   operation: PendingTransactionOperation,
@@ -3159,7 +3159,10 @@ function rememberPendingTransactionStep(
     input.transaction,
     {
       ...operation,
-      ...optionalProperty("procedureSelection", input.procedureSelection),
+      ...optionalProperty(
+        "procedureSelection",
+        procedureSelectionToSave(input.procedureStep),
+      ),
       ...optionalProperty(
         "moveDamageImplementationId",
         moveDamageImplementationToSave(input),
@@ -3168,6 +3171,15 @@ function rememberPendingTransactionStep(
   );
   if (replay !== undefined) pendingTransactionReplay.set(next, replay);
   return result;
+}
+
+/** Only the operation that begins a selected procedure names it. */
+function procedureSelectionToSave({
+  begins,
+}: SelectedProcedureStep): BattleProcedureSelection | undefined {
+  if (begins === undefined) return undefined;
+  const { id, implementationId, subject } = begins;
+  return { id, implementationId, subject };
 }
 
 /** Only the operation that begins the Move names its implementation. */
@@ -3273,12 +3285,7 @@ function settleSelectedProcedureOperation(
       return selected.resolve(admitted);
     },
   };
-  const procedureSelection = procedureSelectionOf(selected);
-  const result = settleTransactionOperation({
-    ...input,
-    begins,
-    procedureSelection,
-  });
+  const result = settleTransactionOperation({ ...input, begins });
   if (!called && result.tag !== "defect")
     return transactionDefectResult(
       invalidTransactionResolution(
@@ -3409,8 +3416,7 @@ function settleTransactionOperation(
       invalidTransactionResolution(input.session, selected.failure),
       { tag: "selectedProcedureDependencyUnavailable" },
     );
-  const { moveDamageRoute, interruptRoute } = selected.success;
-  const begins = input.begins ?? interruptRoute;
+  const { moveDamageRoute, begins } = selected.success;
   if (!selectedCoreChildCanBegin(coreWait, begins)) {
     return selectedCoreWaitDefect(
       input.session,
@@ -3420,13 +3426,6 @@ function settleTransactionOperation(
   return settleAdmittedOperation(
     {
       ...input,
-      ...optionalProperty(
-        "procedureSelection",
-        input.procedureSelection ??
-          (interruptRoute === undefined
-            ? undefined
-            : procedureSelectionOf(interruptRoute)),
-      ),
       procedureStep: procedureStepFor(begins, coreWait?.top),
       pendingData,
       moveDamageRoute,
@@ -3446,8 +3445,9 @@ function settlementProcedureDependencies(
       moveDamageImplementationFor(input, operation),
       input.moveDamageDeployment?.dependencies,
     );
-    const interruptRoute = yield* selectInterruptProcedure(input, operation);
-    return { moveDamageRoute, interruptRoute };
+    const begins =
+      input.begins ?? (yield* selectInterruptProcedure(input, operation));
+    return { moveDamageRoute, begins };
   });
 }
 
@@ -3759,15 +3759,6 @@ function admitTransactionOperationForSettlement(
   });
 }
 
-/** What a save keeps of a selected procedure. */
-function procedureSelectionOf({
-  id,
-  implementationId,
-  subject,
-}: BattleProcedureSelection): BattleProcedureSelection {
-  return { id, implementationId, subject };
-}
-
 function procedureStepFor(
   begins: BattleProcedureRoute | undefined,
   waiting: CoreActivation | null | undefined,
@@ -3815,6 +3806,23 @@ function settleInvocationReturn(
   };
 }
 
+/** The selected procedure that the operation begins or goes on with. */
+function selectedProcedureRoute({
+  procedureStep,
+  session,
+}: Pick<OperationToResolve, "procedureStep" | "session">):
+  | BattleProcedureRoute
+  | undefined {
+  return procedureStep.begins ?? innermostProcedureRoute(session.state);
+}
+
+const openTransactionOf = (
+  result: BattleRuntimeTransactionResult,
+): BattlePendingTransaction | null =>
+  result.tag === "needsHoles" || result.tag === "invalid"
+    ? result.transaction
+    : null;
+
 function rememberPendingCoreCall(
   input: Pick<
     OperationToResolve,
@@ -3825,16 +3833,10 @@ function rememberPendingCoreCall(
   pause?: BoundCorePause,
   returned?: ReturnedCoreCall,
 ): BattleRuntimeTransactionResult {
-  const route =
-    returned?.route ??
-    input.procedureStep.begins ??
-    innermostProcedureRoute(input.session.state);
+  const route = returned?.route ?? selectedProcedureRoute(input);
   if (route === undefined || result.tag === "defect") return result;
   const claimed = returned?.authority;
-  const next =
-    result.tag === "needsHoles" || result.tag === "invalid"
-      ? result.transaction
-      : null;
+  const next = openTransactionOf(result);
   if (waiting === undefined && pause === undefined)
     return rememberOrdinarySelectedFrontier(
       input,
@@ -4019,11 +4021,7 @@ function selectInterruptProcedure(
   operation: BattleRuntimeTransactionOperation,
 ): Result.Result<BattleProcedureRoute | undefined, string> {
   const deployment = input.interruptProcedureDeployment;
-  if (
-    deployment === undefined ||
-    input.begins !== undefined ||
-    operation.kind !== "interruptDecision"
-  )
+  if (deployment === undefined || operation.kind !== "interruptDecision")
     return Result.succeed(undefined);
   const offered = offeredInterruptProcedureForSelection({
     state: input.session.state,
@@ -4075,7 +4073,7 @@ export function settleCreatureFallsRuntimeTransaction(
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
   return rememberPendingTransactionStep(
-    { ...input, moveDamageRoute: MoveDamageRoute.native },
+    { ...input, moveDamageRoute: MoveDamageRoute.native, procedureStep: {} },
     {
       kind: "creatureFalls",
       fallingCreatureId: input.fallingCreatureId,
@@ -4330,7 +4328,6 @@ type OperationToResolve = {
   readonly moveDamageDeployment?: MoveDamageDeployment;
   readonly moveDamageRoute: MoveDamageRoute;
   readonly interruptProcedureDeployment?: BattleInterruptProcedureDeployment;
-  readonly procedureSelection?: BattleProcedureSelection;
   readonly procedureStep: SelectedProcedureStep;
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
