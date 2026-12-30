@@ -4158,7 +4158,7 @@ function followUpAttackSelections(input: {
       grantedBy,
     ),
     // classes.md, Horde Breaker: "Once on each of your turns". A Reaction
-    // attack offers none.
+    // attack offers none, also one made on the attacker's own turn, as before.
     hordeBreaker:
       input.subject.tag === "runtimeCommand"
         ? null
@@ -7453,7 +7453,7 @@ function primaryAttackConcentrationSavingThrows(
   );
 }
 
-function primaryAttackFills(
+export function primaryAttackFills(
   fills: readonly BattleFill[],
 ): readonly BattleFill[] {
   const cleaveStartIndex = fills.findIndex(

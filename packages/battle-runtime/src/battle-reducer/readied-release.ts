@@ -521,7 +521,7 @@ export function resolveReleaseReadiedMovementCommand(
   };
 }
 
-function withoutReadiedResponse(
+export function withoutReadiedResponse(
   state: BattleState,
   actorId: CombatantId,
 ): BattleState {

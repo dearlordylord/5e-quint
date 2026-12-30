@@ -38,6 +38,7 @@ import {
   testGrazeWeaponUnitRef,
   unitLibrary,
   retaliationDamageSourceFactForTest,
+  savingThrowOutcomeFill,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -93,6 +94,24 @@ export function retaliationBattle(
       ...others,
     ],
   });
+}
+
+/** The Fighter ends its turn, failing a save that the turn's end asks for. */
+function fighterEndsTurn(state: BattleState): BattleState {
+  const ended = endTurn({ state, actorId: fighterId });
+  if (ended.tag !== "needsHoles") return requireResolved(ended).state;
+  const save = requireHole(ended, "savingThrowOutcome");
+  return requireResolved(
+    endTurn({
+      state,
+      actorId: fighterId,
+      fills: [
+        savingThrowOutcomeFill(save, [
+          { targetId: fighterId, succeeded: false, withoutRoll: true },
+        ]),
+      ],
+    }),
+  ).state;
 }
 
 export function beginReaction(
@@ -199,9 +218,7 @@ export function beginReaction(
           ],
         }),
       );
-      const next = requireResolved(
-        endTurn({ state: readied.state, actorId: fighterId }),
-      ).state;
+      const next = fighterEndsTurn(readied.state);
       return resolveBattleSubject({
         state: next,
         subject: {
@@ -213,9 +230,7 @@ export function beginReaction(
         fills: [],
       });
     } else {
-      const next = requireResolved(
-        endTurn({ state, actorId: fighterId }),
-      ).state;
+      const next = fighterEndsTurn(state);
       const subject = {
         tag: "runtimeCommand",
         actorId: goblinId,

@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_CLEAVE BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // equipment.md, Cleave: "If you hit a creature with a melee attack roll using
 // this weapon, you can make a melee attack roll with the weapon against a
 // second creature within 5 feet of the first that is also within your reach.
@@ -8,6 +8,7 @@ import { describe, expect, test } from "vitest";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
+  attackTargetFill,
   attackTargetSpatialFact,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
@@ -31,6 +32,22 @@ import {
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
+import {
+  battleId,
+  damageRollFillWithGroups,
+  findHole,
+  endTurn,
+  savingThrowOutcomeFill,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  wizardId,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  spellAct,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   beginReaction,
   HIT,
@@ -112,16 +129,16 @@ function cleaveTargetFill(
   ]);
 }
 
-function concentratingGoblin(state: BattleState): BattleState {
-  const goblin = state.combatants.get(goblinId);
-  if (goblin === undefined) throw new Error("Expected the Goblin.");
+function concentrating(state: BattleState, id: typeof goblinId): BattleState {
+  const creature = state.combatants.get(id);
+  if (creature === undefined) throw new Error(`Expected ${id}.`);
   return {
     ...state,
-    combatants: new Map(state.combatants).set(goblinId, {
-      ...goblin,
+    combatants: new Map(state.combatants).set(id, {
+      ...creature,
       concentration: {
         sourceProcedureRef: battleProcedureExecutionRefForTest(
-          "synthetic-goblin-concentration",
+          `synthetic-${id}-concentration`,
         ),
         effectKind: "spellEffect",
       },
@@ -271,7 +288,7 @@ describe("Cleave after a Reaction attack", () => {
   test.each(KINDS)(
     "%s keeps the first creature's Concentration save out of Cleave's attack",
     (kind) => {
-      const battle = concentratingGoblin(cleaveBattle(kind));
+      const battle = concentrating(cleaveBattle(kind), goblinId);
       const reaction = beginReaction(
         kind,
         undefined,
@@ -324,6 +341,237 @@ describe("Cleave after a Reaction attack", () => {
       expect(
         resolved.state.combatants.get(goblinId)?.concentration,
       ).toMatchObject({ effectKind: "spellEffect" });
+    },
+  );
+
+  test("an Opportunity Attack offers Cleave again after the Fighter used it on its own turn", () => {
+    const ownTurnCleave = (state: BattleState): BattleState => {
+      const subject = fighterAttackSubject(state, "Greataxe");
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({ state, subject, fills });
+      const first = requireHole(resolve([]), "targetChoice");
+      const aimed = [
+        attackTargetFill(
+          first,
+          fighterId,
+          goblinId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+      ];
+      const rolled = [
+        ...aimed,
+        attackRollFill(requireHole(resolve(aimed), "attackRoll"), HIT),
+      ];
+      const damaged = [
+        ...rolled,
+        damageRollFill(requireHole(resolve(rolled), "rolledDice"), 1),
+      ];
+      const use = unitFeatureDecisionFill(
+        requireHole(resolve(damaged), "unitFeatureDecision"),
+        "use",
+      );
+      const second = [
+        ...damaged,
+        use,
+        cleaveTargetFill(
+          state,
+          requireHole(resolve([...damaged, use]), "targetChoice"),
+        ),
+      ];
+      const cleaveRolled = [
+        ...second,
+        attackRollFill(requireHole(resolve(second), "attackRoll"), HIT),
+      ];
+      const done = requireResolved(
+        resolve([
+          ...cleaveRolled,
+          damageRollFill(requireHole(resolve(cleaveRolled), "rolledDice"), 1),
+        ]),
+      ).state;
+      expect(
+        done.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn,
+      ).toEqual([fighterId]);
+      return done;
+    };
+    const reaction = beginReaction(
+      "opportunityAttack",
+      ownTurnCleave,
+      false,
+      "Greataxe",
+      cleaveBattle("opportunityAttack"),
+    );
+    const roll = requireHole(reaction.started, "attackRoll");
+    const rolled = [reaction.facts, attackRollFill(roll, HIT)];
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: reaction.started.state,
+        subject: reaction.subject,
+        fills: rolled,
+      }),
+      "rolledDice",
+    );
+    // The Goblin's turn has its own once-per-turn use.
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state: reaction.started.state,
+          subject: reaction.subject,
+          fills: [...rolled, damageRollFill(damage, 1)],
+        }),
+        "unitFeatureDecision",
+      ),
+    ).toMatchObject({ label: "Use Cleave" });
+  });
+
+  test.each(KINDS)(
+    "%s asks for the second creature's Concentration save after Cleave's damage",
+    (kind) => {
+      const battle = concentrating(cleaveBattle(kind), skeletonId);
+      const hit = reactionAttackHit(kind, battle);
+      const use = unitFeatureDecisionFill(
+        requireHole(hit.resolve(), "unitFeatureDecision"),
+        "use",
+      );
+      const aimed = [
+        use,
+        cleaveTargetFill(
+          battle,
+          requireHole(hit.resolve([use]), "targetChoice"),
+        ),
+      ];
+      const rolled = [
+        ...aimed,
+        attackRollFill(requireHole(hit.resolve(aimed), "attackRoll"), HIT),
+      ];
+      const damaged = [
+        ...rolled,
+        damageRollFill(requireHole(hit.resolve(rolled), "rolledDice"), 4),
+      ];
+      const save = requireHole(
+        hit.resolve(damaged),
+        "concentrationSavingThrow",
+      );
+      const kept = requireResolved(
+        hit.resolve([...damaged, concentrationSavingThrowFill(save, true)]),
+      );
+      expect(hp(kept.state, skeletonId)).toBe(6);
+      expect(
+        kept.state.combatants.get(skeletonId)?.concentration,
+      ).toMatchObject({ effectKind: "spellEffect" });
+      const broken = requireResolved(
+        hit.resolve([...damaged, concentrationSavingThrowFill(save, false)]),
+      );
+      expect(broken.state.combatants.get(skeletonId)?.concentration).toBeNull();
+    },
+  );
+
+  /** Ray of Enfeeblement gives Disadvantage on Strength-based D20 Tests. */
+  const WEAKENED_HIT = { ...HIT, rollMode: "disadvantage" } as const;
+
+  /**
+   * The Wizard's Ray of Enfeeblement on the Fighter, then the Fighter's turn.
+   * Each of its Strength damage rolls asks for the penalty die.
+   */
+  function enfeebledFighterBattle(): BattleState {
+    const session = startBattleSessionRight({
+      battleId: battleId("reaction-cleave-enfeebled"),
+      combatants: [
+        characterSeed({
+          combatantId: wizardId,
+          displayName: "Wizard",
+          initiative: 30,
+          classLevels: [{ className: "wizard", level: 3 }],
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            preparedSpells: [spellRecord("ray_of_enfeeblement")],
+            spellSlots: [{ spellLevel: 2, count: 1 }],
+          }),
+        }),
+        characterSeed({ initiative: 20, ...cleaveSeed }),
+        statBlockCreatureInit({ initiative: 10 }),
+        secondCreature,
+      ],
+    });
+    const ray = spellAct({ session, spellId: "ray_of_enfeeblement" });
+    const target = spellTargetListFill(
+      findHole(ray.initialHoles, "spellTargetList"),
+      wizardId,
+      "ray_of_enfeeblement",
+      [fighterId],
+    );
+    const cast = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: ray.subject,
+        fills,
+      });
+    const save = requireHole(cast([target]), "savingThrowOutcome");
+    const enfeebled = requireResolved(
+      cast([
+        target,
+        savingThrowOutcomeFill(save, [
+          { targetId: fighterId, succeeded: false, withoutRoll: true as const },
+        ]),
+      ]),
+    ).state;
+    return requireResolved(endTurn({ state: enfeebled, actorId: wizardId }))
+      .state;
+  }
+
+  test.each(["opportunityAttack", "releaseReadiedAttack"] as const)(
+    "%s takes its own penalty die, and Cleave's attack takes Cleave's",
+    (kind) => {
+      const battle = enfeebledFighterBattle();
+      const reaction = beginReaction(
+        kind,
+        undefined,
+        false,
+        "Greataxe",
+        battle,
+      );
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: reaction.started.state,
+          subject: reaction.subject,
+          fills,
+        });
+      /** Answers a damage roll and then its penalty die. */
+      const rollsWithPenalty = (fills: readonly BattleFill[]) => {
+        const damaged = [
+          ...fills,
+          damageRollFill(requireHole(resolve(fills), "rolledDice"), 6),
+        ];
+        const penalty = requireHole(resolve(damaged), "rolledDice");
+        expect(penalty).toHaveProperty("sourceDamageRollPenalty");
+        return [...damaged, damageRollFillWithGroups(penalty, [[2]])];
+      };
+      const rolled = [
+        reaction.facts,
+        attackRollFill(
+          requireHole(reaction.started, "attackRoll"),
+          WEAKENED_HIT,
+        ),
+      ];
+      const damaged = rollsWithPenalty(rolled);
+      const use = unitFeatureDecisionFill(
+        requireHole(resolve(damaged), "unitFeatureDecision"),
+        "use",
+      );
+      const aimed = [
+        ...damaged,
+        use,
+        cleaveTargetFill(
+          battle,
+          requireHole(resolve([...damaged, use]), "targetChoice"),
+        ),
+      ];
+      const cleaveRolled = [
+        ...aimed,
+        attackRollFill(requireHole(resolve(aimed), "attackRoll"), WEAKENED_HIT),
+      ];
+      const resolved = requireResolved(resolve(rollsWithPenalty(cleaveRolled)));
+      // 6, less the penalty die of 2, with no ability modifier.
+      expect(hp(resolved.state, skeletonId)).toBe(6);
     },
   );
 });

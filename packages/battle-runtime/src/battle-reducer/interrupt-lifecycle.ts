@@ -73,6 +73,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
+import { withoutReadiedResponse } from "./readied-release.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
 import { battleContinuationFillEquals } from "./battle-fill-equality.ts";
 import { withoutCurrentFrame } from "./without-current-frame.ts";
@@ -1171,15 +1172,10 @@ function withoutReleasedReadiedAttack(
   state: BattleState,
   subject: BattleActiveInterruptProcedure["subject"],
 ): BattleState {
-  if (
-    subject.command !== "releaseReadiedAttack" ||
-    !state.readiedResponses.has(subject.reactorId)
-  ) {
-    return state;
-  }
-  const readiedResponses = new Map(state.readiedResponses);
-  readiedResponses.delete(subject.reactorId);
-  return { ...state, readiedResponses };
+  return subject.command === "releaseReadiedAttack" &&
+    state.readiedResponses.has(subject.reactorId)
+    ? withoutReadiedResponse(state, subject.reactorId)
+    : state;
 }
 
 function stateForContinuingInterruptCheckpoint(

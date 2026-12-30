@@ -206,6 +206,7 @@ import {
 } from "./attack-hit-uses.ts";
 import {
   attackFollowUpFillsAfterPrimaryDamage,
+  primaryAttackFills,
   resolveAttackHitUsesWithFollowUpAttacks,
   resolveAttackHitWorkAfterDamage,
 } from "./attack-main.ts";
@@ -786,8 +787,9 @@ function reactionAttackFillSet(
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | ResolvedAttackFillSet {
   const { subject } = input;
+  const fills = reactionAttackFills(subject, input.fills);
   const fillSet = attackFillSet(
-    reactionAttackFills(subject, input.fills),
+    fills,
     subject.reactorId,
     input.state,
     ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -811,11 +813,31 @@ function reactionAttackFillSet(
     subject.targetId,
   );
   return reactionFillIssue === null
-    ? fillSet
+    ? firstAttackFillSet(fillSet, fills)
     : {
         tag: "result",
         result: invalidResult(input.state, "invalidFill", reactionFillIssue),
       };
+}
+
+/**
+ * The fill set without the Concentration saves and penalty dice of a
+ * follow-up attack: Cleave's attack takes those from its own fills.
+ */
+function firstAttackFillSet(
+  fillSet: ResolvedAttackFillSet,
+  fills: readonly BattleFill[],
+): ResolvedAttackFillSet {
+  const first = new Set(primaryAttackFills(fills));
+  return {
+    ...fillSet,
+    concentrationSavingThrows: fillSet.concentrationSavingThrows.filter(
+      (fill) => first.has(fill),
+    ),
+    sourceDamageRollPenaltyRolls: fillSet.sourceDamageRollPenaltyRolls.filter(
+      (fill) => first.has(fill),
+    ),
+  };
 }
 
 /**

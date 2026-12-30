@@ -4147,9 +4147,21 @@ describe("battle runtime: Weapon Mastery", () => {
       { reactionAttack: "opportunityAttack", concentratingGoblin: false },
       { reactionAttack: "opportunityAttack", concentratingGoblin: true },
       { reactionAttack: "releaseReadiedAttack", concentratingGoblin: false },
+      {
+        reactionAttack: "opportunityAttack",
+        concentratingGoblin: false,
+        firstHitReaction: true,
+      },
+      {
+        reactionAttack: "releaseReadiedAttack",
+        concentratingGoblin: false,
+        firstHitReaction: true,
+      },
     ] as const)(
-      "comes before Cleave after a Reaction attack, which opens its own windows ($reactionAttack, concentrating Goblin: $concentratingGoblin)",
-      ({ reactionAttack, concentratingGoblin }) => {
+      "comes before Cleave after a Reaction attack, which opens its own windows ($reactionAttack, concentrating Goblin: $concentratingGoblin, Reaction to the first hit: $firstHitReaction)",
+      ({ reactionAttack, concentratingGoblin, ...first }) => {
+        // A Rogue in the Goblin's place can answer the first hit.
+        const firstHitReaction = "firstHitReaction" in first;
         const table = readiedWizardTable(
           `battle-${reactionAttack}-cleave-${String(concentratingGoblin)}`,
           {
@@ -4162,17 +4174,23 @@ describe("battle runtime: Weapon Mastery", () => {
             concentratingGoblin,
             reactionAttack,
             secondTarget: "uncannyDodgeRogue",
+            ...(firstHitReaction
+              ? { firstTarget: "uncannyDodgeRogue" as const }
+              : {}),
           },
         );
         const started = table.reactionAttackStarted;
         if (started === null) throw new Error("Expected the Reaction attack.");
+        const hit = table.answer(
+          attackRollFill(pendingHole(started, "attackRoll"), {
+            total: 15,
+            naturalD20: 10,
+          }),
+        );
         const damageHole = pendingHole(
-          table.answer(
-            attackRollFill(pendingHole(started, "attackRoll"), {
-              total: 15,
-              naturalD20: 10,
-            }),
-          ),
+          firstHitReaction
+            ? table.declineReaction(hit, "attackHit", goblinId)
+            : hit,
           "rolledDice",
         );
         const dealt = table.answer(damageRollFill(damageHole, 1));
