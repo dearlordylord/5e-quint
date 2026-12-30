@@ -7,6 +7,7 @@ import type { CombatantId } from "../identity.ts";
 import {
   withCoreControl,
   type CoreAttackHitReturn,
+  type CoreQuestionResolver,
   type NativeCoreReturn,
 } from "../battle-core-wait.ts";
 import { appendObjectOutcomeAccumulation } from "../battle-reducer/object-outcome-accumulation.ts";
@@ -30,6 +31,7 @@ export type CandidateAttackRequest =
   | {
       readonly kind: "awaitNativeWindow";
       readonly result: BattleResolutionResult;
+      readonly question?: CoreQuestionResolver;
     }
   | DamageApplicationRequest;
 
@@ -58,6 +60,9 @@ export function executeCandidateAttack(
           return withCoreControl(result, {
             kind: "corePause",
             pause: {
+              ...(request.question === undefined
+                ? {}
+                : { question: request.question }),
               resume(native, attackHit) {
                 if (attackHit === undefined)
                   return run(native.state, program.next(native));

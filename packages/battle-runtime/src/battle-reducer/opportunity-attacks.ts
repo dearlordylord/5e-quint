@@ -388,7 +388,14 @@ export function prepareCoreReadiedWeaponRoll(
       roll: BattleAttackRollResult,
       damageReductions: readonly BattlePendingAttackDamageReduction[],
       hit: boolean,
+      fills: readonly BattleFill[] = input.fills,
     ) {
+      const answeredInput = { ...input, state: battle, fills };
+      const fillSet = reactionAttackFillSet(
+        answeredInput,
+        context.commandLabel,
+      );
+      if (fillSet.tag === "result") return fillSet.result;
       const target = battle.combatants.get(input.subject.targetId);
       const reactor = battle.combatants.get(input.subject.reactorId);
       if (target === undefined || reactor === undefined)
@@ -400,7 +407,8 @@ export function prepareCoreReadiedWeaponRoll(
       const returned: ReactionAttackAfterRollInput = {
         context: {
           ...context,
-          input: { ...input, state: battle },
+          input: answeredInput,
+          fillSet,
           reactor,
           target,
         },

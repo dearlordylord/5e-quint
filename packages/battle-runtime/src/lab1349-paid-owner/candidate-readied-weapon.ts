@@ -42,12 +42,19 @@ function run(input: Input): BattleResolutionResult {
       hit,
     );
     if (result.tag === "needsHoles") {
-      if (result.frontier.kind !== "interruptDecision") {
-        yield { kind: "return", result };
-        throw new Error("A weapon damage question needs an answer.");
-      }
       return roll.complete(
-        (yield { kind: "awaitNativeWindow", result }) as BattleResolutionResult,
+        (yield {
+          kind: "awaitNativeWindow",
+          result,
+          question: ({ input: answered }) =>
+            roll.finish(
+              answered.state,
+              defended?.attackHit.roll ?? roll.roll,
+              defended?.attackHit.damageReductions ?? [],
+              hit,
+              answered.fills,
+            ),
+        }) as BattleResolutionResult,
       );
     }
     return result;

@@ -14,6 +14,7 @@ import type {
 } from "./battle-procedure-route.ts";
 import {
   coreWaitRemainsOpen,
+  withCoreControl,
   matchesCoreWaitOuter,
   type BoundCorePause,
 } from "./battle-core-wait.ts";
@@ -28,7 +29,6 @@ import {
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
-  heldChargeActivationAsks,
   heldChargeActivationSubmissionIssue,
   heldChargeDestructionOccurrenceMatches,
   heldChargePaymentUnchanged,
@@ -2113,7 +2113,7 @@ export function restoreBattleRuntimeContinuation(
       );
     for (const retained of continuation.attackRollTableSources)
       retainAdmittedTableSource(retained.roll, retained.source);
-    const { identities, identity } = yield* restoreContinuationCheckpoints(
+    const { identities } = yield* restoreContinuationCheckpoints(
       continuation,
       sessions,
     );
@@ -2167,135 +2167,11 @@ export function restoreBattleRuntimeContinuation(
         return Result.fail("Saved transaction checkpoint ownership is absent.");
       return Result.succeed(undefined);
     }
-    function restoreLayerFrontier(
+    // Rebuild frontiers and live Core activations from the accepted history
+    // below; an isolated layer cannot derive a question after a native return.
+    function validateLayer(
       retained: RetainedTransactionLayer,
-      baseSession: BattleRuntimeSession,
-      currentSession: BattleRuntimeSession,
-    ): Result.Result<BattlePendingTransactionFrontier, string> {
-      const procedureRoute = restoredProcedureRoute(
-        currentSession,
-        continuation.pendingReplay,
-        procedureDependencies,
-      );
-      if (Result.isFailure(procedureRoute))
-        return Result.fail(procedureRoute.failure);
-      const resolved = deriveRetainedLayerResolution(
-        retained,
-        baseSession,
-        currentSession,
-        procedureRoute.success,
-      );
-      if (resolved?.tag !== "needsHoles")
-        return Result.fail(
-          "The saved transaction no longer has a derivable input frontier; deployment investigation is required.",
-        );
-      const frontier = battlePendingTransactionFrontierForResolution(resolved);
-      if (Result.isFailure(frontier))
-        return Result.fail("The saved transaction frontier is invalid.");
-      return Result.mapError(
-        restoreRetainedTransactionFrontier({
-          retained: retained.frontier,
-          derived: frontier.success,
-          subject: retained.subject,
-          state: currentSession.state,
-        }),
-        () =>
-          `Saved ${retained.frontier.kind} transaction derived ${frontier.success.kind} for ${retained.subject.tag}; checkpoint stack ${currentSession.state.interruptStack.length}.`,
-      );
-    }
-    function deriveRetainedLayerResolution(
-      retained: RetainedTransactionLayer,
-      baseSession: BattleRuntimeSession,
-      currentSession: BattleRuntimeSession,
-      procedureRoute: BattleProcedureRoute | undefined,
-    ): BattleRuntimeResolutionResult | null {
-      if (retained.frontier.kind === "interruptDecision") {
-        const { checkpoint, frontier } =
-          currentBattleCheckpointFrontierEnvelope(currentSession);
-        return frontier.kind === "interruptDecision"
-          ? {
-              tag: "needsHoles",
-              session: currentSession,
-              envelope: { checkpoint, frontier },
-            }
-          : null;
-      }
-      const evaluated = resolvePendingTransactionSubject({
-        transaction: { baseSession, currentSession },
-        moveDamageRoute,
-        ...optionalProperty("procedureRoute", procedureRoute),
-        subject: retained.subject,
-        acceptedFills: retained.fills,
-        ...optionalProperty("statBlockCatalog", statBlockCatalog),
-      });
-      return evaluated.kind === "deferredCoreReturn"
-        ? null
-        : evaluated.resolution;
-    }
-    function restoreLayerCompletion(
-      retained: RetainedTransactionLayer["completion"],
-    ): Result.Result<BattlePendingTransactionCompletion, string> {
-      return Match.value(retained).pipe(
-        Match.when({ kind: "standaloneClose" }, () =>
-          Result.succeed({ kind: "standaloneClose" as const, parent: null }),
-        ),
-        Match.when({ kind: "replaySubject" }, ({ parent }) =>
-          Result.map(
-            parent === null ? Result.succeed(null) : restoreLayer(parent),
-            (parent) => ({ kind: "replaySubject" as const, parent }),
-          ),
-        ),
-        Match.when({ kind: "refreshParentFrontier" }, ({ parent }) =>
-          Result.map(restoreLayer(parent), (parent) => ({
-            kind: "refreshParentFrontier" as const,
-            parent,
-          })),
-        ),
-        Match.exhaustive,
-      );
-    }
-    function restoreLayerOwnership(
-      retained: RetainedTransactionLayer,
-      baseSession: BattleRuntimeSession,
-      currentSession: BattleRuntimeSession,
-      frontier: BattlePendingTransactionFrontier,
-      completion: BattlePendingTransactionCompletion,
-    ): Result.Result<BattlePendingTransactionData, string> {
-      const built = createBattlePendingTransaction({
-        baseSession,
-        currentSession,
-        subject: retained.subject,
-        fills: retained.fills,
-        frontier,
-        completion,
-      });
-      if (Result.isFailure(built))
-        return Result.fail("Saved transaction ownership cannot be restored.");
-      const checkpointOwnership: BattlePendingTransactionCheckpointOwnership =
-        retained.checkpointOwnership.tag === "ordinaryFrontier"
-          ? retained.checkpointOwnership
-          : {
-              tag: "interruptFrontier",
-              checkpoint: identity(retained.checkpointOwnership.checkpoint),
-              ancestors: retained.checkpointOwnership.ancestors.map(identity),
-            };
-      if (
-        privateReplayContextComparators.checkpointOwnership(
-          built.success.data,
-          {
-            ...built.success.data,
-            checkpointOwnership,
-          },
-        ) !== null
-      )
-        return Result.fail(
-          "Saved transaction checkpoint ownership is contradictory.",
-        );
-      return Result.succeed(built.success.data);
-    }
-    function restoreLayer(
-      retained: RetainedTransactionLayer,
-    ): Result.Result<BattlePendingTransactionData, string> {
+    ): Result.Result<void, string> {
       return Result.gen(function* () {
         const { baseSession, currentSession } =
           yield* restoreLayerSessions(retained);
@@ -2315,19 +2191,11 @@ export function restoreBattleRuntimeContinuation(
             "Saved paid extra attack checkpoint differs from its owning attack transaction.",
           );
 
-        const completion = yield* restoreLayerCompletion(retained.completion);
-        const frontier = yield* restoreLayerFrontier(
-          retained,
-          baseSession,
-          currentSession,
-        );
-        return yield* restoreLayerOwnership(
-          retained,
-          baseSession,
-          currentSession,
-          frontier,
-          completion,
-        );
+        if (
+          retained.completion.kind !== "standaloneClose" &&
+          retained.completion.parent !== null
+        )
+          yield* validateLayer(retained.completion.parent);
       });
     }
     if (continuation.pending !== null) {
@@ -2336,8 +2204,11 @@ export function restoreBattleRuntimeContinuation(
         sessions,
         session,
       );
-      const pending = yield* restoreLayer(continuation.pending);
-      if (pending.currentSession !== session)
+      yield* validateLayer(continuation.pending);
+      const { currentSession } = yield* restoreLayerSessions(
+        continuation.pending,
+      );
+      if (currentSession !== session)
         return yield* Result.fail(
           "The saved pending transaction belongs to a different session.",
         );
@@ -2383,35 +2254,6 @@ const namesMoveDamageImplementation = (
 
 const beginsOrdinaryMove = (operation: PendingTransactionOperation): boolean =>
   operation.kind === "ordinarySubject" && isOrdinaryMove(operation.subject);
-
-function restoredProcedureRoute(
-  session: BattleRuntimeSession,
-  replay: BattleRuntimeContinuation["pendingReplay"],
-  dependencies: BattleProcedureDependencies,
-): Result.Result<BattleProcedureRoute | undefined, string> {
-  const checkpoint = currentInterruptCheckpoint(session.state);
-  if (checkpoint?.activeInterrupt?.procedureRouteId === undefined)
-    return Result.succeed(undefined);
-  const active = checkpoint.activeInterrupt;
-  const selection = replay?.operations.find(
-    (operation) => operation.procedureSelection?.id === active.procedureRouteId,
-  )?.procedureSelection;
-  if (
-    selection === undefined ||
-    !sameBattleSubject(selection.subject, active.subject)
-  )
-    return Result.fail(
-      "The selected procedure has no matching accepted release.",
-    );
-  return Result.map(
-    selectedProcedureResolver(dependencies, selection.implementationId),
-    (resolve) => ({
-      ...selection,
-      checkpoint: interruptCheckpointIdentity(checkpoint),
-      resolve,
-    }),
-  );
-}
 
 function selectedProcedureResolver(
   dependencies: BattleProcedureDependencies,
@@ -3467,7 +3309,14 @@ function settleAdmittedOperation(
   invocation: InvocationReturnOwner | undefined,
   coreWait: CoreWaitOwner | undefined,
 ): BattleRuntimeInvocationResult {
-  const evaluated = resolveOperation({ ...input, operation });
+  const evaluated = resolveOperation({
+    ...input,
+    operation,
+    ...optionalProperty(
+      "procedureRoute",
+      coreQuestionEvaluationRoute(input.procedureRoute, coreWait),
+    ),
+  });
   return evaluated.kind === "deferredCoreReturn"
     ? settleDeferredCoreReturn(
         input,
@@ -3483,6 +3332,41 @@ function settleAdmittedOperation(
         invocation,
         coreWait,
       );
+}
+
+// A pending ordinary native question belongs to its suspended call. Evaluating
+// its answers must not restart the enclosing Core procedure or advance it early.
+function coreQuestionEvaluationRoute(
+  route: BattleProcedureRoute | undefined,
+  waiting: CoreWaitOwner | undefined,
+): BattleProcedureRoute | undefined {
+  const activation = waiting?.top;
+  const question = activation?.control.pause.question;
+  if (
+    route === undefined ||
+    activation?.control.binding.window !== "question" ||
+    question === undefined
+  )
+    return route;
+  const binding = activation.control.binding;
+  const returned = (result: import("./battle-core-wait.ts").NativeCoreReturn) =>
+    withCoreControl(result, { kind: "deferredCoreReturn", binding });
+  return {
+    ...route,
+    resolve(admitted) {
+      const result = question(admitted);
+      if (result.tag === "resolved") return returned(result);
+      if (
+        result.tag === "needsHoles" &&
+        result.frontier.kind === "interruptDecision"
+      )
+        return withCoreControl(result, {
+          kind: "corePause",
+          pause: { resume: returned },
+        });
+      return result;
+    },
+  };
 }
 
 function settleOperationEvaluation(
@@ -5117,54 +5001,6 @@ function ownsSpellAttackSequenceReplay(
     entry.continuation.spellAttackSequenceProgress !== undefined &&
     sameBattleSubject(entry.continuation.subject, subject)
   );
-}
-
-function restoreRetainedTransactionFrontier(input: {
-  readonly retained: RetainedTransactionFrontier;
-  readonly derived: BattlePendingTransactionFrontier;
-  readonly subject: BattleSubject;
-  readonly state: BattleRuntimeSessionContinuation["state"];
-}): Result.Result<
-  BattlePendingTransactionFrontier,
-  { readonly tag: "frontierKindMismatch" }
-> {
-  const { retained, derived, subject } = input;
-  if (isHeldChargeActivationSubject(subject)) {
-    return retained.kind === "heldChargeRoll" &&
-      derived.kind === "ordinaryHoles" &&
-      derived.holes.length === 1 &&
-      heldChargeActivationAsks(derived.holes[0]) &&
-      retained.holeId === derived.holes[0].holeId
-      ? Result.succeed(derived)
-      : Result.fail({ tag: "frontierKindMismatch" });
-  }
-  if (ownsSpellAttackSequenceReplay(input.state, subject))
-    return restoreRetainedSpellAttackSequenceFrontier(retained, derived);
-  return Match.value(derived).pipe(
-    Match.when({ kind: "ordinaryHoles" }, (derived) =>
-      retained.kind === "ordinaryHoles"
-        ? Result.succeed({ ...derived, continuation: retained.continuation })
-        : Result.fail({ tag: "frontierKindMismatch" as const }),
-    ),
-    Match.when({ kind: "interruptDecision" }, (derived) =>
-      retained.kind === "interruptDecision"
-        ? Result.succeed(derived)
-        : Result.fail({ tag: "frontierKindMismatch" as const }),
-    ),
-    Match.exhaustive,
-  );
-}
-
-function restoreRetainedSpellAttackSequenceFrontier(
-  retained: RetainedTransactionFrontier,
-  derived: BattlePendingTransactionFrontier,
-) {
-  return retained.kind === "spellAttackSequenceHoles" &&
-    derived.kind === "ordinaryHoles" &&
-    retained.holeIds.length === derived.holes.length &&
-    retained.holeIds.every((id, index) => id === derived.holes[index]?.holeId)
-    ? Result.succeed({ ...derived, continuation: retained.continuation })
-    : Result.fail({ tag: "frontierKindMismatch" as const });
 }
 
 function ancestorTransactionForSubject(

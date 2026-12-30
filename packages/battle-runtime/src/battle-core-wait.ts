@@ -28,10 +28,13 @@ export type CoreWaitBinding = {
   readonly subject: BattleSubject;
   readonly outerCheckpoint: InterruptCheckpointIdentity;
   readonly nativeCheckpoint: InterruptCheckpointIdentity;
-  readonly window: "resolved" | "attackHit";
+  readonly window: "resolved" | "attackHit" | "question";
 };
 
+export type CoreQuestionResolver = BattleProcedureRoute["resolve"];
+
 type CorePause = {
+  readonly question?: CoreQuestionResolver;
   readonly resume: (
     result: NativeCoreReturn,
     attackHit?: CoreAttackHitReturn,
@@ -106,6 +109,12 @@ export function coreWaitRemainsOpen(
   const outer = checkpoints.findIndex((checkpoint) =>
     matchesCoreWaitOuter(checkpoint, binding),
   );
+  if (binding.window === "question") {
+    const checkpoint = checkpoints[outer];
+    return (
+      checkpoint !== undefined && matchesCoreWaitWindow(checkpoint, binding)
+    );
+  }
   return (
     outer >= 0 &&
     checkpoints
@@ -120,7 +129,9 @@ export function matchesCoreWaitWindow(
 ): boolean {
   return (
     interruptCheckpointIdentity(checkpoint) === binding.nativeCheckpoint &&
-    coreWaitWindowKind(checkpoint, binding.subject) === binding.window
+    (binding.window === "question"
+      ? matchesCoreWaitOuter(checkpoint, binding)
+      : coreWaitWindowKind(checkpoint, binding.subject) === binding.window)
   );
 }
 
@@ -149,7 +160,11 @@ export function bindCorePause(
 ): BattleResolutionResult | undefined {
   const control = coreControl(result);
   if (control?.kind !== "corePause") return result;
-  const native = nativeCoreWaitWindow(result, route.subject);
+  const native = nativeCoreWaitWindow(
+    result,
+    route.subject,
+    control.pause.question !== undefined,
+  );
   if (native === undefined) return undefined;
   const binding: CoreWaitBinding = Object.freeze({
     routeId: route.id,
@@ -170,6 +185,7 @@ export function bindCorePause(
 function nativeCoreWaitWindow(
   result: BattleResolutionResult,
   subject: BattleSubject,
+  acceptsQuestion: boolean,
 ):
   | {
       readonly checkpoint: BattleInterruptCheckpoint;
@@ -177,13 +193,14 @@ function nativeCoreWaitWindow(
       readonly window: CoreWaitBinding["window"];
     }
   | undefined {
-  if (
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "interruptDecision"
-  )
-    return undefined;
+  if (result.tag !== "needsHoles") return undefined;
   const native = currentInterruptCheckpoint(result.state);
   if (native === null) return undefined;
+  if (result.frontier.kind === "holes")
+    return acceptsQuestion &&
+      sameBattleSubject(result.frontier.replaySubject, subject)
+      ? { checkpoint: native, state: result.state, window: "question" }
+      : undefined;
   const window = coreWaitWindowKind(native, subject);
   return window === undefined
     ? undefined
