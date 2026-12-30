@@ -100,15 +100,17 @@ describe.each(SURFACES)(
           // Grease also has an act for a creature that enters it, with the same
           // label and summary, and this one comes after it.
           const endsTurnIn = async (area: string) =>
-            (await table.acts()).findLast(
-              ({ label }) => label === `${area} Saving Throw`,
-            );
+            (await table.acts())
+              .filter(({ label }) => label === `${area} Saving Throw`)
+              .at(-1);
           const fails = async (area: string) => {
             const save = await endsTurnIn(area);
             if (save === undefined) throw new Error(`${area} asks no save.`);
             await table.act(
               (act) => JSON.stringify(act) === JSON.stringify(save),
-              [failsSave(HELD), rollsOnes],
+              area === "Grease"
+                ? [failsSave(HELD)]
+                : [failsSave(HELD), rollsOnes],
             );
           };
           const second = first === "Grease" ? "Flaming Sphere" : "Grease";
