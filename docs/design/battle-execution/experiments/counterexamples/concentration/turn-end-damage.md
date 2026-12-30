@@ -1,0 +1,92 @@
+# Damage due at the end of a turn meets the battle that the last step left
+
+Two Acid Arrows and Hideous Laughter all act as one creature's turn ends. What
+does each damage ask, once a save has ended the spell or an earlier damage has
+broken Concentration or dropped the creature?
+
+This page answers violations 5, 8 and 9 of the [record](README.md). The layer is
+the Battle Runtime. The table of expected results was written before the fix.
+
+## Rules
+
+- `spells.md:271`, Acid Arrow: "On a hit, the target takes 4d4 Acid damage and
+  2d4 Acid damage at the end of its next turn."
+- `spells.md:3190`, Hideous Laughter: "At the end of each of its turns and each
+  time it takes damage, it makes another Wisdom saving throw. The target has
+  Advantage on the save if the save is triggered by damage. On a successful save,
+  the spell ends."
+- `spells.md:4061`, Phantasmal Killer: "On a failed save, it takes the Psychic
+  damage again."
+- `rules-glossary.md:1297`: "If two or more things happen at the same time on a
+  turn, the person at the game table—player or GM—whose turn it is decides the
+  order in which those things happen."
+
+So a save and a damage due at the same turn end have two lawful orders, and the
+person whose turn it is chooses. Neither order lets one of them act on the battle
+as it was before the other. The project assumptions add nothing: A2 makes the end
+of the turn the timing boundary and doesn't order what happens there.
+
+| Order                     | Hideous Laughter, a success, 2 Acid damage                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The save, then the damage | One save. The spell ends, and the acid triggers none                                                             |
+| The damage, then the save | The acid triggers a save with Advantage. After a success the spell has ended, and the turn's own save isn't made |
+
+## The order that the Runtime takes
+
+It never asks for the order, except when a Monk's Self-Restoration is due. It
+settles the saves, then the damage that was due anyway, then the damage of the
+failed saves. This fix keeps that order. [What asking would need](#what-asking-for-the-order-needs)
+is below.
+
+Phantasmal Killer's save and its damage belong together, so the acid between them
+is no lawful sequence of its own. Its result still equals a lawful one. If the
+acid ends Phantasmal Killer, the result is that of the acid first: the spell deals
+nothing. If it doesn't, the two damages add up as in either order.
+
+## Expected questions and results
+
+Every row holds in one run and with a save and restore at each question. "Acid 2,
+then 1" is two Acid Arrows whose later damage is 2 and then 1.
+
+| Scene                                                                                                                                                | Questions after the turn's own saves and the dice | Result                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------- |
+| Violation 5: the save against Hideous Laughter succeeds, then acid                                                                                   | None                                              | Only the acid's damage                        |
+| The save fails. The first acid's save succeeds, then a second acid                                                                                   | One Wisdom save with Advantage                    | The spell ended, both damages                 |
+| The save fails, and so does each acid's                                                                                                              | Two Wisdom saves with Advantage                   | The spell goes on                             |
+| Violation 8: an Orc at 5 Hit Points, acid 3 and 3                                                                                                    | Relentless Endurance, on the second acid          | 1 Hit Point                                   |
+| An Orc at 2 Hit Points, acid 3 and 3, and it uses the trait                                                                                          | Relentless Endurance, on the first acid only      | 0 Hit Points, dying, no failure               |
+| A creature with no such trait at 2 Hit Points, acid 3 and 3                                                                                          | None                                              | 0 Hit Points, dying, one failure              |
+| The first acid kills outright: 1 of 10 Hit Points, acid 12, then 2                                                                                   | None                                              | Dead. The second acid changes nothing         |
+| Violation 9: a Cleric that holds Bless, the first save fails                                                                                         | One Concentration save                            | Bless ended                                   |
+| The same, and the first save succeeds                                                                                                                | Two Concentration saves                           | Bless goes on                                 |
+| The Cleric has warded the burning creature and holds Bless. Its first save fails                                                                     | One Concentration save, by the Cleric             | Bless ended, the bond goes on                 |
+| Phantasmal Killer's caster has warded the creature. The creature fails the save, and the acid, shared through Warding Bond, breaks the Concentration | One Concentration save                            | Phantasmal Killer deals nothing: it has ended |
+| The same, and the caster keeps its Concentration                                                                                                     | Two Concentration saves                           | Both damages                                  |
+| Nothing is due                                                                                                                                       | None                                              | The next turn                                 |
+
+Nothing can heal a creature between two due damages: the Runtime offers no
+Reaction there ([#1223](https://github.com/dearlordylord/5e-quint/issues/1223)).
+Relentless Endurance is the only way that Hit Points rise between them.
+
+## What happens to an answer already given
+
+The turn's own saves and the dice of the damage due anyway are asked together, on
+one battle, and may be answered in any order. None of those answers removes
+another of those questions. Every later question depends only on answers already
+given, with one exception:
+
+- The dice of a failed save's damage are asked beside the question that an
+  earlier damage raises. If that damage ends the effect, dice already given stay
+  accepted and deal nothing. If they weren't given, they are no longer asked.
+
+An answer to a question that was never asked is refused, as before. For example,
+a second Concentration save sent along with a failed first one is an
+`invalidFill`, not silently dropped.
+
+## What asking for the order needs
+
+The question `endTurnOccurrenceOrder` exists, and the Monk's path already settles
+each occurrence on the battle the one before left. Its type can't be asked
+without a Monk: `BattleEndTurnOccurrenceOrderHole.occurrences` must start with
+`selfRestoration`, in `battle-state-execution.ts`, in `battle-codecs.ts`, in the
+published oracle schemas and in MCP's generated continuation descriptor.
