@@ -3761,13 +3761,12 @@ describe("Find Familiar lifecycle", () => {
         ],
       },
     ];
-    const asked = <K extends BattleHole["kind"]>(kind: K) =>
-      requireHole(
-        battleResolutionHolesForTest(
-          resolveBattleSubject({ state, subject, fills }),
-        ),
-        kind,
-      );
+    const asked = <K extends BattleHole["kind"]>(kind: K) => {
+      const pending = resolveBattleSubject({ state, subject, fills });
+      if (pending.tag !== "needsHoles")
+        throw new Error(`Expected ${kind}, got ${pending.tag}.`);
+      return requireHole(battleResolutionHolesForTest(pending), kind);
+    };
     fills.push(
       attackRollFill(asked("attackRoll"), { total: 15, naturalD20: 10 }),
     );
