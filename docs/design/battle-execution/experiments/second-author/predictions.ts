@@ -72,16 +72,6 @@ export const attackPredictions = {
     ],
     after: { target: { hp: 15 }, striker: { bardicDie: false } },
   },
-  "Divine Smite, Shield": {
-    questions: [
-      ["attack", [12]],
-      ["Shield?", true],
-    ],
-    after: {
-      target: { hp: 22 },
-      striker: { slot: true, bonusAction: true },
-    },
-  },
   "Divine Smite, Concentration": {
     questions: [
       ["attack", [14]],
@@ -241,6 +231,21 @@ export const attackPredictions = {
     ],
     after: { target: { hp: 6 } },
   },
+  // Replaces a scene in which Shield made the attack miss. Nothing of Divine Smite
+  // acted there, and the control without it could not tell.
+  "Divine Smite, Shield too weak": {
+    questions: [
+      ["attack", [16]],
+      ["Shield?", true],
+      ["Divine Smite?", true],
+      ["damage Longsword", [4]],
+      ["damage Divine Smite", [3, 3]],
+    ],
+    after: {
+      target: { hp: 9, ac: 20, slot: false },
+      striker: { slot: false, bonusAction: false },
+    },
+  },
   "Mirror Image, Bardic Inspiration": {
     questions: [
       ["attack", [12]],
@@ -285,8 +290,8 @@ export const changePredictions = {
   "Sanctuary, Hellish Rebuke": {
     questions: [
       ["Hellish Rebuke?", true],
-      ["Hellish Rebuke save", [5]],
-      ["Hellish Rebuke damage", [4, 6]],
+      ["Rebuke Dexterity save", [5]],
+      ["Rebuke damage", [4, 6]],
     ],
     after: {
       striker: { hp: 12 },

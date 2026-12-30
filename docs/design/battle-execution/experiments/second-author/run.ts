@@ -1,8 +1,11 @@
 // Plays every scene with the predicted answers and prints where it left the
-// prediction. Divergences are the result here, so they do not fail the run.
+// prediction. Then replays what observations.ts records, with and without the
+// rules under trial. It fails only if a scene no longer goes as recorded.
 import { isDeepStrictEqual } from "node:util";
 import * as attack from "../attack-lifecycle/attack";
 import * as change from "../change-lifecycle/core";
+import { attackObservations, changeObservations } from "./observations";
+import type { Observation } from "./observations";
 import { attackPredictions, changePredictions } from "./predictions";
 import type { Prediction } from "./predictions";
 import { attackScenes, changeScenes, swings } from "./scenes";
@@ -51,7 +54,17 @@ function playAttack(
   }
 }
 
-function* nothingBegins(): change.Procedure<void> {}
+// Leaves a rule out. One that says when it ends stays and never ends, because
+// its absence would look the same as its end.
+function* withoutMine<Facts>(
+  rule: change.Rule<Facts>,
+  start: Parameters<typeof change.begin<Facts>>[1],
+): change.Procedure<void> {
+  if (!rule.ends) return;
+  const { ends: _ends, ...endless } = rule;
+  yield* change.begin<Facts>(endless, start);
+}
+
 function playChange(
   { creatures, play }: ChangeScene,
   answers: readonly unknown[],
@@ -83,7 +96,7 @@ function playChange(
   let last = world;
   try {
     const { world: end } = change.run(
-      play(leaveOut ? nothingBegins : change.begin),
+      play(leaveOut ? withoutMine : change.begin),
       world,
       answers,
       {
@@ -124,23 +137,65 @@ export function differences({ questions, after }: Prediction, seen: Seen) {
   return found;
 }
 
-function report(name: string, prediction: Prediction, seen: Seen) {
-  const found = differences(prediction, seen);
-  console.log(`${found.length ? "DIFFERS" : "as predicted"}  ${name}`);
-  for (const line of found) console.log(`    ${line}`);
+const answersOf = ({ questions }: Prediction) =>
+  questions.map(([, answer]) => answer);
+let unexplained = 0;
+
+// `play` gets the answers and whether to leave the rules under trial out.
+function report(
+  name: string,
+  prediction: Prediction,
+  observation: Observation | undefined,
+  hasMine: boolean,
+  play: (answers: readonly unknown[], leaveOut: boolean) => Seen,
+) {
+  const found = differences(prediction, play(answersOf(prediction), false));
+  const actual = observation ?? prediction;
+  const seen = play(answersOf(actual), false);
+  const left = differences(actual, seen);
+  const control = hasMine
+    ? differences(actual, play(answersOf(actual), true))
+    : undefined;
+  console.log(
+    found.length === 0
+      ? `as predicted    ${name}`
+      : `DIFFERS ${observation?.fault ?? "UNEXPLAINED"}  ${name}`,
+  );
+  if (found.length > 0) {
+    console.log(`    ${found[0]}`);
+    if (observation) console.log(`    ${observation.why}`);
+  }
+  for (const line of left) console.log(`    NOT AS RECORDED ${line}`);
+  if (left.length > 0 || (found.length === 0) !== (observation === undefined))
+    unexplained += 1;
+  if (control?.length === 0) {
+    unexplained += 1;
+    console.log("    NO CONTROL: the same play without my rules");
+  } else if (control && process.argv.includes("--controls"))
+    console.log(`    without my rules: ${control[0]}`);
   if (process.argv.includes("--prompts"))
     for (const prompt of seen.prompts) console.log(`      ? ${prompt}`);
 }
-const answersOf = ({ questions }: Prediction) =>
-  questions.map(([, answer]) => answer);
 
 console.log("Attack side");
-for (const [name, scene] of Object.entries(attackScenes)) {
-  const prediction: Prediction = Reflect.get(attackPredictions, name);
-  report(name, prediction, playAttack(scene(), answersOf(prediction)));
-}
+for (const [name, scene] of Object.entries(attackScenes))
+  report(
+    name,
+    Reflect.get(attackPredictions, name),
+    Reflect.get(attackObservations, name),
+    scene().mine.length > 0,
+    (answers, leaveOut) => playAttack(scene(), answers, leaveOut),
+  );
 console.log("\nChange side");
-for (const [name, scene] of Object.entries(changeScenes)) {
-  const prediction: Prediction = Reflect.get(changePredictions, name);
-  report(name, prediction, playChange(scene, answersOf(prediction)));
+for (const [name, scene] of Object.entries(changeScenes))
+  report(
+    name,
+    Reflect.get(changePredictions, name),
+    Reflect.get(changeObservations, name),
+    true,
+    (answers, leaveOut) => playChange(scene, answers, leaveOut),
+  );
+if (unexplained > 0) {
+  console.log(`\n${unexplained} scenes are not as recorded`);
+  process.exitCode = 1;
 }

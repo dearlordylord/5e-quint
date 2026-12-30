@@ -92,7 +92,7 @@ export const attackScenes: Record<
     creatures: { striker: { bardicDie: true }, ally: { reaction: true } },
     mine: [mine.guardianProtection("ally", "target"), mine.bardicInspiration],
   }),
-  "Divine Smite, Shield": () => ({
+  "Divine Smite, Shield too weak": () => ({
     creatures: { striker: paladin, target: caster },
     mine: [mine.divineSmite("striker")],
     others: [attackRules.shield],
@@ -261,7 +261,7 @@ export const changeScenes: Record<keyof typeof changePredictions, ChangeScene> =
       },
     },
     "Sanctuary, Hellish Rebuke": {
-      creatures: {},
+      creatures: { target: { slot: true } },
       *play(mine) {
         yield* mine(own.sanctuary, on("target"));
         yield* change.begin(changeRules.hellishRebuke, on("target"));
