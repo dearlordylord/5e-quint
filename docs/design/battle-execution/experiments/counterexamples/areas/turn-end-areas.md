@@ -55,27 +55,32 @@ A Fighter A has 40 Hit Points. Each failed save against the Sphere or Moonbeam
 deals 8. A row holds in one run and with a save and restore at each question and
 between two saves. B is the next in Initiative.
 
-| #   | Scene at A's turn end                                                   | Questions                               | Result                                  |
-| --- | ----------------------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
-| 1   | One Wizard's Grease and Sphere, either first                            | Both saves, one damage                  | 32, Prone, B's turn                     |
-| 2   | A Wizard's Sphere and a Druid's Moonbeam, either first                  | Both saves, both damages                | 24, B's turn                            |
-| 3   | Spheres of two Wizards                                                  | One save, one damage                    | 32, B's turn                            |
-| 4   | Grease, Sphere and Moonbeam, in any order                               | Three saves, two damages                | 24, Prone, B's turn                     |
-| 5   | A stands in the Sphere's reach only, and Grease lies elsewhere          | The Sphere's, then End Turn             | 32, not Prone, B's turn                 |
-| 6   | Between the two saves                                                   | No Move, attack, action or Bonus Action | A's turn is still the current one       |
-| 7   | Hold Person on A, Sphere and Grease; the Wisdom save succeeds           | Both areas, then one Wisdom save        | 32, Prone, not Paralyzed                |
-| 8   | A has 8 Hit Points. Sphere, then Moonbeam                               | Both saves, both damages                | 0, dying, one failure                   |
-| 9   | A has 1 of 7 Hit Points. Sphere, then Moonbeam                          | The Sphere's only                       | Dead, B's turn                          |
-| 10  | A's own Sphere and a Druid's Moonbeam. Moonbeam first, A loses the save | Moonbeam's, then Concentration          | 32. The Sphere is gone and asks nothing |
-| 11  | The same, Sphere first, and A loses its Concentration to it             | The Sphere's, Concentration, Moonbeam's | 24                                      |
-| 12  | As 10, and A has 8 Hit Points                                           | Moonbeam's, then Concentration          | Dying, no failure. The Sphere is gone   |
-| 13  | A Warlock may answer the first damage with Hellish Rebuke               | The Reaction, then the second save      | Both damages, whatever the Rebuke did   |
-| 14  | Command's Grovel makes A end its turn beside the Sphere                 | The Sphere's save and damage            | 32, Prone, B's turn                     |
+| #   | Scene at A's turn end                                                                                       | Questions                               | Result                                          |
+| --- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| 1   | One Wizard's Grease and Sphere, either first                                                                | Both saves, one damage                  | 32, Prone, B's turn                             |
+| 2   | A Wizard's Sphere and a Druid's Moonbeam, either first                                                      | Both saves, both damages                | 24, B's turn                                    |
+| 3   | Spheres of two Wizards                                                                                      | One save, one damage                    | 32, B's turn                                    |
+| 4   | Grease, Sphere and Moonbeam, in any order                                                                   | Three saves, two damages                | 24, Prone, B's turn                             |
+| 5   | A stands in the Sphere's reach only, and Grease lies elsewhere                                              | The Sphere's, then End Turn             | 32, not Prone, B's turn                         |
+| 6   | Between the two saves                                                                                       | No Move, attack, action or Bonus Action | A's turn is still the current one               |
+| 7   | Hold Person on A, Sphere and Grease; the Wisdom save succeeds                                               | Both areas, then one Wisdom save        | 32, Prone, not Paralyzed                        |
+| 8   | A has 8 Hit Points. Sphere, then Moonbeam                                                                   | Both saves, both damages                | 0, dying, one failure                           |
+| 9   | A has 1 of 7 Hit Points. Sphere, then Moonbeam                                                              | The Sphere's only                       | Dead, B's turn                                  |
+| 10  | A's own Sphere and a Druid's Moonbeam. Moonbeam first, A loses the save                                     | Moonbeam's, then Concentration          | 32. The Sphere is gone and asks nothing         |
+| 11  | The same, Sphere first, and A loses its Concentration to it                                                 | The Sphere's, Concentration, Moonbeam's | 24                                              |
+| 12  | As 10, and A has 8 Hit Points                                                                               | Moonbeam's, then Concentration          | Dying, no failure. The Sphere is gone           |
+| 13  | A Warlock may answer the first damage with Hellish Rebuke                                                   | The Reaction, then the second save      | Both damages, whatever the Rebuke did           |
+| 14  | Command's Grovel makes A end its turn beside the Sphere                                                     | The Sphere's save and damage            | 32, Prone, B's turn                             |
+| 22  | A Sphere, then Spirit Guardians                                                                             | Both saves                              | 40 - 8 - 6 = 26. End Turn, then B's turn        |
+| 23  | Grease, and Moonbeam that A entered on this turn. Moonbeam: "A creature makes this save only once per turn" | Grease's only                           | 32, Prone, B's turn                             |
+| 24  | An Undead flees under Turn Undead and ends its turn beside a Sphere                                         | The Sphere's save and damage            | The next creature's turn. It doesn't flee twice |
 
 The first version of row 12 expected Moonbeam's question only. The Runtime asks a
 Concentration save for every damage, also for one that drops the creature, where
 either answer ends the spell. The end-of-turn damage model takes that too, so the
 row now names the save.
+
+Scenes 22 to 24 were added with the repair, before they ran.
 
 Scene 13 needs a Reaction window at this damage. If the engine opens none
 ([#1223](https://github.com/dearlordylord/5e-quint/issues/1223)), the repair

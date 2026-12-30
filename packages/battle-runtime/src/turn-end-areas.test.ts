@@ -43,11 +43,14 @@ import {
 } from "./hunt-areas-table.test-support.ts";
 import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
 import {
+  damageTypeChoiceFill,
   flamingSphereAreaFill,
   greaseSavingThrowOutcomeFill,
   moonbeamAreaFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+
+import { spiritGuardiansAreaFill } from "./resilient-sphere.test-support.ts";
 
 /** Each scene runs straight through, and saved and restored at each pause. */
 const MODES = [
@@ -342,6 +345,73 @@ describe.each(MODES)(
       const ended = failsIn(session, A, SPHERE, restore).session;
 
       expect(outcome(ended)).toMatchObject({ life: "dead", next: B });
+    });
+
+    test("scene 22: Spirit Guardians still act after a Sphere", () => {
+      const opened = laid(
+        started(
+          wizard(),
+          who(C, 15, "cleric", ["spirit_guardians"]),
+          fighter(),
+          next(),
+        ),
+        SPHERE,
+      );
+      const turn = turnOf(opened, C);
+      const session = turnOf(
+        play(turn, cast(turn, "spirit_guardians"), {
+          spellAreaChoice: (hole) => spiritGuardiansAreaFill(hole),
+          damageTypeChoice: (hole) => damageTypeChoiceFill(hole, "radiant"),
+        }).session,
+        A,
+      );
+      const guardians = (current: BattleRuntimeSession) =>
+        discoverBattleActs(current).find(
+          ({ subject }) =>
+            subject.actorId === A &&
+            subject.tag === "runtimeCommand" &&
+            subject.command === "persistentAreaSaveDamageSave" &&
+            subject.areaMembershipTrigger.kind === "turnEndInArea",
+        )?.subject;
+
+      const once = failsIn(session, A, SPHERE, restore).session;
+      const due = guardians(once);
+      if (due === undefined) throw new Error("Expected the Emanation's save.");
+      const twice = play(
+        once,
+        due,
+        { ...fails(A), rolledDice: (hole) => dice(hole, [2, 2, 2]) },
+        { restore },
+      ).session;
+
+      expect(outcome(once)).toEqual({ life: 32, prone: false, next: A });
+      expect(guardians(twice)).toBeUndefined();
+      expect(outcome(endTurn(twice).session)).toEqual({
+        life: 26,
+        prone: false,
+        next: B,
+      });
+    });
+
+    test("scene 23: Moonbeam that the creature entered this turn is not due again", () => {
+      const session = turnOf(laid(table(), GREASE, BEAM), A);
+      const atTurnEnd = report(session, A, BEAM);
+      if (
+        atTurnEnd?.tag !== "runtimeCommand" ||
+        atTurnEnd.command !== "movableZoneSave"
+      )
+        throw new Error("Expected Moonbeam's report.");
+      const entered = play(
+        session,
+        { ...atTurnEnd, trigger: "entersArea" },
+        fails(A),
+        { restore },
+      ).session;
+
+      const ended = failsIn(entered, A, GREASE, restore).session;
+
+      expect(outcome(entered)).toEqual({ life: 32, prone: false, next: A });
+      expect(outcome(ended)).toEqual({ life: 32, prone: true, next: B });
     });
 
     test("scene 13: a Reaction to the first damage leaves the second area due", () => {

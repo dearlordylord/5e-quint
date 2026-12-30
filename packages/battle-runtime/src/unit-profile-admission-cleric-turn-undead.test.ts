@@ -75,6 +75,7 @@ import {
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
+  flamingSphereAreaFill,
   notTakenFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -94,6 +95,16 @@ import {
   snapshotBattle,
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
+import {
+  actorOf,
+  cast,
+  dice,
+  endTurn as endPlayedTurn,
+  failsAlone,
+  hp,
+  play,
+  who,
+} from "./hunt-areas-table.test-support.ts";
 import { battleMagicActionSaveGatedConditionSupportForUnit } from "./unit-feature-support.ts";
 import {
   featureFailedSaveDamageRollDecisionHoleId,
@@ -745,6 +756,56 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       movementFeet(30),
     );
     expect(turned(fled, zombieId)).toBe(true);
+  });
+
+  // spells.md, "Flaming Sphere": "Any creature that ends its turn within 5 feet of
+  // the sphere makes a Dexterity saving throw".
+  test("asks the save of an area in which the flight ends the turn", () => {
+    const wizardId = combatantId("sphere-wizard");
+    const battle = turnUndeadBattle([
+      who(wizardId, 15, "wizard", ["flaming_sphere"]),
+    ]);
+    const wizardTurn = battleRuntimeSessionForTest({
+      ...battle,
+      state: recordResolvedState(
+        endTurn({
+          state: turnUndead(battle, [failed(zombieId)]),
+          actorId: spellCasterId,
+        }),
+      ),
+    });
+    const zombieTurn = endPlayedTurn(
+      play(wizardTurn, cast(wizardTurn, "flaming_sphere"), {
+        spellAreaChoice: (hole) => flamingSphereAreaFill(hole),
+      }).session,
+    ).session;
+    const { subject } = requireFleeAct(zombieTurn.state);
+
+    const fled = play(zombieTurn, subject, {
+      movement: (hole) =>
+        executeCompelledFleeMovementFill(hole, {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [],
+        }),
+    }).session;
+    const save = discoverBattleActs(fled).find(
+      (act) =>
+        act.subject.tag === "runtimeCommand" &&
+        act.subject.command === "movableZoneSave",
+    );
+    if (save === undefined) throw new Error("Expected the Sphere's save.");
+    const burned = play(fled, save.subject, {
+      savingThrowOutcome: failsAlone(zombieId),
+      rolledDice: (hole) => dice(hole, [1, 1]),
+    }).session;
+
+    expect(actorOf(fled)).toBe(zombieId);
+    expect(() => requireFleeAct(fled.state)).toThrow();
+    expect(
+      resolveBattleSubject({ state: fled.state, subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(hp(burned, zombieId)).toBe(hp(fled, zombieId) - 2);
+    expect(actorOf(burned)).toBe(unseenGhoulId);
   });
 
   test("rejects any other subject", () => {
