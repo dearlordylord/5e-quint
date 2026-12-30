@@ -124,7 +124,9 @@ function spellDamageToCreature(
   | undefined {
   const { casterId, fillSet } = input;
   const target = state.combatants.get(targetId);
+  /* v8 ignore start -- @preserve -- The table lists creatures of this battle, and one that drops leaves it only when the step is complete. */
   if (target === undefined) return undefined;
+  /* v8 ignore stop -- @preserve */
   const { roll, result: reduced } = applySpellDamageReductionFromRolls(
     target,
     damageByTypeWithCurseDamage(
@@ -135,6 +137,7 @@ function spellDamageToCreature(
     fillSet.spellDamageReductionRolls,
   );
   if (reduced.tag === "needsHoles") return reduced;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: the fill set accepts a reduction die only by the identity of its hole, and dice of the wrong size contradict that hole. */
   if (reduced.tag === "invalid")
     return {
       tag: "invalid",
@@ -143,6 +146,7 @@ function spellDamageToCreature(
         "Spell damage reduction roll is only valid for an available target-side damage reduction.",
       ),
     };
+  /* v8 ignore stop -- @preserve */
   const taken = damageTakenByTarget(
     state,
     reduced.target,

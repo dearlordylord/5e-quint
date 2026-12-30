@@ -3,8 +3,10 @@
 // docs/design/battle-execution/experiments/counterexamples/areas/one-roll-several-creatures.md
 import { describe, expect, test } from "vitest";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
 import {
   damageRollFill,
+  resolveBattleSubject,
   spellTargetAllocationFill,
   targetFill,
 } from "./battle-runtime.test-support.ts";
@@ -416,6 +418,38 @@ describe.each(MODES)(
           [28, 36],
         ]);
       }
+    });
+
+    test("an answer that no damage asks for is refused", () => {
+      const session = nextTurnOf(
+        holding(nextTurnOf(warded({}, {}, { a: ["bless"] }), A), "bless", {
+          spellTargetList: (hole) => spellTargetListFill(hole, A, "bless", [A]),
+        }),
+        W,
+      );
+      const { asked } = run(burningHands, session, A_FIRST, {
+        concentrationSavingThrow: keeps,
+      });
+      const [area, roll] = asked;
+      const [own, shared] = asked.filter(
+        ({ kind }) => kind === "concentrationSavingThrow",
+      );
+      if (area?.kind !== "savingThrowOutcome" || !roll || !own || !shared)
+        throw new Error("Expected the area, its roll and two saves.");
+      const fills = [allFail(W, ...A_FIRST)(area), dice(roll, [3, 3, 2])];
+      const answeredWith = (...saves: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: session.state,
+          subject: cast(session, "burning_hands"),
+          fills: [...fills, ...saves],
+        });
+
+      expect(answeredWith(keeps(own), keeps(shared)).tag).toBe("resolved");
+      expect(answeredWith(loses(own)).tag).toBe("resolved");
+      expect(answeredWith(loses(own), keeps(shared))).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
     });
 
     test("a Concentration save is for the damage that the creature takes", () => {

@@ -120,3 +120,11 @@ Knife and Heat Metal never asked for the die of the Resistance cantrip.
 
 Not in the model: Temporary Hit Points, Massive Damage, Reactions, Heat Metal and
 the other spells that a creature can lose. The tests play the first four.
+
+## Seen next to it, and not fixed
+
+Ice Knife's shard hits a creature under the Resistance cantrip for Piercing. The
+Runtime doesn't ask for the 1d4, and the hit deals nothing: 40 Hit Points stay 40
+after a 10, where 40 - (10 - 1d4) is due. Without the cantrip the same hit leaves 30. One run on
+the base showed both. The hit is a damage to one creature, so it isn't part of
+this fix.
