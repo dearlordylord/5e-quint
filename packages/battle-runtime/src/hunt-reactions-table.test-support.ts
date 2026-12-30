@@ -92,6 +92,107 @@ export const castingFacts = (hole: BattleHole): Facts =>
       )
     : [];
 
+type Settled = BattleRuntimeTransactionResult;
+type Pending = Pick<Needs, "transaction" | "resolution">;
+
+/**
+ * Takes what the battle offers now, and what that opens, as far as it needs no
+ * more than a walk of 5 feet: every pass, every report of a Ready trigger and
+ * every readied step or action. The battle may refuse a Reaction that needs
+ * more, but a pass and a reported trigger are complete answers, and nothing it
+ * offers may end in a defect.
+ */
+const offersThatFail = (
+  { resolution: { session, envelope }, transaction }: Pending,
+  path: string,
+): readonly string[] => {
+  const { frontier } = envelope;
+  const take = (
+    what: string,
+    operation: BattleRuntimeTransactionOperation,
+    isComplete: boolean,
+  ): readonly string[] => {
+    const result: Settled = settleBattleRuntimeTransaction({
+      session,
+      transaction,
+      operation,
+    });
+    const taken = `${path} > ${what}`;
+    if (result.tag === "defect") return [`${taken}: ${result.issue.tag}`];
+    if (result.tag === "invalid")
+      return isComplete ? [`${taken}: ${result.resolution.message}`] : [];
+    return result.tag === "needsHoles" ? offersThatFail(result, taken) : [];
+  };
+  const reports = discoverBattleActs(session).flatMap(({ subject }) =>
+    subject.tag === "runtimeCommand" && subject.command === "reportReadyTrigger"
+      ? take(
+          `report ${subject.readiedActorId}'s trigger`,
+          { kind: "ordinarySubject", subject, fills: [] },
+          true,
+        )
+      : [],
+  );
+  if (frontier.kind === "holes") {
+    const { replaySubject, holes } = frontier;
+    const [asked, another] = holes;
+    return asked?.kind === "movement" &&
+      another === undefined &&
+      replaySubject.tag === "runtimeCommand" &&
+      replaySubject.command === "releaseReadiedMovement"
+      ? [
+          ...reports,
+          ...take(
+            "step",
+            {
+              kind: "ordinarySubject",
+              subject: replaySubject,
+              fills: [movementFill(asked, { distanceFeet: 5 })],
+            },
+            true,
+          ),
+        ]
+      : reports;
+  }
+  const { choices, decisionHole } = frontier;
+  const passes = [...new Set(choices.map(interruptChoiceResponderId))].flatMap(
+    (responderId) =>
+      take(
+        `${responderId} passes`,
+        {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(decisionHole, {
+            kind: "decline",
+            responderId,
+          }),
+        },
+        true,
+      ),
+  );
+  const releases = choices.flatMap((choice) => {
+    if (choice.kind !== "nestedProcedure") return [];
+    const { command } = choice.subject;
+    if (
+      command !== "releaseReadiedMovement" &&
+      command !== "releaseReadiedAction"
+    )
+      return [];
+    const responderId = interruptChoiceResponderId(choice);
+    return take(
+      `${responderId} takes ${command}`,
+      {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(decisionHole, {
+          kind: "resolve",
+          responderId,
+          choice: { kind: command, fills: [] },
+        }),
+      },
+      true,
+    );
+  });
+  return [...reports, ...passes, ...releases];
+};
+
 export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
   let session = initial;
   let transaction: Transaction = null;
@@ -130,6 +231,9 @@ export function huntTable(initial: BattleRuntimeSession, saved: boolean) {
       session = result.resolution.session;
       transaction = result.transaction;
       frontier = result.resolution.envelope.frontier;
+      const failing = offersThatFail(result, asks());
+      if (failing.length > 0)
+        throw new Error(`Offered, but can't be taken:\n${failing.join("\n")}`);
       if (saved)
         ({ session, transaction } = reopenedCast({
           session,
