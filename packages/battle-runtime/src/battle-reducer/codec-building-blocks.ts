@@ -108,15 +108,13 @@ export const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.brand("PositiveInteger"),
 );
 
-/** The creatures a summoning spell lets its caster choose from. */
-export const SpellCreatureSummoningFormsSchema = Schema.NonEmptyArray(
-  Schema.Struct({
-    formOrdinal: PositiveIntegerSchema,
-    optionId: Schema.optionalKey(Schema.String),
-    creatureType: Schema.Literals(CREATURE_TYPES),
-    size: SizeSchema,
-  }),
-);
+/** One of the creatures a summoning spell lets its caster choose from. */
+export const SPELL_SUMMONING_FORM_FIELDS = {
+  formOrdinal: PositiveIntegerSchema,
+  optionId: Schema.optionalKey(Schema.String),
+  creatureType: Schema.Literals(CREATURE_TYPES),
+  size: SizeSchema,
+};
 
 /** What a reanimating spell makes of each kind of remains. */
 export const SPELL_REANIMATION_FORM_FIELDS = {

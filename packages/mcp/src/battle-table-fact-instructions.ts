@@ -146,6 +146,10 @@ export const DAMAGE_RELATIONSHIP_INSTRUCTION =
 export const ACCOMPANIED_TELEPORTATION_INSTRUCTION =
   "For an accompaniedTeleportation hole, report where the caster teleports: actorId and sourceProcedureRef from the hole, a destinationId of the table's choosing and its distanceFeet, at most hole.maxDistanceFeet, which the caster needn't see. companion is null, or one willing creature of hole.companion.choices with its distanceFromCasterFeet, its own destinationId and that space's distanceFromDestinationFeet from the caster's. arrival is blocked when a creature is in a space one of them would arrive in or objects completely fill it: nobody teleports, the spell damages the caster and the companion, and the next holes ask for the roll and, with a companion, who takes the damage first. The caster is the source of the companion's damage: with a blocked arrival, report the facts that hole.damageTakenReactionRequests asks about the companion in this answer's spatialFacts. Otherwise arrival is clear. After a teleport that takes a creature out of a grapple's range, use Release Grapple. Each magicSuppressionTransit has one entry per active Antimagic Field, and is [] without one.";
 
+/** SRD 5.2.1 spells.md:3943, "Misty Step", and spells.md:2388, "Find Steed", "Fey Step". */
+export const TELEPORT_DESTINATION_INSTRUCTION =
+  "For a teleportDestination hole, copy hole.destinationKind into value.kind: unoccupiedVisibleDestination is a space that the creature can see, and unoccupiedDestination needs no sight.";
+
 /** SRD 5.2.1 "Simultaneous Effects" (ASSUMPTIONS A172). */
 export const SIMULTANEOUS_DAMAGE_ORDER_INSTRUCTION =
   "For a simultaneousDamageOrder hole, one effect damages every creature in hole.damagedIds at the same time, and the player of hole.actorId, whose turn it is, decides who takes the damage first: value.damagedIds lists them all once, in that order. The order can matter, for example when the damage ends a Warding Bond between them.";
@@ -160,6 +164,21 @@ export const DAMAGE_REACTION_INSTRUCTIONS = [
 /** SRD 5.2.1 "Phantasmal Force" (ASSUMPTIONS A207). */
 export const PHANTASM_REACH_INSTRUCTION =
   "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. A phantasm that is harmless or too far away can't deal damage: the fill is refused, and cancel_battle_action drops the act.";
+
+/** The casting of SRD 5.2.1 "Major Image" (ASSUMPTIONS A218). */
+export const ILLUSORY_IMAGE_SPOT_INSTRUCTION =
+  "When a spellAreaChoice hole's area.kind is visibleSpotCube, an image appears that fits in a Cube with sides of area.sideFeet: value is {kind: illusoryImage, areaId, casterSightFacts}, with an areaId of the table's choosing that no other image has, and the caster's view of the spot, whose distanceFeet is at most area.rangeFeet.";
+
+/** The move of its image. */
+export const ILLUSORY_IMAGE_MOVE_INSTRUCTION =
+  "When a hole has illusoryImageMoveRequest, the caster moves its image: copy it into spatialFacts with two more fields, imageDistanceFeet, how far the image is from the caster now, and newSpotDistanceFeet, how far its new spot is from the caster. If either is beyond the spell's range the fill is refused, and cancel_battle_action drops the act.";
+
+/** What fill_battle_hole says about illusions. */
+export const ILLUSION_INSTRUCTIONS = [
+  PHANTASM_REACH_INSTRUCTION,
+  ILLUSORY_IMAGE_SPOT_INSTRUCTION,
+  ILLUSORY_IMAGE_MOVE_INSTRUCTION,
+] as const;
 
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
@@ -187,6 +206,12 @@ export const IMPOSSIBLE_REACTION_INSTRUCTIONS = [
 export const ETHEREAL_PHASE_INSTRUCTION =
   "When hole.turnEndEtherealPhase is present, a roll of roll.phasesOnAtLeast or higher takes the creature to the Ethereal Plane until the start of its next turn, or until the spell ends if that comes first. From there it sees the plane it left, in shades of gray, no farther than 60 feet. The table places it when it returns: in an unoccupied space of its choice that it can see within 10 feet of the space it left, or, if there is none, in the nearest unoccupied space.";
 
+/** What fill_battle_hole says about where a creature that leaves its space arrives. */
+export const ARRIVAL_INSTRUCTIONS = [
+  ETHEREAL_PHASE_INSTRUCTION,
+  TELEPORT_DESTINATION_INSTRUCTION,
+] as const;
+
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =
   "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}; for a familiar's touch, casterId is the ownerId of its targetSpatialFactRequest. Without it the first two refuse the target, and with the last it makes a saving throw.";
@@ -207,11 +232,16 @@ export const SPHERE_TARGETS_INSTRUCTION =
 export const SPELL_ADDRESSEE_INSTRUCTION =
   "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, and what they suggest must sound achievable and not obviously deal damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
 
-/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, or one that hears the caster. */
+/** SRD 5.2.1 "Faithful Hound" (ASSUMPTIONS A219). */
+export const SOURCE_TURN_STRIKE_INSTRUCTION =
+  "For a persistentAreaSourceTurnStrike hole, value is {kind: strikesEnemyWithinReach, targetId} with one of candidateTargetIds that is an enemy of the caster within reachFeet of what the spell put in areaId; {kind: noEnemyWithinReach} when there is none, or when it is inside an Antimagic Field's aura; or {kind: casterTooFarAway} when the caster is more than endsBeyondCasterFeet from it, or was at any time since the casting. Check that one first, as it ends the spell whoever is near. It strikes whenever an enemy is within reach, and the caster chooses between several.";
+
+/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, one that hears the caster, or one that a spell's hound bites. */
 export const CHOSEN_CREATURES_INSTRUCTIONS: readonly string[] = [
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPHERE_TARGETS_INSTRUCTION,
   SPELL_ADDRESSEE_INSTRUCTION,
+  SOURCE_TURN_STRIKE_INSTRUCTION,
 ];
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
@@ -236,9 +266,9 @@ export const REANIMATED_CREATURES_INSTRUCTION =
 export const SUMMONED_CREATURE_ORDERS_INSTRUCTION =
   "For a summonedCreatureOrders hole, a creature gives orders to creatures that its spell made. value.creatures names each one that gets them, from hole.creatureChoices, with distanceFeet, its distance from the creature that gives them, at most the choice's withinFeet. value.orders is nextTurn for what they do on their next turn alone, or untilComplete for a general order that stands until another replaces it. They replace earlier orders. A creature without orders Dodges on its turn and moves only to avoid harm.";
 
-/** SRD 5.2.1 "Find Steed" and "Giant Insect". */
+/** SRD 5.2.1 "Find Steed", "Giant Insect" and "Phantom Steed". */
 export const SUMMONED_CREATURE_INSTRUCTION =
-  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses; a form's optionId is the spell's name for that choice. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. With requiresCasterSight, value.casterSightFacts has the same distanceFeet. The creature then has its own turn, directly after its caster's.";
+  "For a summonedCreaturePlacement hole, a spell brings a creature into the battle. value.combatantId is a new combatant id of the table's choosing, that no creature in the battle has; only a creature that the same caster's spell replaces can pass its id on. value.formOrdinal is the formOrdinal of one of hole.forms, as the caster chooses; a form's optionId is the spell's name for that choice. value.positionId names the unoccupied space it appears in, value.distanceFeet is that space's distance from the caster, at most hole.rangeFeet, and value.occupancy is unoccupied. With requiresCasterSight, value.casterSightFacts has the same distanceFeet. When the form has an initiativeModifier, the creature rolls an Initiative of its own: send the d20 without the modifier as value.initiativeD20. Without one, leave initiativeD20 out: its turn comes directly after its caster's.";
 
 /** SRD 5.2.1 "Daylight" (ASSUMPTIONS A168). */
 export const SUNLIGHT_AREA_INSTRUCTION =

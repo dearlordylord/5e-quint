@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "../active-effect/assumed-form.ts";
 import { reactionCommandsForResponder } from "./reaction-command.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
@@ -15,6 +16,7 @@ import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import { CombatantId, battleReplayStackDepth } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { soundlessAreas } from "./soundless-area.ts";
+import { illusoryImages } from "./illusory-image.ts";
 import {
   creaturesSeenInsideWard,
   creatureTypeWardedAreas,
@@ -136,6 +138,12 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       areaId: area.areaId,
       insideIds: area.insideIds,
     })),
+    illusoryImages: illusoryImages(state).map((image) => ({
+      sourceCombatantId: image.sourceCombatantId,
+      effectRef: image.effectRef,
+      areaId: image.areaId,
+      discernedByIds: image.discernedByIds,
+    })),
   };
   return { snapshot };
 }
@@ -213,14 +221,16 @@ function presentFamiliarSnapshotFacts(
   familiarId: CombatantId,
 ) {
   const combatant = state.combatants.get(familiarId);
-  if (combatant?.origin.kind !== "statBlock") {
+  const origin =
+    combatant === undefined ? undefined : trueFormOrigin(combatant);
+  if (combatant === undefined || origin?.kind !== "statBlock") {
     throw new Error(
       "Present spawned-companion snapshot requires a Stat Block combatant.",
     );
   }
   return {
     initiative: combatant.initiative,
-    resolvedStatBlockId: combatant.origin.statBlockId,
+    resolvedStatBlockId: origin.statBlockId,
   };
 }
 

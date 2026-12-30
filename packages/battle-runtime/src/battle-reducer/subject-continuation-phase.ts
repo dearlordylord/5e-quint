@@ -40,6 +40,7 @@ export function acceptedSubjectReplayEvidence(
   return {
     ...optionalProperty("acceptedAttack", source.acceptedAttack),
     ...optionalProperty("acceptedActSource", source.acceptedActSource),
+    ...optionalProperty("acceptedActForm", source.acceptedActForm),
     ...optionalProperty("acceptedEffectAction", source.acceptedEffectAction),
     ...optionalProperty(
       "acceptedAttackBurstAttack",
@@ -144,6 +145,7 @@ export function stateForSubjectContinuation(
   const {
     acceptedAttack: _previousAttack,
     acceptedActSource: _previousActSource,
+    acceptedActForm: _previousActForm,
     acceptedEffectAction: _previousEffectAction,
     acceptedAttackBurstAttack: _previousAttackBurst,
     acceptedReactionRollReductions: _previousReactionRollReductions,

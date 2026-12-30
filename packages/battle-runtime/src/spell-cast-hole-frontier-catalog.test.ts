@@ -1,4 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { imageFill } from "./illusory-image.test-support.ts";
 import {
   characterLevel,
   PositiveInteger,
@@ -77,7 +78,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("unseen_servant"),
   unitId("arcane_lock"),
   unitId("gentle_repose"),
-  unitId("phantom_steed"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -264,6 +264,14 @@ function catalogFrontierFills(input: {
       });
       continue;
     }
+    if (hole.kind === "spellShapeShiftFormChoice") {
+      fills.push({
+        kind: "spellShapeShiftFormChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0].statBlockId,
+      });
+      continue;
+    }
     if (hole.kind === "abilityChoice") {
       const ability = hole.choices[0];
       if (ability === undefined) return undefined;
@@ -353,7 +361,9 @@ function catalogFrontierFills(input: {
                 : sleetStormAreaFill(hole)
               : input.procedure === "persistentAreaSaveConditionEscape"
                 ? webAreaFill(hole)
-                : undefined;
+                : input.procedure === "illusoryImage"
+                  ? imageFill(hole)
+                  : undefined;
       if (fill === undefined) return undefined;
       fills.push(fill);
       continue;
@@ -671,11 +681,13 @@ describe("spell cast hole frontier catalog", () => {
         "creatureSizeDecrease: [targetChoice] -> [targetChoice]",
         "creatureSizeIncrease: [targetChoice] -> [targetChoice]",
         "creatureTypeProtection: [targetChoice] -> [targetChoice]",
+        "curseRemoval: [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice]",
         "directCondition: [spellTargetList] -> [spellTargetList]",
         "directionalPersistentArea: [savingThrowOutcome] -> [savingThrowOutcome]",
         "enclosingBarrier: [targetChoice] -> [targetChoice]",
         "fixedCostMovementReplacement: [spellTargetList] -> [spellTargetList]",
         "grantedAreaSaveDamageAction: [spellTargetList, damageTypeChoice] -> [spellTargetList]",
+        "illusoryImage: [spellAreaChoice] -> [spellAreaChoice]",
         "magicalDarknessPointOrigin: [spellAreaChoice] -> [spellAreaChoice]",
         "meleeHitRetaliatoryDamage: [damageTypeChoice] -> [damageTypeChoice]",
         "mistCloudForm: [spellTargetList] -> [spellTargetList]",
@@ -762,11 +774,13 @@ describe("spell cast hole frontier catalog", () => {
         "creatureSizeDecrease: [targetChoice] => [targetChoice] -> resolved",
         "creatureSizeIncrease: [targetChoice] => [targetChoice] -> resolved",
         "creatureTypeProtection: [targetChoice] => [targetChoice] -> resolved",
+        "curseRemoval: [targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> resolved",
         "directCondition: [spellTargetList] => [spellTargetList] -> resolved",
         "directionalPersistentArea: [savingThrowOutcome] => [savingThrowOutcome] -> resolved",
         "enclosingBarrier: [targetChoice] => [targetChoice] -> resolved",
         "fixedCostMovementReplacement: [spellTargetList] => [spellTargetList] -> resolved",
         "grantedAreaSaveDamageAction: [spellTargetList, damageTypeChoice] => [spellTargetList] -> [damageTypeChoice] -> resolved",
+        "illusoryImage: [spellAreaChoice] => [spellAreaChoice] -> resolved",
         "magicalDarknessPointOrigin: [spellAreaChoice] => [spellAreaChoice] -> unsupported",
         "meleeHitRetaliatoryDamage: [damageTypeChoice] => [damageTypeChoice] -> resolved",
         "mistCloudForm: [spellTargetList] => [spellTargetList] -> resolved",

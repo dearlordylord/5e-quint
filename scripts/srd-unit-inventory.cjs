@@ -733,14 +733,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "faithful_hound",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Phantom watchdog placement, password barking, Truesight detection, caster-distance expiry, start-turn enemy bite saves, and Magic Action movement require a future placed watchdog occurrence owner plus table/spatial detection facts.",
-    },
-  ],
-  [
     "hallucinatory_terrain",
     {
       kind: missingAuthoredRuntimeClosureKind,

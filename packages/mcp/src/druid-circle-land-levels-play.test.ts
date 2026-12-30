@@ -45,11 +45,7 @@ const ROWS = {
   ],
 } as const;
 /** The Circle Spells that no battle can cast. */
-const OUTSIDE_BATTLE: readonly string[] = [
-  "wall_of_stone",
-  "tree_stride",
-  "polymorph",
-];
+const OUTSIDE_BATTLE: readonly string[] = ["wall_of_stone", "tree_stride"];
 const FORMS = [
   "rat",
   "riding_horse",

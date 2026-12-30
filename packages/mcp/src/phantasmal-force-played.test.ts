@@ -32,6 +32,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
+import { cancelsAction } from "./cancelled-action.test-support.ts";
 
 const COMMON = ["background_soldier", "species_human", "option_b"];
 const SPELLS = ["phantasmal_force", "shield", "dispel_magic"];
@@ -202,27 +203,6 @@ const ASKED_ONCE = "State once whether the phantasm is dangerous";
 const saysNothing: Answer = (hole) =>
   hole.kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined;
 
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.Struct({
-        tool: Schema.Literal("cancel_battle_action"),
-        arguments: JsonSchema,
-      }),
-    }),
-  }),
-});
-
-/** The table calls off the act whose question is open. */
-async function callsOff(table: Table): Promise<void> {
-  const { json } = await table.call("read_battle_state", {});
-  const { tool, arguments: args } =
-    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
-      .actionCancellation;
-  const { refused, text } = await table.call(tool, args);
-  expect(refused, text).toBe(false);
-}
-
 describe.each(SURFACES)(
   "Phantasmal Force played on the %s surface",
   (surface) => {
@@ -376,7 +356,7 @@ describe.each(SURFACES)(
           ]),
           "within range that the caster can see",
         );
-        await callsOff(table);
+        await cancelsAction(table);
         await castsPhantasmAt(table, OGRE);
 
         const before = await labels(table);
@@ -409,7 +389,7 @@ describe.each(SURFACES)(
           "filled die roll 9 is outside d8",
           "rolledDice",
         );
-        await callsOff(table);
+        await cancelsAction(table);
         expect(await labels(table)).toEqual(before);
         await table.endTurn();
 
@@ -422,7 +402,7 @@ describe.each(SURFACES)(
           ]),
         ).rejects.toThrow("less than or equal to 20");
         // The check comes with the act, so a regular host has taken nothing.
-        if (surface === "chatgpt") await callsOff(table);
+        if (surface === "chatgpt") await cancelsAction(table);
         expect(await labels(table)).toContain(STUDY);
         await table.endTurn();
         await table.act(named("End Concentration"), []);

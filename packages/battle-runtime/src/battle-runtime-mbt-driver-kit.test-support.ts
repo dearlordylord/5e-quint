@@ -11557,11 +11557,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.when({ kind: "movement" }, () => {
           throw new Error("Battle runtime MBT does not model movement holes.");
         }),
-        Match.when({ kind: "persistentAreaSourceTurnTranslation" }, () => {
-          throw new Error(
-            "Generic battle runtime MBT leaves Cloudkill movement to its focused witness.",
-          );
-        }),
+        Match.whenOr(
+          { kind: "persistentAreaSourceTurnTranslation" },
+          { kind: "persistentAreaSourceTurnStrike" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves what a spell does at the start of its caster's turn to its focused witness.",
+            );
+          },
+        ),
         Match.whenOr(
           { kind: "endTurnOccurrenceOrder" },
           { kind: "selfRestorationChoice" },
@@ -11688,10 +11692,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.whenOr(
           { kind: "simultaneousEffectOrder" },
           { kind: "spellCurseChoice" },
+          { kind: "spellShapeShiftFormChoice" },
           { kind: "frightenedSourceSight" },
           () => {
             throw new Error(
-              "Generic battle runtime MBT leaves simultaneous effect order, curse choices, and Frightened source sight facts to their focused witnesses.",
+              "Generic battle runtime MBT leaves simultaneous effect order, curse and Beast form choices, and Frightened source sight facts to their focused witnesses.",
             );
           },
         ),

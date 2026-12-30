@@ -28,7 +28,7 @@ import type {
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderTransferState,
   SpellCurse,
-  SpellCurseExpiration,
+  SpellSlotDurationExpiration,
   SpellCurseDamageRider,
   SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
@@ -96,19 +96,26 @@ export const SpellCurseSchema = exactSchema<SpellCurse>()(
   ]),
 );
 
-export const SpellCurseExpirationSchema = exactSchema<SpellCurseExpiration>()(
-  Schema.Union([
-    ConcentrationBattleActiveEffectExpirationSchema,
-    DurationBattleActiveEffectExpirationSchema,
-    Schema.Struct({ kind: Schema.Literal("untilDispelled") }),
-  ]),
-);
+export const SpellSlotDurationExpirationSchema =
+  exactSchema<SpellSlotDurationExpiration>()(
+    Schema.Union([
+      ConcentrationBattleActiveEffectExpirationSchema,
+      DurationBattleActiveEffectExpirationSchema,
+      Schema.Struct({ kind: Schema.Literal("untilDispelled") }),
+    ]),
+  );
 
 /** The fields of what a phantasm lets its target and its caster do. */
 export const SpellPhantasmFactsFields = {
   disbeliefCheck: Schema.Struct({ ability: AbilitySchema, skill: SkillSchema }),
   damage: Schema.Struct({ expr: DiceExprSchema, damageType: DamageTypeSchema }),
   damageWithinFeet: MovementFeet,
+};
+
+/** The fields of what an illusory image lets creatures do. */
+export const SpellIllusoryImageFactsFields = {
+  disbeliefCheck: Schema.Struct({ ability: AbilitySchema, skill: SkillSchema }),
+  rangeFeet: MovementFeet,
 };
 
 export const MarkedDamageRiderTransferStateSchema =
@@ -209,6 +216,7 @@ export type SpellMarkedDamageRiderTemplate = {
     readonly damageType: DamageType;
   };
   readonly expiresAt: BattleActiveEffectExpiration;
+  readonly isCurse?: true;
 };
 
 const SpellMarkedDamageRiderMechanicalFields = {
@@ -222,6 +230,7 @@ const SpellMarkedDamageRiderMechanicalFields = {
     damageType: DamageTypeSchema,
   }),
   expiresAt: BattleActiveEffectExpirationSchema,
+  isCurse: Schema.optionalKey(Schema.Literal(true)),
 };
 
 export const SpellMarkedDamageRiderTemplateSchema =

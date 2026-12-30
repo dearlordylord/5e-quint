@@ -7,6 +7,7 @@
 import type { HandUse } from "@dnd/shared/types";
 import type { BattleActiveEffect } from "./types.ts";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
+import { spellShapeShiftedFormEffect } from "./assumed-form.ts";
 import { battleCreatureWithActiveEffects } from "./condition-ledger.ts";
 
 export type ShapeShiftOwnerActiveEffect = Extract<
@@ -110,4 +111,36 @@ export function battleCreatureWithSpellActiveEffects(
   return battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects(
     battleCreatureWithActiveEffects(combatant, exclusiveActiveEffects),
   );
+}
+
+/**
+ * The creature that this damage reaches. Damage that takes the last of its
+ * Temporary Hit Points ends its form, so what is left of the damage falls on
+ * the creature in its true form (ASSUMPTIONS.md A221). If it cast the spell on
+ * itself, it has nothing left to concentrate on.
+ */
+export function creatureTakingDamage(
+  creature: BattleCreatureState,
+  damageAmount: number,
+): BattleCreatureState {
+  const damage = Math.floor(damageAmount);
+  const form = spellShapeShiftedFormEffect(creature);
+  if (
+    creature.trueForm === undefined ||
+    form === undefined ||
+    damage <= 0 ||
+    damage < Number(creature.tempHp)
+  )
+    return creature;
+  return {
+    ...battleCreatureWithSpellActiveEffects(
+      creature,
+      creature.activeEffects.filter((effect) => effect !== form),
+    ),
+    tempHp: creature.tempHp,
+    concentration:
+      form.sourceCombatantId === creature.combatantId
+        ? null
+        : creature.concentration,
+  };
 }

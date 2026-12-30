@@ -136,6 +136,8 @@ import type {
   BattleAttackDamageDispositionHole,
   BattleCreatureState,
   BattleConcentrationSavingThrowHole,
+  BattlePersistentAreaSourceTurnStrikeFill,
+  BattlePersistentAreaSourceTurnStrikeHole,
   BattlePersistentAreaSourceTurnTranslationHole,
   BattleRolledDiceFill,
   BattleRolledTurnBehaviorRollHole,
@@ -258,6 +260,7 @@ import {
   sharedDamageDispositions,
 } from "./shared-damage-disposition.ts";
 import { creatureHeadsAtTurnStart } from "./multiple-heads.ts";
+import { creatureWithTrueFormTurnStarted } from "./spell-shape-shift.ts";
 import {
   activeDruidWildShape,
   refreshActiveDruidWildShapeStartTurnExecution,
@@ -273,11 +276,20 @@ import {
   type SaveGatedConditionDamageOccurrenceKey,
 } from "./staged-condition-repeat-save.ts";
 import {
-  persistentAreaSourceTurnTranslationSavingThrowHoleId,
-  resolveTranslatingPersistentAreaMovementSaveDamageSequence,
+  battleWithoutSourceTurnStriker,
+  sourceTurnStrikeFillIssue,
+  sourceTurnStrikeHole,
+  sourceTurnStrikeHoleKey,
+  sourceTurnStrikers,
+  type SourceTurnStriker,
+} from "./source-turn-strike.ts";
+import {
+  startTurnPersistentAreaSavingThrowHoleId,
+  resolveStartTurnSaveDamageSequence,
   type TranslatingPersistentAreaAreaHazardEffect,
+  type StartTurnPersistentAreaSaveDamageRequest,
   type TranslatingPersistentAreaMovementSaveDamageRequest,
-  type TranslatingPersistentAreaMovementSaveDamageSequenceResult,
+  type StartTurnSaveDamageSequenceResult,
 } from "./persistent-area-save-damage.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import {
@@ -338,6 +350,7 @@ import {
   resetAllCasterMoveRepositionPersistentAreasForTurn,
   resetAllTranslatingPersistentAreaSavedThisTurn,
   resetAllOriginAttachedPersistentAreaSavedThisTurn,
+  resetAllSourceTurnStrikesForTurn,
   resetAllStationaryPersistentAreaSavedThisTurn,
   resetAllSpatialManifestationPersistentAreaSavedThisTurn,
   resetAllMovablePersistentAreaSavedThisTurn,
@@ -528,6 +541,10 @@ type StartTurnOccurrenceHandle =
   | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly movement: TranslatingPersistentAreaStartTurnMovement;
+    }
+  | {
+      readonly kind: "persistentAreaSourceTurnStrike";
+      readonly striker: SourceTurnStriker;
     };
 
 function startTurnOccurrenceOption(
@@ -535,13 +552,14 @@ function startTurnOccurrenceOption(
   identity: Readonly<Record<string, string>>,
   label: string,
 ): StartTurnOccurrenceOption {
-  return {
-    occurrenceId: battleStartTurnOccurrenceId(
-      JSON.stringify({ kind, ...identity }),
-    ),
-    kind,
-    label,
-  };
+  return { occurrenceId: startTurnOccurrenceId(kind, identity), kind, label };
+}
+
+function startTurnOccurrenceId(
+  kind: StartTurnOccurrenceOption["kind"],
+  identity: Readonly<Record<string, string>>,
+): StartTurnOccurrenceOption["occurrenceId"] {
+  return battleStartTurnOccurrenceId(JSON.stringify({ kind, ...identity }));
 }
 
 function persistentAreaSourceTurnTranslationOccurrenceOption(
@@ -554,6 +572,30 @@ function persistentAreaSourceTurnTranslationOccurrenceOption(
     },
     "Move TranslatingPersistentArea",
   );
+}
+
+// The id the table gave the area tells two castings of one spell apart.
+function sourceTurnStrikeOccurrenceOption({
+  effectRef,
+  areaId,
+}: SourceTurnStriker["effect"]): StartTurnOccurrenceOption {
+  return startTurnOccurrenceOption(
+    "persistentAreaSourceTurnStrike",
+    { effectRef },
+    `Strike an enemy near what a spell put in a space (${areaId})`,
+  );
+}
+
+/** The occurrence a save and damage at the start of a turn belongs to. */
+function startTurnSaveDamageOccurrence({
+  kind: childKind,
+  effectRef,
+}: BattleStartTurnOccurrenceSequenceCheckpoint["child"]): StartTurnOccurrenceProjection {
+  const kind =
+    childKind === "persistentAreaStrikeSaveDamage"
+      ? "persistentAreaSourceTurnStrike"
+      : "persistentAreaSourceTurnTranslation";
+  return { kind, occurrenceId: startTurnOccurrenceId(kind, { effectRef }) };
 }
 
 function spellCurseTurnStartSaveOccurrenceOption(
@@ -642,6 +684,9 @@ function startTurnOccurrenceOptionForHandle(
       ({ movement }) =>
         persistentAreaSourceTurnTranslationOccurrenceOption(movement.effect),
     ),
+    Match.when({ kind: "persistentAreaSourceTurnStrike" }, ({ striker }) =>
+      sourceTurnStrikeOccurrenceOption(striker.effect),
+    ),
     Match.exhaustive,
   );
 }
@@ -719,6 +764,12 @@ function startTurnOccurrenceHandlesForState(
         movement,
       }),
     ),
+    ...sourceTurnStrikers(state, actorId).map(
+      (striker): StartTurnOccurrenceHandle => ({
+        kind: "persistentAreaSourceTurnStrike",
+        striker,
+      }),
+    ),
   ];
 }
 
@@ -747,6 +798,18 @@ type TranslatingPersistentAreaMovementFill = Extract<
   BattleFill,
   { readonly kind: "persistentAreaSourceTurnTranslation" }
 >;
+
+/** What the table says of an area or a manifestation at the start of a turn. */
+type StartTurnAreaFill =
+  | TranslatingPersistentAreaMovementFill
+  | BattlePersistentAreaSourceTurnStrikeFill;
+
+function isStartTurnAreaFill(fill: BattleFill): fill is StartTurnAreaFill {
+  return (
+    fill.kind === "persistentAreaSourceTurnTranslation" ||
+    fill.kind === "persistentAreaSourceTurnStrike"
+  );
+}
 
 type TranslatingPersistentAreaMovementBoundary = {
   readonly effect: TranslatingPersistentAreaAreaHazardEffect;
@@ -830,6 +893,7 @@ function persistentAreaSourceTurnTranslationSaveDamageRequests(
 ): readonly TranslatingPersistentAreaMovementSaveDamageRequest[] {
   return requests.flatMap(({ effect, fill }) => {
     return fill.value.affectedCombatantIdsInResolutionOrder.map((targetId) => ({
+      kind: "translation" as const,
       effect,
       subject: persistentAreaSourceTurnTranslationSaveSubject(
         targetId,
@@ -850,23 +914,35 @@ function persistentAreaSourceTurnTranslationCheckpointMatchesRequest(
   );
 }
 
-function completeTranslatingPersistentAreaMovementSequenceResume(
-  state: BattleState,
-  fills: readonly BattleFill[],
-  checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
-  parent: ReplayParentContinuation,
-  previouslyAcceptedHoleIds: readonly BattleHoleId[],
-): BattleResolutionResult {
-  return resolveStartTurnOccurrenceSuffixAfterMovement({
-    state,
-    fills,
-    checkpoint,
-    parent,
-    previouslyAcceptedHoleIds,
-  });
+/** The table's answer that the checkpoint's save and damage come from. */
+function checkpointAreaFillIdentity({
+  child,
+  sourceTurn,
+}: BattleStartTurnOccurrenceSequenceCheckpoint): EndTurnFillIdentity {
+  return child.kind === "persistentAreaStrikeSaveDamage"
+    ? {
+        kind: "persistentAreaSourceTurnStrike",
+        holeId: holeId(sourceTurnStrikeHoleKey(sourceTurn, child.effectRef)),
+      }
+    : {
+        kind: "persistentAreaSourceTurnTranslation",
+        holeId: holeId(
+          translatingPersistentAreaStartTurnMovementHoleKey(
+            sourceTurn,
+            child.effectRef,
+          ),
+        ),
+      };
 }
 
-function resolveStartTurnOccurrenceSuffixAfterMovement(input: {
+/**
+ * The rest of a start of a turn after a Reaction interrupted one of its saves.
+ * `checkpointState` is the state the Reaction left, which every answer
+ * resumes from, so a later question is asked against it: `state`, where the
+ * interrupted damage has landed, would take that damage again.
+ */
+function resolveStartTurnOccurrenceSuffix(input: {
+  readonly checkpointState: BattleState;
   readonly state: BattleState;
   readonly fills: readonly BattleFill[];
   readonly checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint;
@@ -878,6 +954,12 @@ function resolveStartTurnOccurrenceSuffixAfterMovement(input: {
   if (retainedSequence.tag === "invalid") return retainedSequence.result;
   const completedPrefix = validateCompletedStartTurnPrefix(input);
   if (completedPrefix.tag === "invalid") return completedPrefix.result;
+  const checkpointAreaFill = checkpointAreaFillIdentity(checkpoint);
+  const acceptedPrefixIds: ReadonlySet<BattleHoleId> = new Set([
+    ...completedPrefix.value,
+    checkpointAreaFill.holeId,
+    ...input.previouslyAcceptedHoleIds,
+  ]);
   const suffix = resolveOrderedStartTurnOccurrences({
     state: input.state,
     subject: input.parent.subject,
@@ -891,24 +973,17 @@ function resolveStartTurnOccurrenceSuffixAfterMovement(input: {
     ),
     context: {
       kind: "replay",
-      previouslyAcceptedMovementFillHoleIds: [
-        holeId(
-          translatingPersistentAreaStartTurnMovementHoleKey(
-            checkpoint.sourceTurn,
-            checkpoint.child.effectRef,
-          ),
-        ),
-      ],
+      resultState: input.checkpointState,
+      sequence: checkpoint.sequence,
+      acceptedPrefixFills: input.fills.filter(({ holeId: answeredHoleId }) =>
+        acceptedPrefixIds.has(answeredHoleId),
+      ),
     },
     fills: input.fills,
     parent: input.parent,
   });
   if (suffix.tag === "result") return suffix.result;
   const retainedOrderIds = retainedSequence.value.orderHoleIds;
-  const acceptedRetainedPrefixIds = new Set<BattleHoleId>([
-    ...input.previouslyAcceptedHoleIds,
-    ...completedPrefix.value,
-  ]);
   if (
     input.fills.some((fill) => {
       if (!isEndTurnFillKind(fill.kind)) return false;
@@ -916,7 +991,7 @@ function resolveStartTurnOccurrenceSuffixAfterMovement(input: {
         return fill.kind !== "startTurnOccurrenceOrder";
       return (
         !suffix.acceptedFills.some(acceptsEndTurnFill(fill)) &&
-        !acceptedRetainedPrefixIds.has(fill.holeId)
+        !acceptedPrefixIds.has(fill.holeId)
       );
     })
   ) {
@@ -967,8 +1042,7 @@ function validateRetainedStartTurnSequence(input: {
     Match.when({ kind: "single" }, ({ occurrenceId }) => {
       if (
         occurrenceId !==
-          persistentAreaSourceTurnTranslationOccurrenceOption(checkpoint.child)
-            .occurrenceId ||
+          startTurnSaveDamageOccurrence(checkpoint.child).occurrenceId ||
         orderFills.length > 0
       ) {
         return {
@@ -1029,10 +1103,9 @@ function validateRetainedStartTurnSequence(input: {
     Match.exhaustive,
   );
   if (sequence.tag === "invalid") return sequence;
-  const currentOccurrenceId =
-    persistentAreaSourceTurnTranslationOccurrenceOption(
-      checkpoint.child,
-    ).occurrenceId;
+  const currentOccurrenceId = startTurnSaveDamageOccurrence(
+    checkpoint.child,
+  ).occurrenceId;
   const currentIndex =
     sequence.value.occurrenceIds.indexOf(currentOccurrenceId);
   if (currentIndex === -1) {
@@ -1099,19 +1172,118 @@ function validateCompletedStartTurnPrefix(input: {
   }
   return { tag: "valid", value: completedPrefixHoleIds };
 }
-function resolveTranslatingPersistentAreaMovementSequenceResume(input: {
+function resolveStartTurnSaveDamageResume(input: {
   readonly resolution: EndTurnResolutionInput;
   readonly parent: ReplayParentContinuation;
   readonly checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint;
 }): BattleResolutionResult {
   const { checkpoint, resolution } = input;
-  const sourceTurnIssue =
-    persistentAreaSourceTurnTranslationResumeSourceTurnIssue(
-      resolution.state,
-      checkpoint,
-    );
+  const sourceTurnIssue = startTurnSaveDamageResumeTurnIssue(
+    resolution.state,
+    checkpoint,
+  );
   if (sourceTurnIssue !== null) return sourceTurnIssue;
 
+  const pending =
+    checkpoint.child.kind === "persistentAreaStrikeSaveDamage"
+      ? pendingSourceTurnStrikeResume(resolution, checkpoint)
+      : pendingTranslatingPersistentAreaMovementResume(resolution, checkpoint);
+  if (pending.tag === "invalid") return pending.result;
+  if (pending.tag === "complete") {
+    return resolveStartTurnOccurrenceSuffix({
+      checkpointState: resolution.state,
+      state: resolution.state,
+      fills: resolution.fills,
+      checkpoint,
+      parent: input.parent,
+      previouslyAcceptedHoleIds: [
+        startTurnPersistentAreaSavingThrowHoleId(checkpoint),
+      ],
+    });
+  }
+  const resumed = resolveStartTurnSaveDamageSequence({
+    advancedState: resolution.state,
+    parent: input.parent,
+    requests: pending.requests,
+    turnBoundaryRequest: {
+      occurrence: startTurnSaveDamageOccurrence(checkpoint.child),
+    },
+    replayPlan: startTurnSaveDamageResumeReplayPlan(
+      checkpoint,
+      pending.checkpointRequestPending,
+    ),
+  });
+  if (resumed.tag === "result") {
+    return resumed.result;
+  }
+  return resolveStartTurnOccurrenceSuffix({
+    checkpointState: resolution.state,
+    state: resumed.state,
+    fills: resolution.fills,
+    checkpoint,
+    parent: input.parent,
+    previouslyAcceptedHoleIds: [
+      ...resumed.saveHoleIds,
+      ...resumed.damageHoleIds,
+      ...resumed.concentrationHoleIds,
+      ...resumed.dispositionHoleIds,
+      ...resumed.damageRepeatSaveHoleIds,
+    ],
+  });
+}
+
+/** The saves and damage a resumed start of a turn still has to resolve. */
+type StartTurnSaveDamageResume =
+  | { readonly tag: "complete" }
+  | { readonly tag: "invalid"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "pending";
+      readonly requests: readonly StartTurnPersistentAreaSaveDamageRequest[];
+      readonly checkpointRequestPending: boolean;
+    };
+
+// A strike is one save against one creature, so a Reaction to its failure
+// resumes that save, unless the Reaction ended the spell.
+function pendingSourceTurnStrikeResume(
+  { state, fills }: EndTurnResolutionInput,
+  checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
+): StartTurnSaveDamageResume {
+  const { child, sourceTurn } = checkpoint;
+  const striker = sourceTurnStrikers(state, sourceTurn.actorId).find(
+    ({ effect }) => effect.effectRef === child.effectRef,
+  );
+  if (striker === undefined) return { tag: "complete" };
+  const strikeHoleId = checkpointAreaFillIdentity(checkpoint).holeId;
+  const strikes = fills.filter(
+    (fill) =>
+      fill.kind === "persistentAreaSourceTurnStrike" &&
+      fill.holeId === strikeHoleId &&
+      fill.value.kind === "strikesEnemyWithinReach" &&
+      fill.value.targetId === child.targetId,
+  );
+  if (strikes.length !== 1) {
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        state,
+        "staleSubject",
+        "A start-of-turn strike's continuation no longer has the creature it struck.",
+      ),
+    };
+  }
+  return {
+    tag: "pending",
+    requests: [
+      { kind: "strike", effect: striker.effect, targetId: child.targetId },
+    ],
+    checkpointRequestPending: true,
+  };
+}
+
+function pendingTranslatingPersistentAreaMovementResume(
+  resolution: EndTurnResolutionInput,
+  checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
+): StartTurnSaveDamageResume {
   const boundaries = translatingPersistentAreaStartTurnMovementEffects(
     resolution.state,
     checkpoint.sourceTurn.actorId,
@@ -1131,24 +1303,19 @@ function resolveTranslatingPersistentAreaMovementSequenceResume(input: {
   const checkpointBoundary = boundaries.find(
     ({ effect }) => effect.effectRef === checkpoint.child.effectRef,
   );
-  if (checkpointBoundary === undefined) {
-    return completeTranslatingPersistentAreaMovementSequenceResume(
-      resolution.state,
-      resolution.fills,
-      checkpoint,
-      input.parent,
-      [persistentAreaSourceTurnTranslationSavingThrowHoleId(checkpoint)],
-    );
-  }
+  if (checkpointBoundary === undefined) return { tag: "complete" };
   const checkpointMovementFills = movementFills.filter(
     (fill) => fill.holeId === checkpointBoundary.hole.holeId,
   );
   if (checkpointMovementFills.length !== 1) {
-    return invalidResult(
-      resolution.state,
-      "staleSubject",
-      "TranslatingPersistentArea movement continuation no longer has its exact movement facts.",
-    );
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        resolution.state,
+        "staleSubject",
+        "TranslatingPersistentArea movement continuation no longer has its exact movement facts.",
+      ),
+    };
   }
   const affectedCombatantIssue =
     persistentAreaSourceTurnTranslationAffectedCombatantIssue(
@@ -1156,13 +1323,16 @@ function resolveTranslatingPersistentAreaMovementSequenceResume(input: {
       checkpointMovementFills,
     );
   if (affectedCombatantIssue !== null) {
-    return invalidResult(
-      resolution.state,
-      "invalidFill",
-      persistentAreaSourceTurnTranslationAffectedCombatantMessage(
-        affectedCombatantIssue,
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        resolution.state,
+        "invalidFill",
+        persistentAreaSourceTurnTranslationAffectedCombatantMessage(
+          affectedCombatantIssue,
+        ),
       ),
-    );
+    };
   }
   const requests = persistentAreaSourceTurnTranslationSaveDamageRequests([
     {
@@ -1175,64 +1345,29 @@ function resolveTranslatingPersistentAreaMovementSequenceResume(input: {
     checkpoint,
     requests,
   });
-  if (pending.tag === "invalid") return pending.result;
-  if (pending.tag === "complete") {
-    return completeTranslatingPersistentAreaMovementSequenceResume(
-      resolution.state,
-      resolution.fills,
-      checkpoint,
-      input.parent,
-      [persistentAreaSourceTurnTranslationSavingThrowHoleId(checkpoint)],
-    );
-  }
-  const checkpointRequestPending =
-    persistentAreaSourceTurnTranslationCheckpointMatchesRequest(
-      checkpoint,
-      pending.firstRequest,
-    );
-  const resumed = resolveTranslatingPersistentAreaMovementSaveDamageSequence({
-    advancedState: resolution.state,
-    parent: input.parent,
-    requests: pending.requests,
-    turnBoundaryRequest: {
-      occurrence: startTurnOccurrenceProjectionForOption(
-        persistentAreaSourceTurnTranslationOccurrenceOption(checkpoint.child),
-      ),
-    },
-    replayPlan: persistentAreaSourceTurnTranslationResumeReplayPlan(
-      checkpoint,
-      checkpointRequestPending,
-    ),
-  });
-  if (resumed.tag === "result") {
-    return resumed.result;
-  }
-  return completeTranslatingPersistentAreaMovementSequenceResume(
-    resumed.state,
-    resolution.fills,
-    checkpoint,
-    input.parent,
-    [
-      ...resumed.saveHoleIds,
-      ...resumed.damageHoleIds,
-      ...resumed.concentrationHoleIds,
-      ...resumed.dispositionHoleIds,
-    ],
-  );
+  return pending.tag === "pending"
+    ? {
+        tag: "pending",
+        requests: pending.requests,
+        checkpointRequestPending:
+          persistentAreaSourceTurnTranslationCheckpointMatchesRequest(
+            checkpoint,
+            pending.firstRequest,
+          ),
+      }
+    : pending;
 }
 
-function persistentAreaSourceTurnTranslationResumeReplayPlan(
+function startTurnSaveDamageResumeReplayPlan(
   checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
   checkpointRequestPending: boolean,
-): Parameters<
-  typeof resolveTranslatingPersistentAreaMovementSaveDamageSequence
->[0]["replayPlan"] {
+): Parameters<typeof resolveStartTurnSaveDamageSequence>[0]["replayPlan"] {
   return checkpointRequestPending
     ? { kind: "advancedPrefixAtCheckpoint", checkpoint }
     : { kind: "advancedPrefixAfterCheckpoint", checkpoint };
 }
 
-function persistentAreaSourceTurnTranslationResumeSourceTurnIssue(
+function startTurnSaveDamageResumeTurnIssue(
   state: BattleState,
   checkpoint: BattleStartTurnOccurrenceSequenceCheckpoint,
 ): BattleResolutionResult | null {
@@ -1619,7 +1754,9 @@ function prepareStartingTurn(state: BattleState): BattleState {
               resetAllMovablePersistentAreaSavedThisTurn(
                 resetAllSpatialManifestationPersistentAreaSavedThisTurn(
                   resetAllCasterMoveRepositionPersistentAreasForTurn(
-                    stateAfterStartTimings.combatants,
+                    resetAllSourceTurnStrikesForTurn(
+                      stateAfterStartTimings.combatants,
+                    ),
                   ),
                 ),
               ),
@@ -4401,11 +4538,7 @@ type OrderedStartTurnOccurrenceSequenceResult =
       readonly tag: "advanced";
       readonly state: BattleState;
       readonly acceptedFills: readonly EndTurnFillIdentity[];
-      readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementSaveHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementDamageHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementConcentrationHoleIds: ReadonlySet<BattleHoleId>;
-      readonly movementDispositionHoleIds: ReadonlySet<BattleHoleId>;
+      readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
     }
   | { readonly tag: "result"; readonly result: BattleResolutionResult };
 
@@ -4426,14 +4559,15 @@ function resolveOrderedStartTurnOccurrences(input: {
       }
     | {
         readonly kind: "replay";
-        readonly previouslyAcceptedMovementFillHoleIds: readonly BattleHoleId[];
+        readonly resultState: BattleState;
+        /** The whole start of the turn's order, not only what is left of it. */
+        readonly sequence: BattleStartTurnOccurrenceSequenceCheckpoint["sequence"];
+        /** The answers taken before what is left of the order. */
+        readonly acceptedPrefixFills: readonly BattleFill[];
       };
 }): OrderedStartTurnOccurrenceSequenceResult {
   const accumulation = orderedStartTurnOccurrenceAccumulation(input);
-  const movementFills = input.fills.filter(
-    (fill): fill is TranslatingPersistentAreaMovementFill =>
-      fill.kind === "persistentAreaSourceTurnTranslation",
-  );
+  const areaFills = input.fills.filter(isStartTurnAreaFill);
   for (const occurrenceId of startTurnOccurrenceTraversalIds(input.traversal)) {
     if (participantIsDead(accumulation.state, input.sourceTurn.actorId)) break;
     const handle = startTurnOccurrenceHandleForId(
@@ -4445,14 +4579,11 @@ function resolveOrderedStartTurnOccurrences(input: {
     const step = resolveOrderedStartTurnOccurrenceHandle({
       input,
       state: accumulation.state,
-      resultState: orderedStartTurnResultState(
-        input.context,
-        accumulation.state,
-      ),
+      resultState: input.context.resultState,
       handle,
-      movementFills,
+      areaFills,
       acceptedFills: accumulation.acceptedFills,
-      matchedMovementFillHoleIds: accumulation.matchedMovementFillHoleIds,
+      matchedAreaFillHoleIds: accumulation.matchedAreaFillHoleIds,
     });
     if (step.tag === "result") return step;
     accumulation.state = step.state;
@@ -4472,36 +4603,27 @@ type OrderedStartTurnOccurrenceAccumulation = {
   tag: "advanced";
   state: BattleState;
   acceptedFills: EndTurnFillIdentity[];
-  matchedMovementFillHoleIds: Set<BattleHoleId>;
-  movementSaveHoleIds: Set<BattleHoleId>;
-  movementDamageHoleIds: Set<BattleHoleId>;
-  movementConcentrationHoleIds: Set<BattleHoleId>;
-  movementDispositionHoleIds: Set<BattleHoleId>;
+  matchedAreaFillHoleIds: Set<BattleHoleId>;
 };
 
 function orderedStartTurnOccurrenceAccumulation(
   input: OrderedStartTurnOccurrenceInput,
 ): OrderedStartTurnOccurrenceAccumulation {
   const acceptedFills: EndTurnFillIdentity[] = [];
-  const matchedMovementFillHoleIds = new Set<BattleHoleId>();
+  const matchedAreaFillHoleIds = new Set<BattleHoleId>();
   if (input.context.kind === "replay") {
-    for (const id of input.context.previouslyAcceptedMovementFillHoleIds) {
-      matchedMovementFillHoleIds.add(id);
-      acceptedFills.push({
-        kind: "persistentAreaSourceTurnTranslation",
-        holeId: id,
-      });
+    for (const fill of input.context.acceptedPrefixFills) {
+      acceptedFills.push(fill);
+      if (isStartTurnAreaFill(fill)) {
+        matchedAreaFillHoleIds.add(fill.holeId);
+      }
     }
   }
   return {
     tag: "advanced",
     state: input.state,
     acceptedFills,
-    matchedMovementFillHoleIds,
-    movementSaveHoleIds: new Set(),
-    movementDamageHoleIds: new Set(),
-    movementConcentrationHoleIds: new Set(),
-    movementDispositionHoleIds: new Set(),
+    matchedAreaFillHoleIds,
   };
 }
 
@@ -4539,13 +4661,6 @@ function startTurnOccurrenceHandleForId(
   );
 }
 
-function orderedStartTurnResultState(
-  context: OrderedStartTurnOccurrenceInput["context"],
-  prefixState: BattleState,
-): BattleState {
-  return context.kind === "replay" ? prefixState : context.resultState;
-}
-
 function ordinaryStartTurnOccurrenceAdvance(
   state: BattleState,
   acceptedFills: readonly EndTurnFillIdentity[] = [],
@@ -4554,11 +4669,7 @@ function ordinaryStartTurnOccurrenceAdvance(
     tag: "advanced",
     state,
     acceptedFills,
-    matchedMovementFillHoleIds: new Set(),
-    movementSaveHoleIds: new Set(),
-    movementDamageHoleIds: new Set(),
-    movementConcentrationHoleIds: new Set(),
-    movementDispositionHoleIds: new Set(),
+    matchedAreaFillHoleIds: new Set(),
   };
 }
 
@@ -4567,9 +4678,9 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
   readonly state: BattleState;
   readonly resultState: BattleState;
   readonly handle: StartTurnOccurrenceHandle;
-  readonly movementFills: readonly TranslatingPersistentAreaMovementFill[];
+  readonly areaFills: readonly StartTurnAreaFill[];
   readonly acceptedFills: readonly EndTurnFillIdentity[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const occurrence = startTurnOccurrenceProjectionForHandle(input.handle);
   return Match.value(input.handle).pipe(
@@ -4655,6 +4766,13 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
       resolveOrderedTranslatingPersistentAreaMovementOccurrence({
         ...input,
         handle,
+        occurrence,
+      }),
+    ),
+    Match.when({ kind: "persistentAreaSourceTurnStrike" }, ({ striker }) =>
+      resolveOrderedSourceTurnStrikeOccurrence({
+        ...input,
+        effectRef: striker.effect.effectRef,
         occurrence,
       }),
     ),
@@ -5364,6 +5482,69 @@ function resolveOrderedSpellTurnStartDamageOccurrence(input: {
     : ordinaryStartTurnOccurrenceAdvance(step.state, step.acceptedFills);
 }
 
+/**
+ * The one answer among those the start of the turn took to its next question
+ * about an area or a manifestation, or the question itself.
+ */
+function startTurnAreaFillForHole<Fill extends StartTurnAreaFill>(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly resultState: BattleState;
+  readonly occurrence: StartTurnOccurrenceProjection;
+  readonly areaFills: readonly StartTurnAreaFill[];
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly hole:
+    | BattlePersistentAreaSourceTurnTranslationHole
+    | BattlePersistentAreaSourceTurnStrikeHole;
+  readonly answers: (fill: StartTurnAreaFill) => fill is Fill;
+}):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "answered"; readonly fill: Fill } {
+  const { hole, resultState } = input;
+  const matchingFills = input.areaFills
+    .filter((fill) => fill.holeId === hole.holeId)
+    .filter(input.answers);
+  const [fill, ...otherFills] = matchingFills;
+  if (fill === undefined) {
+    if (
+      input.areaFills.some(
+        ({ holeId: answeredHoleId }) =>
+          !input.matchedAreaFillHoleIds.has(answeredHoleId),
+      )
+    ) {
+      return {
+        tag: "result",
+        result: invalidResult(
+          resultState,
+          "invalidFill",
+          "A start-of-turn area fill does not match the next ordered occurrence.",
+        ),
+      };
+    }
+    return {
+      tag: "result",
+      result: turnBoundaryNeedsHolesResult({
+        kind: "incomingStartTurnOccurrence",
+        state: resultState,
+        subject: input.input.subject,
+        entry: input.input.entry,
+        sourceTurn: input.input.sourceTurn,
+        occurrence: input.occurrence,
+        holes: [hole],
+      }),
+    };
+  }
+  return otherFills.length === 0
+    ? { tag: "answered", fill }
+    : {
+        tag: "result",
+        result: invalidResult(
+          resultState,
+          "invalidFill",
+          "Start-of-turn area fills must match each ordered occurrence exactly once.",
+        ),
+      };
+}
+
 type OrderedTranslatingPersistentAreaMovementFillStage =
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | { readonly tag: "skipped" }
@@ -5383,8 +5564,8 @@ function resolveOrderedTranslatingPersistentAreaMovementFill(input: {
     StartTurnOccurrenceHandle,
     { readonly kind: "persistentAreaSourceTurnTranslation" }
   >;
-  readonly movementFills: readonly TranslatingPersistentAreaMovementFill[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly areaFills: readonly StartTurnAreaFill[];
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedTranslatingPersistentAreaMovementFillStage {
   const movement = translatingPersistentAreaStartTurnMovementEffects(
     input.state,
@@ -5399,48 +5580,13 @@ function resolveOrderedTranslatingPersistentAreaMovementFill(input: {
     input.input.sourceTurn,
     movement,
   );
-  const matchingFills = input.movementFills.filter(
-    (fill) => fill.holeId === hole.holeId,
-  );
-  if (matchingFills.length === 0) {
-    if (
-      input.movementFills.some(
-        (fill) => !input.matchedMovementFillHoleIds.has(fill.holeId),
-      )
-    ) {
-      return {
-        tag: "result",
-        result: invalidResult(
-          input.resultState,
-          "invalidFill",
-          "TranslatingPersistentArea movement fill does not match the next ordered occurrence.",
-        ),
-      };
-    }
-    return {
-      tag: "result",
-      result: turnBoundaryNeedsHolesResult({
-        kind: "incomingStartTurnOccurrence",
-        state: input.resultState,
-        subject: input.input.subject,
-        entry: input.input.entry,
-        sourceTurn: input.input.sourceTurn,
-        occurrence: input.occurrence,
-        holes: [hole],
-      }),
-    };
-  }
-  if (matchingFills.length !== 1) {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.resultState,
-        "invalidFill",
-        "TranslatingPersistentArea movement fills must match each ordered occurrence exactly once.",
-      ),
-    };
-  }
-  const fill = matchingFills[0]!;
+  const answer = startTurnAreaFillForHole({
+    ...input,
+    hole,
+    answers: (fill) => fill.kind === "persistentAreaSourceTurnTranslation",
+  });
+  if (answer.tag === "result") return answer;
+  const { fill } = answer;
   const affectedIssue =
     persistentAreaSourceTurnTranslationAffectedCombatantIssue(input.state, [
       fill,
@@ -5469,58 +5615,126 @@ function resolveOrderedTranslatingPersistentAreaMovementOccurrence(input: {
     StartTurnOccurrenceHandle,
     { readonly kind: "persistentAreaSourceTurnTranslation" }
   >;
-  readonly movementFills: readonly TranslatingPersistentAreaMovementFill[];
+  readonly areaFills: readonly StartTurnAreaFill[];
   readonly acceptedFills: readonly EndTurnFillIdentity[];
-  readonly matchedMovementFillHoleIds: ReadonlySet<BattleHoleId>;
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const movement = resolveOrderedTranslatingPersistentAreaMovementFill(input);
   if (movement.tag === "result") return movement;
   if (movement.tag === "skipped") {
     return ordinaryStartTurnOccurrenceAdvance(input.state);
   }
-  if (input.input.traversal.kind === "none") {
+  return resolveStartTurnSaveDamageRequests({
+    ...input,
+    fill: movement.fill,
+    requests: persistentAreaSourceTurnTranslationSaveDamageRequests([movement]),
+  });
+}
+
+/** The saves and damage that the table's answer at the start of a turn asks for. */
+function resolveStartTurnSaveDamageRequests(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly state: BattleState;
+  readonly resultState: BattleState;
+  readonly occurrence: StartTurnOccurrenceProjection;
+  readonly acceptedFills: readonly EndTurnFillIdentity[];
+  readonly fill: StartTurnAreaFill;
+  readonly requests: readonly StartTurnPersistentAreaSaveDamageRequest[];
+}): OrderedStartTurnOccurrenceSequenceResult {
+  const { context, traversal } = input.input;
+  const sequence = context.kind === "replay" ? context.sequence : traversal;
+  if (sequence.kind === "none") {
     return {
       tag: "result",
       result: invalidResult(
         input.resultState,
         "staleSubject",
-        "TranslatingPersistentArea movement lost its owning start-turn occurrence sequence.",
+        "A start-of-turn area's saves lost their owning start-turn occurrence sequence.",
       ),
     };
   }
-  const resolution = resolveTranslatingPersistentAreaMovementSaveDamageSequence(
-    {
-      advancedState: input.state,
-      parent: input.input.parent,
-      requests: persistentAreaSourceTurnTranslationSaveDamageRequests([
-        movement,
-      ]),
-      turnBoundaryRequest: {
-        occurrence: input.occurrence,
-      },
-      replayPlan: {
-        kind: "turnBoundaryReplay",
-        entry: input.input.entry,
-        sourceTurn: input.input.sourceTurn,
-        sequence: input.input.traversal,
-        completedPrefixHoleIds: [
-          ...new Set(input.acceptedFills.map(({ holeId }) => holeId)),
-        ].sort(),
-        roundDurationCohort: input.input.roundDurationCohort,
-      },
+  const resolution = resolveStartTurnSaveDamageSequence({
+    advancedState: input.state,
+    parent: input.input.parent,
+    requests: input.requests,
+    turnBoundaryRequest: {
+      occurrence: input.occurrence,
     },
-  );
+    replayPlan: {
+      kind: "turnBoundaryReplay",
+      entry: input.input.entry,
+      sourceTurn: input.input.sourceTurn,
+      sequence,
+      completedPrefixHoleIds: [
+        ...new Set(input.acceptedFills.map(({ holeId }) => holeId)),
+      ].sort(),
+      roundDurationCohort: input.input.roundDurationCohort,
+    },
+  });
   if (resolution.tag === "result") return resolution;
-  return persistentAreaSourceTurnTranslationOccurrenceAdvance(
-    movement.fill,
-    resolution,
-  );
+  return startTurnSaveDamageOccurrenceAdvance(input.fill, resolution);
 }
 
-function persistentAreaSourceTurnTranslationOccurrenceAdvance(
-  fill: TranslatingPersistentAreaMovementFill,
+// What strikes at the start of its caster's turn, once the table says which
+// enemy near it it strikes, if any (ASSUMPTIONS A219).
+function resolveOrderedSourceTurnStrikeOccurrence(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly state: BattleState;
+  readonly resultState: BattleState;
+  readonly occurrence: StartTurnOccurrenceProjection;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly areaFills: readonly StartTurnAreaFill[];
+  readonly acceptedFills: readonly EndTurnFillIdentity[];
+  readonly matchedAreaFillHoleIds: ReadonlySet<BattleHoleId>;
+}): OrderedStartTurnOccurrenceSequenceResult {
+  const { state, input: sequence } = input;
+  const striker = sourceTurnStrikers(state, sequence.sourceTurn.actorId).find(
+    ({ effect }) => effect.effectRef === input.effectRef,
+  );
+  if (striker === undefined) return ordinaryStartTurnOccurrenceAdvance(state);
+  const hole = sourceTurnStrikeHole(state, sequence.sourceTurn, striker);
+  const answer = startTurnAreaFillForHole({
+    ...input,
+    hole,
+    answers: (fill) => fill.kind === "persistentAreaSourceTurnStrike",
+  });
+  if (answer.tag === "result") return answer;
+  const { fill } = answer;
+  const issue = sourceTurnStrikeFillIssue(fill, hole);
+  if (issue !== null) {
+    return {
+      tag: "result",
+      result: invalidResult(input.resultState, "invalidFill", issue),
+    };
+  }
+  if (fill.value.kind !== "strikesEnemyWithinReach") {
+    return {
+      ...ordinaryStartTurnOccurrenceAdvance(
+        fill.value.kind === "casterTooFarAway"
+          ? battleWithoutSourceTurnStriker(state, striker)
+          : state,
+        [fill],
+      ),
+      matchedAreaFillHoleIds: new Set([fill.holeId]),
+    };
+  }
+  return resolveStartTurnSaveDamageRequests({
+    ...input,
+    fill,
+    requests: [
+      {
+        kind: "strike",
+        effect: striker.effect,
+        targetId: fill.value.targetId,
+      },
+    ],
+  });
+}
+
+function startTurnSaveDamageOccurrenceAdvance(
+  fill: StartTurnAreaFill,
   resolution: Extract<
-    TranslatingPersistentAreaMovementSaveDamageSequenceResult,
+    StartTurnSaveDamageSequenceResult,
     { readonly tag: "resolved" }
   >,
 ): OrderedStartTurnOccurrenceAdvanced {
@@ -5536,16 +5750,16 @@ function persistentAreaSourceTurnTranslationOccurrenceAdvance(
       "attackDamageDisposition",
       resolution.dispositionHoleIds,
     ),
+    ...endTurnFillIdentities(
+      "savingThrowOutcome",
+      resolution.damageRepeatSaveHoleIds,
+    ),
   ];
   return {
     tag: "advanced",
     state: resolution.state,
     acceptedFills,
-    matchedMovementFillHoleIds: new Set([fill.holeId]),
-    movementSaveHoleIds: resolution.saveHoleIds,
-    movementDamageHoleIds: resolution.damageHoleIds,
-    movementConcentrationHoleIds: resolution.concentrationHoleIds,
-    movementDispositionHoleIds: resolution.dispositionHoleIds,
+    matchedAreaFillHoleIds: new Set([fill.holeId]),
   };
 }
 
@@ -5554,18 +5768,8 @@ function mergeOrderedStartTurnOccurrenceStep(
   step: OrderedStartTurnOccurrenceAdvanced,
 ): void {
   target.acceptedFills.push(...step.acceptedFills);
-  for (const id of step.matchedMovementFillHoleIds) {
-    target.matchedMovementFillHoleIds.add(id);
-  }
-  for (const id of step.movementSaveHoleIds) target.movementSaveHoleIds.add(id);
-  for (const id of step.movementDamageHoleIds) {
-    target.movementDamageHoleIds.add(id);
-  }
-  for (const id of step.movementConcentrationHoleIds) {
-    target.movementConcentrationHoleIds.add(id);
-  }
-  for (const id of step.movementDispositionHoleIds) {
-    target.movementDispositionHoleIds.add(id);
+  for (const id of step.matchedAreaFillHoleIds) {
+    target.matchedAreaFillHoleIds.add(id);
   }
 }
 
@@ -6214,12 +6418,10 @@ function startTurnOccurrenceCohort(input: {
     );
   }
   if (orderFill === undefined && isReadonlyArrayNonEmpty(orderHoles)) {
-    return input.fills.some(
-      (fill) => fill.kind === "persistentAreaSourceTurnTranslation",
-    )
+    return input.fills.some(isStartTurnAreaFill)
       ? invalid(
           "invalidFill",
-          "Start-turn movement fills require the exact occurrence order first.",
+          "Start-of-turn area fills need the exact occurrence order first.",
         )
       : {
           tag: "result",
@@ -6321,7 +6523,7 @@ function resolveEndTurnForParent(
   /* v8 ignore stop -- @preserve */
 
   if (input.replayParentPosition !== undefined) {
-    return resolveTranslatingPersistentAreaMovementSequenceResume({
+    return resolveStartTurnSaveDamageResume({
       resolution: input,
       parent,
       checkpoint: input.replayParentPosition,
@@ -8767,8 +8969,8 @@ function resolveStartTurnOccurrences(input: {
   if (
     input.fills.some(
       (fill) =>
-        fill.kind === "persistentAreaSourceTurnTranslation" &&
-        !ordered.matchedMovementFillHoleIds.has(fill.holeId),
+        isStartTurnAreaFill(fill) &&
+        !ordered.matchedAreaFillHoleIds.has(fill.holeId),
     )
   ) {
     return {
@@ -8776,7 +8978,7 @@ function resolveStartTurnOccurrences(input: {
       result: invalidResult(
         input.rootState,
         "invalidFill",
-        "TranslatingPersistentArea movement fill does not belong to an applicable ordered occurrence.",
+        "A start-of-turn area fill does not belong to an applicable ordered occurrence.",
       ),
     };
   }
@@ -8836,7 +9038,7 @@ function resolveStartTurnCommandForParent(
   }
   /* v8 ignore stop -- @preserve */
   if (input.replayParentPosition !== undefined) {
-    return resolveTranslatingPersistentAreaMovementSequenceResume({
+    return resolveStartTurnSaveDamageResume({
       resolution: input,
       parent,
       checkpoint: input.replayParentPosition,
@@ -8916,6 +9118,7 @@ const END_TURN_FILL_KINDS = [
   "endTurnOccurrenceOrder",
   "attackDamageDisposition",
   "persistentAreaSourceTurnTranslation",
+  "persistentAreaSourceTurnStrike",
   "startTurnOccurrenceOrder",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
@@ -8958,7 +9161,7 @@ function resetStartOfTurnCombatant(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
   const resetCombatant = {
-    ...combatant,
+    ...creatureWithTrueFormTurnStarted(combatant),
     dodging: false,
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),

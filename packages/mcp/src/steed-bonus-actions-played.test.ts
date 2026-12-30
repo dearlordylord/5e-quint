@@ -165,7 +165,14 @@ describe.each(SURFACES)("steed's abilities on the %s surface", (surface) => {
       const cured = await curesItself(table);
       expect(hitPointsOf(cured, PALADIN)).toBe(unhurt);
       expect(labelsOf(cured)).toEqual([SHARE]);
-      // It can only be answered, and only about the steed.
+      // It can only be answered, and only about the steed. There is no act to
+      // take back, and the turn doesn't end first.
+      const { json } = await table.call("read_battle_state", {});
+      expect(json).not.toHaveProperty("actionCancellation.arguments");
+      if (surface === "regular") {
+        const { text } = await table.call("end_turn", { actorId: PALADIN });
+        expect(text).toContain("The table must first say");
+      }
       await expect(
         does(table, SHARE, [
           (hole) =>
@@ -195,6 +202,22 @@ describe.each(SURFACES)("steed's abilities on the %s surface", (surface) => {
       expect(hitPointsOf(apart, PALADIN)).toBe(unhurt);
       expect(hitPointsOf(apart, STEED)).toBe(STEEDS_HIT_POINTS - 4);
       await table.goesOn();
+    }),
+  );
+
+  it(
+    "ends the battle while a share is still owed",
+    plays(surface, async (table) => {
+      await table.act(findSteed("spellSlot"), [appears(CELESTIAL)]);
+      await ogreHitsInItsTurn(table, PALADIN);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await ogreHits(table, STEED);
+      await table.endTurn();
+      expect(labelsOf(await curesItself(table))).toEqual([SHARE]);
+      const { refused } = await table.call("end_battle", {});
+      expect(refused).toBe(false);
     }),
   );
 

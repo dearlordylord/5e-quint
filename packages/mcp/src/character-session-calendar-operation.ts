@@ -60,7 +60,7 @@ export function applyPassCalendarTimeOperation(
   });
 }
 
-function filledHoleValuesFromTool(
+export function filledHoleValuesFromTool(
   fills: readonly {
     readonly kind: "rolledDice";
     readonly holeId: string;

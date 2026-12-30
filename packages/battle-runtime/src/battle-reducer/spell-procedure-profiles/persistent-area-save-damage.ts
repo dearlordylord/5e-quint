@@ -34,6 +34,10 @@ import {
 } from "./directed-reposition-persistent-area-save-damage.ts";
 
 import {
+  resolveSourceTurnStrikePersistentArea,
+  sourceTurnStrikePersistentAreaSaveDamageProfile,
+} from "./source-turn-strike-persistent-area-save-damage.ts";
+import {
   casterMovedPackPersistentAreaSaveDamageProfile,
   resolveCasterMovedPackPersistentArea,
 } from "./caster-move-reposition-persistent-area-save-damage.ts";
@@ -66,6 +70,9 @@ type PersistentAreaSaveDamageAdmissionResult =
     >
   | ReturnType<
       typeof casterMovedPackPersistentAreaSaveDamageProfile.admitMechanics
+    >
+  | ReturnType<
+      typeof sourceTurnStrikePersistentAreaSaveDamageProfile.admitMechanics
     >;
 type PersistentAreaSaveDamageAdmissionIssue = Extract<
   PersistentAreaSaveDamageAdmissionResult,
@@ -91,6 +98,7 @@ function persistentAreaSaveDamageMechanicsAdmission(
     originAttachedPersistentAreaSaveDamageProfile.admitMechanics(source),
     spatialManifestationPersistentAreaSaveDamageProfile.admitMechanics(source),
     casterMovedPackPersistentAreaSaveDamageProfile.admitMechanics(source),
+    sourceTurnStrikePersistentAreaSaveDamageProfile.admitMechanics(source),
   ];
   const issues: PersistentAreaSaveDamageAdmissionIssue[] = [];
   for (const inspection of inspections) {
@@ -131,6 +139,7 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
     originAttachedPersistentAreaSaveDamageProfile.executionSchema,
     spatialManifestationPersistentAreaSaveDamageProfile.executionSchema,
     casterMovedPackPersistentAreaSaveDamageProfile.executionSchema,
+    sourceTurnStrikePersistentAreaSaveDamageProfile.executionSchema,
   ]),
   casterRequirements: () => ({
     spellAttackBonus: "unused",
@@ -168,6 +177,12 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
             ...input,
             invocation,
           }),
+      ),
+      Match.when({ lifecycle: { kind: "sourceTurnStrike" } }, (invocation) =>
+        resolveSourceTurnStrikePersistentArea({
+          ...input,
+          invocation,
+        }),
       ),
       Match.when(
         { lifecycle: { kind: "casterMoveReposition" } },

@@ -14,10 +14,8 @@ import {
   UNIT_FEATURE_EXPOSURE,
   UNIT_SUPPORT_EXPOSURE,
 } from "./unit-procedure-exposure.ts";
-import {
-  SPELL_PROCEDURE_EXPOSURE,
-  SPELL_OPERATION_EXPOSURE,
-} from "./spell-operation-exposure.ts";
+import { SPELL_PROCEDURE_EXPOSURE } from "./spell-operation-exposure.ts";
+import { SPELL_OPERATION_EXPOSURE } from "./spell-operation-tools.ts";
 export { CHATGPT_TOOL_PLAN };
 export type {
   ChatGptToolName,
@@ -104,6 +102,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["action.shakeAwakeFromStagedCondition"],
     "action.shove": BATTLE_SUBJECT_EXPOSURE["action.shove"],
     "action.stanchWound": BATTLE_SUBJECT_EXPOSURE["action.stanchWound"],
+    "action.studyIllusoryImage":
+      BATTLE_SUBJECT_EXPOSURE["action.studyIllusoryImage"],
     "action.studyPhantasm": BATTLE_SUBJECT_EXPOSURE["action.studyPhantasm"],
     "action.detachCreature": BATTLE_SUBJECT_EXPOSURE["action.detachCreature"],
     "action.extinguishFire": BATTLE_SUBJECT_EXPOSURE["action.extinguishFire"],
@@ -135,6 +135,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     companionReappearancePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     compelledBehaviorOptionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     spellCurseChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    spellShapeShiftFormChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     concentrationSavingThrow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     conditionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     controlledVerticalSuspensionAltitudeChange:
@@ -169,6 +170,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     weaponDropPosition: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     objectTargetChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     ongoingSpellTargetChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    persistentAreaSourceTurnStrike: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     persistentAreaSourceTurnTranslation: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     readyDeclaration: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     rolledDice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -320,9 +322,11 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     convertFontOfMagicSpellSlotToSorceryPoints: tool(
       "convert_font_of_magic_spell_slot_to_sorcery_points",
     ),
+    giveMagicItem: tool("give_magic_item"),
     interruptLongRest: tool("interrupt_long_rest"),
     interruptShortRest: tool("interrupt_short_rest"),
     passCalendarTime: tool("pass_calendar_time"),
+    passDawn: tool("pass_dawn"),
     replaceDruidWildShapeKnownForm: tool("replace_druid_wild_shape_known_form"),
     findFamiliarRitual: tool("cast_find_familiar_ritual"),
     retainOneAtATimeCompanion: tool("retain_one_at_a_time_companion"),

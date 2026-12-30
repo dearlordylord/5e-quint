@@ -44,8 +44,9 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
   EnclosingBarrierActiveEffect,
   SpellCurse,
-  SpellCurseExpiration,
+  SpellSlotDurationExpiration,
   SpellPhantasmFacts,
+  SpellIllusoryImageFacts,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -476,7 +477,7 @@ export type SaveGatedCurseSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     /** The curses the caster chooses from when the target fails its save. */
     readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
-    readonly expiresAt: SpellCurseExpiration;
+    readonly expiresAt: SpellSlotDurationExpiration;
     /** The spell, since castings of one spell don't combine. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
@@ -497,6 +498,20 @@ export type SaveGatedPhantasmSpellProcedureExecution =
       /** The spell, since castings of one spell don't combine. */
       readonly spellCombiningKey: SpellCombiningKey;
     };
+
+export type SaveGatedShapeShiftSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "saveGatedShapeShift";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly ability: Ability;
+    readonly dc: DcSource;
+    readonly targeting: { readonly kind: "singleCombatant" };
+    readonly visibility: "caster_can_see";
+    readonly rangeFeet: MovementFeet;
+    readonly durationTicks: ElapsedTimeTicks;
+  };
 
 export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1119,6 +1134,46 @@ export type CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution 
     readonly spellCombiningKey: SpellCombiningKey;
   };
 
+// Something the spell puts in a space that strikes one enemy of its caster near
+// it at the start of each of the caster's turns (Faithful Hound): a Dexterity
+// save against damage that a success avoids. Its caster can take a Magic action
+// on a later turn to move it, and it is gone once the two are too far apart.
+export type SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "dex";
+    readonly access: LeveledSpellAccess;
+    readonly damage: SourceTurnStrikePersistentAreaDamage;
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: SourceTurnStrikePersistentAreaLifecycle;
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    /** The radius is how near to it the creature it strikes must be. */
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "unoccupiedSpaceOriginEmanation" }
+    >;
+    /** The spell, for "Combining Spell Effects" between castings that strike one creature. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+/** The damage of a strike at the start of the caster's turn, rolled at each failed save. */
+export type SourceTurnStrikePersistentAreaDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
+
+/**
+ * How far a Magic action moves what strikes at the start of the caster's
+ * turns, and how far from it the caster can be before the spell ends.
+ */
+export type SourceTurnStrikePersistentAreaLifecycle = {
+  readonly kind: "sourceTurnStrike";
+  readonly maxMoveFeet: MovementFeet;
+  readonly endsBeyondCasterFeet: MovementFeet;
+};
+
 /** The save damage of a pack its caster moves, rolled at each failed save. */
 export type CasterMoveRepositionPersistentAreaDamage = {
   readonly expr: DiceExpr;
@@ -1317,6 +1372,19 @@ export type SoundlessAreaSpellProcedureExecution =
     };
   };
 
+export type IllusoryImageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner &
+    SpellIllusoryImageFacts & {
+      readonly access: LeveledSpellAccess;
+      readonly expiresAt: SpellSlotDurationExpiration;
+      readonly procedure: "illusoryImage";
+      readonly resource: LeveledSpellInvocationResource;
+      readonly targeting: {
+        readonly kind: "visibleSpotCube";
+        readonly sideFeet: MovementFeet;
+      };
+    };
+
 export type MagicalDarknessPointOriginSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1359,6 +1427,16 @@ export type ReviveDeadCreatureSpellProcedureExecution =
     readonly revival: SpellRevival;
   };
 
+export type CurseRemovalSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "curseRemoval";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: { readonly kind: "singleCreatureOrObject" };
+  };
+
 export type MarkedDamageRiderCastSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly abilityCheckBehavior: MarkedDamageRiderCastAbilityCheckBehavior;
@@ -1374,6 +1452,7 @@ export type MarkedDamageRiderCastSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly retargetTiming: MarkedDamageRiderRetargetTiming;
+    readonly isCurse?: true;
     readonly targeting: { readonly kind: "singleCombatant" };
   };
 
@@ -2325,6 +2404,7 @@ export interface SpellProcedureExecutionByProcedure {
     | OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
     | SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
     | CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution
+    | SourceTurnStrikePersistentAreaSaveDamageSpellProcedureExecution
     | CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution;
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;
@@ -2335,6 +2415,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly mistCloudForm: MistCloudFormSpellProcedureExecution;
   readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
   readonly saveGatedPhantasm: SaveGatedPhantasmSpellProcedureExecution;
+  readonly saveGatedShapeShift: SaveGatedShapeShiftSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
@@ -2368,9 +2449,11 @@ export interface SpellProcedureExecutionByProcedure {
   readonly sunlightEmission: SunlightEmissionSpellProcedureExecution;
   readonly soundlessArea: SoundlessAreaSpellProcedureExecution;
   readonly movementCostArea: MovementCostAreaSpellProcedureExecution;
+  readonly illusoryImage: IllusoryImageSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;
+  readonly curseRemoval: CurseRemovalSpellProcedureExecution;
   readonly markedDamageRider:
     | MarkedDamageRiderCastSpellProcedureExecution
     | MarkedDamageRiderTransferSpellProcedureExecution;

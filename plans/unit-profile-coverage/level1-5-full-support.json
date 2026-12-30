@@ -345,7 +345,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+      "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -837,7 +837,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+      "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Conjure Animals admission owner",
         "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
@@ -3340,26 +3340,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-runtime-presentation-exploration"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
+      "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Major Image admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/major_image.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3368,14 +3369,14 @@
             "lineStart": 1296,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3384,14 +3385,14 @@
             "lineStart": 8220,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3400,14 +3401,14 @@
             "lineStart": 9472,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Major Image",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_major_image",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -3416,10 +3417,10 @@
             "lineStart": 10819,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "major_image"
     },
@@ -4120,32 +4121,28 @@
       "unitId": "phantasmal_force"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "companion-control-boundary"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-PHANTOM-STEED-MOUNT-LIFECYCLE: Promote spell-created mount occurrence creation from typed spawned-creature facts, caller-supplied unoccupied placement, Riding Horse catalog stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace on spell end. Owner: future spell-created mount companion lifecycle/control owner plus stat-block projection owner. Required output: Supported-profile or profile-subset-supported Phantom Steed claim, deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for mount lifecycle/control without copying Riding Horse stat-block data or dispatching on Phantom Steed identity.; L3-FOLLOWUP-PHANTOM-STEED-CREATED-EQUIPMENT: Promote the saddle, bit, and bridle created by the spell as object/equipment occurrences that vanish when carried more than 10 feet from the steed, consuming explicit distance and carried-state witnesses. Owner: future object/equipment occurrence and distance witness owner. Required output: Supported-profile or profile-subset-supported object/equipment cleanup claim with focused tests after an object/equipment occurrence owner exists; no Phantom Steed-local inventory ledger or duplicated equipment state.; L3-FOLLOWUP-PHANTOM-STEED-TRAVEL-PACE: Promote the 13 miles/hour travel fact through a table travel owner that consumes the typed mount travel fact without deriving route, terrain, pace choice, or map distance in battle runtime. Owner: future table travel pace owner. Required output: Runtime-detached or supported travel-owner claim with focused tests after table travel facts are represented; no battle-map travel state or authored spell identity dispatch.",
+      "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Phantom Steed admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/phantom_steed.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Phantom Steed",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4154,10 +4151,10 @@
             "lineStart": 10829,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-companion-control-boundary",
       "strictTargetClosed": true,
       "unitId": "phantom_steed"
     },
@@ -4408,26 +4405,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
+      "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Remove Curse admission owner",
+        "reason": "Remove Curse is a spell-slot casting with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/remove_curse.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4436,14 +4434,14 @@
             "lineStart": 2579,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4452,14 +4450,14 @@
             "lineStart": 5911,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4468,14 +4466,14 @@
             "lineStart": 9477,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Remove Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -4484,7 +4482,7 @@
             "lineStart": 10839,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -6236,7 +6234,7 @@
       ]
     },
     {
-      "count": 54,
+      "count": 53,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6269,7 +6267,6 @@
         "locate_object",
         "mage_hand",
         "magic_mouth",
-        "major_image",
         "mending",
         "message",
         "mind_spike",
@@ -6297,7 +6294,7 @@
       ]
     },
     {
-      "count": 23,
+      "count": 24,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6313,6 +6310,7 @@
         "gaseous_form",
         "levitate",
         "magic_circle",
+        "major_image",
         "moonbeam",
         "plant_growth",
         "prayer_of_healing",
@@ -6328,13 +6326,24 @@
     },
     {
       "count": 5,
+      "description": "Companion lifecycle and control residuals are closed at the companion control boundary.",
+      "status": "closed-companion-control-boundary",
+      "unitIds": [
+        "animate_dead",
+        "druid_wild_companion",
+        "find_steed",
+        "paladin_faithful_steed",
+        "phantom_steed"
+      ]
+    },
+    {
+      "count": 4,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "dispel_magic",
         "glyph_of_warding",
         "meld_into_stone",
-        "phantom_steed",
         "wizard_evocation_savant"
       ]
     },
@@ -6347,17 +6356,6 @@
         "druid_wild_shape",
         "rogue_thieves_cant",
         "sorcerer_font_of_magic"
-      ]
-    },
-    {
-      "count": 4,
-      "description": "Companion lifecycle and control residuals are closed at the companion control boundary.",
-      "status": "closed-companion-control-boundary",
-      "unitIds": [
-        "animate_dead",
-        "druid_wild_companion",
-        "find_steed",
-        "paladin_faithful_steed"
       ]
     },
     {
@@ -6375,8 +6373,8 @@
       "numerator": 788,
       "percent": "99.6%",
       "rowsByStatus": {
-        "accepted": 569,
-        "accepted-no-battle-effect": 219,
+        "accepted": 578,
+        "accepted-no-battle-effect": 210,
         "owner-evidence-required": 3
       }
     },
@@ -15600,17 +15598,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 231,
-      "numerator": 231,
+      "denominator": 234,
+      "numerator": 234,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 39,
+      "not-applicable": 42,
       "witness-present": 192
     },
     "rowsByStatus": {
-      "not-applicable": 39,
-      "not-required": 47,
+      "not-applicable": 42,
+      "not-required": 44,
       "witness-present": 192
     }
   },
@@ -17538,17 +17536,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
-      "profile-subset-supported": 44,
+      "profile-subset-supported": 47,
       "supported-profile": 187,
-      "unsupported-profile": 47
+      "unsupported-profile": 44
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 5,
+      "blocked-follow-up-split": 4,
       "closed-character-fact-and-runtime-detached-split": 4,
-      "closed-companion-control-boundary": 4,
+      "closed-companion-control-boundary": 5,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 23,
-      "closed-runtime-detached-table-adjudication": 54,
+      "closed-outside-battle-runtime-boundary": 24,
+      "closed-runtime-detached-table-adjudication": 53,
       "supported-profile": 187
     },
     "nonSupportedFrontier": 91,

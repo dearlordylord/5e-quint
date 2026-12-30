@@ -14,7 +14,7 @@ import type {
   BattleStatBlockProcedureExecutionRef,
   CombatantId,
 } from "./identity.ts";
-import type { WeaponId } from "@dnd/shared/game-facts";
+import type { StatBlockId, WeaponId } from "@dnd/shared/game-facts";
 import type { PositiveInteger, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   CreatureTraitEffect,
@@ -81,6 +81,11 @@ export type CharacterBattleRuntimeContext = {
   /** Authored Wild Shape presentation joined only at the presentation boundary. */
   readonly druidWildShapeFormPresentations?: ReadonlyMap<
     BattleStatBlockExecutionScopeRef,
+    BattleStatBlockPresentationSource
+  >;
+  /** What the creatures show whose forms the character's spells can give. */
+  readonly shapeShiftFormPresentations?: ReadonlyMap<
+    StatBlockId,
     BattleStatBlockPresentationSource
   >;
 };
@@ -298,6 +303,24 @@ export function battleRuntimeSessionFromAdmittedContext(
   context: BattleRuntimeContext,
 ): BattleRuntimeSession {
   return RuntimeSession.fromAdmittedContext(state, context);
+}
+
+/**
+ * What the Stat Block shows that the creature has now: its own, or that of the
+ * form a spell gave it, which the spell's caster brought to the battle.
+ */
+export function combatantStatBlockPresentation(
+  context: BattleRuntimeContext,
+  creature: import("./battle-state-execution.ts").BattleCreatureState,
+): BattleStatBlockPresentationSource | undefined {
+  const { combatantId, origin, trueForm } = creature;
+  if (origin.kind !== "statBlock") return undefined;
+  if (trueForm === undefined) return context.statBlocks.get(combatantId);
+  for (const { shapeShiftFormPresentations } of context.characters.values()) {
+    const form = shapeShiftFormPresentations?.get(origin.statBlockId);
+    if (form !== undefined) return form;
+  }
+  return undefined;
 }
 
 /** Preserve the admitted context while advancing only the reducer state. */

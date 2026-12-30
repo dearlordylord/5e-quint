@@ -1148,6 +1148,18 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      curseRemoval: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       accompaniedTeleportation: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -1317,6 +1329,18 @@ function commonSpellProcedureResolveDispatchInput(
           ),
         }),
       saveGatedPhantasm: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+          metamagicApplications: resolutionOptions.metamagicApplications,
+        }),
+      saveGatedShapeShift: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
           actorId,
@@ -1757,6 +1781,18 @@ function commonSpellProcedureResolveDispatchInput(
           ),
         }),
       movementCostArea: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          metamagicApplications: resolutionOptions.metamagicApplications,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      illusoryImage: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
           actorId,
@@ -2337,6 +2373,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "heldLightHurl",
   "objectLight",
   "ongoingSpellEnd",
+  "curseRemoval",
   "spellHostedWeaponAttack",
   "weaponAttackOverride",
   "damageReduction",
@@ -2367,12 +2404,14 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "creatureTypeWardedArea",
   "sunlightEmission",
   "soundlessArea",
   "movementCostArea",
+  "illusoryImage",
   "magicSuppressionEmanation",
   "persistentAreaSaveConditionEscape",
   "persistentAreaSaveComposite",
@@ -4532,6 +4571,7 @@ function spendSpellActResolutionResources(
       rollModifier: spendSpellCast,
       makeStable: spendSpellCast,
       reviveDeadCreature: spendSpellCast,
+      curseRemoval: spendSpellCast,
       heldLight: spendSpellCast,
       heldLightHurl: spendSpellCast,
       objectLight: spendSpellCast,
@@ -4603,10 +4643,12 @@ function spendSpellActResolutionResources(
       sunlightEmission: spendSpellCast,
       soundlessArea: spendSpellCast,
       movementCostArea: spendSpellCast,
+      illusoryImage: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
       saveGatedCurse: spendSpellCast,
       saveGatedPhantasm: spendSpellCast,
+      saveGatedShapeShift: spendSpellCast,
       spellCastInterruptionReaction: spendSpellCast,
       triggeredArmorDefense: spendSpellCast,
       spellAttackDamage: (invocation) =>

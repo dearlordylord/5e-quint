@@ -18,6 +18,12 @@ export function studyPhantasmAbilityCheckHoleKey(
   return `battle:study-phantasm:${effectRef}:investigation-check`;
 }
 
+export function studyIllusoryImageAbilityCheckHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:study-illusory-image:${effectRef}:check`;
+}
+
 export function detachMonsterAbilityCheckHoleKey(
   effectRef: BattleEffectExecutionRef,
 ): string {

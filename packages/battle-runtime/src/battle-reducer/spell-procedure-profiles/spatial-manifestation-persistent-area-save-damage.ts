@@ -188,6 +188,7 @@ function isUnconditionalSave(effect: SpatialManifestationSaveGate): boolean {
   return (
     effect.attachment === undefined &&
     effect.saveApplication === undefined &&
+    effect.target === undefined &&
     effect.targetVisibility === undefined
   );
 }

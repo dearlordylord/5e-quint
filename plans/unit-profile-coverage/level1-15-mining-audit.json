@@ -29,10 +29,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 92,
-      "catalog-only/dead-for-now": 35,
+      "catalog-installed-owner-evidence-present": 97,
+      "catalog-only/dead-for-now": 31,
       "missing-authored-record": 29,
-      "missing-authored-runtime-closed": 4
+      "missing-authored-runtime-closed": 3
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -49,14 +49,14 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 789,
-      "accepted-no-battle-effect": 409,
+      "accepted": 803,
+      "accepted-no-battle-effect": 395,
       "battle-runtime-required": 60,
       "owner-evidence-required": 93
     },
     "rowsByCatalogAdmission": {
-      "installed": 1170,
-      "not-installed": 181
+      "installed": 1172,
+      "not-installed": 179
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -71,12 +71,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 793,
+      "catalog-installed-owner-evidence-present": 807,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 218,
+      "catalog-only/dead-for-now": 205,
       "class-progression-follow-up-required": 38,
       "missing-authored-record": 60,
-      "missing-authored-runtime-closed": 7,
+      "missing-authored-runtime-closed": 6,
       "non-runtime": 180
     },
     "rowsByLevelBand": {
@@ -121,9 +121,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 160,
-      "profile-subset-supported": 259,
+      "profile-subset-supported": 273,
       "supported-profile": 404,
-      "unsupported-profile": 528
+      "unsupported-profile": 514
     }
   },
   "rows": [
@@ -45663,7 +45663,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -45988,22 +45988,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46700,7 +46700,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47237,22 +47237,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -47682,7 +47682,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48553,22 +48553,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48668,7 +48668,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49971,22 +49971,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50843,22 +50843,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50898,22 +50898,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51123,7 +51123,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51880,22 +51880,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51990,22 +51990,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52096,22 +52096,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53139,22 +53139,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell attack owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53529,7 +53529,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -54457,22 +54457,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell attack owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55667,22 +55667,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell attack owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -56759,26 +56759,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+          "state": "authored-record-present",
+          "unitId": "faithful_hound"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-          "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model; future owner of lasting spells without Concentration",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.; No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle.; The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "faithful_hound"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57146,22 +57148,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell attack owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -70708,7 +70710,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -70950,7 +70952,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports. It checks the space the pack appears in against the spell's range when the table gives the distance, and doesn't check that a space is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -71959,22 +71961,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future illusion Spell Effect and table/presentation/perception owner",
-          "reason": "Major Image's represented runtime behavior is closed outside promoted battle runtime: a future illusion Spell Effect and table/presentation/perception owner must carry the illusion occurrence, Concentration or level-4+ until-dispelled duration, selected spot and 20-foot Cube bounds, caster Magic Action repositioning and content changes, physical-interaction reveal, Study/Investigation discovery, and per-observer see-through/faint sensory presentation without duplicating map, line-of-sight, object or creature presence, or believability state inside battle Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table presentation owner; future glyph release owner; table spatial owner; future shared Metamagic and Ready owners",
+          "reason": "The rules give the image no damage, no conditions and no numbers. A creature that takes it for real acts as its player or the Game Master decides.; The glyph isn't offered Major Image to store.; The runtime owns no positions, so the table shows the image or not. The runtime only stops a caster inside the aura from moving its image.; Truesight has a range and the runtime owns no positions. The table reports such a creature with those that see through the image.; Neither Quickened Spell nor Ready takes this spell procedure yet.; The image is kept with its caster. A battle that removes the caster hands its effects to the table (ASSUMPTIONS A183).",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "major_image"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -72197,22 +72199,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -72427,22 +72429,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -74469,26 +74471,28 @@
       "spellName": "Faithful Hound",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/faithful_hound.json",
+          "state": "authored-record-present",
+          "unitId": "faithful_hound"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future phantom watchdog Spell Effect plus table/spatial detection and enemy-target owner",
-          "reason": "A future owner must carry the hound occurrence, duration, caster distance, password, visibility restrictions, Truesight, barking trigger, enemy targeting, start-of-caster-turn Dexterity save Force damage, and Magic Action movement. Table/spatial ownership must supply creature size, proximity, password hearing/speaking, enemy relation, unoccupied placement, and movement facts without duplicating map or creature state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table spatial owner; broader ongoing Spell Effect occurrence model; future owner of lasting spells without Concentration",
+          "reason": "The bark only makes a noise, and the hound's Truesight matters only for it. The table knows the password, who speaks it and who comes near.; No battle act can target the hound or be stopped by it, so its nature is what the table tells the players.; Dispel Magic doesn't yet track the area effects of any spell. A hound inside an Antimagic Field's aura is one that the table answers has no enemy within reach.; No spell without Concentration can be dismissed in battle yet. A hound that nobody is near does nothing in battle.; The battle refuses the move only to a caster inside the aura. The table knows where the hound is, and doesn't move it out.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "faithful_hound"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -74788,7 +74792,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
-          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports. It checks the space against the spell's range when the table gives the distance, and doesn't check that it is unoccupied.; Dispel Magic doesn't yet track the area effects of any spell.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -75161,22 +75165,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table narration and table spatial owners; tracked ongoing spell occurrence owner for Antimagic Field; held spell, Stat Block spellcasting and held item Spell Access owners; form anatomy and earlier-spell attack owners",
+          "reason": "No battle procedure depends on speech apart from casting spells, which the form stops. Battle holds no height for a creature with a Fly Speed of its own, so the table reports the fall.; That owner suppresses the ongoing spell occurrences it tracks. This spell's effects aren't among them yet, so the table settles it.; Those casters don't bring the Stat Blocks of the forms into battle yet, so the spell isn't offered to them.; Battle doesn't know which Beasts have a hand to grab with, as in Wild Shape, and the model offers an earlier spell's attacks only as invocations of its caster's true form (ASSUMPTIONS A221). The table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "polymorph"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

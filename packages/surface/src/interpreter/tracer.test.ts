@@ -12,6 +12,7 @@ import blinkInput from "../../content/blink.json";
 import chillTouchInput from "../../content/chill_touch.json";
 import classFighterInput from "../../content/class_fighter.json";
 import conjureAnimalsInput from "../../content/conjure_animals.json";
+import faithfulHoundInput from "../../content/faithful_hound.json";
 import guardianOfFaithInput from "../../content/guardian_of_faith.json";
 import dispelMagicInput from "../../content/dispel_magic.json";
 import dispelEvilAndGoodInput from "../../content/dispel_evil_and_good.json";
@@ -36,6 +37,7 @@ import magicWeaponInput from "../../content/magic_weapon.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import moonbeamInput from "../../content/moonbeam.json";
 import paladinWeaponMasteryInput from "../../content/paladin_weapon_mastery.json";
+import majorImageInput from "../../content/major_image.json";
 import phantasmalForceInput from "../../content/phantasmal_force.json";
 import prayerOfHealingInput from "../../content/prayer_of_healing.json";
 import protectionFromEvilAndGoodInput from "../../content/protection_from_evil_and_good.json";
@@ -2308,6 +2310,17 @@ describe("Surface trace interpreter", () => {
     expect(authoredConditionalMechanic?.category).toBe("effect");
   });
 
+  test("shows both ways to see through Major Image", () => {
+    const trace = traceUnit(decodeUnitRecordSync(majorImageInput));
+    const discernments = trace.nodes.filter(
+      (node) => node.atomKind === "creature_discerns_illusion",
+    );
+    expect(discernments).toHaveLength(2);
+    const labels = trace.nodes.map(({ label }) => label).join("\n");
+    expect(labels).toContain("origin: visible point within 120 ft");
+    expect(labels).toContain("physical interaction with attachment");
+  });
+
   test("preserves camouflaged-area recognition as table-owned trace evidence", () => {
     const trace = traceUnit(decodeUnitRecordSync(spikeGrowthInput));
     const authoredConditionalMechanic = trace.nodes.find(
@@ -2806,6 +2819,24 @@ describe("Surface trace interpreter", () => {
     expect(labels).toContain(
       "reduce_speed_to_zero\nuntil source_next_turn_start",
     );
+  });
+
+  test("renders Faithful Hound's watchdog, bite, move and separation", () => {
+    const trace = traceUnit(decodeUnitRecordSync(faithfulHoundInput));
+    const everything = trace.nodes.map(({ label }) => label).join("\n");
+    for (const line of [
+      "appearance: phantom_watchdog",
+      "tangibility: intangible",
+      "durability: invulnerable",
+      "visible to: caster_only",
+      "truesight 30 ft",
+      "barks_loudly: small or larger creature within 30 ft unless creature_first_speaks_password",
+      "target: one enemy within 5 ft of spatial manifestation",
+      "max 30 ft",
+      "caster and spatial manifestation more than 300 ft apart",
+    ]) {
+      expect(everything).toContain(line);
+    }
   });
 
   test("renders Conjure Animals pack occurrence, caster movement, visible-creature triggers, and shared per-turn fence", () => {

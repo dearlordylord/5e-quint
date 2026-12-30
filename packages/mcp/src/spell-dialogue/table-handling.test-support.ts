@@ -50,6 +50,7 @@ export const tableHandling = (
       skillChoice: choices.skillChoice,
       compelledBehaviorOptionChoice: choices.compelledBehaviorOptionChoice,
       spellCurseChoice: choices.spellCurseChoice,
+      spellShapeShiftFormChoice: choices.spellShapeShiftFormChoice,
       selfTransformationModeChoice: choices.selfTransformationModeChoice,
       targetAbilityChoices: choices.targetAbilityChoices,
       areaWindStrength: choices.areaWindStrength,
@@ -61,6 +62,7 @@ export const tableHandling = (
       directionalPersistentAreaDirectionChoice:
         choices.directionalPersistentAreaDirectionChoice,
       directedMoveDirectionChoice: choices.directedMoveDirectionChoice,
+      persistentAreaSourceTurnStrike: choices.persistentAreaSourceTurnStrike,
       persistentAreaSourceTurnTranslation:
         choices.persistentAreaSourceTurnTranslation,
       controlledVerticalSuspensionInitialRise,

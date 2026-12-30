@@ -40,6 +40,7 @@ const EFFECT_WORDS: Readonly<
   hitPointMaximumIncrease: "raised Hit Point maximum",
   hitPointRegainMaximized: "highest healing from every die",
   hitPointRegainPrevented: "no healing",
+  illusoryImage: "illusion that others can see",
   invisibleBenefitDenied: "no benefit from being Invisible",
   linkedDefenseResistanceDamageShare: "shared damage",
   magicSuppressionEmanation: "field without magic",

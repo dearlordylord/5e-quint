@@ -127,6 +127,7 @@ export const DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET = [
   "phantasm",
   "enclosingBarrier",
   "spellBroughtCreature",
+  "spellShapeShiftedForm",
 ] as const;
 
 /** The effects Dispel Magic can end. */
@@ -136,6 +137,7 @@ type BattleOngoingSpellActiveEffectKind =
   | "condition"
   | "creatureTypeWardedArea"
   | "soundlessArea"
+  | "illusoryImage"
   | (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number];
 
 type BattleSpellIlluminationEmitterRef = {

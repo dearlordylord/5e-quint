@@ -42,6 +42,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { notTaken, placesForce } from "./nowhere-to-go-battle.test-support.ts";
 import { dispelsEffect } from "./spell-target-answers.test-support.ts";
+import { stateOf } from "./open-battle.test-support.ts";
 
 const AvailableSchema = Schema.Struct({
   kind: Schema.Literal("available"),
@@ -78,15 +79,6 @@ const droppingFirst = (summary: string) => (): Match => {
 function nthOf(nth: number, match: Match): Match {
   let earlier = 0;
   return (act) => match(act) && ++earlier === nth;
-}
-
-/**
- * Everything the host can read about the battle, with what can be done in it.
- * The keys of the acts are new after each selection, against delayed calls.
- */
-async function stateOf(table: Table): Promise<unknown> {
-  const { text } = await table.call("read_battle_state", {});
-  return JSON.parse(text.replaceAll(/"act:[0-9a-f]{32}"/gu, '"act"'));
 }
 
 const cancellationOf = async (table: Table) => {

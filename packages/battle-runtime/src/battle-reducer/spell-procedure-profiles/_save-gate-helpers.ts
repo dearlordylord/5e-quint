@@ -6229,6 +6229,7 @@ export function areaSaveGateSpellRangeFeet(
         | "singleCombatant"
         | "singleCreatureOrObject"
         | "creatureTypeWardedCylinder"
+        | "visibleSpotCube"
         | "pointOrObjectOriginSphere";
     }
   >,

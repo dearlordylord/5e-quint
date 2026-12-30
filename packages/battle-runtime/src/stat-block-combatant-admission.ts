@@ -172,6 +172,7 @@ function statBlockCombatantTemplateFromSource(
     StatBlockCombatantTemplate({
       statBlockId: statBlock.id,
       mechanics: statBlockCombatantMechanics(
+        statBlock.challengeRating,
         statBlock.statBlock,
         statBlock.statBlock.resistances?.damageTypes ?? [],
       ),
@@ -225,10 +226,12 @@ export function statBlockArmorClassInitializationEvidence(input: {
 }
 
 function statBlockCombatantMechanics(
+  challengeRating: BattleStatBlockCombatantSource["challengeRating"],
   statBlock: BattleStatBlockCombatantFacts,
   resistances: AdmittedBattleStatBlockCombatant["origin"]["mechanics"]["resistances"],
 ): AdmittedBattleStatBlockCombatant["origin"]["mechanics"] {
   return {
+    challengeRating,
     creatureType: statBlock.creatureType,
     speeds: statBlock.speeds,
     abilityScores: statBlock.abilityScores,

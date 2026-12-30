@@ -1243,6 +1243,7 @@ type EffectAtom =
     }
   | { readonly kind: "kill_target" }
   | { readonly kind: "end_current_effect" }
+  | { readonly kind: "creature_discerns_illusion" }
   | {
       readonly kind: "repeat_save_for_condition";
       readonly condition: Condition;
@@ -1673,6 +1674,12 @@ type EffectAtom =
         | number
         | "caster_slot_level"
         | "contested_spell_level";
+    }
+  | {
+      /** Ends every curse on the target, whichever effect laid it. */
+      readonly kind: "end_all_curses";
+      /** On a cursed magic item, only its owner's Attunement ends. */
+      readonly cursedMagicItem: "curse_remains_attunement_ends";
     }
   | { readonly kind: "see_invisible_and_ethereal" }
   | {
@@ -2190,7 +2197,10 @@ type EffectAtom =
       readonly kind: "reposition_attachment";
       readonly maxMoveFeet?: number;
       readonly destination?: {
-        readonly kind: "visible_unoccupied_space" | "visible_space";
+        readonly kind:
+          | "visible_unoccupied_space"
+          | "visible_space"
+          | "spot_within_spell_range";
         readonly chooser: "caster";
       };
     }
@@ -2452,6 +2462,9 @@ type OngoingEffect =
       readonly saveApplication?: {
         readonly kind: "caster_may_force_target_save";
       };
+      readonly target?: Schema.Schema.Type<
+        typeof SpatialManifestationTargetSchema
+      >;
     }
   | {
       readonly kind: "ability_check_gate";
@@ -2679,6 +2692,11 @@ export const DurationEndTriggerSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("spell_has_dealt_total_damage"),
     amount: PositiveIntegerSchema,
+  }),
+  // "until the two of you are more than 300 feet apart from each other."
+  Schema.Struct({
+    kind: Schema.Literal("caster_separated_from_spatial_manifestation"),
+    beyondFeet: PositiveIntegerSchema,
   }),
 ]);
 
@@ -3014,6 +3032,8 @@ export const TargetSelectionSchema = Schema.Union([
 
 export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("point_within_range") }),
+  // "a spot that you can see within range" (Major Image).
+  Schema.Struct({ kind: Schema.Literal("visible_point_within_range") }),
   // "a point within range ... Alternatively, you cast the spell on an object
   // that isn't being worn or carried" (Daylight): on the object, the area is an
   // Emanation that moves with it.
@@ -3266,12 +3286,37 @@ const SpellSpatialManifestationSchema = Schema.Union([
     durability: Schema.Literal("invulnerable"),
     motion: Schema.Literal("hovers"),
   }),
+  // A watchdog that only its caster sees. The rules give it no size.
+  Schema.Struct({
+    appearance: Schema.Literal("phantom_watchdog"),
+    tangibility: Schema.Literal("intangible"),
+    durability: Schema.Literal("invulnerable"),
+    visibleTo: Schema.Literal("caster_only"),
+    truesightFeet: PositiveIntegerSchema,
+    // "When a Small or larger creature comes within 30 feet of it without
+    // first speaking the password that you specify when you cast this spell,
+    // the hound starts barking loudly."
+    alarm: Schema.Struct({
+      kind: Schema.Literal("barks_loudly"),
+      creatureWithinFeet: PositiveIntegerSchema,
+      minimumCreatureSize: SizeSchema,
+      unless: Schema.Literal("creature_first_speaks_password"),
+      passwordSpecifiedBy: Schema.Literal("caster_when_casting"),
+    }),
+  }),
 ]);
 
 /** "In an unoccupied space that you can see within range." */
 const VisibleUnoccupiedSpacePlacementSchema = Schema.Struct({
   kind: Schema.Literal("visible_unoccupied_space_within_range"),
   chooser: Schema.Literal("caster"),
+});
+
+/** One creature near a spell's manifestation that the manifestation acts on. */
+const SpatialManifestationTargetSchema = Schema.Struct({
+  kind: Schema.Literal("one_creature_near_spatial_manifestation"),
+  distanceFeet: PositiveIntegerSchema,
+  creatureDispositionFilter: Schema.Literal("hostile_to_source"),
 });
 
 export const SpellSpatialManifestationAttachmentBaseSchema = Schema.Struct({
@@ -3302,6 +3347,8 @@ export const AttachmentBaseSchema = Schema.Union([
     selection: TargetSelectionSchema,
     rangeOrigin: optionalExact(AttachmentRangeOriginSchema),
     transfer: optionalExact(MarkTransferSchema),
+    /** The spell calls its mark a curse, so what ends curses ends it. */
+    isCurse: optionalExact(Schema.Literal(true)),
   }),
   Schema.Struct({
     kind: Schema.Literal("object"),
@@ -3586,6 +3633,9 @@ export const OngoingTriggerSchema = Schema.Union([
     cost: OngoingActionCostSchema,
   }),
   Schema.Struct({ kind: Schema.Literal("on_creature_studies") }),
+  // "Physical interaction with the image reveals it to be an illusion" (Major
+  // Image): touching it, or anything passing through it.
+  Schema.Struct({ kind: Schema.Literal("on_physical_interaction") }),
 ]);
 
 export const OngoingPredicateSchema = Schema.Union([
@@ -3956,6 +4006,9 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         Schema.Struct({ kind: Schema.Literal("kill_target") }),
         Schema.Struct({ kind: Schema.Literal("end_current_effect") }),
+        // "If a creature discerns the illusion for what it is, the creature can
+        // see through the image" (Major Image). The spell goes on for the others.
+        Schema.Struct({ kind: Schema.Literal("creature_discerns_illusion") }),
         Schema.Struct({
           kind: Schema.Literal("repeat_save_for_condition"),
           condition: ConditionSchema,
@@ -4446,6 +4499,10 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             Schema.Finite,
             Schema.Literals(["caster_slot_level", "contested_spell_level"]),
           ]),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("end_all_curses"),
+          cursedMagicItem: Schema.Literal("curse_remains_attunement_ends"),
         }),
         Schema.Struct({ kind: Schema.Literal("see_invisible_and_ethereal") }),
         Schema.Struct({
@@ -5130,6 +5187,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
               kind: Schema.Literals([
                 "visible_unoccupied_space",
                 "visible_space",
+                "spot_within_spell_range",
               ]),
               chooser: Schema.Literal("caster"),
             }),
@@ -5507,6 +5565,7 @@ function ongoingEffectSchema(): Schema.Codec<
           kind: Schema.Literal("caster_may_force_target_save"),
         }),
       ),
+      target: optionalExact(SpatialManifestationTargetSchema),
     }),
     Schema.Struct({
       kind: Schema.Literal("ability_check_gate"),

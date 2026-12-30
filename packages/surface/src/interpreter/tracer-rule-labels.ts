@@ -294,26 +294,45 @@ type SpellSpatialManifestationAttachmentDescriptionInput =
       readonly kind: "spell_spatial_manifestation";
     });
 
+function spatialManifestationLines(
+  manifestation: SpellSpatialManifestationAttachmentDescriptionInput["manifestation"],
+): readonly string[] {
+  switch (manifestation.appearance) {
+    case "spectral_guardian":
+      return [
+        `size: ${manifestation.creatureSize}`,
+        `appearance: ${manifestation.appearance}`,
+        `form: ${manifestation.form}`,
+        `occupancy: ${manifestation.occupancy}`,
+        `durability: ${manifestation.durability}`,
+        `motion: ${manifestation.motion}`,
+      ];
+    case "spectral_animals_pack":
+      return [
+        `size: ${manifestation.creatureSize}`,
+        `appearance: ${manifestation.appearance}`,
+        `tangibility: ${manifestation.tangibility}`,
+        `form choice: ${manifestation.formChoice.chooser} ${manifestation.formChoice.domain}`,
+      ];
+    case "phantom_watchdog":
+      return [
+        `appearance: ${manifestation.appearance}`,
+        `tangibility: ${manifestation.tangibility}`,
+        `durability: ${manifestation.durability}`,
+        `visible to: ${manifestation.visibleTo}`,
+        `truesight ${manifestation.truesightFeet} ft`,
+        `${manifestation.alarm.kind}: ${manifestation.alarm.minimumCreatureSize} or larger creature within ${manifestation.alarm.creatureWithinFeet} ft unless ${manifestation.alarm.unless}`,
+      ];
+  }
+}
+
 export function describeSpellSpatialManifestationAttachment(
   attachment: SpellSpatialManifestationAttachmentDescriptionInput,
   range: Range,
 ): string {
-  const { manifestation } = attachment;
   return [
     "spell_spatial_manifestation",
-    `size: ${manifestation.creatureSize}`,
-    `appearance: ${manifestation.appearance}`,
-    ...(manifestation.appearance === "spectral_guardian"
-      ? [
-          `form: ${manifestation.form}`,
-          `occupancy: ${manifestation.occupancy}`,
-          `durability: ${manifestation.durability}`,
-          `motion: ${manifestation.motion}`,
-        ]
-      : [
-          `tangibility: ${manifestation.tangibility}`,
-          `form choice: ${manifestation.formChoice.chooser} ${manifestation.formChoice.domain}`,
-        ]),
+    ...spatialManifestationLines(attachment.manifestation),
     `placement: ${attachment.placement.chooser} visible unoccupied space within ${describeAttachmentRange(range, attachment.rangeOrigin)}`,
   ].join("\n");
 }
@@ -498,6 +517,8 @@ export function describeAreaOrigin(
       return `origin: point within ${describeAttachmentRange(range, rangeOrigin)}`;
     case "point_or_object_within_range":
       return `origin: point, or object ${o.objectTargetRelation.replaceAll("_", " ")}, within ${describeAttachmentRange(range, rangeOrigin)}`;
+    case "visible_point_within_range":
+      return `origin: visible point within ${describeAttachmentRange(range, rangeOrigin)}`;
     case "on_primary_target":
       return "origin: primary target";
     case "on_attached_creature":
@@ -1039,13 +1060,20 @@ const DURATION_END_TRIGGER_LABELS = {
   spell_cast_again_on_connected_creature:
     "spell cast again on connected creature",
 } as const satisfies Record<
-  Exclude<DurationEndTrigger["kind"], "spell_has_dealt_total_damage">,
+  Exclude<
+    DurationEndTrigger["kind"],
+    | "spell_has_dealt_total_damage"
+    | "caster_separated_from_spatial_manifestation"
+  >,
   string
 >;
 
 function describeDurationEndTrigger(trigger: DurationEndTrigger): string {
-  return trigger.kind === "spell_has_dealt_total_damage"
-    ? `spell has dealt ${trigger.amount} damage`
+  if (trigger.kind === "spell_has_dealt_total_damage") {
+    return `spell has dealt ${trigger.amount} damage`;
+  }
+  return trigger.kind === "caster_separated_from_spatial_manifestation"
+    ? `caster and spatial manifestation more than ${trigger.beyondFeet} ft apart`
     : DURATION_END_TRIGGER_LABELS[trigger.kind];
 }
 

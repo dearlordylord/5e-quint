@@ -740,6 +740,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-banishment.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BANISHMENT"},"unitId":"banishment"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-BESTOW-CURSE"},"unitId":"bestow_curse"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/spell-curse.test.ts","tag":"selected-identity-replay","taskId":"SPELLS-L3-BESTOW-CURSE"},"unitId":"bestow_curse"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-REMOVE-CURSE"},"unitId":"remove_curse"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DOMINATE-BEAST"},"unitId":"dominate_beast"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SUGGESTION"},"unitId":"suggestion"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-blight.test.ts","tag":"deterministic-admission-projection","taskId":"GH970-BLIGHT"},"unitId":"blight"}
@@ -775,8 +776,12 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-resilient-sphere.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-RESILIENT-SPHERE"},"unitId":"resilient_sphere"}
 {"unitId":"daylight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-DAYLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-daylight.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L2-PHANTASMAL-FORCE"},"unitId":"phantasmal_force"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-POLYMORPH"},"unitId":"polymorph"}
 {"unitId":"silence","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L2-SILENCE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-silence.test.ts"}}
+{"unitId":"major_image","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAJOR-IMAGE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-major-image.test.ts"}}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dimension-door.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DIMENSION-DOOR"},"unitId":"dimension_door"}
 {"unitId":"magic_circle","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-MAGIC-CIRCLE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-magic-circle.test.ts"}}
 {"unitId":"animate_dead","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-ANIMATE-DEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-animate-dead.test.ts"}}
+{"unitId":"phantom_steed","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-PHANTOM-STEED","ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"}}
 {"unitId":"plant_growth","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-PLANT-GROWTH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-plant-growth.test.ts"}}
+{"unitId":"faithful_hound","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FAITHFUL-HOUND","ownerPath":"packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts"}}

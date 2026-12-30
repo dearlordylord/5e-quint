@@ -51,6 +51,17 @@ export const spellCurseChoice = ({
   eitherPlay(
     choices.map((value) => ({ kind: "spellCurseChoice", holeId, value })),
   );
+export const spellShapeShiftFormChoice = ({
+  holeId,
+  choices,
+}: Asked<"spellShapeShiftFormChoice">): Handling =>
+  eitherPlay(
+    choices.map(({ statBlockId }) => ({
+      kind: "spellShapeShiftFormChoice",
+      holeId,
+      value: statBlockId,
+    })),
+  );
 export const selfTransformationModeChoice = ({
   holeId,
   choices,
@@ -115,6 +126,22 @@ export const directedMoveDirectionChoice = ({
       holeId,
       value: { directionId: DIRECTION },
     },
+  ]);
+export const persistentAreaSourceTurnStrike = ({
+  holeId,
+  candidateTargetIds,
+}: Asked<"persistentAreaSourceTurnStrike">): Handling =>
+  anything([
+    ...candidateTargetIds.map((targetId) => ({
+      kind: "persistentAreaSourceTurnStrike" as const,
+      holeId,
+      value: { kind: "strikesEnemyWithinReach" as const, targetId },
+    })),
+    ...(["noEnemyWithinReach", "casterTooFarAway"] as const).map((kind) => ({
+      kind: "persistentAreaSourceTurnStrike" as const,
+      holeId,
+      value: { kind },
+    })),
   ]);
 export const persistentAreaSourceTurnTranslation = ({
   holeId,

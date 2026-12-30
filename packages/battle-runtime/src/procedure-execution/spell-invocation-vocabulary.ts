@@ -183,6 +183,11 @@ export type SpellTargeting =
       readonly creatureTypeChoices: ReadonlyNonEmptyArray<CreatureType>;
     }
   | {
+      // A Cube at a spot the caster has to see.
+      readonly kind: "visibleSpotCube";
+      readonly sideFeet: MovementFeet;
+    }
+  | {
       readonly kind: "pointOriginCubeExcludingCaster";
       readonly sideFeet: MovementFeet;
     }
@@ -210,9 +215,10 @@ export type SpellTargeting =
     }
   | {
       // Around something the spell puts in an unoccupied space its caster can
-      // see, which fills that space (Guardian of Faith's Large guardian).
+      // see. A Large one fills that space (Guardian of Faith's guardian); the
+      // rules may give it no size (Faithful Hound's hound).
       readonly kind: "unoccupiedSpaceOriginEmanation";
-      readonly occupantSize: "large";
+      readonly occupantSize?: "large";
       readonly radiusFeet: MovementFeet;
     };
 

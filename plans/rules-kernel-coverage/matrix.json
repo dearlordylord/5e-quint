@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 304,
-    "covered": 287,
+    "total": 308,
+    "covered": 291,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 256,
+      "battle": 260,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 287,
+      "covered": 291,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 274,
+    "total": 281,
     "bySubject": {
-      "battle-hole-family": 143,
-      "battle-fill-kind": 83,
+      "battle-hole-family": 148,
+      "battle-fill-kind": 85,
       "battle-subject-kind": 48
     },
     "byClassification": {
-      "semantic-frontier": 197,
+      "semantic-frontier": 201,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 77,
+      "table-owned-fact": 80,
       "unsupported-dead-branch": 0
     }
   },
@@ -2237,7 +2237,7 @@
         "packages/battle-runtime/battle-runtime-moonbeam-reposition.qnt",
         "packages/battle-runtime/battle-runtime-moonbeam-turn-end.qnt"
       ],
-      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and, with the exception below, the shape-shifting that stays closed until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The exception is a known gap: if the failed save also drops the Druid to 0 Hit Points, the battle lets them shape-shift in the Cylinder (issue #1595), and the focused MBT leaves that case out. The end of Concentration on another creature's turn waits for issue #1540.",
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and the shape-shifting that stays closed, also when the failed save drops them to 0 Hit Points, until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The end of Concentration on another creature's turn waits for issue #1540.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -9878,6 +9878,37 @@
       "title": "Spell curses a creature that fails its save with the one curse the caster picks, for as long as the slot's level gives, and only the most recent casting's curse applies"
     },
     {
+      "id": "BATTLE.SPELL.CURSE_REMOVAL",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/curse-removal.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-curse-removal.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-remove-curse.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-curse-removal"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/curse-removal.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse-end.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Remove Curse",
+        ".references/srd-5.2.1/rules-glossary.md#Curses"
+      ],
+      "title": "Battle spell ends every curse on the creature it touches, with the Concentration that kept the curse up, and no other spell"
+    },
+    {
       "id": "BATTLE.SPELL.DOMINATION",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -10472,16 +10503,33 @@
           "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantom-steed.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/phantom-steed-ending.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/fading-mount.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
-        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+        "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/fading-summoned-creatures.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
@@ -10490,9 +10538,10 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Find Steed",
         ".references/srd-5.2.1/spells.md#Giant Insect",
+        ".references/srd-5.2.1/spells.md#Phantom Steed",
         ".references/srd-5.2.1/playing-the-game.md#Initiative"
       ],
-      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies or when the spell ends"
+      "title": "Battle spell brings a creature with a Stat Block into the battle on its caster's Initiative count or its own, replaces the one an earlier casting brought, and takes it away at 0 Hit Points, when its caster dies, or at once or gradually when the spell ends"
     },
     {
       "id": "BATTLE.SPELL.CREATURE_REANIMATION",
@@ -10659,7 +10708,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts",
         "packages/battle-runtime/src/battle-reducer/phantasm.ts",
-        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts"
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -10703,6 +10752,40 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Silence"],
       "title": "Battle spell's soundless area gives the creatures entirely inside it Immunity to Thunder damage and the Deafened condition, and no spell with a Verbal component can be cast there"
+    },
+    {
+      "id": "BATTLE.SPELL.ILLUSORY_IMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-illusory-image.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/illusory-image.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-major-image.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-illusory-image"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image.ts",
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Major Image"],
+      "title": "Battle spell puts an image that every creature perceives at a spot its caster sees: the caster moves it with a Magic action, and each creature sees through it on its own after a Study action or physical interaction"
     },
     {
       "id": "BATTLE.SPELL.ACCOMPANIED_TELEPORTATION",
@@ -10839,6 +10922,38 @@
       "title": "Battle spell's area sets what each foot of movement through it costs, for the rest of the battle"
     },
     {
+      "id": "BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/source-turn-strike.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-source-turn-strike.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faithful-hound.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-source-turn-strike-save-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/source-turn-strike-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/source-turn-strike.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Faithful Hound",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell puts something in an unoccupied space that makes one enemy within its reach save against damage at the start of each of its caster's turns; it goes once its caster is too far away, and its caster moves it with a Magic action"
+    },
+    {
       "id": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -10912,6 +11027,42 @@
         ".references/srd-5.2.1/playing-the-game.md#Healing"
       ],
       "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
+    },
+    {
+      "id": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/save-gated-shape-shift.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-polymorph.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-save-gated-shape-shift"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+        "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-shape-shift.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-shape-shift.ts",
+        "packages/battle-runtime/src/active-effect/assumed-form.ts",
+        "packages/battle-runtime/src/character-shape-shift-forms.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Polymorph",
+        ".references/srd-5.2.1/rules-glossary.md#Shape-Shifting",
+        ".references/srd-5.2.1/playing-the-game.md#Temporary Hit Points",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell turns a creature that fails its save into a Beast of the caster's choice up to the creature's Challenge Rating or level: it has the Beast's statistics and Temporary Hit Points, keeps its own Hit Points, and turns back with the last Temporary Hit Point, the spell or its death"
     }
   ],
   "battleHoleFrontier": [
@@ -11672,6 +11823,18 @@
       "subject": "battle-hole-family"
     },
     {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "spellShapeShiftFormChoice",
+      "id": "BattleSpellShapeShiftFormChoiceHole",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-hole-family"
+    },
+    {
       "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
@@ -11970,12 +12133,13 @@
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
         "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
-        "BATTLE.SPELL.PHANTASM"
+        "BATTLE.SPELL.PHANTASM",
+        "BATTLE.SPELL.ILLUSORY_IMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, seeing through a phantasm or an image, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -12199,6 +12363,18 @@
       "followUpTaskIds": [],
       "id": "spellCurseChoice",
       "reason": "The caster picks one of the curses the spell offers once the target has failed its Saving Throw. Each curse has its own reducer consequences, which the curse obligation owns. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "fillKind": "spellShapeShiftFormChoice",
+      "followUpTaskIds": [],
+      "id": "spellShapeShiftFormChoice",
+      "reason": "The caster picks one of the Beasts that the target can become once the target has failed its Saving Throw. The shape-shift obligation owns which Beasts those are and what the form does. The protocol ordering obligation owns its position after the Saving Throw outcome.",
       "subject": "battle-fill-kind"
     },
     {
@@ -13712,6 +13888,18 @@
     },
     {
       "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.ILLUSORY_IMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleIllusoryImageMoveFactsHole",
+      "reason": "The table says how far the caster is from its image and from the image's new spot. The battle keeps no positions; it checks both distances against the spell's range.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "frightenedSourceSight",
@@ -13936,6 +14124,51 @@
       "id": "BattleTurnEndEtherealPhaseRollHole",
       "reason": "Blink's d6 at the end of its caster's turn decides whether the caster is on the Ethereal Plane until its next turn or the end of the spell. The space it returns to remains a table-owned boundary fact.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "persistentAreaSourceTurnStrike",
+      "id": "BattlePersistentAreaSourceTurnStrikeHole",
+      "reason": "At the start of the caster's turn the table says which enemy within its reach Faithful Hound bites, that there is none, or that the caster is too far away. The runtime decides which creatures can be named and what each answer does; who is an enemy and every distance remain table-owned facts.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+        "BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleSourceTurnStrikePersistentAreaSaveDamageSavingThrowOutcomeHole",
+      "reason": "Faithful Hound's Saving Throw outcome decides whether the bitten creature takes the damage at all.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.CURSE_EFFECTS",
+        "BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleSourceTurnStrikePersistentAreaSaveDamageRollHole",
+      "reason": "Faithful Hound's damage roll is 4d8 at every slot level, with the dice of the caster's Bestow Curse on the creature beside it. Shared HP damage and generic damage disposition own damage application.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "persistentAreaSourceTurnStrike",
+      "followUpTaskIds": [],
+      "id": "persistentAreaSourceTurnStrike",
+      "reason": "Faithful Hound's start-of-turn fill supplies which enemy is within the hound's reach, that none is, or that the caster is too far away, for the current discovered question. Which creatures can be named and what each answer does is covered by the source-turn strike obligation; this boundary row does not duplicate those rules.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -15146,6 +15379,10 @@
       "profileId": "spell.invocation-bestow-curse"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.CURSE_REMOVAL"],
+      "profileId": "spell.invocation-curse-removal"
+    },
+    {
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
       "profileId": "spell.invocation-domination"
     },
@@ -15301,8 +15538,16 @@
       "profileId": "spell.invocation-phantasm"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "profileId": "spell.invocation-save-gated-shape-shift"
+    },
+    {
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "profileId": "spell.invocation-soundless-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ILLUSORY_IMAGE"],
+      "profileId": "spell.invocation-illusory-image"
     },
     {
       "obligationIds": ["BATTLE.SPELL.ACCOMPANIED_TELEPORTATION"],
@@ -15315,6 +15560,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MOVEMENT_COST_AREA"],
       "profileId": "spell.invocation-movement-cost-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-source-turn-strike-save-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -20293,6 +20542,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for which spells on a creature a curse-ending touch ends, and whose Concentration ends with them.",
+      "obligationIds": ["BATTLE.SPELL.CURSE_REMOVAL"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a creature with two curses and a mark that isn't one, curses on two creatures, and a new Concentration spell.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models one casting on one creature: the save against the cast and its Advantage, the save each time the creature takes damage, how long each slot's Concentration can last, and how the spell ends.",
       "obligationIds": ["BATTLE.SPELL.DOMINATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
@@ -20800,6 +21061,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, an ally, a foe and the caster's steed: Initiative rolls before, among and after the others', two riders that mount and dismount, blows that wound or kill the steed, dispelling, and rounds that pass until the spell and the fading are over, checked against the model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-fading-mount.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Random turns of a caster, the creatures it makes and a monster: a casting from each kind of remains and each wrong one, orders for one turn or until complete from near and too far away, hits that kill any of them, and the automatic Dodge, checked against the reanimation model through the acts that the battle offers.",
       "obligationIds": ["BATTLE.SPELL.CREATURE_REANIMATION"],
       "ownerPath": "packages/battle-runtime/battle-runtime-reanimated-creatures.mbt.qnt",
@@ -20821,6 +21088,18 @@
       "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models where a mount that a spell brings stands in the Initiative order when it appears and when it is mounted, who can mount it, and how long it lasts and fades, counted in starts of a round.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the place of a mount that rolls its Initiative, also on a tie, its place after it is mounted, who can mount it while the spell lasts and while it fades, and the ends of the hour, of the minute and by damage.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -20902,6 +21181,24 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Models which Beasts a creature can become, the Temporary Hit Points a form gives, damage that takes the last of them, what turns the creature back, and what it can do as a Beast.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the limit by Challenge Rating, level or neither, Temporary Hit Points given and kept, leftover damage, a second form, death, and the acts a Beast lacks.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of a wizard, a fighter and an ogre: castings on each of them, refused and accepted forms, sword hits on Beasts and on the caster, and the end of Concentration, checked against the shape-shift model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-shape-shift.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Pure rules for which creatures an area silences, the Thunder damage they take, their Deafened condition, the casts they can't make, a casting, a report of who is inside, and how the area ends.",
       "obligationIds": ["BATTLE.SPELL.SOUNDLESS_AREA"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
@@ -20911,6 +21208,18 @@
       "evidence": "Run-block evidence for creatures inside and outside, Thunder and other damage, every cast with and without a Verbal component and Subtle Spell, a suppressed area, a report about one of two areas, two areas around the same creature, one area for each caster, and the last round.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Pure rules for how long an image lasts by its Spell Slot, the spots it can appear at and move to, the images that a new Concentration ends, and which creatures see through an image after a Study check or physical interaction.",
+      "obligationIds": ["BATTLE.SPELL.ILLUSORY_IMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each slot level, spots at and beyond the range, two casters' Concentrations, images that stand side by side, a check at and below the save DC, touch by the caster and by others, a dispelled image, and the last round.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -20953,6 +21262,18 @@
       "evidence": "Run-block evidence for walks inside, partly inside and outside such areas, through two areas, on Difficult Terrain, and for reports that don't fit.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Pure rules for which enemy a hound can bite at the start of its caster's turn, what the bite deals, that two hounds of one caster don't bite one creature on a turn, when the hound leaves, and when and how far its caster moves it.",
+      "obligationIds": ["BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for bites on both outcomes of the save, prey out of reach and creatures that are no enemies, two hounds and one creature, the 300-foot separation, and the move's turn, action and length.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -23217,6 +23538,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-projection-core.qnt",
       "role": "semantic-core"
     },
@@ -23323,12 +23654,32 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-haste-positive-effects-core-examples.qnt",
       "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-hit-point-restoration-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt",
       "role": "semantic-core"
     },
     {
@@ -23498,6 +23849,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "role": "semantic-core"
     },
@@ -23574,6 +23935,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -32143,6 +32514,28 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "record",
+        "set",
+        "set-operators",
+        "exists",
+        "filter",
+        "pure-def",
+        "bool",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.CURSE_REMOVAL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-removal.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "arithmetic",
         "bool",
         "boolean-connective",
@@ -32893,10 +33286,12 @@
       ],
       "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-fading-mount.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -33028,6 +33423,31 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.SAVE_GATED_SHAPE_SHIFT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-save-gated-shape-shift.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "record-update",
         "set",
@@ -33050,6 +33470,37 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pattern-match",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "membership",
+        "map",
+        "filter",
+        "let-binding",
+        "pure-def",
+        "constant-val",
+        "arithmetic",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.ILLUSORY_IMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-illusory-image.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -33126,6 +33577,35 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-movement-cost-area.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "exists",
+        "filter",
+        "if-expression",
+        "int",
+        "map",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators"
+      ],
+      "obligationId": "BATTLE.SPELL.SOURCE_TURN_STRIKE_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-source-turn-strike-save-damage.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -33457,6 +33937,7 @@
     "spell.invocation-creature-size-change",
     "spell.invocation-creature-summoning",
     "spell.invocation-creature-type-warded-area",
+    "spell.invocation-curse-removal",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",
@@ -33489,6 +33970,7 @@
     "spell.invocation-hideous-laughter-repeat-save-lifecycle",
     "spell.invocation-holy-aura-emanation-aura",
     "spell.invocation-hypnotic-pattern-control",
+    "spell.invocation-illusory-image",
     "spell.invocation-independent-attack-sequence",
     "spell.invocation-insect-plague-area-hazard",
     "spell.invocation-jump-movement-replacement",
@@ -33517,6 +33999,7 @@
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-save-gated-shape-shift",
     "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",
@@ -33528,6 +34011,7 @@
     "spell.invocation-sleet-storm-area-hazard",
     "spell.invocation-slow-active-penalties",
     "spell.invocation-soundless-area",
+    "spell.invocation-source-turn-strike-save-damage",
     "spell.invocation-spatial-manifestation-save-damage",
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",

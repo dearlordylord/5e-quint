@@ -168,6 +168,7 @@
       , "dimension_door"
       , "divination"
       , "fabricate"
+      , "faithful_hound"
       , "fire_shield"
       , "greater_invisibility"
       , "ice_storm"
@@ -320,6 +321,7 @@
       , { spellId = "dimension_door", spellLevel = 4 }
       , { spellId = "divination", spellLevel = 4 }
       , { spellId = "fabricate", spellLevel = 4 }
+      , { spellId = "faithful_hound", spellLevel = 4 }
       , { spellId = "fire_shield", spellLevel = 4 }
       , { spellId = "greater_invisibility", spellLevel = 4 }
       , { spellId = "ice_storm", spellLevel = 4 }

@@ -206,6 +206,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       compelledBehaviorOptionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
       spellCurseChoice: (value) => projectHoleWithoutPresentationLabel(value),
+      spellShapeShiftFormChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       concentrationSavingThrow: (value) => projectMechanicalD20Hole(value),
       conditionChoice: (value) => projectHoleWithoutPresentationLabel(value),
       controlledVerticalSuspensionAltitudeChange: (value) =>
@@ -263,6 +265,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       ongoingSpellTargetChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
       persistentAreaSourceTurnTranslation: (value) =>
+        projectHoleWithoutPresentationLabel(value),
+      persistentAreaSourceTurnStrike: (value) =>
         projectHoleWithoutPresentationLabel(value),
       readyDeclaration: (value) => projectHoleWithoutPresentationLabel(value),
       rolledDice: (value) => projectMechanicalRolledDiceHole(value),

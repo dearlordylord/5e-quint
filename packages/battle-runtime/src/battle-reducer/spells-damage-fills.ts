@@ -1362,6 +1362,7 @@ export const SAVE_SELECTION_SPELL_PROCEDURES = [
   "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "persistentAreaSaveCondition",
   "directionalPersistentArea",
 ] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
@@ -1476,6 +1477,7 @@ export function spellSavingThrowOutcomeHole(
           | "compelledNextTurnBehavior"
           | "saveGatedCurse"
           | "saveGatedPhantasm"
+          | "saveGatedShapeShift"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
       }
@@ -1727,6 +1729,7 @@ function spellSavingThrowAreaInput(
       compelledNextTurnBehavior: areaMembership,
       saveGatedCurse: areaMembership,
       saveGatedPhantasm: areaMembership,
+      saveGatedShapeShift: areaMembership,
     }),
   );
 }
@@ -1778,6 +1781,7 @@ function spellSaveAvoidedConditions(
         command === "grovel" ? (["prone"] as const) : [],
       saveGatedCurse: () => [],
       saveGatedPhantasm: () => [],
+      saveGatedShapeShift: () => [],
       persistentAreaSaveCondition: () => ["prone"] as const,
       directionalPersistentArea: () => [],
     }),
@@ -1902,6 +1906,7 @@ export function spellSavingThrowAbility(
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
         | "saveGatedPhantasm"
+        | "saveGatedShapeShift"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"
@@ -1946,6 +1951,7 @@ export function spellSavingThrowTargeting(
         | "compelledNextTurnBehavior"
         | "saveGatedCurse"
         | "saveGatedPhantasm"
+        | "saveGatedShapeShift"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle"
@@ -2007,6 +2013,7 @@ export function spellAreaTargetingLabel(
       { kind: "creatureTypeWardedCylinder" },
       () => "point-origin Cylinder",
     ),
+    Match.when({ kind: "visibleSpotCube" }, () => "visible-spot Cube"),
     Match.when({ kind: "targetList" }, () => "target-list"),
     Match.exhaustive,
   );

@@ -23,11 +23,13 @@ import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-a
 import { creatureTypeWardedAreaProfile } from "./creature-type-warded-area.ts";
 import { soundlessAreaProfile } from "./soundless-area.ts";
 import { movementCostAreaProfile } from "./movement-cost-area.ts";
+import { illusoryImageProfile } from "./illusory-image.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { mistCloudFormProfile } from "./mist-cloud-form.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
 import { saveGatedCurseProfile } from "./save-gated-curse.ts";
 import { saveGatedPhantasmProfile } from "./save-gated-phantasm.ts";
+import { saveGatedShapeShiftProfile } from "./save-gated-shape-shift.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -56,6 +58,7 @@ import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
 import { enclosingBarrierProfile } from "./enclosing-barrier.ts";
 import { makeStableProfile } from "./make-stable.ts";
 import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
+import { curseRemovalProfile } from "./curse-removal.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -397,6 +400,13 @@ const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
   registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
     reviveDeadCreatureProfile,
   );
+type CurseRemovalRegistration = RegisteredProfileDeclaration<
+  typeof curseRemovalProfile
+>;
+const curseRemovalRegistration: CurseRemovalRegistration =
+  registeredSpellProcedureDeclaration<typeof curseRemovalProfile>(
+    curseRemovalProfile,
+  );
 
 type HeldLightRegistration = RegisteredProfileDeclaration<
   typeof heldLightProfile
@@ -531,6 +541,14 @@ type SaveGatedPhantasmRegistration = RegisteredProfileDeclaration<
 const saveGatedPhantasmRegistration: SaveGatedPhantasmRegistration =
   registeredSpellProcedureDeclaration<typeof saveGatedPhantasmProfile>(
     saveGatedPhantasmProfile,
+  );
+
+type SaveGatedShapeShiftRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedShapeShiftProfile
+>;
+const saveGatedShapeShiftRegistration: SaveGatedShapeShiftRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedShapeShiftProfile>(
+    saveGatedShapeShiftProfile,
   );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
@@ -972,6 +990,14 @@ const soundlessAreaRegistration: SoundlessAreaRegistration =
     soundlessAreaProfile,
   );
 
+type IllusoryImageRegistration = RegisteredProfileDeclaration<
+  typeof illusoryImageProfile
+>;
+const illusoryImageRegistration: IllusoryImageRegistration =
+  registeredSpellProcedureDeclaration<typeof illusoryImageProfile>(
+    illusoryImageProfile,
+  );
+
 type MagicSuppressionEmanationRegistration = RegisteredProfileDeclaration<
   typeof magicSuppressionEmanationProfile
 >;
@@ -1113,6 +1139,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
   reviveDeadCreature: reviveDeadCreatureRegistration,
+  curseRemoval: curseRemovalRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,
@@ -1133,6 +1160,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   mistCloudForm: mistCloudFormRegistration,
   saveGatedCurse: saveGatedCurseRegistration,
   saveGatedPhantasm: saveGatedPhantasmRegistration,
+  saveGatedShapeShift: saveGatedShapeShiftRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
@@ -1196,6 +1224,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   sunlightEmission: sunlightEmissionRegistration,
   soundlessArea: soundlessAreaRegistration,
   movementCostArea: movementCostAreaRegistration,
+  illusoryImage: illusoryImageRegistration,
   magicSuppressionEmanation: magicSuppressionEmanationRegistration,
   compelledNextTurnBehavior: compelledNextTurnBehaviorRegistration,
   spellCastInterruptionReaction: spellCastInterruptionReactionRegistration,

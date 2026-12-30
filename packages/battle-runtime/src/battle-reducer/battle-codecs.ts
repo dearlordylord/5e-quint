@@ -103,6 +103,7 @@ import {
   BATTLE_CREATURE_TYPE_WARD_DIRECTIONS,
 } from "../active-effect/types.ts";
 import {
+  ChallengeRatingSchema,
   CreatureAttackRollMechanicsSchema,
   CreatureRechargeMinimumRollSchema,
   D20_TEST_DIE_MINIMUM_FACE,
@@ -152,6 +153,7 @@ import {
   detachMonsterReachFactsHoleKey,
   stanchWoundAbilityCheckHoleKey,
   studyPhantasmAbilityCheckHoleKey,
+  studyIllusoryImageAbilityCheckHoleKey,
   grantedAreaSaveDamageActionHoleKey,
 } from "./selected-effect-hole-key.ts";
 import {
@@ -269,7 +271,7 @@ import {
   MovementFeet,
   PositiveIntegerSchema,
   SPELL_REANIMATION_FORM_FIELDS,
-  SpellCreatureSummoningFormsSchema,
+  SPELL_SUMMONING_FORM_FIELDS,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
@@ -1130,6 +1132,12 @@ const BattleReactionReductionRangeFactSchema = Schema.Struct({
   rangeFeet: MovementFeet,
 });
 
+const MOUNT_REACH_FACT_FIELDS = {
+  kind: Schema.Literal("mountWithin5Feet"),
+  actorId: CombatantId,
+  targetId: CombatantId,
+  chosenBySummonerId: Schema.optionalKey(CombatantId),
+};
 const NoSpellLeapTargetFactFields = {
   kind: Schema.Literal("noSpellLeapTargetWithinRange"),
   casterId: CombatantId,
@@ -1141,6 +1149,12 @@ const PhantasmReachRequestFields = {
   kind: Schema.Literal("phantasmReach"),
   casterId: CombatantId,
   targetId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+};
+const IllusoryImageMoveRequestFields = {
+  kind: Schema.Literal("illusoryImageMove"),
+  casterId: CombatantId,
+  areaId: BattleAreaId,
   sourceProcedureRef: BattleProcedureExecutionRef,
 };
 const GrappleRangeAfterPushRequestSchema = Schema.Struct({
@@ -1308,6 +1322,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     ...PhantasmReachRequestFields,
     dangerous: Schema.Boolean,
     distanceFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    ...IllusoryImageMoveRequestFields,
+    imageDistanceFeet: MovementFeet,
+    newSpotDistanceFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("linkedEffectCreaturesDistance"),
@@ -1533,9 +1552,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
   }),
   Schema.Struct({
-    kind: Schema.Literal("mountWithin5Feet"),
-    actorId: CombatantId,
-    targetId: CombatantId,
+    ...MOUNT_REACH_FACT_FIELDS,
   }),
   Schema.Struct({
     kind: Schema.Literal("woundStancherWithin5Feet"),
@@ -1993,6 +2010,7 @@ const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
     ...EffectKindsDispelledFromTheirTarget,
     "creatureTypeWardedArea",
     "soundlessArea",
+    "illusoryImage",
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
@@ -3070,6 +3088,32 @@ const GenericSavingThrowHoleBaseMembers = [
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
     persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("sourceTurnStrike"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      save: Schema.Struct({
+        ability: Schema.Literal("dex"),
+        dc: DcSourceSchema,
+      }),
+    }),
+    ability: Schema.Literal("dex"),
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
+    persistentAreaSaveDamage: Schema.Struct({
       topology: Schema.Literal("spatialManifestation"),
       ...BattleProcedureSourceSchema,
       effectRef: BattleEffectExecutionRef,
@@ -3285,6 +3329,9 @@ const GenericSavingThrowHolePayloadMembers = [
   withSavingThrowAfterRollLabeledHoleOptions(
     GenericSavingThrowHoleBaseMembers[16],
   ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[17],
+  ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
@@ -3340,6 +3387,9 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   ),
   withSavingThrowAfterRollMechanicalHoleOptions(
     GenericSavingThrowHoleBaseMembers[16],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[17],
   ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
@@ -3549,6 +3599,20 @@ const AdditionalStructuralHolePayloadMembers = [
       areaId: BattleAreaId,
       distanceFeet: MovementFeet,
       directionRequirement: Schema.Literal("awayFromSource"),
+      requiresTableSpatialFact: Schema.Literal(true),
+    }),
+  ),
+  pairedBattleHoleSchemaFromLabeled(
+    Schema.Struct({
+      ...BattleHoleBaseSchema,
+      kind: Schema.Literal("persistentAreaSourceTurnStrike"),
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      reachFeet: MovementFeet,
+      endsBeyondCasterFeet: MovementFeet,
+      candidateTargetIds: Schema.Array(CombatantId),
       requiresTableSpatialFact: Schema.Literal(true),
     }),
   ),
@@ -4012,11 +4076,7 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
-    mountReachRequest: Schema.Struct({
-      kind: Schema.Literal("mountWithin5Feet"),
-      actorId: CombatantId,
-      targetId: CombatantId,
-    }),
+    mountReachRequest: Schema.Struct(MOUNT_REACH_FACT_FIELDS),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -4040,6 +4100,12 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("targetSpatialFacts"),
     phantasmReachRequest: Schema.Struct(PhantasmReachRequestFields),
     ...BattleDamageTakenReactionRequestsFields,
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
+    illusoryImageMoveRequest: Schema.Struct(IllusoryImageMoveRequestFields),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -4883,6 +4949,24 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollWithCursesHoleOptionsFields,
   ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      persistentAreaSaveDamage: Schema.Struct({
+        topology: Schema.Literal("sourceTurnStrike"),
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: DamageTypeSchema,
+        }),
+      }),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollWithCursesHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
@@ -4952,6 +5036,17 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("spellShapeShiftFormChoice"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    choices: Schema.NonEmptyArray(
+      Schema.Struct({
+        statBlockId: StatBlockId,
+        challengeRating: ChallengeRatingSchema,
+      }),
+    ),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("selfTransformationModeChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     choices: Schema.NonEmptyArray(
@@ -5004,6 +5099,11 @@ const BattleHolePayloadMembers = [
         ),
       }),
       Schema.Struct({
+        kind: Schema.Literal("visibleSpotCube"),
+        sideFeet: MovementFeet,
+        rangeFeet: MovementFeet,
+      }),
+      Schema.Struct({
         kind: Schema.Literal("pointOriginCube"),
         sideFeet: MovementFeet,
       }),
@@ -5019,7 +5119,7 @@ const BattleHolePayloadMembers = [
       }),
       Schema.Struct({
         kind: Schema.Literal("unoccupiedSpaceOriginEmanation"),
-        occupantSize: Schema.Literal("large"),
+        occupantSize: Schema.optionalKey(Schema.Literal("large")),
         radiusFeet: MovementFeet,
       }),
     ]),
@@ -5056,7 +5156,12 @@ const BattleHolePayloadMembers = [
     summonerId: CombatantId,
     rangeFeet: MovementFeet,
     requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
-    forms: SpellCreatureSummoningFormsSchema,
+    forms: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...SPELL_SUMMONING_FORM_FIELDS,
+        initiativeModifier: Schema.optionalKey(IntegerSchema),
+      }),
+    ),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -7149,6 +7254,11 @@ const battleFillUnionSchema = () =>
           areaId: BattleAreaId,
         }),
         Schema.Struct({
+          kind: Schema.Literal("illusoryImage"),
+          areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
+        }),
+        Schema.Struct({
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
           areaId: BattleAreaId,
           unaffectedCreatureIds: Schema.Array(CombatantId),
@@ -7365,6 +7475,18 @@ const battleFillUnionSchema = () =>
       }),
     }),
     Schema.Struct({
+      kind: Schema.Literal("persistentAreaSourceTurnStrike"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("strikesEnemyWithinReach"),
+          targetId: CombatantId,
+        }),
+        Schema.Struct({ kind: Schema.Literal("noEnemyWithinReach") }),
+        Schema.Struct({ kind: Schema.Literal("casterTooFarAway") }),
+      ]),
+    }),
+    Schema.Struct({
       kind: Schema.Literal("teleportDestination"),
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
@@ -7410,6 +7532,7 @@ const battleFillUnionSchema = () =>
         distanceFeet: MovementFeet,
         occupancy: Schema.Literal("unoccupied"),
         casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
+        initiativeD20: Schema.optionalKey(D20Roll),
       }),
     }),
     Schema.Struct({
@@ -7539,6 +7662,11 @@ const battleFillUnionSchema = () =>
       kind: Schema.Literal("spellCurseChoice"),
       holeId: BattleHoleIdSchema,
       value: SpellCurseSchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("spellShapeShiftFormChoice"),
+      holeId: BattleHoleIdSchema,
+      value: StatBlockId,
     }),
     Schema.Struct({
       kind: Schema.Literal("selfTransformationModeChoice"),
@@ -9105,10 +9233,17 @@ const BattleActiveEffectOccurrenceLocationSchema = Schema.Union([
 
 const BattleCreatureSnapshotCommonFields = {
   combatantId: CombatantId,
+  trueFormOrigin: Schema.optionalKey(
+    Schema.Union([
+      CharacterBattleCreatureOriginSnapshotSchema,
+      StatBlockBattleCreatureOriginSnapshotSchema,
+    ]),
+  ),
   summonerId: Schema.optionalKey(CombatantId),
   orders: Schema.optionalKey(
     Schema.Literals(SUMMONED_CREATURE_ORDERS_STATUSES),
   ),
+  fadesUntilRound: Schema.optionalKey(BattleRoundSchema),
   bodyReanimated: Schema.optionalKey(Schema.Literal(true)),
   mountId: Schema.optionalKey(CombatantId),
   initiative: InitiativeScoreSchema,
@@ -9178,22 +9313,58 @@ function zeroHpLifecycleSnapshotIsDead(
     : lifecycle.deathSaves.tag === "dead";
 }
 
+type EncodedTrueFormSource = {
+  readonly origin: BattleCreatureSnapshotInvariantInput["origin"];
+  readonly trueFormOrigin?:
+    | BattleCreatureSnapshotInvariantInput["origin"]
+    | undefined;
+};
+
+/** What the creature is without a form a spell gave it: its effects and spells are its own. */
+function serializedTrueFormOrigin(
+  combatant: EncodedTrueFormSource,
+): BattleCreatureSnapshotInvariantInput["origin"] {
+  return combatant.trueFormOrigin ?? combatant.origin;
+}
+
+/** The form a spell gave the creature, if one did, and what it is without it. */
+function serializedOrigins(
+  combatant: EncodedTrueFormSource,
+): readonly BattleCreatureSnapshotInvariantInput["origin"][] {
+  return combatant.trueFormOrigin === undefined
+    ? [combatant.origin]
+    : [combatant.origin, combatant.trueFormOrigin];
+}
+
 function battleCreatureSnapshotInvariantsHold(
   snapshot: BattleCreatureSnapshotInvariantInput,
 ): boolean {
-  if (!battleCreatureSnapshotCommonInvariantsHold(snapshot)) return false;
-  if (snapshot.origin.kind === "statBlock") {
+  return (
+    battleCreatureSnapshotCommonInvariantsHold(snapshot) &&
+    (snapshot.trueFormOrigin === undefined ||
+      snapshot.origin.kind === "statBlock") &&
+    serializedOrigins(snapshot).every((origin) =>
+      battleCreatureOriginSnapshotInvariantsHold(snapshot, origin),
+    )
+  );
+}
+
+function battleCreatureOriginSnapshotInvariantsHold(
+  snapshot: BattleCreatureSnapshotInvariantInput,
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): boolean {
+  if (origin.kind === "statBlock") {
     return (
       battleStatBlockExecutionScopeRefBelongsToCombatant(
-        snapshot.origin.execution.scopeRef,
+        origin.execution.scopeRef,
         snapshot.combatantId,
       ) &&
-      (snapshot.origin.execution.multipleHeads?.livingHeads !== 0 ||
+      (origin.execution.multipleHeads?.livingHeads !== 0 ||
         zeroHpLifecycleSnapshotIsDead(snapshot.zeroHpLifecycle))
     );
   }
   return characterBattleCreatureSnapshotInvariantsHold(
-    snapshot.origin,
+    origin,
     snapshot.combatantId,
   );
 }
@@ -9350,7 +9521,7 @@ function battleCreatureSnapshotCommonInvariantsHold(
       serializedActiveEffectOccurrenceLocationMatchesKind(occurrence) &&
       battleEffectExecutionRefOrdinalIsBefore(
         occurrence.effectRef,
-        snapshot.origin.execution.scopeRef,
+        serializedTrueFormOrigin(snapshot).execution.scopeRef,
         snapshot.nextEffectOrdinal,
       ),
   );
@@ -10833,6 +11004,12 @@ function serializedBattleHoleExecutionReferences(
               hole.phantasmReachRequest.casterId,
             ),
           ]),
+          Match.when({ illusoryImageMoveRequest: Match.any }, (hole) => [
+            source(
+              hole.illusoryImageMoveRequest.sourceProcedureRef,
+              hole.illusoryImageMoveRequest.casterId,
+            ),
+          ]),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
@@ -11009,6 +11186,7 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef),
       ],
       spellCurseChoice: (value) => [source(value.sourceProcedureRef)],
+      spellShapeShiftFormChoice: (value) => [source(value.sourceProcedureRef)],
       selfTransformationModeChoice: (value) => [
         source(value.sourceProcedureRef),
       ],
@@ -11076,6 +11254,17 @@ function serializedBattleHoleExecutionReferences(
         ),
       ],
       persistentAreaSourceTurnTranslation: (value) => [
+        source(value.sourceProcedureRef, value.sourceCombatantId),
+        boundOccurrence(
+          value.effectRef,
+          activeEffect("persistentAreaSaveDamage", {
+            kind: "area",
+            areaId: value.areaId,
+          }),
+          value.sourceCombatantId,
+        ),
+      ],
+      persistentAreaSourceTurnStrike: (value) => [
         source(value.sourceProcedureRef, value.sourceCombatantId),
         boundOccurrence(
           value.effectRef,
@@ -11346,6 +11535,7 @@ function serializedRuntimeCommandReferencePolicy(
       endBurningForEnvironment: actorOwned,
       dealPhantasmDamage: actorOwned,
       orderSummonedCreatures: actorOwned,
+      moveIllusoryImage: actorOwned,
       detachFromCreature: actorOwned,
       endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
@@ -11402,6 +11592,8 @@ function serializedRuntimeCommandReferencePolicy(
         combatantOwned(command.effectOwnerId),
       creatureTypeWardedAreaCrossingSave: actorOwned,
       reportSoundlessAreaOccupants: (command) =>
+        combatantOwned(command.effectOwnerId),
+      reportIllusoryImageDiscerners: (command) =>
         combatantOwned(command.effectOwnerId),
       retaliationAttack: (
         command,
@@ -11467,17 +11659,27 @@ function serializedStatBlockSpellInvocationProcedureRefs(
   );
 }
 
+function serializedTrueFormOriginOf(
+  combatants: readonly EncodedBattleCreatureSnapshot[],
+  combatantId: CombatantId,
+) {
+  const combatant = combatants.find(
+    (candidate) => candidate.combatantId === combatantId,
+  );
+  return combatant === undefined
+    ? undefined
+    : serializedTrueFormOrigin(combatant);
+}
+
 function serializedCombatantOwnsSpellInvocation(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ): boolean {
-  const combatant = combatants.find(
-    (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant?.origin.kind === "statBlock") {
+  const origin = serializedTrueFormOriginOf(combatants, combatantId);
+  if (origin?.kind === "statBlock") {
     return serializedStatBlockSpellInvocationProcedureRefs(
-      combatant.origin.execution,
+      origin.execution,
     ).includes(procedureRef);
   }
   return (
@@ -11500,20 +11702,23 @@ function serializedStatBlockAuthoritativeExecutionReferences(
 function serializedCombatantAuthoritativeExecutionReferences(
   combatant: EncodedBattleCreatureSnapshot,
 ): readonly string[] {
-  const effectOccurrenceRefs = combatant.activeEffectOccurrences.map(
-    ({ effectRef }) => effectRef,
-  );
-  if (combatant.origin.kind === "statBlock") {
-    return [
-      ...effectOccurrenceRefs,
-      ...serializedStatBlockAuthoritativeExecutionReferences(
-        combatant.origin.execution,
-      ),
-    ];
-  }
-  const origin = combatant.origin;
   return [
-    ...effectOccurrenceRefs,
+    ...combatant.activeEffectOccurrences.map(({ effectRef }) => effectRef),
+    ...serializedOrigins(combatant).flatMap(
+      serializedOriginAuthoritativeExecutionReferences,
+    ),
+  ];
+}
+
+function serializedOriginAuthoritativeExecutionReferences(
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): readonly string[] {
+  if (origin.kind === "statBlock") {
+    return serializedStatBlockAuthoritativeExecutionReferences(
+      origin.execution,
+    );
+  }
+  return [
     origin.execution.scopeRef,
     ...origin.execution.procedureBindings.map(
       (binding) => binding.procedureRef,
@@ -11526,6 +11731,7 @@ function serializedCombatantAuthoritativeExecutionReferences(
     ),
   ];
 }
+
 function characterProcedureBindingKind(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
@@ -11548,11 +11754,9 @@ function characterProcedureBinding(
   combatantId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
 ) {
-  const combatant = combatants.find(
-    (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant?.origin.kind !== "character") return undefined;
-  return combatant.origin.execution.procedureBindings.find(
+  const origin = serializedTrueFormOriginOf(combatants, combatantId);
+  if (origin?.kind !== "character") return undefined;
+  return origin.execution.procedureBindings.find(
     (binding) => binding.procedureRef === procedureRef,
   );
 }
@@ -11624,10 +11828,17 @@ function serializedCombatantAttacks(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
 ): readonly SerializedCombatantAttack[] {
-  const origin = combatants.find(
+  const combatant = combatants.find(
     (candidate) => candidate.combatantId === combatantId,
-  )?.origin;
-  if (origin === undefined) return [];
+  );
+  return combatant === undefined
+    ? []
+    : serializedOrigins(combatant).flatMap(serializedOriginAttacks);
+}
+
+function serializedOriginAttacks(
+  origin: BattleCreatureSnapshotInvariantInput["origin"],
+): readonly SerializedCombatantAttack[] {
   if (origin.kind === "statBlock") {
     return serializedStatBlockAttacks(origin.execution);
   }
@@ -11780,7 +11991,7 @@ function serializedSpellcastingAbilityCheckTargetMatchesOccurrence(
             emitter.effectRef === effectRef &&
             battleEffectExecutionRefBelongsToScope(
               emitter.effectRef,
-              owner.origin.execution.scopeRef,
+              serializedTrueFormOrigin(owner).execution.scopeRef,
             ) &&
             Match.value(target).pipe(
               Match.discriminatorsExhaustive("kind")({
@@ -11871,7 +12082,7 @@ function serializedEffectOccurrenceReferenceIsOwned(
               emitter.effectRef === reference.ref &&
               battleEffectExecutionRefBelongsToScope(
                 emitter.effectRef,
-                combatant.origin.execution.scopeRef,
+                serializedTrueFormOrigin(combatant).execution.scopeRef,
               ),
           ),
         ),
@@ -12190,6 +12401,12 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
         studyPhantasmAbilityCheckHoleKey(study.effectRef),
       ),
     ),
+    Match.when({ tag: "action", action: "studyIllusoryImage" }, (study) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        studyIllusoryImageAbilityCheckHoleKey(study.effectRef),
+      ),
+    ),
     Match.when(
       { tag: "action", action: "detachCreature" },
       (detach) =>
@@ -12442,6 +12659,13 @@ function serializedBattleSubjectMatchesActiveEffectOccurrence(
           kind: "area",
           areaId,
         }),
+    ),
+    Match.when({ command: "moveIllusoryImage" }, ({ areaId }) =>
+      serializedActiveEffectMatchesSubjectLocation(
+        occurrence,
+        "illusoryImage",
+        { kind: "area", areaId },
+      ),
     ),
     Match.when({ command: "movableZoneRam" }, ({ areaId }) =>
       serializedActiveEffectMatchesSubjectLocation(
@@ -12780,6 +13004,14 @@ const BattleSnapshotCommonFields = {
       insideIds: Schema.Array(CombatantId),
     }),
   ),
+  illusoryImages: Schema.Array(
+    Schema.Struct({
+      sourceCombatantId: CombatantId,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      discernedByIds: Schema.Array(CombatantId),
+    }),
+  ),
 };
 
 const BattleSnapshotExcludedFields = {
@@ -12846,7 +13078,7 @@ function serializedStoredLightEmitterIsValid(
   const owners = combatants.filter((combatant) =>
     battleEffectExecutionRefBelongsToScope(
       emitter.effectRef,
-      combatant.origin.execution.scopeRef,
+      serializedTrueFormOrigin(combatant).execution.scopeRef,
     ),
   );
   const owner = owners[0];
@@ -12872,7 +13104,7 @@ function serializedStoredLightEmitterIsValid(
     owner !== undefined &&
     battleEffectExecutionRefOrdinalIsBefore(
       emitter.effectRef,
-      owner.origin.execution.scopeRef,
+      serializedTrueFormOrigin(owner).execution.scopeRef,
       owner.nextEffectOrdinal,
     ) &&
     serializedLightEmitterOwnsSource(emitter, combatants)
@@ -12967,22 +13199,24 @@ function serializedEffectOccurrenceSourceBindingsMatch(
       ),
     ),
   );
-  const sourceBindings = combatants.flatMap((combatant) => {
-    const procedureBindings =
-      combatant.origin.kind === "statBlock"
-        ? combatant.origin.execution.procedureBindings
-        : [
-            ...combatant.origin.execution.procedureBindings,
-            ...combatant.origin.druidWildShapeAvailableForms.flatMap(
-              (form) => form.execution.procedureBindings,
-            ),
-          ];
-    return procedureBindings.flatMap((binding) =>
-      binding.procedure.kind === "effectOccurrenceSource"
-        ? [binding.procedure]
-        : [],
-    );
-  });
+  const sourceBindings = combatants
+    .flatMap(serializedOrigins)
+    .flatMap((origin) => {
+      const procedureBindings =
+        origin.kind === "statBlock"
+          ? origin.execution.procedureBindings
+          : [
+              ...origin.execution.procedureBindings,
+              ...origin.druidWildShapeAvailableForms.flatMap(
+                (form) => form.execution.procedureBindings,
+              ),
+            ];
+      return procedureBindings.flatMap((binding) =>
+        binding.procedure.kind === "effectOccurrenceSource"
+          ? [binding.procedure]
+          : [],
+      );
+    });
   return (
     new Set(sourceBindings.map((binding) => binding.effectRef)).size ===
       sourceBindings.length &&
@@ -12997,17 +13231,19 @@ function serializedEffectOccurrenceSourceBindingsMatch(
 }
 
 export function battleSnapshotExecutionScopeRefs(
-  combatant: Pick<BattleCreatureSnapshot, "origin">,
+  combatant: Pick<BattleCreatureSnapshot, "origin" | "trueFormOrigin">,
 ): readonly BattleExecutionScopeRef[] {
-  return combatant.origin.kind === "statBlock"
-    ? [combatant.origin.execution.scopeRef]
-    : [
-        combatant.origin.execution.scopeRef,
-        combatant.origin.attackExecution.scopeRef,
-        ...combatant.origin.druidWildShapeAvailableForms.map(
-          (form) => form.execution.scopeRef,
-        ),
-      ];
+  return serializedOrigins(combatant).flatMap((origin) =>
+    origin.kind === "statBlock"
+      ? [origin.execution.scopeRef]
+      : [
+          origin.execution.scopeRef,
+          origin.attackExecution.scopeRef,
+          ...origin.druidWildShapeAvailableForms.map(
+            (form) => form.execution.scopeRef,
+          ),
+        ],
+  );
 }
 
 function battleSnapshotLiveCombatantIdsAreUnique(
@@ -13021,27 +13257,26 @@ function battleSnapshotExecutionScopesBelongToBattle(
   battleId: BattleId,
   combatant: EncodedBattleCreatureSnapshot,
 ): boolean {
-  if (combatant.origin.kind === "statBlock") {
-    return battleStatBlockExecutionScopeRefBelongsToBattle(
-      combatant.origin.execution.scopeRef,
-      battleId,
-    );
-  }
-  return (
-    battleCharacterExecutionScopeRefBelongsToBattle(
-      combatant.origin.execution.scopeRef,
-      battleId,
-    ) &&
-    battleAttackExecutionScopeRefBelongsToBattle(
-      combatant.origin.attackExecution.scopeRef,
-      battleId,
-    ) &&
-    combatant.origin.druidWildShapeAvailableForms.every((form) =>
-      battleStatBlockExecutionScopeRefBelongsToBattle(
-        form.execution.scopeRef,
-        battleId,
-      ),
-    )
+  return serializedOrigins(combatant).every((origin) =>
+    origin.kind === "statBlock"
+      ? battleStatBlockExecutionScopeRefBelongsToBattle(
+          origin.execution.scopeRef,
+          battleId,
+        )
+      : battleCharacterExecutionScopeRefBelongsToBattle(
+          origin.execution.scopeRef,
+          battleId,
+        ) &&
+        battleAttackExecutionScopeRefBelongsToBattle(
+          origin.attackExecution.scopeRef,
+          battleId,
+        ) &&
+        origin.druidWildShapeAvailableForms.every((form) =>
+          battleStatBlockExecutionScopeRefBelongsToBattle(
+            form.execution.scopeRef,
+            battleId,
+          ),
+        ),
   );
 }
 
@@ -13092,17 +13327,23 @@ type EncodedStatBlockBattleCreatureOriginSnapshot = {
   readonly execution: typeof StatBlockExecutionSnapshotSchema.Encoded;
 };
 
+type EncodedBattleCreatureOriginSnapshot =
+  | EncodedCharacterBattleCreatureOriginSnapshot
+  | EncodedStatBlockBattleCreatureOriginSnapshot;
+
 type EncodedCharacterBattleCreatureSnapshot<T> = Omit<
   SnapshotEncoded<T>,
-  "origin"
+  "origin" | "trueFormOrigin"
 > & {
+  readonly trueFormOrigin?: EncodedBattleCreatureOriginSnapshot;
   readonly origin: EncodedCharacterBattleCreatureOriginSnapshot;
 };
 
 type EncodedStatBlockBattleCreatureSnapshot<T> = Omit<
   SnapshotEncoded<T>,
-  "origin"
+  "origin" | "trueFormOrigin"
 > & {
+  readonly trueFormOrigin?: EncodedBattleCreatureOriginSnapshot;
   readonly origin: EncodedStatBlockBattleCreatureOriginSnapshot;
 };
 

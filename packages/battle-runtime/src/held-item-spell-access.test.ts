@@ -140,7 +140,6 @@ test.each([
   { spellId: "command", supported: true },
   { spellId: "fear", supported: true },
   { spellId: "hold_person", supported: true },
-  // Battle doesn't cast it, so nothing asks for its save.
   { spellId: "polymorph", supported: true },
   // Their later saves would use the caster's own DC.
   { spellId: "slow", supported: false },

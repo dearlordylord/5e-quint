@@ -106,6 +106,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "shakeAwakeFromAreaControl",
   "stanchWound",
   "studyPhantasm",
+  "studyIllusoryImage",
   "detachCreature",
   "extinguishFire",
   "endMistCloudForm",
@@ -243,6 +244,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "reportCreatureTypeWardedAreaOccupants",
   "creatureTypeWardedAreaCrossingSave",
   "reportSoundlessAreaOccupants",
+  "reportIllusoryImageDiscerners",
   "releaseReadiedAction",
   "releaseReadiedAttack",
   "castTriggeredReactionSpell",
@@ -270,6 +272,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "endBurningForEnvironment",
   "dealPhantasmDamage",
   "orderSummonedCreatures",
+  "moveIllusoryImage",
   "endAttachment",
   "linkedDefenseResistanceDamageShareSeparation",
   "completeSuggestedActivity",
@@ -515,6 +518,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "sunlightEmission",
   "soundlessArea",
   "movementCostArea",
+  "illusoryImage",
   "magicSuppressionEmanation",
   "persistentAreaSaveDamage",
   "spatialMeleeSpellAttackProxy",
@@ -525,6 +529,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "saveGatedPhantasm",
+  "saveGatedShapeShift",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -552,6 +557,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
   "reviveDeadCreature",
+  "curseRemoval",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",
@@ -1188,6 +1194,13 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("action"),
     actorId: CombatantId,
+    action: Schema.Literal("studyIllusoryImage"),
+    effectOwnerId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
     action: Schema.Literal("detachCreature"),
     targetId: CombatantId,
     effectRef: BattleEffectExecutionRef,
@@ -1647,6 +1660,15 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("reportIllusoryImageDiscerners"),
+    ...RejectRedundantSpellSourceFields,
+    effectOwnerId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+    discernedByIds: Schema.Array(CombatantId),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("creatureTypeWardedAreaCrossingSave"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1868,6 +1890,14 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("moveIllusoryImage"),
+    ...RejectRedundantSpellSourceFields,
+    areaId: BattleAreaId,
+    effectRef: BattleEffectExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("detachFromCreature"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -2074,6 +2104,7 @@ function battleActionSubjectProcedureRefs(
       shakeAwakeFromAreaControl: noProcedureExecutionReferences,
       stanchWound: noProcedureExecutionReferences,
       studyPhantasm: noProcedureExecutionReferences,
+      studyIllusoryImage: noProcedureExecutionReferences,
       detachCreature: noProcedureExecutionReferences,
       extinguishFire: noProcedureExecutionReferences,
       endMistCloudForm: noProcedureExecutionReferences,
@@ -2136,6 +2167,7 @@ function battleRuntimeCommandProcedureRefs(
       reportCreatureTypeWardedAreaOccupants: noProcedureExecutionReferences,
       creatureTypeWardedAreaCrossingSave: noProcedureExecutionReferences,
       reportSoundlessAreaOccupants: noProcedureExecutionReferences,
+      reportIllusoryImageDiscerners: noProcedureExecutionReferences,
       releaseReadiedAction: noProcedureExecutionReferences,
       releaseReadiedAttack: (value) => [value.procedureRef],
       castTriggeredReactionSpell: (value) => [value.procedureRef],
@@ -2165,6 +2197,7 @@ function battleRuntimeCommandProcedureRefs(
       endBurningForEnvironment: noProcedureExecutionReferences,
       dealPhantasmDamage: noProcedureExecutionReferences,
       orderSummonedCreatures: noProcedureExecutionReferences,
+      moveIllusoryImage: noProcedureExecutionReferences,
       detachFromCreature: noProcedureExecutionReferences,
       endAttachment: noProcedureExecutionReferences,
       linkedDefenseResistanceDamageShareSeparation:
@@ -2261,6 +2294,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         reportCreatureTypeWardedAreaOccupants: (v) => v.effectOwnerId,
         creatureTypeWardedAreaCrossingSave: (v) => v.actorId,
         reportSoundlessAreaOccupants: (v) => v.effectOwnerId,
+        reportIllusoryImageDiscerners: (v) => v.effectOwnerId,
         releaseReadiedAction: (v) => v.actorId,
         releaseReadiedAttack: (v) => v.reactorId,
         castTriggeredReactionSpell: (v) => v.reactorId,
@@ -2288,6 +2322,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         endBurningForEnvironment: (v) => v.actorId,
         dealPhantasmDamage: (v) => v.actorId,
         orderSummonedCreatures: (v) => v.actorId,
+        moveIllusoryImage: (v) => v.actorId,
         detachFromCreature: (v) => v.actorId,
         endAttachment: (v) => v.actorId,
         linkedDefenseResistanceDamageShareSeparation: (v) => v.actorId,
@@ -2373,6 +2408,16 @@ const targetActiveEffectReference = ({
   { kind: "activeEffect", ownerId: targetId, effectRef },
 ];
 
+const ownedActiveEffectReference = ({
+  effectOwnerId,
+  effectRef,
+}: {
+  readonly effectOwnerId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+}): readonly BattleSubjectBoundExecutionReference[] => [
+  { kind: "activeEffect", ownerId: effectOwnerId, effectRef },
+];
+
 function battleActionSubjectBoundExecutionReferences(
   subject: Extract<BattleSubject, { readonly tag: "action" }>,
 ): readonly BattleSubjectBoundExecutionReference[] {
@@ -2396,6 +2441,7 @@ function battleActionSubjectBoundExecutionReferences(
       shakeAwakeFromAreaControl: noBoundExecutionReferences,
       stanchWound: targetActiveEffectReference,
       studyPhantasm: actorActiveEffectReference,
+      studyIllusoryImage: ownedActiveEffectReference,
       detachCreature: targetActiveEffectReference,
       extinguishFire: noBoundExecutionReferences,
       endMistCloudForm: noBoundExecutionReferences,
@@ -2456,16 +2502,6 @@ function battleRuntimeCommandBoundExecutionReferences(
   }): readonly BattleSubjectBoundExecutionReference[] => [
     { kind: "activeEffectOccurrence", effectRef: value.effectRef },
   ];
-  const ownedEffect = (value: {
-    readonly effectOwnerId: CombatantId;
-    readonly effectRef: BattleEffectExecutionRef;
-  }): readonly BattleSubjectBoundExecutionReference[] => [
-    {
-      kind: "activeEffect",
-      ownerId: value.effectOwnerId,
-      effectRef: value.effectRef,
-    },
-  ];
   return Match.value(subject).pipe(
     Match.discriminatorsExhaustive("command")({
       startTurn: noBoundExecutionReferences,
@@ -2500,9 +2536,10 @@ function battleRuntimeCommandBoundExecutionReferences(
       reportReadyTrigger: noBoundExecutionReferences,
       reportEmanationAuraMembers: noBoundExecutionReferences,
       reportLightExposure: noBoundExecutionReferences,
-      reportCreatureTypeWardedAreaOccupants: ownedEffect,
+      reportCreatureTypeWardedAreaOccupants: ownedActiveEffectReference,
       creatureTypeWardedAreaCrossingSave: activeEffectOccurrence,
-      reportSoundlessAreaOccupants: ownedEffect,
+      reportSoundlessAreaOccupants: ownedActiveEffectReference,
+      reportIllusoryImageDiscerners: ownedActiveEffectReference,
       releaseReadiedAction: noBoundExecutionReferences,
       releaseReadiedAttack: noBoundExecutionReferences,
       castTriggeredReactionSpell: noBoundExecutionReferences,
@@ -2515,7 +2552,7 @@ function battleRuntimeCommandBoundExecutionReferences(
         activeEffectOccurrence(value.areaMembershipTrigger),
       persistentAreaSaveDamageSave: (value) =>
         activeEffectOccurrence(value.areaMembershipTrigger),
-      endPersistentAreaSaveDamageForEnvironment: ownedEffect,
+      endPersistentAreaSaveDamageForEnvironment: ownedActiveEffectReference,
       endPersistentAreaSaveConditionEscapeForDeparture: activeEffectOccurrence,
       endPersistentAreaSaveConditionEscapeForAreaRemoval:
         activeEffectOccurrence,
@@ -2533,6 +2570,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       endBurningForEnvironment: noBoundExecutionReferences,
       dealPhantasmDamage: noBoundExecutionReferences,
       orderSummonedCreatures: noBoundExecutionReferences,
+      moveIllusoryImage: activeEffectOccurrence,
       detachFromCreature: targetEffect,
       endAttachment: targetEffect,
       linkedDefenseResistanceDamageShareSeparation: targetEffect,
@@ -2987,6 +3025,17 @@ function battleSubjectKey(subject: BattleSubject): string {
               action.action,
               action.effectRef,
             ]),
+          ),
+          Match.when(
+            { tag: "action", action: "studyIllusoryImage" },
+            (action) =>
+              JSON.stringify([
+                action.tag,
+                action.actorId,
+                action.action,
+                action.effectOwnerId,
+                action.effectRef,
+              ]),
           ),
           Match.when({ tag: "bonusActionStandardAction" }, (action) =>
             JSON.stringify([

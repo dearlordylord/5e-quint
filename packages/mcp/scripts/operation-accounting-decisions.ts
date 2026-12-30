@@ -437,11 +437,20 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
+        "resolveStudyIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.studyPhantasm": account(
       "operation",
       "action.studyPhantasm",
       at(
-        "packages/battle-runtime/src/battle-reducer/study-phantasm.ts",
+        "packages/battle-runtime/src/battle-reducer/study-illusion.ts",
         "resolveStudyPhantasm",
       ),
       REASONS.admittedSubject,
@@ -874,6 +883,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.moveIllusoryImage": account(
+      "operation",
+      "runtimeCommand.moveIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveMoveIllusoryImage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endAttachment": account(
       "operation",
       "runtimeCommand.endAttachment",
@@ -1258,6 +1276,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/soundless-area-report.ts",
         "resolveSoundlessAreaOccupantsReport",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.reportIllusoryImageDiscerners": account(
+      "operation",
+      "runtimeCommand.reportIllusoryImageDiscerners",
+      at(
+        "packages/battle-runtime/src/battle-reducer/illusory-image-commands.ts",
+        "resolveIllusoryImageDiscernersReport",
       ),
       REASONS.admittedSubject,
     ),
@@ -1670,6 +1697,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
     ),
+    "action.studyIllusoryImage": account(
+      "operation",
+      "action.studyIllusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
     "action.studyPhantasm": account(
       "operation",
       "action.studyPhantasm",
@@ -1839,6 +1875,15 @@ export const OPERATION_ACCOUNTING = {
     spellCurseChoice: account(
       "continuation",
       "spellCurseChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    spellShapeShiftFormChoice: account(
+      "continuation",
+      "spellShapeShiftFormChoice",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -2136,6 +2181,15 @@ export const OPERATION_ACCOUNTING = {
     ongoingSpellTargetChoice: account(
       "continuation",
       "ongoingSpellTargetChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    persistentAreaSourceTurnStrike: account(
+      "continuation",
+      "persistentAreaSourceTurnStrike",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -3054,6 +3108,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedShapeShift: account(
+      "dispatch",
+      "saveGatedShapeShift",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     compositeTargetBuffWithAftermath: account(
       "dispatch",
       "compositeTargetBuffWithAftermath",
@@ -3324,6 +3387,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    illusoryImage: account(
+      "dispatch",
+      "illusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     soundlessArea: account(
       "dispatch",
       "soundlessArea",
@@ -3354,6 +3426,15 @@ export const OPERATION_ACCOUNTING = {
     reviveDeadCreature: account(
       "dispatch",
       "reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    curseRemoval: account(
+      "dispatch",
+      "curseRemoval",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3902,6 +3983,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    saveGatedShapeShift: account(
+      "operation",
+      "cast:saveGatedShapeShift",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     compositeTargetBuffWithAftermath: account(
       "operation",
       "cast:compositeTargetBuffWithAftermath",
@@ -4172,6 +4262,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    illusoryImage: account(
+      "operation",
+      "cast:illusoryImage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     soundlessArea: account(
       "operation",
       "cast:soundlessArea",
@@ -4202,6 +4301,15 @@ export const OPERATION_ACCOUNTING = {
     reviveDeadCreature: account(
       "operation",
       "cast:reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    curseRemoval: account(
+      "operation",
+      "cast:curseRemoval",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -6220,6 +6328,24 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/mcp/src/character-session-calendar-operation.ts",
         "applyPassCalendarTimeOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    giveMagicItem: account(
+      "operation",
+      "giveMagicItem",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyGiveMagicItemOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    passDawn: account(
+      "operation",
+      "passDawn",
+      at(
+        "packages/mcp/src/character-session-magic-item-operation.ts",
+        "applyPassDawnOperation",
       ),
       REASONS.characterMutation,
     ),

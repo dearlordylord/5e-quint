@@ -36,6 +36,8 @@
 
 import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type { DamageType } from "@dnd/surface/surface/types";
+import { spellShapeShiftedFormEffect } from "../active-effect/assumed-form.ts";
+import { creatureTakingDamage } from "../active-effect/lifecycle.ts";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
   SettledHitPointMaximumDecrease,
@@ -51,6 +53,7 @@ import type {
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import { battleAfterDamageToSummonedCreature } from "./fading-summoned-creatures.ts";
 import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
@@ -195,6 +198,7 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
   battleAfterDamageEndsDependentConditions,
+  combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
@@ -716,6 +720,26 @@ export function prepareBattleHitPointDamage(
   };
 }
 
+/** The battle with the reduced creature, whose form the damage may have ended. */
+function battleWithCreatureOnceReduced(
+  state: BattleState,
+  target: BattleCreatureState,
+  reduced: BattleCreatureState,
+): BattleState {
+  const combatants = new Map(state.combatants).set(target.combatantId, reduced);
+  const form = spellShapeShiftedFormEffect(target);
+  return {
+    ...state,
+    combatants:
+      form === undefined || spellShapeShiftedFormEffect(reduced) !== undefined
+        ? combatants
+        : combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
+            combatants,
+            form,
+          ),
+  };
+}
+
 /** The battle with the creature its damage or Hit Point loss leaves. */
 function battleWithReducedCreature(input: {
   readonly state: BattleState;
@@ -726,7 +750,7 @@ function battleWithReducedCreature(input: {
   const { state, target, reduced } = input;
   const targetId = target.combatantId;
   const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
-    { ...state, combatants: new Map(state.combatants).set(targetId, reduced) },
+    battleWithCreatureOnceReduced(state, target, reduced),
     targetId,
     target.hp,
     reduced.hp,
@@ -892,7 +916,7 @@ function damageAttributedConditionEscapes(
 ): BattleState {
   if (!(input.damageAmount > 0)) return state;
   const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
-    state,
+    battleAfterDamageToSummonedCreature(state, input.target.combatantId),
     input.damageSourceId,
     input.target.combatantId,
     input.relationshipDecisions ?? [],
@@ -1811,10 +1835,14 @@ type ResolveHpDamageInput = {
   readonly damageDisposition?: BattleAttackDamageDisposition;
 };
 
-export function resolveHpDamage(input: ResolveHpDamageInput): {
+export function resolveHpDamage(damage: ResolveHpDamageInput): {
   readonly damaged: BattleCreatureState;
   readonly targetReducedToZeroHitPoints: boolean;
 } {
+  const input = {
+    ...damage,
+    target: creatureTakingDamage(damage.target, damage.damageAmount),
+  };
   const projection = hpDamageProjection(input.target, input.damageAmount);
   const outcome = projectPositiveHpDamageOutcome({ ...input, projection });
   const resolved = applyHpDamage(input.target, projection, input, outcome);
@@ -2552,10 +2580,12 @@ function concentrationEndsAfterDamage(
 
 export function concentrationSavingThrowHole(
   state: BattleState,
-  combatant: BattleCreatureState,
+  damaged: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
   const effectiveDamage = Math.max(0, Math.floor(damageAmount));
+  // Damage that ends its form asks the creature in its true form.
+  const combatant = creatureTakingDamage(damaged, effectiveDamage);
   if (
     combatant.concentration === null ||
     effectiveDamage <= 0 ||

@@ -3594,20 +3594,42 @@ describe("Cloudkill source-turn movement", () => {
         kind: "holes",
         holes: [{ kind: "persistentAreaSourceTurnTranslation" }],
       },
-      snapshot: {
-        combatants: expect.arrayContaining([
-          expect.objectContaining({
-            combatantId: spellCasterId,
-            tempHp: 4,
-          }),
-        ]),
-      },
+      // Nothing lands while the start of the turn still asks, or the next
+      // answer would bring it a second time.
+      snapshot: concentrationFrontier.snapshot,
     });
+    if (secondMovementFrontier.tag !== "needsHoles") {
+      throw new Error("Expected the second movement.");
+    }
     const secondMovementHole = requireResultHole(
       secondMovementFrontier,
       "persistentAreaSourceTurnTranslation",
     );
     expect(secondMovementHole.holeId).not.toBe(firstMovementFill.holeId);
+
+    const started = resolveBattleSubject({
+      state: secondMovementFrontier.state,
+      subject: ordinaryReplaySubject(secondMovementFrontier),
+      fills: [
+        orderFill,
+        firstMovementFill,
+        saveFill,
+        damageFill,
+        concentrationFill,
+        persistentAreaSourceTurnTranslationFill(
+          secondMovementHole,
+          [],
+          boundaryState,
+        ),
+      ],
+    });
+    if (started.tag !== "resolved") {
+      throw new Error("Expected the caster's turn to start.");
+    }
+    expect(started.state.combatants.get(spellCasterId)?.tempHp).toBe(4);
+    expect(started.state.combatants.get(spellTargetId)?.hp).toBe(
+      Number(boundaryState.combatants.get(spellTargetId)?.hp) - 5,
+    );
   });
 
   test("offers the chosen movement occurrence before another source start-turn effect", () => {

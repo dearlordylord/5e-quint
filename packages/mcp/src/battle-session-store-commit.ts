@@ -1,3 +1,4 @@
+import { trueFormOrigin } from "@dnd/battle-runtime";
 import type { BattleRuntimeSession } from "@dnd/battle-runtime";
 import { Result, Match } from "effect";
 
@@ -192,9 +193,10 @@ function battleCharacterIdsFromState(
     ),
     Match.exhaustive,
   );
-  return Array.from(combatants.values()).flatMap((combatant) =>
-    combatant.origin.kind === "character" ? [combatant.origin.characterId] : [],
-  );
+  return Array.from(combatants.values()).flatMap((combatant) => {
+    const origin = trueFormOrigin(combatant);
+    return origin.kind === "character" ? [origin.characterId] : [];
+  });
 }
 
 function sameUniqueCharacterIdSet(

@@ -109,6 +109,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       reviveDeadCreature: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      curseRemoval: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLight: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLightHurl: (value) =>
@@ -136,6 +138,8 @@ function discoverRegisteredSpellProcedureCastAct(
       saveGatedCurse: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedPhantasm: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedShapeShift: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -254,6 +258,8 @@ function discoverRegisteredSpellProcedureCastAct(
       soundlessArea: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       movementCostArea: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      illusoryImage: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       magicalDarknessPointOrigin: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),

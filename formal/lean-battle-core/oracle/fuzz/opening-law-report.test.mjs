@@ -10,7 +10,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-opening-law-report-")
 const oracle = path.join(root, "oracle"), fuzz = path.join(oracle, "fuzz");
 fs.mkdirSync(path.join(fuzz, ".work"), { recursive: true });
 fs.mkdirSync(path.join(oracle, "adapters"));
-for (const file of ["fuzz.mjs", "supervisor.mjs", "checkpoint.mjs", "laws.mjs", "reaction-ledger.mjs", "accepted-ledgers.mjs", "cast-accepted.mjs", "cast-ledger.mjs", "resource-ledger.mjs", "duration-ledger.mjs", "known.mjs", "known.json"]) fs.copyFileSync(path.join(source, file), path.join(fuzz, file));
+for (const file of ["fuzz.mjs", "supervisor.mjs", "checkpoint.mjs", "laws.mjs", "reaction-ledger.mjs", "accepted-ledgers.mjs", "ready-ledger.mjs", "cast-accepted.mjs", "cast-ledger.mjs", "resource-ledger.mjs", "duration-ledger.mjs", "known.mjs", "known.json"]) fs.copyFileSync(path.join(source, file), path.join(fuzz, file));
 fs.copyFileSync(path.join(source, "duel.mjs"), path.join(fuzz, "duel-core.mjs"));
 fs.copyFileSync(path.join(source, "..", "vocabulary.json"), path.join(oracle, "vocabulary.json"));
 fs.writeFileSync(path.join(oracle, "compare.mjs"), "export function compareCase() { throw Error('TEST protocol must not compare Lean'); }\n");

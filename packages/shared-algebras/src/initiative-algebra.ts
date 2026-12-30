@@ -98,6 +98,14 @@ export const swapInitialInitiativeScores = <T>(
     : Option.none();
 };
 
+/** The order with the value directly after the anchor, or first without one. */
+export const insertDirectlyAfter = <T>(
+  stack: InitiativeStack<T>,
+  anchor: T,
+  value: InitiativeEntry<T>,
+): InitiativeStack<T> =>
+  insertAtOrderIndex(stack, initiativeOrder(stack).indexOf(anchor) + 1, value);
+
 export const insertAtOrderIndex = <T>(
   stack: InitiativeStack<T>,
   index: number,

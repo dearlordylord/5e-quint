@@ -1,22 +1,21 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_REANIMATION
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-reanimation
 
-import { Initiative, type MovementFeet } from "@dnd/shared/types";
+import type { D20Roll, MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import type {
   BattleReanimatedCreatures,
   BattleState,
 } from "../battle-state-execution.ts";
-import {
-  initiativeScore,
-  type BattleProcedureExecutionRef,
-  type CombatantId,
-} from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { reanimatedCreatureTemplate } from "./reanimated-creatures.ts";
-import { battleWithSpellCreature } from "./summoned-creature-combatants.ts";
+import {
+  battleWithSpellCreature,
+  joiningInitiative,
+} from "./summoned-creature-combatants.ts";
 
 type Reanimation = {
   readonly state: BattleState;
@@ -67,11 +66,9 @@ function battleWithReanimatedCreature(
     state,
     template,
     combatantId,
-    initiative: initiativeScore(
-      Initiative(
-        rolledInitiative(reanimated, formOrdinal) +
-          template.mechanics.initiativeModifier,
-      ),
+    initiative: joiningInitiative(
+      rolledInitiative(reanimated, formOrdinal),
+      template,
     ),
     ammunitionStocks,
     summoning: {
@@ -84,8 +81,9 @@ function battleWithReanimatedCreature(
         whenSummonerDies: false,
         whenSummonedAgain: false,
         whenSpellEnds: false,
+        spellEndsWhenDamaged: false,
       },
-      mountOfSummoner: false,
+      riders: "nobody",
       command: { withinFeet: ordersWithinFeet, orders: "none" },
     },
   });
@@ -98,7 +96,7 @@ function battleWithReanimatedCreature(
 function rolledInitiative(
   { initiativeRolls }: BattleReanimatedCreatures,
   formOrdinal: ReanimatedCreature["formOrdinal"],
-): number {
+): D20Roll {
   const roll = initiativeRolls.find(
     (candidate) => candidate.formOrdinal === formOrdinal,
   );

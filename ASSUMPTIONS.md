@@ -101,6 +101,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A168](docs/assumptions/space-sight-movement-and-areas.md#a168-daylight-dispels-darkness-that-its-sunlight-reaches-and-the-table-says-when): Daylight dispels Darkness that its sunlight reaches, and the table says when
 - [A210](docs/assumptions/space-sight-movement-and-areas.md#a210-the-table-says-who-is-entirely-inside-silence-for-its-casting-rule-too): The table says who is entirely inside Silence, for its casting rule too
 - [A217](docs/assumptions/space-sight-movement-and-areas.md#a217-each-foot-through-plant-growths-plants-costs-4-feet-and-any-other-extra-feet-are-added): Each foot through Plant Growth's plants costs 4 feet, and any other extra feet are added
+- [A219](docs/assumptions/space-sight-movement-and-areas.md#a219-faithful-hound-bites-whenever-an-enemy-is-near-and-the-table-answers-as-its-casters-turn-starts): Faithful Hound bites whenever an enemy is near, and the table answers as its caster's turn starts
 
 ## [Turns, Conditions, and Life](docs/assumptions/turns-conditions-and-life.md)
 
@@ -121,6 +122,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A215](docs/assumptions/turns-conditions-and-life.md#a215-a-summoned-creature-takes-its-turn-directly-after-its-casters): A summoned creature takes its turn directly after its caster's
 - [A216](docs/assumptions/turns-conditions-and-life.md#a216-creatures-made-from-remains-wait-for-orders-and-dodge-until-they-get-them): Creatures made from remains wait for orders, and Dodge until they get them
 - [A222](docs/assumptions/turns-conditions-and-life.md#a222-a-summoned-creature-whose-spell-lasts-disappears-the-moment-that-spell-ends): A summoned creature whose spell lasts disappears the moment that spell ends
+- [A223](docs/assumptions/turns-conditions-and-life.md#a223-phantom-steeds-mount-rolls-its-own-initiative-and-fades-with-its-rider-on-it): Phantom Steed's mount rolls its own Initiative, and fades with its rider on it
 
 ### Compelled Turns, Restricted Actions, and Banishment
 
@@ -187,6 +189,8 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A179](docs/assumptions/spells-items-weapons-and-classes.md#a179-a-chromatic-orb-doesnt-have-to-leap-to-its-caster): A Chromatic Orb doesn't have to leap to its caster
 - [A180](docs/assumptions/spells-items-weapons-and-classes.md#a180-a-ray-aimed-at-a-familiar-that-is-gone-is-lost): A ray aimed at a familiar that is gone is lost
 - [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
+- [A218](docs/assumptions/spells-items-weapons-and-classes.md#a218-the-table-shows-major-image-and-says-whom-physical-interaction-reveals-it-to): The table shows Major Image, and says whom physical interaction reveals it to
+- [A221](docs/assumptions/spells-items-weapons-and-classes.md#a221-what-a-creature-that-polymorph-turns-into-a-beast-keeps-and-what-ends): What a creature that Polymorph turns into a Beast keeps, and what ends
 
 ### Magic Items, Potions, and Wands
 
@@ -220,3 +224,4 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A198](docs/assumptions/spells-items-weapons-and-classes.md#a198-a-monk-in-a-wild-shape-form-strikes-with-its-own-unarmed-strike): A Monk in a Wild Shape form strikes with its own Unarmed Strike
 - [A211](docs/assumptions/spells-items-weapons-and-classes.md#a211-the-table-judges-a-suggestion-and-says-when-it-is-done): The table judges a Suggestion and says when it is done
 - [A212](docs/assumptions/spells-items-weapons-and-classes.md#a212-dispel-magic-ends-a-charm-on-the-target-it-names-not-on-the-spells-other-targets): Dispel Magic ends a charm on the target it names, not on the spell's other targets
+- [A220](docs/assumptions/spells-items-weapons-and-classes.md#a220-a-curses-end-is-the-end-of-the-spell-that-laid-it): A curse's end is the end of the spell that laid it

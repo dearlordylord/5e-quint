@@ -124,6 +124,16 @@ export const CHATGPT_CHARACTER_TOOLS = {
     description:
       "Apply the selected armor, shield, and weapon loadout changes to an available Character Session.",
   },
+  give_magic_item: {
+    family: "characterMutations",
+    description:
+      "Give an available character a magic item that the GM decides they get: a potion, wand, staff or worn item, or a magic weapon, armor or Shield. The result names the item for set_equipment_loadout and for complete_short_rest's attunementFocus.",
+  },
+  pass_dawn: {
+    family: "characterMutations",
+    description:
+      "Report that dawn has come for an available character, so that the items they own regain charges. It returns the rolls to make, and applies them when it is called again with them.",
+  },
   spend_limited_use: {
     family: "characterMutations",
     description:

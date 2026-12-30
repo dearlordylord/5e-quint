@@ -127,6 +127,7 @@ export function traceEffectAtom(
       "conditional_by_current_hp",
       "kill_target",
       "end_current_effect",
+      "creature_discerns_illusion",
       "effect_end_target_state",
       "repeat_save_for_condition",
       "repeat_save_counter",
@@ -388,6 +389,7 @@ export function traceEffectAtom(
       "reflect_triggering_spell",
       "waste_triggering_spell_or_effect",
       "end_ongoing_spells",
+      "end_all_curses",
       "maximize_healing_received",
       "transform_target",
       (e) => {

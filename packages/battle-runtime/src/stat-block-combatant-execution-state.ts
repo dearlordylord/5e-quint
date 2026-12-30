@@ -17,6 +17,7 @@ import type {
   CombatantId,
 } from "./identity.ts";
 import type {
+  BattleStatBlockChallengeRating,
   BattleStatBlockRuntimeFacts,
   BattleStatBlockRuntimeSense,
   BattleStatBlockRuntimeSpeed,
@@ -25,6 +26,7 @@ import type {
 
 /** Authored-free mechanical facts queried after a Stat Block combatant commits. */
 export type BattleStatBlockCombatantMechanics = {
+  readonly challengeRating: BattleStatBlockChallengeRating;
   readonly creatureType: import("@dnd/shared/game-facts").CreatureType;
   readonly speeds: readonly BattleStatBlockRuntimeSpeed[];
   readonly abilityScores: SixAbilityScores;

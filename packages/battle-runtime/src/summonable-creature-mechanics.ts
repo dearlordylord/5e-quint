@@ -50,6 +50,29 @@ export function spellPrintsItsCreature(
   return mechanics.creature.kind === "inline";
 }
 
+export type CatalogCreatureMechanics = SpawnedCreatureMechanics & {
+  readonly creature: Extract<
+    SpawnedCreatureMechanics["creature"],
+    { readonly kind: "catalog_ref" }
+  >;
+};
+
+/**
+ * Whether the spell names a Stat Block that is printed elsewhere, and changes
+ * no more of it than its Speeds.
+ */
+export function spellNamesItsCreature(
+  mechanics: SpawnedCreatureMechanics,
+): mechanics is CatalogCreatureMechanics {
+  return (
+    mechanics.creature.kind === "catalog_ref" &&
+    mechanics.mode === undefined &&
+    Object.keys(mechanics.creature.overrides ?? {}).every(
+      (changed) => changed === "speeds",
+    )
+  );
+}
+
 /** One creature a casting can bring in, with every number of its Stat Block settled. */
 export type SettledCreature = Pick<
   CreatureStatBlock,
@@ -183,7 +206,7 @@ function settledActs(
     : { ...actions, bonusActions };
 }
 
-function settledSpeeds(
+export function settledSpeeds(
   speeds: CreatureStatBlock["speeds"],
   cast: SummoningCast,
 ): ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed> | null {

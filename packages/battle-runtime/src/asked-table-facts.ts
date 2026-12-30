@@ -99,6 +99,7 @@ const FACT_DETAILS: {
   },
   spellObjectTarget: { cover: true },
   spellLeapTargetWithinRange: { cover: true },
+  mountWithin5Feet: { chosenBySummonerId: true },
   meleeRedirectTargetWithin5Feet: {
     sightFacts: true,
   },
@@ -400,6 +401,9 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "phantasmDamage",
     "areaMovementDistanceDamage",
     "persistentAreaSaveDamage",
+    "candidateTargetIds",
+    "reachFeet",
+    "endsBeyondCasterFeet",
     "spellTurnStartSave",
     "stagedConditionRepeatSave",
     "saveGatedConditionRepeatSave",
@@ -494,11 +498,15 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   linkedEffectFactRequests: kindsAndFieldsOf,
   linkedEffectSeparation: kindOf,
   attachedMonsterReachRequest: kindOf,
-  mountReachRequest: kindOf,
+  mountReachRequest: ({ kind, chosenBySummonerId }) =>
+    chosenBySummonerId === undefined
+      ? [kind]
+      : [kind, `${kind}.chosenBySummonerId`],
   sphereFactRequest: kindOf,
   sizeChangeSpaceRequest: kindOf,
   meleeAttackerDistanceRequest: kindOf,
   phantasmReachRequest: kindOf,
+  illusoryImageMoveRequest: kindOf,
   targetRangeFactRequest: kindOf,
   helperReachRequest: kindOf,
   relationshipFactRequest: kindOf,

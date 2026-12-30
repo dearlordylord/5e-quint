@@ -164,6 +164,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
     )
     .pipe(
       byBattleFillKind(
+        "persistentAreaSourceTurnStrike",
+        () => "persistentAreaSourceTurnStrike" as const,
+      ),
+      byBattleFillKind(
         "selfTransformationModeChoice",
         () => "selfTransformationModeChoice" as const,
       ),
@@ -187,6 +191,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       ),
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
       byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
+      byBattleFillKind(
+        "spellShapeShiftFormChoice",
+        () => "spellShapeShiftFormChoice" as const,
+      ),
       byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,
@@ -368,6 +376,7 @@ function actionSubjectKind(
       { action: "shakeAwakeFromAreaControl" },
       { action: "stanchWound" },
       { action: "studyPhantasm" },
+      { action: "studyIllusoryImage" },
       { action: "detachCreature" },
       { action: "extinguishFire" },
       { action: "endMistCloudForm" },
@@ -564,6 +573,7 @@ function runtimeCommandSubjectKind(
         () => "runtimeMovement" as const,
       ),
       byCommand("dealPhantasmDamage", () => "runtimeEffectControl" as const),
+      byCommand("moveIllusoryImage", () => "runtimeEffectControl" as const),
       byCommand(
         "orderSummonedCreatures",
         () => "runtimeEffectControl" as const,
@@ -572,12 +582,12 @@ function runtimeCommandSubjectKind(
         "grantedAreaSaveDamageAction",
         () => "runtimeAreaEffect" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
-    )
-    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
@@ -611,6 +621,10 @@ function runtimeCommandSubjectKind(
       ),
       byCommand(
         "reportSoundlessAreaOccupants",
+        () => "runtimeTableDecision" as const,
+      ),
+      byCommand(
+        "reportIllusoryImageDiscerners",
         () => "runtimeTableDecision" as const,
       ),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),

@@ -52,6 +52,7 @@ import {
 } from "@dnd/surface/surface/types";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel, SpellSlotPool } from "@dnd/shared/types";
+import type { SpellCreatureSummoning } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import type { CantripHitPush } from "../../procedure-execution/spell-procedure-execution.ts";
 import type {
   BattleMagicSuppressionOngoingSpellEffectRef,
@@ -139,11 +140,18 @@ export type SpellAdmissionBattleProjection = {
 type SpellAdmissionBattleContext = {
   readonly battle: SpellAdmissionBattleProjection | undefined;
 };
+/** What spell admission reads of a Stat Block that a spell names, by its id. */
+export type SummonableStatBlockFacts = Pick<
+  SpellCreatureSummoning["forms"][number],
+  "creatureType" | "size"
+>;
 export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly kind: "character";
   readonly spellCastOptions: readonly CharacterSpellAdmissionCastOption[];
   /** The Stat Blocks the battle was given for the creatures of its spells. */
-  readonly summonableStatBlockIds?: ReadonlySet<string>;
+  readonly summonableStatBlocks?: ReadonlyMap<string, SummonableStatBlockFacts>;
+  /** Whether the battle was given forms that the character's spells can give. */
+  readonly canGiveShapeShiftForms?: boolean;
   readonly actor: CharacterSpellAdmissionActor;
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 };

@@ -289,6 +289,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   magicalDarknessPointOrigin: areaActiveEffectOccurrence,
   creatureTypeWardedArea: areaActiveEffectOccurrence,
   soundlessArea: areaActiveEffectOccurrence,
+  illusoryImage: areaActiveEffectOccurrence,
   directionalPersistentArea: spatialProjectionHandler("line", (line) => ({
     spatialClass: "line" as const,
     location: {
@@ -437,6 +438,21 @@ function activeEffectBoundHeldWeaponItemId(
     : null;
 }
 
+function summoningSnapshot({
+  summoning,
+}: BattleCreatureState): Pick<
+  BattleCreatureSnapshot,
+  "summonerId" | "orders" | "fadesUntilRound"
+> {
+  return summoning === undefined
+    ? {}
+    : {
+        summonerId: summoning.summonerId,
+        ...optionalProperty("orders", summoning.command?.orders),
+        ...optionalProperty("fadesUntilRound", summoning.fading?.goneInRound),
+      };
+}
+
 export function combatantSnapshot(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -445,10 +461,12 @@ export function combatantSnapshot(
   const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
-    ...optionalProperty("summonerId", combatant.summoning?.summonerId),
-    ...optionalProperty("orders", combatant.summoning?.command?.orders),
+    ...summoningSnapshot(combatant),
     ...optionalProperty("bodyReanimated", combatant.bodyReanimated),
     ...optionalProperty("mountId", combatant.riding?.mountId),
+    ...(combatant.trueForm === undefined
+      ? {}
+      : { trueFormOrigin: combatantOriginSnapshot(combatant.trueForm) }),
     initiative: combatant.initiative,
     hp: combatant.hp,
     maxHp: effectiveHitPointMaximum(combatant),
@@ -497,10 +515,10 @@ type BattleCreatureOriginProjection =
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "character" }>
   | Extract<BattleCreatureOriginSnapshot, { readonly kind: "statBlock" }>;
 
-export function combatantOriginSnapshot(
-  combatant: BattleCreatureState,
-): BattleCreatureOriginProjection {
-  return Match.value(combatant.origin).pipe(
+export function combatantOriginSnapshot(source: {
+  readonly origin: BattleCreatureState["origin"];
+}): BattleCreatureOriginProjection {
+  return Match.value(source.origin).pipe(
     Match.when({ kind: "character" }, (origin) => ({
       kind: "character" as const,
       characterId: origin.characterId,

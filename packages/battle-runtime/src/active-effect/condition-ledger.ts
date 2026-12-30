@@ -20,6 +20,10 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition } from "@dnd/shared/types";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
+import {
+  creatureReturnedToTrueForm,
+  spellShapeShiftedFormEffect,
+} from "./assumed-form.ts";
 import type {
   BattleActiveEffect,
   ConditionActiveEffect,
@@ -344,9 +348,13 @@ export function standaloneConditionsWithActiveEffects<
  * an effect's Unconscious leaves the creature Prone once it ends.
  */
 export function battleCreatureWithActiveEffects(
-  combatant: BattleCreatureState,
+  creature: BattleCreatureState,
   activeEffects: readonly BattleActiveEffect[],
 ): BattleCreatureState {
+  const combatant =
+    spellShapeShiftedFormEffect({ activeEffects }) === undefined
+      ? creatureReturnedToTrueForm(creature)
+      : creature;
   // The two branches are the same update. They are split so that each keeps
   // its knock-out lifecycle: a knocked-out creature's standalone conditions
   // stay `KnockedOutConditionState`, which one object over the union loses.

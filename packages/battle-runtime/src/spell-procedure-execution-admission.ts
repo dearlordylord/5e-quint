@@ -443,6 +443,21 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "sourceTurnStrike" } },
+            (striker) => ({
+              ability: striker.ability,
+              damage: striker.damage,
+              dc: striker.dc,
+              durationTicks: striker.durationTicks,
+              lifecycle: striker.lifecycle,
+              procedure: striker.procedure,
+              rangeFeet: striker.rangeFeet,
+              spellCombiningKey: striker.spell.spellCombiningKey,
+              targeting: striker.targeting,
+              ...projectCastingFacts(striker),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "casterMoveReposition" } },
             (pack) => ({
               ability: pack.ability,
@@ -651,6 +666,14 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      illusoryImage: (value) => ({
+        disbeliefCheck: value.disbeliefCheck,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       magicalDarknessPointOrigin: (value) => ({
         dispelledSpellCreatedLightMaxSpellLevel:
           value.dispelledSpellCreatedLightMaxSpellLevel,
@@ -677,6 +700,12 @@ export function spellProcedureExecution(
         revival: value.revival,
         ...projectCastingFacts(value),
       }),
+      curseRemoval: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -689,6 +718,7 @@ export function spellProcedureExecution(
               rangeFeet: cast.rangeFeet,
               retargetTiming: cast.retargetTiming,
               targeting: cast.targeting,
+              ...optionalProperty("isCurse", cast.isCurse),
               ...projectCastingFacts(cast),
             };
           }),
@@ -837,6 +867,16 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
         spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        visibility: value.visibility,
+        ...projectCastingFacts(value),
+      }),
+      saveGatedShapeShift: (value) => ({
+        ability: value.ability,
+        dc: value.dc,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
         targeting: value.targeting,
         visibility: value.visibility,
         ...projectCastingFacts(value),

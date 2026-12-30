@@ -265,6 +265,7 @@ function persistentAreaSaveConditionEscapeOperationRole(
       "on_caster_spends_action",
       "on_attached_spends_action",
       "on_creature_studies",
+      "on_physical_interaction",
       () => null,
     ),
     Match.exhaustive,

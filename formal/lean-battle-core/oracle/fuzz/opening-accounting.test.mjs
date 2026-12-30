@@ -10,7 +10,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-opening-accounting-")
 const oracle = path.join(root, "oracle"), fuzz = path.join(oracle, "fuzz");
 fs.mkdirSync(path.join(fuzz, ".work"), { recursive: true });
 fs.mkdirSync(path.join(oracle, "adapters"));
-for (const name of ["fuzz.mjs", "duel.mjs", "supervisor.mjs", "checkpoint.mjs", "laws.mjs", "reaction-ledger.mjs", "accepted-ledgers.mjs", "cast-accepted.mjs", "cast-ledger.mjs", "resource-ledger.mjs", "duration-ledger.mjs", "known.mjs", "known.json"]) fs.copyFileSync(path.join(source, name), path.join(fuzz, name === "duel.mjs" ? "duel-core.mjs" : name));
+for (const name of ["fuzz.mjs", "duel.mjs", "supervisor.mjs", "checkpoint.mjs", "laws.mjs", "reaction-ledger.mjs", "accepted-ledgers.mjs", "ready-ledger.mjs", "cast-accepted.mjs", "cast-ledger.mjs", "resource-ledger.mjs", "duration-ledger.mjs", "known.mjs", "known.json"]) fs.copyFileSync(path.join(source, name), path.join(fuzz, name === "duel.mjs" ? "duel-core.mjs" : name));
 for (const name of ["compare.mjs", "vocabulary.json"]) fs.copyFileSync(path.join(source, "..", name), path.join(oracle, name));
 for (const name of ["vocabulary.generated.json", "sheets.generated.json", "sheets.json"]) fs.writeFileSync(path.join(oracle, name), "{}\n");
 fs.mkdirSync(path.join(fuzz, "test-support"));

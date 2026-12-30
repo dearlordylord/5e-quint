@@ -5,7 +5,7 @@
 //
 // RAW anchors:
 //   - SRD 5.2.1, spells.md, Phantasmal Force: the target can see through the
-//     phantasm with a Study action (study-phantasm.ts), and on each of the
+//     phantasm with a Study action (study-illusion.ts), and on each of the
 //     caster's turns it can damage the target if it is a dangerous creature or
 //     a hazard with the target in its area or near it. The battle has no
 //     phantasm on a map and doesn't know what it looks like, so the table

@@ -173,18 +173,20 @@ export type MistCloudFormEffect = BattleSpellEffectBase & {
 };
 /**
  * The spell that keeps a creature it brought into the battle there, on that
- * creature. The creature disappears once this effect is gone.
+ * creature. Once this effect is gone the creature disappears, at once or after it
+ * has faded.
  */
-export type SpellBroughtCreatureEffect = BattleSpellEffectBase & {
-  readonly kind: "spellBroughtCreature";
-  /** The level it was cast at, which Dispel Magic reads. */
-  readonly sourceSpellLevel: BattleSpellEffectLevel;
-  readonly spellCombiningKey: SpellCombiningKey;
-  readonly expiresAt: Extract<
-    BattleActiveEffectExpiration,
-    { readonly kind: "concentration" } | { readonly kind: "duration" }
-  >;
-};
+export type SpellBroughtCreatureEffect = BattleSpellEffectBase &
+  Partial<OutlivesSource> & {
+    readonly kind: "spellBroughtCreature";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly spellCombiningKey: SpellCombiningKey;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" } | { readonly kind: "duration" }
+    >;
+  };
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<
@@ -219,9 +221,9 @@ export type BattleShapeShiftReplacementFormFacts = {
 };
 export type SpellShapeShiftedFormActiveEffect = BattleSpellEffectBase & {
   readonly kind: "spellShapeShiftedForm";
-  readonly sourceEffectId: BattleSpellEffectOccurrenceId;
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
   readonly replacementForm: BattleShapeShiftReplacementFormFacts;
-  readonly expiresAt: BattleActiveEffectExpiration;
+  readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
 };
 export type SpellCreatureSizeChangeDirection = "increase" | "decrease";
 export type SpellCreatureSizeChangeActiveEffect = BattleSpellEffectBase & {
@@ -350,8 +352,8 @@ export type SpellCurse =
         readonly damageType: DamageType;
       };
     };
-/** How long a curse lasts; the casting's level decides which. */
-export type SpellCurseExpiration = Extract<
+/** How long a spell lasts whose casting level decides it. */
+export type SpellSlotDurationExpiration = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" | "duration" | "untilDispelled" }
 >;
@@ -360,7 +362,7 @@ export type SpellCurseActiveEffect = BattleSpellEffectBase & {
   /** The spell that made it: castings of one spell don't combine. */
   readonly spellCombiningKey: SpellCombiningKey;
   readonly curse: SpellCurse;
-  readonly expiresAt: SpellCurseExpiration;
+  readonly expiresAt: SpellSlotDurationExpiration;
 };
 /** What a phantasm lets its target and its caster do while it lasts. */
 export type SpellPhantasmFacts = {
@@ -387,6 +389,25 @@ export type PhantasmActiveEffect = BattleSpellEffectBase &
       BattleActiveEffectExpiration,
       { readonly kind: "concentration" }
     >;
+  };
+/** What an illusory image lets its caster and the other creatures do. */
+export type SpellIllusoryImageFacts = {
+  /** The check a creature makes with a Study action to see through it. */
+  readonly disbeliefCheck: { readonly ability: Ability; readonly skill: Skill };
+  /** How far from the caster the image can be when moved, and moved to. */
+  readonly rangeFeet: MovementFeet;
+};
+/** An image that every creature perceives, held by its caster (Major Image). */
+export type IllusoryImageActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect &
+  SpellIllusoryImageFacts & {
+    readonly kind: "illusoryImage";
+    /** The level it was cast at, which Dispel Magic reads. */
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly areaId: BattleAreaId;
+    /** The creatures that know it for an illusion and see through it. */
+    readonly discernedByIds: readonly CombatantId[];
+    readonly expiresAt: SpellSlotDurationExpiration;
   };
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
@@ -1018,6 +1039,7 @@ export type BattleActiveEffect = (
   | SpellShapeShiftedFormActiveEffect
   | SpellCurseActiveEffect
   | PhantasmActiveEffect
+  | IllusoryImageActiveEffect
   | ControlledVerticalSuspensionActiveEffect
   | EnclosingBarrierActiveEffect
   | (BattleSpellEffectBase &
@@ -1218,6 +1240,22 @@ export type BattleActiveEffect = (
         /** How far its caster has moved it this turn. */
         readonly movedFeetThisTurn: MovementFeet;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, which strikes one enemy near it
+        // at the start of each of its caster's turns (Faithful Hound).
+        readonly lifecycle: "sourceTurnStrike";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        /** The creature it struck this turn, if it did. */
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          { readonly kind: "duration" }
+        >;
       })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
@@ -1630,6 +1668,8 @@ export type BattleActiveEffect = (
           readonly damageType: DamageType;
         };
         readonly expiresAt: BattleActiveEffectExpiration;
+        /** Present when the spell calls its mark a curse. */
+        readonly isCurse?: true;
       })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -1769,6 +1809,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "magicalDarknessPointOrigin",
   "creatureTypeWardedArea",
   "soundlessArea",
+  "illusoryImage",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
   "unhinderedMovement",
@@ -1927,6 +1968,15 @@ export type SpatialManifestationPersistentAreaSaveDamageActiveEffect = Extract<
   {
     readonly kind: "persistentAreaSaveDamage";
     readonly lifecycle: "spatialManifestation";
+  }
+>;
+
+/** A Faithful Hound-shaped manifestation's active effect: it strikes one enemy near it at the start of each of its caster's turns. */
+export type SourceTurnStrikePersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "sourceTurnStrike";
   }
 >;
 

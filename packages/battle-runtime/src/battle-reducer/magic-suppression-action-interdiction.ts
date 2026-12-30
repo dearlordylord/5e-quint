@@ -148,6 +148,7 @@ function runtimeCommandSubjectSpendsMagicAction(
     subject.command === "activateHeldItemCharge" ||
     subject.command === "grantedAreaSaveDamageAction" ||
     subject.command === "controlledVerticalSuspensionAltitudeControl" ||
+    subject.command === "moveIllusoryImage" ||
     subject.command === "replaceSelfTransformationMode"
   ) {
     return true;
@@ -169,8 +170,9 @@ function activeMagicActionPersistentAreaEffectForRepositionSubject(
     subject.areaId,
   );
   return (
-    bound?.facts.lifecycle.kind === "casterActionReposition" &&
-    bound.facts.lifecycle.actionCost === "magicAction"
+    bound?.kind === "sourceTurnStrike" ||
+    (bound?.facts.lifecycle.kind === "casterActionReposition" &&
+      bound.facts.lifecycle.actionCost === "magicAction")
   );
 }
 

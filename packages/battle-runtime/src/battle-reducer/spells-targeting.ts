@@ -24,7 +24,12 @@ import {
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { linkedDefenseCastFactRequests } from "./linked-defense-damage-share.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
-import { SIZES, type MovementFeet, type Size } from "@dnd/shared/types";
+import {
+  SIZES,
+  type MovementFeet,
+  type ReadonlyNonEmptyArray,
+  type Size,
+} from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
   type BattleObjectContactTargetsHole,
@@ -52,6 +57,8 @@ import {
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   type BattleSpellCurseChoiceHole,
+  type BattleSpellShapeShiftFormChoice,
+  type BattleSpellShapeShiftFormChoiceHole,
   type TargetListSpellInvocation,
   type BattleFill,
   type BattleNotTakenFill,
@@ -129,7 +136,8 @@ type SingleObjectSpellInvocation =
       {
         readonly procedure: "objectLight";
       }
-    >;
+    >
+  | Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>;
 
 type MechanicalTargetListSpellInvocation =
   import("../battle-state-execution.ts").TargetListSpellInvocationOf<RuntimeSpellProcedure>;
@@ -498,6 +506,14 @@ export function spellObjectTargetHole(
             actorId,
             invocation,
             distantRange,
+          ),
+        }
+      : {}),
+    ...(invocation.procedure === "curseRemoval"
+      ? {
+          targetSpatialFactRequest: touchedObjectTargetFactRequest(
+            actorId,
+            invocation,
           ),
         }
       : {}),
@@ -1031,6 +1047,36 @@ export function spellCurseChoiceHoleId(
   return holeId(`battle:spell:curse-choice:${invocation.procedure}`);
 }
 
+export function spellShapeShiftFormChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    Extract<
+      RuntimeSpellProcedure,
+      { readonly procedure: "saveGatedShapeShift" }
+    >
+  >,
+  choices: ReadonlyNonEmptyArray<BattleSpellShapeShiftFormChoice>,
+): BattleSpellShapeShiftFormChoiceHole {
+  return {
+    kind: "spellShapeShiftFormChoice",
+    holeId: spellShapeShiftFormChoiceHoleId(invocation),
+    holeInstanceKey: holeInstanceKey(
+      `battle:spell:shape-shift-form-choice:${invocation.procedure}`,
+    ),
+    label: "Beast form",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    choices,
+  };
+}
+
+export function spellShapeShiftFormChoiceHoleId(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "saveGatedShapeShift" }
+  >,
+): BattleHoleId {
+  return holeId(`battle:spell:shape-shift-form-choice:${invocation.procedure}`);
+}
+
 export function selfTransformationModeChoiceHole(
   invocation: BattleExecutableSpellInvocation<
     Extract<
@@ -1073,6 +1119,7 @@ export function spellAreaChoiceHole(
           | "sunlightEmission"
           | "soundlessArea"
           | "movementCostArea"
+          | "illusoryImage"
           | "magicSuppressionEmanation"
           | "magicSuppressionOngoingSpellEffect"
           | "persistentAreaSaveDamage"
@@ -1096,7 +1143,8 @@ export function spellAreaChoiceHole(
     label: `Spell area`,
     sourceProcedureRef: invocation.sourceProcedureRef,
     area:
-      invocation.procedure === "creatureTypeWardedArea"
+      invocation.procedure === "creatureTypeWardedArea" ||
+      invocation.procedure === "illusoryImage"
         ? { ...invocation.targeting, rangeFeet: invocation.rangeFeet }
         : invocation.targeting,
     ...(spellAreaNeedsCasterSight(invocation, chosenBy)
@@ -1110,9 +1158,10 @@ export function spellAreaChoiceHole(
 
 /**
  * Whether the caster picks a point or a space that it must see: Call Lightning
- * "at a point you can see", Black Tentacles "on ground that you can see",
- * Guardian of Faith "in an unoccupied space that you can see". A glyph centers
- * its spell on the creature that triggered it, and nobody picks.
+ * "at a point you can see", Major Image "at a spot that you can see", Black
+ * Tentacles "on ground that you can see", Guardian of Faith "in an unoccupied
+ * space that you can see". A glyph centers its spell on the creature that
+ * triggered it, and nobody picks.
  */
 export function spellAreaNeedsCasterSight(
   invocation: Parameters<typeof spellAreaChoiceHole>[0],
@@ -1121,6 +1170,7 @@ export function spellAreaNeedsCasterSight(
   return (
     invocation.procedure === "repeatableAreaSaveDamage" ||
     invocation.procedure === "creatureTypeWardedArea" ||
+    invocation.procedure === "illusoryImage" ||
     invocation.targeting.kind === "unoccupiedSpaceOriginEmanation" ||
     (invocation.targeting.kind === "pointOriginGroundSquare" &&
       chosenBy === "caster")
@@ -1138,6 +1188,7 @@ export function spellAreaChoiceHoleId(
         | "sunlightEmission"
         | "soundlessArea"
         | "movementCostArea"
+        | "illusoryImage"
         | "magicSuppressionEmanation"
         | "magicSuppressionOngoingSpellEffect"
         | "persistentAreaSaveDamage"
@@ -1363,12 +1414,14 @@ function spellReadsStatedDistance(
   {
     readonly procedure:
       | "spellDamageZeroHitPointProtection"
-      | "saveGatedPhantasm";
+      | "saveGatedPhantasm"
+      | "saveGatedShapeShift";
   }
 > {
   return (
     invocation.procedure === "spellDamageZeroHitPointProtection" ||
-    invocation.procedure === "saveGatedPhantasm"
+    invocation.procedure === "saveGatedPhantasm" ||
+    invocation.procedure === "saveGatedShapeShift"
   );
 }
 
@@ -1648,6 +1701,31 @@ export function spellObjectLightTargetFact(
   );
 }
 
+type CurseRemovalInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "curseRemoval" }>
+>;
+
+/** What the table has to confirm of an object that the caster touches. */
+function touchedObjectTargetFactRequest(
+  casterId: CombatantId,
+  { sourceProcedureRef }: CurseRemovalInvocation | ObjectLightInvocation,
+): BattleChosenTargetFactRequest<"spellTouchedObjectTarget"> {
+  return { kind: "spellTouchedObjectTarget", casterId, sourceProcedureRef };
+}
+
+/** Whether the table confirmed that the caster touches the object. */
+export function casterTouchesObjectTarget(
+  facts: readonly BattleTargetSpatialFact[],
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  invocation: CurseRemovalInvocation,
+): boolean {
+  const request = touchedObjectTargetFactRequest(actorId, invocation);
+  return facts.some(
+    (fact) => factAnswersRequest(fact, request) && fact.objectId === objectId,
+  );
+}
+
 /**
  * What the table has to confirm of the object that Light or Continual Flame
  * makes glow. Light's fact adds the size, up to `maxSize`, and who wears or
@@ -1655,13 +1733,15 @@ export function spellObjectLightTargetFact(
  */
 function objectLightTargetFactRequest(
   casterId: CombatantId,
-  { targeting: { object }, sourceProcedureRef }: ObjectLightInvocation,
+  invocation: ObjectLightInvocation,
   distantRange: DistantSpellRangeModifierFact | null,
 ): BattleObjectLightTargetFactRequest {
+  const { object } = invocation.targeting;
+  const { sourceProcedureRef } = invocation;
   const about = { casterId, sourceProcedureRef };
   if (object.kind === "touchedObject")
     return distantRange === null
-      ? { kind: "spellTouchedObjectTarget", ...about }
+      ? touchedObjectTargetFactRequest(casterId, invocation)
       : {
           kind: "spellDistantTouchedObjectTarget",
           ...about,

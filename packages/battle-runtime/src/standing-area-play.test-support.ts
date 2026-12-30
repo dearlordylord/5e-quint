@@ -124,7 +124,11 @@ type SavingThrowHole = Extract<
 
 /** What a question about a standing area's save or damage says of the save. */
 function areaSaveFacts(hole: BattleHole) {
-  if ("persistentAreaSaveDamage" in hole) return hole.persistentAreaSaveDamage;
+  if (
+    "persistentAreaSaveDamage" in hole &&
+    hole.persistentAreaSaveDamage.topology !== "sourceTurnStrike"
+  )
+    return hole.persistentAreaSaveDamage;
   if ("persistentAreaSaveComposite" in hole)
     return hole.persistentAreaSaveComposite;
   if ("persistentAreaSaveConditionEscape" in hole)

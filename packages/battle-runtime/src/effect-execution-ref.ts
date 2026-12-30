@@ -4,6 +4,7 @@ import type {
   BattleEffectOccurrenceTemplate,
   BattleSourcedActiveEffectTemplate,
 } from "./active-effect/types.ts";
+import { trueFormOrigin } from "./active-effect/assumed-form.ts";
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import type { BattleEffectExecutionRef, CombatantId } from "./identity.ts";
 import {
@@ -155,7 +156,7 @@ export function allocateBattleEffectExecutionRefForCreature<
     effectRef: battleEffectExecutionRef(
       JSON.stringify({
         kind: "effectOccurrence",
-        ownerScopeRef: input.owner.origin.execution.scopeRef,
+        ownerScopeRef: trueFormOrigin(input.owner).execution.scopeRef,
         ordinal,
       }),
     ),
