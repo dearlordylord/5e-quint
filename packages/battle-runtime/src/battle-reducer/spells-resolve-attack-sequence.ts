@@ -121,7 +121,7 @@ import {
 } from "./damage-helpers.ts";
 import { damageLifecycleConcentrationAnswers } from "./damage-lifecycle-answers.ts";
 import {
-  resolveDamageRelationshipApplication,
+  resolveSpellDamageApplication,
   isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
@@ -1558,14 +1558,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       spatialFacts: input.target.spatialFacts,
     },
   );
-  const damage =
-    application === undefined
-      ? { tag: "ok" as const, state: postAttackHitUsesState, consumedFills: [] }
-      : resolveDamageRelationshipApplication({
-          application,
-          damageEventHoleId: input.partFill.damageRoll.holeId,
-          fills: input.input.fills,
-        });
+  const damage = resolveSpellDamageApplication(application, {
+    state: postAttackHitUsesState,
+    damageEventHoleId: input.partFill.damageRoll.holeId,
+    fills: input.input.fills,
+  });
   if (damage.tag === "needsHoles") {
     return retainPendingAfterRoll(
       needsHolesResult(

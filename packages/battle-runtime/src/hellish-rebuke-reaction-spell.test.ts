@@ -67,9 +67,11 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
+  requireSpellDamageReductionHole,
   spellAct,
   spellTargetFill,
   spellTargetListFill,
+  withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   battleId,
@@ -739,6 +741,198 @@ describe("Hellish Rebuke Reaction spell", () => {
       ]),
     );
   });
+
+  test("asks for the Resistance die of a damager warded against Fire, before its Concentration save", () => {
+    // spells.md:4632: the warded creature "reduces the total damage taken by 1d4".
+    const session = battleWithHellishRebuke(
+      srdSpellRecord(hellishRebukeUnitId),
+    );
+    const state = battleRuntimeSessionForTest({
+      ...session,
+      state: withCombatant(
+        withResistanceEffect(session.state, damagerId, "fire", false),
+        damagerId,
+        (damager) => ({
+          ...damager,
+          concentration: {
+            sourceProcedureRef: battleProcedureExecutionRefForTest(
+              "synthetic-damager-concentration",
+            ),
+            effectKind: "spellEffect",
+          },
+        }),
+      ),
+    });
+    const awaitingReaction = resolveUnarmedStrikeAgainstCaster({
+      state,
+      includeHellishRebukeTriggerFact: true,
+    });
+    if (awaitingReaction.tag !== "needsHoles") {
+      throw new Error("Expected Hellish Rebuke after-damage Reaction window.");
+    }
+    const choice = requireHellishRebukeChoice(
+      awaitingReaction,
+      spellCasterId,
+      state,
+    );
+    const save = savingThrowOutcomeFill(
+      requireHole(choice.initialHoles, "savingThrowOutcome"),
+      [{ targetId: damagerId, succeeded: false, withoutRoll: true as const }],
+    );
+    const damage = damageRollFillWithGroups(
+      requireHole(choice.initialHoles, "rolledDice"),
+      [[2, 2, 1]],
+    );
+    const cast = (fills: readonly BattleFill[]) =>
+      resolveBattleInterrupt({
+        state: awaitingReaction.state,
+        fill: interruptDecisionFill(
+          requireHole(
+            battleResolutionHolesForTest(awaitingReaction),
+            "interruptDecision",
+          ),
+          {
+            kind: "resolve",
+            responderId: spellCasterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: choice.subject.procedureRef,
+              fills: [save, damage, ...fills],
+            },
+          },
+        ),
+      });
+    const asked = cast([]);
+    if (asked.tag !== "needsHoles") {
+      throw new Error(`Expected the Resistance die: ${asked.tag}`);
+    }
+    const die = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(asked),
+    );
+    for (const { wrong, message } of [
+      { wrong: [5], message: "filled die roll 5 is outside d4" },
+      {
+        wrong: [1, 1],
+        message: "filled dice count does not match current phase",
+      },
+    ] as const) {
+      expect(cast([damageRollFillWithGroups(die, [wrong])])).toMatchObject({
+        tag: "invalid",
+        message,
+      });
+    }
+    const lowered = damageRollFillWithGroups(die, [[1]]);
+    const concentration = cast([lowered]);
+    // The save is for the 4 damage left after the die.
+    expect(concentration).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "holes",
+        holes: [
+          {
+            kind: "concentrationSavingThrow",
+            combatantId: damagerId,
+            damageAmount: 4,
+          },
+        ],
+      },
+    });
+    const resolved = cast([
+      lowered,
+      concentrationSavingThrowFill(
+        requireHole(questionsOf(concentration), "concentrationSavingThrow"),
+        true,
+      ),
+    ]);
+    if (resolved.tag !== "resolved") {
+      throw new Error(`Expected Hellish Rebuke to resolve: ${resolved.tag}`);
+    }
+    // 12, less 5 Fire lowered by 1.
+    expect(Number(requireCombatant(resolved.state, damagerId).hp)).toBe(8);
+  });
+
+  // spells.md:4499: the enfeebled caster "subtracts 1d8 from all its damage
+  // rolls", so the roll loses the 1d8 before the save halves it.
+  test.each([
+    { rolled: [5, 5, 1], penalty: 3, taken: 3, name: "11 less 3, halved to 4" },
+    { rolled: [2, 2, 1], penalty: 3, taken: 0, name: "5 less 3, halved to 1" },
+  ])(
+    "a saved Rebuke of an enfeebled caster on a warded damager: $name, less the die",
+    ({ rolled, penalty, taken }) => {
+      const session = battleWithHellishRebuke(
+        srdSpellRecord(hellishRebukeUnitId),
+      );
+      const state = battleRuntimeSessionForTest({
+        ...session,
+        state: battleStateWithAllocatedEffectForTest({
+          state: withResistanceEffect(session.state, damagerId, "fire", false),
+          ownerId: spellCasterId,
+          effect: {
+            kind: "sourceDamageRollPenalty",
+            sourceProcedureRef: battleProcedureExecutionRefForTest(
+              "synthetic-ray-of-enfeeblement",
+            ),
+            sourceCombatantId: damagerId,
+            amount: { dice: 1, dieSize: 8 },
+            expiresAt: { kind: "concentration", combatantId: damagerId },
+          },
+        }),
+      });
+      const awaitingReaction = resolveUnarmedStrikeAgainstCaster({
+        state,
+        includeHellishRebukeTriggerFact: true,
+      });
+      if (awaitingReaction.tag !== "needsHoles") {
+        throw new Error(
+          "Expected Hellish Rebuke after-damage Reaction window.",
+        );
+      }
+      const choice = requireHellishRebukeChoice(
+        awaitingReaction,
+        spellCasterId,
+        state,
+      );
+      const save = savingThrowOutcomeFill(
+        requireHole(choice.initialHoles, "savingThrowOutcome"),
+        [{ targetId: damagerId, succeeded: true, withoutRoll: true as const }],
+      );
+      const damage = damageRollFillWithGroups(
+        requireHole(choice.initialHoles, "rolledDice"),
+        [rolled],
+      );
+      const cast = (fills: readonly BattleFill[]) =>
+        resolveBattleInterrupt({
+          state: awaitingReaction.state,
+          fill: interruptDecisionFill(
+            requireHole(
+              battleResolutionHolesForTest(awaitingReaction),
+              "interruptDecision",
+            ),
+            {
+              kind: "resolve",
+              responderId: spellCasterId,
+              choice: {
+                kind: "castTriggeredReactionSpell",
+                procedureRef: choice.subject.procedureRef,
+                fills: [save, damage, ...fills],
+              },
+            },
+          ),
+        });
+      const lowered = damageRollFillWithGroups(
+        requireHole(questionsOf(cast([])), "rolledDice"),
+        [[penalty]],
+      );
+      const die = requireSpellDamageReductionHole(questionsOf(cast([lowered])));
+      const resolved = cast([lowered, damageRollFillWithGroups(die, [[1]])]);
+      if (resolved.tag !== "resolved") {
+        throw new Error(`Expected Hellish Rebuke to resolve: ${resolved.tag}`);
+      }
+      expect(Number(requireCombatant(resolved.state, damagerId).hp)).toBe(
+        12 - taken,
+      );
+    },
+  );
 
   test("applies a low-level source damage penalty before the damaged creature's Concentration save", () => {
     const base = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
@@ -2382,4 +2576,12 @@ function requireHole<K extends BattleHole["kind"]>(
     throw new Error(`Expected ${kind} hole.`);
   }
   return hole;
+}
+
+/** The questions a result asks. */
+function questionsOf(result: ReturnType<typeof resolveBattleInterrupt>) {
+  if (result.tag !== "needsHoles") {
+    throw new Error(`Expected questions: ${result.tag}`);
+  }
+  return battleResolutionHolesForTest(result);
 }

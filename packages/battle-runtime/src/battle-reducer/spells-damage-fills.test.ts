@@ -29,6 +29,7 @@ import {
   spellDamageByTypeForTarget,
   spellDamageHole,
   applySpellDamage,
+  spellDamageApplication,
   spellSavingThrowAbility,
 } from "./spells-damage-fills.ts";
 
@@ -206,7 +207,7 @@ describe("spell damage fill projections", () => {
     expect(Number(requireCombatant(state, spellTargetId).hp)).toBe(4);
   });
 
-  test("leaves damage unapplied while a low-level source-side penalty still needs its roll", () => {
+  test("asks for a low-level source-side penalty roll, and deals no damage without it", () => {
     const spell = slotAttackDamageSpell();
     const session = spellBattle({
       preparedSpells: [spell],
@@ -244,7 +245,7 @@ describe("spell damage fill projections", () => {
     const damageRoll = damageRollFillWithGroups(spellDamageHole(invocation), [
       [4, 4],
     ]);
-    const state = applySpellDamage(
+    const result = spellDamageApplication(
       stateWithPenalty,
       spellTargetId,
       invocation,
@@ -257,10 +258,24 @@ describe("spell damage fill projections", () => {
       },
     );
 
-    expect(state).toBe(stateWithPenalty);
+    expect(result.tag).toBe("needsHoles");
+    expect(() =>
+      applySpellDamage(
+        stateWithPenalty,
+        spellTargetId,
+        invocation,
+        damageRoll,
+        false,
+        {
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+          spatialFacts: [],
+          damageSourceId: spellCasterId,
+        },
+      ),
+    ).toThrow("Spell damage is not ready: needsHoles.");
   });
 
-  test("leaves damage unapplied while the target's resistance roll is unresolved", () => {
+  test("asks for the target's Resistance die, and deals no damage without it", () => {
     const spell = slotAttackDamageSpell();
     const session = spellBattle({
       preparedSpells: [spell],
@@ -279,7 +294,7 @@ describe("spell damage fill projections", () => {
     const damageRoll = damageRollFillWithGroups(spellDamageHole(invocation), [
       [4, 4],
     ]);
-    const state = applySpellDamage(
+    const result = spellDamageApplication(
       stateWithResistance,
       spellTargetId,
       invocation,
@@ -292,6 +307,20 @@ describe("spell damage fill projections", () => {
       },
     );
 
-    expect(state).toBe(stateWithResistance);
+    expect(result.tag).toBe("needsHoles");
+    expect(() =>
+      applySpellDamage(
+        stateWithResistance,
+        spellTargetId,
+        invocation,
+        damageRoll,
+        false,
+        {
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+          spatialFacts: [],
+          damageSourceId: spellCasterId,
+        },
+      ),
+    ).toThrow("Spell damage is not ready: needsHoles.");
   });
 });

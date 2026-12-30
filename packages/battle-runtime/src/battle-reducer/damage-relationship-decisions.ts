@@ -1,3 +1,4 @@
+import type { SpellDamageApplicationResult } from "./spells-damage-fills.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -580,6 +581,33 @@ function admitPreparedDamageReceipts(input: {
     tag: "ok",
     decisions: first === undefined ? undefined : [first, ...admitted.slice(1)],
   };
+}
+
+/**
+ * A spell's damage to one target applied, else the die it still asks for or
+ * why a die is refused. With no target left, nothing is dealt.
+ */
+export function resolveSpellDamageApplication(
+  result: SpellDamageApplicationResult,
+  input: Omit<DamageRelationshipApplicationInput, "application"> & {
+    readonly state: BattleState;
+  },
+):
+  | DamageRelationshipApplicationResolution
+  | Exclude<SpellDamageApplicationResult, { readonly tag: "ok" | "noTarget" }> {
+  if (result.tag === "noTarget")
+    return {
+      tag: "ok",
+      state: input.state,
+      decisions: undefined,
+      consumedFills: [],
+    };
+  if (result.tag !== "ok") return result;
+  const { state: _state, ...relationship } = input;
+  return resolveDamageRelationshipApplication({
+    ...relationship,
+    application: result.application,
+  });
 }
 
 export function resolveDamageRelationshipApplication(

@@ -86,6 +86,9 @@ import {
   type DamageTaken,
   damageAmountByTypeMapEntries,
   damageByTypeWithCurseDamage,
+  damageRollAdjustmentRefusal,
+  type DamageRollAdjustmentInvalid,
+  SPELL_DAMAGE_REDUCTION_MISMATCH,
   type SpellDamageReductionConsumption,
 } from "./damage-helpers.ts";
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
@@ -140,6 +143,7 @@ import {
   type BattleSpellTargetAllocation,
   type BattleSpellTargetListHole,
   type BattleState,
+  type BattleOrdinaryHole,
   type BattleNoSpellLeapTargetFactsHole,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
@@ -2445,6 +2449,22 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
     | undefined;
 };
 
+/**
+ * A spell's damage to one target, or the die still to ask for it, or why a die
+ * is refused. A missing die is a question, never no damage.
+ */
+export type SpellDamageApplicationResult =
+  | {
+      readonly tag: "ok";
+      readonly application: Parameters<typeof applyBattleHitPointDamage>[0];
+    }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string }
+  | { readonly tag: "noTarget" };
+
 type ResolvedSpellDamage = DamageTaken & {
   readonly targetId: BattleCreatureState["combatantId"];
   readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
@@ -2550,9 +2570,11 @@ export function applySpellDamage(
     critical,
     context,
   );
-  return application === undefined
-    ? state
-    : applyBattleHitPointDamage(application);
+  if (application.tag === "needsHoles" || application.tag === "invalid")
+    throw new Error(`Spell damage is not ready: ${application.tag}.`);
+  return application.tag === "ok"
+    ? applyBattleHitPointDamage(application.application)
+    : state;
 }
 
 /** The spell's damage after a penalty on its caster's damage rolls. */
@@ -2585,6 +2607,21 @@ function sourcePenalizedSpellDamage(
       };
 }
 
+/** A die still to ask for, or why a die sent is refused. */
+function refusedDamageRollAdjustment(
+  issue:
+    | {
+        readonly tag: "needsHoles";
+        readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+      }
+    | DamageRollAdjustmentInvalid,
+  fallback: string,
+): Exclude<SpellDamageApplicationResult, { readonly tag: "ok" | "noTarget" }> {
+  return issue.tag === "needsHoles"
+    ? issue
+    : { tag: "invalid", message: damageRollAdjustmentRefusal(issue, fallback) };
+}
+
 export function spellDamageApplication(
   state: BattleState,
   targetId: CombatantId,
@@ -2592,10 +2629,10 @@ export function spellDamageApplication(
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   critical: boolean,
   context: SpellDamageContext,
-): Parameters<typeof applyBattleHitPointDamage>[0] | undefined {
+): SpellDamageApplicationResult {
   const target = state.combatants.get(targetId);
   if (target == null) {
-    return undefined;
+    return { tag: "noTarget" };
   }
   const {
     saveDamageResult = "full",
@@ -2618,26 +2655,35 @@ export function spellDamageApplication(
     damageRoll,
     context,
   );
-  if (sourcePenalty.tag !== "ok") return undefined;
+  if (sourcePenalty.tag !== "ok")
+    return refusedDamageRollAdjustment(
+      sourcePenalty,
+      "Source damage roll penalty does not match an active source-side damage penalty.",
+    );
   const reduction = applyAvailableSpellDamageReduction(
     target,
     damageByTypeWithCurseDamage(state, sourcePenalty.damageByType, curseDamage),
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
   );
-  if (reduction.tag !== "ok") {
-    return undefined;
-  }
-  return resolvedSpellDamageApplication(
-    state,
-    {
-      ...damageTakenByTarget(state, reduction.target, reduction.damageByType),
-      targetId,
-      spellDamageReductionConsumption: reduction.consumption,
-    },
-    critical,
-    context,
-  );
+  if (reduction.tag !== "ok")
+    return refusedDamageRollAdjustment(
+      reduction,
+      SPELL_DAMAGE_REDUCTION_MISMATCH,
+    );
+  return {
+    tag: "ok",
+    application: resolvedSpellDamageApplication(
+      state,
+      {
+        ...damageTakenByTarget(state, reduction.target, reduction.damageByType),
+        targetId,
+        spellDamageReductionConsumption: reduction.consumption,
+      },
+      critical,
+      context,
+    ),
+  };
 }
 
 type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
