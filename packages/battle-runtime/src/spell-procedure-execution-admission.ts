@@ -700,6 +700,12 @@ export function spellProcedureExecution(
         revival: value.revival,
         ...projectCastingFacts(value),
       }),
+      curseRemoval: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -712,6 +718,7 @@ export function spellProcedureExecution(
               rangeFeet: cast.rangeFeet,
               retargetTiming: cast.retargetTiming,
               targeting: cast.targeting,
+              ...optionalProperty("isCurse", cast.isCurse),
               ...projectCastingFacts(cast),
             };
           }),

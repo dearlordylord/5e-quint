@@ -1413,6 +1413,16 @@ export type ReviveDeadCreatureSpellProcedureExecution =
     readonly revival: SpellRevival;
   };
 
+export type CurseRemovalSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "curseRemoval";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: { readonly kind: "singleCreatureOrObject" };
+  };
+
 export type MarkedDamageRiderCastSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly abilityCheckBehavior: MarkedDamageRiderCastAbilityCheckBehavior;
@@ -1428,6 +1438,7 @@ export type MarkedDamageRiderCastSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly retargetTiming: MarkedDamageRiderRetargetTiming;
+    readonly isCurse?: true;
     readonly targeting: { readonly kind: "singleCombatant" };
   };
 
@@ -2427,6 +2438,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
   readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;
+  readonly curseRemoval: CurseRemovalSpellProcedureExecution;
   readonly markedDamageRider:
     | MarkedDamageRiderCastSpellProcedureExecution
     | MarkedDamageRiderTransferSpellProcedureExecution;

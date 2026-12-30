@@ -216,6 +216,7 @@ export type SpellMarkedDamageRiderTemplate = {
     readonly damageType: DamageType;
   };
   readonly expiresAt: BattleActiveEffectExpiration;
+  readonly isCurse?: true;
 };
 
 const SpellMarkedDamageRiderMechanicalFields = {
@@ -229,6 +230,7 @@ const SpellMarkedDamageRiderMechanicalFields = {
     damageType: DamageTypeSchema,
   }),
   expiresAt: BattleActiveEffectExpirationSchema,
+  isCurse: Schema.optionalKey(Schema.Literal(true)),
 };
 
 export const SpellMarkedDamageRiderTemplateSchema =

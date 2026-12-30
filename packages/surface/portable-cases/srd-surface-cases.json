@@ -27093,7 +27093,8 @@
                     "cost": {
                       "kind": "bonus_action"
                     }
-                  }
+                  },
+                  "isCurse": true
                 },
                 "label": "cursed target"
               },
@@ -30837,7 +30838,8 @@
                   },
                   "effects": [
                     {
-                      "kind": "none"
+                      "kind": "end_all_curses",
+                      "cursedMagicItem": "curse_remains_attunement_ends"
                     }
                   ]
                 }

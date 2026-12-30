@@ -4623,6 +4623,7 @@ describe("SRD Unit catalog boundary", () => {
             mode: "one",
             targetKinds: ["creature"],
           },
+          isCurse: true,
           transfer: {
             onEvent: { kind: "target_drops_to_0_hp" },
             availability: { kind: "later_turn_after_trigger" },
@@ -5798,7 +5799,7 @@ describe("SRD Unit catalog boundary", () => {
     );
   });
 
-  test("decodes Remove Curse as an authored Spell Definition without runtime curse cleanup admission", () => {
+  test("decodes Remove Curse as a touch that ends all curses on one creature or object", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -5837,7 +5838,12 @@ describe("SRD Unit catalog boundary", () => {
             },
           },
         },
-        effects: [{ kind: "none" }],
+        effects: [
+          {
+            kind: "end_all_curses",
+            cursedMagicItem: "curse_remains_attunement_ends",
+          },
+        ],
       },
     ]);
     expect(publishedRulesExcerpt(removeCurse.id)).toContain(
