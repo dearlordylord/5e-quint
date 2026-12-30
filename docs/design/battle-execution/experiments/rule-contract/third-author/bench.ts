@@ -12,12 +12,20 @@ import * as core from "../prototype/core";
 import { instancesIn, play, rulesIn } from "../prototype/frozen";
 import { inputs, saved, take } from "../prototype/table";
 import { scenes } from "./scenes";
-import { judgedScenes, mine, published, unread } from "./settings";
+import {
+  TABLES,
+  judgedScenes,
+  mine,
+  nearest,
+  published,
+  sheets,
+  unread,
+} from "./settings";
 
 const [what = "scenes"] = process.argv.slice(2);
 type Played = ReturnType<typeof play>;
 const divergence = (played: Played) => played.problem;
-const decodes = new Set(mine.keys());
+const textOf = (rule: string) => mine.get(rule) ?? nearest.get(rule);
 
 /** At the end only: what the judge does not read from the world. */
 function leftover(id: string, played: Played): string[] {
@@ -50,24 +58,56 @@ const emptied = (rule: string) =>
     [
       rule,
       {
-        ...mine.get(rule),
+        ...textOf(rule),
         statements: [{ kind: "give", effect: { kind: "modify_ac", bonus: 0 } }],
       },
     ],
   ]);
 
+/** The scene, silent about one key. */
+const without = (scene: any, key: string) => {
+  const cut = (state: object = {}) =>
+    Object.fromEntries(Object.entries(state).filter(([name]) => name !== key));
+  return {
+    ...{ ...scene, start: cut(scene.start), end: cut(scene.end) },
+    steps: scene.steps.map((step: any) =>
+      step.then ? { ...step, then: cut(step.then) } : step,
+    ),
+  };
+};
+
 function checkScenes() {
   for (const scene of judgedScenes) {
     const { tests } = scenes.find(({ id }) => id === scene.id)!;
-    const has = decodes.has(tests);
+    const has = textOf(tests) !== undefined;
+    const layer = mine.has(tests)
+      ? "my rule"
+      : has
+        ? "the nearest text"
+        : TABLES[scene.id]!.withoutTheSheet
+          ? "the sheet"
+          : "no rule";
     const played = play(core, scene, { published });
     const problem = divergence(played);
     console.log(
-      `${problem ? "FAIL" : "ok  "} ${scene.id} ${has ? "with my rule" : "without a rule"}, ${played.asked.length} questions${problem ? `\n       ${problem}` : ""}`,
+      `${problem ? "FAIL" : "ok  "} ${scene.id} with ${layer}, ${played.asked.length} questions${problem ? `\n       ${problem}` : ""}`,
     );
+    const { forgive } = TABLES[scene.id]!;
+    if (forgive) {
+      const { problem: next } = play(core, without(scene, forgive), {
+        published,
+      });
+      console.log(`       past ${forgive}: ${next}`);
+    }
     if (!problem)
       for (const line of leftover(scene.id, played))
         console.log(`       unread: ${line}`);
+    if (layer === "the sheet") {
+      sheets.withoutTheRule = true;
+      const bare = divergence(play(core, scene, { published }));
+      sheets.withoutTheRule = false;
+      console.log(`  ${bare ? "ctl" : "CTL"}  the bare sheet: ${bare}`);
+    }
     if (!has) continue;
     const control = divergence(
       play(core, scene, { published: emptied(tests) }),

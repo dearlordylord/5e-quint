@@ -1,0 +1,433 @@
+{
+  "note": "Written after core.ts and coded.json were read. `skeleton` is the nearest word of vocabulary/lexicon.json, or null. `users` are other rules that first appear at levels 1 to 5, at most two each.",
+  "words": {
+    "give:base_ac": {
+      "skeleton": "give:base_ac",
+      "users": [
+        {
+          "unit": "Mage Armor",
+          "at": "spells.md:3583",
+          "quote": "the target's base AC becomes 13 plus its Dexterity modifier"
+        },
+        {
+          "unit": "Draconic Resilience",
+          "at": "classes.md:8637",
+          "quote": "your base Armor Class equals 10 plus your Dexterity and Charisma modifiers"
+        }
+      ]
+    },
+    "amount:ability_modifier": {
+      "skeleton": "amt:ability_modifier",
+      "users": [
+        {
+          "unit": "Cure Wounds",
+          "at": "spells.md:1601",
+          "quote": "2d8 plus your spellcasting ability modifier"
+        },
+        {
+          "unit": "Dark One's Blessing",
+          "at": "classes.md:9747",
+          "quote": "equal to your Charisma modifier plus your Warlock level"
+        }
+      ]
+    },
+    "condition:wears_no_armor": {
+      "skeleton": "if:wearing_armor",
+      "users": [
+        {
+          "unit": "Mage Armor",
+          "at": "spells.md:3583",
+          "quote": "who isn't wearing armor"
+        },
+        {
+          "unit": "Draconic Resilience",
+          "at": "classes.md:8637",
+          "quote": "While you aren't wearing armor"
+        }
+      ]
+    },
+    "condition:wields_no_shield": {
+      "skeleton": "if:holds",
+      "users": [
+        {
+          "unit": "Unarmored Movement, also a Monk's",
+          "at": "classes.md:5168",
+          "quote": "while you aren't wearing armor or wielding a Shield"
+        }
+      ]
+    },
+    "give:attacks_per_attack_action": {
+      "skeleton": "give:attacks_per_action",
+      "users": [
+        {
+          "unit": "Slow",
+          "at": "spells.md:5048",
+          "quote": "it can make only one attack if it takes the Attack action"
+        },
+        {
+          "unit": "Haste",
+          "at": "spells.md:3081",
+          "quote": "the Attack (one attack only)"
+        }
+      ]
+    },
+    "target:square_area": {
+      "skeleton": "do:create_area",
+      "users": [
+        {
+          "unit": "Grease",
+          "at": "spells.md:2900",
+          "quote": "a 10-foot square centered on a point within range"
+        }
+      ]
+    },
+    "operation:begin_on_the_area": {
+      "skeleton": "do:create_area",
+      "users": [
+        {
+          "unit": "Web",
+          "at": "spells.md:5917",
+          "quote": "The webs fill a 20-foot Cube there for the duration"
+        },
+        {
+          "unit": "Fog Cloud",
+          "at": "spells.md:2586",
+          "quote": "The Sphere is Heavily Obscured. It lasts for the duration"
+        }
+      ]
+    },
+    "give:difficult_terrain": {
+      "skeleton": "give:movement_cost",
+      "users": [
+        {
+          "unit": "Grease",
+          "at": "spells.md:2900",
+          "quote": "turns it into Difficult Terrain for the duration"
+        },
+        {
+          "unit": "Spike Growth",
+          "at": "spells.md:5145",
+          "quote": "The area becomes Difficult Terrain for the duration"
+        }
+      ]
+    },
+    "price:action": {
+      "skeleton": "pay:action",
+      "users": [
+        {
+          "unit": "Dragon's Breath",
+          "at": "spells.md:1985",
+          "quote": "the target can take a Magic action to exhale a 15-foot Cone"
+        },
+        {
+          "unit": "Web",
+          "at": "spells.md:5923",
+          "quote": "A creature Restrained by the webs can take an action"
+        }
+      ]
+    },
+    "operation:ability_check": {
+      "skeleton": "do:check",
+      "users": [
+        {
+          "unit": "Web",
+          "at": "spells.md:5923",
+          "quote": "make a Strength (Athletics) check against your spell save DC"
+        },
+        {
+          "unit": "Dispel Magic",
+          "at": "spells.md:1832",
+          "quote": "make an ability check using your spellcasting ability"
+        }
+      ]
+    },
+    "give:special_speed": {
+      "skeleton": "give:speed_kind",
+      "users": [
+        {
+          "unit": "Spider Climb",
+          "at": "spells.md:5132",
+          "quote": "The target also gains a Climb Speed"
+        },
+        {
+          "unit": "Fly",
+          "at": "spells.md:2573",
+          "quote": "the target gains a Fly Speed of 60 feet"
+        }
+      ]
+    },
+    "amount:own_speed": {
+      "skeleton": "amt:speed",
+      "users": [
+        {
+          "unit": "Spider Climb",
+          "at": "spells.md:5132",
+          "quote": "equal to its Speed"
+        },
+        {
+          "unit": "Tactical Shift",
+          "at": "classes.md:4832",
+          "quote": "you can move up to half your Speed"
+        }
+      ]
+    },
+    "give:use_ability": {
+      "skeleton": "change:use_other_ability",
+      "users": [
+        {
+          "unit": "Shillelagh",
+          "at": "spells.md:4937",
+          "quote": "you can use your spellcasting ability instead of Strength"
+        },
+        {
+          "unit": "Pact of the Blade",
+          "at": "classes.md:9183",
+          "quote": "you can use your Charisma modifier for the attack and damage rolls instead of using Strength or Dexterity"
+        }
+      ]
+    },
+    "give:can_cast": {
+      "skeleton": "give:spell",
+      "users": [
+        {
+          "unit": "Paladin's Smite",
+          "at": "classes.md:5659",
+          "quote": "you can cast it without expending a spell slot"
+        },
+        {
+          "unit": "Favored Enemy",
+          "at": "classes.md:6416",
+          "quote": "You can cast it twice without expending a spell slot"
+        }
+      ]
+    },
+    "chosen_when_the_rule_is_taken": {
+      "skeleton": null,
+      "users": [
+        {
+          "unit": "Draconic Ancestry",
+          "at": "character-origins.md:105",
+          "quote": "Choose the kind of dragon from the Draconic Ancestors table"
+        },
+        {
+          "unit": "Skilled",
+          "at": "feats.md:55",
+          "quote": "You gain proficiency in any combination of three skills or tools of your choice"
+        }
+      ]
+    },
+    "give:more_hit_points": {
+      "skeleton": "give:max_hit_points",
+      "users": [
+        {
+          "unit": "Dwarven Toughness",
+          "at": "character-origins.md:174",
+          "quote": "Your Hit Point maximum increases by 1"
+        },
+        {
+          "unit": "Draconic Resilience",
+          "at": "classes.md:8635",
+          "quote": "Your Hit Point maximum increases by 3"
+        }
+      ]
+    },
+    "amount:number": {
+      "skeleton": null,
+      "users": [
+        {
+          "unit": "Goodberry",
+          "at": "spells.md:2887",
+          "quote": "Eating a berry restores 1 Hit Point"
+        },
+        {
+          "unit": "Draconic Resilience",
+          "at": "classes.md:8635",
+          "quote": "Your Hit Point maximum increases by 3"
+        }
+      ]
+    },
+    "amount:more_per_slot_level_in_a_begun_effect": {
+      "skeleton": "amt:per_slot",
+      "users": [
+        {
+          "unit": "Flaming Sphere, already written without it",
+          "at": "spells.md:2532",
+          "quote": "The damage increases by 1d6 for each spell slot level above 2"
+        },
+        {
+          "unit": "Spirit Guardians",
+          "at": "spells.md:5162",
+          "quote": "The damage increases by 1d8 for each spell slot level above 3"
+        }
+      ]
+    },
+    "condition:is_active": {
+      "skeleton": "if:rule_active",
+      "users": [
+        {
+          "unit": "Frenzy, also a Barbarian's",
+          "at": "classes.md:357",
+          "quote": "while your Rage is active"
+        }
+      ]
+    },
+    "give:proficiency": {
+      "skeleton": null,
+      "users": [
+        {
+          "unit": "Skilled",
+          "at": "feats.md:55",
+          "quote": "You gain proficiency in any combination of three skills or tools of your choice"
+        },
+        {
+          "unit": "Keen Senses",
+          "at": "character-origins.md:231",
+          "quote": "You have proficiency in the Insight, Perception, or Survival skill"
+        }
+      ]
+    },
+    "weapon:unarmed_strike": {
+      "skeleton": "if:attack_is",
+      "users": [
+        {
+          "unit": "Grappler",
+          "at": "feats.md:77",
+          "quote": "When you hit a creature with an Unarmed Strike"
+        },
+        {
+          "unit": "Alter Self",
+          "at": "spells.md:331",
+          "quote": "When you use your Unarmed Strike to deal damage"
+        }
+      ]
+    },
+    "weapon:monk_weapons": {
+      "skeleton": "if:attack_is",
+      "users": [
+        {
+          "unit": "Sneak Attack",
+          "at": "classes.md:7041",
+          "quote": "the attack uses a Finesse or a Ranged weapon"
+        },
+        {
+          "unit": "Archery",
+          "at": "feats.md:89",
+          "quote": "attack rolls you make with Ranged weapons"
+        }
+      ]
+    },
+    "condition:wields_only": {
+      "skeleton": "if:holds",
+      "users": []
+    },
+    "give:damage_die": {
+      "skeleton": "change:weapon_die",
+      "users": [
+        {
+          "unit": "Shillelagh",
+          "at": "spells.md:4937",
+          "quote": "the weapon's damage die becomes a d8"
+        },
+        {
+          "unit": "Alter Self",
+          "at": "spells.md:331",
+          "quote": "it deals 1d6 damage of the type in parentheses instead of dealing the normal damage"
+        }
+      ]
+    },
+    "amount:by_level": {
+      "skeleton": "amt:class_level",
+      "users": [
+        {
+          "unit": "Sneak Attack",
+          "at": "classes.md:7043",
+          "quote": "The extra damage increases as you gain Rogue levels"
+        },
+        {
+          "unit": "Breath Weapon",
+          "at": "character-origins.md:152",
+          "quote": "This damage increases by 1d10 when you reach character levels 5"
+        }
+      ]
+    },
+    "dc:attack_save_dc": {
+      "skeleton": "amt:dc_ability_and_proficiency",
+      "users": [
+        {
+          "unit": "Breath Weapon",
+          "at": "character-origins.md:152",
+          "quote": "DC 8 plus your Constitution modifier and Proficiency Bonus"
+        },
+        {
+          "unit": "Monk's Focus",
+          "at": "classes.md:5157",
+          "quote": "The save DC equals 8 plus your Wisdom modifier and Proficiency Bonus"
+        }
+      ]
+    },
+    "lifetime:until_it_is_ended": {
+      "skeleton": "lasts:until_removed",
+      "users": [
+        {
+          "unit": "Grease",
+          "at": "spells.md:2902",
+          "quote": "or have the Prone condition"
+        },
+        {
+          "unit": "Command",
+          "at": "spells.md:1068",
+          "quote": "The target has the Prone condition"
+        }
+      ]
+    },
+    "operation:heal": {
+      "skeleton": "do:heal",
+      "users": [
+        {
+          "unit": "Cure Wounds",
+          "at": "spells.md:1601",
+          "quote": "A creature you touch regains a number of Hit Points"
+        },
+        {
+          "unit": "Lay On Hands",
+          "at": "classes.md:5621",
+          "quote": "you can restore a total number of Hit Points"
+        }
+      ]
+    },
+    "amount:level": {
+      "skeleton": "amt:class_level",
+      "users": [
+        {
+          "unit": "Dark One's Blessing",
+          "at": "classes.md:9747",
+          "quote": "plus your Warlock level"
+        },
+        {
+          "unit": "Lay On Hands",
+          "at": "classes.md:5621",
+          "quote": "five times your Paladin level"
+        }
+      ]
+    },
+    "give:damage_type": {
+      "skeleton": "change:damage_type_choice",
+      "users": [
+        {
+          "unit": "Shillelagh",
+          "at": "spells.md:4937",
+          "quote": "it can be Force damage or the weapon's normal damage type"
+        },
+        {
+          "unit": "Pact of the Blade",
+          "at": "classes.md:9183",
+          "quote": "you can cause the weapon to deal Necrotic, Psychic, or Radiant damage or its normal damage type"
+        }
+      ]
+    },
+    "statement:choice_that_can_be_replaced": {
+      "skeleton": null,
+      "users": []
+    }
+  }
+}

@@ -4,7 +4,7 @@
 // expectation, and no number here may differ from scenes.ts.
 import { readdirSync, readFileSync } from "node:fs";
 import * as core from "../prototype/core";
-import type { Action, Creature, World } from "../prototype/core";
+import type { Action, Creature, Fact, World } from "../prototype/core";
 import {
   battle,
   begun,
@@ -17,17 +17,21 @@ import type { Input } from "../prototype/table";
 import { scenes, type Scene, type Step } from "./scenes";
 
 const here = new URL(".", import.meta.url);
-export const mine: ReadonlyMap<string, any> = new Map(
-  readdirSync(new URL("rules/", here)).map((file) => {
-    const rule = JSON.parse(
-      readFileSync(new URL(`rules/${file}`, here), "utf8"),
-    );
-    return [rule.id, rule];
-  }),
-);
+const readRules = (folder: string): ReadonlyMap<string, any> =>
+  new Map(
+    readdirSync(new URL(folder, here)).map((file) => {
+      const text = readFileSync(new URL(folder + file, here), "utf8");
+      const rule = JSON.parse(text);
+      return [rule.id, rule];
+    }),
+  );
+export const mine = readRules("rules/");
+/** The nearest texts that decode for two rules whose own words are missing. */
+export const nearest = readRules("near/");
 export const published: ReadonlyMap<string, unknown> = new Map([
   ...prototypes,
   ...mine,
+  ...nearest,
 ]);
 
 // ---- Sheets ----
@@ -93,6 +97,11 @@ const cast = (caster: string, spell: string, ...targets: string[]): Input => ({
     ...(targets.length > 0 ? { targets } : {}),
   },
 });
+const castAt = (
+  caster: string,
+  spell: string,
+  at: readonly [number, number],
+): Input => ({ action: { kind: "cast", caster, spell, at } });
 const use = (who: string, option: string): Input => ({
   action: { kind: "use", who, option },
 });
@@ -112,6 +121,12 @@ type Table = Readonly<{
   target?: string | Readonly<Record<string, string>>;
   /** What a save is against, by step. */
   against?: Readonly<Record<string, string>>;
+  /** What the table is told after a step that frozen scenes write as an event. */
+  told?: Readonly<Record<string, Fact>>;
+  /** The sheets without what I let them say for the rule. */
+  withoutTheSheet?: Readonly<Record<string, Sheet>>;
+  /** What the first divergence was about, to look for the next one. */
+  forgive?: string;
   /** One for every action and refusal of the scene, in order. */
   todo: readonly (Todo | undefined)[];
 }>;
@@ -134,6 +149,7 @@ export const TABLES: Readonly<Record<string, Table>> = {
   "unarmored-defense-by-one": {
     creatures: { goblin, monk: { ac: 16, maxHp: 10, ...near } },
     target: "monk",
+    withoutTheSheet: { monk: { ac: 13 } },
     todo: [{ weapon: "scimitar" }, []],
   },
   "unarmored-defense-under-shield": {
@@ -146,6 +162,7 @@ export const TABLES: Readonly<Record<string, Table>> = {
       ["monk", "shield"],
     ],
     target: "monk",
+    withoutTheSheet: { monk: { ac: 13 } },
     todo: [{ weapon: "greatsword" }],
   },
   "extra-attack-is-two": {
@@ -220,21 +237,33 @@ export const TABLES: Readonly<Record<string, Table>> = {
   },
   "entangle-holds-one-of-two": {
     creatures: {
-      druid: { slots: { 1: 2 }, spellSaveDc: 13 },
-      goblin,
-      goblinTwo: goblin,
-      fighter: {},
+      // The Druid stands in the area too, and "other than you" spares it.
+      druid: { slots: { 1: 2 }, spellSaveDc: 13, at: [45, 0] },
+      goblin: { ...goblin, at: [30, 0] },
+      goblinTwo: { ...goblin, at: [35, 0] },
+      fighter: { weapons: { longsword: arm(5, 3, 1, 8) }, at: [25, 0] },
     },
-    todo: [NO_SUCH_ACTION],
+    held: [["druid", "entangle"]],
+    target: "goblin",
+    against: { s1: "Entangle", s2: "Entangle" },
+    forgive: "druid.concentration",
+    todo: [
+      [castAt("druid", "entangle", [40, 0])],
+      [turn("fighter"), attack("fighter", "goblin", "longsword")],
+      NO_SUCH_ACTION,
+    ],
   },
   "entangle-on-the-blessed": {
     creatures: {
       druid: { slots: { 1: 2 }, spellSaveDc: 13 },
-      fighter: {},
-      blesser: {},
+      fighter: { saves: { str: 5 }, at: [40, 0] },
+      blesser: { at: [100, 0] },
     },
+    held: [["druid", "entangle"]],
     begun: [["bless", "fighter", "blesser", 10]],
-    todo: [NO_SUCH_ACTION],
+    against: { s1: "Entangle" },
+    forgive: "druid.concentration",
+    todo: [[castAt("druid", "entangle", [40, 0])], NO_SUCH_ACTION],
   },
   "second-story-up-and-over": {
     creatures: { rogue: {} },
@@ -266,6 +295,7 @@ export const TABLES: Readonly<Record<string, Table>> = {
     },
     held: [["fighter", "bless"]],
     target: "goblin",
+    withoutTheSheet: { fighter: { freeCastings: {} } },
     todo: [
       [cast("fighter", "bless", "fighter")],
       [turn("fighter")],
@@ -288,6 +318,10 @@ export const TABLES: Readonly<Record<string, Table>> = {
     ],
     target: "goblin",
     against: { s1: "Counterspell" },
+    withoutTheSheet: { fighter: { freeCastings: {} } },
+    told: {
+      s1: { kind: "cancelled", what: "spell", by: "fighter", name: "Bless" },
+    },
     todo: [[cast("fighter", "bless", "fighter")], [turn("fighter")]],
   },
   "aid-for-three": {
@@ -345,15 +379,17 @@ export const TABLES: Readonly<Record<string, Table>> = {
   },
   "topple-then-advantage": {
     creatures: {
-      fighter: { weapons: { battleaxe: arm(5, 3, 1, 8) } },
+      fighter: { weapons: { battleaxe: arm(5, 3, 1, 8) }, spellSaveDc: 13 },
       tough: { ...tough, ...near },
     },
+    held: [["fighter", "mastery_topple", "battleaxe"]],
     target: "tough",
+    against: { "a1.save": "Topple" },
     todo: [{ weapon: "battleaxe" }, []],
   },
   "topple-against-shield": {
     creatures: {
-      fighter: { weapons: { battleaxe: arm(7, 4, 1, 8) } },
+      fighter: { weapons: { battleaxe: arm(7, 4, 1, 8) }, spellSaveDc: 15 },
       rogue: {
         maxHp: 43,
         ac: 16,
@@ -362,7 +398,11 @@ export const TABLES: Readonly<Record<string, Table>> = {
         ...near,
       },
     },
-    held: [["rogue", "shield"]],
+    held: [
+      ["rogue", "shield"],
+      ["fighter", "mastery_topple", "battleaxe"],
+    ],
+    against: { "a2.save": "Topple" },
     target: "rogue",
     todo: [{ weapon: "battleaxe" }, []],
   },
@@ -445,7 +485,7 @@ const NAMES: Readonly<Record<string, string>> = {
   topple: "Topple",
 };
 export const shown = (name: string) => NAMES[name] ?? name;
-export const NO: readonly string[] = ["decline"];
+export const NO: readonly string[] = ["decline", "reduce to 0"];
 export const against = (cause: string) => cause;
 export const typeOf = (type: string) => type.toLowerCase();
 const RULE_NAMES = new Set(
@@ -471,7 +511,17 @@ function judged(scene: Scene): any {
         return { step: "event", text, ...then };
       }
       case "choice":
-        return { ...step, decider: step.by, ...then };
+        return {
+          ...{ ...step, decider: step.by, ...then },
+          // An order names each thing with its owner, an offer does not.
+          ...(step.id.endsWith(".order")
+            ? {
+                legal: step.legal.map((name) =>
+                  name === "topple" ? "Topple (fighter)" : name,
+                ),
+              }
+            : {}),
+        };
       case "recheck":
         return {
           step: "recheck",
@@ -545,11 +595,19 @@ function judged(scene: Scene): any {
   };
   return {
     ...{ id: scene.id, start: readable(scene.start), end: readable(scene.end) },
-    steps: scene.steps.map(convert),
+    steps: scene.steps.flatMap((step, index) => {
+      const fact = "id" in step ? table.told?.[step.id] : undefined;
+      if (!fact) return [convert(step, index)];
+      const text = `${scene.id} after ${index}`;
+      EVENTS[text] = fact;
+      return [convert(step, index), { step: "event", text }];
+    }),
   };
 }
 export const judgedScenes: readonly any[] = scenes.map(judged);
 
+/** Set by bench.ts for the control of a rule that only the sheet carries. */
+export const sheets = { withoutTheRule: false };
 export function worldOf({ id }: { id: string }): World {
   const scene = scenes.find((one) => one.id === id)!;
   const table = TABLES[id]!;
@@ -562,6 +620,7 @@ export function worldOf({ id }: { id: string }): World {
         {
           maxHp: Math.max(hp, sheet.maxHp ?? 0),
           ...sheet,
+          ...(sheets.withoutTheRule ? table.withoutTheSheet?.[who] : {}),
           hp,
           reaction: of("reaction") !== "spent",
         },

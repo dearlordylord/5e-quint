@@ -1,5 +1,5 @@
 // Decodes what the drawn rules became and compares their quotes with the SRD.
-// rules/ must decode. refused/ holds the whole rules, written with the words
+// rules/ and near/ must decode. refused/ holds the whole rules, written with the words
 // that I lacked, and must not. Exits 1 on a difference.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { decodeRule } from "../prototype/schema";
@@ -12,7 +12,7 @@ const report = (ok: boolean, line: string) => {
   if (!ok) failed += 1;
   console.log(`${ok ? "ok  " : "FAIL"} ${line}`);
 };
-for (const folder of ["rules", "refused"])
+for (const folder of ["rules", "near", "refused"])
   for (const file of readdirSync(new URL(`${folder}/`, here))) {
     const json = JSON.parse(read(new URL(`${folder}/${file}`, here)));
     let complaint: string | undefined;
@@ -25,7 +25,7 @@ for (const folder of ["rules", "refused"])
     const whole =
       folder === "refused" || !existsSync(new URL(`refused/${file}`, here));
     report(
-      (complaint === undefined) === (folder === "rules"),
+      (complaint === undefined) === (folder !== "refused"),
       `${folder}/${file} ${complaint === undefined ? (whole ? "decodes whole" : "decodes in part") : `does not decode, ${places?.length ?? 0} complaints, first ${places?.[0] ?? complaint}`}`,
     );
     for (const { quote, at } of json.srd) {
