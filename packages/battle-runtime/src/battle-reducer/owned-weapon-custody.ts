@@ -599,6 +599,7 @@ export function ownedWeaponChangeAttackQuery(
           : changed.state.objectCustody,
       grapples: changed.state.grapples,
       combatants: changed.state.combatants,
+      companions: changed.state.companions,
       emanationAuraMembers: changed.state.emanationAuraMembers,
     },
   };
