@@ -847,7 +847,10 @@ export function bardicInspirationTargetCanPerceiveSurroundings(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
-  return !hasCondition(combatantConditions(state, combatant), "unconscious");
+  return (
+    !zeroHpLifecycleIsTerminal(combatant) &&
+    !hasCondition(combatantConditions(state, combatant), "unconscious")
+  );
 }
 
 function combatantHasBardicInspirationDie(

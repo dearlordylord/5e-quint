@@ -79,7 +79,7 @@ import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
+  spellAttackDamageDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeMatches,
@@ -2212,11 +2212,13 @@ function resolveTargetedSpellStagedConditionLifecycle(
 }
 
 function resolveTargetedSpellDamageDisposition(
-  input: TargetedSpellDamageAmountInput,
+  input: TargetedSpellDamageAmountInput &
+    Pick<TargetedSpellReleaseInvocation, "attackKind">,
 ): TargetedSpellDamageDispositionPreparation {
-  const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+  const damageDispositionHole = spellAttackDamageDispositionHole({
     state: input.releaseDamageBaseState,
-    damageSourceId: input.input.subject.actorId,
+    attackKind: input.attackKind,
+    attackerId: input.input.subject.actorId,
     target: input.target,
     damageAmount: input.spellDamageAmount,
   });
@@ -2294,8 +2296,10 @@ function resolveTargetedSpellDamageLifecycle(
   if (concentrationPreparation.tag === "result") {
     return concentrationPreparation.result;
   }
-  const dispositionPreparation =
-    resolveTargetedSpellDamageDisposition(damageAmountInput);
+  const dispositionPreparation = resolveTargetedSpellDamageDisposition({
+    ...damageAmountInput,
+    attackKind: invocation.attackKind,
+  });
   if (dispositionPreparation.tag === "result") {
     return dispositionPreparation.result;
   }

@@ -160,8 +160,10 @@ describe("Revivify", () => {
         },
       },
     });
+    // Only a creature that doesn't die outright falls Unconscious, and with that
+    // Prone (playing-the-game.md, "Falling Unconscious").
     expect(combatantConditions(revived.state, target)).toMatchObject({
-      prone: true,
+      prone: false,
       unconscious: false,
     });
     expect(revived.state.currentTurnResources.actionResources).toHaveLength(0);

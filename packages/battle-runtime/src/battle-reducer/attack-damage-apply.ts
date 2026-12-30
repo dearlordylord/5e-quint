@@ -58,6 +58,8 @@ import {
   boundAttackExecutionSelectionMatchesOption,
   unboundAttackActionOption,
 } from "../battle-action-options.ts";
+import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
+import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type {
   BoundCharacterUnarmedStrikeActionOption,
   BoundCharacterWeaponAttackActionOption,
@@ -290,42 +292,77 @@ export function attackDamageDispositionHole(input: {
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
 }): BattleAttackDamageDispositionHole | null {
-  const choices: BattleAttackDamageDisposition[] = [
-    { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoices(
-      input.state,
-      input.target,
-      input.damageAmount,
-    ),
-    ...(attackCanCarryKnockOutChoice(input.attack) &&
-    damageAllowsKnockOut(input.target, input.damageAmount)
-      ? [{ kind: "knockOut" } as const]
-      : []),
-  ];
-  return choices.length > 1
-    ? {
-        kind: "attackDamageDisposition",
-        damageOccurrence: { kind: "untrackedDamage" },
-        holeId: ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
-        holeInstanceKey: ATTACK_DAMAGE_DISPOSITION_HOLE_INSTANCE,
-        label: "Attack damage disposition",
-        attackerId: input.attackerId,
-        targetId: input.target.combatantId,
-        choices,
-      }
-    : null;
+  return attackDispositionHole({
+    ...input,
+    melee: attackCanCarryKnockOutChoice(input.attack),
+    holeKey: {
+      holeId: ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
+      holeInstanceKey: ATTACK_DAMAGE_DISPOSITION_HOLE_INSTANCE,
+      label: "Attack damage disposition",
+    },
+  });
 }
+
+/**
+ * The same choice for a spell attack's damage. "A few spells also involve melee
+ * attacks" (playing-the-game.md, "Melee Attacks"), and those can knock out too.
+ */
+export function spellAttackDamageDispositionHole({
+  attackKind,
+  ...input
+}: {
+  readonly state: BattleState;
+  readonly attackKind: SpellAttackKind;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  readonly holeKey?: DamageDispositionHoleKey;
+}): BattleAttackDamageDispositionHole | null {
+  return attackDispositionHole({
+    ...input,
+    melee: spellAttackRange(attackKind) === "melee",
+  });
+}
+
+/**
+ * "When you would reduce a creature to 0 Hit Points with a melee attack, you
+ * can instead reduce the creature to 1 Hit Point and give it the Unconscious
+ * condition" (playing-the-game.md, "Knocking Out a Creature").
+ */
+function attackDispositionHole(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  readonly melee: boolean;
+  readonly holeKey?: DamageDispositionHoleKey;
+}): BattleAttackDamageDispositionHole | null {
+  const { state, target, damageAmount } = input;
+  return damageDispositionHole({
+    target,
+    damageSourceId: input.attackerId,
+    ...optionalProperty("holeKey", input.holeKey),
+    alternatives: [
+      ...zeroHitPointReplacementChoices(state, target, damageAmount),
+      ...(input.melee && damageAllowsKnockOut(target, damageAmount)
+        ? [{ kind: "knockOut" } as const]
+        : []),
+    ],
+  });
+}
+
+type DamageDispositionHoleKey = {
+  readonly holeId: BattleHoleId;
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly label: string;
+};
 
 type ZeroHitPointReplacementDispositionInput = {
   readonly state: BattleState;
   /** The creature that deals the damage, if any does. */
   readonly damageSourceId?: CombatantId;
   readonly target: BattleCreatureState;
-  readonly holeKey?: {
-    readonly holeId: BattleHoleId;
-    readonly holeInstanceKey: HoleInstanceKey;
-    readonly label: string;
-  };
+  readonly holeKey?: DamageDispositionHoleKey;
 };
 
 export function zeroHitPointReplacementDispositionHole({
@@ -341,45 +378,51 @@ export function zeroHitPointReplacementDispositionHole({
 }
 
 /** The same choice for any loss of Hit Points, damage or not. */
-export function zeroHitPointReplacementDispositionHoleForProjection(
-  input: ZeroHitPointReplacementDispositionInput & {
-    readonly projection: HpDamageProjection;
+export function zeroHitPointReplacementDispositionHoleForProjection({
+  state,
+  projection,
+  ...input
+}: ZeroHitPointReplacementDispositionInput & {
+  readonly projection: HpDamageProjection;
+}): BattleAttackDamageDispositionHole | null {
+  return damageDispositionHole({
+    ...input,
+    alternatives: zeroHitPointReplacementChoicesForProjection(
+      state,
+      input.target,
+      projection,
+    ),
+  });
+}
+
+/** What a drop to 0 Hit Points asks, if anything can happen instead of it. */
+function damageDispositionHole(
+  input: Omit<ZeroHitPointReplacementDispositionInput, "state"> & {
+    readonly alternatives: readonly BattleAttackDamageDisposition[];
   },
 ): BattleAttackDamageDispositionHole | null {
-  const choices: BattleAttackDamageDisposition[] = [
-    { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoicesForProjection(
-      input.state,
-      input.target,
-      input.projection,
-    ),
-  ];
-  return choices.length > 1
-    ? {
+  const targetId = input.target.combatantId;
+  return input.alternatives.length === 0
+    ? null
+    : {
         kind: "attackDamageDisposition",
         damageOccurrence: { kind: "untrackedDamage" },
         holeId:
-          input.holeKey?.holeId ??
-          damageDispositionHoleIdForTarget(input.target.combatantId),
+          input.holeKey?.holeId ?? damageDispositionHoleIdForTarget(targetId),
         holeInstanceKey:
           input.holeKey?.holeInstanceKey ??
-          damageDispositionHoleInstanceForTarget(input.target.combatantId),
+          damageDispositionHoleInstanceForTarget(targetId),
         label: input.holeKey?.label ?? "Damage disposition",
         ...optionalProperty("attackerId", input.damageSourceId),
-        targetId: input.target.combatantId,
-        choices,
-      }
-    : null;
+        targetId,
+        choices: [{ kind: "ordinaryDamage" }, ...input.alternatives],
+      };
 }
 
 export function attackBurstDamageDispositionHoleKey(
   part: "attack" | "burst",
   targetId: CombatantId,
-): {
-  readonly holeId: BattleHoleId;
-  readonly holeInstanceKey: HoleInstanceKey;
-  readonly label: string;
-} {
+): DamageDispositionHoleKey {
   return {
     holeId: holeId(
       `battle:attack-burst:${part}:damage-disposition:${targetId}`,

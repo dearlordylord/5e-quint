@@ -12,6 +12,7 @@ import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-red
 import type { BattleState, BattleTargetSpatialFact } from "./index.ts";
 import { combatantId } from "./identity.ts";
 import {
+  applyIsolatedHpDamageForTest,
   attackExecutionSelectionForSubjectForTest,
   battleProcedureExecutionRefForTest,
   battleId,
@@ -282,6 +283,52 @@ describe("battle runtime: Ranged Attacks in Close Combat", () => {
           proximity: [shortbowProximity(state, [fighterWithin5Feet()])],
         }),
       ),
+    ).toBeUndefined();
+  });
+
+  test("a character who died outright within 5 feet doesn't impose Disadvantage", () => {
+    const fallenId = combatantId("synthetic-fallen-enemy");
+    const state = startBattleRight({
+      battleId: battleId("synthetic-fallen-enemy"),
+      combatants: [
+        statBlockCreatureInit({ initiative: 20 }),
+        characterSeed({ initiative: 10 }),
+        characterSeed({ combatantId: fallenId, initiative: 5 }),
+      ],
+    });
+    const enemy = state.combatants.get(fallenId);
+    if (enemy === undefined || enemy.positiveHpUnconscious !== null)
+      throw new Error("Expected the enemy.");
+    const fallen = applyIsolatedHpDamageForTest(
+      enemy,
+      Number(enemy.hp) + Number(enemy.maxHp),
+      { deathFailuresAtZeroHp: 1 },
+    );
+    // "If you reach 0 Hit Points and don't die instantly, you have the
+    // Unconscious condition" (playing-the-game.md, "Falling Unconscious").
+    expect(fallen.standaloneConditions).toEqual(enemy.standaloneConditions);
+    const rollMode = (battle: BattleState) =>
+      rollModeOf(
+        shortbowAttack({
+          state: battle,
+          distanceFeet: movementFeet(30),
+          proximity: [
+            shortbowProximity(battle, [
+              {
+                enemyId: fallenId,
+                distanceFeet: movementFeet(5),
+                enemyCanSeeAttacker: true,
+              },
+            ]),
+          ],
+        }),
+      );
+    expect(rollMode(state)).toBe("disadvantage");
+    expect(
+      rollMode({
+        ...state,
+        combatants: new Map(state.combatants).set(fallenId, fallen),
+      }),
     ).toBeUndefined();
   });
 

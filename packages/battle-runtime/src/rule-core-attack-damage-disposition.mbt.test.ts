@@ -9,10 +9,11 @@ import { deathSaveCount } from "@dnd/shared/types";
 import {
   booleanValue,
   defineDriver,
+  mbtPickSchemas,
   numberFromQuintInt,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { battleId, combatantId } from "./index.ts";
+import { battleId, combatantId, type BattleHole } from "./index.ts";
 import {
   resolveBattleSubject,
   attackDamageDispositionFill,
@@ -26,11 +27,17 @@ import {
   damageRollFillWithGroups,
   fighterAttackSubject,
   fighterId,
+  findAct,
   goblinAttackSubject,
   goblinTurnBattle,
+  magicSubject,
   requireHole,
+  spellRecord,
   startBattleRight,
+  startBattleSessionRight,
   targetFill,
+  wizardId,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_DAMAGE_DISPOSITION_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
@@ -49,17 +56,29 @@ const scenarios = [
   "melee-knock-out",
   "ranged-knock-out-rejected",
   "melee-hit-on-dying-target",
+  "spell-attack-hit",
 ] as const;
+/** The spell attacks that a trace makes after the three fixed scenes. */
+const SPELL_ATTACK_HITS = 6;
 type Scenario = (typeof scenarios)[number];
 const scenarioSet: ReadonlySet<string> = new Set(scenarios);
 type ReplayAction =
   | "doMeleeKnockOut"
   | "doRejectRangedKnockOut"
   | "doMeleeHitOnDyingTarget";
+type SpellAttackHit = {
+  readonly meleeSpell: boolean;
+  readonly rolledDamage: number;
+  readonly hitPoints: number;
+  readonly temporaryHitPoints: number;
+  readonly woundedTarget: boolean;
+  readonly sparesTarget: boolean;
+};
 
 type Projection = RuleCoreComponentRoutedProjection & {
   readonly lastScenario: Scenario;
   readonly accepted: boolean;
+  readonly knockOutOffered: boolean;
   readonly targetHp: number;
   readonly targetUnconscious: boolean;
   readonly targetDead: boolean;
@@ -73,6 +92,14 @@ const driverSchema = {
   doMeleeKnockOut: {},
   doRejectRangedKnockOut: {},
   doMeleeHitOnDyingTarget: {},
+  doSpellAttackHit: {
+    meleeSpell: mbtPickSchemas.bool,
+    rolledDamage: mbtPickSchemas.int,
+    hitPoints: mbtPickSchemas.int,
+    temporaryHitPoints: mbtPickSchemas.int,
+    woundedTarget: mbtPickSchemas.bool,
+    sparesTarget: mbtPickSchemas.bool,
+  },
 } as const;
 
 const targetCharacterId = combatantId("attack-disposition-target");
@@ -83,6 +110,7 @@ const initialProjection: Projection = withRuleCoreComponentRoute(
   {
     lastScenario: "init",
     accepted: true,
+    knockOutOffered: false,
     targetHp: 3,
     targetUnconscious: false,
     targetDead: false,
@@ -115,6 +143,9 @@ function createDriver() {
       doMeleeKnockOut: () => runAction("doMeleeKnockOut"),
       doRejectRangedKnockOut: () => runAction("doRejectRangedKnockOut"),
       doMeleeHitOnDyingTarget: () => runAction("doMeleeHitOnDyingTarget"),
+      doSpellAttackHit: (hit: SpellAttackHit) => {
+        projection = resolveSpellAttackHit(hit, projection.replayIndex + 1);
+      },
       getState: () => projection,
     };
   });
@@ -127,7 +158,7 @@ const attackDamageDispositionStateCheck = stateCheck(
 
 describe("rule-core attack damage disposition deterministic QNT replay", () => {
   it(
-    "replays Knock Out disposition acceptance, ranged rejection and a hit at 0 HP",
+    "replays Knock Out disposition acceptance, ranged rejection, a hit at 0 HP and spell attacks",
     async () => {
       await runMbt({
         spec: mbtSpecPath(
@@ -137,7 +168,7 @@ describe("rule-core attack damage disposition deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        maxSteps: scenarios.length - 1,
+        maxSteps: 3 + SPELL_ATTACK_HITS,
         stateCheck: attackDamageDispositionStateCheck,
       });
     },
@@ -205,6 +236,7 @@ function resolveMeleeKnockOut(): Projection {
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: "melee-knock-out",
     accepted: true,
+    knockOutOffered: offersKnockOut(dispositionHole),
     targetHp: Number(target.hp),
     targetUnconscious: target.conditions.includes("unconscious"),
     targetDead: targetIsDead(target),
@@ -269,6 +301,7 @@ function rejectRangedKnockOut(): Projection {
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: "ranged-knock-out-rejected",
     accepted: false,
+    knockOutOffered: false,
     targetHp: Number(target.hp),
     targetUnconscious: target.conditions.includes("unconscious"),
     targetDead: targetIsDead(target),
@@ -343,6 +376,8 @@ function resolveMeleeHitOnDyingTarget(): Projection {
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: "melee-hit-on-dying-target",
     accepted: true,
+    // It resolved without the question.
+    knockOutOffered: false,
     targetHp: Number(target.hp),
     targetUnconscious: target.conditions.includes("unconscious"),
     targetDead: targetIsDead(target),
@@ -350,6 +385,116 @@ function resolveMeleeHitOnDyingTarget(): Projection {
     targetDeathSavingThrowFailures: targetDeathSavingThrowFailures(target),
     replayIndex: 3,
   });
+}
+
+/** Hits with Shocking Grasp or Ray of Frost, and spares the target if asked. */
+function resolveSpellAttackHit(
+  hit: SpellAttackHit,
+  replayIndex: number,
+): Projection {
+  const session = startBattleSessionRight({
+    battleId: battleId("rule-core-attack-damage-disposition-spell-attack"),
+    combatants: [
+      characterSeed({
+        combatantId: wizardId,
+        displayName: "Spell Attacker",
+        initiative: 20,
+        attack: null,
+        spellcasting: wizardSpellcasting({
+          cantrips: ["shocking_grasp", "ray_of_frost"].map(spellRecord),
+          preparedSpells: [],
+        }),
+      }),
+      characterSeed({
+        combatantId: targetCharacterId,
+        displayName: "Attack Disposition Target",
+        initiative: 10,
+        currentHp: hit.hitPoints,
+        maxHp: hit.woundedTarget ? 12 : hit.hitPoints,
+        tempHp: hit.temporaryHitPoints,
+        attack: null,
+      }),
+    ],
+  });
+  const { state } = session;
+  const { subject } = findAct(
+    session,
+    magicSubject(hit.meleeSpell ? "shocking_grasp" : "ray_of_frost"),
+  );
+  const toTarget = targetFill(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    ),
+    targetCharacterId,
+  );
+  const toHit = attackRollFill(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: [toTarget] }),
+      "attackRoll",
+    ),
+    { total: 15, naturalD20: 10 },
+  );
+  const damage = damageRollFillWithGroups(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: [toTarget, toHit] }),
+      "rolledDice",
+    ),
+    [[hit.rolledDamage]],
+  );
+  const damaged = resolveBattleSubject({
+    state,
+    subject,
+    fills: [toTarget, toHit, damage],
+  });
+  const dispositionHole =
+    damaged.tag === "needsHoles"
+      ? requireHole(damaged, "attackDamageDisposition")
+      : undefined;
+  const result =
+    dispositionHole === undefined
+      ? damaged
+      : resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            toTarget,
+            toHit,
+            damage,
+            attackDamageDispositionFill(dispositionHole, {
+              kind: hit.sparesTarget ? "knockOut" : "ordinaryDamage",
+            }),
+          ],
+        });
+  if (result.tag !== "resolved") {
+    throw new Error(`Expected the spell attack to resolve, got ${result.tag}.`);
+  }
+  const target = result.snapshot.combatants.find(
+    (combatant) => combatant.combatantId === targetCharacterId,
+  );
+  if (target === undefined) {
+    throw new Error("Missing attack disposition target after the spell.");
+  }
+  const targetUnconscious = target.conditions.includes("unconscious");
+  return withRuleCoreComponentRoute(componentOwner, {
+    lastScenario: "spell-attack-hit",
+    accepted: true,
+    knockOutOffered:
+      dispositionHole !== undefined && offersKnockOut(dispositionHole),
+    targetHp: Number(target.hp),
+    targetUnconscious,
+    targetDead: targetIsDead(target),
+    knockOutRecovery: Number(target.hp) > 0 && targetUnconscious,
+    targetDeathSavingThrowFailures: targetDeathSavingThrowFailures(target),
+    replayIndex,
+  });
+}
+
+function offersKnockOut(hole: BattleHole): boolean {
+  return (
+    hole.kind === "attackDamageDisposition" &&
+    hole.choices.some(({ kind }) => kind === "knockOut")
+  );
 }
 
 type SnapshotCombatant = Extract<
@@ -380,6 +525,10 @@ function normalizeQuintState(raw: unknown): Projection {
     componentRoute: decodeRuleCoreComponentRoute(state["qComponentRoute"]),
     lastScenario: scenarioField(state["qLastScenario"]),
     accepted: booleanValue(state["qAccepted"], "qAccepted"),
+    knockOutOffered: booleanValue(
+      state["qKnockOutOffered"],
+      "qKnockOutOffered",
+    ),
     targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
     targetUnconscious: booleanValue(
       state["qTargetUnconscious"],

@@ -52,6 +52,7 @@ import {
   combatantWearingArmor,
   combatantWearingArmorCategory,
   combatantWieldingShield,
+  zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
 import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
 import { HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET } from "./domain-constants.ts";
@@ -90,6 +91,7 @@ export const SPEED_RATIO_SOURCES = [
 export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 
 export const SPEED_ZERO_SOURCES = [
+  "death",
   "grappleLink",
   "attachment",
   "targetCondition",
@@ -492,6 +494,9 @@ function zeroContributions(
   modifiers: readonly SpeedContribution[],
 ): readonly SpeedContribution[] {
   return [
+    ...(zeroHpLifecycleIsTerminal(combatant)
+      ? [{ role: "zero" as const, source: "death" as const }]
+      : []),
     // A grapple link holds the target even before its condition is set.
     ...(state.grapples.some(
       (grapple) => grapple.targetId === combatant.combatantId,

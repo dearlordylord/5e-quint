@@ -65,7 +65,7 @@ import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
+  spellAttackDamageDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeStands,
@@ -1226,9 +1226,10 @@ export function resolveChainedSpellAttackDamageAct(
             concentrationLifecycleFills,
             concentrationSave,
           );
-    const dispositionHole = zeroHitPointReplacementDispositionHole({
+    const dispositionHole = spellAttackDamageDispositionHole({
       state: replayState,
-      damageSourceId: input.actorId,
+      attackKind: input.invocation.attackKind,
+      attackerId: input.actorId,
       target,
       damageAmount,
     });
