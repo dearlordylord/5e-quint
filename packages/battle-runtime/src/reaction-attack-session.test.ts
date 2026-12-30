@@ -1040,27 +1040,35 @@ describe("a wrong fact about a push or a straight move is refused with the targe
       initiative: 5,
       starts: (host: Host, attack: AttackSelection): StatesTarget => {
         const offered = host.walkAway([[goblinId, attack]]);
-        return (facts) =>
-          host.takeOpportunity(offered, [
-            {
-              kind: "targetSpatialFacts",
-              holeId: ATTACK_TARGET_HOLE_ID,
-              spatialFacts: [
-                // An attack whose hit moves its target asks for both.
-                ...(facts.some(({ kind }) => kind === "attackForcedMovement")
-                  ? [
-                      attackTargetDistanceSpatialFact(
-                        goblinId,
-                        fighterId,
-                        attack,
-                        movementFeet(5),
-                      ),
-                    ]
-                  : []),
-                ...facts,
-              ],
-            },
-          ]);
+        return (facts) => {
+          const spatialFacts = [
+            // An attack whose hit moves its target asks for both.
+            ...(facts.some(({ kind }) => kind === "attackForcedMovement")
+              ? [
+                  attackTargetDistanceSpatialFact(
+                    goblinId,
+                    fighterId,
+                    attack,
+                    movementFeet(5),
+                  ),
+                ]
+              : []),
+            ...facts,
+          ];
+          // A table that isn't asked for a fact reports none, not an empty one.
+          return host.takeOpportunity(
+            offered,
+            spatialFacts.length === 0
+              ? []
+              : [
+                  {
+                    kind: "targetSpatialFacts",
+                    holeId: ATTACK_TARGET_HOLE_ID,
+                    spatialFacts,
+                  },
+                ],
+          );
+        };
       },
     },
     {

@@ -567,18 +567,23 @@ describe("Subtle Spell inside a soundless area", () => {
     );
     const castsBlur = (
       battle: BattleRuntimeSession,
-      spatialFacts: readonly ReturnType<typeof counterspellSeesCasterFact>[],
+      spatialFacts:
+        | readonly ReturnType<typeof counterspellSeesCasterFact>[]
+        | undefined,
     ) =>
       submitToBattle(battle, null, {
         kind: "ordinarySubject",
         subject: spellAct({ session: battle, spellId: "blur" }).subject,
-        fills: [
-          {
-            kind: "targetSpatialFacts",
-            holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-            spatialFacts,
-          },
-        ],
+        fills:
+          spatialFacts === undefined
+            ? []
+            : [
+                {
+                  kind: "targetSpatialFacts",
+                  holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+                  spatialFacts,
+                },
+              ],
       });
     const seen = [counterspellSeesCasterFact(session)];
     expect(castsBlur(session, seen).tag).toBe("needsHoles");
@@ -586,7 +591,9 @@ describe("Subtle Spell inside a soundless area", () => {
       reportInside(session, [spellCasterId]),
     ).session;
     expect(castsBlur(silenced, seen).tag).toBe("invalid");
-    expect(castsBlur(silenced, []).tag).toBe("settled");
+    // Nobody is asked, so even an empty report answers no question.
+    expect(castsBlur(silenced, []).tag).toBe("invalid");
+    expect(castsBlur(silenced, undefined).tag).toBe("settled");
   });
 
   test("costs a Sorcery Point for a spell without a Verbal component too", () => {

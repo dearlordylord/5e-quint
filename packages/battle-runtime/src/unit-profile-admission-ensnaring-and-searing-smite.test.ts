@@ -1336,7 +1336,7 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     expectSlotsExpended(resolved.state, 1);
   });
 
-  test("an empty report sent before the hit doesn't answer Counterspell's question at the casting", () => {
+  test("an empty report sent before the hit is refused, and so can't answer Counterspell's question at the casting", () => {
     const hit = ensnaringHit({
       preparedSpells: [spellRecord(ensnaringStrikeUnitId)],
       targetSpellcasting: counterspellTargetSpellcasting(),
@@ -1366,15 +1366,8 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
       },
     });
     expect(asked).toMatchObject({
-      tag: "needsHoles",
-      resolution: {
-        envelope: {
-          frontier: {
-            kind: "holes",
-            holes: [{ holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID }],
-          },
-        },
-      },
+      tag: "invalid",
+      resolution: { message: "No open question asks for this answer." },
     });
   });
 
