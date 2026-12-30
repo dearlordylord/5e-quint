@@ -1,5 +1,6 @@
 import {
   applyDamage,
+  heal,
   read,
   resolveAttack,
   roll,
@@ -161,6 +162,71 @@ function dragAndBlast(damageFirst: boolean): Scene {
   };
 }
 
+function dropThenCure(cureFirst: boolean): Scene {
+  const hit = "ogre step 1 guard hit";
+  return {
+    id: `readied Cure Wounds registered ${cureFirst ? "before" : "after"} Unconscious, on a dropped grappler`,
+    level: 1,
+    mechanics: [
+      "Grapple drag",
+      "Opportunity Attack",
+      "Unconscious at 0 HP",
+      "Ready",
+      "Cure Wounds",
+    ],
+    interrupts: true,
+    world: {
+      ogre: mover([10, 0], { hp: 3 }),
+      captive: mover([5, 0], { grappledBy: "ogre" }),
+      guard: mover([5, 5], { watches: true }),
+      cleric: mover([15, 5]),
+    },
+    rules(m) {
+      const cure = readiedOnDamage("cleric", "hit", function* (label, target) {
+        if (!(yield* yesNo(`${label} readied Cure Wounds?`))) return;
+        yield* change("cleric", { reaction: false });
+        const [first, second] = yield* roll(`${label} Cure Wounds`, 2, 8);
+        yield* heal(target, first + second + 2);
+        yield* change(target, { unconscious: undefined });
+      });
+      return cureFirst ? [cure, m.zeroHitPoints] : [m.zeroHitPoints, cure];
+    },
+    *play(m) {
+      yield* walk(m, "ogre", [[15, 0]]);
+    },
+    questions: [
+      ["ogre step 1 guard Opportunity Attack?", "weapon"],
+      [`${hit} attack`, [15]],
+      [`${hit} damage weapon`, [2]],
+      [`${hit} readied Cure Wounds?`, true],
+      [`${hit} Cure Wounds`, [3, 2]],
+    ],
+    final: {
+      ogre: { hp: 7, prone: true, at: [10, 0], spent: 0 },
+      captive: { grappledBy: undefined, at: [5, 0] },
+    },
+    ...(cureFirst && {
+      fails: {
+        after: 5,
+        expected: {
+          "ogre.prone": true,
+          "ogre.at": [10, 0],
+          "ogre.spent": 0,
+          "captive.grappledBy": undefined,
+          "captive.at": [5, 0],
+        },
+        actual: {
+          "ogre.prone": undefined,
+          "ogre.at": [15, 0],
+          "ogre.spent": 10,
+          "captive.grappledBy": "ogre",
+          "captive.at": [10, 0],
+        },
+      },
+    }),
+  };
+}
+
 function thornsThenGuard(
   id: string,
   rules: Scene["rules"],
@@ -199,11 +265,11 @@ function thornsThenGuard(
 
 const spikeLabel = "runner step 1 runner Spike Growth";
 
-function landing(withThunderwave: boolean): Scene {
+function landing(withThunderwave: boolean, proneBeforeDamage = false): Scene {
   return {
     id: withThunderwave
       ? "Thunderwave off a ledge into a readied attack"
-      : "landing Prone before a readied attack",
+      : `readied attack on a landing, Prone written ${proneBeforeDamage ? "before" : "after"} the damage`,
     level: 1,
     mechanics: [
       ...(withThunderwave ? ["Thunderwave"] : []),
@@ -227,6 +293,7 @@ function landing(withThunderwave: boolean): Scene {
     ],
     *play(m) {
       if (withThunderwave) yield* thunderwave(m, "wizard");
+      if (proneBeforeDamage) yield* change("runner", { prone: true });
       yield* m.fall("runner", 10);
     },
     questions: [
@@ -243,11 +310,13 @@ function landing(withThunderwave: boolean): Scene {
     final: {
       runner: { hp: withThunderwave ? 12 : 19, prone: true, at: [15, 0] },
     },
-    fails: {
-      after: withThunderwave ? 4 : 2,
-      expected: "runner fall guard attack (advantage)",
-      actual: "runner fall guard attack",
-    },
+    ...(!proneBeforeDamage && {
+      fails: {
+        after: withThunderwave ? 4 : 2,
+        expected: "runner fall guard attack (advantage)",
+        actual: "runner fall guard attack",
+      },
+    }),
   };
 }
 
@@ -860,8 +929,11 @@ export const scenes: readonly Scene[] = [
     },
     true,
   ),
+  dropThenCure(true),
+  dropThenCure(false),
   dragAndBlast(true),
   dragAndBlast(false),
   landing(true),
   landing(false),
+  landing(false, true),
 ];
