@@ -6,12 +6,14 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)/docs/design/battle-execution/experiments/rule-contract/from-surface"
 case ${1:-} in
 types)
+  # native.ts reaches into Battle Runtime, which has stricter options of its own.
   cd "$(git rev-parse --show-toplevel)"
   pnpm exec tsc --noEmit --strict --types node --skipLibCheck \
     --target ES2023 --lib ESNext --module ESNext --moduleResolution Bundler \
     --allowImportingTsExtensions --exactOptionalPropertyTypes false \
     --pretty false \
-    docs/design/battle-execution/experiments/rule-contract/from-surface/*.ts
+    docs/design/battle-execution/experiments/rule-contract/from-surface/*.ts |
+    grep '^docs/' && exit 1
   ;;
 play)
   pnpm exec tsx facts.ts | tail -1

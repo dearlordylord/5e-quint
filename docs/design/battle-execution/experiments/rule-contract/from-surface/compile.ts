@@ -26,7 +26,7 @@ import {
   strictly,
   unwrapped,
 } from "./reading";
-import type { Context, Dropped, Made, Moment, Report } from "./reading";
+import type { Context, Dropped, Made, Moment, Report, Table } from "./reading";
 import type { Published } from "./records";
 
 /** The publisher puts the Unit's own name here. No compiler knows it. */
@@ -199,7 +199,7 @@ const scenery =
     for (const field of fields) handedOver(word[field]);
     return drop(c, what, false);
   };
-export const effects = place<Made>("effect", {
+export const effects: Table<Made> = place<Made>("effect", {
   none: () => nothing,
   damage: ({ damageType, amount }, c) => {
     // Said of a hit, this word means more damage of the same attack. The record
@@ -664,7 +664,7 @@ const onlySelf = (range: any, c: Context) =>
   strictly(`range:${range.kind}`, range, c, ({ kind }) => {
     if (kind !== "self") need(c, `range:${kind} of the caster`);
   });
-const targets = place<Targets>("attachment", {
+const targets: Table<Targets> = place<Targets>("attachment", {
   self: () => ({ header: {}, who: "me", subject: "me" }),
   target: ({ selection }, c) => {
     const { count = 1, ...one } = selection;
@@ -700,7 +700,7 @@ const targets = place<Targets>("attachment", {
       const { repeatsAllowed } = word;
       if (repeatsAllowed) {
         drop(c, "a target of its own for each", true);
-        if (more) drop(c, "one more for a higher slot", true);
+        if (more) drop(c, `${more} more for each higher slot`, true);
       }
       return {
         header: {
@@ -809,7 +809,22 @@ function cast(
   if (level === 0) need(c, "level:cantrip");
   const material = components?.m;
   if (typeof material === "object")
-    drop(c, `components: ${JSON.stringify(material)}`, true);
+    strictly(
+      "components:material",
+      { ...material, word: material.kind },
+      c,
+      (m) => {
+        if (m.word !== "paired_worn_items") need(c, `components:${m.word}`);
+        const { itemKind, material, minimumValueGpEach, wornBy, requiredFor } =
+          m;
+        const by = wornBy.join(" and ");
+        drop(
+          c,
+          `components: ${material} ${itemKind}, ${minimumValueGpEach} GP, worn by ${by}, for ${requiredFor}`,
+          true,
+        );
+      },
+    );
   else drop(c, "components", false);
   const time = compile("castingTime", times, castingTime, c);
   const { lasts, ends } = compile("duration", durations, duration, {
@@ -910,7 +925,10 @@ function choices(mechanics: any, c: Context) {
   const settle = (at: any, id: string): any => {
     if (typeof at !== "object" || at === null) return at;
     if (Array.isArray(at)) return at.map((one) => settle(one, id));
-    if (at.options && at.holeId === holeId) {
+    const isTable = ["choice_table", "same_table_choice_as"].includes(at.kind);
+    if (at.options && at.holeId === holeId && !isTable)
+      need(c, `damageType:${at.kind}`);
+    if (isTable && at.holeId === holeId) {
       const key = `damageType:${at.kind}`;
       c.report.used.add(key);
       return strictly(key, at, c, ({ holeId, label, options }) => {
@@ -1210,7 +1228,14 @@ const uses = (word: any, c: Context) => {
   ];
   if (!known.includes(word.kind)) return need(c, `uses:${word.kind}`);
   c.report.used.add(`uses:${word.kind}`);
-  drop(c, `counted uses: ${JSON.stringify(handedOver(word))}`, false);
+  // The rest of the word is counted out before the fight.
+  handedOver(word.cap);
+  const { shortRestRefill } = word;
+  drop(
+    c,
+    `counted uses: ${word.kind}${shortRestRefill ? ` ${shortRestRefill}` : ""}`,
+    false,
+  );
 };
 /** Something happens to me or through me, and I answer. */
 function triggered(m: any, c: Context): Compiled {
@@ -1237,7 +1262,8 @@ function triggered(m: any, c: Context): Compiled {
           }
         : moment;
       const mustAsk = (optional && !made.asks) || resetCadence || usageLimit;
-      if (!optional && mustAsk) need(c, "optional:no, with a limit");
+      if (!optional && (mustAsk || made.asks))
+        need(c, "optional:no, and yet a question");
       return answer(
         sized,
         made,

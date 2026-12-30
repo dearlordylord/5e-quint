@@ -1,4 +1,6 @@
-// Which of its own readers native code uses for the same records.
+// Which readers native code has for the same records: the spell procedures that
+// admit the mechanics, and the support profiles of everything else. Some features
+// are read in other places, so a Unit without a reader here may still be played.
 // Run: pnpm exec tsx native.ts
 import { Result } from "effect";
 
@@ -30,16 +32,10 @@ for (const id of new Set([...thirtyOne, ...catalog])) {
   const levels = unit.className
     ? [{ className: unit.className, level: 5 }]
     : [];
-  let read: any;
-  try {
-    read = battleUnitSupportProfilesForUnit({
-      unit,
-      classLevels: levels as never,
-    });
-  } catch (error) {
-    readers.set(id, [`error ${error}`]);
-    continue;
-  }
+  const read: any = battleUnitSupportProfilesForUnit({
+    unit,
+    classLevels: levels as never,
+  });
   readers.set(
     id,
     Result.isFailure(read)
@@ -49,5 +45,21 @@ for (const id of new Set([...thirtyOne, ...catalog])) {
         ),
   );
 }
-for (const id of [...new Set([...thirtyOne, ...catalog])])
-  console.log(id, readers.get(id)!.join(", ") || "-");
+const found = catalog.filter((id) => readers.get(id)!.length > 0);
+const users = new Map<string, number>();
+for (const id of found)
+  for (const reader of readers.get(id)!)
+    users.set(reader, (users.get(reader) ?? 0) + 1);
+for (const id of thirtyOne)
+  console.log(`${id}: ${readers.get(id)!.join(", ") || "read elsewhere"}`);
+const many = [...users].filter(([, count]) => count > 1);
+console.log(
+  `${users.size} readers for ${found.length} of ${catalog.length} records, ${users.size - many.length} of them for one record`,
+);
+console.log(
+  `the most used: ${many
+    .toSorted(([, one], [, other]) => other - one)
+    .slice(0, 6)
+    .map(([name, count]) => `${name} ${count}`)
+    .join(", ")}`,
+);

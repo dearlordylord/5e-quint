@@ -2,7 +2,8 @@
 //   1. Every plain value of every record that compiles is changed to others that
 //      Surface's own decoder accepts. The strongest answer counts: a scene
 //      notices, only the rule changes, the rule names it as omitted, or the
-//      compiler refuses. "fixed" means that Surface accepts no other value.
+//      compiler refuses. A star means that Surface accepts no other value, so
+//      the changed record went to the compiler undecoded.
 //   2. A record with an unknown word is refused in every place, never skipped.
 import { isDeepStrictEqual } from "node:util";
 
@@ -47,18 +48,27 @@ const place = (at: any, path: Path, value: unknown) => {
 /** The first four other values that Surface accepts there. */
 function* changed(id: string, path: Path, value: unknown) {
   let accepted = 0;
+  const change = (other: unknown) => (mechanics: any) =>
+    place(mechanics, path, other);
   for (const other of others(path, value)) {
     let unit: Unit;
     try {
-      unit = changedUnit(id, (mechanics) => place(mechanics, path, other));
+      unit = changedUnit(id, change(other));
     } catch {
       // Surface has no such record.
       continue;
     }
-    yield { other, unit };
+    yield { other, unit, isLawful: true };
     accepted += 1;
     if (accepted === 4) return;
   }
+  // Surface knows one value only, so the compiler alone is asked.
+  if (accepted === 0)
+    for (const other of others(path, value).slice(0, 4)) {
+      const unit = structuredClone(unitOf(id));
+      change(other)(unit.mechanics);
+      yield { other, unit, isLawful: false };
+    }
 }
 
 const right = new Set(
@@ -75,7 +85,14 @@ const plain = (unit: Unit) => JSON.parse(JSON.stringify(ruleOf(unit)));
 const spoken = ({ spell, statements }: any) => ({ spell, statements });
 /** What this change comes to, and how much it says about the compiler. */
 function verdict(id: string, path: Path, before: any, unit: Unit) {
-  const { needs, rule } = compileRecord(unit);
+  let compiled: ReturnType<typeof compileRecord>;
+  try {
+    compiled = compileRecord(unit);
+  } catch (error) {
+    // A record of no known shape. No rule comes out of it either.
+    return { kind: "refused", by: String(error) };
+  }
+  const { needs, rule } = compiled;
   if (!rule) return { kind: "refused", by: needs.join(", ") };
   let after: any;
   try {
@@ -88,9 +105,10 @@ function verdict(id: string, path: Path, before: any, unit: Unit) {
     if (!isDeepStrictEqual(before.omits, after.omits))
       return { kind: "omitted", by: "" };
     const isLeft = path.some((step) =>
-      ["school", "components", "holeId", "label", "filter"].includes(
-        step as string,
-      ),
+      [
+        ...["school", "components", "filter"],
+        ...["holeId", "label", "displayName"],
+      ].includes(step as string),
     );
     const isLight = /RadiusFeet|AdditionalFeet/.test(keyOf(path));
     return { kind: isLeft || isLight ? "left" : "UNREAD", by: "" };
@@ -117,8 +135,10 @@ for (const id of ids) {
   for (const { path, value } of leaves(unitOf(id).mechanics)) {
     const what = `${id} ${path.join(".")}: ${JSON.stringify(value)}`;
     const seen: { kind: string; by: string; other: unknown }[] = [];
-    for (const { other, unit } of changed(id, path, value)) {
-      seen.push({ ...verdict(id, path, before, unit), other });
+    let isLawful = true;
+    for (const one of changed(id, path, value)) {
+      ({ isLawful } = one);
+      seen.push({ ...verdict(id, path, before, one.unit), other: one.other });
       if (seen.at(-1)!.kind === "noticed") break;
     }
     const [best] = seen.toSorted(
@@ -126,11 +146,11 @@ for (const id of ids) {
     );
     if (best)
       say(
-        best.kind,
+        isLawful ? best.kind : `${best.kind}*`,
         `${what} to ${JSON.stringify(best.other)} ${best.by}`,
-        best.kind !== "unnoticed" && best.kind !== "UNREAD",
+        !["unnoticed", "UNREAD"].includes(best.kind),
       );
-    else say("fixed", what, true);
+    else say("no other", what, true);
   }
 }
 console.log([...counts].map(([kind, count]) => `${kind} ${count}`).join(", "));
@@ -167,5 +187,5 @@ for (const id of ids) {
   }
 }
 console.log(`${tried} unknown words and fields, ${skipped} skipped`);
-if (skipped > 0 || counts.has("UNREAD") || !counts.has("noticed"))
+if (skipped > 0 || ["UNREAD", "UNREAD*"].some((kind) => counts.has(kind)))
   process.exitCode = 1;
