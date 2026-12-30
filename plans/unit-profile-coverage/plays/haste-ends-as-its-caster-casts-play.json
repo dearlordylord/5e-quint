@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/haste-ends-as-its-caster-casts-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "haste",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

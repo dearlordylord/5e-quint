@@ -36,6 +36,8 @@ import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-resul
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import { resolveSpellAct } from "./battle-reducer/spell-act-questions.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
+import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
+import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { combatantIsAwayFromBattlefield } from "./battle-reducer/away-from-battlefield.ts";
 import { combatantIsEnclosed } from "./battle-reducer/enclosing-barrier.ts";
@@ -374,25 +376,87 @@ describe.each(MODES)("the caster's own old spell, %s", (_mode, restore) => {
     expect(has(played, targetId, "paralyzed")).toBe(true);
   });
 
-  // spells.md:3083: "When the spell ends, the target is Incapacitated".
-  // rules-glossary.md:459: "Your Concentration ends if you have the
-  // Incapacitated condition". The casting goes on (ASSUMPTIONS.md A190).
-  test("Haste leaves its caster too tired to hold Hold Person", () => {
-    const turn = nextTurnOf(
-      casts(table(["haste", "hold_person"]), casterId, "haste", casterId),
-      casterId,
-    );
-    const played = play(
-      turn,
-      castAct(turn, "hold_person").subject,
-      at(casterId, "hold_person", targetId),
-      { restore },
-    );
-    expect(played.log).toEqual(["spellTargetList", "savingThrowOutcome"]);
-    expect(has(played.session, casterId, "incapacitated")).toBe(true);
-    expect(concentrates(played.session, casterId)).toBe(false);
-    expect(has(played.session, targetId, "paralyzed")).toBe(false);
-  });
+  // spells.md:3083: "When the spell ends, the target is Incapacitated and has a
+  // Speed of 0 until the end of its next turn". rules-glossary.md:459: "Your
+  // Concentration ends if you have the Incapacitated condition or you die."
+  // The casting has started, so it goes on and is paid for (ASSUMPTIONS.md A190),
+  // but nothing of the new spell lasts.
+  test.each([
+    ["hold_person", targetId, ["spellTargetList", "savingThrowOutcome"]],
+    ["bless", casterId, ["spellTargetList"]],
+    ["haste", casterId, ["targetChoice"]],
+  ])(
+    "Haste on its caster ends as it starts %s, and leaves it too tired to hold that",
+    (spellId, who, questions) => {
+      const tired = {
+        incapacitated: true,
+        concentrates: false,
+        effects: ["condition", "speedModifier"],
+        armorClass: 10,
+        speed: 0,
+      };
+      const seen = (session: BattleRuntimeSession) => {
+        const { state } = session;
+        const caster = requireCombatant(state, casterId);
+        return {
+          incapacitated: has(session, casterId, "incapacitated"),
+          concentrates: concentrates(session, casterId),
+          effects: [
+            ...new Set(caster.activeEffects.map(({ kind }) => kind)),
+          ].sort(),
+          armorClass: Number(collectedArmorClass(state, caster)),
+          speed: Number(
+            battleMovementBudgetForActor(state, casterId).remainingFeet,
+          ),
+        };
+      };
+      const spells = [...new Set(["haste", spellId])];
+      const turn = nextTurnOf(
+        casts(table(spells), casterId, "haste", casterId),
+        casterId,
+      );
+      expect(seen(turn)).toMatchObject({
+        incapacitated: false,
+        concentrates: true,
+        armorClass: 12,
+        speed: 60,
+      });
+      const played = play(
+        turn,
+        castAct(turn, spellId).subject,
+        at(casterId, spellId, who),
+        { restore },
+      );
+      expect(played.log).toEqual(questions);
+      expect(seen(played.session)).toEqual(tired);
+      expect(
+        requireCombatant(played.session.state, targetId).activeEffects,
+      ).toEqual([]);
+      const { origin } = requireCombatant(played.session.state, casterId);
+      if (origin.kind !== "character") throw new Error("Expected a character.");
+      expect(
+        origin.spellcasting?.spellSlots.reduce(
+          (spent, { expended }) => spent + Number(expended),
+          0,
+        ),
+      ).toBe(2);
+      // Neither the action nor the one that Haste gave is left.
+      expect(
+        discoverBattleActs(played.session).map(({ subject }) =>
+          subject.tag === "runtimeCommand" ? subject.command : subject.tag,
+        ),
+      ).toEqual(["endTurn"]);
+      // "Until the end of its next turn".
+      const next = nextTurnOf(played.session, casterId);
+      expect(seen(next)).toEqual(tired);
+      expect(seen(endTurn(next, failsItsSave).session)).toMatchObject({
+        incapacitated: false,
+        concentrates: false,
+        effects: [],
+        armorClass: 10,
+      });
+    },
+  );
 
   test("Haste on somebody else leaves its caster able to hold Hold Person", () => {
     const turn = nextTurnOf(
