@@ -60,8 +60,11 @@ export function retaliationBattle(
   > = grazeSeed,
   extra: Pick<Parameters<typeof characterSeed>[0], "resources"> & {
     readonly classLevels?: Parameters<typeof characterSeed>[0]["classLevels"];
+    /** Others in the battle, after the Goblin and the Fighter. */
+    readonly others?: Parameters<typeof startBattleRight>[0]["combatants"];
   } = {},
 ): BattleState {
+  const { others = [], ...character } = extra;
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
   if (Result.isFailure(profiles)) throw new Error(profiles.failure.message);
@@ -71,11 +74,11 @@ export function retaliationBattle(
       statBlockCreatureInit({ initiative: 20 }),
       characterSeed({
         ...seed,
-        ...extra,
+        ...character,
         initiative: 10,
         classLevels: [
           { className: "barbarian", level: 10 },
-          ...(extra.classLevels ?? []),
+          ...(character.classLevels ?? []),
         ],
         unitFeatures: [
           characterBattleFeatureInitForTest(unit, [
@@ -87,6 +90,7 @@ export function retaliationBattle(
           { unit, supportProfiles: profiles.success },
         ],
       }),
+      ...others,
     ],
   });
 }
@@ -242,8 +246,12 @@ export function beginReaction(
   if (awaiting.tag !== "needsHoles")
     throw new Error("Expected reaction interrupt.");
   const pending = battleFrontierInterruptDecisionForState(awaiting.state);
+  // A readied attack offers a choice for each creature it can be released on.
   const choice = pending?.choices.find(
-    (c) => c.kind === "nestedProcedure" && c.subject.command === kind,
+    (c) =>
+      c.kind === "nestedProcedure" &&
+      c.subject.command === kind &&
+      c.subject.targetId === goblinId,
   );
   if (pending == null || choice?.kind !== "nestedProcedure")
     throw new Error("Expected reaction choice.");

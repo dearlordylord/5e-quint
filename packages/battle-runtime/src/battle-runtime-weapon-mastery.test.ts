@@ -4137,6 +4137,104 @@ describe("battle runtime: Weapon Mastery", () => {
           ).tag,
         ).toBe("settled");
         expect(goblinIsProne(table.state())).toBe(false);
+        // A released readied attack spends the readied response.
+        expect(table.state().readiedResponses.has(fighterId)).toBe(false);
+      },
+    );
+
+    test.each([
+      { reactionAttack: "opportunityAttack", concentratingGoblin: false },
+      { reactionAttack: "opportunityAttack", concentratingGoblin: true },
+      { reactionAttack: "releaseReadiedAttack", concentratingGoblin: false },
+    ] as const)(
+      "comes before Cleave after a Reaction attack, which opens its own windows ($reactionAttack, concentrating Goblin: $concentratingGoblin)",
+      ({ reactionAttack, concentratingGoblin }) => {
+        const table = readiedWizardTable(
+          `battle-${reactionAttack}-cleave-${String(concentratingGoblin)}`,
+          {
+            characterUnitRefs: masteryCleaveUnitRefs(),
+            weaponMasteries: greataxeWeaponMasterySelections(),
+            attack: testGreataxeAttack(),
+          },
+          "Greataxe",
+          {
+            concentratingGoblin,
+            reactionAttack,
+            secondTarget: "uncannyDodgeRogue",
+          },
+        );
+        const started = table.reactionAttackStarted;
+        if (started === null) throw new Error("Expected the Reaction attack.");
+        const damageHole = pendingHole(
+          table.answer(
+            attackRollFill(pendingHole(started, "attackRoll"), {
+              total: 15,
+              naturalD20: 10,
+            }),
+          ),
+          "rolledDice",
+        );
+        const dealt = table.answer(damageRollFill(damageHole, 1));
+        // The Goblin's Concentration save belongs to the first attack's
+        // damage, not to Cleave's.
+        const damaged = concentratingGoblin
+          ? table.answer(
+              concentrationSavingThrowFill(
+                pendingHole(dealt, "concentrationSavingThrow"),
+                true,
+              ),
+            )
+          : dealt;
+        const cleaveDecision = pendingHole(
+          table.decline(damaged),
+          "unitFeatureDecision",
+        );
+        expect(cleaveDecision).toMatchObject({ label: "Use Cleave" });
+        const cleaveTarget = pendingHole(
+          table.answer(unitFeatureDecisionFill(cleaveDecision, "use")),
+          "targetChoice",
+        );
+        const selection = attackExecutionSelectionForSubjectForTest(
+          table.subject,
+        );
+        const cleaveRoll = pendingHole(
+          table.answer(
+            targetFill(cleaveTarget, skeletonId, [
+              attackTargetSpatialFact(fighterId, skeletonId, selection),
+              {
+                kind: "cleaveSecondTargetWithin5FeetOfFirstTarget" as const,
+                attackerId: fighterId,
+                firstTargetId: goblinId,
+                secondTargetId: skeletonId,
+              },
+            ]),
+          ),
+          "attackRoll",
+        );
+        // The Rogue's Uncanny Dodge can answer Cleave's hit.
+        const cleaveDamage = pendingHole(
+          table.declineReaction(
+            table.answer(
+              attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 }),
+            ),
+            "attackHit",
+            skeletonId,
+          ),
+          "rolledDice",
+        );
+        const cleaveDamaged = table.answer(damageRollFill(cleaveDamage, 1));
+        expect(
+          table.declineReaction(cleaveDamaged, "afterDamage", wizardId).tag,
+        ).toBe("settled");
+        const state = table.state();
+        expect(state.combatants.get(skeletonId)?.hp).toBeLessThan(
+          state.combatants.get(skeletonId)?.maxHp ?? 0,
+        );
+        expect(
+          state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn,
+        ).toEqual([fighterId]);
+        expect(state.readiedResponses.has(fighterId)).toBe(false);
+        expect(state.interruptStack).toEqual([]);
       },
     );
 

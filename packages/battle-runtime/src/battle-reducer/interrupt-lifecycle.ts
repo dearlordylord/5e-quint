@@ -1131,7 +1131,10 @@ function completeActiveInterruptProcedure(
       "No active interrupt procedure is pending completion.",
     );
   }
-  const ended = readiedReleaseWeaponChangeEnd(state, activeInterrupt);
+  const ended = readiedReleaseWeaponChangeEnd(
+    withoutReleasedReadiedAttack(state, activeInterrupt.subject),
+    activeInterrupt,
+  );
   return advanceInterruptCheckpointAfterResponder({
     state: ended.state,
     frame,
@@ -1158,6 +1161,25 @@ function completeActiveInterruptProcedure(
           },
     ),
   });
+}
+
+/**
+ * A released readied attack spends the readied response, also when the attack
+ * ends after a Reaction window it opened.
+ */
+function withoutReleasedReadiedAttack(
+  state: BattleState,
+  subject: BattleActiveInterruptProcedure["subject"],
+): BattleState {
+  if (
+    subject.command !== "releaseReadiedAttack" ||
+    !state.readiedResponses.has(subject.reactorId)
+  ) {
+    return state;
+  }
+  const readiedResponses = new Map(state.readiedResponses);
+  readiedResponses.delete(subject.reactorId);
+  return { ...state, readiedResponses };
 }
 
 function stateForContinuingInterruptCheckpoint(

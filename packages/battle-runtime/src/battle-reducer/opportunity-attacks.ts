@@ -33,7 +33,10 @@ import {
 } from "../optional-property.ts";
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   attackDamageDispositionHole,
@@ -200,17 +203,19 @@ import {
   attackHitUsesAfterDamageWork,
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   NO_HIT_SPELL_CASTING,
-  resolveAttackHitUses,
 } from "./attack-hit-uses.ts";
+import {
+  attackFollowUpFillsAfterPrimaryDamage,
+  resolveAttackHitUsesWithFollowUpAttacks,
+  resolveAttackHitWorkAfterDamage,
+} from "./attack-main.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
-  resolveWeaponMasteryDamageDealtUses,
   stateAfterVexWeaponDamage,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./domain-constants.ts";
 import {
-  resolveTriggeredUseBodiesAfterAttackDamage,
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
   type TriggeredUsesAfterAttackDamage,
@@ -1654,7 +1659,9 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       readonly tag: "ok";
       readonly afterHitUses: ReactionAttackAfterHitInput;
     } {
-  const hitUses = resolveAttackHitUses({
+  const hitUses = resolveAttackHitUsesWithFollowUpAttacks({
+    subject: input.context.input.subject,
+    fillSet: input.fillSet,
     state: input.attackRolledState,
     attacker: input.context.reactor,
     target: input.target,
@@ -1668,8 +1675,6 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     brutalStrike: input.brutalStrike,
     // A reaction attack is no Attack action.
     attackAction: false,
-    // A Reaction attack has no Cleave or Horde Breaker after it.
-    followUpAttacks: [],
     damageRiders: input.eligibleDamageRiders,
     weaponDamageDiceRollChoices: input.eligibleDamageDiceChoiceUnitIds,
     // A Reaction attack's hit offers no spell cast with the attacker's Bonus
@@ -2187,7 +2192,9 @@ function resolveReactionAttackDamageTransaction(input: {
   const sharedContinuationFacts = {
     kind: "primaryAttackDamage" as const,
     attack,
-    fills: reactionAttackFills(subject, resolutionInput.fills),
+    fills: attackFollowUpFillsAfterPrimaryDamage(
+      reactionAttackFills(subject, resolutionInput.fills),
+    ),
     hitAfterDamage: attackHitAfterDamage({
       afterDamage: input.afterDamage,
       hitEffectSpellUses: NO_HIT_SPELL_CASTING.hitEffectSpellUses,
@@ -2569,7 +2576,9 @@ function reactionAttackReactionThenDamageDealtUses(
               subject,
               firstTargetId: subject.targetId,
               attack: input.attack,
-              fills: reactionAttackFills(subject, resolutionInput.fills),
+              fills: attackFollowUpFillsAfterPrimaryDamage(
+                reactionAttackFills(subject, resolutionInput.fills),
+              ),
               hitUsesAfterDamage,
               ...nonEmptyArrayProperty(
                 "shovePushesBeforeDamage",
@@ -2661,64 +2670,48 @@ function reactionAttackDamageDealtUses(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const hitUses = resolveTriggeredUseBodiesAfterAttackDamage({
-    state: afterDamagePath.state,
-    fills: input.fillSet.triggeredUseFills,
-    afterDamage: input.afterDamage,
+  const { resolutionInput, fillSet, afterDamage } = input;
+  const subject = resolutionInput.subject;
+  const work = resolveAttackHitWorkAfterDamage({
+    uses: {
+      invalidFillState: resolutionInput.state,
+      subject,
+      state: afterDamagePath.state,
+      preDamageState: input.preConsumptionState,
+      attacker: input.attacker,
+      target: input.target,
+      attack: input.attack,
+      grantedBy: attackGrantForHostSubject(subject),
+      damageAmount: input.damageAmount,
+      fills: fillSet.triggeredUseFills,
+      afterDamage,
+    },
+    hit: {
+      ...attackHitAfterDamage({
+        afterDamage,
+        hitEffectSpellUses: NO_HIT_SPELL_CASTING.hitEffectSpellUses,
+        criticalHit: input.critical,
+        brutalStrikeChosen: input.brutalStrikeChosen,
+        targetSpatialFacts: input.targetSpatialFacts,
+      }),
+      damageAmount: toDamageAmount(input.damageAmount),
+    },
+    // equipment.md, Cleave: the extra attack can follow a Reaction attack's hit.
+    followUp: {
+      subject,
+      firstTargetId: subject.targetId,
+      attack: input.attack,
+      fills: attackFollowUpFillsAfterPrimaryDamage(
+        reactionAttackFills(subject, resolutionInput.fills),
+      ),
+      handledInterruptTrigger: resolutionInput.handledInterruptTrigger,
+      battleObserverSenses: resolutionInput.battleObserverSenses,
+    },
+    shovePushesBeforeDamage: input.shovePushesBeforeDamage,
   });
-  if (hitUses.tag === "needsHoles") {
-    return {
-      tag: "result",
-      result: needsHolesResult(
-        input.preConsumptionState,
-        input.resolutionInput.subject,
-        hitUses.holes,
-      ),
-    };
-  }
-  if (hitUses.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.resolutionInput.state,
-        "invalidFill",
-        hitUses.message,
-      ),
-    };
-  }
-  const uses = resolveWeaponMasteryDamageDealtUses({
-    state: hitUses.state,
-    attacker: input.attacker,
-    target: input.target,
-    attack: input.attack,
-    grantedBy: attackGrantForHostSubject(input.resolutionInput.subject),
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    fills: input.fillSet.triggeredUseFills,
-    damageAmount: input.damageAmount,
-  });
-  if (uses.tag === "needsHoles") {
-    return {
-      tag: "result",
-      result: needsHolesResult(
-        input.preConsumptionState,
-        input.resolutionInput.subject,
-        uses.holes,
-      ),
-    };
-  }
-  if (uses.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.resolutionInput.state,
-        "invalidFill",
-        uses.message,
-      ),
-    };
-  }
-  return uses.tag === "ok"
-    ? { tag: "ok", state: uses.state, shovePushes: hitUses.shovePushes }
-    : uses;
+  return work.tag === "done"
+    ? { tag: "ok", state: work.state, shovePushes: work.shovePushes }
+    : work;
 }
 
 function reactionAttackDistanceFacts(
