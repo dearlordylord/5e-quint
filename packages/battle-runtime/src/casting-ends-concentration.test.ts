@@ -11,24 +11,31 @@
 //
 // The model battle-runtime-concentration-break-teardown.mbt.qnt replays the
 // same rule for Bless and Hold Person over whole battles.
+import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   battleActSpellPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/spell-cast-interruption-reaction-discovery.ts";
+import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import {
   battleId,
   characterSeed,
   requireCharacterSpellProcedureRefForTest,
+  simultaneousEffectOrderFill,
   startBattleSessionRight,
   targetFill,
+  triggeredUseDecisionFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellSlotInvocationRef } from "./battle-subjects.ts";
-import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleState,
+} from "./battle-state-execution.ts";
 import {
   askedOf,
   attack,
@@ -40,8 +47,12 @@ import {
   type Ask,
 } from "./hunt-concentration-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
-import { movementFeet, snapshotBattle } from "./index.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { snapshotBattle, SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./index.ts";
+import {
+  attackTargetFill,
+  requireCombatant,
+  zeroAbilityWeaponAttackWithSyntheticMastery,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   spatialMeleeSpellAttackProxyPositionFill,
   spatialMeleeSpellAttackProxyTargetFill,
@@ -61,12 +72,13 @@ const creature = (
   initiative: number,
   spells: readonly string[],
   className: NonNullable<Seed["classLevels"]>[number]["className"] = "bard",
+  weapon: Seed["attack"] = null,
 ) =>
   characterSeed({
     combatantId: id,
     displayName: id,
     initiative,
-    attack: null,
+    attack: weapon,
     currentHp: 40,
     maxHp: 40,
     classLevels: [{ className, level: 5 }],
@@ -153,8 +165,11 @@ const changes = ({
 });
 const UNCHANGED = { dice: 0, modes: [] };
 
-const effectsFrom = (session: BattleRuntimeSession, sourceId: CombatantId) =>
-  requireCombatant(session.state, targetId).activeEffects.filter(
+const effectsFrom = (
+  { state }: { readonly state: BattleState },
+  sourceId: CombatantId,
+) =>
+  requireCombatant(state, targetId).activeEffects.filter(
     (effect) =>
       "sourceCombatantId" in effect && effect.sourceCombatantId === sourceId,
   ).length;
@@ -221,7 +236,7 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     const [save] = askedOf(played, "savingThrowOutcome");
     expect(
       save?.targetBonuses.map((bonus) =>
-        bonus.kind === "rollModifier" ? bonus.sourceCombatantId : bonus.kind,
+        "sourceCombatantId" in bonus ? bonus.sourceCombatantId : bonus.kind,
       ),
     ).toEqual([otherId]);
     expect(effectsFrom(played.session, otherId)).toBe(1);
@@ -336,6 +351,53 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     });
   });
 
+  // spells.md, "Ensnaring Strike": cast as the weapon hits, and the target
+  // makes its save then. The attack roll before it still had the old spell.
+  test("Bane then Ensnaring Strike at a hit: the save has no d4", () => {
+    const opened = startBattleSessionRight({
+      battleId: battleId("casting-ends-concentration-at-a-hit"),
+      combatants: [
+        creature(
+          casterId,
+          20,
+          ["bane", "ensnaring_strike"],
+          "ranger",
+          zeroAbilityWeaponAttackWithSyntheticMastery("weapon_shortbow"),
+        ),
+        creature(targetId, 10, [], "fighter"),
+      ],
+    });
+    const turn = nextTurnOf(holds(opened, casterId, "bane"), casterId);
+    const shot = discoverBattleActs(turn).find(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        presentation.kind === "attack",
+    );
+    if (shot === undefined) throw new Error("Expected the bow's attack.");
+    const played = play(
+      turn,
+      shot.subject,
+      {
+        targetChoice: (hole) => attackTargetFill(hole, casterId, targetId),
+        attackRoll: (hole) => attack(hole, 15),
+        simultaneousEffectOrder: (hole) =>
+          simultaneousEffectOrderFill(hole, [
+            ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+            "The attack's damage",
+          ]),
+        triggeredUseDecision: (hole) => triggeredUseDecisionFill(hole, "use"),
+        rolledDice: (hole) => dice(hole, [1]),
+        ...failsAnySave,
+      },
+      { restore },
+    );
+    expect(askedOf(played, "savingThrowOutcome").map(changes)).toEqual([
+      UNCHANGED,
+    ]);
+    expect(effectsFrom(played.session, casterId)).toBe(1);
+  });
+
   // rules-glossary.md:1208: a readied spell is cast when it is readied.
   test("a Readied Mind Spike ends Bane as it is readied", () => {
     const opened = table(["bane", "mind_spike"]);
@@ -385,10 +447,10 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
       {
         ...targetsAndFails("hideous_laughter"),
         savingThrowOutcome: (hole, _nth, state) => {
-          const session = { ...turn, state };
           atSave = {
-            effects: effectsFrom(session, casterId),
-            concentrates: concentrates(session, casterId),
+            effects: effectsFrom({ state }, casterId),
+            concentrates:
+              requireCombatant(state, casterId).concentration !== null,
           };
           return fails(hole);
         },

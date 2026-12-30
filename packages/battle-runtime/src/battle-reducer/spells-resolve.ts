@@ -162,7 +162,6 @@ import {
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import type { SpellTargetLegalityOptions } from "./spells-targeting.ts";
 import {
-  breakBattleConcentration,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
@@ -193,6 +192,11 @@ import {
 } from "./attack-roll-after-roll-decisions.ts";
 import { d20TestRollReplacementKeepsModifier } from "./d20-test-roll-reroll.ts";
 import { revealHidden } from "./hole-helpers.ts";
+import {
+  castingQuestionAskedOf,
+  stateAfterCastingStarts,
+  stateAfterVerbalComponent,
+} from "./spell-cast-declaration.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -2226,9 +2230,12 @@ export function resolveSpellAct(
   input: AdmittedActionSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
-  return resolveSpellActInternal(input, executionRegistry, {
-    kind: "registeredProcedure",
-  });
+  return castingQuestionAskedOf(
+    input.state,
+    resolveSpellActInternal(input, executionRegistry, {
+      kind: "registeredProcedure",
+    }),
+  );
 }
 
 export function resolveSpellAttackDamageAct(
@@ -2791,12 +2798,19 @@ function resolveSpellActInternal(
     );
   }
 
-  const castingState = spellCastingState(
-    input.state,
-    subject.actorId,
+  const casting = {
+    state: input.state,
+    casterId: subject.actorId,
     invocation,
-    paidAttackBurst,
-  );
+  };
+  // A casting that has been paid for started before this replay of it, and
+  // holds its own Concentration by now.
+  const castingState =
+    paidAttackBurst !== undefined
+      ? input.state
+      : spellAttackCommitAlreadyApplied
+        ? stateAfterVerbalComponent(casting)
+        : stateAfterCastingStarts(casting);
   const turnConstraintSomaticSpellFailure = admittedSomaticSpellFailure(
     paidAttackBurst,
     {
@@ -3246,17 +3260,11 @@ function resolveSpellActInternal(
     }
   }
 
-  const spellAttackCastingState =
-    siphoningInitialCast &&
-    !siphoningCastCommitAlreadyApplied &&
-    castingState.combatants.get(subject.actorId)?.concentration != null
-      ? breakBattleConcentration(castingState, subject.actorId)
-      : castingState;
   const spellCastReactionWindow =
     !siphoningCastCommitAlreadyApplied &&
     spellInvocationIsSpellcasting(invocationForResolution)
       ? maybeOpenSpellCastInterruptWindow(
-          spellAttackCastingState,
+          castingState,
           spellCastInterruptFrame({
             casterId: subject.actorId,
             invocation: invocationForResolution,
@@ -3305,7 +3313,7 @@ function resolveSpellActInternal(
       ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       replayingAcceptedOpeningRoll:
         input.handledInterruptTrigger === "attackHit",
-      castingState: spellAttackCastingState,
+      castingState,
       errorState: input.state,
       subject: input.subject,
       actorId: subject.actorId,
@@ -3339,7 +3347,7 @@ function resolveSpellActInternal(
       targetArmorClass,
     );
     const missToHitReplacement = selectedAttackRollMissToHitReplacement({
-      state: spellAttackCastingState,
+      state: castingState,
       subject: input.subject,
       attackerId: subject.actorId,
       targetId: target.combatantId,
@@ -3365,12 +3373,12 @@ function resolveSpellActInternal(
     const potentCantripMiss =
       !hit &&
       potentCantripAppliesToMissedSpellAttack({
-        actor: spellAttackCastingState.combatants.get(subject.actorId),
+        actor: castingState.combatants.get(subject.actorId),
         invocation: invocationForResolution,
         target,
       });
     const critical = spellAttackRollHitIsCritical({
-      battle: spellAttackCastingState,
+      battle: castingState,
       roll: effectiveAttackRoll,
       hit,
       attackerId: subject.actorId,
@@ -3379,7 +3387,7 @@ function resolveSpellActInternal(
       targetSpatialFacts: fillSet.targetSpatialFacts,
     });
     const attackRollState = stateAfterSpellAttackRollMadeForInvocation(
-      spellAttackCastingState,
+      castingState,
       subject.actorId,
       invocationForResolution,
     );
@@ -4826,6 +4834,16 @@ export function resolveBonusActionSpellAct(
   input: AdmittedBonusActionSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
+  return castingQuestionAskedOf(
+    input.state,
+    resolveBonusActionSpellActInternal(input, executionRegistry),
+  );
+}
+
+function resolveBonusActionSpellActInternal(
+  input: AdmittedBonusActionSpellBattleResolutionInput,
+  executionRegistry: SpellProcedureExecutionRegistry,
+): BattleResolutionResult {
   const subject = input.subject;
   const actor = input.state.combatants.get(subject.actorId);
   if (actor === undefined) {
@@ -4935,11 +4953,14 @@ export function resolveBonusActionSpellAct(
     return invalidResult(input.state, "staleSubject", preventedReason);
   }
 
-  const castingState =
-    spellInvocationIsSpellcasting(invocation) &&
-    invocation.spellRuleFacts.components.verbal
-      ? revealHidden(input.state, subject.actorId)
-      : input.state;
+  const casting = {
+    state: input.state,
+    casterId: subject.actorId,
+    invocation,
+  };
+  const castingState = commitAlreadyApplied
+    ? stateAfterVerbalComponent(casting)
+    : stateAfterCastingStarts(casting);
   const resolveTurnConstraintSomaticFailurePhase = () =>
     resolveSaveGatedTurnConstraintSomaticSpellFailure({
       state: input.state,
@@ -5133,11 +5154,11 @@ export function resolveBonusActionDashSpellAct(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const castingState =
-    spellInvocationIsSpellcasting(invocation) &&
-    invocation.spellRuleFacts.components.verbal
-      ? revealHidden(input.state, subject.actorId)
-      : input.state;
+  const castingState = stateAfterCastingStarts({
+    state: input.state,
+    casterId: subject.actorId,
+    invocation,
+  });
   const turnConstraintSomaticSpellFailure =
     resolveSaveGatedTurnConstraintSomaticSpellFailure({
       state: input.state,
@@ -5148,7 +5169,10 @@ export function resolveBonusActionDashSpellAct(
       fills: input.fills,
     });
   if (turnConstraintSomaticSpellFailure.tag !== "continue") {
-    return turnConstraintSomaticSpellFailure;
+    return castingQuestionAskedOf(
+      input.state,
+      turnConstraintSomaticSpellFailure,
+    );
   }
   const fillSet = spellFillSet(
     input.fills,
@@ -5181,19 +5205,6 @@ function paidAttackBurstInvocation(
   invocation: ReturnType<typeof creatureSpellProcedure>,
 ) {
   return progress === undefined ? undefined : invocation;
-}
-
-function spellCastingState(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation,
-  progress: AttackBurstProgress | undefined,
-): BattleState {
-  if (progress !== undefined) return state;
-  return spellInvocationIsSpellcasting(invocation) &&
-    invocation.spellRuleFacts.components.verbal
-    ? revealHidden(state, actorId)
-    : state;
 }
 
 function admittedSomaticSpellFailure(

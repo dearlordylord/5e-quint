@@ -32,6 +32,7 @@ import {
   openAttackHitSpellCastWindow,
   type AttackHitSpellCasting,
 } from "./attack-hit-bonus-action-spell-caster.ts";
+import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   isAttackHitEffectSpellInvocation,
@@ -230,8 +231,13 @@ function beginCasting(
  */
 function castOnTarget(
   casting: HitEffectSpellCasting,
-  state: BattleState,
+  stateAtHit: BattleState,
 ): TriggeredUseBodyResult {
+  const state = stateAfterConcentrationCastingStarts(
+    stateAtHit,
+    casting.casterId,
+    casting.invocation,
+  );
   const savingThrow = triggeredUseFollowUpFill(casting.fills, casting.saveStep);
   return withCombatantAtPoint(
     state,

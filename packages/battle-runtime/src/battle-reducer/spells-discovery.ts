@@ -11,6 +11,7 @@ import {
 } from "../creature-spell-procedure.ts";
 import { enclosedCasterCannotPlaceArea } from "./enclosing-barrier-acts.ts";
 import { spellTargetHole } from "./spells-targeting.ts";
+import { stateAfterConcentrationCastingStarts } from "./concentration-procedures.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -403,9 +404,14 @@ export function discoverSupportedSpellInvocations(
       if (!naturalTurnResourceAvailable && !quickenedTurnResourceAvailable) {
         return [];
       }
+      // The offer names the questions that the casting will ask.
       return discoverRegisteredSpellProcedureCastAct(
         executionRegistry,
-        state,
+        stateAfterConcentrationCastingStarts(
+          state,
+          actorId,
+          executionInvocation,
+        ),
         actorId,
         executionInvocation,
       );
