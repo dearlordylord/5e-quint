@@ -3423,7 +3423,6 @@ function settleDeferredCoreReturn(
   coreWait: CoreWaitOwner | undefined,
   evaluated: DeferredCoreReturn,
 ): BattleRuntimeInvocationResult {
-  const { session } = input;
   const claim = claimDeferredCoreReturn(input, coreWait, evaluated);
   if (Result.isFailure(claim)) return claim.failure;
   const { retry, authority, top } = claim.success;
