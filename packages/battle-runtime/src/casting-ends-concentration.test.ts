@@ -27,6 +27,12 @@ import {
   triggeredUseDecisionFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import {
+  answersFor,
+  CASTING_ROUTES,
+  offeredCasting,
+  routeTargetId,
+} from "./casting-routes.test-support.ts";
 import type { BattleHole, BattleState } from "./battle-state-execution.ts";
 import {
   askedOf,
@@ -467,6 +473,57 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
     expect(effectsFrom(played.session, casterId)).toBe(1);
     expect(played.session.state.interruptStack.map(({ kind }) => kind)).toEqual(
       ["grantedFlightEndFallCleanup"],
+    );
+  });
+
+  // The same spell, cast in the other ways there are.
+  test.each([
+    ["charged item", 1],
+    ["Quickened Spell", 1],
+    ["Stat Block", 1],
+    // Hunter's Mark lets its target make no save.
+    ["free use", 0],
+  ] as const)("Bane then a casting by %s: Bane is gone", (name, savesMade) => {
+    const route = CASTING_ROUTES[name]();
+    const { casterId: id, session } = route;
+    const bane = discoverBattleActs(session).find(
+      (act) => battleActSpellPresentation(act)?.invocation.spellId === "bane",
+    );
+    if (bane === undefined) throw new Error("Expected Bane.");
+    const holding = play(
+      session,
+      bane.subject,
+      answersFor({ ...route, spellId: "bane" }),
+    ).session;
+    const effects = (battle: BattleRuntimeSession) =>
+      requireCombatant(battle.state, routeTargetId).activeEffects.map(
+        ({ kind }) => kind,
+      );
+    expect(effects(holding)).toContain("d20RollModifier");
+    const turn = nextTurnOf(holding, id);
+    const act = offeredCasting(turn, route);
+    if (act === undefined) throw new Error("Expected the casting.");
+    const played = play(turn, act.subject, answersFor(route), {
+      // This synthetic Stat Block's battle can't be restored, even at its start.
+      restore: restore && name !== "Stat Block",
+    });
+    expect(askedOf(played, "savingThrowOutcome").map(changes)).toEqual(
+      Array.from({ length: savesMade }, () => UNCHANGED),
+    );
+    expect(effects(played.session)).not.toContain("d20RollModifier");
+    expect(
+      requireCombatant(played.session.state, id).concentration
+        ?.sourceProcedureRef,
+    ).toBe(
+      "procedureRef" in act.subject ? act.subject.procedureRef : undefined,
+    );
+    expect(slotsSpent(played.session, id)).toBe(
+      {
+        "charged item": 1,
+        "Quickened Spell": 2,
+        "Stat Block": 0,
+        "free use": 1,
+      }[name],
     );
   });
 
