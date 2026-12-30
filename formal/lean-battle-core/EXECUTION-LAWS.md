@@ -18,6 +18,8 @@ Identify the occurrence, payer, resource, amount and point at which payment beco
 
 [Ready payments](oracle/fuzz/ready-ledger.md) check supported Wizard histories against independently derived debits, including a wrong slot level with the right total. [Two Hounds](oracle/start-turn-reaction.md) distinguish a repeated bite on an older revision from a separate obligation. Next, relate a pending payment to the caller that incurs it, including a lawful cancellation. Prove a scoped statement before claiming general conservation.
 
+[Wave 14 cost audit](oracle/reports/2026-12-30-wave14-cost-audit.md) stops for low returns. B’s deferred first-level Rebuke debit after LR is already observed; replacing its payer at equal total would already fail the exact B check. All-owner conservation and selected higher-level Rebuke after LR remain unqualified combinations, not universal coverage. The audit corrects the historical runtime pool label to `spellcasting`; explicit Pact Magic still needs fresh qualification. Reopen for a concrete new accepted-cost decision, not another duplicate count assertion.
+
 ## 3. Refuse an invalid answer without consuming the decision
 
 Compare an uninterrupted legal answer with a wrong responder followed by the same legal answer. Verify retained state, question identity, available resources and the next response. A legal decline may change the battle. [Movement and Concentration checks](oracle/reports/2026-12-29-wave2-boundaries.md) supply bounded controls. Test the same property across distinct nested calls when the planner identifies a missing case.
