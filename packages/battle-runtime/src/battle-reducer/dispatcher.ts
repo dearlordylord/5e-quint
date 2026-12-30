@@ -165,7 +165,6 @@ import {
 } from "./interrupt-lifecycle.ts";
 import { resolveCastTriggeredReactionSpellCommand } from "./triggered-reaction-spell-procedures.ts";
 import { resolveRetaliationDamage } from "./storms-thunder.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   resolveControlledVerticalSuspensionAltitudeControlCommand,
   resolveReplaceSelfTransformationModeCommand,

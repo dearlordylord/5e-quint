@@ -16,7 +16,6 @@ import {
   snapshotBattle,
   type BattleFill,
   type BattleHole,
-  type BattleHoleId,
   type BattleInterruptDecision,
   type BattleInterruptProcedureChoice,
   type BattlePendingTransaction,
@@ -41,7 +40,7 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { damageAmount, DieRollResult, movementFeet } from "@dnd/shared/types";
+import { damageAmount, DieRollResult } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { describe, expect, test } from "vitest";
 
@@ -491,6 +490,26 @@ function attackOf(session: BattleRuntimeSession, striker: Striker) {
   )?.subject;
 }
 
+/** What the table says of the target as the striker attacks the Goliath. */
+function factsOfAttack(before: BattleRuntimeSession, striker: Striker) {
+  const session = strikerTurn(before, striker);
+  const subject = attackOf(session, striker);
+  if (subject === undefined) throw new Error(`No ${striker.attack} attack.`);
+  const asked = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [] },
+  });
+  if (asked.tag !== "needsHoles" || asked.resolution.frontier.kind !== "holes")
+    throw new Error("The attack asks nothing.");
+  const [hole] = asked.resolution.frontier.holes;
+  if (hole.kind !== "targetChoice") throw new Error("No target is asked.");
+  const target = attackTargetFill(hole, striker.id, goliathId, striker.attack);
+  if (target.kind !== "targetChoice" || target.spatialFacts === undefined)
+    throw new Error("The target has no distance.");
+  return target.spatialFacts;
+}
+
 function strikerTurn(
   session: BattleRuntimeSession,
   striker: Striker,
@@ -784,6 +803,10 @@ describe("Stone's Endurance (SRD 5.2.1 character-origins.md:271)", () => {
   });
 });
 
+type Operation = Parameters<
+  typeof settleBattleRuntimeTransaction
+>[0]["operation"];
+
 type Thunder = Extract<
   BattleInterruptProcedureChoice,
   { readonly kind: "nestedProcedure" }
@@ -810,13 +833,11 @@ function thunderAfterHit(
   if (subject === undefined) throw new Error(`No ${striker.attack} attack.`);
   let current = session;
   let transaction: BattlePendingTransaction | null = null;
-  let operation: Parameters<
-    typeof settleBattleRuntimeTransaction
-  >[0]["operation"] = { kind: "ordinarySubject", subject, fills: [] };
+  let operation: Operation = { kind: "ordinarySubject", subject, fills: [] };
+  let rightOperation: Operation | undefined;
   const offered: Thunder[] = [];
   const refusals: string[] = [];
   let wrongFills = firstFills;
-  let rightFill: BattleFill | undefined;
   for (;;) {
     const result = settleBattleRuntimeTransaction({
       session: current,
@@ -829,27 +850,11 @@ function thunderAfterHit(
       refusals.push(result.resolution.message);
       // A stray answer is followed by the right one, to the same question.
       if (
-        operation.kind === "interruptDecision" &&
-        operation.fill.value.kind === "resolve" &&
-        operation.fill.value.choice.kind === "retaliationDamage" &&
+        rightOperation !== undefined &&
         firstFills !== undefined &&
-        rightFill !== undefined &&
         refusals.length === 1
       ) {
-        const { choice } = operation.fill.value;
-        operation = {
-          kind: "interruptDecision",
-          fill: {
-            ...operation.fill,
-            value: {
-              ...operation.fill.value,
-              choice: {
-                ...choice,
-                fills: [rightFill],
-              },
-            },
-          },
-        };
+        operation = rightOperation;
         continue;
       }
       return { offered, refusals, session: current };
@@ -872,34 +877,34 @@ function thunderAfterHit(
       offered.push(choice);
       const results = roll(choice);
       const [rollHole] = choice.initialHoles;
-      if (results !== null && rollHole !== undefined)
-        rightFill = {
-          kind: "rolledDice",
-          holeId: rollHole.holeId,
-          value: [{ results: results.map((r) => DieRollResult(r)) }],
-        };
-      const value: BattleInterruptDecision =
-        rightFill === undefined ||
-        choice.subject.command !== "retaliationDamage"
-          ? { kind: "decline", responderId: goliathId }
-          : {
-              kind: "resolve",
-              responderId: goliathId,
-              choice: {
-                kind: "retaliationDamage",
-                procedureRef: choice.subject.procedureRef,
-                fills: wrongFills?.(rightFill) ?? [rightFill],
-              },
-            };
-      wrongFills = undefined;
-      operation = {
+      const { holeId } = frontier.decisionHole;
+      const decides = (value: BattleInterruptDecision): Operation => ({
         kind: "interruptDecision",
-        fill: {
-          kind: "interruptDecision",
-          holeId: frontier.decisionHole.holeId,
-          value,
-        },
+        fill: { kind: "interruptDecision", holeId, value },
+      });
+      if (
+        results === null ||
+        rollHole === undefined ||
+        choice.subject.command !== "retaliationDamage"
+      ) {
+        operation = decides({ kind: "decline", responderId: goliathId });
+        continue;
+      }
+      const { procedureRef } = choice.subject;
+      const answers = (fills: readonly BattleFill[]) =>
+        decides({
+          kind: "resolve",
+          responderId: goliathId,
+          choice: { kind: "retaliationDamage", procedureRef, fills },
+        });
+      const right: BattleFill = {
+        kind: "rolledDice",
+        holeId: rollHole.holeId,
+        value: [{ results: results.map((r) => DieRollResult(r)) }],
       };
+      rightOperation = answers([right]);
+      operation = answers(wrongFills?.(right) ?? [right]);
+      wrongFills = undefined;
       continue;
     }
     const [hole] = frontier.holes;
@@ -1018,22 +1023,28 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
     holeId,
     value: { total: 20, naturalD20: 15 },
   };
-  test.each<[string, (right: BattleFill) => readonly BattleFill[]]>([
+  test.each<[string, (right: BattleFill) => readonly BattleFill[], string]>([
     [
       "a roll",
       (right) => (right.kind === "rolledDice" ? [{ ...right, holeId }] : []),
+      STRAY_ANSWER,
     ],
-    ["a Concentration save", () => [straySave]],
+    [
+      "a Concentration save",
+      () => [straySave],
+      "No open question asks for this Concentration Saving Throw. Answer the current question.",
+    ],
     [
       "a Concentration save beside the right roll",
       (right) => [right, straySave],
+      STRAY_ANSWER,
     ],
   ])(
     "%s that answers no question is refused, and the Reaction stays answerable",
-    (_name, firstFills) => {
+    (_name, firstFills, refusal) => {
       const { session } = stormBattle();
       const thundered = thunderAfterHit(session, () => [5], OGRE, firstFills);
-      expect(thundered.refusals).toEqual([STRAY_ANSWER]);
+      expect(thundered.refusals).toEqual([refusal]);
       expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
     },
   );
@@ -1041,6 +1052,7 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
   // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
   test("an Enclosing barrier between the two leaves nothing to react to", () => {
     const { session } = stormBattle();
+    const distanceOfHit = factsOfAttack(session, OGRE);
     const offered = (state: BattleRuntimeSession["state"]) => {
       const damaged = openAfterDamageSequenceInterruptWindow({
         state,
@@ -1054,14 +1066,7 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
             damageSourceId: opponentId,
             damagedId: goliathId,
             damageAmount: damageAmount(3),
-            reactionSpellTargetFacts: [
-              {
-                kind: "attackTargetDistance",
-                actorId: opponentId,
-                targetId: goliathId,
-                distanceFeet: movementFeet(5),
-              },
-            ],
+            reactionSpellTargetFacts: distanceOfHit,
           },
         ],
         objectDamages: [],
