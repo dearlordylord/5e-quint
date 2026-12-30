@@ -8,6 +8,7 @@ import {
   type Rules,
   type World,
 } from "../ordered-hit/core";
+import { hellishRebuke } from "../ordered-hit/rules";
 
 const initial: World = {
   creatures: {
@@ -69,9 +70,75 @@ assert.throws(
   { message: "Repeated damage: Spark" },
 );
 assert.deepEqual(offered, ["Spark attack", "Spark damage Cold"]);
-console.log("New Ray, same label as Spark: Repeated damage: Spark (required 14 HP)");
+console.log(
+  "New Ray, same label as Spark: Repeated damage: Spark (required 14 HP)",
+);
 
-const control = run(resolveAttack(ray, [], (hit) => hit), restored, answers);
+const control = run(
+  resolveAttack(ray, [], (hit) => hit),
+  restored,
+  answers,
+);
 assert.equal(control.result?.total, 16);
 assert.equal(control.world.creatures.target.hp, 14);
 console.log("New Ray, different label: hit 16 vs AC 15, 14 HP");
+
+const rebukeQuestion = "Spark Hellish Rebuke?";
+const responder: World = {
+  ...initial,
+  creatures: {
+    ...initial.creatures,
+    target: { ...initial.creatures.target, reaction: true, slot: true },
+  },
+};
+const responses = { rules: [hellishRebuke("target")] };
+let paused: World | undefined;
+assert.throws(
+  () =>
+    run(applyDamage(spark), responder, [], {
+      ...responses,
+      observeQuestion(_question, world) {
+        paused = JSON.parse(JSON.stringify(world));
+      },
+    }),
+  { message: `Missing answer: ${rebukeQuestion}` },
+);
+assert(paused);
+const savedAtQuestion = paused;
+assert.equal(savedAtQuestion.creatures.target.hp, 18);
+assert.throws(
+  () => run(applyDamage(spark), savedAtQuestion, [false], responses),
+  { message: "Repeated damage: Spark" },
+);
+console.log("Pause at Rebuke, same label: refused, the owed question is lost");
+const renamedAtQuestion = run(
+  applyDamage(renamedSpark),
+  savedAtQuestion,
+  [false],
+  responses,
+);
+assert.equal(renamedAtQuestion.world.creatures.target.hp, 14);
+console.log(
+  "Pause at Rebuke, renamed: question returns at 14 HP (required 18)",
+);
+
+function* parent() {
+  yield* applyDamage(spark);
+  yield* resolveAttack({ ...ray, id: spark.id }, [], (hit) => hit);
+}
+assert.throws(() => run(parent(), initial, answers), {
+  message: "Repeated damage: Spark",
+});
+console.log(
+  "Spark then same-label Ray in one parent: refused (required 14 HP)",
+);
+
+const answered = run(applyDamage(spark), responder, [false], responses);
+const answeredTwice = run(
+  applyDamage(renamedSpark),
+  answered.world,
+  [false],
+  responses,
+);
+assert.equal(answeredTwice.world.creatures.target.hp, 14);
+console.log("Same answer delivered again after a rename: 14 HP (required 18)");
