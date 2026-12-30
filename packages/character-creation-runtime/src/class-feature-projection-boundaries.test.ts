@@ -215,7 +215,7 @@ describe("class-feature projection boundaries", () => {
     });
     const loadoutSelection = {
       kind: "loadout",
-      source: loadoutSource(authoredUnitId("weapon_longsword"), "weapon"),
+      source: loadoutSource("weapon"),
       options: [option],
     } as const satisfies CharacterChoiceSelection;
 

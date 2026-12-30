@@ -93,8 +93,9 @@ function goliath(
         })),
       },
       // The package's Javelins are in hand, not its Flail.
-      selectLoadout: (source) =>
-        source.slot !== "weapon" || source.equipmentUnitId === "weapon_javelin",
+      loadoutOptionIds: {
+        weapon: creationChoiceOptionId("weapon_javelin:one_handed"),
+      },
     }),
     unitLibrary,
   });

@@ -170,9 +170,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -395,9 +395,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -594,9 +594,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -799,9 +799,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -1001,9 +1001,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -1220,9 +1220,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -1448,9 +1448,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -1685,9 +1685,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -1948,9 +1948,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ],
@@ -2192,9 +2192,9 @@
             [
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "optionIds": [
-                  "wielded_one_handed"
+                  "weapon_longsword:one_handed"
                 ]
               }
             ]
@@ -7473,6 +7473,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -7693,6 +7722,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -7892,6 +7950,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -8122,6 +8209,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -8295,6 +8411,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -8375,6 +8520,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -8431,17 +8605,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -8450,10 +8619,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -14315,6 +14538,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -14535,6 +14787,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -14734,6 +15015,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -14964,6 +15274,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -15137,6 +15476,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -15217,6 +15585,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -15273,17 +15670,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -15292,10 +15684,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -20834,6 +21280,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21054,6 +21529,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21253,6 +21757,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21483,6 +22016,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21656,6 +22218,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21736,6 +22327,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -21792,17 +22412,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -21811,10 +22426,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -27525,6 +28194,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -27745,6 +28443,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -27944,6 +28671,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -28174,6 +28930,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -28347,6 +29132,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -28427,6 +29241,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -28483,17 +29326,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -28502,10 +29340,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -33909,6 +34801,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34129,6 +35050,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34328,6 +35278,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34558,6 +35537,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34731,6 +35739,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34811,6 +35848,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -34867,17 +35933,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -34886,10 +35947,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -40541,6 +41656,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -40761,6 +41905,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -40960,6 +42133,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -41190,6 +42392,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -41363,6 +42594,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -41443,6 +42703,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -41499,17 +42788,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -41518,10 +42802,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -47175,6 +48513,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -47395,6 +48762,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -47594,6 +48990,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -47824,6 +49249,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -47997,6 +49451,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -48077,6 +49560,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -48133,17 +49645,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -48152,10 +49659,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -53864,6 +55425,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54084,6 +55674,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54283,6 +55902,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54513,6 +56161,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54686,6 +56363,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54766,6 +56472,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -54822,17 +56557,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -54841,10 +56571,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -60633,6 +62417,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -60853,6 +62666,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -61052,6 +62894,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -61282,6 +63153,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -61455,6 +63355,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -61535,6 +63464,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -61591,17 +63549,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -61610,10 +63563,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }
@@ -67341,6 +69348,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -67561,6 +69597,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -67760,6 +69825,35 @@
                     "optionId": "cha"
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -67990,6 +70084,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -68163,6 +70286,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -68243,6 +70395,35 @@
                     }
                   }
                 ]
+              },
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
               }
             ]
           },
@@ -68299,17 +70480,12 @@
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "holes": [
+              },
               {
                 "kind": "choice",
-                "holeId": "cc:loadout-source:e:16:weapon_longsword:s:weapon",
+                "holeId": "cc:loadout-source:s:weapon",
                 "source": {
                   "tag": "loadout",
-                  "equipmentUnitId": "weapon_longsword",
                   "slot": "weapon"
                 },
                 "cardinality": {
@@ -68318,10 +70494,64 @@
                 },
                 "options": [
                   {
-                    "optionId": "wielded_one_handed",
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "holes": [
+              {
+                "kind": "choice",
+                "holeId": "cc:loadout-source:s:weapon",
+                "source": {
+                  "tag": "loadout",
+                  "slot": "weapon"
+                },
+                "cardinality": {
+                  "tag": "exactly",
+                  "count": 1
+                },
+                "options": [
+                  {
+                    "optionId": "weapon_longsword:one_handed",
                     "unitRef": {
                       "unitId": "weapon_longsword"
                     }
+                  },
+                  {
+                    "optionId": "weapon_longsword:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_longsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greataxe:two_handed",
+                    "unitRef": {
+                      "unitId": "weapon_greataxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_handaxe:one_handed",
+                    "unitRef": {
+                      "unitId": "weapon_handaxe"
+                    }
+                  },
+                  {
+                    "optionId": "none"
                   }
                 ]
               }

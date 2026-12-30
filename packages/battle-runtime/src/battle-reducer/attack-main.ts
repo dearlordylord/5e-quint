@@ -120,6 +120,7 @@ import {
 } from "./weapon-mastery-uses.ts";
 import {
   FOLLOW_UP_ATTACK_PROCEDURES,
+  NO_REACTION_WINDOWS,
   resolveTriggeredUseBodiesAfterAttackDamage,
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsAtPointIssue,
@@ -3831,16 +3832,18 @@ function resolvePrimaryAttackAfterDamage(input: {
  * hit offers among them. A follow-up attack's fills when the hit did not offer
  * it are refused first.
  */
-function resolveAttackHitUsesWithFollowUpAttacks(
+export function resolveAttackHitUsesWithFollowUpAttacks<
+  Window extends TriggeredUseReactionWindow = never,
+>(
   input: Omit<
-    Parameters<typeof resolveAttackHitUses>[0],
+    Parameters<typeof resolveAttackHitUses<Window>>[0],
     "followUpAttacks" | "attack"
   > & {
     readonly subject: BattleAttackHostSubject;
     readonly attack: BoundSupportedAttackActionOption;
     readonly fillSet: ParsedAttackFillSet;
   },
-): ReturnType<typeof resolveAttackHitUses> {
+): ReturnType<typeof resolveAttackHitUses<Window>> {
   const { subject, fillSet, ...uses } = input;
   const followUpAttacks = input.hit
     ? followUpAttackSelections({
@@ -3848,7 +3851,7 @@ function resolveAttackHitUsesWithFollowUpAttacks(
         // follow-up attack must not count on that piece.
         state: spendAmmunitionForAcceptedAttack({
           state: input.state,
-          actorId: subject.actorId,
+          actorId: followUpAttackerId(subject),
           attack: input.attack,
         }),
         subject,
@@ -3860,7 +3863,10 @@ function resolveAttackHitUsesWithFollowUpAttacks(
   return issue === null
     ? resolveAttackHitUses({
         ...uses,
-        followUpAttacks: followUpAttackOffers(followUpAttacks, subject.actorId),
+        followUpAttacks: followUpAttackOffers(
+          followUpAttacks,
+          followUpAttackerId(subject),
+        ),
       })
     : { tag: "invalid", message: issue };
 }
@@ -4122,9 +4128,17 @@ const NO_FOLLOW_UP_ATTACKS: FollowUpAttackSelections = {
 };
 
 /**
+ * Who makes a follow-up attack: the attacker of the attack it follows. A
+ * Reaction attack's subject names the creature whose turn it is as its actor.
+ */
+function followUpAttackerId(subject: BattleAttackHostSubject): CombatantId {
+  return subject.tag === "runtimeCommand" ? subject.reactorId : subject.actorId;
+}
+
+/**
  * The follow-up attacks a weapon attack's hit offers, which join the things
- * that happen at the hit: Cleave's and Horde Breaker's. A Reaction attack has
- * none after it. `state` has the hit's own ammunition already spent.
+ * that happen at the hit: Cleave's and Horde Breaker's. A Reaction attack
+ * offers only Cleave. `state` has the hit's own ammunition already spent.
  */
 function followUpAttackSelections(input: {
   readonly state: BattleState;
@@ -4132,23 +4146,30 @@ function followUpAttackSelections(input: {
   readonly firstTargetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
 }): FollowUpAttackSelections {
-  if (input.subject.tag === "runtimeCommand") return NO_FOLLOW_UP_ATTACKS;
   const grantedBy = attackGrantForHostSubject(input.subject);
+  const attackerId = followUpAttackerId(input.subject);
   return {
+    // equipment.md, Cleave: "You can make this extra attack only once per
+    // turn". It can follow a Reaction attack, on any turn.
     cleave: weaponMasteryCleaveSelection(
       input.state,
-      input.subject.actorId,
+      attackerId,
       input.firstTargetId,
       input.attack,
       grantedBy,
     ),
-    hordeBreaker: huntersPreyHordeBreakerSelection(
-      input.state,
-      input.subject.actorId,
-      input.firstTargetId,
-      input.attack,
-      grantedBy,
-    ),
+    // classes.md, Horde Breaker: "Once on each of your turns". A Reaction
+    // attack offers none, also one made on the attacker's own turn, as before.
+    hordeBreaker:
+      input.subject.tag === "runtimeCommand"
+        ? null
+        : huntersPreyHordeBreakerSelection(
+            input.state,
+            attackerId,
+            input.firstTargetId,
+            input.attack,
+            grantedBy,
+          ),
   };
 }
 
@@ -4221,7 +4242,7 @@ function cleaveMayFollowHordeBreaker(
     mastery.tag === "ok" &&
     weaponMasteryCleaveSelection(
       state,
-      subject.actorId,
+      followUpAttackerId(subject),
       target.value,
       mastery.attack,
       ADDITIONAL_WEAPON_ATTACK_GRANT,
@@ -4246,7 +4267,7 @@ function unofferedAdditionalWeaponAttackFillsIssue(
  * comes, and the things after it wait for it: when it stops for a question or
  * a Reaction, its own continuation carries them (`then`).
  */
-function resolveAttackHitWorkAfterDamage(input: {
+export function resolveAttackHitWorkAfterDamage(input: {
   readonly uses: Parameters<typeof weaponMasteryUsesAfterDamage>[0];
   /** The hit's facts the things after a follow-up attack read. */
   readonly hit: Omit<
@@ -4259,6 +4280,11 @@ function resolveAttackHitWorkAfterDamage(input: {
   >;
   /** The pushes of the hit's order before its damage. */
   readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
+  /**
+   * `false` for a Reaction attack's hit: its procedure opens no Reaction
+   * window at a step of its hit's order, as before the damage.
+   */
+  readonly stepReactionWindows?: false;
 }):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
@@ -4271,7 +4297,7 @@ function resolveAttackHitWorkAfterDamage(input: {
   // A step after the damage whose result can be reacted to opens its window
   // there (ASSUMPTIONS.md A90). Its continuation is the hit's work from the
   // step after it, as a Reaction to the damage resumes it.
-  const reactionWindows: TriggeredUseReactionWindows<
+  const stepReactionWindow: TriggeredUseReactionWindows<
     TriggeredUseReactionWindow
   > = (step) => {
     const result = hitOrderStepReactionWindow({
@@ -4298,6 +4324,10 @@ function resolveAttackHitWorkAfterDamage(input: {
     });
     return result === null ? null : { tag: "reactionWindow", result };
   };
+  const reactionWindows =
+    input.stepReactionWindows === false
+      ? NO_REACTION_WINDOWS
+      : stepReactionWindow;
   for (;;) {
     const ran = weaponMasteryUsesAfterDamage(uses, reactionWindows);
     if (ran.tag === "result") {
@@ -4454,6 +4484,11 @@ function resolveAttackHitUsesAfterDamageContinuation(
     hit,
     followUp,
     shovePushesBeforeDamage,
+    // A Reaction attack resumed after a Reaction to its damage opens none
+    // either (A90).
+    ...(followUp.subject.tag === "runtimeCommand"
+      ? { stepReactionWindows: false }
+      : {}),
   });
   return work.tag === "result"
     ? work.result
@@ -4562,7 +4597,7 @@ function resolveHordeBreakerDamageDealt(
   work: HordeBreakerAfterDamageWork,
 ) {
   const damage = work.hordeBreakerDamage;
-  const attacker = state.combatants.get(work.subject.actorId);
+  const attacker = state.combatants.get(followUpAttackerId(work.subject));
   const target = state.combatants.get(damage.targetId);
   const fills = attackTriggeredUseFills(work.fills);
   if (fills.tag === "invalid") return fills;
@@ -4621,7 +4656,7 @@ function startHordeBreakerCleave(
   const damage = work.hordeBreakerDamage;
   const cleave = weaponMasteryCleaveSelection(
     state,
-    work.subject.actorId,
+    followUpAttackerId(work.subject),
     damage.targetId,
     damage.attack,
     ADDITIONAL_WEAPON_ATTACK_GRANT,
@@ -4891,7 +4926,7 @@ function resumedAttackHitUsesAfterDamage(
           firstTargetId: input.firstTargetId,
           attack: input.attack,
         }),
-        input.subject.actorId,
+        followUpAttackerId(input.subject),
       ),
       hitEffectSpellUses: work.hitEffectSpellUses,
       hitSpellCastReactionFacts: fills.reactionFacts,
@@ -5727,7 +5762,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     input.targetAdmission.cover,
   );
   const criticalThreshold = criticalThresholdForAttack(
-    input.state.combatants.get(input.subject.actorId),
+    input.state.combatants.get(followUpAttackerId(input.subject)),
     input.attack,
   );
   const hits = (roll: BattleAttackRollResult) =>
@@ -5740,7 +5775,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
   const afterRoll = attackRollAfterRollDecisions({
     state: input.state,
     subject: input.subject,
-    attackerId: input.subject.actorId,
+    attackerId: followUpAttackerId(input.subject),
     attackRollHoleId: input.attackRollHole.holeId,
     attackRoll: attackRoll.value,
     requiredRollMode: attackRollRerollMode({
@@ -5969,7 +6004,7 @@ function resolveAdditionalWeaponAttackDamage(
   }
   const usedState = spendAdditionalWeaponAttack({
     state: input.state,
-    attackerId: input.subject.actorId,
+    attackerId: followUpAttackerId(input.subject),
     attack: input.attack,
     family: input.family,
   });
@@ -5987,7 +6022,7 @@ function resolveAdditionalWeaponAttackDamage(
         "vexProcedureRef",
         vexProcedureForWeaponAttack({
           state: usedState,
-          attackerId: input.subject.actorId,
+          attackerId: followUpAttackerId(input.subject),
           attack: input.attack,
           grantedBy: "additionalWeaponAttack",
         }),
@@ -6074,7 +6109,9 @@ function makeFollowUpAttack(
     input.fills,
     battleAttackHostParticipantId(input.subject),
     input.state,
-    false,
+    // A Reaction attack's own roll says whether its target is an enemy, for
+    // example while its attacker rages. That attack has checked it.
+    input.subject.tag === "runtimeCommand",
     procedure === "huntersPreyHordeBreaker"
       ? { hordeBreakerTacticalMasterAllowed: true }
       : undefined,
@@ -6143,7 +6180,7 @@ function followUpAttackWardPreparation(input: {
     state: followUp.state,
     subject: followUp.subject,
     procedureRef: followUp.subject.procedureRef,
-    attackerId: followUp.subject.actorId,
+    attackerId: followUpAttackerId(followUp.subject),
     targetHole: input.targetHole,
     targetFill: input.targetFill,
     fills: followUp.fills,
@@ -6153,7 +6190,7 @@ function followUpAttackWardPreparation(input: {
     tag: "ok",
     state: recordAdditionalWeaponAttackUsed(
       followUp.state,
-      followUp.subject.actorId,
+      followUpAttackerId(followUp.subject),
       input.family,
     ),
   };
@@ -6279,7 +6316,7 @@ function followUpAttackRolled(
   prepared: FollowUpAttackPrepared,
 ): FollowUpAttackRolled | Extract<FollowUpAttackOutcome, { tag: "result" }> {
   const { attackRoll, secondTargetId } = prepared;
-  const attackerId = input.subject.actorId;
+  const attackerId = followUpAttackerId(input.subject);
   const missToHitReplacement = selectedAttackRollMissToHitReplacement({
     state: input.state,
     subject: input.subject,
@@ -6358,7 +6395,7 @@ function followUpAttackDamageRiders(
   prepared: FollowUpAttackPrepared,
   rolled: FollowUpAttackRolled,
 ): FollowUpAttackRiders | Extract<FollowUpAttackOutcome, { tag: "result" }> {
-  const attackerId = input.subject.actorId;
+  const attackerId = followUpAttackerId(input.subject);
   const attacker = rolled.state.combatants.get(attackerId);
   const decisions = hitDamageDecisions({
     resolution: input,
@@ -6390,7 +6427,7 @@ function followUpAttackDamageRiders(
     spellWeapon: rolled.hit
       ? activeSpellWeaponDamageRiders(
           rolled.state,
-          input.subject.actorId,
+          followUpAttackerId(input.subject),
           prepared.attack,
           CREATURE_ATTACK_TARGET,
           ADDITIONAL_WEAPON_ATTACK_GRANT,
@@ -6422,7 +6459,7 @@ function followUpAttackDuplicateHit(
 ): FollowUpAttackOutcome | null {
   const { input, procedure, prepared, rolled } = stage;
   const { family } = prepared;
-  const attackerId = input.subject.actorId;
+  const attackerId = followUpAttackerId(input.subject);
   const attackRollHoleId = prepared.attackRoll.fill.holeId;
   const duplicate = weaponAttackDuplicateHit({
     resolution: input,
@@ -6477,20 +6514,20 @@ function followUpAttackHitReactionWindow(
       trigger: "attackHit",
       attackRollHoleId: prepared.attackRoll.fill.holeId,
       attackRollDependentFillHoleIds: [],
-      attackerId: input.subject.actorId,
+      attackerId: followUpAttackerId(input.subject),
       targetId: prepared.secondTargetId,
       attackRoll: prepared.attackRoll.attackRoll,
       attackKind: attackKindForDeflectRedirect(prepared.attack),
       attackOutcomeFacts: attackOutcomeFactsForAttack(
         rolled.state,
-        input.subject.actorId,
+        followUpAttackerId(input.subject),
         prepared.attack,
         CREATURE_ATTACK_TARGET,
         ADDITIONAL_WEAPON_ATTACK_GRANT,
       ),
       damageTypes: prospectiveAttackDamageTypes(
         rolled.state,
-        rolled.state.combatants.get(input.subject.actorId),
+        rolled.state.combatants.get(followUpAttackerId(input.subject)),
         prepared.attack,
         rolled.critical,
         prepared.attackRoll.attackRoll,
@@ -6554,7 +6591,7 @@ function resolveCleaveHitUsesAndMiss(
     state: rolled.state,
     subject: input.subject,
     invalidFillState: input.state,
-    actorId: input.subject.actorId,
+    actorId: followUpAttackerId(input.subject),
     targetId: prepared.secondTargetId,
     attackRollHoleId: prepared.attackRoll.fill.holeId,
     hit: rolled.hit,
@@ -6563,7 +6600,7 @@ function resolveCleaveHitUsesAndMiss(
     damageRiders: stage.riders.eligible,
     meleeHit: weaponAttackMeleeHit({
       attack: prepared.attack,
-      attackerId: input.subject.actorId,
+      attackerId: followUpAttackerId(input.subject),
       targetId: prepared.secondTargetId,
       targetSpatialFacts: prepared.targetFacts,
     }),
@@ -6605,7 +6642,9 @@ function resolveHordeBreakerHitUsesAndMiss(
       result: invalidResult(input.state, "invalidFill", cleaveIssue),
     };
   }
-  const attacker = rolled.state.combatants.get(input.subject.actorId);
+  const attacker = rolled.state.combatants.get(
+    followUpAttackerId(input.subject),
+  );
   const target = rolled.state.combatants.get(prepared.secondTargetId);
   if (attacker === undefined || target === undefined) {
     return {
@@ -6679,7 +6718,9 @@ function resolveFollowUpAttackMiss(
   stage: FollowUpAttackStage,
 ): ReturnType<typeof resolveMissedAdditionalWeaponAttack> {
   const { input, prepared, rolled } = stage;
-  const attacker = rolled.state.combatants.get(input.subject.actorId);
+  const attacker = rolled.state.combatants.get(
+    followUpAttackerId(input.subject),
+  );
   if (attacker === undefined) {
     return {
       tag: "result",
@@ -6708,7 +6749,7 @@ function resolveFollowUpAttackMiss(
     return resolveMissedAdditionalWeaponAttack({
       state: rolled.state,
       invalidFillState: input.state,
-      attackerId: input.subject.actorId,
+      attackerId: followUpAttackerId(input.subject),
       attack: prepared.attack,
       hit: rolled.hit,
       family: prepared.family,
@@ -6786,7 +6827,7 @@ function followUpAttackDamageRoll(
   const fixedDamage = eligibleFixedHitDamage({
     baseDamage: fixedAttackDamageByTypeEntries(
       rolled.state,
-      rolled.state.combatants.get(input.subject.actorId),
+      rolled.state.combatants.get(followUpAttackerId(input.subject)),
       prepared.attack,
       prepared.attackRoll.attackRoll,
     ),
@@ -6820,7 +6861,7 @@ function followUpAttackDamageRoll(
   const damageDieFloorChoiceProcedureRefs =
     eligibleAttackDamageDieFloorProcedureRefs(
       rolled.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       prepared.attack,
       input.subject.procedureRef,
     );
@@ -6937,7 +6978,9 @@ function followUpAttackDamageEvent(
       ),
     };
   }
-  const damageSource = rolled.state.combatants.get(input.subject.actorId);
+  const damageSource = rolled.state.combatants.get(
+    followUpAttackerId(input.subject),
+  );
   const damageByType = damageAmountByTypeEntriesToMap(
     attackDamageByTypeEntries(
       rolled.state,
@@ -7120,7 +7163,7 @@ function resolveFollowUpAttackDamageDealt(
     damageDispositionHole: followUpAttackDamageDispositionHole(procedure, {
       state: rolled.state,
       attack: prepared.attack,
-      attackerId: input.subject.actorId,
+      attackerId: followUpAttackerId(input.subject),
       target: prepared.secondTarget,
       damageAmount: attackDamageEventAmountForTarget(
         rolled.state,
@@ -7251,7 +7294,7 @@ function prepareWeaponMasteryCleaveAttack(
     fills: weaponMasteryCleaveAdditionalWeaponAttackFills(input.fillSet),
     selection: weaponMasteryCleaveSelection(
       input.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       input.firstTargetId,
       input.attack,
       attackGrantForHostSubject(input.subject),
@@ -7269,7 +7312,7 @@ function prepareWeaponMasteryCleaveAttack(
     cleaveAttack,
     weaponMasteryCleaveTargetHole(
       input.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       input.firstTargetId,
       cleaveAttack,
     ),
@@ -7285,7 +7328,7 @@ function prepareWeaponMasteryCleaveAttack(
     additionalWeaponAttackTargetSpatialFacts(targetFill);
   const targetAdmission = weaponMasteryCleaveTargetAdmission({
     state: input.state,
-    attackerId: input.subject.actorId,
+    attackerId: followUpAttackerId(input.subject),
     firstTargetId: input.firstTargetId,
     secondTarget: input.state.combatants.get(secondTargetId),
     attack: cleaveAttack,
@@ -7311,7 +7354,7 @@ function prepareWeaponMasteryCleaveAttack(
   const secondTarget = targetAdmission.target;
   const cleaveRollMode = qualifiedAttackRollMode(
     input.state,
-    input.subject.actorId,
+    followUpAttackerId(input.subject),
     secondTarget,
     cleaveAttack,
     cleaveTargetFacts,
@@ -7335,7 +7378,7 @@ function prepareWeaponMasteryCleaveAttack(
     targetAdmission,
     attackRollHole: weaponMasteryCleaveAttackRollHole(
       input.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       cleaveAttack,
       cleaveRollMode,
     ),
@@ -7375,7 +7418,7 @@ function primaryAttackDamageDisposition(
     : ({ kind: "ordinaryDamage" } as const);
 }
 
-function attackFollowUpFillsAfterPrimaryDamage(
+export function attackFollowUpFillsAfterPrimaryDamage(
   fills: readonly BattleFill[],
 ): readonly BattleFill[] {
   const primaryConcentrationSavingThrows =
@@ -7427,7 +7470,7 @@ function primaryAttackConcentrationSavingThrows(
   );
 }
 
-function primaryAttackFills(
+export function primaryAttackFills(
   fills: readonly BattleFill[],
 ): readonly BattleFill[] {
   const cleaveStartIndex = fills.findIndex(
@@ -7461,7 +7504,7 @@ function resolveHuntersPreyHordeBreakerDecision(
     fills: huntersPreyHordeBreakerAdditionalWeaponAttackFills(input.fillSet),
     selection: huntersPreyHordeBreakerSelection(
       input.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       input.firstTargetId,
       input.attack,
       attackGrantForHostSubject(input.subject),
@@ -7483,7 +7526,10 @@ function hordeBreakerWeaponBeforeMastery(
   if (replacement === undefined || replacement.value === "decline")
     return primaryAttack;
   const selection = attackExecutionSelectionForOption(primaryAttack);
-  return attackActionOptionsForActor(input.state, input.subject.actorId).find(
+  return attackActionOptionsForActor(
+    input.state,
+    followUpAttackerId(input.subject),
+  ).find(
     (candidate): candidate is typeof primaryAttack =>
       candidate.kind === "weapon" &&
       candidate.weaponObjectId === primaryAttack.weaponObjectId &&
@@ -7517,7 +7563,7 @@ function hordeBreakerAttackMastery(
   const decision = input.fillSet.hordeBreakerTacticalMasterReplacementDecision;
   const hole = tacticalMasterReplacementDecisionHole(
     input.state,
-    input.subject.actorId,
+    followUpAttackerId(input.subject),
     attack,
     ADDITIONAL_WEAPON_ATTACK_GRANT,
     {
@@ -7542,7 +7588,7 @@ function hordeBreakerAttackMastery(
   }
   const selection = tacticalMasterAttackWithReplacement({
     state: input.state,
-    attackerId: input.subject.actorId,
+    attackerId: followUpAttackerId(input.subject),
     attack,
     grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
     decision,
@@ -7575,7 +7621,7 @@ function hordeBreakerTargetQuestion(
               attack,
               huntersPreyHordeBreakerTargetHole(
                 input.state,
-                input.subject.actorId,
+                followUpAttackerId(input.subject),
                 input.firstTargetId,
                 procedureRef,
                 attack,
@@ -7599,7 +7645,7 @@ const withDamageTakenReactionRequests = (
 ): BattleTargetChoiceHole => ({
   ...hole,
   ...attackDamageTakenReactionRequestsField(state, {
-    attackerId: subject.actorId,
+    attackerId: followUpAttackerId(subject),
     targetIds: hole.choices,
     isMelee: attackTargetConstraint(attack).kind === "meleeReach",
   }),
@@ -7652,7 +7698,7 @@ function hordeBreakerWardThenMastery({
       originalFollowUpAttack,
       huntersPreyHordeBreakerTargetHole(
         input.state,
-        input.subject.actorId,
+        followUpAttackerId(input.subject),
         input.firstTargetId,
         decision.family.procedureRef,
         originalFollowUpAttack,
@@ -7689,7 +7735,7 @@ function prepareHuntersPreyHordeBreakerAttack(
   const targetFacts = additionalWeaponAttackTargetSpatialFacts(targetFill);
   const targetAdmission = huntersPreyHordeBreakerTargetAdmission({
     state: input.state,
-    attackerId: input.subject.actorId,
+    attackerId: followUpAttackerId(input.subject),
     sourceProcedureRef: procedureRef,
     firstTargetId: input.firstTargetId,
     secondTarget: input.state.combatants.get(secondTargetId),
@@ -7704,7 +7750,7 @@ function prepareHuntersPreyHordeBreakerAttack(
         "invalidFill",
         hordeBreakerTargetRefusal(
           input.state,
-          input.subject.actorId,
+          followUpAttackerId(input.subject),
           secondTargetId,
           originalFollowUpAttack,
           targetFacts,
@@ -7726,7 +7772,7 @@ function prepareHuntersPreyHordeBreakerAttack(
   const secondTarget = targetAdmission.target;
   const hordeBreakerRollMode = qualifiedAttackRollMode(
     input.state,
-    input.subject.actorId,
+    followUpAttackerId(input.subject),
     secondTarget,
     hordeBreakerAttack,
     targetFacts,
@@ -7754,7 +7800,7 @@ function prepareHuntersPreyHordeBreakerAttack(
     targetAdmission,
     attackRollHole: huntersPreyHordeBreakerAttackRollHole(
       input.state,
-      input.subject.actorId,
+      followUpAttackerId(input.subject),
       hordeBreakerAttack,
       hordeBreakerRollMode,
     ),

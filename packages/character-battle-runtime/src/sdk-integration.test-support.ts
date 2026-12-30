@@ -788,34 +788,18 @@ function fighterChoicePreference(
   }
 
   if (source.tag === "loadout") {
-    if (
-      source.equipmentUnitId === "armor_chain_mail" &&
-      source.slot === "armor"
-    ) {
-      return {
-        kind: "specific",
-        optionIds: [creationChoiceOptionId("worn")],
-      };
-    }
-    if (
-      source.equipmentUnitId === "equipment_shield" &&
-      source.slot === "shield"
-    ) {
-      return {
-        kind: "specific",
-        optionIds: [creationChoiceOptionId("wielded")],
-      };
-    }
-    if (
-      source.equipmentUnitId === "weapon_longsword" &&
-      source.slot === "weapon"
-    ) {
-      return {
-        kind: "specific",
-        optionIds: [creationChoiceOptionId("wielded_one_handed")],
-      };
-    }
-    return undefined;
+    return {
+      kind: "specific",
+      optionIds: [
+        creationChoiceOptionId(
+          {
+            armor: "armor_chain_mail",
+            shield: "equipment_shield",
+            weapon: "weapon_longsword:one_handed",
+          }[source.slot],
+        ),
+      ],
+    };
   }
 
   const optionIds = fighterUnitChoicePreferredOptionIds(

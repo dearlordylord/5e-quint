@@ -24,6 +24,7 @@ import {
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
 import { invocationsMissingRequiredInvocation } from "./eldritch-invocations.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
+import { twoHandedWeaponBesideShield } from "./loadout-options.ts";
 import {
   parseBackgroundAbilityScoreIncreaseOptionId,
   selectedChoiceOption,
@@ -1003,21 +1004,11 @@ function acceptedLoadoutFill(
   /* v8 ignore start -- @preserve -- Validation already admitted this option id from this exact loadout hole. */
   if (Result.isFailure(option)) return applyCreationFillIssue(option.failure);
   /* v8 ignore stop -- @preserve */
-  const selectedOption = selectedLoadoutChoiceOption(
-    choiceFill.success.hole.source,
-    option.success,
-    singleFill.success,
-    fillIndex,
-  );
-  /* v8 ignore start -- @preserve -- Validation already matched the loadout option's Unit reference to this loadout source. */
-  return Result.isFailure(selectedOption)
-    ? applyCreationFillIssue(selectedOption.failure)
-    : Result.succeed({
-        hole: choiceFill.success.hole,
-        fill: singleFill.success,
-        selectedOption: selectedOption.success,
-      });
-  /* v8 ignore stop -- @preserve */
+  return Result.succeed({
+    hole: choiceFill.success.hole,
+    fill: singleFill.success,
+    selectedOption: { optionId: option.success.optionId },
+  });
 }
 
 function acceptedDraftChoiceFillForHole(
@@ -1202,20 +1193,33 @@ export function applyLoadoutFill(
   acceptedFill: AcceptedLoadoutFill,
   fillIndex: FillIndex,
 ): ApplyCreationFillResult<CharacterDraftSelections> {
-  if (
-    selections.choices.some(
-      (selection) =>
-        selection.kind === "loadout" &&
-        selection.source.slot === acceptedFill.hole.source.slot,
-    )
-  ) {
-    return Result.fail(
-      loadoutSlotAnsweredIssue(
-        acceptedFill.fill,
-        fillIndex,
-        acceptedFill.hole.source.slot,
-      ),
-    );
+  const twoHandedWeapon = twoHandedWeaponBesideShield([
+    ...selections.choices.flatMap((selection) =>
+      selection.kind === "loadout"
+        ? [
+            {
+              slot: selection.source.slot,
+              optionId: selection.options[0].optionId,
+            },
+          ]
+        : [],
+    ),
+    {
+      slot: acceptedFill.hole.source.slot,
+      optionId: acceptedFill.selectedOption.optionId,
+    },
+  ]);
+  if (twoHandedWeapon !== undefined) {
+    return Result.fail({
+      tag: "illegalFill",
+      holeId: acceptedFill.fill.holeId,
+      fillIndex,
+      code: "invalidChoice",
+      message:
+        acceptedFill.hole.source.slot === "shield"
+          ? 'A weapon held two-handed leaves no hand for a Shield. Answer the Shield question with "none".'
+          : 'A two-handed grip leaves no hand for the Shield. Answer the weapon question with a one-handed option or "none".',
+    });
   }
 
   return Result.succeed({
@@ -1229,21 +1233,6 @@ export function applyLoadoutFill(
       },
     ],
   });
-}
-
-function selectedLoadoutChoiceOption(
-  source: LoadoutSource,
-  option: CreationChoiceOption,
-  fill: ChoiceFill,
-  fillIndex: FillIndex,
-): ApplyCreationFillResult<LoadoutSelectedChoiceOption> {
-  /* v8 ignore start -- @preserve -- The selected option came from this loadout hole, whose Unit reference equals its source equipment id. */
-  return option.unitRef?.unitId !== source.equipmentUnitId
-    ? Result.fail(invalidChoiceIssue(fill, fillIndex, option.optionId))
-    : Result.succeed({
-        optionId: option.optionId,
-      });
-  /* v8 ignore stop -- @preserve */
 }
 
 function selectedUnitIds(
@@ -1517,18 +1506,6 @@ export function duplicateFillIssue(
     fillIndex,
     code: "duplicateFill",
     message: `Duplicate fill for character creation hole: ${fill.holeId}`,
-  };
-}
-
-/** Two owned items can each have a loadout question for one slot, and the slot takes one answer. */
-function loadoutSlotAnsweredIssue(
-  fill: CreationFill,
-  fillIndex: FillIndex,
-  slot: string,
-): CreationFillIssue {
-  return {
-    ...duplicateFillIssue(fill, fillIndex),
-    message: `The ${slot} slot already has a loadout answer. Answer one loadout question for each slot: the others close.`,
   };
 }
 

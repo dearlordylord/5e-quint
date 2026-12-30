@@ -186,7 +186,12 @@ module characterCreationRuntimeMbt {
 
   action doFillManifestPurchase =
     all {
-      openHoles == Set(HEquipmentPurchase),
+      // A background item bundle brings weapons, so its weapon question can be
+      // open beside the purchase.
+      or {
+        openHoles == Set(HEquipmentPurchase),
+        openHoles == Set(HEquipmentPurchase, HLoadoutWeapon),
+      },
       recordResult(fillCreationHoles(draft, draft.revision, manifestPurchaseFills)),
     }
 
@@ -206,6 +211,16 @@ module characterCreationRuntimeMbt {
     all {
       openHoles == Set(HLoadoutArmor, HLoadoutWeapon),
       recordResult(fillCreationHoles(draft, draft.revision, mixedPositiveCurrencyManifestLoadoutFills)),
+    }
+
+  action doRejectTwoHandedWeaponBesideShield =
+    all {
+      openHoles == Set(HLoadoutArmor, HLoadoutShield, HLoadoutWeapon),
+      recordResult(fillCreationHoles(draft, draft.revision, [
+        FChoice({ hole: HLoadoutArmor, options: [OLoadoutWorn] }),
+        FChoice({ hole: HLoadoutShield, options: [OLoadoutWielded] }),
+        FChoice({ hole: HLoadoutWeapon, options: [OLoadoutWieldedTwoHanded] }),
+      ])),
     }
 
   action doRejectStaleInitialManifest =
@@ -283,6 +298,7 @@ module characterCreationRuntimeMbt {
     doFillMixedPositiveCurrencyManifestPurchase,
     doFillManifestLoadout,
     doFillMixedPositiveCurrencyManifestLoadout,
+    doRejectTwoHandedWeaponBesideShield,
     doRejectStaleInitialManifest,
     doRejectDuplicateLanguage,
     doRejectDuplicateFill,
@@ -324,7 +340,9 @@ module characterCreationRuntimeMbt {
       and (hasEquipmentPurchase(draft) implies hasPositiveCurrencyEquipmentPath(draft))
       and (draft.loadoutArmor implies draft.purchasedArmor or classEquipmentHasBundleArmor(draft))
       and (draft.loadoutShield implies draft.purchasedShield)
-      and (draft.loadoutWeapon implies draft.purchasedWeapon or classEquipmentHasBundleWeapon(draft))
+      and (draft.loadoutWeapon implies ownsWeapon(draft))
+      and (draft.loadoutWeaponTwoHanded implies draft.loadoutWeapon)
+      and not(draft.loadoutShield and draft.loadoutWeaponTwoHanded)
 
   pure def draftReadyFieldsHold(draft: Draft): bool =
     hasProgression(draft)
@@ -348,7 +366,7 @@ module characterCreationRuntimeMbt {
         or (hasEquipmentPurchase(draft)
           and (not(draft.purchasedArmor) or draft.loadoutArmor)
           and (not(draft.purchasedShield) or draft.loadoutShield)
-          and (not(draft.purchasedWeapon) or draft.loadoutWeapon))
+          and (not(ownsWeapon(draft)) or draft.loadoutWeapon))
       )
 
   val invariant =

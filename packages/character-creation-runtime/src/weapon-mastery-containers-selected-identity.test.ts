@@ -45,10 +45,7 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import { progressionClassPath } from "./character-progression-types.ts";
-import {
-  oneLoadoutQuestionPerSlot,
-  progressionFill,
-} from "./supported-progression-fill.test-support.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 
@@ -435,7 +432,7 @@ function completeSupportedWeaponMasteryDraft(
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: oneLoadoutQuestionPerSlot(holes).map((hole) =>
+        fills: holes.map((hole) =>
           supportProfileFillForHole({
             hole,
             progression,
