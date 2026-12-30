@@ -1918,6 +1918,12 @@
   each creature's damage in turn. The first question also asks which creatures
   could take a Reaction to the damage (`damageTakenReactionRequests`). The
   Character Sheet keeps the beads that are left (ASSUMPTIONS A169).
+- Breaking: Cloud's Jaunt runs in battle. A Goliath that chose it is offered a
+  Bonus Action teleport while it has a Giant Ancestry use left
+  (ASSUMPTIONS A225). The new kind `giantAncestryTeleport` joins the battle
+  support profiles, the feature's procedure executions and the act bindings.
+  `giantAncestryBenefitBattleRun` returns `teleport` for it, and `notRunYet` is
+  gone.
 - The Javelin of Lightning is published, as a magic template variant of the
   Javelin: own it as `main:weapon_javelin+magic_item_javelin_of_lightning`. Its
   attacks offer Lightning beside Piercing as their `attackDamageType`. While an
@@ -1930,9 +1936,10 @@
   have spent a use that returns at dawn. Settling a battle records the bolts it
   spent, and `applyCharacterSheetWeaponDawnReset` gives them back for an
   identified dawn, once for each dawn. So do `characterSheetAtDawn` and
-  `passDawn`, without a roll. Their `recharged` list then has an entry of a second
-  shape for the weapon, `itemId` and `readyCopies`, beside the entries with
-  `instanceId`, `definitionId` and `remaining`.
+  `passDawn`, without a roll.
+- Breaking: the `recharged` list of `characterSheetAtDawn` and `passDawn` can
+  have an entry of a second shape for such a weapon, `itemId` and `readyCopies`,
+  beside the entries with `instanceId`, `definitionId` and `remaining`.
 - A character whose off hand names a copy of a weapon that is owned under its
   main-hand id no longer brings one copy too many into battle.
 - Magic Resistance applies to a repeated save against a magical condition even
