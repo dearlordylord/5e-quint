@@ -127,14 +127,6 @@ function wizardVsWardedSkeletonBattle(): BattleRuntimeSession {
   return battleRuntimeSessionForTest({ ...baseSession, state });
 }
 
-function readiedSpellProcedureRef(state: BattleState) {
-  const readied = state.readiedSpells.get(wizardId);
-  if (readied === undefined) {
-    throw new Error("Expected the Wizard to hold a readied spell.");
-  }
-  return readied.procedureRef;
-}
-
 type MagicMissileAct = AvailableBattleAct & {
   readonly subject: Extract<BattleSubject, { readonly tag: "actionSpell" }>;
 };
