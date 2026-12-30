@@ -51,9 +51,11 @@ const FrontierSchema = Schema.Struct({
   choices: Schema.optionalKey(
     Schema.Array(
       Schema.Struct({
-        subject: Schema.Struct({
-          command: Schema.String,
-          procedureRef: Schema.String,
+        choice: Schema.Struct({
+          subject: Schema.Struct({
+            command: Schema.String,
+            procedureRef: Schema.String,
+          }),
         }),
       }),
     ),
@@ -183,11 +185,11 @@ const createTable = () => {
     decidesShield: (casts: boolean) => {
       const { decisionHole, choices = [] } = battle().frontier;
       const shield = choices.find(
-        (choice) => choice.subject.command === "castTriggeredReactionSpell",
+        ({ choice }) => choice.subject.command === "castTriggeredReactionSpell",
       );
       if (decisionHole === undefined || shield === undefined)
         throw new Error("Expected Shield.");
-      const { command: kind, procedureRef } = shield.subject;
+      const { command: kind, procedureRef } = shield.choice.subject;
       answers({
         kind: "interruptDecision",
         holeId: decisionHole.holeId,

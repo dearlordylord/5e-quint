@@ -11,6 +11,16 @@ identifies selected work and its next input; the checkpoint includes any
 committed Reaction effects. A stale or rejected fill can return a correlated
 request for recovery. A visible snapshot alone does not identify the continuation.
 
+Two attacks of one turn ask with the same hole ids, so a hole id does not say
+which question an answer is for. The transaction token does. A host that keeps an
+answer, retries it or takes it from another process must submit it with the
+session and token that asked, not with the ones it holds now: with the current
+token, the answer to the first attack's roll is taken for the second one's. The
+Runtime cannot see the mistake
+([test](src/transaction-token-names-question.test.ts)). The MCP tools hold the
+token themselves, so they show each question under an id that names its asking
+([question instance](../mcp/src/battle-question-instance.ts)).
+
 One [spell declaration](src/battle-reducer/spell-procedure-profiles/registry.ts)
 supplies admission and execution views. Deriving them from one declaration
 replaces wiring that agreed only on repeated procedure strings.

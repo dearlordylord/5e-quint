@@ -12,7 +12,8 @@ export const SURFACES = ["regular", "chatgpt"] as const;
 export type Surface = (typeof SURFACES)[number];
 
 const LOCAL_HOST = { tag: "localProcess" } as const;
-const SAVED_HOST = {
+/** Who plays the games that a server saves. */
+export const SAVED_HOST = {
   tag: "authenticated",
   principalId: Result.getOrThrow(decodePrincipalId("principal:saved-table")),
 } as const;
