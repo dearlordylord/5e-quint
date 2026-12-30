@@ -827,25 +827,40 @@ slot on a failing teleport.
 **Assumption:** When one damage asks several creatures for Concentration saves,
 the battle takes the saves in the order in which it deals the damage. For a
 spell that calls for a save, that is the order in which the table lists the
-targets' saves, so the person whose turn it is sets the order there. A save
-waits while an earlier save without an answer could change it, so the table
-sees which save comes first. A failed save ends that Concentration before the
-later saves, so a save after Bless has ended gets no d4, and a creature that
-has failed is not asked again in the same damage. A creature that the damage
-drops to 0 Hit Points loses Concentration and makes no save. If the creature
-has a way to avoid 0 Hit Points, the battle asks about it before any of the
-saves. A creature that could gain Temporary Hit Points as an earlier creature
-drops to 0 keeps its save.
+targets' saves. The person whose turn it is sets the order there, and the
+battle doesn't ask for it in another question.
+
+- A save waits while an earlier save without an answer could change it, so the
+  table sees which save comes first.
+- A failed save ends that Concentration, and all that ends with it, before the
+  later saves. A save after Bless has ended gets no d4. A creature that the end
+  of Haste leaves Incapacitated loses its own Concentration without a save. A
+  creature that has failed is not asked again in the same damage.
+- Every drop to 0 Hit Points comes before all of the saves, also the drop of a
+  creature that is listed later. A creature that its own damage, the damage it
+  shares (Warding Bond), or both drop to 0 loses Concentration and makes no
+  save, and its auras and its Warding Bond no longer help the others' saves.
+- If a creature has a way to avoid 0 Hit Points, the battle asks about it before
+  any of the saves.
+- A creature that could gain Temporary Hit Points as an earlier creature drops
+  to 0 keeps its save.
+- Damage shared through Warding Bond is dealt after the damage it comes from, so
+  the warded creature saves before the one that warded it.
 
 **Rules basis / gap:** `rules-glossary.md`, "Simultaneous Effects" lets the
 person whose turn it is order things that happen at the same time.
 `rules-glossary.md`, "Concentration" ends an effect when its creator loses
-Concentration, and `spells.md`, "Bless" adds the d4 only "before the spell
-ends". The battle doesn't ask for the order on its own; it uses the order of
-the listed saves and says so by asking one save at a time.
+Concentration, and ends the Concentration of a creature that is Incapacitated.
+`spells.md`, "Bless" adds the d4 only "before the spell ends", "Haste" leaves
+its target Incapacitated "When the spell ends", and "Warding Bond" ends "if you
+drop to 0 Hit Points". The rules don't say how a table states the order.
 
-**Implementation limit:** Only the damage of a spell as it is cast and its
-targets save (such as Fireball or Cone of Cold) asks this way. Later damage
-from a spell (such as Call Lightning's later strikes or Glyph of Warding),
-Dragon's Breath, monster area saves and other damage to several creatures at
-once still ask every save together.
+**Implementation limit:** Only the damage of a spell whose one saving throw
+halves or avoids it, dealt as the spell is cast (such as Fireball or Cone of
+Cold), follows all of this. The area of a magic item (such as the Necklace of
+Fireballs, A169) also asks one save at a time, and a failed save ends
+Concentration before the later ones. But it deals each creature's damage in
+turn, so a creature listed later drops only after the earlier saves. Ice Knife,
+Magic Missile, later damage from a spell (such as Call Lightning's later strikes
+or Glyph of Warding), Dragon's Breath, monster area saves and other damage to
+several creatures at once still ask every save together.

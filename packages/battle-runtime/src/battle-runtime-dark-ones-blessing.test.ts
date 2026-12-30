@@ -46,7 +46,7 @@ import {
 } from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
-import { orderedConcentrationSavingThrowHoles } from "./battle-reducer/damage-apply.ts";
+import { orderedConcentrationSavingThrowHoles } from "./battle-reducer/ordered-concentration-saves.ts";
 import type { BattleCreatureState } from "./index.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
 
@@ -733,8 +733,8 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         concentrating,
       ),
     };
-    const savers = (order: readonly BattleCreatureState[]) =>
-      orderedConcentrationSavingThrowHoles({
+    const savers = (order: readonly BattleCreatureState[]) => {
+      const saves = orderedConcentrationSavingThrowHoles({
         state,
         damages: order.map((target) => ({
           target,
@@ -743,9 +743,19 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         })),
         fills: [],
         damageDispositions: new Map(),
-      }).asked.map(({ combatantId }) => combatantId);
+        damageEventHoleId: holeId("damage"),
+        sharedDispositionFills: [],
+      });
+      if (saves.tag === "invalid") throw new Error(saves.message);
+      return saves.holes.map(({ kind, ...hole }) => [
+        kind,
+        "combatantId" in hole ? hole.combatantId : hole.targetId,
+      ]);
+    };
 
-    expect(savers([enemy, concentrating])).toEqual([warlockId]);
+    expect(savers([enemy, concentrating])).toEqual([
+      ["concentrationSavingThrow", warlockId],
+    ]);
     expect(savers([concentrating, enemy])).toEqual([]);
   });
 

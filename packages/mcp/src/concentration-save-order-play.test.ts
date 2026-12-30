@@ -140,29 +140,33 @@ const saves = (
     { isWaiting: () => false },
   );
 
-const concentrates = async (table: Table, id: string) =>
-  Schema.decodeUnknownSync(
-    Schema.Struct({
-      operation: Schema.Struct({
-        result: Schema.Struct({
-          envelope: Schema.Struct({
-            checkpoint: Schema.Struct({
-              combatants: Schema.Array(
-                Schema.Struct({
-                  combatantId: Schema.String,
-                  concentration: Schema.optionalKey(Schema.Unknown),
-                }),
-              ),
+/** Whether the battle shows the creature concentrating. */
+const concentrates = async (table: Table, id: string): Promise<boolean> => {
+  const { json } = await table.call("read_battle_state", {});
+  const { combatants } =
+    Schema.decodeUnknownSync(CheckpointSchema)(json).operation.result.envelope
+      .checkpoint;
+  const creature = combatants.find(({ combatantId }) => combatantId === id);
+  if (creature === undefined) throw new Error(`Expected ${id} in the battle.`);
+  return creature.concentrating;
+};
+
+const CheckpointSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        checkpoint: Schema.Struct({
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              concentrating: Schema.Boolean,
             }),
-          }),
+          ),
         }),
       }),
     }),
-  )(
-    (await table.call("read_battle_state", {})).json,
-  ).operation.result.envelope.checkpoint.combatants.find(
-    ({ combatantId }) => combatantId === id,
-  )?.concentration;
+  }),
+});
 
 /**
  * The Cleric blesses itself and the Wizard, the Wizard holds the Ogre, and the
@@ -204,7 +208,8 @@ describe.each(SURFACES)(
             { saver: CLERIC, blessDie: true },
             { saver: WIZARD, blessDie: false },
           ]);
-          expect(await concentrates(table, CLERIC)).toBeUndefined();
+          expect(await concentrates(table, CLERIC)).toBe(false);
+          expect(await concentrates(table, WIZARD)).toBe(true);
           await table.goesOn();
         },
       );
@@ -221,6 +226,7 @@ describe.each(SURFACES)(
             { saver: CLERIC, blessDie: true },
             { saver: WIZARD, blessDie: true },
           ]);
+          expect(await concentrates(table, CLERIC)).toBe(true);
           await table.goesOn();
         },
       );
@@ -234,7 +240,8 @@ describe.each(SURFACES)(
           const asked: Asked[] = [];
           await fireballOnBoth(table, [dealsOrdinaryDamage, saves({}, asked)]);
           expect(asked).toEqual([{ saver: WIZARD, blessDie: false }]);
-          expect(await concentrates(table, CLERIC)).toBeUndefined();
+          expect(await concentrates(table, CLERIC)).toBe(false);
+          expect(await concentrates(table, WIZARD)).toBe(true);
           await table.goesOn();
         },
       );

@@ -13,12 +13,19 @@ import {
   askedHole,
   begun,
   commandAct,
+  onlyHole,
   openedPlay,
+  submitToBattle,
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
+  attackDamageDispositionFill,
   concentrationSavingThrowFill,
+  supportedBattleUnitRef,
+  testCharacterD20Statistics,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -30,9 +37,12 @@ import {
 import {
   blessUnitId,
   coneOfColdUnitId,
+  hasteUnitId,
+  orcRelentlessEnduranceUnitId,
   shieldOfFaithUnitId,
   spellCasterId,
   spellTargetId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
@@ -40,13 +50,20 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  knownWillingSpellTargetFill,
+  linkedDefenseResistanceDamageShareSpellTargetFill,
   maybeBonusSpellAct,
   maybeSpellAct,
+  singleTargetSavingThrowOutcomeFill,
   spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE } from "./unit-profile-admission.test-support.ts";
+import { bestowCurseUnitId } from "./bestow-curse.test-support.ts";
 
+const holyAuraUnitId = "holy_aura";
+const wardingBondUnitId = "warding_bond";
 const blessCaster = spellCasterId;
 const blessed = spellTargetId;
 const blaster = combatantId("cone-of-cold-blaster");
@@ -59,82 +76,105 @@ function offered(act: AvailableBattleAct | undefined): AvailableBattleAct {
 const endTurn = (play: BattlePlay) =>
   begun(play, offered(commandAct(play, "endTurn")));
 
-/**
- * The caster of Bless blesses itself and the other creature, and the other
- * concentrates on Shield of Faith. Then Cone of Cold deals both 16 damage.
- */
-function coneOfColdOnBoth(
-  blessCasterHitPoints: number,
-  order: readonly CombatantId[],
+type SpellBattleInput = Parameters<typeof spellBattle>[0];
+
+const third = combatantId("third-caster");
+const SLOTS: NonNullable<SpellBattleInput["spellSlots"]> = [
+  { spellLevel: 1, count: 1 },
+  { spellLevel: 2, count: 1 },
+  { spellLevel: 3, count: 1 },
+  { spellLevel: 5, count: 1 },
+  { spellLevel: 8, count: 1 },
+];
+
+/** Three casters, who act in this order, and then the one with Cone of Cold. */
+function castersBattle(
+  spells: {
+    readonly first: readonly string[];
+    readonly second: readonly string[];
+  },
+  more: SpellBattleInput = {},
 ): BattlePlay {
-  const opened = openedPlay(
+  const casting = (preparedIds: readonly string[]) =>
+    wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: preparedIds.map(spellRecord),
+      spellSlots: SLOTS,
+    });
+  return openedPlay(
     spellBattle({
-      preparedSpells: [spellRecord(blessUnitId)],
-      spellSlots: [{ spellLevel: 1, count: 2 }],
-      casterHp: blessCasterHitPoints,
+      preparedSpells: spells.first.map(spellRecord),
+      spellSlots: SLOTS,
+      casterHp: 60,
       casterMaxHp: 60,
       targetHp: 60,
       targetMaxHp: 60,
-      targetSpellcasting: wizardSpellcasting({
-        cantrips: [],
-        preparedSpells: [spellRecord(shieldOfFaithUnitId)],
-        spellSlots: [{ spellLevel: 1, count: 2 }],
-      }),
-      extraTargetIds: [blaster],
+      targetSpellcasting: casting(spells.second),
+      extraTargetIds: [third, blaster],
       extraTargetHp: 80,
       extraTargetMaxHp: 80,
-      extraTargetSpellcasting: wizardSpellcasting({
-        cantrips: [],
-        preparedSpells: [spellRecord(coneOfColdUnitId)],
-        spellSlots: [{ spellLevel: 5, count: 1 }],
-      }),
+      extraTargetSpellcasting: casting([shieldOfFaithUnitId, coneOfColdUnitId]),
+      ...more,
     }),
   );
-  const blessing = begun(
-    opened,
-    offered(maybeSpellAct({ session: opened.session, spellId: blessUnitId })),
-  );
-  const afterBless = endTurn(
-    answered(
-      blessing,
-      spellTargetListFill(
-        askedHole(blessing, "spellTargetList"),
-        blessCaster,
-        blessUnitId,
-        [blessCaster, blessed],
-      ),
+}
+
+const casts = (play: BattlePlay, spellId: string, slotLevel?: 2 | 3 | 5 | 8) =>
+  begun(
+    play,
+    offered(
+      maybeSpellAct({
+        session: play.session,
+        spellId,
+        ...(slotLevel === undefined ? {} : { slotLevel }),
+      }),
     ),
   );
+
+function blesses(
+  play: BattlePlay,
+  casterId: CombatantId,
+  targetIds: readonly CombatantId[],
+): BattlePlay {
+  const blessing = casts(play, blessUnitId);
+  return answered(
+    blessing,
+    spellTargetListFill(
+      askedHole(blessing, "spellTargetList"),
+      casterId,
+      blessUnitId,
+      targetIds,
+    ),
+  );
+}
+
+function shieldsItself(play: BattlePlay, casterId: CombatantId): BattlePlay {
   const shielding = begun(
-    afterBless,
+    play,
     offered(
       maybeBonusSpellAct({
-        session: afterBless.session,
+        session: play.session,
         spellId: shieldOfFaithUnitId,
       }),
     ),
   );
-  const afterShield = endTurn(
-    answered(
-      shielding,
-      spellTargetFill(
-        askedHole(shielding, "targetChoice"),
-        shieldOfFaithUnitId,
-        blessed,
-        blessed,
-      ),
+  return answered(
+    shielding,
+    spellTargetFill(
+      askedHole(shielding, "targetChoice"),
+      shieldOfFaithUnitId,
+      casterId,
+      casterId,
     ),
   );
-  const coning = begun(
-    afterShield,
-    offered(
-      maybeSpellAct({
-        session: afterShield.session,
-        spellId: coneOfColdUnitId,
-        slotLevel: 5,
-      }),
-    ),
-  );
+}
+
+/** Cone of Cold deals 16 damage to each, in this order. */
+function coneOfCold(
+  play: BattlePlay,
+  order: readonly CombatantId[],
+): BattlePlay {
+  const coning = casts(play, coneOfColdUnitId, 5);
   const saved = answered(coning, {
     kind: "savingThrowOutcome",
     holeId: askedHole(coning, "savingThrowOutcome").holeId,
@@ -155,6 +195,27 @@ function coneOfColdOnBoth(
   );
 }
 
+/**
+ * The caster of Bless blesses itself and the other creature, and the other
+ * concentrates on Shield of Faith. Then Cone of Cold catches both.
+ */
+function coneOfColdOnBoth(
+  blessCasterHitPoints: number,
+  order: readonly CombatantId[],
+): BattlePlay {
+  const opened = castersBattle(
+    { first: [blessUnitId], second: [shieldOfFaithUnitId] },
+    { casterHp: blessCasterHitPoints },
+  );
+  const afterBless = endTurn(
+    blesses(opened, blessCaster, [blessCaster, blessed]),
+  );
+  return coneOfCold(
+    endTurn(endTurn(shieldsItself(afterBless, blessed))),
+    order,
+  );
+}
+
 type ConcentrationHole = Extract<
   BattleHole,
   { readonly kind: "concentrationSavingThrow" }
@@ -169,8 +230,6 @@ function concentrationSaves(play: BattlePlay): readonly ConcentrationHole[] {
 }
 
 const isBlessDie = (bonus: ConcentrationHole["targetBonuses"][number]) =>
-  "sourceCombatantId" in bonus &&
-  bonus.sourceCombatantId === blessCaster &&
   "delta" in bonus &&
   JSON.stringify(bonus.delta) ===
     JSON.stringify({ dice: 1, dieSize: 4, sign: "+" });
@@ -252,4 +311,375 @@ describe("Concentration saves that one damage asks of two creatures", () => {
       expect(concentrates(done, blessCaster)).toBe(false);
     }
   });
+});
+
+/** The first hastes the second, who blesses the third, who concentrates too. */
+function hasteAndBless(hasteCasterHitPoints: number): BattlePlay {
+  const hasting = casts(
+    castersBattle(
+      { first: [hasteUnitId], second: [blessUnitId] },
+      { casterHp: hasteCasterHitPoints },
+    ),
+    hasteUnitId,
+    3,
+  );
+  const afterHaste = answered(
+    hasting,
+    knownWillingSpellTargetFill(
+      askedHole(hasting, "targetChoice"),
+      hasteUnitId,
+      spellCasterId,
+      spellTargetId,
+    ),
+  );
+  const afterBless = blesses(endTurn(afterHaste), spellTargetId, [third]);
+  return coneOfCold(endTurn(shieldsItself(endTurn(afterBless), third)), [
+    spellCasterId,
+    spellTargetId,
+    third,
+  ]);
+}
+
+// spells.md:3083: "When the spell ends, the target is Incapacitated";
+// rules-glossary.md:929: "Your Concentration is broken."
+describe("a Concentration save after Haste ends", () => {
+  it.each([
+    ["fails its save", 60],
+    ["drops to 0", 10],
+  ])(
+    "asks no save of the hasted Bless caster, and the next has no d4, once the caster of Haste %s",
+    (_how, hitPoints) => {
+      const struck = hasteAndBless(hitPoints);
+      const ended =
+        hitPoints === 60 ? save(struck, spellCasterId, false) : struck;
+      if (hitPoints === 60)
+        expect(asked(struck).map(({ saver }) => saver)).toEqual([
+          spellCasterId,
+        ]);
+      expect(asked(ended)).toEqual([{ saver: third, blessDie: false }]);
+
+      const done = save(ended, third, true);
+      expect(done.pending).toBeNull();
+      expect(concentrates(done, spellTargetId)).toBe(false);
+      expect(concentrates(done, third)).toBe(true);
+    },
+  );
+
+  it("asks the hasted Bless caster, and then the next with the d4, while Haste lasts", () => {
+    const kept = save(hasteAndBless(60), spellCasterId, true);
+    expect(asked(kept)).toEqual([{ saver: spellTargetId, blessDie: false }]);
+    expect(asked(save(kept, spellTargetId, true))).toEqual([
+      { saver: third, blessDie: true },
+    ]);
+  });
+});
+
+/**
+ * The first wards the second with Warding Bond, and a round later blesses both
+ * others, who then concentrate on Shield of Faith.
+ */
+function wardingBondAndBless(
+  casterHitPoints: number,
+  order: readonly CombatantId[],
+  more: SpellBattleInput = {},
+): BattlePlay {
+  const warding = casts(
+    castersBattle(
+      {
+        first: [blessUnitId, wardingBondUnitId],
+        second: [shieldOfFaithUnitId],
+      },
+      { casterHp: casterHitPoints, ...more },
+    ),
+    wardingBondUnitId,
+    2,
+  );
+  const warded = answered(
+    warding,
+    linkedDefenseResistanceDamageShareSpellTargetFill(
+      askedHole(warding, "targetChoice"),
+      wardingBondUnitId,
+      spellCasterId,
+      spellTargetId,
+    ),
+  );
+  const nextRound = endTurn(endTurn(endTurn(endTurn(warded))));
+  const afterBless = endTurn(
+    blesses(nextRound, spellCasterId, [spellTargetId, third]),
+  );
+  const afterShields = endTurn(
+    shieldsItself(endTurn(shieldsItself(afterBless, spellTargetId)), third),
+  );
+  return coneOfCold(afterShields, order);
+}
+
+const hitPoints = (play: BattlePlay, id: CombatantId) =>
+  Number(requireCombatant(play.session.state, id).hp);
+
+// spells.md, "Warding Bond": "each time it takes damage, you take the same
+// amount of damage. The spell ends if you drop to 0 Hit Points".
+describe("Concentration saves when the damage is shared through Warding Bond", () => {
+  it.each([
+    ["the shared damage alone", 5, [spellTargetId, third]],
+    [
+      "its own and the shared damage",
+      20,
+      [spellCasterId, spellTargetId, third],
+    ],
+    [
+      "the shared and its own damage",
+      20,
+      [spellTargetId, spellCasterId, third],
+    ],
+  ])(
+    "asks no save of a Bless caster that %s drops to 0, and the others have neither the d4 nor the bond's bonus",
+    (_what, casterHitPoints, order) => {
+      const struck = wardingBondAndBless(casterHitPoints, order);
+      expect(asked(struck)).toEqual([
+        { saver: spellTargetId, blessDie: false },
+        { saver: third, blessDie: false },
+      ]);
+      expect(saveOf(struck, spellTargetId).targetBonuses).toEqual([]);
+
+      const done = save(save(struck, spellTargetId, true), third, true);
+      expect(done.pending).toBeNull();
+      expect(hitPoints(done, spellCasterId)).toBe(0);
+      expect(concentrates(done, spellCasterId)).toBe(false);
+      expect(concentrates(done, spellTargetId)).toBe(true);
+    },
+  );
+
+  it("asks a Bless caster that the shared damage leaves standing", () => {
+    const struck = wardingBondAndBless(60, [spellTargetId, third]);
+    expect(asked(struck)).toEqual([
+      { saver: spellTargetId, blessDie: true },
+      { saver: spellCasterId, blessDie: false },
+    ]);
+    const failed = save(
+      save(struck, spellTargetId, true),
+      spellCasterId,
+      false,
+    );
+    expect(asked(failed)).toEqual([{ saver: third, blessDie: false }]);
+  });
+
+  // character-origins.md, "Relentless Endurance".
+  it.each([
+    ["ordinaryDamage", false, 0],
+    ["zeroHitPointReplacement", true, 1],
+  ] as const)(
+    "asks a Bless caster with Relentless Endurance about the drop before the saves: %s",
+    (choiceKind, stands, hitPointsLeft) => {
+      const unit = unitLibrary.requireUnit(orcRelentlessEnduranceUnitId);
+      const struck = wardingBondAndBless(5, [spellTargetId, third], {
+        casterResources: [{ unit }],
+        casterUnitRefs: [
+          {
+            unit,
+            supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE],
+          },
+        ],
+      });
+      const question = onlyHole(struck);
+      if (question.kind !== "attackDamageDisposition")
+        throw new Error(`Expected the choice, got ${question.kind}.`);
+      const choice = question.choices.find(({ kind }) => kind === choiceKind);
+      if (choice === undefined) throw new Error("Expected the choice.");
+      const chosen = answered(
+        struck,
+        attackDamageDispositionFill(question, choice),
+      );
+      expect(asked(chosen)[0]).toEqual({
+        saver: spellTargetId,
+        blessDie: stands,
+      });
+      expect(asked(chosen).some(({ saver }) => saver === spellCasterId)).toBe(
+        stands,
+      );
+
+      let done = chosen;
+      while (done.pending !== null) {
+        const [hole] = concentrationSaves(done);
+        if (hole === undefined) throw new Error("Expected a save.");
+        done = answered(done, concentrationSavingThrowFill(hole, true));
+      }
+      expect(hitPoints(done, spellCasterId)).toBe(hitPointsLeft);
+    },
+  );
+});
+
+/** The table says who is in the creature's aura. */
+function reportsAura(
+  { session }: BattlePlay,
+  originId: CombatantId,
+  memberIds: readonly CombatantId[],
+): BattlePlay {
+  const aura = snapshotBattle(session.state).emanationAuras.find(
+    (candidate) => candidate.originId === originId,
+  );
+  if (aura === undefined) throw new Error("Expected the aura.");
+  const report = submitToBattle(session, null, {
+    kind: "ordinarySubject",
+    subject: {
+      tag: "runtimeCommand",
+      actorId: currentActorId(session.state),
+      command: "reportEmanationAuraMembers",
+      originId,
+      auraRef: aura.auraRef,
+      memberIds,
+    },
+    fills: [],
+  });
+  if (report.tag !== "settled")
+    throw new Error("Expected the report to settle.");
+  return openedPlay(report.session);
+}
+
+const emitsHolyAura = (
+  play: BattlePlay,
+  casterId: CombatantId,
+  memberIds: readonly CombatantId[],
+) => reportsAura(casts(play, holyAuraUnitId, 8), casterId, memberIds);
+
+const askedModes = (play: BattlePlay) =>
+  concentrationSaves(play).map(({ combatantId: saver, rollMode }) => ({
+    saver,
+    rollMode,
+  }));
+
+// spells.md, "Holy Aura": "While in the aura, creatures of your choice have
+// Advantage on all saving throws".
+describe("Concentration saves that Advantage changes", () => {
+  it("waits for the one Holy Aura that gives it, and loses the Advantage with it", () => {
+    const opened = castersBattle({
+      first: [holyAuraUnitId],
+      second: [shieldOfFaithUnitId],
+    });
+    const afterAura = endTurn(
+      emitsHolyAura(opened, spellCasterId, [spellTargetId]),
+    );
+    const struck = coneOfCold(
+      endTurn(endTurn(shieldsItself(afterAura, spellTargetId))),
+      [spellCasterId, spellTargetId],
+    );
+    expect(askedModes(struck)).toEqual([
+      { saver: spellCasterId, rollMode: undefined },
+    ]);
+    expect(askedModes(save(struck, spellCasterId, true))).toEqual([
+      { saver: spellTargetId, rollMode: "advantage" },
+    ]);
+    expect(askedModes(save(struck, spellCasterId, false))).toEqual([
+      { saver: spellTargetId, rollMode: undefined },
+    ]);
+  });
+
+  it("waits for two Holy Auras that only together change it", () => {
+    const opened = castersBattle({
+      first: [holyAuraUnitId],
+      second: [holyAuraUnitId],
+    });
+    const afterFirst = endTurn(emitsHolyAura(opened, spellCasterId, [third]));
+    const afterSecond = endTurn(
+      emitsHolyAura(afterFirst, spellTargetId, [third]),
+    );
+    const struck = coneOfCold(endTurn(shieldsItself(afterSecond, third)), [
+      spellCasterId,
+      spellTargetId,
+      third,
+    ]);
+    expect(askedModes(struck).map(({ saver }) => saver)).toEqual([
+      spellCasterId,
+      spellTargetId,
+    ]);
+    const oneLeft = save(struck, spellCasterId, false);
+    expect(askedModes(save(oneLeft, spellTargetId, true))).toEqual([
+      { saver: third, rollMode: "advantage" },
+    ]);
+    expect(askedModes(save(oneLeft, spellTargetId, false))).toEqual([
+      { saver: third, rollMode: undefined },
+    ]);
+  });
+
+  // spells.md, "Bestow Curse": "the target has Disadvantage on ability checks
+  // and saving throws made with that ability".
+  it("waits for a Holy Aura and a curse that cancel out, since either can end alone", () => {
+    const opened = castersBattle({
+      first: [holyAuraUnitId],
+      second: [bestowCurseUnitId],
+    });
+    const cursing = casts(
+      endTurn(emitsHolyAura(opened, spellCasterId, [third])),
+      bestowCurseUnitId,
+      3,
+    );
+    const saving = answered(
+      cursing,
+      spellTargetFill(
+        askedHole(cursing, "targetChoice"),
+        bestowCurseUnitId,
+        spellTargetId,
+        third,
+      ),
+    );
+    const choosing = answered(
+      saving,
+      singleTargetSavingThrowOutcomeFill(
+        askedHole(saving, "savingThrowOutcome"),
+        third,
+        false,
+      ),
+    );
+    const cursed = answered(choosing, {
+      kind: "spellCurseChoice",
+      holeId: askedHole(choosing, "spellCurseChoice").holeId,
+      value: { kind: "abilityDisadvantage", ability: "con" },
+    });
+    const struck = coneOfCold(endTurn(shieldsItself(endTurn(cursed), third)), [
+      spellCasterId,
+      spellTargetId,
+      third,
+    ]);
+    expect(askedModes(struck).map(({ saver }) => saver)).toEqual([
+      spellCasterId,
+      spellTargetId,
+    ]);
+    const auraEnded = save(struck, spellCasterId, false);
+    expect(askedModes(save(auraEnded, spellTargetId, true))).toEqual([
+      { saver: third, rollMode: "disadvantage" },
+    ]);
+  });
+});
+
+// classes.md, "Level 6: Aura of Protection": "The aura is inactive while you
+// have the Incapacitated condition."
+describe("a Concentration save in a Paladin's aura", () => {
+  it.each([
+    ["stands", 60, 1],
+    ["drops to 0", 10, 0],
+  ])(
+    "has the aura's bonus only from a Paladin that %s",
+    (_how, paladinHitPoints, bonuses) => {
+      const opened = castersBattle(
+        { first: [], second: [shieldOfFaithUnitId] },
+        {
+          casterHp: paladinHitPoints,
+          casterClassLevels: [{ className: "paladin", level: 6 }],
+          casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+          casterUnitRefs: [
+            supportedBattleUnitRef(
+              unitLibrary.requireUnit("paladin_aura_of_protection"),
+            ),
+          ],
+        },
+      );
+      const afterReport = endTurn(
+        reportsAura(opened, spellCasterId, [spellTargetId]),
+      );
+      const struck = coneOfCold(
+        endTurn(endTurn(shieldsItself(afterReport, spellTargetId))),
+        [spellTargetId, spellCasterId],
+      );
+      expect(saveOf(struck, spellTargetId).targetBonuses).toHaveLength(bonuses);
+    },
+  );
 });

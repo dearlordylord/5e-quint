@@ -90,7 +90,6 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   fillsMatchingHoleIds,
-  orderedConcentrationSavingThrowHoles,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
@@ -165,6 +164,7 @@ import {
 import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
+import { orderedConcentrationSavingThrowHoles } from "./ordered-concentration-saves.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
@@ -2156,17 +2156,12 @@ export function resolveSaveGateDamageSpellAct(input: {
     damages: resolvedTargetDamages,
     fills: input.fillSet.concentrationSavingThrows,
     damageDispositions: damageDispositionByTargetId,
+    damageEventHoleId: damageRoll.holeId,
+    sharedDispositionFills:
+      input.fillSet.damageRelationshipDecisions.receivedFills(),
   });
-  const missingConcentrationSaves: BattleOrdinaryHole[] = [
-    ...concentrationSaves.asked,
-  ];
-  if (isReadonlyArrayNonEmpty(missingConcentrationSaves)) {
-    return needsHolesResult(
-      input.input.state,
-      input.input.subject,
-      missingConcentrationSaves,
-    );
-  }
+  if (concentrationSaves.tag !== "ok")
+    return pendingConcentrationSavesResult(concentrationSaves, input.input);
   const concentrationSaveIds = new Set<BattleHoleId>(
     concentrationSaves.holes.map(
       (concentrationSave) => concentrationSave.holeId,
@@ -2406,6 +2401,22 @@ export function resolveSaveGateDamageSpellAct(input: {
     objectDamages,
     objectIgnitions,
   });
+}
+
+/** Asks the Concentration saves of the damage, or what decides them. */
+function pendingConcentrationSavesResult(
+  pending: Exclude<
+    ReturnType<typeof orderedConcentrationSavingThrowHoles>,
+    { readonly tag: "ok" }
+  >,
+  {
+    state,
+    subject,
+  }: Parameters<typeof resolveSaveGateDamageSpellAct>[0]["input"],
+): BattleResolutionResult {
+  return pending.tag === "invalid"
+    ? invalidResult(state, "invalidFill", pending.message)
+    : needsHolesResult(state, subject, pending.holes);
 }
 
 /**
