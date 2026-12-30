@@ -16,6 +16,7 @@ import {
   battleActSpellPresentation,
   discoverBattleActs,
 } from "./battle-act-composition.ts";
+import { soundlessAreas } from "./battle-reducer/soundless-area.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import {
@@ -44,9 +45,11 @@ import {
   saves,
   type Ask,
 } from "./hunt-concentration-table.test-support.ts";
+import { withState } from "./confusion.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle } from "./index.ts";
 import { reactorSeesCastingFill } from "./reaction-spell-battle.test-support.ts";
+import { silencedBy } from "./soundless-area.test-support.ts";
 import {
   attackTargetFill,
   requireCombatant,
@@ -389,6 +392,54 @@ describe.each(MODES)("a new Concentration casting, %s", (_mode, restore) => {
       UNCHANGED,
     ]);
     expect(effectsFrom(played.session, casterId)).toBe(1);
+  });
+
+  // spells.md, "Silence": a spell with a Verbal component can't be cast there.
+  // The hit offers its spells while the caster's old spell still stands.
+  test.each([
+    ["elsewhere", [], 1],
+    ["around the caster", [casterId], 0],
+  ] as const)("own Silence %s, then a hit", (_where, insideIds, offers) => {
+    const opened = startBattleSessionRight({
+      battleId: battleId("silence-at-a-hit"),
+      combatants: [
+        creature(
+          casterId,
+          20,
+          ["ensnaring_strike"],
+          "ranger",
+          zeroAbilityWeaponAttackWithSyntheticMastery("weapon_mace"),
+          [1],
+        ),
+        creature(targetId, 10, [], "fighter"),
+      ],
+    });
+    const silenced = withState(
+      opened,
+      silencedBy(opened.state, casterId, insideIds),
+    );
+    const swing = discoverBattleActs(silenced).find(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        presentation.kind === "attack",
+    );
+    if (swing === undefined) throw new Error("Expected the mace's attack.");
+    const played = play(
+      silenced,
+      swing.subject,
+      {
+        targetChoice: (hole) => attackTargetFill(hole, casterId, targetId),
+        attackRoll: (hole) => attack(hole, 15),
+        simultaneousEffectOrder: (hole) => simultaneousEffectOrderFill(hole),
+        triggeredUseDecision: (hole) => triggeredUseDecisionFill(hole, "use"),
+        rolledDice: (hole) => dice(hole, [1]),
+        ...failsAnySave,
+      },
+      { restore },
+    );
+    expect(askedOf(played, "triggeredUseDecision")).toHaveLength(offers);
+    expect(soundlessAreas(played.session.state)).toHaveLength(1 - offers);
   });
 
   // rules-glossary.md:1208: a readied spell is cast when it is readied.
