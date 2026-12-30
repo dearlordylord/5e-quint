@@ -712,6 +712,36 @@ function withCloudkillOwnedTurnStartTemporaryHitPoints(
   });
 }
 
+/**
+ * The creature has already saved against each Cloudkill on this turn, so none is due
+ * as the turn ends: "A creature makes this save only once per turn."
+ */
+function withCloudkillSaveMade(
+  state: BattleState,
+  creatureId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    combatants: new Map(
+      [...state.combatants].map(([id, combatant]) => [
+        id,
+        {
+          ...combatant,
+          activeEffects: combatant.activeEffects.map((effect) =>
+            effect.kind === "persistentAreaSaveDamage" &&
+            effect.lifecycle === "sourceTurnTranslation"
+              ? {
+                  ...effect,
+                  savedThisTurn: [...effect.savedThisTurn, creatureId],
+                }
+              : effect,
+          ),
+        },
+      ]),
+    ),
+  };
+}
+
 function withCommandOption(
   state: BattleState,
   actorId: CombatantId,
@@ -1136,7 +1166,11 @@ function startCommandDropWithReadyRay() {
     mode: { tag: "ready", trigger: "saveFailed" },
   });
   const held = dropSettled(dropAct(rayTurn, ready.subject));
-  const warlockTurn = dropEndTurn(held.session, dropRayCasterId);
+  const warlockStarts = dropEndTurn(held.session, dropRayCasterId);
+  const warlockTurn = battleRuntimeSessionForTest({
+    ...warlockStarts,
+    state: withCloudkillSaveMade(warlockStarts.state, spellTargetId),
+  });
   const clericHpBeforeDrop = requireCombatant(
     warlockTurn.state,
     dropClericId,
@@ -4303,7 +4337,7 @@ describe("Cloudkill source-turn movement", () => {
       throw new Error("Expected the secondary target's turn to start.");
     }
     const commanded = withCommandOption(
-      secondaryTurn.state,
+      withCloudkillSaveMade(secondaryTurn.state, cloudkillSecondaryTargetId),
       cloudkillSecondaryTargetId,
     );
     const subject = {
@@ -4473,7 +4507,7 @@ describe("Cloudkill source-turn movement", () => {
       throw new Error("Expected the secondary target's turn to start.");
     }
     const commanded = withCommandOption(
-      secondaryTurn.state,
+      withCloudkillSaveMade(secondaryTurn.state, cloudkillSecondaryTargetId),
       cloudkillSecondaryTargetId,
       "flee",
     );
@@ -4562,7 +4596,10 @@ describe("Cloudkill source-turn movement", () => {
     const readied = readyTargetRayOfFrost(
       battleRuntimeSessionForTest({ ...cast.session, state: targetTurn.state }),
     );
-    const commanded = withCommandDrop(readied.state, spellTargetId);
+    const commanded = withCommandDrop(
+      withCloudkillSaveMade(readied.state, spellTargetId),
+      spellTargetId,
+    );
     const subject = {
       tag: "runtimeCommand" as const,
       actorId: spellTargetId,
@@ -4948,7 +4985,10 @@ describe("Cloudkill source-turn movement", () => {
     const readied = readyTargetRayOfFrost(
       battleRuntimeSessionForTest({ ...cast.session, state: targetTurn.state }),
     );
-    const commanded = withCommandDrop(readied.state, spellTargetId);
+    const commanded = withCommandDrop(
+      withCloudkillSaveMade(readied.state, spellTargetId),
+      spellTargetId,
+    );
     const subject = {
       tag: "runtimeCommand" as const,
       actorId: spellTargetId,
@@ -5060,7 +5100,7 @@ describe("Cloudkill source-turn movement", () => {
     const readied = readyTargetRayOfFrost(
       battleRuntimeSessionForTest({
         ...cast.session,
-        state: overlappingGrease.state,
+        state: withCloudkillSaveMade(overlappingGrease.state, spellTargetId),
       }),
     );
     const subject = {
