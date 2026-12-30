@@ -239,7 +239,8 @@ async function playTwoRays(surface: Surface, path: string) {
       );
       afterRay(miss, maxHp - 7);
       expect(envelope(miss).frontier.decisionHole).toMatchObject({
-        holeId: envelope(responseA).frontier.decisionHole?.holeId,
+        // The second Wizard's Ray answered the first asking of this window.
+        holeId: expect.stringMatching(/^battle:interrupt:decision@/u),
         trigger: "afterDamage",
         eligibleResponders: [FIGHTER],
       });

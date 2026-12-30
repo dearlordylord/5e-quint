@@ -5,7 +5,7 @@ export const CHATGPT_CONTEXT_TOOLS = {
   provide_battle_input: {
     family: "battleFacts",
     description:
-      "Use when the battle is waiting for a player choice, target fact, or dice result after an action has started. Copy the requested holeId and submit one matching fill. Return the updated battle or its next input request. Choose offered Reactions through their named tools.",
+      "Use when the battle is waiting for a player choice, target fact, or dice result after an action has started. Copy the requested holeId from the latest reply, because a question that is asked again has a new one, and submit one matching fill. Return the updated battle or its next input request. Choose offered Reactions through their named tools.",
   },
   create_character_draft: {
     family: "creation",

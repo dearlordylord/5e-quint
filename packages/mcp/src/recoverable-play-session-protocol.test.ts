@@ -1616,7 +1616,7 @@ describe("recoverable Play Session protocol", () => {
       expect(duplicateResponse.structuredContent).toMatchObject({
         operation: {
           result: {
-            details: { code: "BATTLE_FILL_HOLE_MISMATCH" },
+            details: { code: "BATTLE_QUESTION_OVER" },
           },
         },
       });
@@ -1652,7 +1652,7 @@ describe("recoverable Play Session protocol", () => {
         expect(recoveredDuplicate.structuredContent).toMatchObject({
           operation: {
             result: {
-              details: { code: "BATTLE_FILL_HOLE_MISMATCH" },
+              details: { code: "BATTLE_QUESTION_OVER" },
             },
           },
         });
