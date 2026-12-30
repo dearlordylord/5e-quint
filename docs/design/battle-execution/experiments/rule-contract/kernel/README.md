@@ -38,7 +38,7 @@ The prediction was committed at `c37e5015f1`, before any kernel existed.
 | Law scenes that pass with a kernel that says nothing | 4                               | The same 4. They prove nothing, so 33 of 33 count                                       |
 | Law scenes that need more than `ordered-hit.ts`      | About 10                        | 17 notice when one law is gone. The other 16 need only matching, offering and paying    |
 | Kernel, lines                                        | 450                             | 649, or 576 without comments                                                            |
-| Fake host, lines                                     | 900                             | 1,308, or 1,176 without comments                                                        |
+| Fake host, lines                                     | 900                             | 1,318, or 1,185 without comments                                                        |
 | Where it breaks first                                | A casting answered by a casting | No. It broke on the third reading of the Concentration save                             |
 
 **How operations are counted decides the second line.** One operation is one member of `Host`, as `OrderedHitOperations` has seven. Three members pass on words of the rules that the kernel does not read: `holds` five kinds of condition, `canPay` and `pay` five prices each. **Counted by every such word there are 25, and by that count the experiment fails.** I wrote this down before the kernel existed and did not change the count afterwards.
@@ -55,7 +55,7 @@ Yes, but not with the interface that I had frozen. There `begin` told the battle
 
 **Battle Runtime already has a home for this value.** `spellArmorClassBonus` (`active-effect/types.ts:1009`) holds a bonus, its end and a key for castings that don't combine, and `armor-class-collector.ts` reads it for every attack.
 
-**The other half of Shield has none.** "You take no damage from _Magic Missile_" (`spells.md:4915`) is written in the rule as no damage from the spell `magic_missile`. In Runtime it is the flag `negatesRepeatedDamageAllocation` on that same Armor Class bonus, read by `repeatedDamageAllocationNegatedForTarget` (`spells-damage-fills.ts:2869`). An adapter that sets this flag mirrors one effect of one spell. By the rule for this experiment that is a failure, so the slice must either replace the flag by a general "no damage from this spell" or refuse the word.
+**The other half of Shield has none.** "You take no damage from _Magic Missile_" (`spells.md:4915`) is written in the rule as no damage from the spell `magic_missile`. In Runtime it is the flag `negatesRepeatedDamageAllocation` on that same Armor Class bonus, read by `repeatedDamageAllocationNegatedForTarget` (`spells-damage-fills.ts:2868`). An adapter that sets this flag mirrors one effect of one spell. By the rule for this experiment that is a failure, so the slice must either replace the flag by a general "no damage from this spell" or refuse the word.
 
 ## The critical cases
 
