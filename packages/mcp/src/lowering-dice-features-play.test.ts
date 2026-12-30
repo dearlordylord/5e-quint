@@ -33,6 +33,7 @@ import {
   attacksFrom,
   declines,
   hits,
+  keepsConcentration,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -235,6 +236,8 @@ describe.each(SURFACES)(
         const aided = await answersRest(table, [
           lowersDamageOf(CLERIC, [3]),
           lowersDamageOf(MONK, [2]),
+          // The Cleric concentrates on the Monk's Resistance.
+          keepsConcentration,
         ]);
         // 6 necrotic, less 3 and healed by 2.
         expect(hitPointsOf(aided, CLERIC)).toBe(58);
