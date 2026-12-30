@@ -22,6 +22,7 @@ import {
   dealsOrdinaryDamage,
   failsSave,
   inTurn,
+  noting,
   reportsAsAsked,
   rolls,
   rollsSpellDamage,
@@ -359,6 +360,46 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
       ]);
       expect(creatureOf(burst, STEED)).toBeUndefined();
       expect(hitPointsOf(burst, MONSTER)).toBe(OGRES_HIT_POINTS - 24 - 7);
+      await table.goesOn();
+    }),
+  );
+
+  // The same assumption, for a hit whose target a Reaction takes away.
+  it(
+    "is gone before the hit on it is dealt, in a game opened again",
+    plays(surface, async (table) => {
+      const questions: Json[] = [];
+      await table.act(findSteed("spellSlot"), [appears(FEY)]);
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(
+        ({ summary }) =>
+          summary.startsWith("Ready Scorching Ray for an attack hit."),
+        [],
+      );
+      await table.endTurn();
+      const hit = await monsterAttacks(table, "Greatclub", STEED, [rolls(25)]);
+      expect(hitPointsOf(hit, STEED)).toBe(25);
+      await table.reopen();
+      const dropped = await table.react(hit, "releaseReadiedSpell", [
+        noting(questions),
+        castsAt(STEED, undefined, { distanceFeet: 30 }),
+        hitsCritically,
+        rollsSpellDamage(6, 6, 6, 6),
+      ]);
+
+      // The second ray drops the steed, which has 25 Hit Points. The third ray
+      // and the Greatclub have nobody left to strike, and roll nothing.
+      expect(
+        questions.filter(({ kind }) => kind === "rolledDice"),
+      ).toHaveLength(2);
+      expect(creatureOf(dropped, STEED)).toBeUndefined();
+      expect(checkpointOf(dropped).currentActorId).toBe(MONSTER);
+      expect((await table.acts()).map(({ label }) => label)).not.toContain(
+        "Dash",
+      );
+      const next = await nextTurn(table);
+      expect(checkpointOf(next).currentActorId).toBe(PALADIN);
       await table.goesOn();
     }),
   );

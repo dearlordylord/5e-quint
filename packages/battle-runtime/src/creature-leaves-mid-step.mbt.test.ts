@@ -36,6 +36,7 @@ import type { BattleRuntimeCommand } from "./battle-subjects.ts";
 import {
   actorOf,
   allFail,
+  askedOf,
   attack,
   cast,
   dice,
@@ -49,6 +50,7 @@ import {
   who,
   withCat,
   type Answers,
+  type Played,
 } from "./hunt-areas-table.test-support.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 import { snapshotBattle, type BattleRuntimeSession } from "./index.ts";
@@ -65,8 +67,20 @@ const driverSchema = {
   init: {},
   doReadyCone: {},
   doCastSphere: {},
-  doFireBolt: { saved: mbtPickSchemas.bool, caught: mbtPickSchemas.unknown },
-  doStruckWhileMoving: { saved: mbtPickSchemas.bool },
+  doFireBolt: {
+    saved: mbtPickSchemas.bool,
+    caught: mbtPickSchemas.unknown,
+    aimed: mbtPickSchemas.stringLiteral(
+      "target",
+      "wizard's cat",
+      "target's cat",
+    ),
+  },
+  doStruckWhileMoving: {
+    saved: mbtPickSchemas.bool,
+    released: mbtPickSchemas.bool,
+    caught: mbtPickSchemas.unknown,
+  },
   doEndTurnBesideSphere: { saved: mbtPickSchemas.bool },
   doEndTurn: {},
 } as const;
@@ -127,6 +141,7 @@ const ordinaryDamage: Answers["attackDamageDisposition"] = (hole) => ({
 
 const fireBolt = (
   session: BattleRuntimeSession,
+  aimed: CombatantId,
   caught: readonly CombatantId[],
   restore: boolean,
 ) =>
@@ -134,7 +149,7 @@ const fireBolt = (
     session,
     cast(session, "fire_bolt"),
     {
-      targetChoice: (hole) => targetFill(hole, target),
+      targetChoice: (hole) => targetFill(hole, aimed),
       attackRoll: (hole) => attack(hole, 15),
       savingThrowOutcome: allFail(rival, wizard, ...caught),
       // The cone, if the rival holds one, is rolled before the bolt's damage.
@@ -148,9 +163,14 @@ const fireBolt = (
       concentrationSavingThrow: keeps,
     },
     { restore, onWindow: releasing(rival) },
-  ).session;
+  );
 
-const struckWhileMoving = (session: BattleRuntimeSession, restore: boolean) =>
+const struckWhileMoving = (
+  session: BattleRuntimeSession,
+  /** Whom the cone catches beside the wizard, or null if the rival keeps it. */
+  caught: readonly CombatantId[] | null,
+  restore: boolean,
+) =>
   play(
     session,
     command(session, "move"),
@@ -173,18 +193,22 @@ const struckWhileMoving = (session: BattleRuntimeSession, restore: boolean) =>
           ],
         }),
       attackRoll: (hole) => attack(hole, 15),
-      rolledDice: (hole) => dice(hole, [4]),
+      savingThrowOutcome: allFail(rival, wizard, ...(caught ?? [])),
+      rolledDice: (hole, nth) =>
+        dice(hole, nth === 0 && caught !== null ? [1, 1, 1] : [4]),
+      concentrationSavingThrow: keeps,
       attackDamageDisposition: ordinaryDamage,
     },
     {
       restore,
-      onWindow: ({ choices }) => {
-        // The rival may be asked about the hit that follows, and keeps its cone.
-        const strike = choices.find(
+      onWindow: (window, state) => {
+        const strike = window.choices.find(
           (choice) =>
             choice.kind === "nestedProcedure" &&
             choice.subject.command === "opportunityAttack",
         );
+        if (strike === undefined && caught !== null)
+          return releasing(rival)(window, state);
         return strike === undefined
           ? undefined
           : {
@@ -194,7 +218,7 @@ const struckWhileMoving = (session: BattleRuntimeSession, restore: boolean) =>
             };
       },
     },
-  ).session;
+  );
 
 const endTurnBesideSphere = (session: BattleRuntimeSession, restore: boolean) =>
   play(
@@ -205,44 +229,57 @@ const endTurnBesideSphere = (session: BattleRuntimeSession, restore: boolean) =>
       rolledDice: (hole) => dice(hole, [4, 4]),
     },
     { restore },
-  ).session;
+  );
+
+const caughtCats = (value: unknown) =>
+  quintSet(value, "caught").map((id) => combatantId(String(id)));
 
 const createLeavingDriver = () =>
   defineDriver(driverSchema, () => {
     let session = opening();
+    let damageRolls = 0;
+    const settles = (played: Played) => {
+      damageRolls = askedOf(played, "rolledDice").length;
+      session = played.session;
+    };
     return {
       init: () => {
         session = opening();
+        damageRolls = 0;
       },
       doReadyCone: () => {
-        session = play(
-          session,
-          cast(session, "burning_hands", "attackHit"),
-          {},
-        ).session;
+        settles(play(session, cast(session, "burning_hands", "attackHit"), {}));
       },
       doCastSphere: () => {
-        session = play(session, cast(session, "flaming_sphere"), {
-          spellAreaChoice: (hole) => flamingSphereAreaFill(hole),
-        }).session;
-      },
-      doFireBolt: ({ saved, caught }) => {
-        session = fireBolt(
-          session,
-          quintSet(caught, "caught").map((id) => combatantId(String(id))),
-          saved,
+        settles(
+          play(session, cast(session, "flaming_sphere"), {
+            spellAreaChoice: (hole) => flamingSphereAreaFill(hole),
+          }),
         );
       },
-      doStruckWhileMoving: ({ saved }) => {
-        session = nextTurnStarted(struckWhileMoving(session, saved));
+      doFireBolt: ({ saved, caught, aimed }) => {
+        settles(
+          fireBolt(session, combatantId(aimed), caughtCats(caught), saved),
+        );
+      },
+      doStruckWhileMoving: ({ saved, released, caught }) => {
+        settles(
+          struckWhileMoving(
+            session,
+            released ? caughtCats(caught) : null,
+            saved,
+          ),
+        );
+        session = nextTurnStarted(session);
       },
       doEndTurnBesideSphere: ({ saved }) => {
-        session = nextTurnStarted(endTurnBesideSphere(session, saved));
+        settles(endTurnBesideSphere(session, saved));
+        session = nextTurnStarted(session);
       },
       doEndTurn: () => {
-        session = endTurn(session).session;
+        settles(endTurn(session));
       },
-      getState: () => projection(session),
+      getState: () => ({ ...projection(session), damageRolls }),
     };
   });
 
@@ -265,7 +302,9 @@ const projection = (session: BattleRuntimeSession) => {
   };
 };
 
-function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
+function normalizeQuintState(raw: unknown): ReturnType<typeof projection> & {
+  readonly damageRolls: number;
+} {
   const state = quintRecordField(quintStateRecord(raw), "qState");
   return {
     order: quintList(state["qOrder"], "qOrder").map((creature) =>
@@ -279,6 +318,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     targetReaction: booleanField(state, "qTargetReaction"),
     wizardHp: numberFromQuintInt(state["qWizardHp"], "qWizardHp"),
     targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
+    damageRolls: numberFromQuintInt(state["qDamageRolls"], "qDamageRolls"),
     // Each step of the model is complete.
     nothingIsOpen: true,
   };

@@ -18,6 +18,9 @@ module battleRuntimeCreatureLeavesMidStepMbt {
   // that has already hit, their own move, and the end of their own turn. The
   // Fire Bolt deals 10, the readied cone 3 to the wizard, and the target strikes
   // the wizard's cat with an Opportunity Attack.
+  //
+  // A creature that is gone takes no further part (ASSUMPTIONS.md A180): a bolt or
+  // a sword that has hit it before the cone did asks no damage roll.
 
   pure val WIZARD = "wizard"
   pure val RIVAL = "rival"
@@ -42,6 +45,8 @@ module battleRuntimeCreatureLeavesMidStepMbt {
     qTargetReaction: bool,
     qWizardHp: int,
     qTargetHp: int,
+    // The damage rolls that the last step asked for.
+    qDamageRolls: int,
   }
 
   var qState: MidStepWitnessState
@@ -106,43 +111,59 @@ module battleRuntimeCreatureLeavesMidStepMbt {
     qTargetReaction: true,
     qWizardHp: 100,
     qTargetHp: 100,
+    qDamageRolls: 0,
   }
 
   action doReadyCone = all {
     qState.qTurnOf == RIVAL,
     not(qState.qActed),
-    qState' = { ...qState, qActed: true, qConeHeld: true },
+    qState' = { ...qState, qActed: true, qConeHeld: true, qDamageRolls: 0 },
   }
 
   action doCastSphere = all {
     qState.qTurnOf == WIZARD,
     not(qState.qActed),
     not(qState.qSphere),
-    qState' = { ...qState, qActed: true, qSphere: true },
+    qState' = { ...qState, qActed: true, qSphere: true, qDamageRolls: 0 },
   }
 
-  // The bolt hits the target whatever the cone does before its damage.
+  pure def rolls(asked: bool): int = if (asked) 1 else 0
+
+  // The bolt hits whatever the cone does before its damage. If the cone takes away
+  // the cat that it was aimed at, nothing is left to roll for.
   action doFireBolt = all {
     qState.qTurnOf == WIZARD,
     not(qState.qActed),
     nondet saved = Set(true, false).oneOf()
     nondet caught = CATS.filter(cat => qState.qConeHeld and qState.qOrder.isIn(cat)).powerset().oneOf()
+    nondet aimed = Set(TARGET).union(CATS.filter(cat => qState.qOrder.isIn(cat))).oneOf()
+    val lands = not(caught.contains(aimed))
     qState' = {
       ...qState,
-      qOrder: qState.qOrder.afterDrops(caught),
+      qOrder: qState.qOrder.afterDrops(caught.union(Set(aimed).exclude(Set(TARGET)))),
       qActed: true,
       qConeHeld: false,
       qWizardHp: qState.qWizardHp - (if (qState.qConeHeld) 3 else 0),
-      qTargetHp: qState.qTargetHp - 10,
+      qTargetHp: qState.qTargetHp - (if (aimed == TARGET) 10 else 0),
+      qDamageRolls: rolls(qState.qConeHeld) + rolls(lands),
     },
   }
 
-  // The target's Opportunity Attack drops the cat in the middle of its move.
+  // The target's Opportunity Attack drops the cat in the middle of its move, unless
+  // the cone that the hit sets off has taken it away first.
   action doStruckWhileMoving = all {
     qState.qTurnOf == WIZARDS_CAT,
     qState.qTargetReaction,
     nondet saved = Set(true, false).oneOf()
-    qState' = { ...qState, qTargetReaction: false }.turnPassed(Set(WIZARDS_CAT)),
+    nondet released = Set(false, qState.qConeHeld).oneOf()
+    nondet caught = CATS.filter(cat => released and qState.qOrder.isIn(cat)).powerset().oneOf()
+    qState' = {
+      ...qState,
+      qTargetReaction: false,
+      qConeHeld: qState.qConeHeld and not(released),
+      qWizardHp: qState.qWizardHp - (if (released) 3 else 0),
+      qDamageRolls: rolls(released) + rolls(not(caught.contains(WIZARDS_CAT))),
+    }.turnPassed(caught.union(Set(WIZARDS_CAT))),
   }
 
   // The cat ends its turn beside the sphere, fails its save and drops.
@@ -150,10 +171,10 @@ module battleRuntimeCreatureLeavesMidStepMbt {
     CATS.contains(qState.qTurnOf),
     qState.qSphere,
     nondet saved = Set(true, false).oneOf()
-    qState' = qState.turnPassed(Set(qState.qTurnOf)),
+    qState' = { ...qState, qDamageRolls: 1 }.turnPassed(Set(qState.qTurnOf)),
   }
 
-  action doEndTurn = qState' = qState.turnPassed(Set())
+  action doEndTurn = qState' = { ...qState, qDamageRolls: 0 }.turnPassed(Set())
 
   action step = any {
     doReadyCone,
