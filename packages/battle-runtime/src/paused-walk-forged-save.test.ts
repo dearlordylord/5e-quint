@@ -1,8 +1,8 @@
 // A save taken while a walk through Spike Growth waits for an answer.
 //
 // It keeps the rest of the walk: the legs still to come, the feet paid, the
-// answers that the walked legs used and, for Tactical Shift, the healing still
-// due. All of that follows from the settled battle before the act and the
+// answers that the walked legs used and what is still due after the walk, as the
+// healing of Tactical Shift. All of that follows from the settled battle before the act and the
 // answers accepted since, which the save keeps too. The restore plays these
 // again, refuses a save that differs anywhere, and goes on with the battle that
 // it played, never with the one that it read.
@@ -27,8 +27,8 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { restoreBattleRuntimeContinuation } from "./battle-runtime-transaction.ts";
 import {
-  type BattleAfterDamageCompletion,
-  type BattleHealingMovement,
+  type BattleMovementCompletion,
+  type BattleResolvedMovement,
   type BattleState,
 } from "./battle-state-execution.ts";
 import {
@@ -46,12 +46,20 @@ import {
   savedCast,
   type SavedCast,
 } from "./spell-cast-reactions.test-support.ts";
-import { spikeGrowthAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  spellTargetListFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  commandOffered,
+  E,
+  towardTheSource,
+} from "./walk-hazard.test-support.ts";
 
 type Pending = ReturnType<HuntTable["pending"]>;
 type Writable<T> = { -readonly [Key in keyof T]: T[Key] };
-type SavedWalk = Writable<Omit<BattleHealingMovement, "completion">> & {
-  completion?: BattleHealingMovement["completion"];
+type SavedWalk = Writable<BattleResolvedMovement> & {
+  completion?: BattleMovementCompletion;
 };
 
 const RAY_OFFER = `afterDamage? ${C}:releaseReadiedSpell`;
@@ -72,7 +80,10 @@ const shifter: Traits = {
 };
 
 /** D walks through its own spikes, and C holds a Ray of Frost for its damage. */
-const spikesUnderD = (traits: Traits = {}) => {
+const spikesUnderD = (
+  traits: Traits = {},
+  ...others: readonly ReturnType<typeof person>[]
+) => {
   const t = huntTable(
     startBattleSessionRight({
       battleId: battleId("paused-walk"),
@@ -84,6 +95,7 @@ const spikesUnderD = (traits: Traits = {}) => {
         }),
         person(C, 40, 20, spells([], 1, ["ray_of_frost"])),
         person(A, 30, 40),
+        ...others,
       ],
     }),
     false,
@@ -100,32 +112,39 @@ const spikesUnderD = (traits: Traits = {}) => {
   return t;
 };
 
-const throughSpikes = (t: HuntTable, feet: number) => {
+const throughSpikes = (
+  t: HuntTable,
+  feet: number,
+  told: Partial<ReturnType<typeof towardTheSource>> = {},
+) => {
   const request = t
     .hole("movement")
     .factRequests.find(({ kind }) => kind === "areaDifficultTerrain");
   if (request?.kind !== "areaDifficultTerrain")
     throw new Error("Expected the question about the spikes.");
-  t.answer(
-    movementFill(t.hole("movement"), {
-      path: testMovementPath({
-        distanceFeet: feet,
-        difficultTerrain: "areaDifficultTerrain",
-      }),
-      provokedOpportunityAttacks: [],
-      areaDifficultTerrain: {
-        ...request,
-        sources: request.sources.map((source) => ({
-          ...source,
-          damageDistanceFeet: movementFeet(feet),
-        })),
-      } as never,
+  const fill = movementFill(t.hole("movement"), {
+    path: testMovementPath({
+      distanceFeet: feet,
+      difficultTerrain: "areaDifficultTerrain",
     }),
-  );
+    provokedOpportunityAttacks: [],
+    areaDifficultTerrain: {
+      ...request,
+      sources: request.sources.map((source) => ({
+        ...source,
+        damageDistanceFeet: movementFeet(feet),
+      })),
+    } as never,
+  });
+  t.answer({ ...fill, value: { ...fill.value, ...told } } as typeof fill);
 };
 
 type Order = "moveFirst" | "healFirst";
-type Walk = "an ordinary Move" | "Tactical Shift";
+type Walk =
+  | "an ordinary Move"
+  | "Tactical Shift"
+  | "Command's Approach"
+  | "Dissonant Whispers";
 const WALKS: Readonly<
   Record<Walk, (feet?: number, order?: Order) => HuntTable>
 > = {
@@ -150,6 +169,36 @@ const WALKS: Readonly<
     throughSpikes(t, Math.min(feet, 10));
     return t;
   },
+  /** 15 feet for 30, to within 5 feet of E, where D's turn ends. */
+  "Command's Approach": (feet = 15) => {
+    const t = spikesUnderD({}, person(E, 20, 40, spells(["command"])));
+    t.cast("command");
+    t.answer(spellTargetListFill(t.hole("spellTargetList"), E, "command", [D]));
+    t.answer({
+      kind: "compelledBehaviorOptionChoice",
+      holeId: t.hole("compelledBehaviorOptionChoice").holeId,
+      value: "approach",
+    });
+    t.save(D);
+    t.endTurn(E);
+    t.begin(commandOffered(t, "executeCompelledApproach"));
+    throughSpikes(t, feet, towardTheSource(t, true));
+    return t;
+  },
+  /** 15 feet for 30 in E's turn, then the Reactions to the 3 Psychic damage. */
+  "Dissonant Whispers": (feet = 15) => {
+    const t = spikesUnderD(
+      {},
+      person(E, 20, 40, spells(["dissonant_whispers"])),
+    );
+    t.cast("dissonant_whispers");
+    if (t.asks() === "targetChoice") t.spellTarget(E, D);
+    t.save(D);
+    t.damage([1, 1, 1]);
+    if (t.asks() === "concentrationSavingThrow") t.keepsConcentration(true);
+    throughSpikes(t, feet);
+    return t;
+  },
 };
 
 /**
@@ -157,10 +206,10 @@ const WALKS: Readonly<
  * doesn't compile here before it has its walk and its forged saves.
  */
 const COMPLETIONS: {
-  readonly [Kind in BattleAfterDamageCompletion["kind"]]: {
+  readonly [Kind in BattleMovementCompletion["kind"]]: {
     readonly owedBy: Walk;
     readonly completion: Extract<
-      BattleAfterDamageCompletion,
+      BattleMovementCompletion,
       { readonly kind: Kind }
     >;
   };
@@ -168,6 +217,23 @@ const COMPLETIONS: {
   bonusActionHealingMovement: {
     owedBy: "Tactical Shift",
     completion: { kind: "bonusActionHealingMovement" },
+  },
+  compelledApproach: {
+    owedBy: "Command's Approach",
+    completion: {
+      kind: "compelledApproach",
+      movedWithinFiveFeetOfSource: true,
+    },
+  },
+  afterDamageSequence: {
+    owedBy: "Dissonant Whispers",
+    completion: {
+      kind: "afterDamageSequence",
+      events: [],
+      objectDamages: [],
+      objectIgnitions: [],
+      droppedObjects: [],
+    },
   },
 };
 
@@ -393,6 +459,17 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
         else if (due !== undefined) rest.completion = due.completion;
       },
     ],
+    ...Object.values(COMPLETIONS)
+      .filter(({ owedBy }) => owedBy !== walk)
+      .map(
+        ({ completion }) =>
+          [
+            `${completion.kind} is due after it`,
+            (rest: SavedWalk) => {
+              rest.completion = completion;
+            },
+          ] as const,
+      ),
     [
       "the movement is another creature's",
       (rest) => {

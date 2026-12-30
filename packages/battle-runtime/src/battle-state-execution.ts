@@ -3349,6 +3349,12 @@ export type BattleMovementBeforeAfterDamage = BattleResolvedMovement & {
 export type BattleHealingMovement = BattleResolvedMovement & {
   readonly completion: BattleAfterDamageCompletion;
 };
+/** What a walk itself keeps to come after it. */
+export type BattleMovementCompletion = (
+  | BattleHealingMovement
+  | BattleApproachMovement
+  | BattleMovementBeforeAfterDamage
+)["completion"];
 /**
  * What Divine Sense tells its user: every creature of its types in the
  * battle, with its creature type. The runtime keeps no positions, so the table

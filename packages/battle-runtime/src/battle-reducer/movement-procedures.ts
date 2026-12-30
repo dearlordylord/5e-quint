@@ -69,6 +69,7 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleResolvedMovement,
+  BattleMovementCompletion,
   BattleMovementHurt,
   BattleMovementLeg,
   BattleMovementOutcome,
@@ -1924,10 +1925,6 @@ type Walk = Extract<
   BattleInterruptedProcedure,
   { readonly kind: "movement" }
 >["movement"];
-type WalkCompletion = Extract<
-  Walk,
-  { readonly completion: unknown }
->["completion"];
 
 type MoveAfterMovement = {
   readonly state: BattleState;
@@ -1943,7 +1940,7 @@ export type EndedWalk = {
   readonly before: BattleState;
   readonly state: BattleState;
   readonly movement: BattleResolvedMovement;
-  readonly completion: WalkCompletion | undefined;
+  readonly completion: BattleMovementCompletion | undefined;
   readonly remainingFills: readonly BattleFill[];
 };
 
@@ -2029,7 +2026,7 @@ export function resolveMoveAfterMovement({
 
 function walkAndItsCompletion(movement: Walk): {
   readonly walk: BattleResolvedMovement;
-  readonly completion: WalkCompletion | undefined;
+  readonly completion: BattleMovementCompletion | undefined;
 } {
   if (!("completion" in movement))
     return { walk: movement, completion: undefined };
@@ -2039,7 +2036,7 @@ function walkAndItsCompletion(movement: Walk): {
 
 function walkWithCompletion(
   walk: BattleResolvedMovement,
-  completion: WalkCompletion | undefined,
+  completion: BattleMovementCompletion | undefined,
 ): Walk {
   if (completion === undefined) return walk;
   return Match.value(completion).pipe(
@@ -2258,7 +2255,7 @@ function openMoveDamageResponse(
   { state: initial, subject, remainingFills }: MoveAfterMovement,
   position: MovementPosition,
   damageResult: BattleDamageResult | undefined,
-  completion: WalkCompletion | undefined,
+  completion: BattleMovementCompletion | undefined,
   /** Whether the walk's step still has something to do once the walk is over. */
   stepGoesOn: boolean,
 ): BattleResolutionResult | undefined {
@@ -2293,7 +2290,7 @@ function openLastMoveDamageWindow(
   state: BattleState,
   movement: BattleResolvedMovement,
   event: BattleAfterDamageEvent,
-  completion: WalkCompletion | undefined,
+  completion: BattleMovementCompletion | undefined,
 ): BattleResolutionResult {
   const [completedMovement] = settledMoveOutcomes(state, movement) ?? [];
   return openAfterDamageSequenceInterruptWindow({
