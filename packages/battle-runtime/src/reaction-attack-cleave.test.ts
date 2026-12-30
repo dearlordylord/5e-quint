@@ -704,6 +704,8 @@ describe("Cleave after a Reaction attack", () => {
         resolve(aimed),
         "targetingSaveInterdictionOutcome",
       );
+      // The Fighter makes the save.
+      expect(ward.triggeringCombatantId).toBe(fighterId);
       const lost = requireResolved(
         resolve([...aimed, wardSaveFill(ward, "losesTheAttack")]),
       );
