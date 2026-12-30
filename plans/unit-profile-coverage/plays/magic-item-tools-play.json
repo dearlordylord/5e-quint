@@ -141,9 +141,11 @@
       "unitId": "magic_item_weapon_1_2_or_3",
       "place": "battle",
       "withRecord": {
+        "attackBonus": 6,
         "dealt": 6
       },
       "withoutRecord": {
+        "attackBonus": 5,
         "dealt": 5
       },
       "surfaces": [
