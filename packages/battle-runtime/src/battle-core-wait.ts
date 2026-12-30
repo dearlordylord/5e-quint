@@ -137,8 +137,6 @@ function coreWaitWindowKind(
   if (
     checkpoint.trigger === "attackHit" &&
     continuation.kind === "replay" &&
-    subject.tag === "runtimeCommand" &&
-    subject.command === "releaseReadiedSpell" &&
     sameBattleSubject(continuation.subject, subject)
   )
     return "attackHit";

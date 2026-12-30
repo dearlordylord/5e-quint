@@ -7,6 +7,14 @@ import type { BattleResolutionResult } from "./battle-state-execution.ts";
 import { resolveOpportunityAttackCommand } from "./battle-reducer/opportunity-attacks.ts";
 import { resolveOrderedHit } from "./ordered-hit.ts";
 import {
+  coreWaitRemainsOpen,
+  matchesCoreWaitOuter,
+  matchesCoreWaitWindow,
+  type CoreWaitBinding,
+} from "./battle-core-wait.ts";
+import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
+import { interruptCheckpointIdentity } from "./battle-reducer/interrupt-checkpoint-identity.ts";
+import {
   executeCandidateAttack,
   type CandidateAttackRequest,
 } from "./lab1349-paid-owner/candidate-attack-execution.ts";
@@ -54,7 +62,7 @@ test("native K9 reaches Shield, keeps the original roll and resumes the turn", (
   ]);
 });
 
-test("the selected entry admits a weapon but its real defense cannot bind to Core", () => {
+test("the selected weapon binds its real defense to the exact Core owner", () => {
   const settleNative = transactions.settleBattleRuntimeTransaction;
   const observations: string[] = [];
   let nativeWindow: BattleResolutionResult | undefined;
@@ -139,9 +147,8 @@ test("the selected entry admits a weapon but its real defense cannot bind to Cor
   );
   const table = k9();
   expect(table.asks()).toBe("attackRoll");
-  expect(() => table.roll(14)).toThrow(
-    "The selected Core call did not open its native response window.",
-  );
+  table.roll(14);
+  expect(table.window().decisionHole.trigger).toBe("attackHit");
   expect(nativeWindow).toMatchObject({
     tag: "needsHoles",
     frontier: {
@@ -157,4 +164,59 @@ test("the selected entry admits a weapon but its real defense cannot bind to Cor
   );
   expect(observations).not.toContain("Core resumed");
   expect(table.hp(B)).toBe(30);
+  if (nativeWindow?.tag !== "needsHoles")
+    throw new Error("Expected the real native window.");
+  const native = currentInterruptCheckpoint(nativeWindow.state);
+  const outer = nativeWindow.state.interruptStack
+    .flatMap((entry) =>
+      entry.kind === "interruptCheckpoint" ? [entry.frame] : [],
+    )
+    .find((frame) => frame.activeInterrupt?.procedureRouteId !== undefined);
+  const active = outer?.activeInterrupt;
+  if (
+    native === null ||
+    outer === undefined ||
+    active?.procedureRouteId === undefined
+  )
+    throw new Error("Expected both admitted checkpoints.");
+  const binding: CoreWaitBinding = {
+    routeId: active.procedureRouteId,
+    subject: active.subject,
+    outerCheckpoint: interruptCheckpointIdentity(outer),
+    nativeCheckpoint: interruptCheckpointIdentity(native),
+    window: "attackHit",
+  };
+  expect(matchesCoreWaitOuter(outer, binding)).toBe(true);
+  expect(matchesCoreWaitWindow(native, binding)).toBe(true);
+  expect(coreWaitRemainsOpen(nativeWindow.state, binding)).toBe(true);
+  expect(
+    matchesCoreWaitOuter(outer, {
+      ...binding,
+      routeId: `${binding.routeId}/other`,
+    }),
+  ).toBe(false);
+  expect(
+    matchesCoreWaitOuter(outer, {
+      ...binding,
+      outerCheckpoint: binding.nativeCheckpoint,
+    }),
+  ).toBe(false);
+  expect(
+    matchesCoreWaitWindow(native, {
+      ...binding,
+      nativeCheckpoint: binding.outerCheckpoint,
+    }),
+  ).toBe(false);
+  expect(
+    matchesCoreWaitWindow(native, { ...binding, window: "resolved" }),
+  ).toBe(false);
+  const subject = binding.subject;
+  if (
+    subject.tag !== "runtimeCommand" ||
+    subject.command !== "releaseReadiedAttack"
+  )
+    throw new Error("Expected the actual admitted weapon subject.");
+  const other = { ...binding, subject: { ...subject, targetId: A } };
+  expect(matchesCoreWaitOuter(outer, other)).toBe(false);
+  expect(matchesCoreWaitWindow(native, other)).toBe(false);
 });
