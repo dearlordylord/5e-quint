@@ -19,6 +19,7 @@ import {
   combatantIsOffBattlefield,
 } from "./away-from-battlefield.ts";
 import { barrierSeparates } from "./enclosing-barrier.ts";
+import type { SummonedCreaturesBattle } from "./summoned-creatures.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -505,8 +506,12 @@ export function grappleEndingCause(
   return null;
 }
 
+/** What decides whether a creature can act. */
+export type ActingCreaturesBattle = CombatantConditionsBattle &
+  SummonedCreaturesBattle;
+
 export function combatantCanTakeActions(
-  state: CombatantConditionsBattle,
+  state: ActingCreaturesBattle,
   combatant: BattleCreatureState | undefined,
 ): combatant is BattleCreatureState {
   return (
@@ -518,7 +523,7 @@ export function combatantCanTakeActions(
 }
 
 export function combatantCanTakeReactions(
-  state: CombatantConditionsBattle,
+  state: ActingCreaturesBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return combatantMayReact(state, combatant) && combatant.reactionAvailable;
@@ -530,7 +535,7 @@ export function combatantCanTakeReactions(
  * of a misty cloud can't attack, so it has none.
  */
 export function combatantCanTakeOpportunityAttackReaction(
-  state: CombatantConditionsBattle,
+  state: ActingCreaturesBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return (
@@ -543,7 +548,7 @@ export function combatantCanTakeOpportunityAttackReaction(
 
 /** Nothing keeps the creature from reacting, if it has a Reaction left. */
 function combatantMayReact(
-  state: CombatantConditionsBattle,
+  state: ActingCreaturesBattle,
   combatant: BattleCreatureState | undefined,
 ): combatant is BattleCreatureState {
   return (

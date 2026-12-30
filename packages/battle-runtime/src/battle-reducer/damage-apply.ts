@@ -96,7 +96,7 @@ import {
   type DeathSaveCount,
 } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-import { Match, Result } from "effect";
+import { Match } from "effect";
 import {
   applyStatBlockRechargeRolls,
   unavailableStatBlockRechargePoolRefs,
@@ -150,12 +150,7 @@ import {
   magicSuppressionOngoingSpellEffectRefForActiveEffect,
   ongoingSpellEffectRefKey,
 } from "./magic-suppression-ongoing-effect.ts";
-import { setCompanion } from "../companion-state.ts";
-import { findPresentFamiliarById } from "../spawned-companion-state.ts";
-import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
-import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
-import { removeCombatantsFromBattle } from "./combatant-removal.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
@@ -767,15 +762,9 @@ function battleAfterZeroHitPointConsequences(input: {
   const { combatantId, hp } = input.target;
   return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
     input.shareDamage(
-      applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-        state:
-          hp > 0 && input.nextHp === 0
-            ? battleWithoutMistCloudForms(input.state, combatantId)
-            : input.state,
-        targetId: combatantId,
-        priorHp: hp,
-        nextHp: input.nextHp,
-      }),
+      hp > 0 && input.nextHp === 0
+        ? battleWithoutMistCloudForms(input.state, combatantId)
+        : input.state,
     ),
   );
 }
@@ -1343,84 +1332,6 @@ function linkedDefenseResistanceDamageShareCaster(
   }
   return caster;
 }
-
-function applySpawnedCompanionZeroHitPointDisappearanceAfterDamage(input: {
-  readonly state: BattleState;
-  readonly targetId: CombatantId;
-  readonly priorHp: Hp;
-  readonly nextHp: Hp;
-}): BattleState {
-  if (input.priorHp <= 0 || input.nextHp !== 0) {
-    return input.state;
-  }
-  const entry = findPresentFamiliarById(input.state, input.targetId);
-  if (entry === null) {
-    return input.state;
-  }
-  const retainedForm = retainedStoredFormForPresentCompanion({
-    state: input.state,
-    companionId: entry.companionId,
-    companion: entry.familiar,
-  });
-  if (typeof retainedForm === "string") {
-    return removeInvalidPresentSpawnedCompanionAfterZeroHitPointDamage({
-      state: input.state,
-      companionId: entry.companionId,
-      ownerId: entry.ownerId,
-    });
-  }
-  const target = input.state.combatants.get(input.targetId);
-  /* v8 ignore start -- @preserve -- A present familiar is removed only after its live combatant has been resolved; a missing entry is malformed cross-record state. */
-  if (target === undefined) {
-    return removeInvalidPresentSpawnedCompanionAfterZeroHitPointDamage({
-      state: input.state,
-      companionId: entry.companionId,
-      ownerId: entry.ownerId,
-    });
-  }
-  /* v8 ignore stop -- @preserve */
-  const disappearedFamiliar = spawnedCompanionDisappearedAtZeroHitPointsState({
-    storedForm: retainedForm,
-    ownerId: entry.ownerId,
-    identity: entry.familiar.identity,
-    protocol: entry.familiar.protocol,
-    creatureTypeOverride: entry.familiar.creatureTypeOverride,
-    reactionAvailable: target.reactionAvailable,
-  });
-  const removed = removeCombatantsFromBattle({
-    state: input.state,
-    combatantIds: [input.targetId],
-  });
-  const stateWithoutFamiliar = Result.isFailure(removed)
-    ? input.state
-    : removed.success;
-  return {
-    ...stateWithoutFamiliar,
-    companions: setCompanion(
-      stateWithoutFamiliar.companions,
-      disappearedFamiliar,
-    ),
-  };
-}
-
-/* v8 ignore start -- @preserve -- Malformed cross-record state repair: runtime admission creates present familiars with matching Stat Block combatants; this branch defensively removes an independently decoded or forged inconsistent companion record. */
-function removeInvalidPresentSpawnedCompanionAfterZeroHitPointDamage(input: {
-  readonly state: BattleState;
-  readonly companionId: CombatantId;
-  readonly ownerId: CombatantId;
-}): BattleState {
-  const removed = removeCombatantsFromBattle({
-    state: input.state,
-    combatantIds: [input.companionId],
-  });
-  const stateWithoutCombatant = Result.isFailure(removed)
-    ? input.state
-    : removed.success;
-  const companions = new Map(stateWithoutCombatant.companions);
-  companions.delete(input.ownerId);
-  return { ...stateWithoutCombatant, companions };
-}
-/* v8 ignore stop -- @preserve */
 
 function applySaveGatedConditionWithRepeatDamageRepeatSaves(
   state: BattleState,
