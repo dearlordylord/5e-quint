@@ -7,6 +7,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-damage-taken
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-retaliatory-damage
 import {
+  BattleHoleIdSchema,
   battleFrontierInterruptDecisionForState,
   combatantConditions,
   combatantId,
@@ -15,6 +16,7 @@ import {
   snapshotBattle,
   type BattleFill,
   type BattleHole,
+  type BattleHoleId,
   type BattleInterruptDecision,
   type BattleInterruptProcedureChoice,
   type BattlePendingTransaction,
@@ -39,10 +41,12 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { DieRollResult } from "@dnd/shared/types";
+import { damageAmount, DieRollResult, movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { describe, expect, test } from "vitest";
 
+import { openAfterDamageSequenceInterruptWindow } from "../../battle-runtime/src/battle-reducer/interrupt-execution.ts";
+import { withEnclosingBarrier } from "../../battle-runtime/src/resilient-sphere.test-support.ts";
 import { withMistCloudForm } from "../../battle-runtime/src/gaseous-form.test-support.ts";
 
 import { settleCharacterSheetFromBattle } from "./index.ts";
@@ -794,6 +798,7 @@ function thunderAfterHit(
   before: BattleRuntimeSession,
   roll: (offered: Thunder) => readonly number[] | null,
   striker: Striker = OGRE,
+  firstAnswersHole?: BattleHoleId,
 ): {
   readonly offered: readonly Thunder[];
   readonly refusals: readonly string[];
@@ -809,6 +814,7 @@ function thunderAfterHit(
   >[0]["operation"] = { kind: "ordinarySubject", subject, fills: [] };
   const offered: Thunder[] = [];
   const refusals: string[] = [];
+  let strayHole = firstAnswersHole;
   for (;;) {
     const result = settleBattleRuntimeTransaction({
       session: current,
@@ -819,6 +825,35 @@ function thunderAfterHit(
       return { offered, refusals, session: result.session };
     if (result.tag === "invalid") {
       refusals.push(result.resolution.message);
+      // A stray answer is followed by the right one, to the same question.
+      if (
+        operation.kind === "interruptDecision" &&
+        operation.fill.value.kind === "resolve" &&
+        operation.fill.value.choice.kind === "retaliationDamage" &&
+        firstAnswersHole !== undefined &&
+        refusals.length === 1
+      ) {
+        const { choice } = operation.fill.value;
+        const [rollHole] = offered[0]?.initialHoles ?? [];
+        if (rollHole === undefined) throw new Error("No roll is asked.");
+        operation = {
+          kind: "interruptDecision",
+          fill: {
+            ...operation.fill,
+            value: {
+              ...operation.fill.value,
+              choice: {
+                ...choice,
+                fills: choice.fills.map((fill) => ({
+                  ...fill,
+                  holeId: rollHole.holeId,
+                })),
+              },
+            },
+          },
+        };
+        continue;
+      }
       return { offered, refusals, session: current };
     }
     if (result.tag !== "needsHoles")
@@ -853,12 +888,13 @@ function thunderAfterHit(
                 fills: [
                   {
                     kind: "rolledDice",
-                    holeId: rollHole.holeId,
+                    holeId: strayHole ?? rollHole.holeId,
                     value: [{ results: results.map((r) => DieRollResult(r)) }],
                   },
                 ],
               },
             };
+      strayHole = undefined;
       operation = {
         kind: "interruptDecision",
         fill: {
@@ -908,6 +944,8 @@ function stormBattle(opponent = "stat_block_ogre") {
     }),
   };
 }
+
+const STRAY_ANSWER = "Fills sent with this Reaction must answer its questions.";
 
 const ogreHp = (session: BattleRuntimeSession) =>
   Number(requireCombatant(session.state, opponentId).hp);
@@ -974,6 +1012,57 @@ describe("Storm's Thunder (SRD 5.2.1 character-origins.md:273)", () => {
     expect(thunderAfterHit(session, () => [1, 2]).refusals).toEqual([
       "Storm's Thunder needs one roll of its 1d8.",
     ]);
+  });
+
+  test("a roll that answers no question is refused, and the Reaction stays answerable", () => {
+    const { session } = stormBattle();
+    const thundered = thunderAfterHit(
+      session,
+      () => [5],
+      OGRE,
+      BattleHoleIdSchema.make("no-such-question"),
+    );
+    expect(thundered.refusals).toEqual([STRAY_ANSWER]);
+    expect(ogreHp(session) - ogreHp(thundered.session)).toBe(5);
+  });
+
+  // spells.md, Resilient Sphere: "Nothing ... can pass through the barrier".
+  test("an Enclosing barrier between the two leaves nothing to react to", () => {
+    const { session } = stormBattle();
+    const offered = (state: BattleRuntimeSession["state"]) => {
+      const damaged = openAfterDamageSequenceInterruptWindow({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goliathId,
+          command: "endTurn",
+        },
+        events: [
+          {
+            damageSourceId: opponentId,
+            damagedId: goliathId,
+            damageAmount: damageAmount(3),
+            reactionSpellTargetFacts: [
+              {
+                kind: "attackTargetDistance",
+                actorId: opponentId,
+                targetId: goliathId,
+                distanceFeet: movementFeet(5),
+              },
+            ],
+          },
+        ],
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: undefined,
+      });
+      return damaged.tag === "needsHoles";
+    };
+    expect(offered(session.state)).toBe(true);
+    expect(offered(withEnclosingBarrier(session.state, opponentId))).toBe(
+      false,
+    );
   });
 
   test("each Reaction spends a use until none is left, and the sheet keeps them spent", () => {

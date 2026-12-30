@@ -20,6 +20,15 @@
       ]
     },
     {
+      "by": "act",
+      "unitId": "sanctuary",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
       "by": "difference",
       "unitId": "species_goliath_giant_ancestry",
       "place": "battle",

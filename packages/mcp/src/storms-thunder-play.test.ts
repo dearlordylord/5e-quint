@@ -32,12 +32,15 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { failsSave } from "./damage-saving-throw-answers.test-support.ts";
 import { rollsFor } from "./lowering-dice-play.test-support.ts";
+import { ifAsked } from "./damage-reaction-prepared-answers.test-support.ts";
+import { touches } from "./nowhere-to-go-battle.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 import { merges } from "./wild-shape-monk.test-support.ts";
 
 const STORM = "storm";
 const OGRE = "ogre";
 const CLERIC = "cleric";
+const GALE = "gale";
 const GIANT_ANCESTRY = "species_goliath_giant_ancestry";
 const RETALIATORY_PROFILE = "unit-feature.giant-ancestry-retaliatory-damage";
 const USE_COUNT_PROFILE = "character-sheet.class-feature-use-count-resource";
@@ -111,6 +114,18 @@ async function startsBattle(table: Table, characterId: string, id: string) {
   if (refused) throw new Error(text);
 }
 
+/** The Ogre makes the Wisdom save that Sanctuary asks of it. */
+const passesSanctuary = ifAsked((hole) =>
+  hole.kind === "targetingSaveInterdictionOutcome"
+    ? {
+        value: {
+          succeeded: true,
+          d20TestRoll: { tag: "single", naturalD20: 19 },
+        },
+      }
+    : undefined,
+);
+
 const greatclub = ({ summary }: { readonly summary: string }) =>
   summary.includes("with Greatclub");
 
@@ -120,11 +135,11 @@ async function ogreHits(table: Table): Promise<Played> {
   return table.act(greatclub, [attacksFrom(STORM, 5), hits, rollsTwos]);
 }
 
-/** The Storm's Thunder the battle offers to the Goliath, if any. */
-const offeredTo = (played: Played) => {
+/** The Storm's Thunder the battle offers to a Goliath, if any. */
+const offeredTo = (played: Played, goliathId = STORM) => {
   const { decisionHole, choices = [] } =
     played.operation.result.envelope.frontier;
-  return decisionHole?.eligibleResponders?.includes(STORM) === true
+  return decisionHole?.eligibleResponders?.includes(goliathId) === true
     ? choices
         .map(({ choice }) => choice)
         .filter((choice) => choice?.subject?.command === "retaliationDamage")
@@ -171,6 +186,8 @@ type WrongChoice = {
   readonly results?: readonly number[];
   readonly procedureRef: unknown;
   readonly kind: string;
+  /** The question its roll claims to answer, when not the one asked. */
+  readonly holeId?: string;
   /** The ChatGPT tool it is sent with. */
   readonly tool?: string;
 };
@@ -200,7 +217,7 @@ async function triesChoice(
             ? []
             : (choice?.initialHoles ?? []).map(({ kind, holeId }) => ({
                 kind,
-                holeId,
+                holeId: wrong.holeId ?? holeId,
                 value: [{ results: [...results] }],
               })),
       },
@@ -261,7 +278,7 @@ async function otherProcedureOfGoliath(table: Table, procedureRef: unknown) {
 
 /**
  * Each wrong choice is refused, and the Reaction stays offered: a 1d8 roll of
- * 9 sent with the choice, the Reaction of a creature it isn't offered to, a
+ * 9 sent with the choice, a roll that answers no question of it, the Reaction of a creature it isn't offered to, a
  * procedure the battle doesn't know, another procedure of the Goliath, and the
  * choice of another Reaction.
  */
@@ -276,6 +293,13 @@ async function refusesWrongChoices(
   const kind = "retaliationDamage";
   const wrongChoices: readonly WrongChoice[] = [
     { responderId: STORM, results: [9], procedureRef, kind },
+    {
+      responderId: STORM,
+      results: [5],
+      holeId: "no-such-question",
+      procedureRef,
+      kind,
+    },
     { responderId: OGRE, procedureRef, kind },
     { responderId: STORM, procedureRef: "procedure:not-owned", kind },
     {
@@ -327,10 +351,11 @@ async function selectsThunder(
   table: Table,
   surface: (typeof SURFACES)[number],
   offered: Played,
+  goliathId = STORM,
 ): Promise<Played> {
   const { decisionHole, replaySubject } =
     offered.operation.result.envelope.frontier;
-  const procedureRef = offeredTo(offered)[0]?.subject?.procedureRef;
+  const procedureRef = offeredTo(offered, goliathId)[0]?.subject?.procedureRef;
   if (decisionHole === undefined || procedureRef === undefined)
     throw new Error("Storm's Thunder isn't offered.");
   if (surface === "chatgpt") {
@@ -345,7 +370,7 @@ async function selectsThunder(
     holeId: decisionHole.holeId,
     value: {
       kind: "resolve",
-      responderId: STORM,
+      responderId: goliathId,
       choice: { kind: "retaliationDamage", procedureRef, fills: [] },
     },
   });
@@ -408,6 +433,9 @@ describe.each(SURFACES)("Storm's Thunder on the %s surface", (surface) => {
         expect(await refusesWrongChoices(table, surface, first)).toEqual([
           // A ChatGPT host sends the roll after the choice.
           surface === "chatgpt" ? "INVALID_ARGUMENTS" : WRONG_ROLL,
+          surface === "chatgpt"
+            ? "INVALID_ARGUMENTS"
+            : "Fills sent with this Reaction must answer its questions.",
           "Interrupt decision responder is not eligible for the pending interrupt checkpoint.",
           "INVALID_ARGUMENTS",
           "Interrupt choice is not admitted for the pending interrupt checkpoint.",
@@ -492,6 +520,142 @@ describe.each(SURFACES)("Storm's Thunder on the %s surface", (surface) => {
         expect(tried.text).toContain(
           "Giant Ancestry is used in a battle, as a Reaction when a creature within 60 feet damages the character: the Character Sheet can't spend its uses outside one.",
         );
+      });
+    },
+  );
+
+  // The Thunder is damage from a creature too, so the Goliath it hits may
+  // answer with its own.
+  it(
+    "a second Goliath answers the first one's hit, and the first answers that Thunder",
+    { timeout: 300_000 },
+    async () => {
+      await Table.open(surface, async (table) => {
+        const fighter = goliath([
+          "class_fighter",
+          "class_fighter",
+          "class_fighter",
+        ]);
+        const storm = await createsCharacter(table, fighter);
+        const gale = await createsCharacter(table, { ...fighter, name: GALE });
+        await table.played("start_battle", {
+          battleId: "battle:storms-thunder-two-goliaths",
+          initiativeMode: "direct",
+          companionAdmissions: [],
+          initialCombatants: [
+            {
+              kind: "characterSession",
+              characterId: storm,
+              combatantId: STORM,
+              initiative: 20,
+              ammunitionStocks: [],
+            },
+            {
+              kind: "characterSession",
+              characterId: gale,
+              combatantId: GALE,
+              initiative: 10,
+              ammunitionStocks: [],
+            },
+          ],
+        });
+        const struck = await table.act(
+          ({ summary }) => summary.includes("with Unarmed Strike"),
+          [attacksFrom(GALE, 5), hits],
+        );
+        const answered = await table.settle(
+          await selectsThunder(table, surface, struck, GALE),
+          [rollsFor(THUNDER_ROLL, [5])],
+        );
+        expect(offeredTo(answered)).toHaveLength(1);
+        const returned = await table.settle(
+          await selectsThunder(table, surface, answered),
+          [rollsFor(THUNDER_ROLL, [8])],
+        );
+        const lost = (id: string) =>
+          Number(hitPointsOf(struck, id)) - Number(hitPointsOf(returned, id));
+        // Gale's Thunder costs the first Goliath 5, and its answer costs Gale 8.
+        expect(lost(STORM)).toBe(5);
+        expect(lost(GALE)).toBe(8);
+        expect(reactionIsAvailable(returned, STORM)).toBe(false);
+        expect(reactionIsAvailable(returned, GALE)).toBe(false);
+        await table.goesOn();
+      });
+    },
+  );
+
+  // spells.md, Sanctuary: "The spell ends if the warded creature makes an
+  // attack roll, casts a spell, or deals damage."
+  it(
+    "the Thunder is damage the Goliath deals, so it ends the Goliath's Sanctuary",
+    { timeout: 300_000 },
+    async () => {
+      await Table.open(surface, async (table) => {
+        const storm = await createsCharacter(
+          table,
+          goliath(["class_fighter", "class_fighter", "class_fighter"]),
+        );
+        const cleric = await createsCharacter(table, {
+          name: CLERIC,
+          classPath: ["class_cleric"],
+          abilityScores: {
+            str: 10,
+            dex: 12,
+            con: 13,
+            int: 8,
+            wis: 15,
+            cha: 14,
+          },
+          options: ["background_soldier", "species_human", "sanctuary"],
+        });
+        await table.played("start_battle", {
+          battleId: "battle:storms-thunder-sanctuary",
+          initiativeMode: "direct",
+          companionAdmissions: [],
+          initialCombatants: [
+            {
+              kind: "characterSession",
+              characterId: cleric,
+              combatantId: CLERIC,
+              initiative: 30,
+              ammunitionStocks: [],
+            },
+            {
+              kind: "characterSession",
+              characterId: storm,
+              combatantId: STORM,
+              initiative: 20,
+              ammunitionStocks: [],
+            },
+            {
+              kind: "statBlock",
+              statBlockId: "stat_block_ogre",
+              combatantId: OGRE,
+              initiative: 10,
+              ammunitionStocks: [],
+              admissionSource: { kind: "encounterParticipant" },
+            },
+          ],
+        });
+        const warded = async () =>
+          (await table.call("read_battle_state", {})).text.includes(
+            "targetingSaveInterdiction",
+          );
+        await table.act(casts("Sanctuary"), [touches(STORM)]);
+        await table.endTurn();
+        await table.endTurn();
+        const struck = await table.act(greatclub, [
+          attacksFrom(STORM, 5),
+          passesSanctuary,
+          hits,
+          rollsTwos,
+        ]);
+        expect(await warded()).toBe(true);
+        await table.settle(await selectsThunder(table, surface, struck), [
+          rollsFor(THUNDER_ROLL, [5]),
+        ]);
+        expect(await warded()).toBe(false);
+        await table.goesOn();
       });
     },
   );
