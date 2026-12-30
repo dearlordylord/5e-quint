@@ -82,6 +82,16 @@ export const brutalStrike: Rules = {
     },
 };
 
+function* proneOnFailedSave(
+  hit: AttackRoll,
+  save: string,
+  afterFailedSave?: (hit: AttackRoll) => Procedure<void>,
+): Procedure<void> {
+  if (!(yield* yesNo(`${hit.attack.id} ${save} fails?`))) return;
+  yield* set(hit.attack.target, { prone: true });
+  if (afterFailedSave) yield* afterFailedSave(hit);
+}
+
 export function topple(
   dc: number,
   afterFailedSave?: (hit: AttackRoll) => Procedure<void>,
@@ -90,13 +100,8 @@ export function topple(
     hit: (hit) => () => ({
       name: "Topple",
       may: hit.attack.attacker,
-      *effect() {
-        const { id, target } = hit.attack;
-        if (!(yield* yesNo(`${id} Topple Constitution DC ${dc} fails?`)))
-          return;
-        yield* set(target, { prone: true });
-        if (afterFailedSave) yield* afterFailedSave(hit);
-      },
+      effect: () =>
+        proneOnFailedSave(hit, `Topple Constitution DC ${dc}`, afterFailedSave),
     }),
   };
 }
@@ -135,6 +140,12 @@ export function hellishRebuke(holder: string): Rules {
   };
 }
 
+function endAura(id: string, effectId: string) {
+  return set(id, ({ aura }) => ({
+    aura: aura?.id === effectId ? undefined : aura,
+  }));
+}
+
 // Attached to a Fiend's melee attack, as in ordered-hit/rules.ts.
 export const holyAura: Rules = {
   hit:
@@ -159,9 +170,7 @@ export const holyAura: Rules = {
         name: "Concentration",
         *effect() {
           if (yield* yesNo(`${id} Concentration DC 10 at Advantage fails?`))
-            yield* set(target, (now) =>
-              now.aura?.id === aura ? { aura: undefined } : now,
-            );
+            yield* endAura(target, aura);
         },
       };
     },
@@ -197,12 +206,8 @@ export function cunningStrikeTrip(
       may: hit.attack.attacker,
       damage: {
         forgoes: { pool, count: 1 },
-        *then() {
-          const { id, target } = hit.attack;
-          if (!(yield* yesNo(`${id} Trip Dexterity DC ${dc} fails?`))) return;
-          yield* set(target, { prone: true });
-          if (afterFailedSave) yield* afterFailedSave(hit);
-        },
+        then: () =>
+          proneOnFailedSave(hit, `Trip Dexterity DC ${dc}`, afterFailedSave),
       },
     }),
   };

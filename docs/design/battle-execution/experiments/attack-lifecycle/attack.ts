@@ -36,9 +36,10 @@ export class Change {
 }
 
 type Effects = Omit<Fighter, "hp" | "maxHp" | "dead">;
+type EffectChange = Partial<Effects>;
 export function set(
   id: string,
-  effects: Effects | ((now: Effects) => Effects),
+  effects: EffectChange | ((now: Effects) => EffectChange),
 ) {
   const next = (now: Effects): Effects => ({
     ...now,
@@ -338,11 +339,13 @@ function* rollAttack(attack: Attack): Procedure<Rolled> {
   ]);
   let total = natural + bonus;
   const bonuses = modifiers.flatMap((modifier) =>
-    "adds" in modifier ? [{ ...modifier, dice: modifier.adds, sign: 1 }] : [],
+    "adds" in modifier
+      ? [{ name: modifier.name, dice: modifier.adds, sign: 1 }]
+      : [],
   );
   const penalties = modifiers.flatMap((modifier) =>
     "subtracts" in modifier
-      ? [{ ...modifier, dice: modifier.subtracts, sign: -1 }]
+      ? [{ name: modifier.name, dice: modifier.subtracts, sign: -1 }]
       : [],
   );
   for (const group of [bonuses, penalties]) {
@@ -418,12 +421,10 @@ export function* resolveAttack(
       yield* together(given.filter((answer) => answer instanceof Change));
       const damage: OrderedHitItem<Step> = {
         name: "damage",
-        resolve: () =>
-          rollHitDamage(
-            hit,
-            given.filter((answer) => "damage" in answer),
-            rolledDice,
-          ),
+        *resolve() {
+          const uses = given.filter((answer) => "damage" in answer);
+          yield* rollHitDamage(hit, uses, rolledDice);
+        },
       };
       const others = given.flatMap((answer): OrderedHitItem<Step>[] => {
         if ("effect" in answer)
