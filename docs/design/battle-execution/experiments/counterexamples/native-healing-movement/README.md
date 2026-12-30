@@ -88,8 +88,12 @@ ranged attack, rightly doesn't.
 ```text
 Spike Growth is up. A Fighter shoves the Orc 5 feet into it.
   SRD          the Orc takes 2d4
-  Runtime      the Shove settles, 30 of 30 HP, nothing left to report
+  Runtime      the Shove settles with no question about the spikes, 30 of 30 HP
 ```
+
+The table can't repair it either. The reports that the battle offers between
+acts cover other standing areas, not this one (read in
+[persistent-area-reports.ts](../../../../../../packages/battle-runtime/src/battle-reducer/persistent-area-reports.ts)).
 
 The same happens with Thunderwave and Repelling Blast over 10 feet. A creature
 that walks the same 10 feet is asked for 4d4 (the control). Dragging is the same
