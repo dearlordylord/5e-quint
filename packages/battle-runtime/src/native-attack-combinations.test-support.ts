@@ -282,7 +282,7 @@ function describeHole(hole: BattleHole): string {
     case "simultaneousEffectOrder":
       return `order ${hole.effects.map(({ label }) => label).join(", ")}`;
     case "savingThrowOutcome":
-      return `save ${"ability" in hole ? hole.ability : hole.label}`;
+      return `save ${hole.ability}`;
     default:
       return `${kind}: ${label}`;
   }

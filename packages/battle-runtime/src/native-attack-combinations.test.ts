@@ -21,7 +21,13 @@ import {
   type Hero,
   type Table,
 } from "./native-attack-combinations.test-support.ts";
-import { attackRollFill, rageResource } from "./battle-runtime.test-support.ts";
+import {
+  attackRollFill,
+  grappleOutcomeFill,
+  rageResource,
+  shoveOutcomeFill,
+  simultaneousEffectOrderFill,
+} from "./battle-runtime.test-support.ts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { DieRollResult, movementFeet } from "@dnd/shared/types";
 import { battleTablePositionId } from "./identity.ts";
