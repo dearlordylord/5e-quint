@@ -3,8 +3,35 @@
 module battleRuntimeResistanceSpellReductionTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
+  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
 
+  pure def applyResistanceSpellReductionToFighter(
+    state: BattleState,
+    damageType: DamageType,
+    damage: int,
+    reductionRoll: int,
+  ): BattleState = {
+    val reducedDamage = damageAfterResistanceSpellReduction(
+      damage,
+      damageType,
+      state.fighter.activeEffects,
+      reductionRoll,
+    )
+    val updatedEffects = activeEffectsAfterResistanceSpellReduction(
+      state.fighter.activeEffects,
+      damageType,
+    )
+    {
+      ...state,
+      fighter: applyDamage(
+        { ...state.fighter, activeEffects: updatedEffects },
+        reducedDamage,
+        1,
+        true,
+      ),
+    }
+  }
 
   run test_resistance_spell_reduces_matching_damage_once_per_turn = {
     val protected = { ...initialState, fighter: { ...initialState.fighter, activeEffects: Set(ResistanceDamageReduction({ damageType: Slashing, usedThisTurn: false })) } }

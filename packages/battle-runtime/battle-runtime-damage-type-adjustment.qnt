@@ -5,7 +5,6 @@
 module battleRuntimeDamageTypeAdjustment {
   import damageComponentAdjustments.* from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
-  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
 
   pure def damageAfterAdjustments(
     damage: int,
@@ -113,31 +112,4 @@ module battleRuntimeDamageTypeAdjustment {
       })
     else
       effects
-
-  pure def applyResistanceSpellReductionToFighter(
-    state: BattleState,
-    damageType: DamageType,
-    damage: int,
-    reductionRoll: int,
-  ): BattleState = {
-    val reducedDamage = damageAfterResistanceSpellReduction(
-      damage,
-      damageType,
-      state.fighter.activeEffects,
-      reductionRoll,
-    )
-    val updatedEffects = activeEffectsAfterResistanceSpellReduction(
-      state.fighter.activeEffects,
-      damageType,
-    )
-    {
-      ...state,
-      fighter: applyDamage(
-        { ...state.fighter, activeEffects: updatedEffects },
-        reducedDamage,
-        1,
-        true,
-      ),
-    }
-  }
 }
