@@ -28,6 +28,7 @@ import {
   holeId,
   interruptDecisionFill,
   pushedTargetFill,
+  rolledDiceGroup,
   savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
   startBattleSessionRight,
@@ -1452,22 +1453,20 @@ export function playFrozenFight(
         },
       ]);
       const [fill] = right.fills;
-      if (fill?.kind === "rolledDice")
+      if (fill?.kind === "rolledDice") {
+        const spoiled = ({ results }: (typeof fill.value)[number]) =>
+          rolledDiceGroup(results.map(() => 99));
+        const [first, ...others] = fill.value;
         wrong.push([
           "a die that shows 99",
           {
             ...right,
             fills: [
-              {
-                ...fill,
-                value: fill.value.map((group) => ({
-                  ...group,
-                  results: group.results.map(() => DieRollResult(99)),
-                })),
-              } as BattleFill,
+              { ...fill, value: [spoiled(first), ...others.map(spoiled)] },
             ],
           },
         ]);
+      }
       // The battle says that this save fails without a roll.
       if (
         fill?.kind === "savingThrowOutcome" &&

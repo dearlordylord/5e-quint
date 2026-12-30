@@ -420,13 +420,11 @@ function tieflingCleric(input: SheetInput, loadout: Loadout) {
           : access,
       ),
     },
-    resources: (legacy.characterUnitRefs ?? []).flatMap(({ unit }) =>
-      [spellRecord("hellish_rebuke"), darkness].map((spell) => ({
-        unit,
-        spellAccessFreeCast: { spellId: spell.id, count: 1 as const },
-        usesRemaining: 1,
-      })),
-    ),
+    resources: [spellRecord("hellish_rebuke"), darkness].map((spell) => ({
+      unit: unitLibrary.requireUnit("species_tiefling_fiendish_legacy"),
+      spellAccessFreeCast: { spellId: spell.id, count: 1 as const },
+      usesRemaining: 1,
+    })),
     refs: legacy.characterUnitRefs,
   });
 }
