@@ -1853,7 +1853,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -2904,7 +2904,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -3422,23 +3422,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2579,
         "lineStart": 2579,
@@ -3457,22 +3447,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6099,23 +6089,13 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9477,
         "lineStart": 9477,
@@ -6134,22 +6114,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6353,7 +6333,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -7183,23 +7163,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Phantom Steed",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10829,
         "lineStart": 10829,
@@ -7218,22 +7188,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -7295,23 +7265,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10839,
         "lineStart": 10839,
@@ -7330,22 +7290,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -8734,6 +8694,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["phantom_steed"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:phantom-steed",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"phantom_steed\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10829",
+        ".references/srd-5.2.1/spells.md:4065"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "phantom_steed",
+          "className": "Wizard",
+          "concept": "Wizard spell list Phantom Steed",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10829,
+            "lineStart": 10829,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4065,
+            "lineStart": 4065,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Wizard spell list Phantom Steed"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["plant_growth"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Druid"],
@@ -8795,6 +8797,94 @@
       "sampleConcepts": [
         "Bard spell list Plant Growth",
         "Druid spell list Plant Growth"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["remove_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:remove-curse",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"remove_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10839",
+        ".references/srd-5.2.1/classes.md:2579",
+        ".references/srd-5.2.1/classes.md:9477",
+        ".references/srd-5.2.1/spells.md:4594"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2579,
+            "lineStart": 2579,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Warlock",
+          "concept": "Warlock spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9477,
+            "lineStart": 9477,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10839,
+            "lineStart": 10839,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Remove Curse",
+        "Warlock spell list Remove Curse",
+        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
@@ -9805,136 +9895,6 @@
       "sampleConcepts": [
         "Bard spell list Nondetection",
         "Wizard spell list Nondetection"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["phantom_steed"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:phantom-steed",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"phantom_steed\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10829",
-        ".references/srd-5.2.1/spells.md:4065"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "phantom_steed",
-          "className": "Wizard",
-          "concept": "Wizard spell list Phantom Steed",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10829,
-            "lineStart": 10829,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4065,
-            "lineStart": 4065,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Wizard spell list Phantom Steed"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["remove_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:remove-curse",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"remove_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10839",
-        ".references/srd-5.2.1/classes.md:2579",
-        ".references/srd-5.2.1/classes.md:9477",
-        ".references/srd-5.2.1/spells.md:4594"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2579,
-            "lineStart": 2579,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Warlock",
-          "concept": "Warlock spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9477,
-            "lineStart": 9477,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10839,
-            "lineStart": 10839,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Remove Curse",
-        "Warlock spell list Remove Curse",
-        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -46164,7 +46124,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47215,7 +47175,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47733,23 +47693,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2579,
         "lineStart": 2579,
@@ -47768,22 +47718,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50410,23 +50360,13 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9477,
         "lineStart": 9477,
@@ -50445,22 +50385,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50664,7 +50604,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future curse and spell effect removal owner",
-          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "reason": "The runtime's Dispel Magic doesn't reach a curse yet, so a curse ends with its duration, its caster's Concentration or Remove Curse.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51494,23 +51434,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Phantom Steed",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10829,
         "lineStart": 10829,
@@ -51529,22 +51459,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "split spell-created mount lifecycle/control, created-equipment object cleanup, and table travel owners",
-          "reason": "Phantom Steed remains closed at an explicit split owner boundary: mount lifecycle/control must model spell-created mount identity, caller-supplied unoccupied placement, Riding Horse stat-block projection with the spell Speed override, caster-or-chosen rider permission, damage-triggered spell end, and one-minute fade/dismount grace; object cleanup must model saddle/bit/bridle distance-vanish; table travel must model the 13 miles/hour fact. These owners must consume typed Surface/profile facts and explicit table witnesses without duplicating Riding Horse data, table geometry, travel state, equipment state, or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table and controller of the steed; table travel owner; future battle ritual owner; future stat-block summoning owner; future owner of creatures that a spell keeps between battles",
+          "reason": "Battle holds no inventory for a creature that a spell brought, so where its tack is stays a table fact.; Travel pace is no battle state.; A Ritual takes 10 minutes longer, and battle offers the casting with a Spell Slot only.; Only a character's battle setup carries the Stat Block that the spell names.; The rest of the spell's hour outside battle is the table's, and battle setup takes no creature that a spell already brought.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "phantom_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51606,23 +51536,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Remove Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10839,
         "lineStart": 10839,
@@ -51641,22 +51561,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future all-curses-ending cleanup and magic-item Attunement owner",
-          "reason": "Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory magic-item Attunement owner; character sheet Geas and Modify Memory owners; future Stat Block curse owner; future familiar object touch owner; future readied curse removal owner",
+          "reason": "A battle keeps no curse on an object, and has no way to end a living owner's Attunement to one item. The battle spends the casting, and the table applies what the touch does.; Neither spell runs in a battle. The Character Sheet's own procedures say what Remove Curse does to them.; The catalog keeps these curses as text and the battle records none of them, so the table ends them.; A familiar delivers the touch to a creature. No table fact says yet that a familiar touches an object.; The Ready action offers only the spell procedures it can release, and curse removal isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "remove_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -61367,9 +61287,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 87,
+      "character-battle-to-battle": 91,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 19,
+      "future-runtime-owner-before-sdk": 15,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61378,18 +61298,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 19,
-      "sdk-scenario-needed": 44,
+      "future-owner-before-sdk": 15,
+      "sdk-scenario-needed": 48,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 17,
+      "battle-spell-sdk": 19,
       "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 9,
+      "future-owner-before-sdk": 7,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61409,13 +61329,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 376,
+      "character-battle-to-battle": 380,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 22,
+      "future-runtime-owner-before-sdk": 18,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 103,
       "table-only-closure": 22
@@ -61442,8 +61362,8 @@
       "closure-review-needed": 103,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 22,
-      "sdk-scenario-needed": 454,
+      "future-owner-before-sdk": 18,
+      "sdk-scenario-needed": 458,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 22
     },
@@ -61451,13 +61371,13 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 27,
-      "battle-spell-sdk": 92,
+      "battle-spell-sdk": 94,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 12,
+      "future-owner-before-sdk": 10,
       "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -81700,6 +81620,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["phantom_steed"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:phantom-steed",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"phantom_steed\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10829",
+        ".references/srd-5.2.1/spells.md:4065"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "phantom_steed",
+          "className": "Wizard",
+          "concept": "Wizard spell list Phantom Steed",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10829,
+            "lineStart": 10829,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4065,
+            "lineStart": 4065,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Wizard spell list Phantom Steed"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["plant_growth"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Druid"],
@@ -81761,6 +81723,94 @@
       "sampleConcepts": [
         "Bard spell list Plant Growth",
         "Druid spell list Plant Growth"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["remove_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:remove-curse",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"remove_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10839",
+        ".references/srd-5.2.1/classes.md:2579",
+        ".references/srd-5.2.1/classes.md:9477",
+        ".references/srd-5.2.1/spells.md:4594"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2579,
+            "lineStart": 2579,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Warlock",
+          "concept": "Warlock spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9477,
+            "lineStart": 9477,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "remove_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Remove Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10839,
+            "lineStart": 10839,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4594,
+            "lineStart": 4594,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Remove Curse",
+        "Warlock spell list Remove Curse",
+        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
@@ -82771,136 +82821,6 @@
       "sampleConcepts": [
         "Bard spell list Nondetection",
         "Wizard spell list Nondetection"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["phantom_steed"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:phantom-steed",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"phantom_steed\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10829",
-        ".references/srd-5.2.1/spells.md:4065"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "phantom_steed",
-          "className": "Wizard",
-          "concept": "Wizard spell list Phantom Steed",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_phantom_steed",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10829,
-            "lineStart": 10829,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4065,
-            "lineStart": 4065,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Wizard spell list Phantom Steed"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["remove_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:remove-curse",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"remove_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10839",
-        ".references/srd-5.2.1/classes.md:2579",
-        ".references/srd-5.2.1/classes.md:9477",
-        ".references/srd-5.2.1/spells.md:4594"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2579,
-            "lineStart": 2579,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Warlock",
-          "concept": "Warlock spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9477,
-            "lineStart": 9477,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "remove_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Remove Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_remove_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10839,
-            "lineStart": 10839,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4594,
-            "lineStart": 4594,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Remove Curse",
-        "Warlock spell list Remove Curse",
-        "Wizard spell list Remove Curse"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
