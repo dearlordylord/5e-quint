@@ -28,7 +28,8 @@ import {
 } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
-  DawnOccurrenceIdSchema,
+  CheckedDawnOccurrenceSchema,
+  type CheckedDawnOccurrence,
   type DawnOccurrenceId,
 } from "./character-build-value-schemas.ts";
 import {
@@ -36,6 +37,10 @@ import {
   itemInstanceLacksAttunement,
   type CharacterBuildAttunementIssue,
 } from "./character-build-attunement.ts";
+import {
+  characterBuildWeaponDawnUseIssueMessage,
+  type CharacterBuildWeaponDawnUseIssue,
+} from "./character-build-weapon-dawn-use.ts";
 import {
   characterBuildWornItemIssueMessage,
   characterBuildWornItems,
@@ -177,7 +182,8 @@ type OwnedItemInstanceIssue =
 export type CharacterBuildEquipmentIssue =
   | CharacterBuildEquipmentLoadoutIssue
   | OwnedItemInstanceIssue
-  | CharacterBuildAttunementIssue;
+  | CharacterBuildAttunementIssue
+  | CharacterBuildWeaponDawnUseIssue;
 
 export function ownedItemInstanceIssues(
   owned: RetainedCharacterEquipment["owned"],
@@ -443,17 +449,6 @@ export function ownedItemChargePoolInHand(input: {
     : definition;
 }
 
-const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
-export const CheckedDawnOccurrenceSchema = Schema.Struct({
-  occurrenceId: DawnOccurrenceIdSchema,
-  origin: Schema.Literals(DAWN_OCCURRENCE_ORIGINS),
-});
-
-/**
- * The calling table or time owner attests that this identified local dawn
- * occurred, or that the GM's substitute occurred where dawn does not.
- */
-export type CheckedDawnOccurrence = typeof CheckedDawnOccurrenceSchema.Type;
 const isCheckedDawnOccurrence = Schema.is(CheckedDawnOccurrenceSchema);
 
 type OwnedItemDawnRechargeInput = {
@@ -808,6 +803,13 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "wornItemRepeated" },
       { tag: "wornItemUnsupported" },
       characterBuildWornItemIssueMessage,
+    ),
+    Match.whenOr(
+      { tag: "weaponDawnUseNotOwned" },
+      { tag: "weaponDawnUseUnsupported" },
+      { tag: "weaponDawnUseRepeated" },
+      { tag: "weaponDawnUseAboveQuantity" },
+      characterBuildWeaponDawnUseIssueMessage,
     ),
     Match.orElse((matched) =>
       "itemId" in matched

@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE BATTLE.ATTACK.TARGET_COVER
-import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { attackMayTarget } from "./attack-target-permission.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -61,7 +61,7 @@ export function attackTargetAdmission(
 ): CreatureAttackTargetAdmission | null {
   const target = state.combatants.get(targetId);
   return target === undefined ||
-    !attackerHoldsLetAttackTarget({
+    !attackMayTarget({
       state,
       attackerId: actorId,
       targetId,

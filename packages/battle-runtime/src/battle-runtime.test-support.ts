@@ -3474,14 +3474,20 @@ export function rangedAttackEnemyProximityFactsForTest(
   AttackTargetSpatialFactForTest,
   { readonly kind: "rangedAttackEnemyProximity" }
 >[] {
-  return hole.kind === "targetChoice" &&
-    hole.attack?.targetConstraint.kind === "rangedRange" &&
+  // A ward's question about a new target asks the same of the attack.
+  const attack =
+    hole.kind === "targetChoice" ||
+    (hole.kind === "targetingSaveInterdictionOutcome" &&
+      hole.replacementTargetKind === "attackRoll")
+      ? hole.attack
+      : undefined;
+  return attack?.targetConstraint.kind === "rangedRange" &&
     !suppliedFacts.some((fact) => fact.kind === "rangedAttackEnemyProximity")
     ? [
         {
           kind: "rangedAttackEnemyProximity",
-          attackerId: hole.attack.actorId,
-          procedureRef: hole.attack.selection.procedureRef,
+          attackerId: attack.actorId,
+          procedureRef: attack.selection.procedureRef,
           enemies,
         },
       ]

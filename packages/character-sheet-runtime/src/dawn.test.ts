@@ -1,26 +1,24 @@
-import {
-  characterEquipmentItemUnitId,
-  characterEquipmentMagicVariantId,
-  DawnOccurrenceIdSchema,
-} from "@dnd/character-creation-runtime";
+// KERNEL-COVERAGE: parity-witness SHEET.ITEM.WEAPON_DAWN_USE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.thrown-weapon-bolt
 import type { CharacterMagicItemGift } from "@dnd/character-creation-runtime/consumer-protocol";
 import { unitId } from "@dnd/shared/game-facts";
 import { DieRollResult, resourceCount } from "@dnd/shared/types";
 import type { FilledHoleValue } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { Result, Schema } from "effect";
+import { Result } from "effect";
 import { expect, test } from "vitest";
 
-import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  catalogItem,
+  dawn,
+  JAVELIN,
+  javelin,
+  sheetWith,
+  withBoltsSpent,
+} from "./dawn.test-support.ts";
 import { characterSheetAtDawn } from "./dawn.ts";
 import { giveCharacterSheetMagicItem } from "./magic-item-gift.ts";
 import type { CharacterSheet } from "./sheet-types.ts";
-import {
-  Hp,
-  characterSheetId,
-  createFreshCharacterSheet,
-  requireSuccess,
-  unitLibrary,
-} from "./test-support.test-support.ts";
+import { requireSuccess, unitLibrary } from "./test-support.test-support.ts";
 
 const WAND = "magic_item_wand_of_fireballs";
 const STAFF = "magic_item_staff_of_healing";
@@ -33,30 +31,6 @@ const instance = (
   remaining: resourceCount(remaining),
 });
 
-const dawn = (day: number) => ({
-  origin: "localDawn" as const,
-  occurrenceId: Schema.decodeUnknownSync(DawnOccurrenceIdSchema)(`dawn:${day}`),
-});
-
-function sheetWith(...gifts: readonly CharacterMagicItemGift[]) {
-  const fresh: CharacterSheet = requireSuccess(
-    createFreshCharacterSheet({
-      characterId: characterSheetId("character:dawn"),
-      build: buildFor("wizard", 1),
-      hitPointMaximumReduction: Hp(0),
-      tempHp: Hp(0),
-      conditions: [],
-      unitLibrary,
-    }),
-  );
-  return gifts.reduce<CharacterSheet>(
-    (sheet, gift) =>
-      requireSuccess(giveCharacterSheetMagicItem({ sheet, unitLibrary, gift }))
-        .sheet,
-    fresh,
-  );
-}
-
 const atDawn = (
   sheet: CharacterSheet,
   fills: readonly FilledHoleValue[],
@@ -66,6 +40,11 @@ const asked = (sheet: CharacterSheet, day = 1) => {
   const result = requireSuccess(atDawn(sheet, [], day));
   if (result.tag !== "needsHoles") throw new Error("Expected charge rolls.");
   return result.holes;
+};
+const passed = (result: ReturnType<typeof atDawn>) => {
+  const dawned = requireSuccess(result);
+  if (dawned.tag !== "resolved") throw new Error("Expected no charge rolls.");
+  return dawned;
 };
 const rolled = (
   hole: ReturnType<typeof asked>[number],
@@ -85,13 +64,7 @@ test("a dawn asks for every item's roll, then returns the charges up to the maxi
     instance(WAND, 1),
     instance("potion_of_healing", 1),
     instance(STAFF, 4),
-    {
-      kind: "catalogItem",
-      unitId: requireSuccess(characterEquipmentItemUnitId("weapon_dagger")),
-      magicVariantId: requireSuccess(
-        characterEquipmentMagicVariantId("magic_item_weapon_plus_1"),
-      ),
-    },
+    catalogItem("weapon_dagger", "magic_item_weapon_plus_1"),
   );
   const [wand, staff, ...others] = asked(sheet);
   if (staff === undefined) throw new Error("Expected the staff's roll.");
@@ -100,10 +73,9 @@ test("a dawn asks for every item's roll, then returns the charges up to the maxi
   const half = requireSuccess(atDawn(sheet, [rolled(wand, 2)]));
   expect(half).toEqual({ tag: "needsHoles", holes: [staff] });
 
-  const passed = requireSuccess(
-    atDawn(sheet, [rolled(staff, 6), rolled(wand, 2)]),
-  );
-  expect(passed).toMatchObject({
+  expect(
+    passed(atDawn(sheet, [rolled(staff, 6), rolled(wand, 2)])),
+  ).toMatchObject({
     tag: "resolved",
     recharged: [
       { instanceId: `${WAND}:1`, definitionId: WAND, remaining: 4 },
@@ -115,14 +87,11 @@ test("a dawn asks for every item's roll, then returns the charges up to the maxi
 test("one dawn recharges an item once, and the next one again", () => {
   const sheet = sheetWith(instance(WAND, 0));
   const [first] = asked(sheet);
-  const passed = requireSuccess(atDawn(sheet, [rolled(first, 1)]));
-  if (passed.tag !== "resolved") throw new Error("Expected a dawn.");
-  expect(refusal(atDawn(passed.sheet, [rolled(first, 1)]))).toContain(
-    "already",
-  );
-  const [second] = asked(passed.sheet, 2);
+  const recharged = passed(atDawn(sheet, [rolled(first, 1)])).sheet;
+  expect(refusal(atDawn(recharged, [rolled(first, 1)]))).toContain("already");
+  const [second] = asked(recharged, 2);
   expect(
-    requireSuccess(atDawn(passed.sheet, [rolled(second, 1)], 2)),
+    requireSuccess(atDawn(recharged, [rolled(second, 1)], 2)),
   ).toMatchObject({ recharged: [{ remaining: 4 }] });
 });
 
@@ -161,4 +130,37 @@ test("a gift the character can't own is refused", () => {
     gift: instance(WAND, 8),
   });
   expect(Result.isFailure(result) && result.failure.message).toContain("7");
+});
+
+// SRD 5.2.1 magic-items.md, "Javelin of Lightning": "This property can't be used
+// again until the next dawn."
+test("a dawn gives every copy of a javelin its bolt back without a roll, once", () => {
+  const two = sheetWith(javelin, javelin);
+  const returned = passed(atDawn(withBoltsSpent(two, 2), []));
+  expect(returned.recharged).toEqual([{ itemId: JAVELIN, readyCopies: 2 }]);
+  expect(returned.sheet.build.equipment.weaponDawnUses).toEqual([
+    {
+      itemId: JAVELIN,
+      spentCopies: 0,
+      consumedOccurrenceIds: ["dawn:1"],
+    },
+  ]);
+
+  const again = withBoltsSpent(returned.sheet, 1);
+  expect(refusal(atDawn(again, []))).toBe(
+    `Dawn dawn:1 has already recharged ${JAVELIN}.`,
+  );
+  expect(passed(atDawn(again, [], 2)).recharged).toEqual([
+    { itemId: JAVELIN, readyCopies: 2 },
+  ]);
+});
+
+test("a javelin gets its bolt back once the wand's charges are rolled", () => {
+  const sheet = sheetWith(javelin, instance(WAND, 0));
+  const [wand, ...others] = asked(sheet);
+  expect(others).toEqual([]);
+  expect(passed(atDawn(sheet, [rolled(wand, 1)])).recharged).toEqual([
+    { instanceId: `${WAND}:1`, definitionId: WAND, remaining: 2 },
+    { itemId: JAVELIN, readyCopies: 1 },
+  ]);
 });

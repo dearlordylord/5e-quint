@@ -6,7 +6,10 @@ import { characterSheet } from "../../character-battle-runtime/src/sdk-integrati
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { casterSheet } from "./cancelled-battle-action.test-support.ts";
+import {
+  type SECOND_CASTER,
+  casterSheet,
+} from "./cancelled-battle-action.test-support.ts";
 import { CASTER, type Table } from "./damage-reaction-table.test-support.ts";
 import {
   RESISTANCE_DIE,
@@ -29,8 +32,11 @@ export const cleric = (initiative: number) =>
   });
 
 /** A Sorcerer 5 with Fire Bolt, Chromatic Orb and Ice Knife, and no Counterspell. */
-export const sorcerer = (initiative: number) =>
-  casterSheet("class_sorcerer", CASTER, initiative, [
+export const sorcerer = (
+  initiative: number,
+  id: typeof CASTER | typeof SECOND_CASTER = CASTER,
+) =>
+  casterSheet("class_sorcerer", id, initiative, [
     "chromatic_orb",
     "scorching_ray",
     "blindness_deafness",

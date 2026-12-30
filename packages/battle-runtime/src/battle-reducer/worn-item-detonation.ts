@@ -7,7 +7,6 @@
 // (save DC 15). You can hurl multiple beads, or even the whole necklace, at one
 // time." Nobody casts a spell (ASSUMPTIONS.md A169).
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -19,21 +18,18 @@ import {
   type WornItem,
   type WornThrownDetonation,
 } from "@dnd/shared-algebras/worn-item-algebra";
-import { resourceCount, type DamageType } from "@dnd/shared/types";
+import { resourceCount } from "@dnd/shared/types";
 import { Result } from "effect";
 
-import {
-  validateRolledDiceFillForDiceExpr,
-  type BattleActDiscoveryCandidate,
-  type BattleFill,
-  type BattleHoleId,
-  type BattleInterruptConsumerOptions,
-  type BattleResolutionInputForSubject,
-  type BattleResolutionResult,
-  type BattleState,
-  type BattleUnitFeatureRollHole,
-  type BattleUnitFeatureSavingThrowOutcomeHole,
-  type CharacterBattleCreatureState,
+import type {
+  BattleActDiscoveryCandidate,
+  BattleFill,
+  BattleInterruptConsumerOptions,
+  BattleResolutionInputForSubject,
+  BattleResolutionResult,
+  BattleState,
+  BattleUnitFeatureSavingThrowOutcomeHole,
+  CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { characterHeldItemProcedureRef } from "../character-execution-queries.ts";
@@ -42,30 +38,21 @@ import {
   objectIgnitionFactsIssue,
   objectIgnitionOutcomes,
 } from "./area-object-ignition.ts";
-import {
-  extendSavingThrowOngoingFeatures,
-  ongoingFeatureEnemyRelationshipDecisionRequired,
-} from "./attack-roll.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
-import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { combatantIdsReachableBy } from "./enclosing-barrier.ts";
 import { stateWithCreature } from "./held-potion-outcome.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import {
+  itemAreaSaves,
+  itemMagicReaches,
+  resolveItemAreaDamage,
+  type ItemAreaSaves,
+} from "./item-area-save-damage.ts";
 import { creatureCanTakeMagicItemAction } from "./magic-item-action.ts";
-import {
-  MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
-  magicalEffectTargetsInterdictionMessage,
-} from "./magic-suppression-magical-effect-interdiction.ts";
+import { MAGIC_ITEM_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
-import {
-  settleSavedAreaDamage,
-  type SavedAreaDamageHit,
-} from "./saved-area-damage.ts";
 import { unitFeatureSavingThrowProjection } from "./unit-feature-saving-throw.ts";
 import { wildShapeFormLimbsCanHandleObjects } from "./wild-shape-equipment.ts";
 import { wornItemsInEffect } from "./worn-items.ts";
@@ -79,7 +66,6 @@ type DetonationSaveHole = Extract<
   BattleUnitFeatureSavingThrowOutcomeHole,
   { readonly areaInput: { readonly kind: "pointOriginSphereSaveDamageArea" } }
 >;
-type SaveFill = Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
 
 /** A worn item whose charges the creature can throw now. */
 type ThrowableItem = {
@@ -181,13 +167,8 @@ function detonationSave(
   { thrower: { combatantId: actorId }, thrown: { detonation } }: ThrowableItem,
 ): Omit<DetonationSaveHole, "holeId" | "holeInstanceKey"> {
   const { save, throwRangeFeet, radiusFeet } = detonation;
-  const targetIds = combatantIdsReachableBy(state, actorId).filter(
-    (targetId) =>
-      magicalEffectTargetsInterdictionMessage({
-        state,
-        source: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
-        targetIds: [targetId],
-      }) === null,
+  const targetIds = combatantIdsReachableBy(state, actorId).filter((targetId) =>
+    itemMagicReaches(state, targetId),
   );
   return {
     kind: "savingThrowOutcome",
@@ -243,18 +224,14 @@ export function resolveWornItemChargeThrow(
     : resolveDetonationDamage(input, throwable, saves.success, damageFills);
 }
 
-type DetonationSaves = {
-  readonly outcomes: ReturnType<
-    typeof savingThrowOutcomesThatStand
-  >["outcomes"];
-  readonly relationshipFacts: NonNullable<
-    ReturnType<typeof parseSavingThrowRelationshipFacts>
-  >;
-  readonly spatialFacts: NonNullable<SaveFill["spatialFacts"]>;
+type DetonationSaves = ItemAreaSaves & {
   readonly objectIgnitionFacts: Parameters<typeof objectIgnitionOutcomes>[0];
 };
 
-/** The saves of the creatures in the area, or why the fill can't give them. */
+/**
+ * What the table puts in the area, and the saves of the creatures in it, or
+ * why the fill can't give them.
+ */
 function detonationSaves(
   state: BattleState,
   actorId: CombatantId,
@@ -265,39 +242,7 @@ function detonationSaves(
     return Result.fail(
       "The saving throws do not answer this thrown item's detonation.",
     );
-  const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
-  if (reactionFactsIssue !== null) return Result.fail(reactionFactsIssue);
-  return Result.flatMap(detonationArea(hole, fill), (area) => {
-    const relationshipFacts = parseSavingThrowRelationshipFacts(
-      fill.relationshipFacts ?? [],
-      actorId,
-      area.outcomes.map(({ targetId }) => targetId),
-      ongoingFeatureEnemyRelationshipDecisionRequired(
-        state,
-        actorId,
-        "enemySavingThrow",
-      ),
-    );
-    return relationshipFacts === null
-      ? Result.fail(
-          "Relationship facts must answer the saving throw's request.",
-        )
-      : Result.succeed({
-          ...area,
-          relationshipFacts,
-          spatialFacts: fill.spatialFacts ?? [],
-        });
-  });
-}
-
-/** What the table puts in the area, and how each creature in it saved. */
-function detonationArea(
-  hole: DetonationSaveHole,
-  { value }: SaveFill,
-): Result.Result<
-  Pick<DetonationSaves, "outcomes" | "objectIgnitionFacts">,
-  string
-> {
+  const { value } = fill;
   if (
     !("area" in value) ||
     value.area.kind !== "pointOriginSphereSaveDamageArea"
@@ -306,35 +251,15 @@ function detonationArea(
       "A thrown item's detonation needs the facts of its area around a point.",
     );
   const { affectedTargetIds, objectIgnitionFacts } = value.area;
-  const { outcomes } = savingThrowOutcomesThatStand(value);
-  const issue =
-    affectedTargetsIssue(
-      hole.targetIds,
-      affectedTargetIds,
-      outcomes.map(({ targetId }) => targetId),
-    ) ?? objectIgnitionFactsIssue(objectIgnitionFacts);
-  return issue === null
-    ? Result.succeed({ outcomes, objectIgnitionFacts })
-    : Result.fail(issue);
-}
-
-/** Each creature in the area is one the hole lists, and makes one save. */
-function affectedTargetsIssue(
-  listedIds: readonly CombatantId[],
-  affectedIds: readonly CombatantId[],
-  savingIds: readonly CombatantId[],
-): string | null {
-  const affected = new Set(affectedIds);
-  if (
-    affected.size !== affectedIds.length ||
-    affectedIds.some((targetId) => !listedIds.includes(targetId))
-  )
-    return "Name each creature in the area once, from the creatures the hole lists.";
-  return savingIds.length === affected.size &&
-    new Set(savingIds).size === affected.size &&
-    savingIds.every((targetId) => affected.has(targetId))
-    ? null
-    : "Every creature in the area makes one saving throw.";
+  return Result.flatMap(
+    itemAreaSaves({ state, actorId, hole, fill, affectedTargetIds }),
+    (saves) => {
+      const issue = objectIgnitionFactsIssue(objectIgnitionFacts);
+      return issue === null
+        ? Result.succeed({ ...saves, objectIgnitionFacts })
+        : Result.fail(issue);
+    },
+  );
 }
 
 function resolveDetonationDamage(
@@ -345,52 +270,27 @@ function resolveDetonationDamage(
 ): BattleResolutionResult {
   const { state, subject } = input;
   const { actorId, charges } = subject;
-  const thrownState = stateAfterThrow(state, throwable, charges);
-  if (Result.isFailure(thrownState))
-    return invalidResult(state, "staleSubject", thrownState.failure);
-  const afterSaves = extendSavingThrowOngoingFeatures(
-    thrownState.success,
-    actorId,
-    saves.outcomes.map(({ targetId }) => targetId),
-    saves.relationshipFacts,
-  );
-  const damage = detonationDamage(
-    state,
-    throwable,
-    charges,
-    saves.outcomes,
+  const paid = stateAfterThrow(state, throwable, charges);
+  if (Result.isFailure(paid))
+    return invalidResult(state, "staleSubject", paid.failure);
+  const { detonation } = throwable.thrown;
+  const { damageType } = detonation.damage;
+  const expr = thrownDetonationDamageDice(detonation, charges);
+  return resolveItemAreaDamage({
+    resolution: input,
+    paid: paid.success,
+    saves,
+    roll: {
+      ...detonationHoleKey(state, throwable, charges, "damage"),
+      label: `Thrown item charges damage (${expr.dice}d${expr.dieSize} ${damageType})`,
+      expr,
+      damageType,
+    },
     fills,
-  );
-  if (damage.tag === "needsHoles")
-    return needsHolesResult(state, subject, [damage.hole]);
-  if (damage.tag === "invalid")
-    return invalidResult(state, "invalidFill", damage.message);
-  const settled = settleSavedAreaDamage({
-    state: afterSaves,
-    damageSourceId: actorId,
-    damageRollId: damage.damageRollId,
-    ability: throwable.thrown.detonation.save.ability,
-    rolled: damage.rolled,
-    hits: damage.hits,
-    fills: damage.lifecycleFills,
-    spatialFacts: saves.spatialFacts,
-    battleObserverSenses: input.battleObserverSenses,
-  });
-  if (settled.tag === "needsHoles")
-    return needsHolesResult(state, subject, settled.holes);
-  if (settled.tag === "invalid")
-    return invalidResult(state, "invalidFill", settled.message);
-  return openAfterDamageSequenceInterruptWindow({
-    state: settled.state,
-    subject,
-    events: settled.events,
-    objectDamages: [],
     objectIgnitions: objectIgnitionOutcomes(saves.objectIgnitionFacts, {
       sourceCombatantId: actorId,
       sourceProcedureRef: throwable.procedureRef,
     }),
-    droppedObjects: [],
-    handledInterruptTrigger: input.handledInterruptTrigger,
   });
 }
 
@@ -426,60 +326,4 @@ function stateAfterThrow(
     }),
     currentTurnResources: action.success,
   });
-}
-
-type DetonationDamage =
-  | {
-      readonly tag: "ok";
-      readonly damageRollId: BattleHoleId;
-      readonly rolled: ReadonlyMap<DamageType, number>;
-      readonly hits: readonly SavedAreaDamageHit[];
-      readonly lifecycleFills: readonly BattleFill[];
-    }
-  | { readonly tag: "needsHoles"; readonly hole: BattleUnitFeatureRollHole }
-  | { readonly tag: "invalid"; readonly message: string };
-
-/** The one damage roll for the whole area; an area without creatures needs none. */
-function detonationDamage(
-  state: BattleState,
-  throwable: ThrowableItem,
-  charges: number,
-  outcomes: DetonationSaves["outcomes"],
-  fills: readonly BattleFill[],
-): DetonationDamage {
-  const { detonation } = throwable.thrown;
-  const { damageType } = detonation.damage;
-  const expr = thrownDetonationDamageDice(detonation, charges);
-  const key = detonationHoleKey(state, throwable, charges, "damage");
-  const damaged = (total: number, lifecycleFills: readonly BattleFill[]) => ({
-    tag: "ok" as const,
-    damageRollId: key.holeId,
-    rolled: new Map([[damageType, total]]),
-    hits: outcomes.map(({ targetId, succeeded }) => ({ targetId, succeeded })),
-    lifecycleFills,
-  });
-  if (outcomes.length === 0) return damaged(0, fills);
-  const [roll, ...lifecycleFills] = fills;
-  if (roll === undefined)
-    return {
-      tag: "needsHoles",
-      hole: {
-        kind: "rolledDice",
-        ...key,
-        label: `Thrown item charges damage (${expr.dice}d${expr.dieSize} ${damageType})`,
-      },
-    };
-  if (
-    roll.kind !== "rolledDice" ||
-    roll.holeId !== key.holeId ||
-    roll.weaponDamageDiceRollChoice !== undefined
-  )
-    return {
-      tag: "invalid",
-      message: "Roll only the damage of the thrown item's detonation.",
-    };
-  const issue = validateRolledDiceFillForDiceExpr(roll, expr);
-  return issue === null
-    ? damaged(rolledDiceTotal(roll.value), lifecycleFills)
-    : { tag: "invalid", message: issue };
 }

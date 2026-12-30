@@ -24,6 +24,7 @@ import {
   abilityModifier,
   attackBonus,
   type AbilityModifier,
+  type DamageType,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
@@ -147,6 +148,7 @@ import {
   activeDruidWildShape,
   activeDruidWildShapeEffect,
 } from "./druid-wild-shape.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import {
   monkWeaponAttackOfForm,
   unarmedStrikeOfForm,
@@ -1236,13 +1238,72 @@ function weaponAttackWithActiveSpellEffects(
   return weaponAttackWithWeaponAttackDamageEnhancement(
     state,
     actor.combatantId,
-    weaponAttackWithActiveSacredWeapon(
-      actor,
-      weaponAttackWithActiveSpellOverride(actor, attack, attachedWeaponItemId),
-      attachedWeaponItemId,
+    weaponAttackWithMagicHitDamageType(
+      state,
+      actor.combatantId,
+      weaponAttackWithActiveSacredWeapon(
+        actor,
+        weaponAttackWithActiveSpellOverride(
+          actor,
+          attack,
+          attachedWeaponItemId,
+        ),
+        attachedWeaponItemId,
+      ),
     ),
     attachedWeaponItemId,
   );
+}
+
+/**
+ * The magic weapon's own damage type joins the types its hit can deal, unless
+ * its wielder is inside an Antimagic Field. For the target, see
+ * `attackMayTarget`.
+ */
+function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: BoundCharacterWeaponAttackActionOption,
+): BoundCharacterWeaponAttackActionOption;
+function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: CharacterWeaponAttackActionOption,
+): CharacterWeaponAttackActionOption;
+function weaponAttackWithMagicHitDamageType(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: CharacterWeaponAttackActionOption,
+): CharacterWeaponAttackActionOption {
+  const { damage } = attack.weapon;
+  if (
+    damage.kind !== "dice" ||
+    combatantInsideActiveMagicSuppressionEmanation(state, attackerId)
+  )
+    return attack;
+  const choices = attack.damageTypeChoices ?? [damage.damageType];
+  const offered = damageTypesWithMagicHitDamageType(attack.weapon, choices);
+  const [first, second, ...others] = offered;
+  return second === undefined || offered.length === choices.length
+    ? attack
+    : { ...attack, damageTypeChoices: [first, second, ...others] };
+}
+
+/**
+ * The damage types a hit with the weapon can deal: these, and the type its
+ * magic deals in the place of one of them. SRD 5.2.1 magic-items.md "Javelin
+ * of Lightning": "Each time you make an attack roll with this magic weapon and
+ * hit, you can have it deal Lightning damage instead of Piercing damage."
+ */
+export function damageTypesWithMagicHitDamageType(
+  { magic }: CharacterWeaponAttackExecutionWeapon,
+  damageTypes: ReadonlyNonEmptyArray<DamageType>,
+): ReadonlyNonEmptyArray<DamageType> {
+  if (magic?.kind !== "thrownBoltTemplate") return damageTypes;
+  const { from, to } = magic.hitDamageType;
+  return damageTypes.includes(from) && !damageTypes.includes(to)
+    ? [...damageTypes, to]
+    : damageTypes;
 }
 
 function weaponAttackWithActiveSacredWeapon(

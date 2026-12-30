@@ -16,6 +16,7 @@ import { spellSavingThrowAbility } from "./battle-reducer/spells-damage-fills.ts
 import {
   requireSpellDamageReductionHole,
   withResistanceEffect,
+  withSyntheticConcentration,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { characterSpellProcedureExecution } from "./character-execution-queries.ts";
 import {
@@ -295,9 +296,9 @@ describe("battle runtime: Ice Knife", () => {
     });
   });
 
-  test("Ice Knife's hit asks for the Resistance die of a target warded against Piercing", () => {
+  test("Ice Knife's hit asks for the Resistance die of a target warded against Piercing, before its Concentration save", () => {
     // spells.md:4632: the warded creature "reduces the total damage taken by 1d4".
-    const knife = wardedIceKnife("piercing");
+    const knife = wardedIceKnife(["piercing"], { concentrates: true });
     const asked = knife.resolve(...knife.hit);
     const die = dieQuestion(asked);
     for (const { wrong, message } of WRONG_D4S) {
@@ -306,20 +307,32 @@ describe("battle runtime: Ice Knife", () => {
       ).toMatchObject({ tag: "invalid", message });
     }
     const lowered = damageRollFillWithGroups(die, [[2]]);
-    const save = knife.failedSave(...knife.hit, lowered);
+    const concentration = requireHole(
+      knife.resolve(...knife.hit, lowered),
+      "concentrationSavingThrow",
+    );
+    // The save is for the 3 damage left after the die.
+    expect(concentration).toMatchObject({
+      combatantId: knife.targetId,
+      damageAmount: 3,
+    });
+    const hit = [
+      ...knife.hit,
+      lowered,
+      concentrationSavingThrowFill(concentration, false),
+    ] as const;
+    const save = knife.failedSave(...hit);
     const burstDamage = damageRollFillWithGroups(
-      requireHole(knife.resolve(...knife.hit, lowered, save), "rolledDice"),
+      requireHole(knife.resolve(...hit, save), "rolledDice"),
       [[3, 3, 3]],
     );
-    const resolved = requireResolved(
-      knife.resolve(...knife.hit, lowered, save, burstDamage),
-    );
+    const resolved = requireResolved(knife.resolve(...hit, save, burstDamage));
     // 30, less 5 Piercing lowered by 2, then 9 Cold from the 3d6 burst.
     expect(Number(resolved.state.combatants.get(knife.targetId)?.hp)).toBe(18);
   });
 
   test("Ice Knife's burst asks no second die of a target whose die its hit took this turn", () => {
-    const knife = wardedIceKnife("piercing", "cold");
+    const knife = wardedIceKnife(["piercing", "cold"]);
     const lowered = damageRollFillWithGroups(
       dieQuestion(knife.resolve(...knife.hit)),
       [[2]],
@@ -337,7 +350,7 @@ describe("battle runtime: Ice Knife", () => {
   });
 
   test("Ice Knife's burst asks for the Resistance die of a target warded against Cold", () => {
-    const knife = wardedIceKnife("cold");
+    const knife = wardedIceKnife(["cold"]);
     const save = knife.failedSave(...knife.hit);
     const burstDamage = damageRollFillWithGroups(
       requireHole(knife.resolve(...knife.hit, save), "rolledDice"),
@@ -1234,7 +1247,10 @@ function dieQuestion(result: ReturnType<typeof resolveBattleSubject>) {
 }
 
 /** A level 2 Ice Knife that hits for 5 a target under Resistance. */
-function wardedIceKnife(...wards: readonly DamageType[]) {
+function wardedIceKnife(
+  wards: readonly DamageType[],
+  { concentrates = false } = {},
+) {
   const targetId = combatantId("ice-knife-resistance-primary");
   const session = startBattleSessionRight({
     battleId: battleId("battle-ice-knife-resistance-die"),
@@ -1259,10 +1275,13 @@ function wardedIceKnife(...wards: readonly DamageType[]) {
       }),
     ],
   });
-  const state = wards.reduce(
-    (warded, ward) => withResistanceEffect(warded, targetId, ward, false),
+  const warded = wards.reduce(
+    (before, ward) => withResistanceEffect(before, targetId, ward, false),
     session.state,
   );
+  const state = concentrates
+    ? withSyntheticConcentration(warded, targetId)
+    : warded;
   const subject: BattleSubject = {
     tag: "actionSpell",
     actorId: wizardId,

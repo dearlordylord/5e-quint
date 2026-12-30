@@ -181,6 +181,7 @@ const CANCELLABLE_COMMANDS = {
   standFromProne: true,
   startSpellCasting: true,
   throwWornItemCharges: true,
+  throwWeaponAsBolt: true,
   startTurn: false,
   endTurn: false,
   reportReadyTrigger: false,

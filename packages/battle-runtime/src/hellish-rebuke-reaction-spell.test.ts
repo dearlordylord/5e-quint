@@ -6,6 +6,8 @@ import {
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { withDamageCurse } from "./bestow-curse.test-support.ts";
+import { STRAY_REACTION_ANSWER_MESSAGE } from "./battle-runtime-stray-reaction-answer.ts";
+import { battleTable } from "./battle-table.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV69B hellish_rebuke
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.reaction-hellish-rebuke spell.invocation-damage-save-or-attack
@@ -197,6 +199,39 @@ function hellishRebukeDamageRoll(state: BattleRuntimeSession) {
   return { damage, resolve };
 }
 
+/** The window for Hellish Rebuke in a transaction, which keeps its answers. */
+function hellishRebukeAtTheTable() {
+  const session = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
+  const strike = unarmedStrikeAgainstCaster({
+    state: session,
+    includeHellishRebukeTriggerFact: true,
+  });
+  const awaiting = resolveBattleSubject({
+    state: session.state,
+    ...strike,
+  });
+  if (awaiting.tag !== "needsHoles") throw new Error("No Reaction window.");
+  const choice = requireHellishRebukeChoice(awaiting, spellCasterId, session);
+  const table = battleTable(session);
+  const window = table.answer(strike.subject, ...strike.fills);
+  if (window.kind !== "interruptDecision")
+    throw new Error("No Reaction window.");
+  return {
+    table,
+    damage: requireHole(choice.initialHoles, "rolledDice"),
+    rebuke: (...fills: readonly BattleFill[]) =>
+      interruptDecisionFill(window.decisionHole, {
+        kind: "resolve",
+        responderId: spellCasterId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: choice.subject.procedureRef,
+          fills,
+        },
+      }),
+  };
+}
+
 /**
  * A Fire Elemental Affinity caster's Hellish Rebuke Reaction, up to its damage
  * roll, with the one modifier it offers.
@@ -311,41 +346,28 @@ function acidArrowTakingAffinityBeforeHellishRebuke() {
 
 describe("Hellish Rebuke Reaction spell", () => {
   test("refuses a roll that answers no question of it, and stays answerable", () => {
-    const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
-    const { damage, resolve } = hellishRebukeDamageRoll(state);
+    const { damage, table, rebuke } = hellishRebukeAtTheTable();
     const roll = damageRollFillWithGroups(damage, [[1, 1, 1]]);
-    const awaiting = resolveUnarmedStrikeAgainstCaster({
-      state,
-      includeHellishRebukeTriggerFact: true,
-    });
-    if (awaiting.tag !== "needsHoles") throw new Error("No Reaction window.");
-    const choice = requireHellishRebukeChoice(awaiting, spellCasterId, state);
-    // Alone, the stray roll leaves the save unanswered.
-    const refused = resolveBattleInterrupt({
-      state: awaiting.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaiting),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castTriggeredReactionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [
-              { ...roll, holeId: BattleHoleIdSchema.make("no-such-question") },
-            ],
-          },
-        },
+    const stray = {
+      ...roll,
+      holeId: BattleHoleIdSchema.make(
+        "battle:spell-damage-reduction-roll:stray",
       ),
-    });
-    expect(refused).toMatchObject({
-      tag: "invalid",
-      message: "Fills sent with this Reaction must answer its questions.",
-    });
-    expect(resolve(roll)).toMatchObject({ tag: "resolved" });
+    };
+    // A Resistance die that nobody asked for, sent before the save.
+    expect(table.refusal(rebuke(stray))).toBe(STRAY_REACTION_ANSWER_MESSAGE);
+    // The right roll may come before the save.
+    expect(
+      table.hole(table.decide(rebuke(roll)), "savingThrowOutcome"),
+    ).toMatchObject({ ability: "dex" });
+  });
+
+  test("refuses a wrong damage roll that comes before the save", () => {
+    const { damage, table, rebuke } = hellishRebukeAtTheTable();
+    const wrong = damageRollFillWithGroups(damage, [[11, 1, 1]]);
+    expect(table.refusal(rebuke(wrong))).toBe(
+      "filled die roll 11 is outside d10",
+    );
   });
 
   test("is offered after damage from a visible creature within 60 feet and resolves Dexterity save, Fire damage, Reaction, and slot spend", () => {
@@ -2217,7 +2239,17 @@ function characterCreature(input: {
   };
 }
 
-function resolveUnarmedStrikeAgainstCaster(input: {
+function resolveUnarmedStrikeAgainstCaster(
+  input: Parameters<typeof unarmedStrikeAgainstCaster>[0],
+): ReturnType<typeof resolveBattleSubject> {
+  return resolveBattleSubject({
+    state: input.state.state,
+    ...unarmedStrikeAgainstCaster(input),
+  });
+}
+
+/** The Unarmed Strike that hits the caster, and its answers up to the hit. */
+function unarmedStrikeAgainstCaster(input: {
   readonly state: BattleRuntimeSession;
   readonly includeHellishRebukeTriggerFact: boolean;
   readonly volunteeredHellishRebukeRangeFeet?:
@@ -2225,7 +2257,7 @@ function resolveUnarmedStrikeAgainstCaster(input: {
     | undefined;
   readonly hellishRebukeReactorCanSeeSource?: boolean | undefined;
   readonly includeReciprocalHellishRebukeTriggerFact?: boolean | undefined;
-}): ReturnType<typeof resolveBattleSubject> {
+}): { readonly subject: BattleSubject; readonly fills: readonly BattleFill[] } {
   const attackAct = discoverBattleActs(input.state).find(
     (act): act is AttackAct =>
       act.subject.tag === "action" &&
@@ -2258,8 +2290,7 @@ function resolveUnarmedStrikeAgainstCaster(input: {
     battleResolutionHolesForTest(awaitingAttackRoll),
     "attackRoll",
   );
-  return resolveBattleSubject({
-    state: input.state.state,
+  return {
     subject: attackAct.subject,
     fills: [
       targetFill,
@@ -2272,7 +2303,7 @@ function resolveUnarmedStrikeAgainstCaster(input: {
         },
       },
     ],
-  });
+  };
 }
 
 function attackTargetFill(input: {

@@ -14,7 +14,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   activate_held_magic_item: {
     family: "battleActions",
     description:
-      "Choose an offered held magic item activation, a throw of a worn item's charges, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, area, Saving Throw, healing or damage roll, or last-charge roll it requests.",
+      "Choose an offered held magic item activation, a throw of a worn item's charges or of a magic weapon as a bolt, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, area, Saving Throw, healing or damage roll, or last-charge roll it requests.",
   },
   attack: {
     family: "battleActions",

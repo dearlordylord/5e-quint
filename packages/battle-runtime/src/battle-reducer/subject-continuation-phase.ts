@@ -102,6 +102,7 @@ export function acceptedSubjectReplayEvidence(
       "acceptedThrownWeaponRelease",
       source.acceptedThrownWeaponRelease,
     ),
+    ...optionalProperty("acceptedNewTarget", source.acceptedNewTarget),
   };
 }
 
@@ -162,6 +163,7 @@ export function stateForSubjectContinuation(
     acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,
     acceptedAttackAmmunitionSpend: _previousAmmunition,
     acceptedThrownWeaponRelease: _previousThrow,
+    acceptedNewTarget: _previousNewTarget,
     acceptedFrightenedSourceSight: _previousFrightenedSight,
     ...phase
   } = subjectContinuationPhaseFor(

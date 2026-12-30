@@ -1,5 +1,12 @@
 import { UnitId } from "@dnd/shared/game-facts";
 import {
+  DamageDieSizeSchema,
+  DifficultyClass,
+  MovementFeet,
+} from "@dnd/shared/types";
+import {
+  AbilitySchema,
+  DamageTypeSchema,
   WeaponCategorySchema,
   WeaponDamageSchema,
   WeaponMasteryNameSchema,
@@ -57,6 +64,36 @@ export type WeaponBonusTemplateMagic =
   typeof WeaponBonusTemplateMagicSchema.Type;
 
 /**
+ * A thrown weapon with two magical properties (SRD 5.2.1 magic-items.md
+ * "Javelin of Lightning"). A hit can deal `hitDamageType.to` instead of
+ * `hitDamageType.from`. Once until the next dawn, a throw becomes a bolt: a
+ * Line between the thrower and a target. `boltState` is this weapon's own
+ * memory of that use, so two such weapons keep theirs apart.
+ */
+export const WeaponThrownBoltTemplateMagicSchema = Schema.Struct({
+  kind: Schema.Literal("thrownBoltTemplate"),
+  ...MagicTemplateVariantRefFields,
+  hitDamageType: Schema.Struct({
+    from: DamageTypeSchema,
+    to: DamageTypeSchema,
+  }),
+  bolt: Schema.Struct({
+    targetRangeFeet: MovementFeet,
+    lineWidthFeet: MovementFeet,
+    /** A successful save halves the damage. */
+    save: Schema.Struct({ ability: AbilitySchema, dc: DifficultyClass }),
+    damage: Schema.Struct({
+      damageType: DamageTypeSchema,
+      dice: Schema.Int.check(Schema.isGreaterThan(0)),
+      dieSize: DamageDieSizeSchema,
+    }),
+  }),
+  boltState: Schema.Literals(["ready", "spentUntilDawn"]),
+});
+export type WeaponThrownBoltTemplateMagic =
+  typeof WeaponThrownBoltTemplateMagicSchema.Type;
+
+/**
  * The magic a weapon item carries. A template variant whose wielder lacks the
  * Attunement it requires is still a magic weapon, and does nothing more than
  * its base weapon (SRD 5.2.1 equipment.md "Attunement": "you gain only its
@@ -64,6 +101,7 @@ export type WeaponBonusTemplateMagic =
  */
 export const CharacterWeaponMagicSchema = Schema.Union([
   WeaponBonusTemplateMagicSchema,
+  WeaponThrownBoltTemplateMagicSchema,
   Schema.Struct({
     kind: Schema.Literal("unattunedTemplate"),
     ...MagicTemplateVariantRefFields,

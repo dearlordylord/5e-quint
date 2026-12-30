@@ -69,5 +69,5 @@ export const PassDawnOperationArgsSchema = Schema.Struct({
   fills: Schema.Array(RolledDiceFillArgsSchema),
 }).annotate({
   description:
-    "Dawn comes for the character, and every wand, staff or other item they own that regains charges at dawn does so. Call it with fills: [] first: a dawnNeedsHoles result lists a roll for each item. Then call it again with the same occurrence and one fill for each of those holes. No other operation passes a dawn, a Long Rest included.",
+    "Dawn comes for the character, and every wand, staff or other item they own that regains charges at dawn does so. A magic weapon whose property can't be used again until the next dawn, such as a Javelin of Lightning, gets it back without a roll. Call it with fills: [] first: a dawnNeedsHoles result lists a roll for each item that needs one. Then call it again with the same occurrence and one fill for each of those holes. No other operation passes a dawn, a Long Rest included.",
 });

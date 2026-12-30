@@ -6,6 +6,7 @@
 // refuse wrong ones, keep the question when the game is saved and opened, and
 // take the die off. The table answers only what the tools ask, to end_battle.
 import { describe, expect, it } from "vitest";
+import { SECOND_CASTER } from "./cancelled-battle-action.test-support.ts";
 import { flyingWarlock } from "./caster-battles.test-support.ts";
 import {
   attacksFrom,
@@ -114,6 +115,46 @@ describe.each(SURFACES)(
         ]);
         // 68, less 8 Fire lowered by 3.
         expect(hitPointsOf(released, OGRE)).toBe(63);
+        await table.goesOn();
+      });
+    }, 300_000);
+
+    // spells.md:4632: "A creature can benefit from this spell only once per turn."
+    it("a Rebuke after a released Fire Bolt of the same turn asks for no second die", async () => {
+      const battle = battleOf({
+        battleIdText: "battle:resistance-once-per-turn",
+        characters: [flyingWarlock(), sorcerer(18, SECOND_CASTER), cleric(15)],
+        monsters: [ogre(OGRE, 5)],
+      });
+      await Table.playSaved(surface, battle, async (table) => {
+        await table.endTurn();
+        await table.act(
+          ({ summary }) => summary === "Ready Fire Bolt for an attack hit.",
+          [],
+        );
+        await table.endTurn();
+        await table.act(casts("Resistance"), wards(OGRE, "fire"));
+        await table.endTurn();
+        const hit = await table.act(
+          ({ summary }) => summary.includes("with Greatclub"),
+          [attacksFrom(CASTER, 5, reportsAsAsked), hits],
+        );
+        const released = await table.react(hit, "releaseReadiedSpell", [
+          atTheOgre,
+          hits,
+          rollsFor("Spell damage (2d10-fire)", [4, 4]),
+          rollsFor(RESISTANCE_DIE, [3]),
+          rollsTwos,
+        ]);
+        // 68, less 8 Fire lowered by 3.
+        expect(hitPointsOf(released, OGRE)).toBe(63);
+        await table.reopen();
+        const rebuked = await table.react(
+          released,
+          "castTriggeredReactionSpell",
+          [failsSave(OGRE), rollsFor("Spell damage (4d10-fire)", [5, 5, 5, 5])],
+        );
+        expect(hitPointsOf(rebuked, OGRE)).toBe(43);
         await table.goesOn();
       });
     }, 300_000);

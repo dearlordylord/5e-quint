@@ -294,6 +294,24 @@ Every creature in the area takes its damage at once. What each one takes is work
 
 **Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Necklace of Fireballs": "You can take a Magic action to detach a bead and throw it up to 60 feet away. When it reaches the end of its trajectory, the bead detonates as a level 3 _Fireball_ (save DC 15)." "You can hurl multiple beads, or even the whole necklace, at one time." It doesn't say whether the wearer casts the spell, where several beads land, or what becomes of an empty necklace. `.references/srd-5.2.1/classes.md`, "Wild Shape": "Your ability to handle objects is determined by the form's limbs rather than your own" and "Worn equipment functions as normal". `.references/srd-5.2.1/spells.md`, "Antimagic Field": "Magical properties of magic items don't work inside the aura or on anything inside it." `.references/srd-5.2.1/playing-the-game.md`, "Damage against Multiple Targets": "roll the damage once for all the targets".
 
+## A170: A Javelin of Lightning becomes a bolt in the place of one attack of the Attack action
+
+**Assumption:** The bolt is a throw that forgoes its attack roll, so it takes the place of one attack of the Attack action. It is a magical effect of the weapon, not a spell or an attack roll: nothing that answers a hit or a miss applies, Counterspell doesn't answer it, Magic Resistance applies to the save, and it doesn't reach into an Antimagic Field.
+
+The target is a creature, since it makes a saving throw. The table picks it within 120 feet and says which other creatures are in the Line. The 120 feet replace the Javelin's normal and long range, and nothing gives the bolt Disadvantage.
+
+A javelin that is stowed can be drawn for the throw, as for any Thrown weapon, if a hand is free for it. The weapon ends in that hand, never on the ground. The attack it replaces then allows one weapon to be equipped or stowed after it. A Wild Shape form throws a bolt only with a weapon that it wields.
+
+A bolt isn't offered for an attack outside the Attack action: a Reaction, a Bonus Action attack, or the extra attack of the Light property. It doesn't pass the barrier of Resilient Sphere, in or out, and a creature in Gaseous Form can't throw it (A174 and A175).
+
+Lightning or Piercing is chosen with the attack, before its roll, as for every weapon with a choice of damage types. Inside an Antimagic Field, or against a target inside one, the hit deals only Piercing.
+
+**Implementation limit:** a readied attack can't become a bolt. No weapon can be equipped or stowed before the bolt as part of the same attack. A javelin isn't drawn for the bolt into an off hand whose owner has no main weapon in hand, such as a caster with a wand in the other hand, though it can be thrown as an ordinary attack.
+
+Copies of the weapon are alike, so a character who has some with the bolt left has those in hand first when a battle starts. An identified dawn gives every copy its use back.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Javelin of Lightning": "When you throw this weapon at a target no farther than 120 feet from you, you can forgo making a ranged attack roll and instead turn the weapon into a bolt of lightning." "Immediately after dealing this damage, the weapon reappears in your hand. This property can't be used again until the next dawn." It doesn't say which throws qualify, or whether the weapon must be in hand first. `.references/srd-5.2.1/equipment.md`, "Thrown": "If a weapon has the Thrown property, you can throw the weapon to make a ranged attack, and you can draw that weapon as part of the attack."
+
 ### Companions, Wild Shape, and Class or Species Features
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion

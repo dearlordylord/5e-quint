@@ -1479,6 +1479,7 @@ function equipmentFact(
     owned,
     loadout,
     attunements,
+    weaponDawnUses,
     startingEquipmentCurrencyRemainderCp,
     ...unprojected
   } = equipment;
@@ -1528,6 +1529,7 @@ function equipmentFact(
     owned: projectedOwned,
     loadout: loadoutFact(loadout),
     ...(attunements === undefined ? {} : { attunements }),
+    ...(weaponDawnUses === undefined ? {} : { weaponDawnUses }),
   };
 }
 

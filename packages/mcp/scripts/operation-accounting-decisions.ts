@@ -1450,6 +1450,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.throwWeaponAsBolt": account(
+      "operation",
+      "runtimeCommand.throwWeaponAsBolt",
+      at(
+        "packages/battle-runtime/src/battle-reducer/thrown-weapon-bolt-resolution.ts",
+        "resolveWeaponBoltThrow",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.changeWeaponGrip": account(
       "operation",
       "runtimeCommand.changeWeaponGrip",
@@ -5322,6 +5331,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/touch-healing-pool.ts",
         "resolveTouchHealingPoolUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
+    giantAncestryTeleport: account(
+      "operation",
+      "giantAncestryTeleport",
+      at(
+        "packages/battle-runtime/src/battle-reducer/clouds-jaunt.ts",
+        "resolveGiantAncestryTeleportUnitFeature",
       ),
       REASONS.unitActivation,
     ),

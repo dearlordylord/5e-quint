@@ -1,0 +1,4 @@
+{
+  "extends": "../../../packages/battle-runtime/tsconfig.json",
+  "include": ["nearest-caller.probe.ts"]
+}

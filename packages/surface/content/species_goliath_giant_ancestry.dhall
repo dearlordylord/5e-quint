@@ -13,6 +13,8 @@
 --   Hill's Tumble: "When you hit a Large or smaller creature with an attack
 --    roll and deal damage to it, you can give that target the Prone
 --    condition."
+--   Cloud's Jaunt: "As a Bonus Action, you magically teleport up to 30 feet
+--    to an unoccupied space you can see."
 --   Stone's Endurance: "When you take damage, you can take a Reaction to roll
 --    1d12. Add your Constitution modifier to the number rolled and reduce the
 --    damage by that total."
@@ -23,8 +25,7 @@
 -- Encoding:
 --   • one benefit chosen with the species (choiceKey = giant_ancestry)
 --   • Proficiency Bonus uses per Long Rest
---   • the three benefits after a hit, Stone's Endurance and Storm's Thunder
---     carry their effect; Cloud's Jaunt carries only its identity yet
+--   • each benefit carries its effect
 
 let Dice = { dice : Natural, dieSize : Natural }
 
@@ -45,25 +46,18 @@ let Retaliation =
       , damage : { dice : Dice, damageType : Text }
       }
 
+let Teleport = { activation : Text, rangeFeet : Natural, destination : Text }
+
 let Benefit =
       { id : Text
       , displayName : Text
       , afterHit : Optional AfterHit
       , damageTaken : Optional DamageTaken
       , retaliation : Optional Retaliation
+      , teleport : Optional Teleport
       }
 
 let hitDealingDamage = "attack_roll_hit_dealing_damage"
-
-let identity =
-      \(id : Text) ->
-      \(displayName : Text) ->
-        { id
-        , displayName
-        , afterHit = None AfterHit
-        , damageTaken = None DamageTaken
-        , retaliation = None Retaliation
-        }
 
 let giantAncestry =
       { kind = "species_trait"
@@ -79,11 +73,22 @@ let giantAncestry =
         , resource = { kind = "use_count", cap.kind = "proficiency_bonus" }
         , resetCadence.kind = "long_rest"
         , options =
-          [ identity "clouds_jaunt" "Cloud's Jaunt"
+          [ { id = "clouds_jaunt"
+            , displayName = "Cloud's Jaunt"
+            , afterHit = None AfterHit
+            , damageTaken = None DamageTaken
+            , retaliation = None Retaliation
+            , teleport = Some
+              { activation = "bonus_action"
+              , rangeFeet = 30
+              , destination = "unoccupied_space_you_can_see"
+              }
+            }
           , { id = "fires_burn"
             , displayName = "Fire's Burn"
             , damageTaken = None DamageTaken
             , retaliation = None Retaliation
+            , teleport = None Teleport
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -101,6 +106,7 @@ let giantAncestry =
             , displayName = "Frost's Chill"
             , damageTaken = None DamageTaken
             , retaliation = None Retaliation
+            , teleport = None Teleport
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -117,6 +123,7 @@ let giantAncestry =
             , displayName = "Hill's Tumble"
             , damageTaken = None DamageTaken
             , retaliation = None Retaliation
+            , teleport = None Teleport
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = None { dice : Dice, damageType : Text }
@@ -133,6 +140,7 @@ let giantAncestry =
             , displayName = "Stone's Endurance"
             , afterHit = None AfterHit
             , retaliation = None Retaliation
+            , teleport = None Teleport
             , damageTaken = Some
               { trigger = "reaction_when_you_take_damage"
               , reduction =
@@ -143,6 +151,7 @@ let giantAncestry =
             , displayName = "Storm's Thunder"
             , afterHit = None AfterHit
             , damageTaken = None DamageTaken
+            , teleport = None Teleport
             , retaliation = Some
               { trigger = "reaction_when_you_take_damage_from_a_creature"
               , rangeFeet = 60

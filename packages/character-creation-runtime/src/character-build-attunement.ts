@@ -173,20 +173,23 @@ function ownedCatalogItemMagic(
     ? { magicItemId: unitId, attunement: undefined }
     : {
         magicItemId: magicVariantId,
-        attunement: templateVariantAttunement(
-          Option.getOrUndefined(unitLibrary.getUnit(unitId)),
-          magicVariantId,
-          unitLibrary,
-        ),
+        attunement: equipmentItemMagicVariant(itemId, unitLibrary)?.variant
+          .magic.attunement,
       };
 }
 
-/** Undefined when no single template defines the variant for this base item. */
-function templateVariantAttunement(
-  base: UnitRecord | undefined,
-  variantId: string,
+/**
+ * The magic template variant an owned item carries. Undefined for a nonmagical
+ * item, and when no single template defines the variant for its base item.
+ */
+export function equipmentItemMagicVariant(
+  itemId: CharacterEquipmentItemId,
   unitCatalog: UnitCatalog,
-): MagicItemAttunement | undefined {
+): MagicTemplateVariantResolution | undefined {
+  const { unitId, magicVariantId: variantId } =
+    characterEquipmentItemSourceFromId(itemId);
+  const base = Option.getOrUndefined(unitCatalog.getUnit(unitId));
+  if (variantId === undefined) return undefined;
   if (
     base?.kind !== "weapon" &&
     base?.kind !== "armor" &&
@@ -198,9 +201,7 @@ function templateVariantAttunement(
     variantId,
     unitCatalog,
   });
-  return Result.isSuccess(resolved)
-    ? resolved.success.variant.magic.attunement
-    : undefined;
+  return Result.getOrUndefined(resolved);
 }
 
 /**
@@ -304,7 +305,8 @@ function sameItemAttunement(
         sameEquipmentItemStock(left.itemId, right.itemId);
 }
 
-function sameEquipmentItemStock(
+/** Whether both name copies of one weapon, suit of armor or Shield. */
+export function sameEquipmentItemStock(
   left: CharacterEquipmentItemId,
   right: CharacterEquipmentItemId,
 ): boolean {
@@ -324,6 +326,21 @@ function ownedCopies(
     sameEquipmentItemStock(item.itemId, itemId)
       ? [item.itemId]
       : [],
+  );
+}
+
+/** How many copies of this item the character owns. */
+export function ownedCopiesQuantity(
+  owned: RetainedCharacterEquipment["owned"],
+  itemId: CharacterEquipmentItemId,
+): number {
+  return owned.reduce(
+    (total, item) =>
+      (item.kind === "catalogItem" || item.kind === "authoredCatalogItem") &&
+      sameEquipmentItemStock(item.itemId, itemId)
+        ? total + item.quantity
+        : total,
+    0,
   );
 }
 

@@ -19,6 +19,8 @@ const EXPECTED_EXPORTS = [
   "characterSheetWithEquipment",
   "characterSheetAfterEquipmentChange",
   "endCharacterSheetAttunement",
+  "applyCharacterSheetWeaponDawnReset",
+  "CharacterSheetWeaponDawnResetIssue",
   "applyCharacterSheetOwnedItemDawnRecharge",
   "discoverCharacterSheetOwnedItemDawnRecharge",
   "CharacterSheetOwnedItemDawnRechargeHole",
@@ -370,6 +372,16 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
     name: "endCharacterSheetAttunement",
     reason:
       "The table reports an Attunement that ended outside a rest, and the Sheet drops it.",
+  },
+  {
+    name: "applyCharacterSheetWeaponDawnReset",
+    reason:
+      "Sheet gives the copies of a magic weapon back the use they spent, once for each attested dawn.",
+  },
+  {
+    name: "CharacterSheetWeaponDawnResetIssue",
+    reason:
+      "Consumers can tell a dawn already counted from a weapon with no use to give back.",
   },
   {
     name: "applyCharacterSheetOwnedItemDawnRecharge",

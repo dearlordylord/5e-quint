@@ -177,7 +177,13 @@ export function resolveCastTriggeredReactionSpellCommand(
     ),
   });
   if (spellCastReactionWindow !== null) {
-    return spellCastReactionWindow;
+    return windowUnlessRefused(
+      spellCastReactionWindow,
+      resolveCastTriggeredReactionSpellCommand(
+        { ...input, handledInterruptTrigger: "spellCast" },
+        executionRegistry,
+      ),
+    );
   }
 
   if (invocation.procedure === "saveGatedDamage") {
@@ -221,6 +227,16 @@ export function resolveCastTriggeredReactionSpellCommand(
     executionRegistry,
   );
 }
+
+/**
+ * The window on the casting, or the refusal that its answers would meet past the
+ * window. The window keeps the answers, so a wrong one is refused before it opens.
+ */
+const windowUnlessRefused = (
+  window: BattleResolutionResult,
+  pastWindow: BattleResolutionResult,
+): BattleResolutionResult =>
+  pastWindow.tag === "invalid" ? pastWindow : window;
 
 type TriggeredReactionSpellExecution =
   | Extract<
@@ -421,6 +437,34 @@ function resolveDirectTriggeredReactionSpellCommand(
   );
 }
 
+/** The save's question, or the refusal of a wrong damage roll that came before it. */
+function askedSaveOrRefusedRoll(
+  {
+    state,
+    subject,
+    invocation,
+  }: Pick<
+    Parameters<typeof resolveTriggeredReactionSaveGatedDamage>[0],
+    "state" | "subject" | "invocation"
+  >,
+  savingThrowHole: ReturnType<typeof afterDamageReactionSpellSaveHole>,
+  curseRiders: ReturnType<typeof spellCurseDamageRiders>,
+  damageRoll: Parameters<typeof saveGatedDamageRollResolution>[2] | undefined,
+): BattleResolutionResult {
+  const roll =
+    damageRoll === undefined
+      ? undefined
+      : saveGatedDamageRollResolution(
+          state.combatants.get(subject.reactorId),
+          invocation,
+          damageRoll,
+          curseRiders,
+        );
+  return roll?.tag === "invalid"
+    ? invalidResult(state, "invalidFill", roll.message)
+    : needsHolesResult(state, subject, [savingThrowHole]);
+}
+
 export function resolveTriggeredReactionSaveGatedDamage(
   input: BattleResolutionInputForSubject<
     Extract<
@@ -472,8 +516,18 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.invocation,
     spellFillSetTargetSelection(fillSet),
   );
+  const curseRiders = spellCurseDamageRiders(
+    input.state,
+    input.subject.reactorId,
+    input.frame.damageSourceId,
+  );
   if (fillSet.savingThrowOutcomes === undefined) {
-    return needsHolesResult(input.state, input.subject, [savingThrowHole]);
+    return askedSaveOrRefusedRoll(
+      input,
+      savingThrowHole,
+      curseRiders,
+      fillSet.damageRoll,
+    );
   }
   const savingThrowValidation = resolveSavingThrowOutcomes({
     metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
@@ -509,11 +563,6 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.frame.damageSourceId,
     input.invocation,
     savingThrowOutcome.succeeded,
-  );
-  const curseRiders = spellCurseDamageRiders(
-    input.state,
-    input.subject.reactorId,
-    input.frame.damageSourceId,
   );
   if (fillSet.damageRoll === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

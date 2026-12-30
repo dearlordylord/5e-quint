@@ -12,8 +12,10 @@ import warlockInput from "../../content/class_warlock.json";
 import wizardInput from "../../content/class_wizard.json";
 import monkDeflectAttacksInput from "../../content/monk_deflect_attacks.json";
 import wizardArcaneRecoveryInput from "../../content/wizard_arcane_recovery.json";
+import javelinOfLightningInput from "../../content/magic_item_javelin_of_lightning.json";
 import druidWildResurgenceInput from "../../content/druid_wild_resurgence.json";
 import sorcererFontOfMagicInput from "../../content/sorcerer_font_of_magic.json";
+import { traceWeaponTemplateUnit } from "../interpreter/tracer-equipment.ts";
 import { traceMagicItemUnit } from "../interpreter/tracer-feature-sources.ts";
 import {
   BarbarianClassFeatureRecordSchema,
@@ -33,7 +35,10 @@ import {
   WizardClassFeatureRecordSchema,
   WizardClassRecordSchema,
 } from "./schema-nonspell.ts";
-import { decodeMagicItemRecordSync } from "./schema.ts";
+import {
+  decodeMagicItemRecordSync,
+  decodeWeaponTemplateRecordSync,
+} from "./schema.ts";
 import type { ItemDestructionPolicy } from "./types.ts";
 
 const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
@@ -298,6 +303,61 @@ describe("Surface non-spell schema readers", () => {
       expect(() => decodeMagicItemRecordSync(withMechanics(invalid))).toThrow(
         issue,
       );
+  });
+
+  test("admits and traces a thrown weapon that can become a bolt", () => {
+    const [variant] = javelinOfLightningInput.variants;
+    if (variant === undefined) throw new Error("Expected one variant.");
+    const { mechanics } = variant.magic;
+    const withMechanics = (changes: object) => ({
+      ...javelinOfLightningInput,
+      variants: [
+        {
+          ...variant,
+          magic: { ...variant.magic, mechanics: { ...mechanics, ...changes } },
+        },
+      ],
+    });
+    const decoded = decodeWeaponTemplateRecordSync(withMechanics({}));
+    expect(decoded).toEqual(javelinOfLightningInput);
+
+    const { nodes, edges } = traceWeaponTemplateUnit(decoded);
+    const labelOf = (kind: string) =>
+      nodes.filter(({ atomKind }) => atomKind === kind).map((n) => n.label);
+    expect(labelOf("weapon_template_root")).toEqual([
+      "weapon_template_root\nJavelin of Lightning\n(weapon_javelin)",
+    ]);
+    expect(labelOf("replace_damage_type")).toEqual([
+      "replace_damage_type\npiercing -> lightning\nwielder may, on a hit",
+    ]);
+    expect(labelOf("throw_weapon_as_bolt")).toEqual([
+      "throw_weapon_as_bolt\ntarget within 120 ft\n5-ft-wide Line between thrower and target\nDEX save DC 13\n4d6 lightning, half on a success\nreturns to hand",
+    ]);
+    const idOf = (kind: string) =>
+      nodes.find(({ atomKind }) => atomKind === kind)?.id;
+    for (const spent of ["use_count", "attack_slot"])
+      expect(edges).toContainEqual({
+        from: idOf("throw_weapon_as_bolt"),
+        to: idOf(spent),
+        relation: "consumes",
+      });
+
+    const { bolt } = mechanics;
+    for (const [invalid, issue] of [
+      [{ activationCost: { kind: "bonus_action" } }, /activationCost/],
+      [{ resetCadence: { kind: "never" } }, /resetCadence/],
+      [
+        {
+          resource: { kind: "use_count", cap: { kind: "fixed", uses: 2 } },
+        },
+        /uses/,
+      ],
+      [{ bolt: { ...bolt, targetRangeFeet: 0 } }, /targetRangeFeet/],
+      [{ bolt: { ...bolt, onSuccess: { kind: "no_effect" } } }, /onSuccess/],
+    ] as const)
+      expect(() =>
+        decodeWeaponTemplateRecordSync(withMechanics(invalid)),
+      ).toThrow(issue);
   });
 
   test("admits and traces an activation that one visible creature saves against", () => {

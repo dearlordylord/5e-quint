@@ -41,7 +41,6 @@ import type { BattleFill, BattleState } from "../battle-state-execution.ts";
 import { begun, openedPlay, turnEnded } from "../battle-play.test-support.ts";
 import { battleTable } from "../battle-table.test-support.ts";
 import {
-  BattleHoleSchema,
   discoverBattleActs,
   type BattleRuntimeSession,
   type CombatantId,
@@ -62,6 +61,7 @@ import {
   spellTargetId,
 } from "../unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { BattleHoleSchema } from "./battle-codecs.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
@@ -529,7 +529,7 @@ describe("what a detonation refuses", () => {
     const save = areaFill(hole, [[nearId, false]]);
     const { damage } = thrown(session, [[nearId, false]]);
     const roll = damageRollFillWithGroups(damage, ones(8));
-    const ROLL = "Roll only the damage of the thrown item's detonation.";
+    const ROLL = "Roll only the damage of the item's area.";
     expect(refusal(session, [save, save])).toBe(ROLL);
     expect(refusal(session, [save, { ...roll, holeId: hole.holeId }])).toBe(
       ROLL,

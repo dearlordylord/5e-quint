@@ -1365,6 +1365,13 @@ export const TouchHealingPoolProcedureExecutionSchema = Schema.Struct({
   ),
 });
 
+/** Cloud's Jaunt, a Bonus Action teleport (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryTeleportProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("giantAncestryTeleport"),
+  name: Schema.String,
+  maxDistanceFeet: MovementFeet,
+});
+
 /** A Giant Ancestry benefit after a hit (SRD 5.2.1 character-origins.md, Goliath). */
 export const GiantAncestryAfterHitProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("giantAncestryAfterHit"),
@@ -1952,6 +1959,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   MartialArtsAttackProjectionProcedureExecutionSchema,
   BardicInspirationGrantProcedureExecutionSchema,
   TouchHealingPoolProcedureExecutionSchema,
+  GiantAncestryTeleportProcedureExecutionSchema,
   DruidWildShapeKnownFormProcedureExecutionSchema,
   AttackActionAttackCountScalingProcedureExecutionSchema,
   ZeroHitPointReplacementProcedureExecutionSchema,

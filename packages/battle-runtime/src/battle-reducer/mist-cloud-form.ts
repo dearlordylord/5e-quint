@@ -263,6 +263,7 @@ const FORBIDDEN_RUNTIME_COMMANDS = {
   consumeHeldPotion: "handleObjects",
   activateHeldItemCharge: "handleObjects",
   throwWornItemCharges: "handleObjects",
+  throwWeaponAsBolt: "attack",
   // The item rolls, not the creature.
   rollHeldItemDestruction: null,
   changeWeaponGrip: "handleObjects",

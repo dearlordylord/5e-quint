@@ -23,6 +23,7 @@ import {
   getRequiredUnit,
   type CharacterSheet,
   type CharacterSheetIssue,
+  type CharacterSheetResourceState,
   type SheetBuildHistory,
 } from "./sheet-types.ts";
 
@@ -65,9 +66,10 @@ type SheetInCatalog = {
 
 /**
  * Spends one use of a limited-use feature that a character activates on
- * itself with a Bonus Action, such as Rage or Large Form, outside a battle.
- * Its timed benefits are the table's to track. Temporary Hit Points it grants
- * replace smaller ones (ASSUMPTIONS.md A178).
+ * itself with a Bonus Action, such as Rage, Large Form or Cloud's Jaunt,
+ * outside a battle. Its timed benefits, and where a teleport takes the
+ * character, are the table's to track. Temporary Hit Points it grants replace
+ * smaller ones (ASSUMPTIONS.md A178).
  */
 export function spendCharacterSheetLimitedUse<
   History extends SheetBuildHistory,
@@ -78,67 +80,110 @@ export function spendCharacterSheetLimitedUse<
 }): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const unit = getRequiredUnit(input.unitLibrary, input.unitId);
   if (Result.isFailure(unit)) return Result.fail(unit.failure);
-  const { name } = unit.success;
   const feature = sheetSpendableFeature(unit.success);
-  if (feature === undefined) {
-    return characterSheetIssue(
-      Match.value(benefitChoice(input.sheet, unit.success)).pipe(
-        Match.when(
-          "notRunYet",
-          () =>
-            `${name} can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.`,
-        ),
-        Match.when(
-          "afterHit",
-          () =>
-            `${name} is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.`,
-        ),
-        Match.when(
-          "damageTaken",
-          () =>
-            `${name} is used in a battle, as a Reaction to the rolled damage of a weapon or stat block attack that hits the character: the Character Sheet can't spend its uses outside one.`,
-        ),
-        Match.when(
-          "retaliation",
-          () =>
-            `${name} is used in a battle, as a Reaction when a creature within 60 feet damages the character: the Character Sheet can't spend its uses outside one.`,
-        ),
-        Match.when(
-          "notBenefitChoice",
-          () =>
-            `${name} can't be used on the Character Sheet outside a battle.`,
-        ),
-        Match.exhaustive,
-      ),
-    );
+  if (feature !== undefined) {
+    return spendSelfActivationUse(input, unit.success, feature);
   }
+  const choice = benefitChoice(input.sheet, unit.success);
+  return choice === "teleport"
+    ? spendBonusActionBenefitUse(input, unit.success)
+    : characterSheetIssue(notSpendableMessage(unit.success.name, choice));
+}
+
+function notSpendableMessage(
+  name: string,
+  choice: Exclude<ReturnType<typeof benefitChoice>, "teleport">,
+): string {
+  return Match.value(choice).pipe(
+    Match.when(
+      "afterHit",
+      () =>
+        `${name} is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.`,
+    ),
+    Match.when(
+      "damageTaken",
+      () =>
+        `${name} is used in a battle, as a Reaction to the rolled damage of a weapon or stat block attack that hits the character: the Character Sheet can't spend its uses outside one.`,
+    ),
+    Match.when(
+      "retaliation",
+      () =>
+        `${name} is used in a battle, as a Reaction when a creature within 60 feet damages the character: the Character Sheet can't spend its uses outside one.`,
+    ),
+    Match.when(
+      "notBenefitChoice",
+      () => `${name} can't be used on the Character Sheet outside a battle.`,
+    ),
+    Match.exhaustive,
+  );
+}
+
+function spendSelfActivationUse<History extends SheetBuildHistory>(
+  input: SheetInCatalog & { readonly sheet: CharacterSheet<History> },
+  unit: UnitRecord,
+  feature: SheetSpendableFeature,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  const { name } = unit;
   const blocked = activationBlockedIssue(input, name, feature.activation);
   if (blocked !== undefined) return Result.fail(blocked);
-  const resources = characterSheetResources(input.sheet, input.unitLibrary);
-  if (Result.isFailure(resources)) return Result.fail(resources.failure);
-  const resource = resources.success.find(
-    (candidate) =>
-      candidate.tag === "useCountResource" &&
-      candidate.unitId === unit.success.id,
-  );
-  if (resource?.tag !== "useCountResource") {
-    return characterSheetIssue(`The Character Sheet has no uses of ${name}.`);
-  }
+  const resource = useCountResource(input, unit);
+  if (Result.isFailure(resource)) return Result.fail(resource.failure);
   return Result.mapError(
     spendOneUse({
       sheet: input.sheet,
-      resource,
+      resource: resource.success,
       name,
       temporaryHitPoints: grantedTemporaryHitPoints(input.sheet, feature),
     }),
     (issue) =>
-      hasBattleOnlyCost(input, unit.success.id)
+      hasBattleOnlyCost(input, unit.id)
         ? {
             ...issue,
             message: `${issue.message} The Character Sheet can't take its other cost yet; a Battle can.`,
           }
         : issue,
   );
+}
+
+/** A chosen benefit that is a Bonus Action and changes nothing the sheet records, as Cloud's Jaunt. */
+function spendBonusActionBenefitUse<History extends SheetBuildHistory>(
+  input: SheetInCatalog & { readonly sheet: CharacterSheet<History> },
+  unit: UnitRecord,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  if (characterSheetIsIncapacitated(input.sheet)) {
+    return characterSheetIssue(incapacitatedMessage(unit.name));
+  }
+  const resource = useCountResource(input, unit);
+  return Result.isFailure(resource)
+    ? Result.fail(resource.failure)
+    : spendOneUse({
+        sheet: input.sheet,
+        resource: resource.success,
+        name: unit.name,
+        temporaryHitPoints: Hp(0),
+      });
+}
+
+function useCountResource(
+  input: SheetInCatalog,
+  unit: UnitRecord,
+): Result.Result<
+  Extract<CharacterSheetResourceState, { readonly tag: "useCountResource" }>,
+  CharacterSheetIssue
+> {
+  const resources = characterSheetResources(input.sheet, input.unitLibrary);
+  if (Result.isFailure(resources)) return Result.fail(resources.failure);
+  const resource = resources.success.find(
+    (candidate) =>
+      candidate.tag === "useCountResource" && candidate.unitId === unit.id,
+  );
+  return resource?.tag === "useCountResource"
+    ? Result.succeed(resource)
+    : characterSheetIssue(`The Character Sheet has no uses of ${unit.name}.`);
+}
+
+function incapacitatedMessage(name: string): string {
+  return `${name} needs a Bonus Action, which an Incapacitated character can't take.`;
 }
 
 /**
@@ -185,7 +230,7 @@ function benefitChoice(
     (option) => option.id === benefitId,
   );
   return chosen === undefined
-    ? "notRunYet"
+    ? "notBenefitChoice"
     : giantAncestryBenefitBattleRun(chosen);
 }
 
@@ -259,10 +304,7 @@ function activationBlockedIssue(
   activation: SelfActivation,
 ): CharacterSheetIssue | undefined {
   return characterSheetIsIncapacitated(input.sheet)
-    ? {
-        tag: "characterSheetIssue",
-        message: `${name} needs a Bonus Action, which an Incapacitated character can't take.`,
-      }
+    ? { tag: "characterSheetIssue", message: incapacitatedMessage(name) }
     : forbiddenArmorIssue(input, name, activation);
 }
 

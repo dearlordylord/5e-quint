@@ -1,0 +1,50 @@
+# Battle execution laws under investigation
+
+A law earns further work when a rule interaction can violate it and a real implementation exposes the difference. Each entry separates a proposed property from existing evidence. [Request a check](BEDR-VERIFICATION.md) before generalizing to a new execution mechanism.
+
+## 1. Return to the right caller
+
+When a nested action finishes, the next decision belongs to the nearest caller that still has work. If a rule extinguishes an obligation, record why it no longer applies. Finishing a Reaction window alone cannot establish that the caller has finished.
+
+**First research target.** Give two calls distinct identities even when their attack names and targets coincide. Hold the outer response open. Resolve the inner call, refuse a reply bound to the wrong occurrence and retry with the right one. Compare the pending owner, remaining obligations and next legal action after each step. A deliberately skipped caller must be observable even if both executions deal the same damage.
+
+[Lean phase composition](oracle/StablePhaseRelation.lean) proves that a discharged prefix composes with its remaining instructions and relates selected dispatch paths to public execution. [Two reactors](oracle/reports/2026-12-29-two-reactor.md) exercise a different question in production. Prone can cancel travel while a second provoked attack is still owed. Neither establishes correct returns for arbitrary nested implementations.
+
+[Nearest-caller check](oracle/reports/2026-12-30-wave13-nearest-caller.md) follows an explicitly synthetic Goblin Scimitar → Hellish Rebuke → Legendary Resistance → remaining Rebuke damage. A scoped theorem about existing public Lean execution preserves B’s exact burn and the arbitrary outer tail. Two real runtime histories retain B’s damage question at unchanged HP, refuse the wrong outer subject atomically and accept the correct retry. Identical occurrence tokens are not exposed by these interfaces; this establishes structural caller retention and subject ownership on that path, not the first target’s full identical-occurrence property. A private premature return is actually reached and detected while HP and resource counters remain equal; the untargeted declined control passes. The canonical Dragon alternative stops at unsupported admission before any runtime history.
+
+## 2. Apply each accepted consequence once
+
+Identify the occurrence, payer, resource, amount and point at which payment becomes due. After resumption an already paid occurrence must not pay again. Distinct attacks can legitimately cause identical damage. Count actual applications where observable, since equal final HP can hide duplication.
+
+[Ready payments](oracle/fuzz/ready-ledger.md) check supported Wizard histories against independently derived debits, including a wrong slot level with the right total. [Two Hounds](oracle/start-turn-reaction.md) distinguish a repeated bite on an older revision from a separate obligation. Next, relate a pending payment to the caller that incurs it, including a lawful cancellation. Prove a scoped statement before claiming general conservation.
+
+[Wave 14 cost audit](oracle/reports/2026-12-30-wave14-cost-audit.md) stops for low returns. B’s deferred first-level Rebuke debit after LR is already observed; replacing its payer at equal total would already fail the exact B check. All-owner conservation and selected higher-level Rebuke after LR remain unqualified combinations, not universal coverage. The audit corrects the historical runtime pool label to `spellcasting`; explicit Pact Magic still needs fresh qualification. Reopen for a concrete new accepted-cost decision, not another duplicate count assertion.
+
+## 3. Refuse an invalid answer without consuming the decision
+
+Compare an uninterrupted legal answer with a wrong responder followed by the same legal answer. Verify retained state, question identity, available resources and the next response. A legal decline may change the battle. [Movement and Concentration checks](oracle/reports/2026-12-29-wave2-boundaries.md) supply bounded controls. Test the same property across distinct nested calls when the planner identifies a missing case.
+
+## 4. Recheck legality after an interruption
+
+The acting creature, target and source can change independently. Preserve already paid costs, reconsider the remaining work and cancel only what the rules invalidate. [Mounted interruption](oracle/reports/2026-12-30-wave10-mounted-interruption.md) contrasts a disappearing mount with a fading one. The separate Polymorph and riding combination is an optional extreme stress test. Reopen it only if a specific architectural hypothesis needs that combination.
+
+## 5. Automatic work reaches an actionable question or outcome
+
+State the domain, progress measure, allowed changes to initiative and terminal precedence. A timeout alone proves no termination property. [Stable turn advancement](oracle/reports/2026-12-30-wave9-stable-public.md) separates taking a turn, voluntary action and Death Save eligibility in Lean. It also checks Heroism against production. This result does not establish termination of arbitrary recursive Reactions.
+
+## Shield pilot
+
+[ShieldBoundary.lean](oracle/ShieldBoundary.lean) checks the [Shield model](Dnd/Features/Shield.lean) against [the spell](../../.references/srd-5.2.1/spells.md#shield). For natural faces 2 through 19 with an ordinary attack roll, the theorem gives a hit exactly when the total reaches the previous AC plus five. Natural 1 and 20 are outside the claim.
+
+The executable examples keep the attack bonus at +5. At AC 10, faces 9 and 10 miss and hit respectively after Shield. At AC 12, faces 11 and 12 straddle the new threshold. A defender with one Reaction and two first-level slots has zero and one after payment. Paying without applying the effect leaves total 14 a hit. These examples call the model's payment and effect operations separately. They do not demonstrate that a runtime granted the spell or dispatched it exactly once.
+
+Run from this directory with the project's Lean toolchain and normal resource guard. Record the tested commit. A successful exit checks the theorem and all four assertions.
+
+```sh
+lake build +Dnd.Features.Shield:olean
+lake env lean -DwarningAsError=true oracle/ShieldBoundary.lean
+```
+
+## Acceptance for a new law
+
+Record the plain-language claim, exact assumptions, an adversarial legal history, the checked theorem and its scope, and a production observation that would expose a violation. Label missing parts explicitly. Link the verdict and next decision here. A runtime probe alone stays an example. A theorem about Lean alone stays a model result. Keep the [Quint bridge](../../ARCHITECTURE.md#executable-owners) intact.

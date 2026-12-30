@@ -2,12 +2,22 @@
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
+  attackTargetDistanceSpatialFact,
+  characterBattleFeatureInitForTest,
   characterSeed,
+  fighterAttackSubject,
+  fighterId,
   fighterVsGoblinBattle,
   goblinId,
+  movementFeet,
   spellRecord,
+  reactionModifierUnitRef,
+  testGrazeWeaponUnitRef,
+  uncannyDodgeUnit,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { classLevel } from "@dnd/shared/types";
 import { combatantId } from "./identity.ts";
 import type {
   BattleFill,
@@ -30,6 +40,48 @@ export const sanctuaryCleric = () =>
       cantrips: [],
       preparedSpells: [spellRecord("sanctuary")],
     }),
+  });
+
+export const uncannyDodgeRogueId = combatantId("uncanny-dodge-rogue");
+
+/** A Rogue whose Uncanny Dodge answers a hit on it. */
+export const uncannyDodgeRogue = () =>
+  characterSeed({
+    combatantId: uncannyDodgeRogueId,
+    displayName: "Rogue",
+    initiative: 2,
+    classLevels: [{ className: "rogue", level: 5 }],
+    attack: null,
+    unitFeatures: [
+      characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
+        { className: "rogue", level: classLevel(5) },
+      ]),
+    ],
+    characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
+  });
+
+export const rebukerId = combatantId("hellish-rebuke-caster");
+
+/** A caster whose Hellish Rebuke answers damage dealt to it. */
+export const hellishRebukeCaster = () =>
+  characterSeed({
+    combatantId: rebukerId,
+    displayName: "Warlock",
+    initiative: 3,
+    attack: null,
+    classLevels: [{ className: "warlock", level: 3 }],
+    spellcasting: {
+      ...wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("hellish_rebuke")],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+      spellcastingSource: {
+        tag: "classSpellcasting",
+        className: "warlock",
+        abilityModifier: 3,
+      },
+    },
   });
 
 /** A creature warded by the caster's Sanctuary, cast ahead of the fight. */
@@ -122,4 +174,20 @@ export function wardSaveFill(
     holeId: hole.holeId,
     value,
   };
+}
+
+/** The creature stands within the Fighter's reach. */
+export function withinFighterReach(
+  state: BattleState,
+  targetId: CombatantId = sanctuaryClericId,
+  weapon: string = String(testGrazeWeaponUnitRef().unit.id),
+) {
+  return attackTargetDistanceSpatialFact(
+    fighterId,
+    targetId,
+    attackExecutionSelectionForSubjectForTest(
+      fighterAttackSubject(state, weapon),
+    ),
+    movementFeet(5),
+  );
 }

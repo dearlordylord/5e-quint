@@ -101,14 +101,15 @@ export type SurfaceMechanicsAdmission<
 
 /**
  * How a battle runs a chosen Giant Ancestry benefit: after a hit, as a Reaction
- * that reduces damage, as a Reaction that deals damage back, or not at all yet.
+ * that reduces damage, as a Reaction that deals damage back, or as a Bonus
+ * Action teleport.
  */
 export function giantAncestryBenefitBattleRun(
   option: SpeciesAncestryBenefitChoiceMechanics["options"][number],
-): "afterHit" | "damageTaken" | "retaliation" | "notRunYet" {
+): "afterHit" | "damageTaken" | "retaliation" | "teleport" {
   if ("afterHit" in option) return "afterHit";
   if ("damageTaken" in option) return "damageTaken";
-  return "retaliation" in option ? "retaliation" : "notRunYet";
+  return "retaliation" in option ? "retaliation" : "teleport";
 }
 
 export function d20TestFeatureDieOwnUse(

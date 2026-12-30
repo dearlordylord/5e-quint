@@ -793,6 +793,7 @@ export {
   type BattleGroundObjectPlacement,
   type BattleGroundObjectPlacementResult,
 } from "./battle-reducer/battle-object-lifecycle.ts";
+export { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
 export { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.ts";
 export {
   characterEffectiveLoadout,

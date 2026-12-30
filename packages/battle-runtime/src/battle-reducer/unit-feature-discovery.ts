@@ -115,6 +115,7 @@ import {
   livingCombatantIdsReachableBy,
 } from "./enclosing-barrier.ts";
 import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
+import { giantAncestryTeleportActs } from "./clouds-jaunt.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -283,6 +284,7 @@ export function supportedUnitFeatureActs(
     ...attackActionAreaSaveDamageReplacementActs(state, actor),
     ...magicActionHealingPoolActs(state, actor),
     ...touchHealingPoolActs(state, actor),
+    ...giantAncestryTeleportActs(state, actor),
     ...magicActionAreaSaveDamageHealingActs(state, actor),
     ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
     ...magicActionRestoreOrSaveDamageActs(state, actor, battleObserverSenses),

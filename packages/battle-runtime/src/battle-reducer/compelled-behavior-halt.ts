@@ -141,6 +141,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   endMistCloudFormWithBonusAction: true,
   activateHeldItemCharge: true,
   throwWornItemCharges: true,
+  throwWeaponAsBolt: true,
   // The item rolls, not the creature.
   rollHeldItemDestruction: false,
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).

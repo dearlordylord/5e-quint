@@ -148,6 +148,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeHeldItemChargeActivation";
     case "throwWornItemCharges":
       return "runtimeWornItemChargeThrow";
+    case "throwWeaponAsBolt":
+      return "runtimeWeaponBoltThrow";
     case "rollHeldItemDestruction":
       return "runtimeHeldItemDestructionRoll";
     case "protectionRelevantEffectSave":
