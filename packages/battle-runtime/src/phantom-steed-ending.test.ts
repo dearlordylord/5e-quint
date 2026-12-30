@@ -6,17 +6,33 @@
 // the steed gradually fades, giving the rider 1 minute to dismount. The spell
 // ends early if the steed takes any damage." Rulings: ASSUMPTIONS.md A223.
 
-import { Hp } from "@dnd/shared/types";
+import { d20Roll, Hp } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   commandAct,
   openedPlay,
+  playedThrough,
+  answered,
+  askedHole,
+  begun,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { battleDeparture } from "./battle-departure.ts";
-import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
+import {
+  savingThrowOutcomeFill,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  afterBiteDamage,
+  afterBiteSave,
+  afterStrikeAnswer,
+  biteDice,
+  endedTurn,
+  houndUnitId,
+  withHound,
+} from "./faithful-hound.test-support.ts";
 import {
   attacked,
   damaged,
@@ -33,6 +49,7 @@ import {
   withCreature,
 } from "./mounted-combat.test-support.ts";
 import {
+  currentActorOf,
   otherId,
   dispelledSteed,
   phantomBattle,
@@ -42,7 +59,11 @@ import {
   withRoundsLeft,
 } from "./phantom-steed.test-support.ts";
 import { readBack } from "./stat-block-attack-rider.test-support.ts";
-import { spellCasterId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  slowUnitId,
+  spellCasterId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { withKilledCreature } from "./revivify.test-support.ts";
 import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -79,6 +100,43 @@ const struck = (play: BattlePlay, die: number): BattlePlay =>
       ...(die === LETHAL ? (["ordinaryDamage"] as const) : []),
     ),
   );
+
+/** The acting foe's Slow on the steed, which fails its save. */
+function slowedSteed(play: BattlePlay): BattlePlay {
+  const act = spellAct({
+    session: play.session,
+    spellId: slowUnitId,
+    slotLevel: 3,
+  });
+  return playedThrough(play, act, ({ holeId }) => ({
+    kind: "savingThrowOutcome",
+    holeId,
+    value: {
+      area: {
+        kind: "saveGatedTurnConstraintBundleArea",
+        originAnchorId: otherId,
+        affectedTargetIds: [phantomId],
+        cubeSideFeet: 40,
+        affectedCreatureWitnesses: [
+          { targetId: phantomId, inCube: true, chosenByCaster: true },
+        ],
+      },
+      outcomes: [{ targetId: phantomId, succeeded: false, withoutRoll: true }],
+    },
+  }));
+}
+
+/** The acting steed ends its turn and fails Slow's save, which is asked. */
+function endedWithFailedSave(play: BattlePlay): BattlePlay {
+  const act = commandAct(play, "endTurn");
+  if (act === undefined) throw new Error("Expected the act End Turn.");
+  const asked = begun(play, act);
+  const hole = askedHole(asked, "savingThrowOutcome");
+  return answered(
+    asked,
+    savingThrowOutcomeFill(hole, [{ targetId: phantomId, succeeded: false }]),
+  );
+}
 
 describe("Phantom Steed while it lasts", () => {
   test("is a spell of 1 hour on the steed, without Concentration", () => {
@@ -265,4 +323,64 @@ describe("Dispel Magic on the steed", () => {
     );
     expect(fadesUntil(dispelledSteed(alone))).toBe(roundOf(alone) + 10);
   });
+});
+
+// A223: the place that the steed moves to still ends as a turn does.
+test("a steed mounted after its own place repeats an end-of-turn save there", () => {
+  const start = openedPlay(
+    withPhantom(
+      phantomBattle({
+        targetSpellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord(slowUnitId)],
+          spellSlots: [{ spellLevel: 3, count: 1 }],
+        }),
+      }),
+      { initiativeD20: d20Roll(20) },
+    ),
+  );
+  expect(order(start.session)).toEqual([phantomId, spellCasterId, otherId]);
+  const slowed = slowedSteed(untilTurnOf(start, otherId));
+  const ownPlace = commanded(slowed, "endTurn");
+  expect(currentActorOf(ownPlace)).toBe(phantomId);
+  const round = roundOf(ownPlace);
+  const castersTurn = endedWithFailedSave(ownPlace);
+  const newPlace = commanded(
+    commanded(castersTurn, "mountCreature"),
+    "endTurn",
+  );
+  expect(currentActorOf(newPlace)).toBe(phantomId);
+  const after = endedWithFailedSave(newPlace);
+  expect(roundOf(after)).toBe(round);
+  expect(currentActorOf(after)).toBe(otherId);
+});
+
+test("a Faithful Hound's bite on the steed ends the spell", () => {
+  const start = openedPlay(
+    withPhantom(
+      phantomBattle({
+        targetStatBlock: goblin,
+        preparedSpells: [spellRecord(houndUnitId)],
+        spellSlots: [
+          { spellLevel: 3, count: 1 },
+          { spellLevel: 4, count: 1 },
+        ],
+      }),
+    ),
+  );
+  const hound = withHound(untilTurnOf(start, spellCasterId));
+  const atBite = endedTurn(endedTurn(endedTurn(hound)));
+  const bitten = afterBiteDamage(
+    afterBiteSave(
+      afterStrikeAnswer(atBite, {
+        kind: "strikesEnemyWithinReach",
+        targetId: phantomId,
+      }),
+      phantomId,
+      false,
+    ),
+    biteDice(1),
+  );
+  expect(creature(bitten, phantomId).hp).toBe(9);
+  expect(spellLasts(bitten)).toBe(false);
+  expect(fadesUntil(bitten)).toBe(roundOf(bitten) + 10);
 });
