@@ -1,8 +1,8 @@
 [
   {
     "path": "README.md",
-    "bytes": 15862,
-    "sha256": "d0e3ce4700fcb684395e8c5d9ef9ea7fed254f72adebf6f0fe57266f05bf220d"
+    "bytes": 17587,
+    "sha256": "b7b3b556a46f23ddc82c05936f30b6b8466adcc2b06f90ba2ec9f47147fc57fc"
   },
   {
     "path": "move-visible/neon-review.md",
@@ -175,6 +175,56 @@
     "sha256": "2b504d407e221f326597755b1c6b64736a6426751978215ebd5c6b3cd2520477"
   },
   {
+    "path": "readied-weapon/later-child-admission-control.sh",
+    "bytes": 1565,
+    "sha256": "eaf968a4b4092b4b9c7ddd5ed2dd29a539e5ae69fd4741bcaaacf4884cadabd3"
+  },
+  {
+    "path": "readied-weapon/later-child-admission-control.tar.gz",
+    "bytes": 41631,
+    "sha256": "14b7b1c32cf24038a41de17baf81258121a06aada7a3183bf7404e3e1b3a81cf"
+  },
+  {
+    "path": "readied-weapon/later-child-final.tar.gz",
+    "bytes": 2431,
+    "sha256": "dc577e48721abb025c7e1565f7cab371757cc7c3d81d62eac19a1c1442c6d647"
+  },
+  {
+    "path": "readied-weapon/later-child-first.sh",
+    "bytes": 681,
+    "sha256": "bc81628c59da54f58c6c69482d05eda0c424b70f028cc0fe5585cf91cad034a5"
+  },
+  {
+    "path": "readied-weapon/later-child-first.tar.gz",
+    "bytes": 3053,
+    "sha256": "bd9e563de4e170fe63693b2913a549e8bb36c754e6ecda3d6b5fc9003dd2c3e3"
+  },
+  {
+    "path": "readied-weapon/later-child-plan.md",
+    "bytes": 4276,
+    "sha256": "18d07efac57bbcb6beb47937e9dc2f319c075c536ad388860b3b8ca269d5a76a"
+  },
+  {
+    "path": "readied-weapon/later-child-result.json",
+    "bytes": 1419,
+    "sha256": "fa0bc53ede2d10d15d3f210986cd7c434730bfdebaa722da941b519ab5860fab"
+  },
+  {
+    "path": "readied-weapon/later-child-second.tar.gz",
+    "bytes": 3038,
+    "sha256": "ba566da1d08a282df7b2c6b0215e51380481b57dbfb486634c1d3c0fcd9e1bd9"
+  },
+  {
+    "path": "readied-weapon/later-child-verified.sh",
+    "bytes": 1584,
+    "sha256": "2e3e231d383f3ebd7fdf984947e90b3d275ac22f7250214b5f42e7d75189f748"
+  },
+  {
+    "path": "readied-weapon/later-child-verified.tar.gz",
+    "bytes": 41683,
+    "sha256": "73cd76d2e814edbbe154032043165085490e29c1b281427d3199f14e63d9a011"
+  },
+  {
     "path": "readied-weapon/model-both-walks.tar.gz",
     "bytes": 5085,
     "sha256": "9eb4dba33272f4ce1d9473a12bbc4d1768ef6e5eecb39917492104f4d1cd6b9e"
@@ -243,5 +293,10 @@
     "path": "readied-weapon/state.md",
     "bytes": 22233,
     "sha256": "f8866b32f07dfcf3502e124bc7dec2847769a74094deb73a94cfb7d7a0256476"
+  },
+  {
+    "path": "readied-weapon/wave-b-checkpoint.md",
+    "bytes": 8350,
+    "sha256": "10b103f8ede7f0b80d7e1283f9857f0d295063eabd347cc126b8856ce0f3bf87"
   }
 ]
