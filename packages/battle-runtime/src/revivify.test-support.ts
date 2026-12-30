@@ -109,15 +109,16 @@ export function revivifyTargetFill(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   targetId: CombatantId,
   decision: BattleSpiritDecision,
+  casterId: CombatantId = spellCasterId,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const fill = spellTargetFill(hole, revivifyUnitId, spellCasterId, targetId);
+  const fill = spellTargetFill(hole, revivifyUnitId, casterId, targetId);
   return {
     ...fill,
     spatialFacts: [
       ...(fill.spatialFacts ?? []),
       {
         kind: "spellTargetSpiritDecision",
-        casterId: spellCasterId,
+        casterId,
         targetId,
         sourceProcedureRef:
           battleProcedureExecutionRefForSpellHoleForTest(hole),

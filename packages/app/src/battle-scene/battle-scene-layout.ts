@@ -235,9 +235,8 @@ function computeCreatureLayout(
   const hpBarY = cy + config.tokenRadius + PRESENTATION_METRICS.bar.gapFromToken
   const hpRatio = Number(combatant.maxHp) > 0 ? Number(combatant.hp) / Number(combatant.maxHp) : 0
   const tempHp = Number(combatant.tempHp)
+  const unconscious = tokenLiesDown(combatant)
   const dead = zeroHpLifecycleDead(combatant)
-  // The token lies down for both; a creature that dies outright isn't Unconscious.
-  const unconscious = dead || combatant.conditions.includes("unconscious")
   const floatingLabel = step.cue.labels?.find((label) => label.combatantId === combatant.combatantId)
 
   const tempHpBar =
@@ -315,6 +314,11 @@ function deathSavesLayout(
     x: barX,
     y: hpBarY + config.barHeight + PRESENTATION_METRICS.bar.betweenBars
   }
+}
+
+/** A creature that dies outright isn't Unconscious, but its token lies down too. */
+function tokenLiesDown(combatant: BattlePresentedCreatureSnapshot): boolean {
+  return zeroHpLifecycleDead(combatant) || combatant.conditions.includes("unconscious")
 }
 
 function zeroHpLifecycleDead(combatant: BattlePresentedCreatureSnapshot): boolean {

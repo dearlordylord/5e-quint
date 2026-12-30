@@ -11,7 +11,6 @@ import { classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { mediumAssassin } from "./assassin.test-support.ts";
 import {
-  battleProcedureExecutionRefForSpellHoleForTest,
   characterBattleFeatureInitForTest,
   evasionFeature,
   requireCharacterUnitProcedureRefForTest,
@@ -44,8 +43,8 @@ import {
   type Answer,
   type Table,
 } from "./native-healing.test-support.ts";
+import { revivifyTargetFill } from "./revivify.test-support.ts";
 import { monster } from "./stat-block-attack-rider.test-support.ts";
-import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type Seed = Parameters<typeof hero>[0];
 
@@ -109,23 +108,9 @@ const boltKills = (at: Table, target = orc) => {
 };
 
 const revives = (targetId: CombatantId): Answer =>
-  answer("targetChoice", (hole) => {
-    const fill = spellTargetFill(hole, "", cleric, targetId);
-    return {
-      ...fill,
-      spatialFacts: [
-        ...(fill.spatialFacts ?? []),
-        {
-          kind: "spellTargetSpiritDecision",
-          casterId: cleric,
-          targetId,
-          sourceProcedureRef:
-            battleProcedureExecutionRefForSpellHoleForTest(hole),
-          decision: "returns",
-        },
-      ],
-    };
-  });
+  answer("targetChoice", (hole) =>
+    revivifyTargetFill(hole, targetId, "returns", cleric),
+  );
 
 /** The attack rolls that a play asked for. */
 const attackRolls = (at: Table) =>
