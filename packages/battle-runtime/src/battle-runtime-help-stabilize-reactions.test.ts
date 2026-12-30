@@ -19,7 +19,8 @@
 //   a hit on a knocked-out one (1 HP)      dying, not Stable         spent
 //   another helper has woken it            awake at 1 HP             spent
 // A check without the table's 5 feet is refused before any window opens.
-import { deathSaveCount } from "@dnd/shared/types";
+import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
+import { d20Roll, deathSaveCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -27,6 +28,7 @@ import {
   attackDamageDispositionFill,
   attackRollFill,
   attackTargetDistanceSpatialFact,
+  attackTargetFill,
   battleId,
   characterSeed,
   cuttingWordsResource,
@@ -39,8 +41,11 @@ import {
   readyDeclarationFillForTest,
   startBattleSessionRight,
   statBlockCreatureInit,
+  targetFill,
+  withBardicInspirationDie,
 } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   settleBattleRuntimeTransaction,
@@ -56,6 +61,7 @@ import {
   type BattleRuntimeSession,
   type BattleState,
   type BattleSubject,
+  type CombatantId,
 } from "./index.ts";
 import {
   reopenedCast,
@@ -67,7 +73,10 @@ type NeedsHoles = Extract<
   ReturnType<typeof settleBattleRuntimeTransaction>,
   { readonly tag: "needsHoles" }
 >;
-type Frontier = NeedsHoles["resolution"]["envelope"]["frontier"];
+type Frontier = Exclude<
+  NeedsHoles["resolution"]["envelope"]["frontier"],
+  { readonly kind: "acts" }
+>;
 /** The battle, and what it waits for. */
 type Table = {
   readonly session: BattleRuntimeSession;
@@ -80,6 +89,7 @@ type Table = {
 const helperId = fighterId;
 const allyId = combatantId("fallen-ally");
 const otherId = combatantId("readied-creature");
+const thirdId = combatantId("second-readied-creature");
 
 const dying = (failures: 0 | 2) =>
   ({
@@ -136,6 +146,7 @@ function settled(
   if (result.tag === "invalid") throw new Error(result.resolution.message);
   if (result.tag === "settled")
     return { session: result.session, waiting: null };
+  if (result.tag === "defect") throw new Error(result.issue.tag);
   const { session, envelope } = result.resolution;
   const reopened = reopenedCast({ session, transaction: result.transaction });
   expect(reopened.session.state).toEqual(session.state);
@@ -174,18 +185,31 @@ const decides = (table: Table, decision: BattleInterruptDecision): Table =>
     fill: interruptDecisionFill(windowOf(table).decisionHole, decision),
   });
 
-/** The other creature acts first, then the helper, then the ally. */
-const battle = (ally: Seed, helper: Seed = cuttingWordsBard()): Table => ({
+/** The two creatures that can ready something, then the helper, then the ally. */
+const battle = (
+  fallen: Seed,
+  helper: Seed = cuttingWordsBard(),
+  third: Seed = {},
+): Table => ({
   session: startBattleSessionRight({
     battleId: battleId("help-stabilize-reactions"),
     combatants: [
       characterSeed({ combatantId: otherId, initiative: 30 }),
+      characterSeed({ ...third, combatantId: thirdId, initiative: 25 }),
       characterSeed({ ...helper, combatantId: helperId, initiative: 20 }),
-      characterSeed({ ...ally, combatantId: allyId, initiative: 10 }),
+      characterSeed({ ...fallen, combatantId: allyId, initiative: 10 }),
       statBlockCreatureInit({ initiative: 5 }),
     ],
   }),
   waiting: null,
+});
+/** The battle with what no act of this file brings about. */
+const changed = (
+  table: Table,
+  change: (state: BattleState) => BattleState,
+): Table => ({
+  ...table,
+  session: battleRuntimeSessionWithState(table.session, change(stateOf(table))),
 });
 const stateOf = ({ session }: Table): BattleState => session.state;
 const actor = (table: Table) => currentActorId(stateOf(table));
@@ -210,11 +234,15 @@ const firstAidActs = ({ session }: Table) =>
       subject.tag === "action" && subject.action === "tendFallenCreature",
   );
 type Check = Parameters<typeof abilityCheckFill>[1];
-/** The answer to the Medicine check, with the table's fact of 5 feet. */
-function medicine(table: Table, value: Check, isNear = true) {
+const medicineHole = (table: Table) => {
   const hole = asked(table);
   if (hole.kind !== "abilityCheck" || hole.skill !== "medicine")
     throw new Error("Expected the Medicine check.");
+  return hole;
+};
+/** The answer to the Medicine check, with the table's fact of 5 feet. */
+function medicine(table: Table, value: Check, isNear = true) {
+  const hole = medicineHole(table);
   return {
     ...abilityCheckFill(hole, value),
     ...(isNear
@@ -222,10 +250,12 @@ function medicine(table: Table, value: Check, isNear = true) {
       : {}),
   };
 }
+const untilHelper = (table: Table): Table =>
+  actor(table) === helperId ? table : untilHelper(endsTurn(table));
 const begins = (table: Table): Table =>
   does(table, required(firstAidActs(table)[0], "first aid").subject);
 
-/** The other creature readies what it could do now, and ends its turn. */
+/** Whose turn it is readies what it can, and ends its turn. */
 function readies(
   table: Table,
   isWanted: (
@@ -234,7 +264,7 @@ function readies(
 ): Table {
   const ready = {
     tag: "action",
-    actorId: otherId,
+    actorId: actor(table),
     action: "ready",
   } as const;
   const declaring = does(table, ready);
@@ -263,22 +293,24 @@ const readiesFirstAid = (table: Table) =>
       response.subject.action === "tendFallenCreature",
   );
 /** The table says that the readied trigger has occurred, now. */
-const triggers = (table: Table): Table =>
-  does(table, {
+const triggers = (table: Table, readiedActorId: CombatantId = otherId) =>
+  does(table, triggerReport(table, readiedActorId));
+const triggerReport = (table: Table, readiedActorId: CombatantId) =>
+  ({
     tag: "runtimeCommand",
     actorId: actor(table),
     command: "reportReadyTrigger",
-    readiedActorId: otherId,
-  });
+    readiedActorId,
+  }) as const;
 
 /** The readied attack hits the ally from 5 feet away, for 1 on its die. */
-function hitsAlly(table: Table): Table {
-  const readied = stateOf(table).readiedResponses.get(otherId)?.response;
+function hitsAlly(table: Table, attackerId: CombatantId = otherId): Table {
+  const readied = stateOf(table).readiedResponses.get(attackerId)?.response;
   if (readied?.kind !== "attack") throw new Error("Expected a readied attack.");
   const { selection } = readied;
-  let current = decides(triggers(table), {
+  let current = decides(triggers(table, attackerId), {
     kind: "resolve",
-    responderId: otherId,
+    responderId: attackerId,
     choice: {
       kind: "releaseReadiedAttack",
       targetId: allyId,
@@ -289,7 +321,7 @@ function hitsAlly(table: Table): Table {
           holeId: ATTACK_TARGET_HOLE_ID,
           spatialFacts: [
             attackTargetDistanceSpatialFact(
-              otherId,
+              attackerId,
               allyId,
               selection,
               movementFeet(5),
@@ -322,22 +354,32 @@ function hitOnAlly(hole: BattleHole): BattleFill {
 const waitsForCheckWindow = ({ waiting }: Table) =>
   waiting?.frontier.kind === "interruptDecision" &&
   waiting.frontier.trigger === "abilityCheckSucceeded";
-/** The other helper's readied first aid succeeds, too far away for Cutting Words. */
-function tendsAlly(table: Table): Table {
-  const released = decides(triggers(table), {
+/** The readied first aid is released, for the ally, up to its check. */
+function releasesFirstAid(
+  table: Table,
+  responderId: CombatantId = otherId,
+): Table {
+  const released = decides(table, {
     kind: "resolve",
-    responderId: otherId,
+    responderId,
     choice: { kind: "releaseReadiedAction", fills: [] },
   });
-  const check = medicine(released, 12);
-  const placing = answers(released, check);
+  const whom = asked(released);
+  expect(whom).toMatchObject({ kind: "targetChoice", choices: [allyId] });
+  return answers(released, targetFill(whom, allyId));
+}
+/** The other helper's readied first aid succeeds, too far away for Cutting Words. */
+function tendsAlly(table: Table): Table {
+  const checking = releasesFirstAid(triggers(table));
+  const check = medicine(checking, 12);
+  const placing = answers(checking, check);
   return answers(placing, { ...check, reactionReductionRangeFacts: [] });
 }
 const declinesCuttingWords = (table: Table): Table =>
   decides(table, { kind: "decline", responderId: helperId });
 
 const succeeds = (table: Table): Table => {
-  const checking = begins(table);
+  const checking = begins(untilHelper(table));
   const window = answers(checking, medicine(checking, 12));
   expect(windowOf(window).trigger).toBe("abilityCheckSucceeded");
   return window;
@@ -391,24 +433,170 @@ describe("first aid ends though a Reaction changes the ally", () => {
   });
 });
 
-test("a check without the 5 feet is refused before Cutting Words is asked", () => {
-  const checking = begins(endsTurn(battle(dying(2))));
-  const { frontier } = required(checking.waiting, "the check");
+/** What the battle answers to a check of 12 without the table's 5 feet. */
+const refusalWithoutFact = (table: Table, value: Check) => {
+  const { frontier } = required(table.waiting, "the check");
   if (frontier.kind !== "holes") throw new Error("Expected the check.");
-  const refused = attempted(checking, {
+  return attempted(table, {
     kind: "ordinarySubject",
     subject: frontier.replaySubject,
-    fills: [medicine(checking, 12, false)],
+    fills: [medicine(table, value, false)],
   });
-  expect(refused).toMatchObject({
-    tag: "invalid",
-    resolution: {
-      reason: "invalidFill",
-      message: expect.stringMatching(/within 5 feet/),
-    },
+};
+const REFUSED = {
+  tag: "invalid",
+  resolution: {
+    reason: "invalidFill",
+    message: expect.stringMatching(/within 5 feet/),
+  },
+};
+const single = (roll: number) =>
+  ({ tag: "single", naturalD20: d20Roll(roll) }) as const;
+
+describe("a check without the 5 feet is refused", () => {
+  test("before the helper's own Cutting Words is asked", () => {
+    const checking = begins(untilHelper(battle(dying(2))));
+    expect(refusalWithoutFact(checking, 12)).toMatchObject(REFUSED);
+    const stable = declinesCuttingWords(
+      answers(checking, medicine(checking, 12)),
+    );
+    expect(deathSaves(stable)).toEqual({ tag: "stable" });
   });
-  const stable = declinesCuttingWords(
-    answers(checking, medicine(checking, 12)),
-  );
-  expect(deathSaves(stable)).toEqual({ tag: "stable" });
+
+  test("before the table is asked to place another Bard", () => {
+    const checking = begins(
+      untilHelper(battle(dying(2), {}, cuttingWordsBard())),
+    );
+    expect(refusalWithoutFact(checking, 12)).toMatchObject(REFUSED);
+    // Control: with the fact, the Bard has to be placed.
+    expect(asked(answers(checking, medicine(checking, 12)))).toMatchObject({
+      reactionReductionRangeFactRequests: [{ reactorId: thirdId }],
+    });
+  });
+
+  test("before Heroic Inspiration is offered", () => {
+    const checking = begins(
+      untilHelper(
+        battle(dying(2), { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }),
+      ),
+    );
+    const three = { total: 3, d20TestRoll: single(3) };
+    expect(refusalWithoutFact(checking, three)).toMatchObject(REFUSED);
+    // Control: with the fact, the roll of 3 can be rolled again.
+    expect(asked(answers(checking, medicine(checking, three)))).toHaveProperty(
+      "heroicInspirationReroll",
+    );
+  });
+
+  test("before a Bardic Inspiration die is offered", () => {
+    const checking = begins(
+      changed(untilHelper(battle(dying(2), {})), (state) =>
+        withBardicInspirationDie(state, helperId),
+      ),
+    );
+    expect(refusalWithoutFact(checking, 9)).toMatchObject(REFUSED);
+    expect(asked(answers(checking, medicine(checking, 9)))).toMatchObject({
+      bardicInspirationDice: [{ rollerId: helperId }],
+    });
+  });
+});
+
+describe("readied first aid", () => {
+  const awake = { currentHp: 1, maxHp: 30 } as const satisfies Seed;
+  /** The helper, whose turn it is, hits its own ally, which drops to 0. */
+  const allyFalls = (table: Table): Table => {
+    const strike = required(
+      discoverBattleActs(table.session).find(
+        ({ subject, summary }) =>
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          !summary.includes("Unarmed"),
+      ),
+      "a weapon attack",
+    );
+    let current = does(table, strike.subject);
+    while (current.waiting !== null) {
+      const hole = asked(current);
+      current = answers(
+        current,
+        hole.kind === "targetChoice"
+          ? attackTargetFill(hole, helperId, allyId)
+          : hitOnAlly(hole),
+      );
+    }
+    return current;
+  };
+
+  test("can be readied before anybody has fallen, and names the fallen at its release", () => {
+    const ready = untilHelper(readiesFirstAid(battle(awake, {})));
+    expect(firstAidActs(ready)).toEqual([]);
+    const fallen = allyFalls(ready);
+    expect(deathSaves(fallen).tag).toBe("dying");
+    const checking = releasesFirstAid(triggers(fallen));
+    const stable = answers(checking, medicine(checking, 10));
+    expect(deathSaves(stable)).toEqual({ tag: "stable" });
+    expect(stable.waiting).toBeNull();
+    expect(stateOf(stable).readiedResponses.has(otherId)).toBe(false);
+    expect(stateOf(stable).combatants.get(otherId)?.reactionAvailable).toBe(
+      false,
+    );
+  });
+
+  test("isn't released while nobody needs it, and stays readied", () => {
+    const ready = untilHelper(readiesFirstAid(battle(awake, {})));
+    const reported = attempted(ready, {
+      kind: "ordinarySubject",
+      subject: triggerReport(ready, otherId),
+      fills: [],
+    });
+    expect(reported.tag).not.toBe("needsHoles");
+    expect(stateOf(ready).readiedResponses.has(otherId)).toBe(true);
+    // Control: the same report finds the release once the ally has fallen.
+    expect(windowOf(triggers(allyFalls(ready))).choices).toHaveLength(1);
+  });
+
+  test("isn't offered any more once another helper has been faster", () => {
+    const ready = readiesFirstAid(readiesFirstAid(battle(dying(2), {})));
+    const window = triggers(ready);
+    expect(windowOf(window).choices).toHaveLength(1);
+    const checking = releasesFirstAid(triggers(window, thirdId), thirdId);
+    const stable = answers(checking, medicine(checking, 12));
+    expect(deathSaves(stable)).toEqual({ tag: "stable" });
+    expect(stable.waiting).toBeNull();
+    expect(stateOf(stable).interruptStack).toEqual([]);
+    expect(stateOf(stable).readiedResponses.has(otherId)).toBe(true);
+    expect(stateOf(stable).combatants.get(otherId)?.reactionAvailable).toBe(
+      true,
+    );
+  });
+
+  test("ends though the ally dies in the middle of its check", () => {
+    const ready = readiesAttack(readiesFirstAid(battle(dying(2))));
+    const checking = releasesFirstAid(triggers(untilHelper(ready)));
+    const check = medicine(checking, 12);
+    const { reactionReductionRangeFactRequests: [request] = [] } = medicineHole(
+      answers(checking, check),
+    );
+    const { reactorId, sourceProcedureRef, rangeFeet } = required(
+      request,
+      "a question where the Bard is",
+    );
+    const window = answers(checking, {
+      ...check,
+      reactionReductionRangeFacts: [
+        {
+          kind: "reactionRollOrDamageReductionTargetWithinRange",
+          reactorId,
+          targetId: otherId,
+          sourceProcedureRef,
+          rangeFeet,
+        },
+      ],
+    });
+    const after = declinesCuttingWords(hitsAlly(window, thirdId));
+    expect(deathSaves(after)).toEqual({ tag: "dead" });
+    expect(after.waiting).toBeNull();
+    expect(stateOf(after).interruptStack).toEqual([]);
+    expect(stateOf(after).readiedResponses.size).toBe(0);
+  });
 });

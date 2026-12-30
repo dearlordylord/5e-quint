@@ -193,6 +193,16 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `monsters-A-Z.md`, "Bearded Devil" specifies "loses 5 (1d10) Hit Points" rather than "takes ... damage", while `playing-the-game.md`, "Lose Temporary Hit Points First" and "Damage at 0 Hit Points" and `rules-glossary.md`, "Concentration" and "Resistance" all govern damage, leaving non-damage Hit Point loss interactions unspecified.
 
+## A221: First aid is given from within 5 feet, and does only what it was begun for
+
+**Assumption:** Help to stabilize a creature with 0 Hit Points and first aid that wakes a knocked-out one follow these rules:
+
+- **Distance:** The helper must be within 5 feet of the creature. The table says so with its answer to the check, and a check without that fact is refused before anybody decides on the roll or reacts to it.
+- **A creature that changes before the check is known:** First aid that has begun ends, and the action is spent, whatever a Reaction made of the creature meanwhile, such as one readied and released while Cutting Words waits. A successful check still stabilizes a creature that is still dying. It does nothing for one that has died, regained Hit Points, woken, become Stable, left the battlefield, or been closed off by a barrier, and a check made to wake a knocked-out creature doesn't stabilize it if it has dropped to 0 Hit Points. The 5 feet are asked once, with the check: a creature that is moved after that has already been tended.
+- **Ready:** First aid can be readied before anybody has fallen. The helper names the creature when the trigger occurs, among those that need it then. While nobody does, there is nothing to release, and the response stays readied.
+
+**Rules basis / gap:** `playing-the-game.md`, "Stabilizing a Character" ("You can take the Help action to try to stabilize a creature with 0 Hit Points, which requires a successful DC 10 Wisdom (Medicine) check") and "Knocking Out a Creature" ("if someone takes an action to administer first aid to it, making a successful DC 10 Wisdom (Medicine) check") give no distance. First aid is given by hand, a creature has a reach of 5 feet (`rules-glossary.md`, "Reach"), and stanching a wound names the same distance (A124). The other reading, that any distance does, would let a helper tend a creature across the battlefield. The text is also silent on a creature that changes during the check. What has begun goes on (A190), but the two passages name two purposes: one is for "a creature with 0 Hit Points", the other ends the Unconscious condition of a creature that has Hit Points. `rules-glossary.md`, "Ready [Action]" asks for a trigger and "the action you will take in response to that trigger" and doesn't ask for its target.
+
 ## A126: A revival's minute is ten rounds from the turn the creature died on
 
 **Assumption:** Revivify's "within the last minute" window runs from the turn the creature died on through the same Initiative slot ten rounds later (inclusive), dated to the active turn when death occurred (so dying to one's own Death Saving Throw is dated to one's own turn); that Initiative slot still counts if its occupant leaves battle. A creature already dead when entering battle cannot be revived in battle because its death time is unknown.

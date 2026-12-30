@@ -57,6 +57,7 @@ import {
 import { retainAcceptedHeroicInspirationDamageReroll } from "./heroic-inspiration-weapon-damage.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
+import { tendingReachIssue } from "./tend-fallen-creature-policy.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 import { abilityCheckRequiredRollMode } from "./ability-check-ability-substitution.ts";
@@ -514,6 +515,13 @@ function abilityCheckRollChecks(
   const fill = input.fill;
   const { hole, askedWithHoleIds } = abilityCheckHoleForFill(input);
   const abilityCheckHole = hole?.kind === "abilityCheck" ? hole : undefined;
+  // Before the roller decides on the roll and before anybody reacts to it: once
+  // either is asked, no later answer can bring the fact.
+  const reachIssue = tendingReachIssue(
+    abilityCheckHole?.helperReachRequest,
+    fill.spatialFacts,
+  );
+  if (reachIssue !== null) return [{ tag: "invalid", message: reachIssue }];
   const dieMinimum = abilityCheckD20TestDieMinimum(
     abilityCheckHole,
     fill.value,

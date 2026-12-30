@@ -59,8 +59,10 @@ import {
   rolledDiceGroup,
   startBattleSessionRight,
   statBlockCreatureInit,
+  targetFill,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import {
   combatantId,
@@ -538,15 +540,21 @@ describe("the Wisdom (Medicine) check", () => {
 test("a readied Help stabilizes the creature with the Reaction", () => {
   const play = battle(DYING);
   const { act } = theFirstAid(play);
+  if (
+    act.subject.tag !== "action" ||
+    act.subject.action !== "tendFallenCreature"
+  )
+    throw new Error("Expected first aid.");
   const ready = { tag: "action", actorId: helperId, action: "ready" } as const;
   const declaration = findAct(stateOf(play), ready).initialHoles[0];
   if (declaration?.kind !== "readyDeclaration")
     throw new Error("Expected the Ready declaration.");
+  // It names no creature yet: the helper chooses once the trigger occurs.
+  const { targetId: _ally, ...unnamed } = act.subject;
   const response = required(
     declaration.responseChoices.find(
       (choice) =>
-        choice.kind === "action" &&
-        JSON.stringify(choice.subject) === JSON.stringify(act.subject),
+        choice.kind === "action" && sameBattleSubject(choice.subject, unnamed),
     ),
     "Help among the readied actions",
   );
@@ -598,14 +606,13 @@ test("a readied Help stabilizes the creature with the Reaction", () => {
     ),
   });
   if (released.tag !== "needsHoles" || released.frontier.kind !== "holes")
-    throw new Error("Expected the released Help's check.");
-  const stable = requireResolved(
-    resolveBattleSubject({
-      state: released.state,
-      subject: released.frontier.replaySubject,
-      fills: [checkFill(requireResultHole(released, "abilityCheck"), DC)],
-    }),
-  ).state;
+    throw new Error("Expected the released Help's question.");
+  const { state, frontier } = released;
+  const whom = targetFill(requireResultHole(released, "targetChoice"), allyId);
+  const release = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject: frontier.replaySubject, fills });
+  const check = requireResultHole(release(whom), "abilityCheck");
+  const stable = requireResolved(release(whom, checkFill(check, DC))).state;
   expect(deathSaves(stable)).toEqual({ tag: "stable" });
   expect(creature(stable, helperId).reactionAvailable).toBe(false);
   expect(stable.currentTurnResources).toEqual(goblinTurn.currentTurnResources);

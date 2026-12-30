@@ -139,6 +139,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A104](docs/assumptions/turns-conditions-and-life.md#a104-a-drain-counts-all-the-damage-taken-and-a-character-it-kills-keeps-it): A drain counts all the damage taken, and a character it kills keeps it
 - [A108](docs/assumptions/turns-conditions-and-life.md#a108-maximized-healing-changes-only-the-dice-rolled-for-the-healing): Maximized healing changes only the dice rolled for the healing
 - [A124](docs/assumptions/turns-conditions-and-life.md#a124-a-wound-that-loses-hit-points-each-turn): A wound that loses Hit Points each turn
+- [A221](docs/assumptions/turns-conditions-and-life.md#a221-first-aid-is-given-from-within-5-feet-and-does-only-what-it-was-begun-for): First aid is given from within 5 feet, and does only what it was begun for
 - [A126](docs/assumptions/turns-conditions-and-life.md#a126-a-revivals-minute-is-ten-rounds-from-the-turn-the-creature-died-on): A revival's minute is ten rounds from the turn the creature died on
 - [A144](docs/assumptions/turns-conditions-and-life.md#a144-what-burning-means-for-a-creature): What burning means for a creature
 - [A157](docs/assumptions/turns-conditions-and-life.md#a157-a-hydras-heads): A Hydra's heads

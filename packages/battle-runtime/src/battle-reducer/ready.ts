@@ -84,15 +84,31 @@ export function readyResponseChoices(
       ? []
       : [{ kind: "action", subject: actionSubject }];
   });
+  const actions = [...responses, ...readiedFirstAid(state, actorId)];
   const withMovement = combatantCanMoveInState(state, actorId)
-    ? [{ kind: "movement" as const }, ...responses]
-    : responses;
+    ? [{ kind: "movement" as const }, ...actions]
+    : actions;
   return withMovement.filter(
     (candidate, index) =>
       withMovement.findIndex((other) =>
         readyResponsesEqual(candidate, other),
       ) === index,
   );
+}
+
+/** Help can be readied for a creature that has yet to fall. */
+function readiedFirstAid(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleReadyResponse[] {
+  const subject = {
+    tag: "action",
+    actorId,
+    action: "tendFallenCreature",
+  } as const;
+  return mistCloudFormSubjectIssue(state, subject) === null
+    ? [{ kind: "action", subject }]
+    : [];
 }
 
 export function readyDeclarationHole(
@@ -151,7 +167,10 @@ export function readyActionSubject(
 ): BattleReadyActionSubject | null {
   if (isObjectInteractionSubject(subject)) return subject;
   if (subject.tag !== "action") return null;
-  if (isReadiedWeaponChangeActionSubject(subject)) {
+  if (
+    isReadiedWeaponChangeActionSubject(subject) ||
+    subject.action === "tendFallenCreature"
+  ) {
     return { tag: "action", actorId: subject.actorId, action: subject.action };
   }
   return subject.action !== "attack" &&

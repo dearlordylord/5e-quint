@@ -72,6 +72,7 @@ import {
   readiedSpellInitialHoles,
 } from "./readied-initial-holes.ts";
 import { readiedAttackOption } from "./ready.ts";
+import { tendingTargetChoices } from "./tend-fallen-creature-policy.ts";
 import {
   readiedAttackWeaponChanges,
   readiedUnarmedStrikeIsAvailable,
@@ -1259,6 +1260,12 @@ export function readiedActionReactionChoices(
     reactorId,
   } as const;
   const held = readied.response.subject;
+  if (
+    held.tag === "action" &&
+    held.action === "tendFallenCreature" &&
+    tendingTargetChoices(state, reactorId).length === 0
+  )
+    return [];
   if (!isReadiedWeaponChangeActionSubject(held)) {
     return [{ kind: "nestedProcedure", initialHoles: [], subject: release }];
   }

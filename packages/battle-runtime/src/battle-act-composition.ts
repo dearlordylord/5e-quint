@@ -1511,7 +1511,7 @@ function actionPresentationText(
 ): { readonly label: string; readonly summary: string } | undefined {
   if (subject.action === "escapeSpellRestraint")
     return escapeSpellRestraintPresentationText(state, context, subject);
-  if (subject.action === "tendFallenCreature")
+  if (subject.action === "tendFallenCreature" && subject.targetId !== undefined)
     return tendingPresentationText(state, subject.targetId);
   return undefined;
 }

@@ -1117,7 +1117,8 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
     tag: Schema.Literal("action"),
     actorId: CombatantId,
     action: Schema.Literal("tendFallenCreature"),
-    targetId: CombatantId,
+    // Readied first aid names no creature yet. It is chosen at the release.
+    targetId: Schema.optionalKey(CombatantId),
   }),
   Schema.Struct({
     tag: Schema.Literal("action"),

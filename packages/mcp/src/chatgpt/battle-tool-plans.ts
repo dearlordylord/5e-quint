@@ -109,7 +109,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   give_first_aid: {
     family: "battleActions",
     description:
-      "Use when a combatant takes the Help action to try to stabilize a dying creature within 5 feet, or gives first aid to wake a knocked-out one.",
+      "Use when a combatant takes the Help action to give first aid to a creature within 5 feet: to try to stabilize a dying one, or to wake a knocked-out one. Both take the action and a DC 10 Wisdom (Medicine) check. To do it later as a Reaction, use Ready.",
   },
   grapple: {
     family: "battleActions",
