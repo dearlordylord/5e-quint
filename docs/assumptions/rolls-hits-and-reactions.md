@@ -461,6 +461,17 @@ whether that is damage from the creature. `spells.md`, "Range", and
 
 **Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `equipment.md`, "Cleave": "You can make this extra attack only once per turn." `classes.md`, "Horde Breaker": "Once on each of your turns". Neither says whether an attack lost to the save was made. The model spends the use, as it spends the first attack of the Attack action that a ward makes the attacker lose: the attacker began the attack by choosing its target (`playing-the-game.md`, "Making an Attack"). A first attack lost to a ward doesn't offer Horde Breaker, which stays available for the next attack of the turn.
 
+## A226: Cleave can follow the one melee attack of a Reaction
+
+**Assumption:** This is a reading, not a printed rule. When an Opportunity Attack, a readied attack or Retaliation hits with a weapon whose Cleave the attacker can use, the attacker can make Cleave's extra attack, on any creature's turn. The Reaction pays for its one attack and the mastery property grants the extra one, so Cleave costs nothing more. Its use is the attacker's and counts for the turn in which it is made: an attacker that used Cleave on its own turn can use it again with a Reaction on the next creature's turn, but not with a Reaction in the same turn.
+
+**Rules basis / gap:** `equipment.md`, "Cleave": "If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach." and "You can make this extra attack only once per turn." `rules-glossary.md`, "Opportunity Attacks": "To make the Opportunity Attack, take a Reaction to make one melee attack with a weapon or an Unarmed Strike against the provoking creature." `classes.md`, "Retaliation", says "one melee attack" too. "Cleave" doesn't say whether the hit can be a Reaction's. "Opportunity Attacks" doesn't say whether "one melee attack" keeps out an attack that its hit grants, nor whether "against the provoking creature" does. The model reads "one melee attack" as what the Reaction buys. "Cleave" asks only for a hit and has a limit of its own, "once per turn", where `classes.md`, "Horde Breaker", says "Once on each of your turns".
+
+Two rulings read "one melee attack" more narrowly:
+
+- A145 gives the Allosaurus no Bite after Claws on another creature's turn. Its Bite too is granted by a hit, but its text has no limit for each turn that would reach other creatures' turns, so the Reaction's one attack is the limit there. A table that finds the two alike can rule them alike.
+- A133 gives no Cleave to a creature under Confusion that rolled 7–8. There "one melee attack" is all that the spell lets the creature do with its action, against a creature that it doesn't choose. A Reaction's text permits an attack and doesn't restrict the creature.
+
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 
 **Assumption:** The table determines whether a target is behind Wind Wall and
