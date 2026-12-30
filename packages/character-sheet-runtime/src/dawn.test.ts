@@ -1,53 +1,27 @@
-import {
-  characterEquipmentItemUnitId,
-  characterEquipmentMagicVariantId,
-  DawnOccurrenceIdSchema,
-} from "@dnd/character-creation-runtime";
-import {
-  equipmentWithSpentWeaponDawnUses,
-  type CharacterMagicItemGift,
-} from "@dnd/character-creation-runtime/consumer-protocol";
+// KERNEL-COVERAGE: parity-witness SHEET.ITEM.WEAPON_DAWN_USE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.thrown-weapon-bolt
+import type { CharacterMagicItemGift } from "@dnd/character-creation-runtime/consumer-protocol";
 import { unitId } from "@dnd/shared/game-facts";
 import { DieRollResult, resourceCount } from "@dnd/shared/types";
 import type { FilledHoleValue } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { Result, Schema } from "effect";
+import { Result } from "effect";
 import { expect, test } from "vitest";
 
-import { equipmentItemIdForTest } from "../../character-creation-runtime/src/magic-item.test-support.ts";
-import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  catalogItem,
+  dawn,
+  JAVELIN,
+  javelin,
+  sheetWith,
+  withBoltsSpent,
+} from "./dawn.test-support.ts";
 import { characterSheetAtDawn } from "./dawn.ts";
-import { characterSheetWithEquipment } from "./equipment-loadout.ts";
 import { giveCharacterSheetMagicItem } from "./magic-item-gift.ts";
 import type { CharacterSheet } from "./sheet-types.ts";
-import {
-  Hp,
-  characterSheetId,
-  createFreshCharacterSheet,
-  requireSuccess,
-  unitLibrary,
-} from "./test-support.test-support.ts";
+import { requireSuccess, unitLibrary } from "./test-support.test-support.ts";
 
 const WAND = "magic_item_wand_of_fireballs";
 const STAFF = "magic_item_staff_of_healing";
-const JAVELIN = equipmentItemIdForTest(
-  "main",
-  "weapon_javelin",
-  "magic_item_javelin_of_lightning",
-);
-const catalogItem = (
-  definitionId: string,
-  magicVariantId: string,
-): CharacterMagicItemGift => ({
-  kind: "catalogItem",
-  unitId: requireSuccess(characterEquipmentItemUnitId(definitionId)),
-  magicVariantId: requireSuccess(
-    characterEquipmentMagicVariantId(magicVariantId),
-  ),
-});
-const javelin = catalogItem(
-  "weapon_javelin",
-  "magic_item_javelin_of_lightning",
-);
 const instance = (
   definitionId: string,
   remaining: number,
@@ -56,30 +30,6 @@ const instance = (
   definitionId: unitId(definitionId),
   remaining: resourceCount(remaining),
 });
-
-const dawn = (day: number) => ({
-  origin: "localDawn" as const,
-  occurrenceId: Schema.decodeUnknownSync(DawnOccurrenceIdSchema)(`dawn:${day}`),
-});
-
-function sheetWith(...gifts: readonly CharacterMagicItemGift[]) {
-  const fresh: CharacterSheet = requireSuccess(
-    createFreshCharacterSheet({
-      characterId: characterSheetId("character:dawn"),
-      build: buildFor("wizard", 1),
-      hitPointMaximumReduction: Hp(0),
-      tempHp: Hp(0),
-      conditions: [],
-      unitLibrary,
-    }),
-  );
-  return gifts.reduce<CharacterSheet>(
-    (sheet, gift) =>
-      requireSuccess(giveCharacterSheetMagicItem({ sheet, unitLibrary, gift }))
-        .sheet,
-    fresh,
-  );
-}
 
 const atDawn = (
   sheet: CharacterSheet,
@@ -186,12 +136,7 @@ test("a gift the character can't own is refused", () => {
 // again until the next dawn."
 test("a dawn gives every copy of a javelin its bolt back without a roll, once", () => {
   const two = sheetWith(javelin, javelin);
-  const spent = (sheet: CharacterSheet, copies: number) =>
-    characterSheetWithEquipment(
-      sheet,
-      equipmentWithSpentWeaponDawnUses(sheet.build.equipment, JAVELIN, copies),
-    );
-  const returned = passed(atDawn(spent(two, 2), []));
+  const returned = passed(atDawn(withBoltsSpent(two, 2), []));
   expect(returned.recharged).toEqual([{ itemId: JAVELIN, readyCopies: 2 }]);
   expect(returned.sheet.build.equipment.weaponDawnUses).toEqual([
     {
@@ -201,7 +146,7 @@ test("a dawn gives every copy of a javelin its bolt back without a roll, once", 
     },
   ]);
 
-  const again = spent(returned.sheet, 1);
+  const again = withBoltsSpent(returned.sheet, 1);
   expect(refusal(atDawn(again, []))).toBe(
     `Dawn dawn:1 has already recharged ${JAVELIN}.`,
   );

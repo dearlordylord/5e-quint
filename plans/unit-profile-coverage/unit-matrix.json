@@ -11013,6 +11013,7 @@
         "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
         "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
         "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+        "packages/character-sheet-runtime/src/dawn.ts",
         "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
         "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
       ],
@@ -11029,6 +11030,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -11049,6 +11054,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
         }
       ]
     },
@@ -83054,6 +83063,7 @@
             "packages/battle-runtime/src/battle-reducer/item-area-save-damage.ts",
             "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
             "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+            "packages/character-sheet-runtime/src/dawn.ts",
             "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
             "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
           ],
@@ -83070,6 +83080,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/thrown-weapon-bolt.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -83090,6 +83104,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
             }
           ]
         }

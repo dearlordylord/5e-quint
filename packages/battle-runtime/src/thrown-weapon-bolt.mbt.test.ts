@@ -76,6 +76,8 @@ const OTHERS = [
 /** The totals of the model's saves. */
 const SAVED = 13;
 const FAILED = 12;
+/** The dice of the model's `PRINT`; a roll with another count is refused. */
+const BOLT_DICE = 4;
 const HIT_POINTS = { currentHp: 1000, maxHp: 1000 };
 
 const driverSchema = {
@@ -223,12 +225,11 @@ const createThrownWeaponBoltDriver = () =>
           ),
         );
         const damage = askedHole(landed, "rolledDice");
-        const dice = Number(/\((\d+)d6 lightning\)$/.exec(damage.label)?.[1]);
         goesOn(
           answered(
             landed,
             damageRollFillWithGroups(damage, [
-              Array.from({ length: dice }, () => face),
+              Array.from({ length: BOLT_DICE }, () => face),
             ]),
           ),
         );

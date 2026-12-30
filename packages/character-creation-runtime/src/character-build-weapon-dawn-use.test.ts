@@ -13,6 +13,7 @@ import {
   equipmentAfterWeaponDawn,
   equipmentWithSpentWeaponDawnUses,
   spentWeaponDawnUses,
+  weaponsWithDawnUse,
 } from "./character-build-weapon-dawn-use.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
@@ -93,6 +94,24 @@ describe("the uses a magic weapon gets back at dawn", () => {
       equipmentWithSpentWeaponDawnUses(after, offHandJavelin, 3).weaponDawnUses,
     ).toEqual([spent(javelins, 3)]);
     expect(equipmentWithSpentWeaponDawnUses(after, javelins, 2)).toBe(after);
+  });
+
+  test("are listed once for each such weapon, with the copies that still have one", () => {
+    const listed = (weaponDawnUses: DawnUses) =>
+      weaponsWithDawnUse({
+        equipment: { ...equipment, weaponDawnUses },
+        unitLibrary,
+      });
+    expect(listed([])).toEqual([{ itemId: javelins, readyCopies: 3 }]);
+    expect(listed([spent(offHandJavelin, 2)])).toEqual([
+      { itemId: javelins, readyCopies: 1 },
+    ]);
+    expect(
+      weaponsWithDawnUse({
+        equipment: { owned: [ownedWeapon(plusOneJavelin)] },
+        unitLibrary,
+      }),
+    ).toEqual([]);
   });
 
   test("can't be spent by more copies than are owned, or by another item", () => {

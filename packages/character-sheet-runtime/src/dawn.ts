@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner SHEET.ITEM.WEAPON_DAWN_USE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.thrown-weapon-bolt
 import {
   characterBuildEquipmentIssueMessage,
   characterBuildWeaponDawnUseIssueMessage,
@@ -57,7 +59,9 @@ export type CharacterSheetDawnResult<History extends SheetBuildHistory> =
  * dawn" (SRD 5.2.1 magic-items.md "Wand of Magic Missiles") regains the charges
  * the table rolls for it, up to its maximum. A magic weapon that "can't be used
  * again until the next dawn" ("Javelin of Lightning") gets its use back without a
- * roll. It asks for all the rolls first and changes the sheet once it has them. The table says when dawn comes; passing
+ * roll. It asks for all the rolls first and changes the sheet once it has them. A
+ * dawn that already counted for one of the items is refused whole, so the table
+ * learns that it named an old dawn. The table says when dawn comes; passing
  * calendar time or a Long Rest doesn't.
  */
 export function characterSheetAtDawn<History extends SheetBuildHistory>(input: {
@@ -194,6 +198,11 @@ function itemsRechargedAtDawn(input: {
   });
 }
 
+const alreadyRecharged = (dawn: string, item: string): string =>
+  `Dawn ${dawn} has already recharged ${item}.`;
+const cannotRecharge = (reason: string): string =>
+  `This dawn can't recharge the item: ${reason}.`;
+
 function dawnIssue(
   issue: CharacterSheetOwnedItemDawnRechargeIssue,
 ): Result.Result<never, CharacterSheetIssue> {
@@ -202,7 +211,7 @@ function dawnIssue(
       Match.when(
         { tag: "ownedItemDawnOccurrenceConsumed" },
         ({ instanceId, occurrenceId }) =>
-          `Dawn ${occurrenceId} has already recharged ${instanceId}.`,
+          alreadyRecharged(occurrenceId, instanceId),
       ),
       Match.when(
         { tag: "invalidOwnedItemDawnRechargeRoll" },
@@ -217,7 +226,7 @@ function dawnIssue(
         { tag: "ownedItemInstanceMissing" },
         { tag: "ownedItemDawnRechargeUnsupported" },
         { tag: "ownedItemDawnPoolMismatch" },
-        ({ tag }) => `This dawn can't recharge the item: ${tag}.`,
+        ({ tag }) => cannotRecharge(tag),
       ),
       Match.orElse(characterBuildEquipmentIssueMessage),
     ),
@@ -231,12 +240,10 @@ function weaponDawnIssue(
     Match.value(issue).pipe(
       Match.when(
         { tag: "weaponDawnOccurrenceConsumed" },
-        ({ itemId, occurrenceId }) =>
-          `Dawn ${occurrenceId} has already recharged ${itemId}.`,
+        ({ itemId, occurrenceId }) => alreadyRecharged(occurrenceId, itemId),
       ),
-      Match.when(
-        { tag: "invalidWeaponDawnOccurrence" },
-        ({ tag }) => `This dawn can't recharge the item: ${tag}.`,
+      Match.when({ tag: "invalidWeaponDawnOccurrence" }, ({ tag }) =>
+        cannotRecharge(tag),
       ),
       Match.orElse(characterBuildWeaponDawnUseIssueMessage),
     ),

@@ -39,6 +39,7 @@ import {
   levelFiveFighter,
   RAKSHASA,
 } from "./item-fight.test-support.ts";
+import { cannotCancel } from "./lowering-dice-play.test-support.ts";
 import {
   betweenBattles,
   characterIdOf,
@@ -365,9 +366,7 @@ describe.each(SURFACES)(
             await expect(table.settle(open, [wrong])).rejects.toThrow(
               "filled di",
             );
-          expect(JSON.stringify(await stateOf(table))).toContain(
-            '"reason":"acceptedOutcome"',
-          );
+          await cannotCancel(table);
           await waits();
           const thrown = await table.settle(open, [
             rollsSpellDamage(1, 2, 3, 4),

@@ -10124,18 +10124,30 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/javelin-of-lightning-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/dawn.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-dawn-use.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["magic-item.thrown-weapon-bolt"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/thrown-weapon-bolt-core-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt"
       ],
-      "reason": "The owned equipment counts how many copies of a weapon have spent their use, never more than are owned. A battle opens with the use left on the first copies it binds, the ones in hand before the others, and settles by writing back how many are spent; it can't give one back. An identified dawn gives every copy its use back once, so a dawn already counted can't restore a use spent after it.",
+      "reason": "The owned equipment counts how many copies of a weapon have spent their use, never more than are owned. A battle opens with the use left on the first copies it binds, the ones in hand before the others, and settles by writing back how many are spent; it can't give one back. An identified dawn gives every copy its use back once, so a dawn already counted can't restore a use spent after it. A dawn on the sheet does so for every such weapon, and refuses a dawn that already counted.",
       "runtime": "character-sheet",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-weapon-dawn-use.ts",
         "packages/character-sheet-runtime/src/weapon-dawn-reset.ts",
+        "packages/character-sheet-runtime/src/dawn.ts",
         "packages/character-battle-runtime/src/weapon-dawn-use-init.ts",
         "packages/character-battle-runtime/src/weapon-dawn-use-settlement.ts"
       ],
@@ -20840,6 +20852,12 @@
       "evidence": "Random rounds of a Fighter with one or two javelins in hand, at the belt or on the ground, who throws bolts and misses with ordinary attacks, with Gaseous Form, an Antimagic Field or a Resilient Sphere on the Fighter or on another creature, checked against the bolt model through the bolts that the battle offers, the creatures each one lists, the uses and attacks left, and every creature's Hit Points.",
       "obligationIds": ["BATTLE.ITEM.THROWN_WEAPON_BOLT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-thrown-weapon-bolt.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random battles and dawns of a character with one to three javelins, some of the dawns named twice, checked against the bolt model through the uses spent and left, the dawns that counted and whether the sheet refused one.",
+      "obligationIds": ["SHEET.ITEM.WEAPON_DAWN_USE"],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-dawn-use.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
