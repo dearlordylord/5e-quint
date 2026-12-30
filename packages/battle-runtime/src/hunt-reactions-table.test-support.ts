@@ -204,6 +204,13 @@ export function huntTable(
   initial: BattleRuntimeSession,
   saved: boolean,
   triesEveryOffer = true,
+  execution: {
+    readonly settle: typeof settleBattleRuntimeTransaction;
+    readonly reopen: typeof reopenedCast;
+  } = {
+    settle: settleBattleRuntimeTransaction,
+    reopen: reopenedCast,
+  },
 ) {
   let session = initial;
   let transaction: Transaction = null;
@@ -226,7 +233,7 @@ export function huntTable(
     return frontier.holes.map(({ kind }) => kind).join("+");
   };
   const settle = (operation: BattleRuntimeTransactionOperation) => {
-    const result = settleBattleRuntimeTransaction({
+    const result = execution.settle({
       session,
       transaction,
       operation,
@@ -246,7 +253,7 @@ export function huntTable(
       if (failing.length > 0)
         throw new Error(`Offered, but can't be taken:\n${failing.join("\n")}`);
       if (saved)
-        ({ session, transaction } = reopenedCast({
+        ({ session, transaction } = execution.reopen({
           session,
           transaction: result.transaction,
         }));
@@ -255,7 +262,7 @@ export function huntTable(
   };
   /** Why the battle refuses it, or null when it would take it. Nothing changes. */
   const refusal = (operation: BattleRuntimeTransactionOperation) => {
-    const result = settleBattleRuntimeTransaction({
+    const result = execution.settle({
       session,
       transaction,
       operation,

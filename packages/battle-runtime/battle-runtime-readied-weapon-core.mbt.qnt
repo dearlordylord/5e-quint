@@ -34,12 +34,16 @@ module battleRuntimeReadiedWeaponCoreMbt {
     readyHeld: false,
   }
 
+  pure def declineShield(b: Battle): Battle = { ...b, question: "rolledDice" }
+
   action init = battle' = initial
   action doRollHit = all { canRoll(battle), battle' = rollHit(battle) }
   action doShield = all { canShield(battle), battle' = shield(battle) }
-  action step = any { doRollHit, doShield }
+  action doDecline = all { canShield(battle), battle' = declineShield(battle) }
+  action step = any { doRollHit, doShield, doDecline }
 
   val hitWasOffered = battle.question == "attackHit"
+  val damageWasAsked = battle.question == "rolledDice"
   val shieldPreventedDamage = battle.question == "done"
   val lawfulOutcome = all {
     battle.hp == 30,
