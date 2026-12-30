@@ -392,7 +392,8 @@ function unitSupportProcedureIsOwnedByUnitFeature(
 ): boolean {
   if (
     typeof candidate.profile === "object" &&
-    candidate.profile.kind === "failedSavingThrowReroll"
+    (candidate.profile.kind === "failedSavingThrowReroll" ||
+      candidate.profile.kind === "giantAncestryTeleport")
   ) {
     const supportProfileKind = candidate.profile.kind;
     return unitFeatureProcedures.some(
@@ -1832,6 +1833,11 @@ export function unitFeatureProcedureExecution(
         rangeFeet: value.rangeFeet,
         conditionRemovals: value.conditionRemovals,
       }),
+      giantAncestryTeleport: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        maxDistanceFeet: value.maxDistanceFeet,
+      }),
       druidWildShapeKnownForm: (value) => ({
         kind: value.kind,
         classLevel: value.classLevel,
@@ -2142,6 +2148,8 @@ export function unitSupportProcedureExecution(
         trigger: value.trigger,
         damage: value.damage,
       }),
+      // The Unit feature of the same kind runs Cloud's Jaunt.
+      giantAncestryTeleport: () => undefined,
       d20TestNaturalOneReroll: (value) => ({
         kind: value.kind,
         reroll: value.reroll,

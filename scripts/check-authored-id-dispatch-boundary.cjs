@@ -1351,6 +1351,81 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
   ),
   ...exactCollisionsAt(
     "teleport",
+    "packages/battle-runtime/src/battle-reducer/clouds-jaunt.ts",
+    [
+      {
+        identifier: "BattleTeleportDestinationHole",
+        roles: ["declaration-identifier"],
+      },
+      {
+        identifier: "GiantAncestryTeleport",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "giantAncestryTeleport", roles: ["discriminant-literal"] },
+      {
+        identifier: "giantAncestryTeleportActs",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "teleportIsKept", roles: ["declaration-identifier"] },
+      { identifier: "teleportDestination", roles: ["discriminant-literal"] },
+      {
+        identifier:
+          " : an unoccupied space within   feet that the character can see, to teleport to",
+        roles: ["execution-diagnostic"],
+      },
+      {
+        identifier: "resolveGiantAncestryTeleportUnitFeature",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "selfTeleport", roles: ["discriminant-literal"] },
+    ],
+    "teleport names the generic relocation mechanic of Cloud's Jaunt, a species trait",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
+    "packages/battle-runtime/src/battle-reducer/action-eligibility.ts",
+    [{ identifier: "giantAncestryTeleport", roles: ["protocol-array-member"] }],
+    "teleport names the generic relocation mechanic of Cloud's Jaunt, a species trait",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
+    "packages/battle-runtime/src/battle-reducer/procedure-execution-codecs.ts",
+    [
+      {
+        identifier: "GiantAncestryTeleportProcedureExecutionSchema",
+        roles: ["declaration-identifier"],
+      },
+      {
+        identifier: "giantAncestryTeleport",
+        roles: ["schema-discriminant-literal"],
+      },
+    ],
+    "teleport names the generic relocation mechanic of Cloud's Jaunt, a species trait",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
+    "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts",
+    [
+      {
+        identifier: "giantAncestryTeleportActs",
+        roles: ["declaration-identifier"],
+      },
+    ],
+    "teleport names the generic relocation mechanic of Cloud's Jaunt, a species trait",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
+    "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+    [
+      {
+        identifier: "resolveGiantAncestryTeleportUnitFeature",
+        roles: ["declaration-identifier"],
+      },
+    ],
+    "teleport names the generic relocation mechanic of Cloud's Jaunt, a species trait",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
     "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
     [
       {

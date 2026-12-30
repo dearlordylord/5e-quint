@@ -74,6 +74,7 @@ const BONUS_ACTION_UNIT_FEATURE_KINDS = new Set<
   "bardicInspirationGrant",
   "rogueSteadyAim",
   "touchHealingPool",
+  "giantAncestryTeleport",
 ]);
 
 export function battleSubjectBeginsBonusAction(

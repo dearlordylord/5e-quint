@@ -2188,11 +2188,26 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return {
-    label: name,
-    summary: unitActSummary(actor, subject, name),
-    presentation,
-  };
+  return { ...unitActText(actor, subject, name), presentation };
+}
+
+/** Its name, and for Giant Ancestry's Cloud's Jaunt the benefit's name too (Giant Ancestry: Cloud's Jaunt). */
+function unitActText(
+  actor: CharacterBattleCreatureState,
+  subject: CharacterProcedureBattleSubject,
+  name: string,
+): { readonly label: string; readonly summary: string } {
+  const procedure = characterProcedureBinding(
+    actor.origin.execution,
+    subject.procedureRef,
+  )?.procedure;
+  return procedure?.kind === "unitFeature" &&
+    procedure.execution.kind === "giantAncestryTeleport"
+    ? {
+        label: `${name}: ${procedure.execution.name}`,
+        summary: `Teleport up to ${procedure.execution.maxDistanceFeet} feet with ${procedure.execution.name} as a Bonus Action.`,
+      }
+    : { label: name, summary: unitActSummary(actor, subject, name) };
 }
 
 /**
