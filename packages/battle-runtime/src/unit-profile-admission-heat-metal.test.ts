@@ -1467,6 +1467,18 @@ describe("Heat Metal and the Resistance die", () => {
     const heated = [objectFill, contactFill, damage] as const;
     return {
       heat: (...fills: readonly BattleFill[]) => resolve(...heated, ...fills),
+      heatUntouched: (...fills: readonly BattleFill[]) =>
+        resolve(
+          objectFill,
+          spellObjectContactTargetsFill({
+            hole: requireResultHole(
+              resolve(objectFill),
+              "objectContactTargets",
+            ),
+            targetIds: [],
+          }),
+          ...fills,
+        ),
     };
   }
   const hpOf = (
@@ -1477,6 +1489,19 @@ describe("Heat Metal and the Resistance die", () => {
       throw new Error(`Expected Heat Metal to resolve: ${result.tag}`);
     }
     return Number(requireCombatant(result.state, id).hp);
+  };
+
+  /** Whether the holder's ward gave its die this turn. */
+  const wardUsed = (
+    result: ReturnType<typeof resolveBattleSubject>,
+    id: CombatantId,
+  ) => {
+    if (result.tag !== "resolved") {
+      throw new Error(`Expected Heat Metal to resolve: ${result.tag}`);
+    }
+    return requireCombatant(result.state, id).activeEffects.some(
+      (effect) => effect.kind === "spellDamageReduction" && effect.usedThisTurn,
+    );
   };
 
   test("asks each warded holder for its own die", () => {
@@ -1507,7 +1532,16 @@ describe("Heat Metal and the Resistance die", () => {
     ]);
     for (const [{ targetId }, die] of lowered) {
       expect(hpOf(resolved, targetId)).toBe(20 - 7 + die);
+      expect(wardUsed(resolved, targetId)).toBe(true);
     }
+  });
+
+  test("refuses a die when nobody touches the object", () => {
+    const { heat, heatUntouched } = heatedChain("fire", [spellTargetId]);
+    const [die] = dieQuestions(heat());
+    if (die === undefined) throw new Error("Expected the Resistance die.");
+    expect(heatUntouched()).toMatchObject({ tag: "resolved" });
+    expect(heatUntouched(dieFill(die, [2]))).toMatchObject({ tag: "invalid" });
   });
 
   test("asks no die of a holder whose ward was used this turn", () => {

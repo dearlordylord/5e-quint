@@ -11,7 +11,10 @@ import { describe, expect, test } from "vitest";
 import { classLevel, type DamageType } from "@dnd/shared/types";
 import { fighterRemarkableAthleteUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
+import {
+  sourceDamageRollPenaltyRollHole,
+  SPELL_DAMAGE_REDUCTION_MISMATCH,
+} from "./battle-reducer/damage-helpers.ts";
 import { spellSavingThrowAbility } from "./battle-reducer/spells-damage-fills.ts";
 import {
   requireSpellDamageReductionHole,
@@ -367,6 +370,18 @@ describe("battle runtime: Ice Knife", () => {
         ),
       ).toMatchObject({ tag: "invalid", message });
     }
+    // The die belongs to nobody the burst damages, if the target isn't warded.
+    expect(
+      wardedIceKnife([]).resolve(
+        ...knife.hit,
+        save,
+        burstDamage,
+        damageRollFillWithGroups(die, [[4]]),
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      message: SPELL_DAMAGE_REDUCTION_MISMATCH,
+    });
     const resolved = requireResolved(
       knife.resolve(
         ...knife.hit,
@@ -375,6 +390,9 @@ describe("battle runtime: Ice Knife", () => {
         damageRollFillWithGroups(die, [[4]]),
       ),
     );
+    expect(
+      resolved.state.combatants.get(knife.targetId)?.activeEffects,
+    ).toMatchObject([{ kind: "spellDamageReduction", usedThisTurn: true }]);
     // 30, less 5 Piercing, then 9 Cold lowered by 4.
     expect(Number(resolved.state.combatants.get(knife.targetId)?.hp)).toBe(20);
   });

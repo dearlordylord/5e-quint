@@ -95,6 +95,7 @@ import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-red
 import {
   requireSpellDamageReductionHole,
   withResistanceEffect,
+  withSyntheticConcentration,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const spellCasterId = combatantId("chromatic-orb-caster");
@@ -2419,6 +2420,25 @@ describe("Chromatic Orb and the Resistance die", () => {
     expect(resolved.state.combatants.get(firstTargetId)?.hp).toBe(8);
   });
 
+  test("the target's Concentration save is for the damage left after the die", () => {
+    const state = withSyntheticConcentration(
+      wardedAgainst("fire", firstTargetId),
+      firstTargetId,
+    );
+    const { subject, fills } = fireOrbAt(state, [1, 2, 3]);
+    const die = requireSpellDamageReductionHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+    );
+    expect(
+      requireHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, subject, [...fills, dieFill(die, [2])]),
+        ),
+        "concentrationSavingThrow",
+      ),
+    ).toMatchObject({ combatantId: firstTargetId, damageAmount: 4 });
+  });
+
   test("asks no die of a target warded against another type, and refuses one", () => {
     const fireWard = wardedAgainst("fire", firstTargetId);
     const fire = fireOrbAt(fireWard, [1, 2, 3]);
@@ -2490,6 +2510,10 @@ describe("Chromatic Orb and the Resistance die", () => {
       ...leapFills,
       dieFill(secondDie, [3]),
     ]);
+    for (const id of [firstTargetId, secondTargetId])
+      expect(resolved.state.combatants.get(id)?.activeEffects).toMatchObject([
+        { kind: "spellDamageReduction", usedThisTurn: true },
+      ]);
     // 12, less 9 lowered by 1; 12, less 3 lowered by 3.
     expect(resolved.state.combatants.get(firstTargetId)?.hp).toBe(4);
     expect(resolved.state.combatants.get(secondTargetId)?.hp).toBe(12);

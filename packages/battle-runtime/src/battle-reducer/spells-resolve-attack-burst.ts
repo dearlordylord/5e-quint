@@ -37,7 +37,6 @@ import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra
 import {
   damageAmount as toDamageAmount,
   type DamageType,
-  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
   type ActionSpellBattleResolutionInput,
@@ -109,7 +108,6 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
-  isSpellDamageReductionRollFill,
   spellDamageReductionRollChecks,
   type SpellDamageReductionConsumption,
   type DamageTaken,
@@ -1448,12 +1446,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     paidMetamagicApplications: structuredClone(
       input.metamagicApplications ?? [],
     ),
-    fills: structuredClone(
-      fillsWithoutBurstReductionDice(
-        input.input.fills,
-        attackHit.reductionRoll,
-      ),
-    ),
+    fills: structuredClone(input.input.fills),
   };
   const settledState: BattleState = {
     ...paid.state,
@@ -1498,20 +1491,6 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
 type AttackBurstActInput = Parameters<
   typeof resolveAttackBurstSaveDamageSpellAct
 >[0];
-
-/** A die that isn't the hit's waits for the burst, which checks it again. */
-function fillsWithoutBurstReductionDice(
-  fills: ReadonlyNonEmptyArray<BattleFill>,
-  hitRoll: BattleFill | undefined,
-): ReadonlyNonEmptyArray<BattleFill> {
-  const kept = fills.filter(
-    (fill) =>
-      fill.kind !== "rolledDice" ||
-      !isSpellDamageReductionRollFill(fill) ||
-      fill === hitRoll,
-  );
-  return isReadonlyArrayNonEmpty(kept) ? kept : fills;
-}
 
 function resolveAttackBurstBurstStage(
   original: AttackBurstActInput,
