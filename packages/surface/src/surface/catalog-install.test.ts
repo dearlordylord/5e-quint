@@ -358,6 +358,18 @@ describe("Surface installation with a collection", () => {
     ]);
   });
 
+  test("requires the collection owner's admission with a collection", () => {
+    const withoutOwner = {
+      raw: portableSurface,
+      mechanicsAdmission: noMechanicsIssues,
+      mushroom: decodedMushroom(),
+    };
+    // @ts-expect-error A collection without its owner's admission is no input.
+    const installWithoutOwner = () => installSrdSurface(withoutOwner);
+
+    expect(installWithoutOwner).toThrow(TypeError);
+  });
+
   test("reports the collection owner's refusals together with a failed catalog build", () => {
     const checkedKinds: string[] = [];
     const result = installSrdSurface({

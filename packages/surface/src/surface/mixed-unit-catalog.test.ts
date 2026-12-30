@@ -202,3 +202,10 @@ test("rejects malformed SRD member provenance on the mixed path", () => {
     ],
   });
 });
+
+test("builds the plain SRD catalog when the collection is undefined", () => {
+  const input = { collections: [srdUnitCollection], mushroom: undefined };
+  const result = buildUnitCatalog(input);
+  if (result.tag !== "ok") throw new Error(JSON.stringify(result.issues));
+  expect(result.catalog.listUnits()).toEqual(srdUnitCollection.units);
+});

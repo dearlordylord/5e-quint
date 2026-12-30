@@ -613,9 +613,10 @@ export function defineSrdUnitCollection(input: {
 
 type SrdUnitCatalogInput = {
   readonly collections: readonly SrdUnitCollection[];
+  readonly mushroom?: undefined;
 };
 
-type MixedUnitCatalogInput = SrdUnitCatalogInput & {
+type MixedUnitCatalogInput = Omit<SrdUnitCatalogInput, "mushroom"> & {
   readonly mushroom: MushroomCollections;
   readonly statBlockCollections: readonly SrdStatBlockCollection[];
 };
@@ -753,7 +754,7 @@ export function buildUnitCatalog(
 ): UnitCatalogBuildResult | MixedUnitCatalogBuildResult {
   const srdUnits = input.collections.flatMap(({ units }) => units);
   const issues = input.collections.flatMap(validateSrdUnitCollection);
-  if (!("mushroom" in input)) {
+  if (input.mushroom === undefined) {
     return catalogFromEntries(srdUnits, (unit) => unit, issues);
   }
 

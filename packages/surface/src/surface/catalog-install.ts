@@ -1,3 +1,5 @@
+import { Option, Result } from "effect";
+
 import {
   decodePortableSrdSurface,
   decodePortableSrdSurfaceText,
@@ -13,6 +15,10 @@ import {
   type StatBlockCatalog,
 } from "./stat-block-catalog.ts";
 import type { SrdStatBlockRecord } from "./stat-block-types.ts";
+import {
+  collectSurfaceUnitAuthoredRelations,
+  type SurfaceAuthoredRelation,
+} from "./surface-relations.ts";
 import type { AuthoredUnitFacts, SrdUnitRecord, UnitRecord } from "./types.ts";
 import type {
   StatBlockMechanicsPath as SurfaceStatBlockMechanicsPath,
@@ -27,7 +33,6 @@ import type {
 } from "./mechanics-admission.ts";
 import {
   buildUnitCatalog,
-  installedUnitFactsView,
   type InstalledUnit,
   type MixedUnitCatalogIssue,
   type SrdUnitCollection,
@@ -112,6 +117,8 @@ export type InstallSrdSurfaceInput<
     UnitMechanicsPath,
     StatBlockMechanicsPath
   >;
+  /** A collection installs only together with its owner's admission. */
+  readonly mushroom?: undefined;
 };
 
 export type InstallSrdSurfaceTextInput<
@@ -139,26 +146,40 @@ export type InstalledUnitAdmissionInput = {
 type MixedSurfaceInput<
   U extends SurfaceUnitMechanicsPath,
   S extends SurfaceStatBlockMechanicsPath,
-> = InstallSrdSurfaceInput<U, S> & {
+> = Omit<InstallSrdSurfaceInput<U, S>, "mushroom"> & {
   readonly mushroom: MushroomCollections;
   readonly admitCollectionUnit: (
     input: InstalledUnitAdmissionInput,
   ) => UnitMechanicsAdmissionResult<U>;
 };
 
+/** A collection Unit depends on a record that neither source installs. */
+type DanglingCollectionDependency = {
+  readonly code: "danglingCollectionDependency";
+  readonly unitId: AuthoredUnitFacts["id"];
+  readonly fieldPath: string;
+  readonly targetKind: SurfaceAuthoredRelation["targetKind"];
+  readonly targetId: SurfaceAuthoredRelation["targetRecordId"];
+};
+
+export type MixedSurfaceCatalogIssue =
+  | MixedUnitCatalogIssue
+  | DanglingCollectionDependency;
+
 /**
  * Decode, structurally validate, statically admit, and install one Surface.
  *
  * The catalog builders and admission checks operate on call-local values. A
- * rejected result contains every independently discovered issue and exposes
- * no catalog or other partial installation state.
+ * rejected portable decode reports its own issues, since no record is safe to
+ * check further. After it, a rejected result contains every independently
+ * discovered issue. No rejection exposes a catalog or other partial state.
  */
 export function installSrdSurface<
   U extends SurfaceUnitMechanicsPath,
   S extends SurfaceStatBlockMechanicsPath,
 >(
   input: MixedSurfaceInput<U, S>,
-): SurfaceCatalogInstallResult<U, S, InstalledUnit, MixedUnitCatalogIssue>;
+): SurfaceCatalogInstallResult<U, S, InstalledUnit, MixedSurfaceCatalogIssue>;
 export function installSrdSurface<
   U extends SurfaceUnitMechanicsPath,
   S extends SurfaceStatBlockMechanicsPath,
@@ -172,17 +193,18 @@ export function installSrdSurface<
   U,
   S,
   UnitRecord | InstalledUnit,
-  MixedUnitCatalogIssue
+  MixedSurfaceCatalogIssue
 > {
   const decode = () => decodePortableSrdSurface(input.raw);
-  if ("mushroom" in input) {
+  if (input.mushroom !== undefined) {
+    const { mushroom, admitCollectionUnit } = input;
     return installSrdSurfaceFromPortableDecode(
       decode,
       input.mechanicsAdmission,
       (units, statBlocks) => {
         const result = buildUnitCatalog({
           collections: [units],
-          mushroom: input.mushroom,
+          mushroom,
           statBlockCollections: [statBlocks],
         });
         if (result.tag === "invalid") return result;
@@ -194,22 +216,13 @@ export function installSrdSurface<
           },
         };
       },
-      (units, statBlocks) => {
-        const installed = {
-          getUnit: installedUnitFactsView(units).getUnit,
-          getStatBlock: statBlocks.getStatBlock,
-        };
-        return units
-          .listUnits()
-          .flatMap(({ owner, record }) =>
-            owner === SRD_PROVENANCE_KIND
-              ? []
-              : unitAdmissionIssues(
-                  input.admitCollectionUnit({ unitId: record.id, installed }),
-                  { kind: "unit", id: record.id },
-                ),
-          );
-      },
+      (units, statBlocks) =>
+        collectionUnitIssues(
+          mushroom.unitCollection.units,
+          units,
+          statBlocks,
+          admitCollectionUnit,
+        ),
     );
   }
   return installSrdSurfaceFromPortableDecode(
@@ -230,6 +243,75 @@ export function installSrdSurfaceText<
     () => decodePortableSrdSurfaceText(input.text),
     input.mechanicsAdmission,
     buildCanonicalCatalog,
+  );
+}
+
+/**
+ * Check every collection root, even when the catalog build failed. A root is
+ * read as its collection wrote it, so an id it shares with another record
+ * cannot put that record's mechanics in its place.
+ */
+function collectionUnitIssues<U extends SurfaceUnitMechanicsPath>(
+  roots: MushroomCollections["unitCollection"]["units"],
+  { units }: SrdUnitCollection,
+  { statBlocks }: SrdStatBlockCollection,
+  admitCollectionUnit: MixedSurfaceInput<
+    U,
+    SurfaceStatBlockMechanicsPath
+  >["admitCollectionUnit"],
+): readonly SurfaceCatalogInstallIssue<U, never, MixedSurfaceCatalogIssue>[] {
+  const unitFacts = new Map<string, AuthoredUnitFacts>(
+    roots.map((root) => [root.id, root]),
+  );
+  for (const { provenance: _provenance, ...facts } of units) {
+    unitFacts.set(facts.id, facts);
+  }
+  const statBlocksById = new Map<string, SrdStatBlockRecord>(
+    statBlocks.map((statBlock) => [statBlock.id, statBlock]),
+  );
+  return roots.flatMap((root) => {
+    const installed: InstalledFactsReaders = {
+      getUnit: (id) =>
+        Option.fromNullishOr(id === root.id ? root : unitFacts.get(id)),
+      getStatBlock: (id) => Option.fromNullishOr(statBlocksById.get(id)),
+    };
+    return [
+      ...danglingCollectionDependencies(root, installed).map((issue) => ({
+        phase: "decode" as const,
+        issue: { kind: "unit-catalog" as const, issue },
+      })),
+      ...unitAdmissionIssues(
+        admitCollectionUnit({ unitId: root.id, installed }),
+        { kind: "unit", id: root.id },
+      ),
+    ];
+  });
+}
+
+function danglingCollectionDependencies(
+  root: AuthoredUnitFacts,
+  installed: InstalledFactsReaders,
+): readonly DanglingCollectionDependency[] {
+  // Collection decoding already walked this record's schema roles, and every
+  // link role accepts only the trimmed, non-empty text a record id needs.
+  const relations = Result.getOrThrow(
+    collectSurfaceUnitAuthoredRelations(root),
+  );
+  return relations.flatMap((relation) =>
+    relation.relationKind === "reference" ||
+    (relation.targetKind === "unit"
+      ? Option.isSome(installed.getUnit(relation.targetRecordId))
+      : Option.isSome(installed.getStatBlock(relation.targetRecordId)))
+      ? []
+      : [
+          {
+            code: "danglingCollectionDependency" as const,
+            unitId: root.id,
+            fieldPath: relation.fieldPath,
+            targetKind: relation.targetKind,
+            targetId: relation.targetRecordId,
+          },
+        ],
   );
 }
 
@@ -273,12 +355,13 @@ function installSrdSurfaceFromPortableDecode<
     units: SrdUnitCollection,
     statBlocks: SrdStatBlockCollection,
   ) => InstalledCatalogBuild<Entry, CatalogIssue>,
-  admitCollectionUnits?: (
-    units: UnitCatalog<Entry>,
-    statBlocks: StatBlockCatalog,
-  ) => readonly Extract<
-    SurfaceCatalogInstallIssue<UnitMechanicsPath, never>,
-    { phase: "admission" }
+  checkCollectionUnits?: (
+    units: SrdUnitCollection,
+    statBlocks: SrdStatBlockCollection,
+  ) => readonly SurfaceCatalogInstallIssue<
+    UnitMechanicsPath,
+    never,
+    CatalogIssue
   >[],
 ): SurfaceCatalogInstallResult<
   UnitMechanicsPath,
@@ -332,12 +415,7 @@ function installSrdSurfaceFromPortableDecode<
         { kind: "statBlock", id: statBlock.id },
       ),
     ),
-    ...(admitCollectionUnits !== undefined && built.tag === "ok"
-      ? admitCollectionUnits(
-          built.catalog.unitCatalog,
-          built.catalog.statBlockCatalog,
-        )
-      : []),
+    ...(checkCollectionUnits?.(unitCollection, statBlockCollection) ?? []),
   ];
 
   const [firstIssue, ...remainingIssues] = [
