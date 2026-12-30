@@ -1,5 +1,5 @@
 // Counts the words of the coded rules and of the same Units in packages/surface.
-// Run: pnpm exec tsx measure.ts [words|curve|alone|units|stability|again]
+// Run: pnpm exec tsx measure.ts [words|curve|plot|alone|units|stability|again]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -433,6 +433,9 @@ if (show("words")) {
   console.log(
     `rules with give ${kindUses(/\bgive:/)}, before ${kindUses(/\bbefore\b/)}, change ${kindUses(/\bchange:/)}, after ${kindUses(/\bafter\b/)}, end ${kindUses(/\bend\b/)}, an option ${kindUses(/give:option/)}`,
   );
+  console.log(
+    `random rules with an option: ${codedSample.filter((unit) => unit.skeleton.includes("give:option")).length}. Rules that leave out a sentence: ${coded.filter((unit) => unit.omits.length > 0).length}`,
+  );
   const noNew = coded.filter((unit) =>
     [...wordsOf(unit.skeleton, "middle")].every(
       (word) => lexicon[word]!.prototype,
@@ -440,6 +443,21 @@ if (show("words")) {
   );
   console.log(
     `rules the prototype's words can say: ${noNew.length} (${noNew.map((u) => u.id).join(", ")})`,
+  );
+
+  const common = [...uses]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 30)
+    .map(([word]) => word);
+  const total = [...uses.values()].reduce((sum, n) => sum + n, 0);
+  const covered = common.reduce((sum, word) => sum + uses.get(word)!, 0);
+  const whole = coded.filter((unit) =>
+    [...wordsOf(unit.skeleton, "middle")].every((word) =>
+      common.includes(word),
+    ),
+  );
+  console.log(
+    `the 30 commonest words are ${percent(covered, total)} of all uses and say ${whole.length} rules completely`,
   );
 
   console.log("\n== Words of the Surface, whole frame of the catalog ==");
@@ -528,6 +546,30 @@ if (show("curve")) {
   }
 }
 
+if (show("plot")) {
+  const bar = (label: string, points: readonly Point[]) => {
+    console.log(`\n${label}`);
+    for (const point of points)
+      console.log(
+        `${String(point.n).padStart(4)} ${"#".repeat(Math.round(point.words / 10))} ${round(point.words)}`,
+      );
+  };
+  bar(
+    "Contract, random rules",
+    curve(
+      codedSample.map((unit) => wordsOf(unit.skeleton, "middle")),
+      [10, 20, 30, 40, 50, codedSample.length],
+    ),
+  );
+  bar(
+    "Surface, every Unit of the frame that has a record",
+    curve(
+      frameRecords.map((unit) => surfaceWords(unit.mechanics, "middle")),
+      [10, 20, 30, 40, 50, 63, 100, 150, 200, frameRecords.length],
+    ),
+  );
+}
+
 if (show("alone")) {
   const uses = count(coded.map((unit) => wordsOf(unit.skeleton, "middle")));
   const others = readJson(join(here, "second-users.json")).words as Record<
@@ -551,6 +593,18 @@ if (show("alone")) {
     `\n== Words that one coded rule uses: ${alone.length}. No other Unit of the frame was found for ${none.length} ==`,
   );
   console.log(none.map((word) => `${word} (${user(word)})`).join(", "));
+  const owners = (words: readonly string[]) =>
+    codedSample.filter((unit) =>
+      [...wordsOf(unit.skeleton, "middle")].some((word) =>
+        words.includes(word),
+      ),
+    ).length;
+  const sampleUses = count(
+    codedSample.map((unit) => wordsOf(unit.skeleton, "middle")),
+  );
+  console.log(
+    `of the ${sampleIds.length} random rules, ${owners([...sampleUses].filter(([, n]) => n === 1).map(([word]) => word))} have a word that no other of them uses, and ${owners(none)} have one that no other Unit of the frame uses`,
+  );
   console.log(
     `${inSample.length} of them belong to the ${sampleIds.length} random rules, so about ${round((inSample.length / sampleIds.length) * frame.length)} in the whole frame of ${frame.length}`,
   );
