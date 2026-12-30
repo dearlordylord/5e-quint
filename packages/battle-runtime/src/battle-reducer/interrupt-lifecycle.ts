@@ -4,6 +4,7 @@ import {
   isDeferredCoreReturn,
   matchesCoreWaitOuter,
   matchesCoreWaitWindow,
+  coreWaitRemainsOpen,
   withCoreControl,
   type CoreWaitBinding,
 } from "../battle-core-wait.ts";
@@ -993,6 +994,8 @@ function completeResolvedActiveInterruptIfPending(
   if (result.tag !== "resolved" || isDeferredCoreReturn(result)) {
     return result;
   }
+  const returned = completedNativeCoreCall(result, execution);
+  if (returned !== null) return returned;
   const frame = currentInterruptCheckpoint(result.state);
   if (frame === null) return result;
   if (frame.activeInterrupt !== undefined) {
@@ -1031,6 +1034,11 @@ export function completeResolvedActiveInterruptForSubject(
   subject: BattleSubject,
 ): BattleResolutionResult {
   if (result.tag !== "resolved" || isDeferredCoreReturn(result)) return result;
+  const binding = execution.procedureRoute?.coreWaitBinding;
+  if (binding !== undefined && sameBattleSubject(subject, binding.subject)) {
+    const returned = completedNativeCoreCall(result, execution);
+    if (returned !== null) return returned;
+  }
   const activeInterrupt = currentInterruptCheckpoint(
     result.state,
   )?.activeInterrupt;
@@ -1038,6 +1046,17 @@ export function completeResolvedActiveInterruptForSubject(
     sameBattleSubject(subject, activeInterrupt.subject)
     ? completeActiveInterruptProcedure(result.state, execution, result)
     : result;
+}
+
+function completedNativeCoreCall(
+  result: Extract<BattleResolutionResult, { tag: "resolved" }>,
+  execution: InterruptLifecycleExecution,
+): BattleResolutionResult | null {
+  const binding = execution.procedureRoute?.coreWaitBinding;
+  return binding?.window === "call" &&
+    matchesCoreWaitOuter(currentInterruptCheckpoint(result.state), binding)
+    ? withCoreControl(result, { kind: "deferredCoreReturn", binding })
+    : null;
 }
 
 export function isInactiveInterruptCheckpoint(
@@ -1082,6 +1101,12 @@ function closeInterruptCheckpoint(input: {
     input.frame.objectOutcomes,
   );
   if (binding !== undefined && matchesCoreWaitWindow(input.frame, binding)) {
+    if (
+      binding.window === "call" &&
+      outcome.tag === "needsHoles" &&
+      coreWaitRemainsOpen(outcome.state, binding)
+    )
+      return outcome;
     if (
       outcome.tag !== "resolved" ||
       !matchesCoreWaitOuter(currentInterruptCheckpoint(outcome.state), binding)

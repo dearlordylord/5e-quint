@@ -91,17 +91,34 @@ test.each([false, true])(
 );
 
 test.each([false, true])(
-  "selected call refuses a native return that still owes Slow (saved=%s)",
+  "selected call returns only after the remaining native work (saved=%s)",
   (saved) => {
-    const latest = selected();
+    selected();
     const table = rebukeAfterReadiedClub(saved);
-    expect(() => table.damage([5, 6])).toThrow(
-      "The native response did not complete the selected Core call's window.",
-    );
-    const refused = latest();
-    expect(refused?.tag).toBe("invalid");
-    if (refused?.tag !== "invalid")
-      throw new Error("Expected the actual refused return.");
-    expect(refused.resolution.reason).toBe("staleSubject");
+    table.damage([5, 6]);
+    expect([
+      table.asks(),
+      table.hp(A),
+      table.hp(B),
+      slotsSpent(table, B),
+    ]).toEqual(["triggeredUseDecision", 19, 25, 1]);
+    const slow = table.hole("triggeredUseDecision");
+    table.answer(triggeredUseDecisionFill(slow, "use"));
+    expect(
+      table
+        .creature(B)
+        .activeEffects.filter(
+          (effect) =>
+            effect.kind === "speedModifier" && effect.sourceCombatantId === A,
+        ),
+    ).toHaveLength(1);
+    expect([
+      table.asks(),
+      table.hp(A),
+      table.hp(B),
+      slotsSpent(table, B),
+    ]).toEqual(["nothing", 19, 25, 1]);
+    expect(table.state().readiedResponses.has(A)).toBe(false);
+    table.endTurn(B);
   },
 );

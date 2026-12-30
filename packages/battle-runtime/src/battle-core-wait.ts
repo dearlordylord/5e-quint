@@ -28,7 +28,7 @@ export type CoreWaitBinding = {
   readonly subject: BattleSubject;
   readonly outerCheckpoint: InterruptCheckpointIdentity;
   readonly nativeCheckpoint: InterruptCheckpointIdentity;
-  readonly window: "resolved" | "attackHit" | "question";
+  readonly window: "call" | "attackHit" | "question";
 };
 
 export type CoreQuestionResolver = BattleProcedureRoute["resolve"];
@@ -110,6 +110,7 @@ export function coreWaitRemainsOpen(
   const outer = checkpoints.findIndex((checkpoint) =>
     matchesCoreWaitOuter(checkpoint, binding),
   );
+  if (binding.window === "call") return outer >= 0;
   if (binding.window === "question") {
     const checkpoint = checkpoints[outer];
     return (
@@ -145,7 +146,7 @@ function coreWaitWindowKind(
   subject: BattleSubject,
   returns: "attackDefense" | undefined,
 ): CoreWaitBinding["window"] | undefined {
-  if (returns === undefined) return "resolved";
+  if (returns === undefined) return "call";
   const continuation = checkpoint.continuation;
   if (
     checkpoint.trigger === "attackHit" &&
@@ -176,7 +177,9 @@ export function bindCorePause(
     nativeCheckpoint: interruptCheckpointIdentity(native.checkpoint),
     window: native.window,
   });
-  return coreWaitRemainsOpen(native.state, binding)
+  return (binding.window !== "call" ||
+    binding.nativeCheckpoint !== binding.outerCheckpoint) &&
+    coreWaitRemainsOpen(native.state, binding)
     ? withCoreControl(result, {
         kind: "boundCorePause",
         binding,

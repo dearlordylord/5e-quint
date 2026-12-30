@@ -217,9 +217,9 @@ test("the selected weapon binds its real defense to the exact Core owner", () =>
   ).toBe(false);
   // The caller chooses a completed native result or a defense result.
   // The native continuation representation does not grant call ownership.
-  expect(
-    matchesCoreWaitWindow(native, { ...binding, window: "resolved" }),
-  ).toBe(true);
+  expect(matchesCoreWaitWindow(native, { ...binding, window: "call" })).toBe(
+    true,
+  );
   const subject = binding.subject;
   if (
     subject.tag !== "runtimeCommand" ||
