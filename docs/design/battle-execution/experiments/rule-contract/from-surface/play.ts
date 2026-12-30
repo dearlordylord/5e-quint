@@ -3,7 +3,7 @@
 //   play.ts compare    each compiled rule beside the handwritten one
 //   play.ts scenes     every scene of the prototype
 //   play.ts more       four Units that nobody wrote by hand
-//   play.ts orders     every order of installation
+//   play.ts orders [scene]   every order of installation
 import { isDeepStrictEqual } from "node:util";
 
 import * as core from "../prototype/core";
@@ -16,7 +16,7 @@ import { moreScenes, unwritten } from "./more-scenes";
 import { idInPlay, ruleOf, withCompiled, withSight } from "./publish";
 import { handwritten, neighbours, thirtyOne, unitOf } from "./records";
 
-const [what = "scenes"] = process.argv.slice(2);
+const [what = "scenes", only] = process.argv.slice(2);
 
 let failed = 0;
 const report = (problem: string | undefined, line: string) => {
@@ -131,6 +131,7 @@ function checkOrders() {
   const published = withCompiled();
   let arrangements = 0;
   for (const scene of playable) {
+    if (only && scene.id !== only) continue;
     const seen = (setup: object) => {
       const { problem, asked } = play(core, scene, { published, ...setup });
       return [problem, ...asked.map(({ question }) => question)];
@@ -155,12 +156,13 @@ function checkOrders() {
       `${scene.id} in ${setups.length} arrangements`,
     );
   }
-  console.log(`${arrangements} arrangements of ${playable.length} scenes`);
+  console.log(`${arrangements} arrangements`);
 }
 
 if (what === "compare") checkCompare();
 else if (what === "scenes") checkScenes();
 else if (what === "more") checkMore();
 else if (what === "orders") checkOrders();
+else if (what === "list") for (const { id } of playable) console.log(id);
 else throw new Error(`Unknown check: ${what}`);
 process.exitCode = failed ? 1 : 0;

@@ -205,13 +205,19 @@ else {
     console.log(
       `${name}: ${[0.25, 0.5, 0.75, 0.9, 1].map((share) => `${share * 100}% after ${piecesFor(steps, share)}`).join(", ")}`,
     );
-  console.log("\nThe first twenty steps, all pieces");
-  let before = all[0]!.units;
-  for (const { added, units } of all.slice(1, 21)) {
-    console.log(
-      `  +${units - before} for ${added.length}: ${added.join(", ")}`,
-    );
-    before = units;
+  for (const [title, steps] of [
+    ["The first twenty steps, all pieces", all],
+    ["The first twelve steps, laws only", laws],
+  ] as const) {
+    console.log(`\n${title}`);
+    let before = steps[0]!.units;
+    const shown = steps === all ? 21 : 13;
+    for (const { added, units } of steps.slice(1, shown)) {
+      console.log(
+        `  +${units - before} for ${added.length}: ${added.join(", ")}`,
+      );
+      before = units;
+    }
   }
   console.log("\nThe pieces that most Units lack");
   for (const [piece, ids] of [...users]

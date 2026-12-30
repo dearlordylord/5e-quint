@@ -22,11 +22,13 @@ play)
   # Two scenes differ because the records leave out "that you can see".
   pnpm exec tsx play.ts scenes | tee /dev/stderr | grep -c '^FAIL' | grep -qx 2
   ;;
-orders) pnpm exec tsx play.ts orders ;;
+orders)
+  pnpm exec tsx play.ts list | xargs -P 8 -I{} pnpm exec tsx play.ts orders {}
+  ;;
 controls)
   sed -n 's/^  \([a-z_]*\): "prototype.*/\1/p' records.ts |
     grep -v flaming_sphere |
-    xargs -P 4 -I{} pnpm exec tsx controls.ts {}
+    xargs -P 8 -I{} pnpm exec tsx controls.ts {}
   ;;
 *)
   sed -n '4p' "$0"
