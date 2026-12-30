@@ -79,3 +79,41 @@ each question. "Endures" uses Relentless Endurance.
 | A at 4, B knows Hellish Rebuke                                                     | B is offered the Rebuke, at 32                                     | B is offered the Rebuke, at 36                                |
 | Nobody drops, and both know Hellish Rebuke                                         | A is asked, then B, after all the damage                           | B is asked, then A                                            |
 | A at 1, the roll is 3, B saves for half (1)                                        | B takes 1 and is offered the Rebuke                                | B's 1 is halved to 0: no damage, no share, no Rebuke. A dying |
+
+## What changed, and what now catches it
+
+Four procedures worked out every damage, and every question about it, on the
+battle before the first damage, and then dealt the damage in turn: spells with
+saves, Magic Missile, the burst of Ice Knife, and Heat Metal. Now all four hand
+one roll to one procedure, `dealSpellDamageToSeveralCreatures`, which takes the
+creatures one at a time: Resistance die, saves that the damage triggers,
+Concentration, the drop to 0, the damage and what others share of it.
+
+```text
+Orc Cleric at 10 warded a Fighter at 40, 8 damage, Orc first
+Before   save, roll                       Orc 0, dying   Fighter 36
+Now      save, roll, choice at the 4      as chosen      Fighter 36
+```
+
+So the questions about two creatures come one after the other, also where the
+answers don't affect each other. An answer to a question that was never asked is
+refused, as before.
+
+Two gaps closed with it, since one procedure asks for all four: the burst of Ice
+Knife and Heat Metal never asked for the die of the Resistance cantrip.
+
+- [spell-damage-to-several-creatures.test.ts](../../../../../../packages/battle-runtime/src/spell-damage-to-several-creatures.test.ts)
+  plays the table, live and restored. The red tests of both records turned green.
+- [The Quint model](../../../../../../packages/battle-runtime/battle-runtime-damage-to-several-creatures.mbt.qnt)
+  states the questions and results from the rules, for Burning Hands, Ice Knife
+  and Magic Missile in either order, under Warding Bond or Protection from Energy,
+  with the trait and with Bless to lose. Its two walks replay against the Runtime.
+- Two existing checks expected the old behaviour. The scene of Protection from
+  Energy in `hunt-areas-lawful.test.ts` now plays both orders. The model of a
+  broken Concentration asked both casters in a Cone of Cold at once, and left out
+  the d4 of a Bless that the first save ends, a known error of the Runtime
+  ([#1593](https://github.com/dearlordylord/5e-quint/issues/1593)). It now takes
+  the two in the order they are struck and compares that d4.
+
+Not in the model: Temporary Hit Points, Massive Damage, Reactions, Heat Metal and
+the other spells that a creature can lose. The tests play the first four.

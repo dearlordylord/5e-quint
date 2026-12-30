@@ -27,6 +27,10 @@ pause is saved and restored.
 | 8   | 3           | Two Acid Arrows deal 3 each to an Orc at 5 Hit Points as its turn ends                                                    | Relentless Endurance is offered: 1 Hit Point            | No offer: 0 Hit Points                                                           | both    |
 | 9   | 3           | Two Acid Arrows burn a Cleric that concentrates on Bless. The first save fails                                            | One Concentration save                                  | A second save is asked for a Concentration that is gone. The result is right     | both    |
 
+Violation 6 is fixed on `claude/1349-fix-area-damage-order`
+([rules, expectations and result](../areas/one-roll-several-creatures.md)). The
+table keeps what the base did.
+
 The same cause gives violation 2 a second form: a Cleric that holds the Fighter
 with Hold Person casts Spiritual Weapon, and the attack still has Advantage from
 the Paralyzed condition that has ended (both).
@@ -71,8 +75,8 @@ the Paralyzed condition that has ended (both).
 - 6: `spells-resolve-save-gates.ts` asks about a drop to 0 on the state before any
   damage. `shared-damage-disposition.ts` states the intended rule: "a creature's
   own damage and what it shares can drop it to 0 only together". Dragon's Breath,
-  the Explosive Rune and a moving Cloudkill already follow it. The existing test
-  `own-and-shared-damage.test.ts` leaves Fireball and Ice Knife out of that check.
+  the Explosive Rune and a moving Cloudkill already followed it. The test
+  `own-and-shared-damage.test.ts` left Fireball and Ice Knife out of that check.
 
 For 6 the table lists the ally first. With the Orc first the battle offers the
 trait on the shared damage, and the result is right. For 8, Acid Arrow is
@@ -84,9 +88,9 @@ Instantaneous, so "Combining Spell Effects" does not merge the two.
   a Concentration save, whose answer changes nothing. `rules-glossary.md:459` ends
   Concentration by itself. Existing tests expect the question, so it is a
   redundant question and not a wrong result. It happens often in play.
-- Fireball on a concentrating caster and its Hideous Laughter target asks the
-  target's Wisdom save after the caster lost Concentration. The damage is
-  simultaneous, so the save can be read either way.
+- Fireball on a concentrating caster and its Hideous Laughter target asked the
+  target's Wisdom save after the caster lost Concentration. The fix of violation 6
+  settles it: the save is asked if the target is damaged first.
 - Hunter's Mark still adds its 1d6 when Ensnaring Strike is cast on the hit before
   the damage. Assumption A90 fixes what the damage step offers at the roll.
 - The end of a turn asks saves before Acid Arrow's damage and does not let the

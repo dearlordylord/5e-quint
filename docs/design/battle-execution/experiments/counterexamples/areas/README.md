@@ -32,6 +32,10 @@ answers in different procedures.
 | 6   | 1           | Burning Hands hurts two Warlocks. The first one's Hellish Rebuke kills the caster                                | Nobody is left to burn                               | The second is offered a Rebuke at the dead caster. Taking it spends a slot and the Reaction |
 | 7   | 1           | A Dragonborn's Breath Weapon drops an Orc                                                                        | Relentless Endurance is offered: 1 Hit Point         | No offer: 0 Hit Points                                                                      |
 
+Violation 4 is fixed on `claude/1349-fix-area-damage-order`
+([rules, expectations and result](one-roll-several-creatures.md)). The table keeps
+what the base did.
+
 Violation 5 has a second form. W's Fireball hurts A and B, and A answers with the
 cone that drops W's familiar. B's Hellish Rebuke is then never offered.
 
@@ -117,9 +121,10 @@ A search of the tracker found nothing for 1, 2, 5 and 6.
   took the damage, and the SRD is silent on whether it may still react. The
   question before the damage doesn't ask for B's facts, so Battle couldn't offer
   it.
-- Fireball on a Druid and its ally with Protection from Energy halves the ally's
-  damage even if the Druid is named first and loses the spell. Naming the ally
-  first gives the same Hit Points, so the result is lawful.
+- Fireball on a Druid and its ally with Protection from Energy halved the ally's
+  damage even if the Druid was named first and lost the spell. Naming the ally
+  first gives the same Hit Points, so this record called the result lawful. It has
+  the cause of violation 4, and since that fix the order decides.
 - Burning Hands accepts its caster in its own Cone. `rules-glossary.md:501` lets
   the creator decide that.
 - An area accepts a dead creature in its list, says that it fails, and changes
