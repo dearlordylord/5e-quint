@@ -462,9 +462,12 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     kind === "spawnedCompanionTouchSpellTarget"
       ? [kind, `${kind}.cover`]
       : [kind],
-  // A spell's list of creatures has no fact of its own for the sight of them.
-  targetSightRequest: (_request, { kind }) =>
-    kind === "spellTargetList"
+  // A spell's targets have no fact of their own for the sight of them.
+  targetSightRequest: (_request, hole) =>
+    hole.kind === "spellTargetList" ||
+    hole.kind === "spellTargetAllocation" ||
+    ("spellTargetSpatialFactRequest" in hole &&
+      hole.spellTargetSpatialFactRequest !== undefined)
       ? [
           "spellTarget",
           "spellTarget.distanceFeet",

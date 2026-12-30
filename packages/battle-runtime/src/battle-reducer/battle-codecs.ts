@@ -4343,6 +4343,7 @@ const BattleHolePayloadMembers = [
       ),
       endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
     }),
+    targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,

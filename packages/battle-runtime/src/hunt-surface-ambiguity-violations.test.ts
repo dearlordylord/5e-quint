@@ -35,6 +35,7 @@ import {
   targetHole,
   withRollMode,
 } from "./hunt-surface-ambiguity-table.test-support.ts";
+import { battleActSpellPresentation } from "./index.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const UNSEEN = ["target Invisible", "caster Blinded"] as const;
@@ -57,15 +58,29 @@ describe("a target that the caster can't see", () => {
     },
   );
 
-  // Nothing but the battle's own state is needed to know these two.
-  test.fails.each(each(ASKED))(
-    "RED %s, %s: not offered, although the table is asked",
-    (spellId, how) => {
-      const t = sightBattle(spellId, how);
-      t.cast(spellId);
-      expect(targetHole(t).choices).not.toContain(B);
-    },
-  );
+  // Nothing but the battle's own state is needed to know these two. More of them
+  // stands in spell-target-sight.test.ts.
+  test.each(each(ASKED))("%s, %s: not offered", (spellId, how) => {
+    const targets = sightBattle(spellId, how)
+      .acts()
+      .filter((act) => {
+        const { subject } = act;
+        return (
+          (subject.tag === "actionSpell" ||
+            subject.tag === "bonusActionSpell") &&
+          subject.mode.tag === "cast" &&
+          battleActSpellPresentation(act)?.invocation.spellId === spellId
+        );
+      })
+      .flatMap(({ initialHoles }) => initialHoles)
+      .flatMap((hole) =>
+        "choices" in hole && "spellTargetSpatialFactRequest" in hole
+          ? hole.choices
+          : [],
+      );
+    expect(targets).not.toContain(B);
+    expect(targets.length > 0).toBe(how === "target Invisible");
+  });
 
   // spells.md:3216 "Choose a Humanoid that you can see within range."
   test.fails(

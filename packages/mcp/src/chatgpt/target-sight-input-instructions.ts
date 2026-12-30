@@ -1,9 +1,12 @@
 import type { BattleHole } from "@dnd/battle-runtime";
 import { Match } from "effect";
 
-/** A spell's target list takes the facts of a spellTarget entry. */
+/** A spell's targets take the facts of their spellTarget entries. */
 function factsField(hole: BattleHole): string {
-  return hole.kind === "spellTargetList"
+  return hole.kind === "spellTargetList" ||
+    hole.kind === "spellTargetAllocation" ||
+    ("spellTargetSpatialFactRequest" in hole &&
+      hole.spellTargetSpatialFactRequest !== undefined)
     ? "targetSightFacts, with distanceFeet,"
     : "sightFacts";
 }

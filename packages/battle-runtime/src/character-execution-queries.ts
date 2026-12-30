@@ -117,8 +117,15 @@ export function bindStoredSpellProcedureExecutionFacts<
 >(
   execution: I,
   procedureRef: BattleProcedureExecutionRef,
-): I & { readonly sourceProcedureRef: BattleProcedureExecutionRef } {
-  return { ...execution, sourceProcedureRef: procedureRef };
+): I & {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly targetChosenBy: "triggeredGlyph";
+} {
+  return {
+    ...execution,
+    sourceProcedureRef: procedureRef,
+    targetChosenBy: "triggeredGlyph",
+  };
 }
 
 export function characterStoredExecutionProcedureRef(

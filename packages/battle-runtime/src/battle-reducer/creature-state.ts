@@ -129,6 +129,7 @@ import {
 } from "../character-execution-admission.ts";
 import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
 import { heldItemProcedureKind } from "../held-item-procedure.ts";
+import { characterPassiveSenses } from "../character-passive-senses.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -968,6 +969,11 @@ export function battleCreatureStateAdmissionFromInit(
             return { shielded: base, unshielded: base };
           })(),
         invocationFeatures: creatureInit.invocationFeatures ?? [],
+        passiveSenses: characterPassiveSenses({
+          unitRefs: creatureInit.characterUnitRefs,
+          classLevels,
+          speciesLineageId: creatureInit.speciesLineageId,
+        }),
         speed: creatureInit.speed,
         attack: attackExecution.execution.attack,
         unarmedStrike: attackExecution.execution.unarmedStrike,

@@ -19,9 +19,8 @@ import {
 
 /**
  * The special senses the battle state itself records for a combatant: a Stat
- * Block's senses, or a character's active Wild Shape form's, Eldritch
- * Invocations' and active ongoing features'. A runtime session adds the senses
- * its character features and traits grant.
+ * Block's senses, or those of a character's active Wild Shape form, Eldritch
+ * Invocations, active ongoing features, class features and species traits.
  */
 export function combatantStateSenses(
   state: BattleState,
@@ -30,15 +29,41 @@ export function combatantStateSenses(
   if (combatant.origin.kind === "statBlock") {
     return combatant.origin.mechanics.specialSenses;
   }
-  return [
-    ...(activeDruidWildShapeForm(state, combatant)?.statBlock.senses ?? []),
+  const form = activeDruidWildShapeForm(state, combatant);
+  return longestSenses([
+    ...(form?.statBlock.senses ?? []),
     ...combatant.origin.invocationFeatures.flatMap((feature) =>
       feature.tag === "normalSightInTheDark"
         ? [{ kind: feature.tag, rangeFeet: feature.rangeFeet }]
         : [],
     ),
     ...activeOngoingFeatureSenseGrants(state, combatant).map(grantedSense),
-  ];
+    // Wild Shape sets species traits aside and keeps class features (SRD
+    // 5.2.1 classes.md, Wild Shape, "Game Statistics").
+    ...combatant.origin.passiveSenses.flatMap(({ grantedBy, sense }) =>
+      form !== null && grantedBy === "speciesTrait" ? [] : [sense],
+    ),
+  ]);
+}
+
+/**
+ * Two sources of one sense don't add up: the longer range covers the shorter,
+ * as when a Drow's lineage increases the range of an Elf's Darkvision.
+ */
+function longestSenses(
+  senses: readonly BattleObserverSense[],
+): readonly BattleObserverSense[] {
+  return senses.filter(
+    (sense, index) =>
+      !senses.some(
+        (other, otherIndex) =>
+          other.kind === sense.kind &&
+          other.qualifier === sense.qualifier &&
+          other.requiresContactWith === sense.requiresContactWith &&
+          (other.rangeFeet > sense.rangeFeet ||
+            (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
+      ),
+  );
 }
 
 /** The sense a feature or trait grants, with what its bearer has to touch. */

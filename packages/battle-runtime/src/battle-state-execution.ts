@@ -2551,7 +2551,8 @@ export type BattleTargetSpatialFact =
       readonly cover?: CoverType;
       readonly attackerCover?: CoverType;
       /**
-       * On a spell attack, what the caster's sight of the target turns on
+       * On a spell attack, or a spell whose target must be seen, what the
+       * caster's sight of the target turns on
        * beyond `distanceFeet` and `cover`, as for `attackTargetDistance`. It
        * needs the exact distance.
        */
@@ -5566,6 +5567,8 @@ export type BattleExecutableSpellInvocation<
   ? RuntimeSpellProcedureExecution
   : SpellExecutableExecutionOf<I>) & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  /** Present on a glyph's stored spell, which targets the creature that triggered it. */
+  readonly targetChosenBy?: "triggeredGlyph";
 };
 
 /** An executable cast of an Emanation that moves with its caster. */
@@ -6146,6 +6149,7 @@ type BattleCreatureStateCommon = {
         readonly heldConsumable?: HeldConsumable;
         readonly unarmoredArmorClassBases: CharacterBattleUnarmoredArmorClassBases;
         readonly invocationFeatures: readonly CharacterBattleInvocationFeature[];
+        readonly passiveSenses: readonly import("./character-passive-senses.ts").CharacterPassiveSense[];
         readonly speed: BattleWalkSpeed;
         readonly attack: BoundCharacterWeaponAttackActionOption | null;
         readonly unarmedStrike: BoundCharacterUnarmedStrikeActionOption;
@@ -6277,6 +6281,11 @@ export type BattleSpellEffectAction = Extract<
   { readonly source: "spellEffect" }
 >;
 
+export type BattleAcceptedSpellTarget = Pick<
+  Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+  "casterId" | "targetId" | "sourceProcedureRef"
+>;
+
 export type BattleAcceptedSubjectReplayEvidence = {
   /** The attack that a Reaction window interrupted, whatever has ended since. */
   readonly acceptedAttack?: BoundSupportedAttackActionOption;
@@ -6284,6 +6293,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedActSource?: BattleActSource;
   /** The action from a spell effect that pays for the interrupted attack. */
   readonly acceptedEffectAction?: BattleSpellEffectAction;
+  /** The targets that the interrupted spell was cast at, seen as they were chosen. */
+  readonly acceptedSpellTargets?: ReadonlyNonEmptyArray<BattleAcceptedSpellTarget>;
   readonly acceptedAttackBurstAttack?: {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly resource: Extract<
@@ -7857,6 +7868,7 @@ export type BattleSpellTargetAllocationHole =
        */
       readonly endsReactionIfImpossible?: true;
     };
+    readonly targetSightRequest?: BattleTargetSightRequest;
   };
 export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -7893,7 +7905,7 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;
   /** Feather Fall: the creature is within range as it falls. */
   readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange">;
-  /** Present when the chosen creatures must be ones the caster sees (Sculpt Spells). */
+  /** Present when the chosen creatures must be ones the caster sees. */
   readonly targetSightRequest?: BattleTargetSightRequest;
   /**
    * Present for a point-origin Sphere: one fact with the table's `areaId` for the

@@ -86,6 +86,11 @@ import {
   spellTargetHasNonSpatialPrerequisites,
 } from "./spell-target-prerequisites.ts";
 import {
+  spellTargetCouldBeSeen,
+  spellTargetSightIssue,
+} from "./spell-target-sight.ts";
+import { targetSightRequest } from "./visible-creature-choice.ts";
+import {
   singleTargetSpellRangeFeet,
   spellAttackSequencePartName,
 } from "./spells-execution-facts.ts";
@@ -216,15 +221,63 @@ function spellTargetFactRequest(
       };
 }
 
+/** The creatures that the caster can choose before the table places them. */
+function spellTargetChoices(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): readonly CombatantId[] {
+  return combatantIdsReachableBy(state, actorId).filter((id) =>
+    spellTargetCanBeChosen(state, actorId, id, invocation),
+  );
+}
+
+/** What of a target doesn't depend on where the table places it. */
+function spellTargetCanBeChosen(
+  state: BattleState,
+  actorId: CombatantId,
+  targetId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): boolean {
+  return (
+    spellTargetHasNonSpatialPrerequisites(
+      state,
+      actorId,
+      targetId,
+      invocation,
+    ) &&
+    (!spellTargetMustBeSeen(invocation) ||
+      spellTargetCouldBeSeen(state, actorId, targetId, invocation))
+  );
+}
+
+/** The question's request for what the caster sees of its targets, if it must see them. */
+function spellTargetSightRequestField(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  targetIds: readonly CombatantId[],
+): Pick<BattleTargetChoiceHole, "targetSightRequest"> {
+  return spellTargetMustBeSeen(invocation)
+    ? {
+        targetSightRequest: targetSightRequest({
+          kind: "actorSeesTarget",
+          state,
+          actorId,
+          targetIds,
+          battleObserverSenses: undefined,
+        }),
+      }
+    : {};
+}
+
 export function spellTargetHole(
   state: BattleState,
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): BattleTargetChoiceHole {
-  const choices = combatantIdsReachableBy(state, actorId).filter(
-    (id) =>
-      spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation) &&
-      spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
+  const choices = spellTargetChoices(state, actorId, invocation).filter((id) =>
+    spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
   );
   return {
     kind: "targetChoice",
@@ -234,6 +287,7 @@ export function spellTargetHole(
     procedureRef: invocation.sourceProcedureRef,
     requiresTableSpatialFact: true,
     ...spellTargetFactRequest(actorId, invocation),
+    ...spellTargetSightRequestField(state, actorId, invocation, choices),
     ...spellAttackFactRequests(state, actorId, invocation, choices),
     ...(invocation.procedure === "linkedDefenseResistanceDamageShare"
       ? {
@@ -401,9 +455,7 @@ export function spellAttackSequencePartTargetHole(
 ): BattleTargetChoiceHole {
   const holeKey = spellAttackSequencePartTargetHoleKey(invocation, partIndex);
   const partName = spellAttackSequencePartName();
-  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
-    spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
-  );
+  const choices = spellTargetChoices(state, actorId, invocation);
   return {
     kind: "targetChoice",
     holeId: holeId(holeKey),
@@ -738,9 +790,7 @@ export function spellTargetAllocationHole(
   >,
 ): BattleSpellTargetAllocationHole {
   const holeKey = `battle:spell:target-allocation:${invocation.procedure}`;
-  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
-    spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
-  );
+  const choices = spellTargetChoices(state, actorId, invocation);
   return {
     kind: "spellTargetAllocation",
     holeId: spellTargetAllocationHoleId(invocation),
@@ -758,6 +808,7 @@ export function spellTargetAllocationHole(
       visibility: "requiresSight",
       asksForCover: true,
     },
+    ...spellTargetSightRequestField(state, actorId, invocation, choices),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -780,9 +831,7 @@ export function spellTargetListHole(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): BattleSpellTargetListHole {
   const holeKey = `battle:spell:target-list:${invocation.procedure}`;
-  const choices = combatantIdsReachableBy(state, actorId).filter((id) =>
-    spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
-  );
+  const choices = spellTargetChoices(state, actorId, invocation);
   return {
     kind: "spellTargetList",
     holeId: spellTargetListHoleId(invocation),
@@ -800,6 +849,7 @@ export function spellTargetListHole(
         : { kind: "individualTargets" },
     requiresTableSpatialFact: true,
     ...spellTargetListFactRequest(actorId, invocation),
+    ...spellTargetSightRequestField(state, actorId, invocation, choices),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -878,17 +928,24 @@ const spellTargetMustBeSeen = (
 ): boolean =>
   ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
   invocation.procedure === "compositeTargetBuffWithAftermath" ||
+  invocation.procedure === "repeatedDamageAllocation" ||
   spellSavesOnlyUnwillingTargets(invocation) ||
   spellSpeaksToItsTarget(invocation);
+
+/** How far the spell reaches a target that its caster names, if it names one. */
+function spellTargetRangeFeet(
+  invocation: BattleExecutableSpellInvocation,
+): MovementFeet | null {
+  return "rangeFeet" in invocation
+    ? invocation.rangeFeet
+    : singleTargetSpellRangeFeet(invocation.spellRuleFacts.range);
+}
 
 function ordinarySpellTargetSpatialFactRequest(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): Pick<BattleSpellTargetListHole, "spellTargetSpatialFactRequest"> {
-  const rangeFeet =
-    "rangeFeet" in invocation
-      ? invocation.rangeFeet
-      : singleTargetSpellRangeFeet(invocation.spellRuleFacts.range);
+  const rangeFeet = spellTargetRangeFeet(invocation);
   return rangeFeet === null
     ? {}
     : {
@@ -1254,7 +1311,46 @@ export function spellTargetRefusal(
     ) !== null
   )
     return "Total Cover prevents directly targeting this spell target.";
-  return otherwise;
+  return (
+    spellTargetSightRefusal(state, actorId, targetId, invocation, facts) ??
+    spellTargetDistanceRefusal(actorId, targetId, invocation, facts) ??
+    otherwise
+  );
+}
+
+/** Why the caster can't see the target that its spell needs to see, or null. */
+function spellTargetSightRefusal(
+  state: BattleState,
+  actorId: CombatantId,
+  targetId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  facts: readonly BattleTargetSpatialFact[],
+): string | null {
+  return spellTargetMustBeSeen(invocation)
+    ? spellTargetSightIssue(state, actorId, targetId, invocation, facts)
+    : null;
+}
+
+/** Says of a target that the table puts past the spell's range how far it is, or null. */
+function spellTargetDistanceRefusal(
+  actorId: CombatantId,
+  targetId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  facts: readonly BattleTargetSpatialFact[],
+): string | null {
+  const rangeFeet = spellTargetRangeFeet(invocation);
+  const fact = facts.find(
+    (candidate) =>
+      candidate.kind === "spellTarget" &&
+      candidate.casterId === actorId &&
+      candidate.targetId === targetId,
+  );
+  return fact?.kind === "spellTarget" &&
+    fact.distanceFeet !== undefined &&
+    rangeFeet !== null &&
+    fact.distanceFeet > rangeFeet
+    ? `The spellTarget fact puts ${targetId} at ${fact.distanceFeet} feet, past the spell's range of ${rangeFeet} feet.`
+    : null;
 }
 
 function spellTargetNonDispositionAdmission(
@@ -1265,15 +1361,18 @@ function spellTargetNonDispositionAdmission(
   facts: readonly BattleTargetSpatialFact[],
   options: SpellTargetLegalityOptions = {},
 ): { readonly cover: DirectTargetCover } | null {
-  if (
-    !spellTargetHasNonSpatialPrerequisites(state, actorId, targetId, invocation)
-  ) {
+  if (!spellTargetCanBeChosen(state, actorId, targetId, invocation)) {
     return null;
   }
   const fact = facts.find((fact) =>
     spellTargetSpatialFactMatches(fact, actorId, targetId, invocation, options),
   );
-  if (fact === undefined) return null;
+  if (
+    fact === undefined ||
+    spellTargetSightRefusal(state, actorId, targetId, invocation, facts) !==
+      null
+  )
+    return null;
   const cover =
     options.attackOrigin === "previousTarget"
       ? "none"
@@ -1349,23 +1448,6 @@ export function spellTargetSpatialFactMatches(
   return spellTargetFactMatchesProcedureRange(fact, invocation, options);
 }
 
-/** Whether a distance that the table states has to be within the spell's range. */
-function spellReadsStatedDistance(
-  invocation: BattleExecutableSpellInvocation,
-): invocation is Extract<
-  BattleExecutableSpellInvocation,
-  {
-    readonly procedure:
-      | "spellDamageZeroHitPointProtection"
-      | "saveGatedPhantasm";
-  }
-> {
-  return (
-    invocation.procedure === "spellDamageZeroHitPointProtection" ||
-    invocation.procedure === "saveGatedPhantasm"
-  );
-}
-
 function spellTargetFactMatchesProcedureRange(
   fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
   invocation: BattleExecutableSpellInvocation,
@@ -1381,8 +1463,14 @@ function spellTargetFactMatchesProcedureRange(
         fact.distanceFeet <= invocation.rangeFeet)
     );
   }
-  if (spellReadsStatedDistance(invocation) && fact.distanceFeet !== undefined) {
-    return fact.distanceFeet <= invocation.rangeFeet;
+  const rangeFeet = spellTargetRangeFeet(invocation);
+  if (
+    attackOrigin !== "previousTarget" &&
+    rangeFeet !== null &&
+    fact.distanceFeet !== undefined &&
+    fact.distanceFeet > rangeFeet
+  ) {
+    return false;
   }
   return !(
     invocation.procedure === "directHitPointRestoration" &&

@@ -3,6 +3,7 @@ import { Match } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.HEROIC_INSPIRATION_REROLL BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 import type {
   BattleAcceptedSubjectReplayEvidence,
+  BattleFill,
   BattleInterruptCheckpoint,
   BattleInterruptedProcedure,
   BattleState,
@@ -41,6 +42,7 @@ export function acceptedSubjectReplayEvidence(
     ...optionalProperty("acceptedAttack", source.acceptedAttack),
     ...optionalProperty("acceptedActSource", source.acceptedActSource),
     ...optionalProperty("acceptedEffectAction", source.acceptedEffectAction),
+    ...optionalProperty("acceptedSpellTargets", source.acceptedSpellTargets),
     ...optionalProperty(
       "acceptedAttackBurstAttack",
       source.acceptedAttackBurstAttack,
@@ -122,6 +124,10 @@ export function checkpointWithAcceptedSubjectReplayEvidence<
         interruptedProcedureSubject(frame.continuation),
       ),
     ),
+    ...optionalProperty(
+      "acceptedSpellTargets",
+      spellTargetsOf(frame.continuation),
+    ),
     ...act,
   };
   if (Object.keys(accepted).length === 0) return frame;
@@ -136,6 +142,35 @@ export function checkpointWithAcceptedSubjectReplayEvidence<
   return checkpoint;
 }
 
+/** The targets that the interrupted procedure's answers name for a spell. */
+function spellTargetsOf(
+  procedure: BattleInterruptedProcedure,
+): BattleAcceptedSubjectReplayEvidence["acceptedSpellTargets"] {
+  const [first, ...others] = [
+    ...("fills" in procedure ? procedure.fills : []),
+    ...("resumeSpellFills" in procedure
+      ? (procedure.resumeSpellFills ?? [])
+      : []),
+  ]
+    .flatMap(spellTargetFactsOf)
+    .map(({ casterId, targetId, sourceProcedureRef }) => ({
+      casterId,
+      targetId,
+      sourceProcedureRef,
+    }));
+  return first === undefined ? undefined : [first, ...others];
+}
+
+/** An answer's facts about a spell's targets, and about a ward's new one. */
+const spellTargetFactsOf = (fill: BattleFill) =>
+  [
+    ...("spatialFacts" in fill ? (fill.spatialFacts ?? []) : []),
+    ...(fill.kind === "targetingSaveInterdictionOutcome" &&
+    fill.value.failedOutcome?.kind === "newTarget"
+      ? fill.value.failedOutcome.spatialFacts
+      : []),
+  ].filter((fact) => fact.kind === "spellTarget");
+
 /** Restore the owner's witnesses, never a nested subject's. */
 export function stateForSubjectContinuation(
   state: BattleState,
@@ -145,6 +180,7 @@ export function stateForSubjectContinuation(
     acceptedAttack: _previousAttack,
     acceptedActSource: _previousActSource,
     acceptedEffectAction: _previousEffectAction,
+    acceptedSpellTargets: _previousSpellTargets,
     acceptedAttackBurstAttack: _previousAttackBurst,
     acceptedReactionRollReductions: _previousReactionRollReductions,
     acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,

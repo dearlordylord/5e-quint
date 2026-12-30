@@ -21,8 +21,8 @@ import type {
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import {
+  combatantSenses,
   combatantStateSenses,
-  grantedSense,
 } from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -96,7 +96,7 @@ export function combatantPerceptionCommunicationProjection(
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
   return {
-    specialSenses: combatantSpecialSenses(state, combatant, context),
+    specialSenses: combatantStateSenses(state, combatant),
     passivePerception: combatantPassivePerception(state, combatant),
     communication: combatantCommunicationProjection(state, combatant, context),
   };
@@ -149,7 +149,7 @@ export function combatantCanSeeWithBlindsight(input: {
       gatherObserverFacts(
         state,
         observer,
-        combatantSpecialSenses(state, observer, context),
+        combatantStateSenses(state, observer),
       ),
       input,
     )
@@ -182,104 +182,11 @@ export function combatantSightOfTarget(input: {
     : resolveObserverLocation(facts);
 }
 
+/** The senses of the session's creatures, all of which its battle records. */
 export function battleObserverSensesForContext(
-  context: BattleRuntimeContext,
+  _context: BattleRuntimeContext,
 ): BattleObserverSenses {
-  return (state, observerId) => {
-    const observer = state.combatants.get(observerId);
-    return observer === undefined
-      ? []
-      : combatantSpecialSenses(state, observer, context);
-  };
-}
-
-function combatantSpecialSenses(
-  state: BattleState,
-  combatant: BattleCreatureState,
-  context: BattleRuntimeContext,
-): readonly BattleCreatureSpecialSense[] {
-  const stateSenses = combatantStateSenses(state, combatant);
-  if (combatant.origin.kind === "statBlock") {
-    return stateSenses;
-  }
-  const classLevels = combatant.origin.classLevels;
-  // Wild Shape sets species traits aside and keeps class features (SRD
-  // 5.2.1 classes.md, Wild Shape, "Game Statistics").
-  const speciesTraitsSetAside =
-    activeDruidWildShapeForm(state, combatant) !== null;
-  const character = context.characters.get(combatant.combatantId);
-  const featureSenses =
-    character?.unitPresentationSources.flatMap(({ unit }) =>
-      speciesTraitsSetAside && unit.kind === "species_trait"
-        ? []
-        : passiveFeatureSenses(unit, classLevels, character.speciesLineageId),
-    ) ?? [];
-  return longestSenses([...stateSenses, ...featureSenses]);
-}
-
-/**
- * Two sources of one sense don't add up: the longer range covers the shorter,
- * as when a Drow's lineage increases the range of an Elf's Darkvision.
- */
-function longestSenses(
-  senses: readonly BattleObserverSense[],
-): readonly BattleObserverSense[] {
-  return senses.filter(
-    (sense, index) =>
-      !senses.some(
-        (other, otherIndex) =>
-          other.kind === sense.kind &&
-          other.qualifier === sense.qualifier &&
-          other.requiresContactWith === sense.requiresContactWith &&
-          (other.rangeFeet > sense.rangeFeet ||
-            (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
-      ),
-  );
-}
-
-/** A class feature counts once its class reaches the feature's level. */
-function classFeatureAcquired(
-  unit: BattleUnitSupportSource,
-  classLevels: readonly CharacterBattleClassLevel[],
-): boolean {
-  if (unit.kind !== "class_feature") return true;
-  if (!("className" in unit)) return false;
-  const classLevel = findCharacterClassLevel(classLevels, unit.className);
-  return classLevel !== undefined && classLevel >= unit.acquiredAtLevel;
-}
-
-/** A passive Unit whose own condition or suppressor limits it grants no sense. */
-function passiveUnitIsLimited(
-  unit: Extract<
-    BattleUnitSupportSource,
-    { readonly kind: "class_feature" | "species_trait" }
-  >,
-): boolean {
-  return (
-    unit.mechanics.family === "passive" &&
-    (unit.mechanics.condition !== undefined ||
-      unit.mechanics.suppressedBy !== undefined)
-  );
-}
-
-function passiveFeatureSenses(
-  unit: BattleUnitSupportSource,
-  classLevels: readonly CharacterBattleClassLevel[],
-  speciesLineageId: BattleSpeciesLineageId | undefined,
-): readonly BattleCreatureSpecialSense[] {
-  if (
-    (unit.kind !== "class_feature" && unit.kind !== "species_trait") ||
-    (unit.kind === "class_feature" && !("className" in unit)) ||
-    passiveUnitIsLimited(unit) ||
-    !classFeatureAcquired(unit, classLevels)
-  ) {
-    return [];
-  }
-  return battleUnitPassiveGrants({ unit, speciesLineageId }).flatMap((grant) =>
-    grant.kind === "grant_sense" && grant.rangeFeet > 0
-      ? [grantedSense(grant)]
-      : [],
-  );
+  return (state, observerId) => combatantSenses(state, observerId, undefined);
 }
 
 function combatantCommunicationProjection(
