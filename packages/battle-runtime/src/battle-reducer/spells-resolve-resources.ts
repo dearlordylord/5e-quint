@@ -164,13 +164,19 @@ export function spendSpellCastResources(
   );
 }
 
+/**
+ * The casting's action is spent before the prior Concentration ends, because the
+ * effect that ends can take its own action out of the turn, as Haste does.
+ */
 function stateAfterPriorConcentration(
   state: BattleState,
+  currentTurnResources: BattleTurnResources,
   input: SpellCastResourceSpendInput,
 ): BattleState {
+  const spent = { ...state, currentTurnResources };
   return spellRequiresConcentration(input.invocation)
-    ? breakBattleConcentration(state, input.actorId)
-    : state;
+    ? breakBattleConcentration(spent, input.actorId)
+    : spent;
 }
 
 function spendSpellCastPayment(
@@ -198,13 +204,14 @@ function spendSpellCastPayment(
   if (resource.tag === "none") {
     const afterPriorConcentration = stateAfterPriorConcentration(
       spellCastState,
+      turnResources,
       input,
     );
     const resourced = {
       ...afterPriorConcentration,
       currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
         markInvocationLevelOnePlusSpellCastThisTurn(
-          turnResources,
+          afterPriorConcentration.currentTurnResources,
           input.actorId,
           input.invocation,
         ),
@@ -231,13 +238,14 @@ function spendSpellCastPayment(
     if (paid.tag === "invalid") return paid;
     const afterPriorConcentration = stateAfterPriorConcentration(
       paid.state,
+      turnResources,
       input,
     );
     const resourced = {
       ...afterPriorConcentration,
       currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
         markInvocationLevelOnePlusSpellCastThisTurn(
-          turnResources,
+          afterPriorConcentration.currentTurnResources,
           input.actorId,
           input.invocation,
         ),
@@ -266,6 +274,7 @@ function spendSpellCastPayment(
   }
   const afterPriorConcentration = stateAfterPriorConcentration(
     spellCastState,
+    slotTurnResources.success,
     input,
   );
   const slotted = expendSpellSlot(
@@ -276,7 +285,7 @@ function spendSpellCastPayment(
   const resourced = {
     ...slotted,
     currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
-      slotTurnResources.success,
+      slotted.currentTurnResources,
       input.actorId,
     ),
   };
@@ -307,13 +316,14 @@ function spendStatBlockSpellCastPayment(
   if (paid.tag === "invalid") return paid;
   const afterPriorConcentration = stateAfterPriorConcentration(
     paid.state,
+    turnResources,
     input,
   );
   return finishSpellCastResourceSpend({
     state: {
       ...afterPriorConcentration,
       currentTurnResources: markInvocationLevelOnePlusSpellCastThisTurn(
-        turnResources,
+        afterPriorConcentration.currentTurnResources,
         input.actorId,
         input.invocation,
       ),

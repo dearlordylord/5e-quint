@@ -1810,6 +1810,49 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(Number(target.nextEffectOrdinal)).toBe(ordinalBeforeRecast + 7);
   });
 
+  // spells.md:3081: "it gains an additional action on each of its turns". The
+  // first Haste ends as the second is cast (rules-glossary.md:455), and its
+  // action goes with it, so the turn has the second one's alone.
+  test("recasting Haste on oneself leaves one additional action, the new spell's", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(hasteUnitId)],
+      spellSlots: [{ spellLevel: 3, count: 2 }],
+    });
+    const hastesItself = (state: BattleState) => {
+      const act = spellAct({
+        session: battleRuntimeSessionForTest({ ...session, state }),
+        spellId: hasteUnitId,
+        slotLevel: 3,
+      });
+      return resolveHaste({
+        state,
+        subject: act.subject,
+        targetHole: requireHole(act.initialHoles, "targetChoice"),
+        targetId: spellCasterId,
+      }).state;
+    };
+    const additionalActions = (state: BattleState) =>
+      state.currentTurnResources.actionResources.flatMap((resource) =>
+        resource.source === "spellEffect" ? [resource.sourceEffectRef] : [],
+      );
+    const grants = (state: BattleState) =>
+      requireCombatant(state, spellCasterId).activeEffects.flatMap((effect) =>
+        effect.kind === "spellGrantedActionResource" ? [effect.effectRef] : [],
+      );
+
+    const first = hastesItself(session.state);
+    const nextTurn = expectEndTurn(
+      expectEndTurn(first, spellCasterId),
+      spellTargetId,
+    );
+    expect(additionalActions(nextTurn)).toEqual(grants(first));
+
+    const second = hastesItself(nextTurn);
+    expect(grants(second)).toHaveLength(1);
+    expect(grants(second)).not.toEqual(grants(first));
+    expect(additionalActions(second)).toEqual(grants(second));
+  });
+
   test("Haste creation preserves a target-owned concentration effect", () => {
     const spell = spellRecord(hasteUnitId);
     const initial = spellBattle({
