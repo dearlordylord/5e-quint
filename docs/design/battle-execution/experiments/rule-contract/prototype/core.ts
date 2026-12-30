@@ -567,6 +567,8 @@ function* fall(
   who: readonly Id[],
   feet: number,
 ): Play {
+  if (new Set(who).size !== who.length || !(feet >= 0))
+    throw new Refused("Nobody falls like that");
   const path: Path = [...within, ["fall", ...who.toSorted()]];
   const id = text(path);
   const happening: Happening = { id, owed: [] };
@@ -1433,8 +1435,20 @@ function* deal(table: Table, path: Path, blows: readonly Blow[]): Play {
     ]),
   );
   const fates = [];
-  for (const one of landing)
-    fates.push({ ...one, fate: yield* fateOf(table, one) });
+  // What each creature has left after the damages before this one.
+  const left = new Map<Id, Left>();
+  for (const one of landing) {
+    const { to } = one.blow;
+    const { hp, temporaryHp } = left.get(to) ?? world.creatures[to];
+    const now = one.worked.now;
+    const fate = yield* fateOf(table, one, { hp, temporaryHp });
+    const rest = hp - Math.max(0, now - temporaryHp);
+    left.set(to, {
+      hp: rest > 0 || fate === "drops" ? Math.max(0, rest) : 1,
+      temporaryHp: Math.max(0, temporaryHp - now),
+    });
+    fates.push({ ...one, fate });
+  }
 
   const events: Event[] = [];
   const consequences: Work[] = [];
@@ -1482,6 +1496,7 @@ function* deal(table: Table, path: Path, blows: readonly Blow[]): Play {
     yield* itHappened(table, path, events, undefined, consequences);
 }
 
+type Left = Readonly<{ hp: number; temporaryHp: number }>;
 type Fate = "drops" | "knocked out" | "stays at 1";
 /** What a creature that would drop to 0 comes to instead, if anything. */
 function* fateOf(
@@ -1491,8 +1506,9 @@ function* fateOf(
     worked,
     path,
   }: Readonly<{ blow: Blow; worked: Worked; path: Path }>,
+  { hp, temporaryHp }: Left,
 ): Asking<Fate> {
-  const { hp, maxHp, temporaryHp, kind } = table.world.creatures[to];
+  const { maxHp, kind } = table.world.creatures[to];
   const beyond = worked.now - temporaryHp - hp;
   if (hp === 0 || worked.now === 0 || beyond < 0) return "drops";
   const proposed = proposal();

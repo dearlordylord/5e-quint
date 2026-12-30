@@ -112,6 +112,38 @@ const conditional = synthetic("synthetic_conditional", "Conditional", [
   },
 ]);
 
+/** Two damages at once on one creature. */
+const twofold = {
+  ...synthetic("synthetic_twofold", "Twofold", [
+    {
+      kind: "after",
+      event: {
+        kind: "spell_cast",
+        spell: "this_spell",
+        caster: "me",
+        target: "anyone",
+      },
+      do: [
+        {
+          kind: "save",
+          who: "target",
+          ability: "dex",
+          dc: { kind: "spell_save_dc", of: "me" },
+          onFail: ["fire", "cold"].map((type) => ({
+            kind: "damage",
+            dealer: "me",
+            to: "target",
+            amount: { kind: "dice", count: 1, sides: 6, plus: 0 },
+            type,
+          })),
+          onSuccess: [],
+        },
+      ],
+    },
+  ]),
+  spell: { level: 1, time: "action", targets: { who: "anyone", upTo: 1 } },
+};
+
 const mage = { ...caster, saves: { con: 2, dex: 2 }, spellSaveDc: 15 };
 const warm = (on: string, source = on): Instance =>
   begunIn("fire_shield", "/options/0/", on, source, 100);
@@ -383,6 +415,25 @@ export const lawScenes: readonly OwnScene[] = [
       asks("con save", "cleric", [1]),
     ],
     end: { begun: [], "cleric.slots": { 2: 1, 3: 0 }, "cleric.hp": 31 },
+  },
+  {
+    id: "two-damages-of-one-effect",
+    because:
+      "Synthetic. 5 Fire and 5 Cold arrive at once. Together they drop the Orc from 8 to 0, so Relentless Endurance (character-origins.md:323) is offered once, before either is taken.",
+    creatures: {
+      mage: { ...mage, slots: { 1: 1 } },
+      orc: { hp: 8, maxHp: 40, uses: { relentless_endurance: 1 } },
+    },
+    rules: [held("mage", twofold.id), held("orc", "relentless_endurance")],
+    documents: [twofold],
+    steps: [
+      cast("mage", twofold.id, "orc"),
+      asks("dex save", "orc", [1]),
+      asks("damage roll", "mage", [5]),
+      asks("damage roll", "mage", [5]),
+      asks("Relentless Endurance", "orc", true),
+    ],
+    end: { "orc.hp": 1, "orc.uses": { relentless_endurance: 0 } },
   },
   // ---- The same spell from two castings ----
   {
@@ -806,5 +857,230 @@ export const lawScenes: readonly OwnScene[] = [
       asks("damage roll", "fighter", [1, 1]),
     ],
     end: { "goblin.hp": 34 },
+  },
+  // ---- Parts of the rules that the scenes above don't miss ----
+  {
+    id: "who-can-be-chosen",
+    because:
+      "Bane, Bless and Sanctuary reach 30 feet and Magic Missile 120 (spells.md:693, 805, 4705, 3651). Bane and Magic Missile need creatures you can see (697, 3655). A slot of level 2 adds one target to Bless (812) and to Bane (699).",
+    creatures: {
+      cleric: { ...caster, slots: { 1: 1 }, cannotSee: ["ghost"] },
+      other: { ...caster, slots: { 1: 1, 2: 1 } },
+      third: { ...caster, slots: { 1: 1, 2: 1 } },
+      ann: {},
+      ghost: {},
+      far: { at: [35, 0] },
+      farther: { at: [125, 0] },
+    },
+    rules: [
+      held("cleric", "bane"),
+      held("cleric", "bless"),
+      held("cleric", "magic_missile"),
+      held("cleric", "sanctuary"),
+      held("other", "bless"),
+      held("third", "bane"),
+    ],
+    steps: [
+      { refused: cast("cleric", "bane", "ghost") },
+      { refused: cast("cleric", "bane", "far") },
+      { refused: cast("cleric", "bless", "far") },
+      { refused: cast("cleric", "bless", "cleric", "other", "third", "ann") },
+      { refused: cast("cleric", "sanctuary", "far") },
+      { refused: cast("cleric", "magic_missile", "ghost") },
+      { refused: cast("cleric", "magic_missile", "farther") },
+      endTurn,
+      cast("other", "bless", "cleric", "other", "third", "ann"),
+      endTurn,
+      cast("third", "bane", "cleric", "other", "ann", "ghost"),
+      ...["ann", "cleric", "ghost", "other"].flatMap((id) => [
+        asks("cha save", id, [20]),
+        ...(id === "ghost" ? [] : [asks("Bless", id, [1])]),
+      ]),
+    ],
+    end: {
+      begun: ["bless", "bless", "bless", "bless"],
+      "other.slots": { 1: 1, 2: 0 },
+      "third.slots": { 1: 1, 2: 0 },
+      "cleric.slots": { 1: 1 },
+    },
+  },
+  {
+    id: "reactions-need-sight-and-range",
+    because:
+      "Counterspell needs a caster you see (spells.md:1492), Feather Fall a creature you can see within 60 feet (2273), and Hellish Rebuke a creature that you can see within 60 feet (3129). Only Ann can be chosen, so nobody is asked whom.",
+    creatures: {
+      sorcerer: {
+        ...mage,
+        slots: { 1: 1 },
+        hp: 20,
+        weapons: {
+          mace: {
+            attackBonus: 5,
+            abilityModifier: 3,
+            dice: { count: 1, sides: 6 },
+            type: "piercing",
+            melee: false,
+          },
+        },
+      },
+      wizard: {
+        ...mage,
+        slots: { 1: 1, 3: 1 },
+        freeCastings: { hellish_rebuke: 1 },
+        cannotSee: ["sorcerer", "ghost"],
+        at: [30, 0],
+      },
+      ann: { hp: 20, maxHp: 20 },
+      ghost: { hp: 20, maxHp: 20 },
+      archer: {
+        ...swordsman,
+        weapons: {
+          mace: {
+            attackBonus: 5,
+            abilityModifier: 3,
+            dice: { count: 1, sides: 6 },
+            type: "piercing",
+            melee: false,
+          },
+        },
+        at: [95, 0],
+      },
+    },
+    rules: [
+      held("sorcerer", "magic_missile"),
+      held("wizard", "counterspell"),
+      held("wizard", "feather_fall"),
+      held("wizard", "hellish_rebuke"),
+    ],
+    steps: [
+      cast("sorcerer", "magic_missile", "wizard"),
+      asks("damage roll", "sorcerer", [1, 1, 1]),
+      { turn: "archer" },
+      attack("archer", "wizard"),
+      asks("attack roll", "archer", [10]),
+      asks("damage roll", "archer", [1]),
+      { kind: "fall", who: ["ann", "archer", "ghost"], feet: 10 },
+      asks("Feather Fall", "wizard", true),
+      asks("Feather Fall slot", "wizard", "1", ["1", "3"]),
+      asks("damage roll", "archer", [2]),
+      asks("damage roll", "ghost", [2]),
+    ],
+    end: {
+      "wizard.hp": 30,
+      "wizard.slots": { 1: 0, 3: 1 },
+      "ann.hp": 20,
+      "ghost.hp": 18,
+      "archer.hp": 48,
+    },
+  },
+  {
+    id: "warm-against-chill",
+    because:
+      "The warm shield grants Resistance to Cold, and the chill shield deals Cold (spells.md:2470, 2472). The attacker's 9 becomes 4. Fire of the other shield never burns anybody, because the attacker was not hit.",
+    creatures: {
+      attacker: { ...swordsman, ...mage, hp: 50, maxHp: 50 },
+      wizard: { ...mage, at: [5, 0] },
+    },
+    rules: [
+      warm("attacker"),
+      begunIn("fire_shield", "/options/1/", "wizard", "wizard", 100),
+    ],
+    steps: [
+      attack("attacker", "wizard"),
+      asks("attack roll", "attacker", [15]),
+      asks("damage roll", "attacker", [4]),
+      asks("damage roll", "wizard", [4, 5]),
+    ],
+    end: { "attacker.hp": 46, "wizard.hp": 33 },
+  },
+  {
+    id: "steady-aim-is-for-one-roll",
+    because:
+      "Advantage on your next attack roll (classes.md:7065), hit or miss.",
+    creatures: { rogue: swordsman, goblin: { ...swordsman, ac: 30 } },
+    rules: [held("rogue", "rogue_steady_aim")],
+    steps: [
+      { uses: "Steady Aim", who: "rogue", among: ["Steady Aim"] },
+      attack("rogue", "goblin"),
+      asks("attack roll", "rogue", [2, 3]),
+      attack("rogue", "goblin"),
+      asks("attack roll", "rogue", [4]),
+    ],
+    end: { "goblin.hp": 50 },
+  },
+  ...(
+    [
+      ["hits for no damage", [15], [1]],
+      ["misses", [1], undefined],
+    ] as const
+  ).map(
+    ([how, die, damage]): OwnScene => ({
+      id: `sanctuary-ends-when-the-warded-${how.replaceAll(" ", "-")}`,
+      because: `The spell ends if the warded creature makes an attack roll (spells.md:4709). This one ${how}.`,
+      creatures: {
+        rogue: {
+          ...swordsman,
+          weapons: {
+            mace: {
+              attackBonus: 5,
+              abilityModifier: -1,
+              dice: { count: 1, sides: 4 },
+              type: "bludgeoning",
+              melee: true,
+            },
+          },
+        },
+        goblin: swordsman,
+        cleric: { ...mage, at: [30, 0] },
+      },
+      rules: [begun("sanctuary", "rogue", "cleric", 100)],
+      steps: [
+        attack("rogue", "goblin"),
+        asks("attack roll", "rogue", [...die]),
+        ...(damage ? [asks("damage roll", "rogue", [...damage])] : []),
+      ],
+      end: { begun: [], "goblin.hp": 50 },
+    }),
+  ),
+  {
+    id: "sanctuary-ends-by-its-bearers-flames",
+    because:
+      "The spell ends if the warded creature deals damage (spells.md:4709). Fire Shield is damage that the Wizard deals without an attack roll or a casting.",
+    creatures: {
+      fighter: { ...swordsman, saves: { wis: 1 } },
+      wizard: { ...mage, at: [5, 0] },
+      cleric: { ...mage, at: [30, 0] },
+    },
+    rules: [warm("wizard"), begun("sanctuary", "wizard", "cleric", 100)],
+    steps: [
+      attack("fighter", "wizard"),
+      asks("wis save", "fighter", [14]),
+      asks("attack roll", "fighter", [15]),
+      asks("damage roll", "fighter", [4]),
+      asks("damage roll", "wizard", [1, 1]),
+    ],
+    end: { begun: ["fire_shield"], "fighter.hp": 48, "wizard.hp": 33 },
+  },
+  {
+    id: "too-large-to-push-too-far-to-burn",
+    because:
+      "Push moves a creature that is Large or smaller (equipment.md:104). The sphere burns a creature within 5 feet (spells.md:2526), and the ogre ends its turn 10 feet away.",
+    creatures: {
+      ogre: { ...swordsman, size: "larger", at: [5, 0] },
+      fighter: swordsman,
+      wizard: { ...mage, at: [30, 0] },
+      sphere: { kind: "object", at: [15, 0], humanoid: false },
+    },
+    rules: [
+      held("fighter", "mastery_push", "mace"),
+      begun("flaming_sphere", "sphere", "wizard", 10),
+    ],
+    steps: [
+      endTurn,
+      attack("fighter", "ogre"),
+      asks("attack roll", "fighter", [15]),
+      asks("damage roll", "fighter", [4]),
+    ],
+    end: { "ogre.hp": 43, "ogre.at": [5, 0] },
   },
 ];

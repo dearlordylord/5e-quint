@@ -30,6 +30,8 @@ export type OwnScene = Readonly<{
     | Action
     | Asks
     | Readonly<{ refused: Action }>
+    /** The table says whose turn it is. */
+    | Readonly<{ turn: string }>
     /** Uses what a rule lets this creature do now, by its name. */
     | Readonly<{ uses: string; who: string; among: readonly string[] }>
   )[];
@@ -429,6 +431,10 @@ export function playOwn(
         const option = options.find(({ name }) => name === uses)!.id;
         const action = { kind: "use", who, option } as const;
         save = saved(take(core, save, { action }));
+        continue;
+      }
+      if ("turn" in step) {
+        save = saved(take(core, save, step));
         continue;
       }
       if (!("refused" in step)) {

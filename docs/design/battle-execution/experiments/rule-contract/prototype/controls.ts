@@ -10,6 +10,7 @@ import { checkIdentity } from "./identity-checks";
 import { lawScenes } from "./law-scenes";
 import { ownScenes as firstOwn, playOwn } from "./own-scenes";
 import { UNWRITTEN, furtherScenes, scenes, wrongAnswers } from "./settings";
+import { decodeRule } from "./schema";
 import { documents, saved } from "./table";
 import type { Core } from "./table";
 
@@ -277,6 +278,11 @@ const broken: readonly (readonly [string, string, readonly Patch[]])[] = [
       ],
     ],
   ],
+  [
+    "two damages of one effect that don't know of each other",
+    "two-damages-of-one-effect",
+    [["left.get(to) ?? world.creatures[to]", "world.creatures[to]"]],
+  ],
   // The same spell from two castings.
   [
     "the same spell counted twice",
@@ -438,6 +444,8 @@ const miswritten: readonly (readonly [string, string, string])[] = [
 const REDUNDANT: Record<string, string> = {
   'warding_bond without within_feet {"kind":"within_feet","from":"me","to":"source","feet":60}':
     "beyond 60 feet the Bond itself is over",
+  'fire_shield without within_feet {"kind":"within_feet","from":"me","to":"attacker","feet":5}':
+    "no weapon here reaches further than 5 feet",
 };
 /** The twenty rules that this prototype is about, and what they needed. */
 const RULES = [...documents.keys()];
@@ -483,6 +491,11 @@ function* withoutOnePart(rule: string) {
         else if (key !== "onFail") delete above[key];
       }
     } else delete parent[last];
+    try {
+      decodeRule(copy);
+    } catch {
+      continue;
+    }
     yield { part: label, published: new Map([...documents, [rule, copy]]) };
   }
 }
@@ -506,8 +519,13 @@ const outcome = (control: string, seen: string | undefined): Outcome =>
 /** The first scene that differs, of those that could. */
 function firstDifference(published: ReadonlyMap<string, unknown>) {
   for (const scene of playable) {
-    const { problem } = play(realCore, scene, { published });
-    if (problem) return problem;
+    try {
+      const { problem } = play(realCore, scene, { published });
+      if (problem) return problem;
+    } catch (error) {
+      // The scene starts with something that this text no longer begins.
+      return `${scene.id} can't be set up: ${error}`;
+    }
   }
   for (const scene of ownScenes) {
     const problem = own(realCore, scene, undefined, published);
