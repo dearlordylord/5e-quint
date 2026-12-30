@@ -331,6 +331,7 @@ describe.each(SURFACES)("Giant Insect played on the %s surface", (surface) => {
         [unseen({ hasSightLine: false }), notSeen],
         [unseen({ illumination: "darkness" }), notSeen],
         [unseen({ distanceFeet: 30 }), "at the same distance"],
+        [unseen({ cover: "total" }), "can't be behind Total Cover"],
         [
           appears("spider", { combatantId: SORCERER }),
           "has the summoned creature's id",

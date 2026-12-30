@@ -849,7 +849,7 @@
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
   Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
-  SRD unit catalog. Still missing, with no record yet: Giant Insect,
+  SRD unit catalog. Still missing, with no record yet:
   Hallucinatory Terrain, Private Sanctum and Secret Chest.
 - A character with Contact Other Plane, Daylight, Dimension Door, Dominate
   Person, Geas, Greater Restoration, Remove Curse or

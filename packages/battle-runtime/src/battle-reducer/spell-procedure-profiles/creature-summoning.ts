@@ -52,7 +52,7 @@ import {
   type SummoningCast,
 } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import { optionalProperty } from "../../optional-property.ts";
-import { casterSeesPoint } from "../caster-sight.ts";
+import { casterSeesPoint, spellSpotOutOfReachReason } from "../caster-sight.ts";
 import { mapReadonlyNonEmptyArray } from "../../readonly-non-empty-array.ts";
 import {
   printedSummonableCreatures,
@@ -521,6 +521,12 @@ function casterSightIssue(
     return "The summoned creature must appear in a space its caster sees: supply casterSightFacts.";
   if (casterSightFacts.distanceFeet !== distanceFeet)
     return "The caster's view must be of the space the summoned creature appears in, at the same distance.";
+  const outOfReach = spellSpotOutOfReachReason(
+    "The space the summoned creature appears in",
+    casterSightFacts,
+    invocation.summoning.rangeFeet,
+  );
+  if (outOfReach !== undefined) return outOfReach;
   return casterSeesPoint({
     state: input.state,
     casterId: actorId,

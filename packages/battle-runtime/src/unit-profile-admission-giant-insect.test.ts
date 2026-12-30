@@ -212,6 +212,11 @@ describe("Giant Insect", () => {
       "The caster must see the unoccupied space the summoned creature appears in.",
     ],
     [
+      "a space behind a closed window",
+      { casterSightFacts: { ...SPACE_IN_VIEW, cover: "total" } },
+      "The space the summoned creature appears in can't be behind Total Cover.",
+    ],
+    [
       "a view of a space at another distance",
       {
         casterSightFacts: { ...SPACE_IN_VIEW, distanceFeet: movementFeet(10) },

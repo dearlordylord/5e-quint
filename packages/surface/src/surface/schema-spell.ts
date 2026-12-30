@@ -9353,7 +9353,7 @@ export const SpawnedCreatureStatBlockSchema = Schema.Union([
 
 export const SpawnedCreaturePayloadSchema = Schema.Struct({
   creature: SpawnedCreatureStatBlockSchema,
-  /** Without it, the caster needn't see the space that the creature appears in. */
+  /** Without it, the record doesn't say whether the caster must see the space. */
   placement: optionalExact(VisibleUnoccupiedSpacePlacementSchema),
   mode: optionalExact(CreatureModeSchema),
   mount: optionalExact(SpawnedCreatureMountSchema),
