@@ -59,6 +59,7 @@ export const READY = combatantId("ready-wizard");
 export const TURN = combatantId("turn-wizard");
 export const DEFENDER = combatantId("defender");
 export const BARD = combatantId("bard");
+export const SECOND_BARD = combatantId("second-bard");
 export const COUNTERSPELLER = combatantId("counterspeller");
 
 export type RayImplementation = {
@@ -71,7 +72,7 @@ type FightOptions = {
   readonly installed?: RayImplementation;
   readonly shieldSlots?: number;
   readonly reactionSpent?: boolean;
-  readonly bard?: boolean;
+  readonly bards?: readonly CombatantId[];
   readonly counterspeller?: boolean;
   readonly unseenAttacker?: boolean;
   readonly turnSpell?: "ray_of_frost" | "magic_missile";
@@ -113,25 +114,23 @@ function startFight(options: FightOptions): BattleRuntimeSession {
       wizard(DEFENDER, 10, ["shield"], {
         spellSlots: [{ spellLevel: 1, count: options.shieldSlots ?? 2 }],
       }),
-      ...(options.bard === true
-        ? [
-            characterSeed({
-              combatantId: BARD,
-              displayName: "Lore Bard",
-              initiative: 5,
-              classLevels: [{ className: "bard", level: 3 }],
-              attack: null,
-              d20Statistics: testCharacterD20Statistics({ cha: 16 }),
-              resources: [{ unit: bardicInspirationUnit(), usesRemaining: 1 }],
-              unitFeatures: [
-                characterBattleFeatureInitForTest(cuttingWords, [
-                  { className: "bard", level: classLevel(3) },
-                ]),
-              ],
-              characterUnitRefs: [reactionModifierUnitRef(cuttingWords.id)],
-            }),
-          ]
-        : []),
+      ...(options.bards ?? []).map((id) =>
+        characterSeed({
+          combatantId: id,
+          displayName: id,
+          initiative: 5,
+          classLevels: [{ className: "bard", level: 3 }],
+          attack: null,
+          d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+          resources: [{ unit: bardicInspirationUnit(), usesRemaining: 1 }],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(cuttingWords, [
+              { className: "bard", level: classLevel(3) },
+            ]),
+          ],
+          characterUnitRefs: [reactionModifierUnitRef(cuttingWords.id)],
+        }),
+      ),
       ...(options.counterspeller === true
         ? [
             wizard(

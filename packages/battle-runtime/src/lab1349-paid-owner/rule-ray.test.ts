@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
 import { resolveCoreReadiedSpell } from "./candidate-ray.ts";
 import {
+  BARD,
   DEFENDER,
   READY,
+  SECOND_BARD,
   TURN,
   rayFight,
   type RayImplementation,
@@ -132,7 +134,7 @@ test("the kernel's file decides how much Shield gives", () => {
 test.each(both)(
   "a native Reaction of another creature stays in the same window, before and after a restart ($name)",
   ({ ray }) => {
-    const fight = rayFight({ ray, bard: true });
+    const fight = rayFight({ ray, bards: [BARD] });
     fight.openRayRoll();
     fight.roll(12);
     const offers = [CUTTING_WORDS_OFFER, SHIELD_OFFER];
@@ -154,7 +156,7 @@ test.each(both)(
 test.each(both)(
   "Shield first and Cutting Words after it change one roll together ($name)",
   ({ ray }) => {
-    const fight = rayFight({ ray, bard: true });
+    const fight = rayFight({ ray, bards: [BARD] });
     fight.openRayRoll();
     fight.roll(12);
     fight.castShield();
@@ -170,22 +172,23 @@ test.each(both)(
   },
 );
 
+// Runtime works out the choices again only while somebody else is still to be
+// asked, so the second Bard is what would let native Shield back in.
 test("native Shield does not come back when the published one stays silent", () => {
   const silent = changedShield((shield) => {
     shield.event.attacker = "me";
   });
-  const fight = rayFight({ ray: silent, bard: true });
+  const fight = rayFight({ ray: silent, bards: [BARD, SECOND_BARD] });
   fight.openRayRoll();
   fight.roll(12);
-  const offered = {
-    ...before,
-    asks: "attackHit",
-    offers: [CUTTING_WORDS_OFFER],
-  };
-  expect(fight.view()).toEqual(offered);
+  const offered = { ...before, asks: "attackHit" };
+  const bothBards = [CUTTING_WORDS_OFFER, "second-bard:attackRollReduction"];
+  expect(fight.view()).toEqual({ ...offered, offers: bothBards });
   fight.restart();
-  expect(fight.view()).toEqual(offered);
   fight.cutWords(1);
+  expect(fight.view()).toEqual({ ...offered, offers: [bothBards[1]] });
+  fight.restart();
+  fight.decline(SECOND_BARD);
   expect(fight.view()).toEqual({ ...before, asks: "rolledDice" });
 });
 
