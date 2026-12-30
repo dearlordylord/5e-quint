@@ -31,7 +31,6 @@ import type {
 } from "../../battle-state-execution.ts";
 import { CombatantId } from "../../identity.ts";
 import type { MistCloudFormEffectTemplates } from "../../procedure-execution/spell-execution-vocabulary.ts";
-import { mapReadonlyNonEmptyArray } from "../../readonly-non-empty-array.ts";
 import {
   activeEffectSourceRefsMatch,
   replaceAllocatedTargetSpellActiveEffects,
@@ -49,6 +48,10 @@ import { breakBattleConcentration } from "../damage-apply.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { castEffectiveSpellLevel } from "../metamagic-support.ts";
 import { spellSelectionResolution } from "../needs-holes-result.ts";
+import {
+  mistCloudFormEffects,
+  type MistCloudFormBenefits,
+} from "../mist-cloud-form-effects.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { combatantShapeShiftingSuppressed } from "../shape-shifting.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
@@ -233,11 +236,23 @@ function concentrationDurationTicks(
     : undefined;
 }
 
+function mistCloudFormBenefits({
+  movement,
+  passive,
+}: MistCloud): MistCloudFormBenefits {
+  return {
+    hoverSpeedFeet: movementFeet(movement.feet),
+    damageResistances: passive.damageResistances,
+    conditionImmunities: passive.conditionImmunities,
+    savingThrowAdvantages: passive.savingThrowAdvantage,
+  };
+}
+
 type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
   readonly durationTicks: ReturnType<
     typeof spellDurationTicksFromCanonicalValue
   >;
-  readonly mistCloud: MistCloud;
+  readonly benefits: MistCloudFormBenefits;
   readonly targetCount: SaveGateTargetCountFacts;
 };
 
@@ -285,7 +300,7 @@ function admitMechanics(
   const facts = {
     ...source.spellDefinitionRuleFacts,
     durationTicks,
-    mistCloud: mist.mistCloud,
+    benefits: mistCloudFormBenefits(mist.mistCloud),
     targetCount,
   };
   return {
@@ -330,7 +345,7 @@ function admitMechanics(
                     },
                     rangeFeet: spellTouchRangeFeet(),
                     activeEffects: effectTemplates(
-                      facts.mistCloud,
+                      facts.benefits,
                       ctx.actor.combatantId,
                       facts.durationTicks,
                     ),
@@ -342,45 +357,18 @@ function admitMechanics(
 }
 
 function effectTemplates(
-  { movement, passive }: MistCloud,
+  benefits: MistCloudFormBenefits,
   casterId: CombatantId,
   durationTicks: Facts["durationTicks"],
 ): MistCloudFormEffectTemplates {
-  const source = {
+  return mistCloudFormEffects(benefits, "magicAction", {
     sourceCombatantId: casterId,
     expiresAt: {
       kind: "concentration" as const,
       combatantId: casterId,
       durationTicks,
     },
-  };
-  return {
-    form: { ...source, kind: "mistCloudForm" },
-    flySpeed: {
-      ...source,
-      kind: "specialSpeedGrant",
-      speedKind: movement.speedKind,
-      speed: { kind: "fixed", speedFeet: movementFeet(movement.feet) },
-      hover: movement.hover,
-    },
-    damageResistances: mapReadonlyNonEmptyArray(
-      passive.damageResistances,
-      (damageType) => ({ ...source, kind: "damageResistance", damageType }),
-    ),
-    conditionImmunities: mapReadonlyNonEmptyArray(
-      passive.conditionImmunities,
-      (condition) => ({ ...source, kind: "conditionImmunity", condition }),
-    ),
-    savingThrowAdvantages: mapReadonlyNonEmptyArray(
-      passive.savingThrowAdvantage,
-      (ability) => ({
-        ...source,
-        kind: "savingThrowRollMode",
-        ability,
-        mode: "advantage",
-      }),
-    ),
-  };
+  });
 }
 
 function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
@@ -517,6 +505,7 @@ export const mistCloudFormProfile: SpellProcedureDeclaration<
         form: Schema.Struct({
           ...ActiveEffectSourceSchemaFields,
           kind: Schema.Literal("mistCloudForm"),
+          dismissal: Schema.Literal("magicAction"),
         }),
         flySpeed: Schema.Struct({
           ...ActiveEffectSourceSchemaFields,

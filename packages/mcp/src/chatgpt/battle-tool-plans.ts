@@ -295,7 +295,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   end_misty_form: {
     family: "battleActions",
     description:
-      "Use when a combatant that a spell turned into a misty cloud takes a Magic action to end the spell on itself and return to its own form.",
+      "Use when a combatant in the form of a misty cloud ends the form on itself and returns to its own: with a Magic action when a spell gave it, or with a Bonus Action when a potion did.",
   },
   roll_enclosing_barrier: {
     family: "battleActions",

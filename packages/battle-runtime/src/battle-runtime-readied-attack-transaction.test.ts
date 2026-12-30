@@ -1241,7 +1241,10 @@ function acceptTouchHit(
 }
 
 function restorePendingTouch(result: BattleRuntimeTransactionResult) {
-  if (result.tag !== "needsHoles")
+  if (
+    (result.tag !== "needsHoles" && result.tag !== "invalid") ||
+    result.transaction === null
+  )
     throw new Error("Expected an interrupted paid hit.");
   const retained = retainBattleRuntimeContinuation(
     result.resolution.session,
@@ -1357,19 +1360,29 @@ function restorePaidTouchHit(
   return transactionDriver(session, transaction);
 }
 
-test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
-  { route: "Action", maintained: true, staleSave: false },
-  { route: "Action", maintained: false, staleSave: false },
-  { route: "Seeking", maintained: true, staleSave: false },
-  { route: "Seeking", maintained: false, staleSave: false },
-  { route: "Seeking", maintained: false, staleSave: true },
-  { route: "Quickened", maintained: true, staleSave: false },
-  { route: "Quickened", maintained: false, staleSave: true },
-])(
-  "the paid Vampiric Touch hit resumes after a readied Ray ($route, maintained $maintained, stale save $staleSave)",
-  ({ route, maintained, staleSave }) => {
+test.each(
+  (
+    [
+      { route: "Action", maintained: true, staleSave: false },
+      { route: "Action", maintained: false, staleSave: false },
+      { route: "Seeking", maintained: true, staleSave: false },
+      { route: "Seeking", maintained: false, staleSave: false },
+      { route: "Seeking", maintained: false, staleSave: true },
+      { route: "Quickened", maintained: true, staleSave: false },
+      { route: "Quickened", maintained: false, staleSave: true },
+    ] satisfies readonly {
+      route: TouchCastRoute;
+      maintained: boolean;
+      staleSave: boolean;
+    }[]
+  ).flatMap((row) =>
+    [false, true].map((repeatedWithDamage) => ({ ...row, repeatedWithDamage })),
+  ),
+)(
+  "the paid Vampiric Touch hit resumes after a readied Ray ($route, maintained $maintained, stale save $staleSave, repeated with damage $repeatedWithDamage)",
+  ({ route, maintained, staleSave, repeatedWithDamage }) => {
     const seeking = route === "Seeking";
-    const casting = transactionDriver(interruptedTouchBattle(route));
+    let casting = transactionDriver(interruptedTouchBattle(route));
     const ready = findAct(casting.session(), {
       tag: "actionSpell",
       actorId: secondWizardId,
@@ -1532,9 +1545,8 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
     }
     expectTouchResourcesPaid(driver.session(), route);
 
-    const atTouchDamage = answerBoth(save.replaySubject, [
-      concentrationSavingThrowFill(con, maintained),
-    ]);
+    const completedRaySave = concentrationSavingThrowFill(con, maintained);
+    const atTouchDamage = answerBoth(save.replaySubject, [completedRaySave]);
     const resumed = pendingReadiedSpellHoles(atTouchDamage);
     const damage = restorePendingTouch(atTouchDamage);
     driver = transactionDriver(damage.session, damage.transaction);
@@ -1553,9 +1565,50 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
       false,
     );
     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
-    const finished = answerBoth(resumed.replaySubject, [
-      damageRollFillWithGroups(touchDamage, [[1, 2, 3]]),
-    ]);
+    const operation: TransactionOperation = {
+      kind: "ordinarySubject",
+      subject: resumed.replaySubject,
+      fills: [damageRollFillWithGroups(touchDamage, [[1, 2, 3]])],
+    };
+    const cleanLive = casting.preview(operation);
+    const cleanDetached = driver.preview(operation);
+    expect(cleanLive.tag).toBe("settled");
+    expect(cleanDetached.tag).toBe("settled");
+    const repeatedOperation: TransactionOperation = {
+      ...operation,
+      fills: repeatedWithDamage
+        ? [completedRaySave, ...operation.fills]
+        : [completedRaySave],
+    };
+    const repeatedLive = casting.preview(repeatedOperation);
+    const repeatedDetached = driver.preview(repeatedOperation);
+    for (const repeated of [repeatedLive, repeatedDetached]) {
+      expect(repeated.tag).toBe("invalid");
+      if (repeated.tag !== "invalid" || repeated.transaction === null)
+        throw new Error(
+          "Expected the completed save to be refused and retryable.",
+        );
+      expect(repeated.resolution.reason).toBe("invalidFill");
+      expect(repeated.resolution.session.state).toEqual(damage.session.state);
+      expect(repeated.resolution.envelope.frontier).toEqual(resumed);
+    }
+    if (repeatedLive.tag !== "invalid" || repeatedLive.transaction === null)
+      throw new Error("Expected the live repeated save to be retryable.");
+    casting = transactionDriver(
+      repeatedLive.resolution.session,
+      repeatedLive.transaction,
+    );
+    const returned = restorePendingTouch(repeatedDetached);
+    driver = transactionDriver(returned.session, returned.transaction);
+    const finished = playBoth(operation);
+    if (finished.tag === "settled" && cleanLive.tag === "settled") {
+      expect(finished.session.state).toEqual(cleanLive.session.state);
+      expect(discoverBattleActs(finished.session)).toEqual(
+        discoverBattleActs(cleanLive.session),
+      );
+    }
+    if (finished.tag === "settled" && cleanDetached.tag === "settled")
+      expect(finished.session.state).toEqual(cleanDetached.session.state);
     expect(finished.tag).toBe("settled");
     expectTouchResourcesPaid(driver.session(), route);
     expect(driver.session().state.combatants.get(wizardId)?.hp).toBe(17);

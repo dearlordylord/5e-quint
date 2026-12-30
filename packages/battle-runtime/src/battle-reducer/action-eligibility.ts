@@ -208,7 +208,11 @@ function runtimeActEligibilityFacts(
       "throwWornItemCharges",
       () => ({ tag: "magicAction" }) as const,
     ),
-    Match.when("consumeHeldPotion", () => ({ tag: "bonusAction" }) as const),
+    Match.whenOr(
+      "consumeHeldPotion",
+      "endMistCloudFormWithBonusAction",
+      () => ({ tag: "bonusAction" }) as const,
+    ),
     Match.when(
       "throwWeaponAsBolt",
       () => ({ tag: "standardAction", action: "attack" }) as const,

@@ -1,4 +1,20 @@
-# Checked finite Stable phase traversal
+# Stable traversal public regression
+
+Wave 8 updates the existing oracle regression for the repaired scheduler. `grantPre` is the existing four-creature grant scene before ending the living foe’s turn, with `ending = false`. Its WF, actual `State.Ready`, and all four original `endTurn_passes` premises are proved. Actual public `settle(endTurn ...)` equals the existing `grantRun.state`; the actual `.command .endTurn` returns that same state, including actor 0’s retained 1d4 start question. This is a concrete public-command regression, not a general scheduler theorem.
+
+`historicalLiteralAdvance` explicitly computes the old `nextTurn(unwindTurn(endTurn ...))` branch. Its old outcome/empty-stack/ending guards hold, but it skips to actor 2 instead. The nested `ThreeActor` block also preserves the exact Wave 7 counterexample’s feature 701, reaction 702, three-creature roster and four premises. Its actual public command reaches actor 0’s 1d4 question; the historical literal formula selects living actor 1. Neither case weakens `RuleSet` or assumes equality to a computed output.
+
+The unchanged file failed ordinary Lean against the repaired core at the old `public_advance_bridge_false` proof: its claimed public turn 2 is false. The updated historical negatives and actual positives pass together with every existing theorem in this file, using ordinary Lean 4.37.1 with warnings as errors. Printed dependencies contain only `propext`, `Classical.choice`, and `Quot.sound`. One intermediate updated attempt failed because `decide` could not synthesize equality on `Except`; the final command proof instead composes definitional command admission with the checked state equality.
+
+Focused replay used a private copy of the 13-module `Dnd.Run` import closure, with all six repaired module sources and outputs checked against the fresh normal candidate build receipt. It recompiles unchanged `StablePhaseRelation` before this file. No old `Invariant` is mixed with new `Step`; `Dnd.Rules` is not imported. Evidence, exact hashes, commands and retained failures: `/tmp/lean-day29/wave8/traversal/receipt.json`. Replay of that pinned snapshot:
+
+```sh
+bash /tmp/lean-day29/wave8/traversal/check.sh
+```
+
+After integration with the repaired core, the unchanged repository checker remains `formal/lean-battle-core/oracle/check-stable-finite-traversal.sh`, preserving its `StablePhaseRelation`/`Dnd.Run` imports. This focused check does not claim the full gate, native replay, production or Quint MBT qualification; those remain separately owned. No checker or `Dnd` source changed in this batch.
+
+# Historical finite Stable phase traversal
 
 The oracle-only executable proof now derives a finite initiative itinerary and follows actual start/end work through consecutive quiet slots. It is not installed in the public scheduler; the original 18-input Stable/Heroism failure remains open and was not rerun.
 

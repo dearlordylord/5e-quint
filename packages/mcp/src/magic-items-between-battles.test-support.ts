@@ -27,13 +27,24 @@ const inspected = Schema.decodeUnknownSync(
   Schema.Struct({
     operation: Schema.Struct({
       result: Schema.Struct({
-        detail: Schema.Struct({
-          build: Schema.Struct({
-            equipment: Schema.Struct({
-              owned: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
-            }),
+        detail: Schema.StructWithRest(
+          Schema.Struct({
+            build: Schema.StructWithRest(
+              Schema.Struct({
+                equipment: Schema.StructWithRest(
+                  Schema.Struct({
+                    owned: Schema.Array(
+                      Schema.Record(Schema.String, Schema.Unknown),
+                    ),
+                  }),
+                  [Schema.Record(Schema.String, Schema.Unknown)],
+                ),
+              }),
+              [Schema.Record(Schema.String, Schema.Unknown)],
+            ),
           }),
-        }),
+          [Schema.Record(Schema.String, Schema.Unknown)],
+        ),
       }),
     }),
   }),
@@ -65,6 +76,12 @@ export function betweenBattles(surface: Surface, table: Table) {
     expect(refused, text).toBe(false);
     return json;
   };
+  const inspects = async (who: string) =>
+    (
+      await table.call("inspect_character_session", {
+        characterId: characterIdOf(who),
+      })
+    ).json;
   const rest = (kind: string, item: Given) => ({
     kind: "completeShortRest",
     restedTicks: 600,
@@ -95,12 +112,11 @@ export function betweenBattles(surface: Surface, table: Table) {
     dawns: async (who: string, day: number, fills: readonly Json[]) =>
       answered(await does("pass_dawn", who, dawn(day, fills))).operation.result
         .result,
-    owned: async (who: string) => {
-      const { json } = await table.call("inspect_character_session", {
-        characterId: characterIdOf(who),
-      });
-      return inspected(json).operation.result.detail.build.equipment.owned;
-    },
+    sheet: async (who: string) =>
+      inspected(await inspects(who)).operation.result.detail,
+    owned: async (who: string) =>
+      inspected(await inspects(who)).operation.result.detail.build.equipment
+        .owned,
   };
 }
 

@@ -160,6 +160,7 @@ const CANCELLABLE_COMMANDS = {
   shareRegainedHitPoints: false,
   endConcentration: true,
   endOngoingFeature: true,
+  endMistCloudFormWithBonusAction: true,
   escapeGrappleWithMovement: true,
   exchangeSpellSlotForFeatureUse: true,
   fixedCostMovementReplacement: true,

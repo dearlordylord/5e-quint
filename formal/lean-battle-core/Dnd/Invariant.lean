@@ -627,30 +627,6 @@ theorem unwindTurn_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
   · exact ⟨hu.shifts, ⟨hu.winner, fun he => .inl (hu.ending ▸ he)⟩,
       hu.frames, hfu, hu.hole⟩
 
-/-- The three outcomes of settling. The middle state includes any implicit end phase,
-which may set `ending` only when the actual current actor is down. -/
-theorem settle_cases {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
-    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
-    (∃ w, s.outcome? = some w ∧ settle rs s = { s with stack := [], winner := some w }) ∨
-    ∃ m : State, s.outcome? = none ∧ s.Shifts m ∧
-      (m.winner = s.winner ∧ (m.ending = true → s.ending = true ∨ m.aliveAt m.turn = false)) ∧
-      (∀ f ∈ m.stack, f.OK rs m.roster.length) ∧ (m.fuel rs ≤ s.fuel rs ∧ m.room rs ≤ s.room rs) ∧
-      ((m.AtHole rs ∧ settle rs s = m) ∨
-        (m.stack = [] ∧ (m.ending = true ∨ m.aliveAt m.turn = false) ∧ settle rs s = nextTurn rs m)) := by
-  unfold settle
-  split
-  · exact .inl ⟨_, ‹_›, rfl⟩
-  · obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := unwindTurn_spec hrs hwf hf
-    refine .inr ⟨unwindTurn rs s, ‹_›, h₁, h₂, h₃, h₄, ?_⟩
-    dsimp only
-    split
-    · exact .inr ⟨‹_ ∧ _›.1, ‹_ ∧ _›.2, rfl⟩
-    · refine .inl ⟨?_, rfl⟩
-      unfold State.AtHole
-      split
-      · simp_all
-      · exact h₅ _ _ ‹_›
-
 /-- What is due at the start of a turn: reactions, and the dice that the interpreter asks for. -/
 theorem mem_startFrames {rs : RuleSet} {s : State} {f : Frame} (hf : f ∈ startFrames rs s) :
     f ∈ turnFrames rs s .turnStarts s.heard ∨ ∃ a op fs, s.actorId? = some a ∧
@@ -747,19 +723,658 @@ theorem nextTurn_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
       rw [he] at hnil; cases hnil
   · exact h₄ _ _ ‹_›
 
+namespace StablePublic
+
+theorem mem_phaseFrames {rs : RuleSet} {s : State} {f : Frame}
+    (hf : f ∈ phaseFrames rs s) :
+    f ∈ turnFrames rs s .turnStarts s.heard ∨ ∃ a op fs, s.actorId? = some a ∧
+      f = .proc { source := a, target := a, facts := fs } [{ op }] ∧ op.due = true := by
+  unfold phaseFrames at hf
+  rcases List.mem_append.mp hf with hf | hf
+  · have hf := (List.mem_filter.mp hf).1
+    unfold State.saveDue at hf
+    cases ha : s.actorId? <;> simp only [ha, Option.elim] at hf
+    · cases hf
+    · split at hf
+      · cases List.mem_singleton.mp hf; exact .inr ⟨_, _, _, rfl, rfl, rfl⟩
+      · cases hf
+  · rcases List.mem_append.mp hf with hf | hf
+    · unfold State.rechargeDue at hf
+      cases ha : s.actorId? <;> simp only [ha, Option.elim] at hf
+      · cases hf
+      · obtain ⟨m, _, hm⟩ := List.mem_filterMap.mp hf
+        split at hm <;> cases hm
+        exact .inr ⟨_, _, _, rfl, rfl, rfl⟩
+    · split at hf
+      · exact .inl hf
+      · cases hf
+
+theorem phaseFrames_ok {rs : RuleSet} (hrs : ∀ r ∈ rs.reactions, r.WF)
+    {s : State} (hwf : s.WF) : ∀ f ∈ phaseFrames rs s, f.OK rs s.roster.length := by
+  intro f hf
+  rcases mem_phaseFrames hf with hf | ⟨a, op, _, ha, rfl, hop⟩
+  · exact turnFrames_ok hrs hwf _ _ f hf
+  · obtain ⟨_, _, ha', hc⟩ := hwf.actor
+    cases ha.symm.trans ha'
+    have hlt := (List.getElem?_eq_some_iff.mp hc).1
+    exact ⟨hlt, hlt, by cases op <;> simp_all [Op.diceWF, Op.due]⟩
+
+theorem phaseFrames_steady {rs : RuleSet} (hrs : rs.WF) (s : State) :
+    ∀ f ∈ phaseFrames rs s, f.Steady := by
+  intro f hf
+  rcases mem_phaseFrames hf with hf | ⟨a, op, _, _, rfl, hop⟩
+  · exact turnStarts_steady hrs s _ f hf
+  · cases op <;> simp_all [Frame.Steady, Op.steady, Op.due]
+
+theorem phaseFrames_arrivals {rs : RuleSet} (hrs : rs.WF) (s : State) :
+    stackArrivals (phaseFrames rs s) = 0 := by
+  apply stackArrivals_zero
+  intro f hf
+  rcases mem_phaseFrames hf with hf | ⟨_, op, _, _, rfl, hop⟩
+  · unfold turnFrames at hf
+    cases ha : s.actorId? <;> simp only [ha, Option.elim] at hf
+    · cases hf
+    · exact spawn_arrives hrs.2.1 hf
+  · cases op <;> simp_all [Frame.arrivals, arrivals, Op.arrivals, Op.due]
+
+theorem enter_unwinds {rs : RuleSet} (hrs : rs.WF) (s : State)
+    (hwf : (begin s).WF) :
+    Unwinds rs ((begin s).room rs) (begin s) (phaseFrames rs (begin s)) (enter rs s) :=
+  unwind_spec hrs _ _ _ (phaseFrames_ok hrs.2.1 hwf) (by
+    rw [phaseFrames_arrivals hrs, Nat.add_zero]
+    exact Nat.le_add_right _ _)
+
+theorem enter_same {rs : RuleSet} (hrs : rs.WF) (s : State) :
+    (begin s).SameBody (enter rs s) :=
+  unwind_same _ (phaseFrames_steady hrs _) _
+
+theorem endEffects_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF) :
+    let e := endEffects rs s
+    s.Shifts e ∧ e.winner = s.winner ∧ e.ending = true ∧
+      (∀ f ∈ e.stack, f.OK rs e.roster.length) ∧
+      (∀ f fs, e.stack = f :: fs → (f.need rs e).isSome = true) ∧ e.room rs ≤ s.room rs := by
+  let p := endTurn rs s s.heard
+  have hp : s.Shifts p := (State.Shifts.refl s).control _ _ true
+  have hf : ∀ f ∈ p.stack, f.OK rs p.roster.length := fun f hf =>
+    (List.mem_append.mp hf).elim (turnFrames_ok hrs.2.1 hwf _ _ f) (windows_ok f)
+  have hu := unwind_spec hrs (p.room rs) p.stack p hf (Nat.le_refl _)
+  refine ⟨hp.trans hu.shifts, hu.winner, hu.ending, hu.frames, hu.hole, ?_⟩
+  have hroom : p.room rs = s.seats rs := by
+    simp only [State.room, p, endTurn, stackArrivals_append,
+      turnFrames_arrivals hrs.2.1 s .turnEnds s.heard, windows_arrivals, Nat.add_zero]
+    rfl
+  have hb : p.seats rs + stackArrivals p.stack ≤ s.room rs := by
+    change p.room rs ≤ s.room rs
+    rw [hroom]
+    exact Nat.le_add_right _ _
+  exact Nat.le_trans hu.room hb
+
+end StablePublic
+
+namespace StablePublic
+
+structure Phase (s t : State) : Prop where
+  order : t.order = s.order
+  length : t.roster.length = s.roster.length
+  wf : s.WF → t.WF
+  teams : ∀ x, s.teamAlive x = true → t.teamAlive x = true
+  creature : ∀ {j c}, s.creature? j = some c → ∃ d, t.creature? j = some d ∧ c.Fades d
+
+namespace Phase
+
+protected theorem refl (s : State) : Phase s s :=
+  ⟨rfl, rfl, id, fun _ h => h, fun h => ⟨_, h, (Creature.SameBody.refl _).fades⟩⟩
+
+theorem trans {s t u : State} (h : Phase s t) (k : Phase t u) : Phase s u where
+  order := k.order.trans h.order
+  length := k.length.trans h.length
+  wf hs := k.wf (h.wf hs)
+  teams x hx := k.teams x (h.teams x hx)
+  creature hc := by
+    obtain ⟨d, hd, hcd⟩ := h.creature hc
+    obtain ⟨e, he, hde⟩ := k.creature hd
+    exact ⟨e, he, hcd.trans hde⟩
+
+theorem ofSameBody {s t : State} (h : s.SameBody t) : Phase s t where
+  order := h.order
+  length := h.length
+  wf := h.wf
+  teams x hx := (h.teamAlive x).symm ▸ hx
+  creature hc := by
+    obtain ⟨d, hd, hcd⟩ := h.creature hc
+    exact ⟨d, hd, hcd.fades⟩
+
+theorem ofShifts {s t : State} (h : s.Shifts t) (ho : t.order = s.order)
+    (hl : t.roster.length = s.roster.length) : Phase s t :=
+  ⟨ho, hl, h.wf, h.teams, h.creature⟩
+
+theorem undecided {s t : State} (h : Phase s t) (ho : s.outcome? = none) : t.outcome? = none :=
+  let ⟨hp, hf⟩ := State.outcome?_eq_none.mp ho
+  State.outcome?_eq_none.mpr ⟨h.teams _ hp, h.teams _ hf⟩
+
+theorem down {s t : State} (h : Phase s t) (p : Nat) (hd : s.aliveAt p = false) :
+    t.aliveAt p = false := by
+  rw [← Bool.not_eq_true] at hd ⊢
+  intro hup
+  obtain ⟨a, d, ha, hc, hl⟩ := State.aliveAt_iff.mp hup
+  obtain ⟨c, hsc, hcd⟩ := State.creature_back h.length h.creature hc
+  exact hcd.down (fun hlc => hd (State.aliveAt_iff.mpr ⟨a, c, h.order ▸ ha, hsc, hlc⟩)) hl
+
+end Phase
+
+theorem select_phase (s : State) {p : Nat} (hp : p < s.order.length) : Phase s (select s p) where
+  order := rfl
+  length := rfl
+  wf hs := select_wf hs hp
+  teams _ h := h
+  creature hc := ⟨_, hc, (Creature.SameBody.refl _).fades⟩
+
+theorem enter_phase {rs : RuleSet} (hrs : rs.WF) (s : State) : Phase s (enter rs s) :=
+  .ofSameBody ((begin_same s).trans (enter_same hrs s))
+
+theorem endEffects_phase {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF) :
+    Phase s (endEffects rs s) :=
+  .ofShifts (endEffects_spec hrs hwf).1 (endEffects_order_length hrs s).1
+    (endEffects_order_length hrs s).2
+
+theorem endBoundary_phase (s : State) : Phase s (endBoundary s) := .ofSameBody (endBoundary_same s)
+
+theorem terminal_phase (s : State) (w : Team) : Phase s (terminal s w) :=
+  .ofSameBody ((State.SameBody.refl s).control [] (some w))
+
+theorem visit_phase {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    {p : Nat} (hp : p < s.order.length) :
+    match visit rs s p with
+    | .quiet t | .stopped _ t => Phase s t := by
+  cases ho : s.outcome? with
+  | some w => simpa only [visit, ho] using terminal_phase s w
+  | none =>
+    simp only [visit, ho, hp, ↓reduceIte]
+    have hb := select_phase s hp
+    by_cases hd : (select s p).lifeOf ((select s p).actorId?.getD 0) = .dead
+    · simp only [hd, ↓reduceIte]
+      exact hb.trans ((Phase.ofSameBody (begin_same _)).trans (endBoundary_phase _))
+    · simp only [hd, ↓reduceIte]
+      have hm := hb.trans (enter_phase hrs _)
+      simp only [hm.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hm.undecided ho]
+      by_cases hs : (enter rs (select s p)).stack = []
+      · simp only [hs, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+        by_cases hl : (enter rs (select s p)).aliveAt (enter rs (select s p)).turn = true
+        · simp only [hl, ↓reduceIte]; exact hm
+        · simp only [hl]
+          have he := hm.trans (endEffects_phase hrs (hm.wf hwf))
+          simp only [he.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, he.undecided ho]
+          by_cases hes : (endEffects rs (enter rs (select s p))).stack = []
+          · simp only [hes, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+            exact he.trans (endBoundary_phase _)
+          · have hh : ((endEffects rs (enter rs (select s p))).stack != []) = true := by simp [hes]
+            simp only [hh, ↓reduceIte]; exact he
+      · have hh : ((enter rs (select s p)).stack != []) = true := by simp [hs]
+        simp only [hh, ↓reduceIte]; exact hm
+
+theorem scan_phase {rs : RuleSet} (hrs : rs.WF) (ps : List Nat) {s : State} (hwf : s.WF)
+    (hp : ∀ p ∈ ps, p < s.order.length) : Phase s (scan rs ps s).state := by
+  induction ps generalizing s with
+  | nil =>
+    cases ho : s.outcome? with
+    | none => simpa only [scan, ho] using Phase.refl s
+    | some w => simpa only [scan, ho] using terminal_phase s w
+  | cons p ps ih =>
+    have hv := visit_phase hrs hwf (hp p (by simp))
+    cases he : visit rs s p with
+    | stopped why t => simpa only [scan, he] using hv
+    | quiet t =>
+      simp only [he] at hv
+      have ht := ih (hv.wf hwf) (fun q hq => by rw [hv.order]; exact hp q (by simp [hq]))
+      simpa only [scan, he] using hv.trans ht
+
+theorem advance_phase {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF) :
+    Phase s (advance rs s).state := by
+  unfold advance
+  split
+  · have he := endBoundary_phase s
+    exact he.trans (scan_phase hrs _ (he.wf hwf) (fun p hp => by
+      rw [he.order]; exact (itinerary_complete s p).mp hp))
+  · exact .refl s
+
+end StablePublic
+
+theorem settle_frame {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
+    s.order.Sublist (settle rs s).order ∧ s.roster.length ≤ (settle rs s).roster.length ∧
+      (∀ {j c}, s.creature? j = some c → ∃ d, (settle rs s).creature? j = some d ∧ c.Fades d) := by
+  cases ho : s.outcome? with
+  | some w =>
+    simp only [settle, ho]
+    exact ⟨.refl _, Nat.le_refl _, fun hc => ⟨_, hc, (Creature.SameBody.refl _).fades⟩⟩
+  | none =>
+    simp only [settle, ho]
+    have hu := unwindTurn_spec hrs hwf hf
+    split
+    · have hp := StablePublic.advance_phase hrs (hu.1.wf hwf)
+      refine ⟨hp.order ▸ hu.1.order, hp.length ▸ hu.1.length, ?_⟩
+      intro j c hc
+      obtain ⟨d, hd, hcd⟩ := hu.1.creature hc
+      obtain ⟨e, he, hde⟩ := hp.creature hd
+      exact ⟨e, he, hcd.trans hde⟩
+    · exact ⟨hu.1.order, hu.1.length, hu.1.creature⟩
+
+
+namespace StablePublic
+
+theorem begin_room (rs : RuleSet) (s : State) : (begin s).room rs = s.room rs := by
+  unfold State.room
+  rw [begin_seats]
+  rfl
+
+theorem endBoundary_room (rs : RuleSet) (s : State) : (endBoundary s).room rs = s.room rs := by
+  unfold State.room
+  rw [endBoundary_seats]
+  rfl
+
+theorem terminal_room (rs : RuleSet) (s : State) (w : Team) : (terminal s w).room rs ≤ s.room rs := by
+  exact Nat.le_add_right _ _
+
+theorem enter_room {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF) :
+    (enter rs s).room rs ≤ s.seats rs := by
+  have hu := enter_unwinds hrs s ((begin_same s).wf hwf)
+  simpa only [phaseFrames_arrivals hrs, Nat.add_zero, begin_seats] using hu.room
+
+theorem visit_room {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    {p : Nat} (hp : p < s.order.length) :
+    match visit rs s p with
+    | .quiet t | .stopped _ t => t.room rs ≤ s.room rs := by
+  cases ho : s.outcome? with
+  | some w => simpa only [visit, ho] using terminal_room rs s w
+  | none =>
+    simp only [visit, ho, hp, ↓reduceIte]
+    have hb := select_phase s hp
+    by_cases hd : (select s p).lifeOf ((select s p).actorId?.getD 0) = .dead
+    · simp only [hd, ↓reduceIte]
+      rw [endBoundary_room, begin_room]
+      exact Nat.le_refl _
+    · simp only [hd, ↓reduceIte]
+      have hm := hb.trans (enter_phase hrs _)
+      have hmroom : (enter rs (select s p)).room rs ≤ s.room rs :=
+        Nat.le_trans (enter_room hrs (hb.wf hwf)) (Nat.le_add_right _ _)
+      simp only [hm.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hm.undecided ho]
+      by_cases hs : (enter rs (select s p)).stack = []
+      · simp only [hs, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+        by_cases hl : (enter rs (select s p)).aliveAt (enter rs (select s p)).turn = true
+        · simp only [hl, ↓reduceIte]; exact hmroom
+        · simp only [hl]
+          have he := hm.trans (endEffects_phase hrs (hm.wf hwf))
+          have heroom := Nat.le_trans (endEffects_spec hrs (hm.wf hwf)).2.2.2.2.2 hmroom
+          simp only [he.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, he.undecided ho]
+          by_cases hes : (endEffects rs (enter rs (select s p))).stack = []
+          · simp only [hes, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+            rw [endBoundary_room]; exact heroom
+          · have hh : ((endEffects rs (enter rs (select s p))).stack != []) = true := by simp [hes]
+            simp only [hh, ↓reduceIte]; exact heroom
+      · have hh : ((enter rs (select s p)).stack != []) = true := by simp [hs]
+        simp only [hh, ↓reduceIte]; exact hmroom
+
+theorem scan_room {rs : RuleSet} (hrs : rs.WF) (ps : List Nat) {s : State} (hwf : s.WF)
+    (hp : ∀ p ∈ ps, p < s.order.length) : (scan rs ps s).state.room rs ≤ s.room rs := by
+  induction ps generalizing s with
+  | nil =>
+    cases ho : s.outcome? with
+    | none => simp only [scan, ho]; exact Nat.le_refl _
+    | some w => simpa only [scan, ho] using terminal_room rs s w
+  | cons p ps ih =>
+    have hv := visit_phase hrs hwf (hp p (by simp))
+    have hr := visit_room hrs hwf (hp p (by simp))
+    cases he : visit rs s p with
+    | stopped why t => simpa only [scan, he] using hr
+    | quiet t =>
+      simp only [he] at hv hr
+      have ht := ih (hv.wf hwf) (fun q hq => by rw [hv.order]; exact hp q (by simp [hq]))
+      simpa only [scan, he] using Nat.le_trans ht hr
+
+theorem advance_room {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF) :
+    (advance rs s).state.room rs ≤ s.room rs := by
+  unfold advance
+  split
+  · have he := endBoundary_phase s
+    have h := scan_room hrs _ (he.wf hwf) (fun p hp => by
+      rw [he.order]; exact (itinerary_complete s p).mp hp)
+    rwa [endBoundary_room] at h
+  · exact Nat.le_refl _
+
+end StablePublic
+
+theorem settle_room {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) : (settle rs s).room rs ≤ s.room rs := by
+  cases ho : s.outcome? with
+  | some w => simpa only [settle, ho, StablePublic.terminal] using StablePublic.terminal_room rs s w
+  | none =>
+    simp only [settle, ho]
+    have hu := unwindTurn_spec hrs hwf hf
+    split
+    · exact Nat.le_trans (StablePublic.advance_room hrs (hu.1.wf hwf)) hu.2.2.2.1.2
+    · exact hu.2.2.2.1.2
+
+namespace StablePublic
+
+theorem atHole_of_nonempty {rs : RuleSet} {s : State} (hs : s.stack ≠ [])
+    (hh : ∀ f fs, s.stack = f :: fs → (f.need rs s).isSome = true) : s.AtHole rs := by
+  cases he : s.stack with
+  | nil => exact (hs he).elim
+  | cons f fs => simpa only [State.AtHole, he] using hh f fs he
+
+theorem visit_frontier {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hstack : s.stack = []) {p : Nat} (hp : p < s.order.length) :
+    match visit rs s p with
+    | .quiet t => t.stack = [] ∧ t.aliveAt t.turn = false ∧ t.turn = p ∧ t.winner = s.winner
+    | .stopped _ t => (∀ f ∈ t.stack, f.OK rs t.roster.length) ∧ t.AtHole rs ∧ t.winner = s.winner := by
+  simp only [visit, ho, hp, ↓reduceIte]
+  have hb := select_phase s hp
+  by_cases hd : (select s p).lifeOf ((select s p).actorId?.getD 0) = .dead
+  · simp only [hd, ↓reduceIte]
+    have hh := (begin_same (select s p)).trans (endBoundary_same _)
+    have hdead : (select s p).aliveAt (select s p).turn = false := by
+      obtain ⟨a, c, ha, hc⟩ := (hb.wf hwf).actor
+      have hl : c.life = .dead := by simpa only [ha, Option.getD_some, State.lifeOf, hc, Option.map_some] using hd
+      change ((select s p).actorId?.bind (select s p).creature?).any (·.life == .alive) = false
+      simp only [ha, Option.bind_some, hc, Option.any_some, hl]
+      rfl
+    refine ⟨hstack, ?_, rfl, rfl⟩
+    rw [hh.turn, hh.aliveAt]
+    exact hdead
+  · simp only [hd, ↓reduceIte]
+    have hm := hb.trans (enter_phase hrs _)
+    have hu := enter_unwinds hrs (select s p) ((begin_same _).wf (hb.wf hwf))
+    have heq := (begin_same (select s p)).trans (enter_same hrs _)
+    have hw : (enter rs (select s p)).winner = s.winner := hu.winner
+    have hen : (enter rs (select s p)).ending = false := hu.ending
+    simp only [hm.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hm.undecided ho]
+    by_cases hs : (enter rs (select s p)).stack = []
+    · simp only [hs, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+      by_cases hl : (enter rs (select s p)).aliveAt (enter rs (select s p)).turn = true
+      · simp only [hl, ↓reduceIte]
+        exact ⟨hu.frames, by simpa only [State.AtHole, hs] using And.intro hen hl, hw⟩
+      · simp only [hl]
+        have he := hm.trans (endEffects_phase hrs (hm.wf hwf))
+        have hv := endEffects_spec hrs (hm.wf hwf)
+        have hedown : (endEffects rs (enter rs (select s p))).aliveAt
+            (endEffects rs (enter rs (select s p))).turn = false :=
+          hv.1.actor_down (hm.wf hwf) (Bool.eq_false_iff.mpr hl)
+        simp only [he.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, he.undecided ho]
+        by_cases hes : (endEffects rs (enter rs (select s p))).stack = []
+        · simp only [hes, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+          have hsame := endBoundary_same (endEffects rs (enter rs (select s p)))
+          refine ⟨hes, ?_, ?_, hv.2.1.trans hw⟩
+          · rw [hsame.turn, hsame.aliveAt]; exact hedown
+          · exact hsame.turn.trans (hv.1.turn.trans heq.turn)
+        · have hh : ((endEffects rs (enter rs (select s p))).stack != []) = true := by simp [hes]
+          simp only [hh, ↓reduceIte]
+          exact ⟨hv.2.2.2.1, atHole_of_nonempty hes hv.2.2.2.2.1, hv.2.1.trans hw⟩
+    · have hh : ((enter rs (select s p)).stack != []) = true := by simp [hs]
+      simp only [hh, ↓reduceIte]
+      exact ⟨hu.frames, atHole_of_nonempty hs hu.hole, hw⟩
+
+end StablePublic
+
+namespace StablePublic
+
+theorem exists_aliveAt {s : State} (hwf : s.WF) (ho : s.outcome? = none) :
+    ∃ p, p < s.order.length ∧ s.aliveAt p = true := by
+  obtain ⟨id, c, hc, _, hl⟩ := State.teamAlive_iff.mp (State.outcome?_eq_none.mp ho).1
+  have hlt : id < s.roster.length := (List.getElem?_eq_some_iff.mp hc).1
+  obtain ⟨p, hp⟩ := List.mem_iff_getElem?.mp (hwf.mem_order.mpr hlt)
+  exact ⟨p, (List.getElem?_eq_some_iff.mp hp).1, State.aliveAt_iff.mpr ⟨id, c, hp, hc, hl⟩⟩
+
+theorem scan_frontier {rs : RuleSet} (hrs : rs.WF) (ps : List Nat) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hs : s.stack = [])
+    (hp : ∀ p ∈ ps, p < s.order.length)
+    (hc : ∀ p, p < s.order.length → p ∈ ps ∨ s.aliveAt p = false) :
+    let t := (scan rs ps s).state
+    (∀ f ∈ t.stack, f.OK rs t.roster.length) ∧ t.AtHole rs ∧ t.winner = s.winner := by
+  induction ps generalizing s with
+  | nil =>
+    obtain ⟨p, hlt, hl⟩ := exists_aliveAt hwf ho
+    rcases hc p hlt with hm | hd
+    · cases hm
+    · rw [hd] at hl; contradiction
+  | cons p ps ih =>
+    have hv := visit_phase hrs hwf (hp p (by simp))
+    have hf := visit_frontier hrs hwf ho hs (hp p (by simp))
+    cases he : visit rs s p with
+    | stopped why t => simpa only [scan, he] using hf
+    | quiet t =>
+      simp only [he] at hv hf
+      have hnext : ∀ q, q < t.order.length → q ∈ ps ∨ t.aliveAt q = false := by
+        intro q hq
+        rw [hv.order] at hq
+        rcases hc q hq with hm | hd
+        · rcases List.mem_cons.mp hm with rfl | hmem
+          · exact .inr (hf.2.2.1 ▸ hf.2.1)
+          · exact .inl hmem
+        · exact .inr (hv.down q hd)
+      have hi := ih (hv.wf hwf) (hv.undecided ho) hf.1
+        (fun q hq => by rw [hv.order]; exact hp q (by simp [hq])) hnext
+      simpa only [scan, he] using And.intro hi.1 (And.intro hi.2.1 (hi.2.2.trans hf.2.2.2))
+
+theorem advance_frontier {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none) :
+    let t := (advance rs s).state
+    (∀ f ∈ t.stack, f.OK rs t.roster.length) ∧ t.AtHole rs ∧ t.winner = s.winner := by
+  simp only [advance, hs, he, hw, and_self, ↓reduceIte]
+  have hb := endBoundary_phase s
+  have hi := scan_frontier hrs (itinerary s) (hb.wf hwf) (hb.undecided ho) hs
+    (fun p hp => by rw [hb.order]; exact (itinerary_complete s p).mp hp)
+    (fun p hp => .inl ((itinerary_complete s p).mpr (hb.order ▸ hp)))
+  exact ⟨hi.1, hi.2.1, hi.2.2.trans hw⟩
+
+end StablePublic
+
+theorem unwindTurn_ending_of_down {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length)
+    (hs : (unwindTurn rs s).stack = [])
+    (hd : (unwindTurn rs s).aliveAt (unwindTurn rs s).turn = false) :
+    (unwindTurn rs s).ending = true := by
+  have hu := unwind_spec hrs (s.room rs) s.stack s hf (Nat.le_refl _)
+  unfold unwindTurn
+  dsimp only
+  split
+  · exact (StablePublic.endEffects_spec hrs (hu.shifts.wf hwf)).2.2.1
+  · rename_i hn
+    have hm : unwindTurn rs s = unwind rs s.stack s := by simp only [unwindTurn, hn, ↓reduceIte]
+    rw [hm] at hs hd
+    by_cases he : (unwind rs s.stack s).ending = true
+    · exact he
+    · exact (hn ⟨hs, Bool.eq_false_iff.mpr he, hd⟩).elim
+
+namespace StablePublic
+
+theorem visit_clock {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) {p : Nat} (hp : p < s.order.length) :
+    match visit rs s p with
+    | .quiet t | .stopped _ t => s.round < t.round ∨ (s.round = t.round ∧ s.turn < t.turn) := by
+  simp only [visit, ho, hp, ↓reduceIte]
+  have hc := select_later s p
+  have hb := select_phase s hp
+  by_cases hd : (select s p).lifeOf ((select s p).actorId?.getD 0) = .dead
+  · simp only [hd, ↓reduceIte]
+    have heq := (begin_same (select s p)).trans (endBoundary_same _)
+    simpa only [heq.round, heq.turn] using hc
+  · simp only [hd, ↓reduceIte]
+    have hm := hb.trans (enter_phase hrs _)
+    have heq := (begin_same (select s p)).trans (enter_same hrs _)
+    have hmc : s.round < (enter rs (select s p)).round ∨
+        (s.round = (enter rs (select s p)).round ∧ s.turn < (enter rs (select s p)).turn) := by
+      simpa only [heq.round, heq.turn] using hc
+    simp only [hm.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hm.undecided ho]
+    by_cases hs : (enter rs (select s p)).stack = []
+    · simp only [hs, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+      by_cases hl : (enter rs (select s p)).aliveAt (enter rs (select s p)).turn = true
+      · simp only [hl, ↓reduceIte]; exact hmc
+      · simp only [hl]
+        have he := hm.trans (endEffects_phase hrs (hm.wf hwf))
+        have hv := (endEffects_spec hrs (hm.wf hwf)).1
+        have hec : s.round < (endEffects rs (enter rs (select s p))).round ∨
+            (s.round = (endEffects rs (enter rs (select s p))).round ∧
+              s.turn < (endEffects rs (enter rs (select s p))).turn) := by
+          simpa only [hv.round, hv.turn] using hmc
+        simp only [he.order, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, he.undecided ho]
+        by_cases hes : (endEffects rs (enter rs (select s p))).stack = []
+        · simp only [hes, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+          have hsame := endBoundary_same (endEffects rs (enter rs (select s p)))
+          simpa only [hsame.round, hsame.turn] using hec
+        · have hh : ((endEffects rs (enter rs (select s p))).stack != []) = true := by simp [hes]
+          simp only [hh, ↓reduceIte]; exact hec
+    · have hh : ((enter rs (select s p)).stack != []) = true := by simp [hs]
+      simp only [hh, ↓reduceIte]; exact hmc
+
+theorem scan_clock {rs : RuleSet} (hrs : rs.WF) (ps : List Nat) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hp : ∀ p ∈ ps, p < s.order.length) :
+    let t := (scan rs ps s).state
+    s.round ≤ t.round ∧ (s.round = t.round → s.turn ≤ t.turn) := by
+  induction ps generalizing s with
+  | nil => simp only [scan, ho]; exact ⟨Nat.le_refl _, fun _ => Nat.le_refl _⟩
+  | cons p ps ih =>
+    have hv := visit_phase hrs hwf (hp p (by simp))
+    have hc := visit_clock hrs hwf ho (hp p (by simp))
+    cases he : visit rs s p with
+    | stopped why t => simp only [he] at hc; simpa only [scan, he] using (show s.round ≤ t.round ∧
+        (s.round = t.round → s.turn ≤ t.turn) from by omega)
+    | quiet t =>
+      simp only [he] at hv hc
+      have hi := ih (hv.wf hwf) (hv.undecided ho)
+        (fun q hq => by rw [hv.order]; exact hp q (by simp [hq]))
+      simp only [scan, he]
+      dsimp only at hi ⊢
+      omega
+
+theorem scan_clock_strict {rs : RuleSet} (hrs : rs.WF) (ps : List Nat) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hp : ∀ p ∈ ps, p < s.order.length) (hn : ps ≠ []) :
+    let t := (scan rs ps s).state
+    s.round < t.round ∨ (s.round = t.round ∧ s.turn < t.turn) := by
+  cases ps with
+  | nil => exact (hn rfl).elim
+  | cons p ps =>
+    have hv := visit_phase hrs hwf (hp p (by simp))
+    have hc := visit_clock hrs hwf ho (hp p (by simp))
+    cases he : visit rs s p with
+    | stopped why t => simpa only [scan, he] using hc
+    | quiet t =>
+      simp only [he] at hv hc
+      have hi := scan_clock hrs ps (hv.wf hwf) (hv.undecided ho)
+        (fun q hq => by rw [hv.order]; exact hp q (by simp [hq]))
+      simp only [scan, he]
+      dsimp only at hi ⊢
+      omega
+
+theorem advance_clock {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (ho : s.outcome? = none) (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none) :
+    let t := (advance rs s).state
+    s.round < t.round ∨ (s.round = t.round ∧ s.turn < t.turn) := by
+  simp only [advance, hs, he, hw, and_self, ↓reduceIte]
+  have hb := endBoundary_phase s
+  have hi := scan_clock_strict hrs (itinerary s) (hb.wf hwf) (hb.undecided ho)
+    (fun p hp => by rw [hb.order]; exact (itinerary_complete s p).mp hp) (itinerary_ne_nil hwf)
+  exact hi
+
+end StablePublic
+
+theorem settle_cases {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hw : s.winner = none) (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) :
+    (∃ w, s.outcome? = some w ∧ settle rs s = { s with stack := [], winner := some w }) ∨
+    ∃ m : State, s.outcome? = none ∧ s.Shifts m ∧
+      (m.winner = s.winner ∧ (m.ending = true → s.ending = true ∨ m.aliveAt m.turn = false)) ∧
+      (∀ f ∈ m.stack, f.OK rs m.roster.length) ∧ (m.fuel rs ≤ s.fuel rs ∧ m.room rs ≤ s.room rs) ∧
+      (settle rs s = m ∨
+        (m.stack = [] ∧ m.ending = true ∧ StablePublic.Phase m (settle rs s) ∧
+          (m.round < (settle rs s).round ∨
+            (m.round = (settle rs s).round ∧ m.turn < (settle rs s).turn)))) := by
+  cases ho : s.outcome? with
+  | some w => exact .inl ⟨w, rfl, by simp only [settle, ho]⟩
+  | none =>
+    have hu := unwindTurn_spec hrs hwf hf
+    let m := unwindTurn rs s
+    refine .inr ⟨m, rfl, hu.1, hu.2.1, hu.2.2.1, hu.2.2.2.1, ?_⟩
+    by_cases hg : m.stack = [] ∧ (m.ending = true ∨ m.aliveAt m.turn = false)
+    · have he : m.ending = true := hg.2.elim id
+        (fun hd => unwindTurn_ending_of_down hrs hwf hf hg.1 hd)
+      have hmw : m.winner = none := hu.2.1.1.trans hw
+      have heq : settle rs s = (StablePublic.advance rs m).state := by
+        simp only [settle, ho]
+        change (if m.stack = [] ∧ (m.ending = true ∨ m.aliveAt m.turn = false) then
+          (StablePublic.advance rs m).state else m) = _
+        simp [hg]
+      refine .inr ⟨hg.1, he, ?_, ?_⟩
+      · rw [heq]; exact StablePublic.advance_phase hrs (hu.1.wf hwf)
+      · rw [heq]
+        exact StablePublic.advance_clock hrs (hu.1.wf hwf) (hu.1.undecided ho) hg.1 he hmw
+    · exact .inl (by
+        simp only [settle, ho]
+        change (if m.stack = [] ∧ (m.ending = true ∨ m.aliveAt m.turn = false) then
+          (StablePublic.advance rs m).state else m) = _
+        simp [hg])
+
+theorem settle_of_unwind_hole {rs : RuleSet} {s : State} (ho : s.outcome? = none)
+    (hh : (unwindTurn rs s).AtHole rs) : settle rs s = unwindTurn rs s := by
+  simp only [settle, ho]
+  have hn : ¬ ((unwindTurn rs s).stack = [] ∧
+      ((unwindTurn rs s).ending = true ∨
+        (unwindTurn rs s).aliveAt (unwindTurn rs s).turn = false)) := by
+    rintro ⟨hs, he | hd⟩
+    · have h := hh
+      simp only [State.AtHole, hs] at h
+      rw [he] at h
+      cases h.1
+    · have h := hh
+      simp only [State.AtHole, hs] at h
+      rw [hd] at h
+      cases h.2
+  simp only [hn, ↓reduceIte]
+
+theorem settle_single_spec {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
+    (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length) (ho : s.outcome? = none)
+    (hh : (unwindTurn rs s).AtHole rs) :
+    s.Shifts (settle rs s) ∧ (settle rs s).fuel rs ≤ s.fuel rs ∧
+      (settle rs s).room rs ≤ s.room rs ∧ (settle rs s).AtHole rs := by
+  rw [settle_of_unwind_hole ho hh]
+  have hu := unwindTurn_spec hrs hwf hf
+  exact ⟨hu.1, hu.2.2.2.1.1, hu.2.2.2.1.2, hh⟩
+
 theorem settle_ready {rs : RuleSet} (hrs : rs.WF) {s : State} (hwf : s.WF)
     (hw : s.winner = none) (hf : ∀ f ∈ s.stack, f.OK rs s.roster.length)
     (h : ∃ t, s.teamAlive t = true) : (settle rs s).Ready rs := by
-  obtain ⟨w, ho, he⟩ | ⟨m, ho, hm, hw', hf', _, ⟨hh, he⟩ | ⟨hs, _, he⟩⟩ := settle_cases hrs hwf hf <;>
-    rw [he]
-  · exact .finished rfl rfl
+  cases ho : s.outcome? with
+  | some w =>
+    simp only [settle, ho]
+    exact .finished rfl rfl
       { roster_wf := hwf.roster_wf, order_perm := hwf.order_perm, turn_lt := hwf.turn_lt,
         roster_ne := hwf.roster_ne } (State.won_of_outcome? ho h)
-  · exact .pending ⟨hm.wf hwf, hm.undecided ho, hf'⟩ (hw'.1.trans hw) hh
-  · have ho' := hm.undecided ho
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := nextTurn_spec hrs (hm.wf hwf) ho'
-    exact .pending ⟨h₁.wf (State.passTurn_wf (hm.wf hwf)),
-      h₁.outcome?.trans (m.passTurn_outcome?.trans ho'), h₃⟩ (h₂.trans (hw'.1.trans hw)) h₄
+  | none =>
+    simp only [settle, ho]
+    have hu := unwindTurn_spec hrs hwf hf
+    let m := unwindTurn rs s
+    have hmwf : m.WF := hu.1.wf hwf
+    have hmo : m.outcome? = none := hu.1.undecided ho
+    have hmw : m.winner = none := hu.2.1.1.trans hw
+    split
+    · rename_i hgo
+      have he : m.ending = true := hgo.2.elim id
+        (fun hd => unwindTurn_ending_of_down hrs hwf hf hgo.1 hd)
+      have hp := StablePublic.advance_phase hrs hmwf
+      have ht := StablePublic.advance_frontier hrs hmwf hmo hgo.1 he hmw
+      exact .pending ⟨hp.wf hmwf, hp.undecided hmo, ht.1⟩ (ht.2.2.trans hmw) ht.2.1
+    · rename_i hn
+      have hh : m.AtHole rs := by
+        by_cases hs : m.stack = []
+        · have he : m.ending = false := by
+            apply Bool.eq_false_iff.mpr
+            intro he
+            exact hn ⟨hs, .inl he⟩
+          have hl : m.aliveAt m.turn = true := by
+            by_cases hl : m.aliveAt m.turn = true
+            · exact hl
+            · exact (hn ⟨hs, .inr (Bool.eq_false_iff.mpr hl)⟩).elim
+          simpa only [State.AtHole, hs] using And.intro he hl
+        · exact StablePublic.atHole_of_nonempty hs hu.2.2.2.2
+      exact .pending ⟨hmwf, hmo, hu.2.2.1⟩ hmw hh
 
 /-! ## The accepted inputs
 

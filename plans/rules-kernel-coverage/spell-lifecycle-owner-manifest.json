@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "974c886ce3bffa0ff600341f0d6b8832a828d3015c13e4c744e3c7b9c67a5264"
+        "sha256": "16078331adf128093b470701b0d44efffd6975a728a705ebf8c29cec0c30ec06"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "f3ce16fd0811983f0d8391eb6f2cec1b5981805d40a17e99b6f40be67b243c09"
+        "sha256": "11fa3f9b43c0c9a7c8995e88c8962af55f9d2a0454db2c058b5b2d683c006fdf"
       }
     ]
   },
@@ -686,6 +686,7 @@
     "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form-action.ts",
+    "packages/battle-runtime/src/battle-reducer/mist-cloud-form-effects.ts",
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form-end.ts",
     "packages/battle-runtime/src/battle-reducer/mist-cloud-form.ts",
     "packages/battle-runtime/src/battle-reducer/movement-areas.ts",
@@ -1356,7 +1357,7 @@
   ],
   "pathCounts": {
     "obligationCount": 91,
-    "sourceOrPure": 372,
+    "sourceOrPure": 373,
     "parityOrFixture": 172,
     "qntFixtureSpec": 50,
     "deferredLaterIssue": 2

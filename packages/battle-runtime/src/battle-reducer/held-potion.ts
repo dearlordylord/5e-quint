@@ -61,6 +61,7 @@ import {
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import { battleAfterConditionRemoval } from "./spell-condition-effects-helpers.ts";
 import { combatantsReachableBy } from "./enclosing-barrier.ts";
 
@@ -136,6 +137,10 @@ function heldPotionRecipientHole(
       .filter(
         (combatant) =>
           !zeroHpLifecycleIsTerminal(combatant) &&
+          !(
+            shapeShifts(available.consumable) &&
+            combatantShapeShiftingSuppressed(state, combatant.combatantId)
+          ) &&
           !magicalEffectTargetsInterdictedByMagicSuppressionEmanation({
             state,
             source: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
@@ -145,6 +150,14 @@ function heldPotionRecipientHole(
       .map((combatant) => combatant.combatantId),
     administerRangeFeet: available.consumable.administerRangeFeet,
   };
+}
+
+/** Whether the potion turns the creature that swallows it into another form. */
+function shapeShifts({ outcome }: HeldConsumable): boolean {
+  return (
+    outcome.kind === "timedEffects" &&
+    outcome.effects.some(({ kind }) => kind === "mistCloudForm")
+  );
 }
 
 export function heldPotionActs(
@@ -171,16 +184,17 @@ function chosenRecipient(
   hole: BattleConsumableRecipientHole,
   { recipient, swallowed }: BattleConsumableRecipientFill["value"],
 ) {
-  if (!swallowed) return undefined;
-  if (recipient.kind === "drink") return state.combatants.get(hole.actorId);
+  const recipientId =
+    recipient.kind === "drink" ? hole.actorId : recipient.targetId;
+  if (!swallowed || !hole.choices.includes(recipientId)) return undefined;
   if (
-    recipient.targetId === hole.actorId ||
-    recipient.distanceFeet < 0 ||
-    recipient.distanceFeet > hole.administerRangeFeet ||
-    !hole.choices.includes(recipient.targetId)
+    recipient.kind === "administer" &&
+    (recipientId === hole.actorId ||
+      recipient.distanceFeet < 0 ||
+      recipient.distanceFeet > hole.administerRangeFeet)
   )
     return undefined;
-  return state.combatants.get(recipient.targetId);
+  return state.combatants.get(recipientId);
 }
 
 export function resolveHeldPotion(input: {

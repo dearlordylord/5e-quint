@@ -22,13 +22,18 @@ const revision = cwd => {
 const frozen = JSON.parse(fs.readFileSync(fixture));
 assert.equal(hash(fixture), '40d7ced8dfa3c566da7955b98e2bee0ccd054aae49b12d789e2d31517f2e520e');
 assert.equal(frozen.inputs.length, 18);
-assert.equal(hash(native), 'cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061', 'use the published old native');
+const expectation = process.env.STABLE_EXPECTATION ?? 'repaired';
+assert.ok(['gap', 'repaired'].includes(expectation), 'STABLE_EXPECTATION must be gap or repaired');
+const expectedNativeSha256 = expectation === 'repaired' ? process.env.STABLE_NATIVE_SHA256
+  : 'cfc406afc4e60ac249a70579d0fb5a3e1a9d126ef330bf3630ca24d52d64e061';
+assert.match(expectedNativeSha256 ?? '', /^[a-f0-9]{64}$/, 'repaired mode requires exact STABLE_NATIVE_SHA256');
+assert.equal(hash(native), expectedNativeSha256, 'native must match the externally supplied or historical hash');
 const engineStamp = path.join(path.dirname(engine), 'commit');
 assert.ok(revision(process.env.DND_REPO).startsWith(fs.readFileSync(engineStamp, 'utf8').trim()), 'engine revision stamp must match production checkout');
 const inputs = [...frozen.inputs];
 const failedThird = inputs.map((input, index) => index === 13 ? 'd20 9' : input);
 const cases = [
-  { name: 'stable-heroism-exact18', inputs, expected: 'DIFF', stable: true, tempHp: 3 },
+  { name: 'stable-heroism-exact18', inputs, expected: expectation === 'repaired' ? 'ok' : 'DIFF', stable: true, tempHp: 3 },
   { name: 'quiet-stable-absent', inputs: [...inputs.slice(0, 15), 'end', 'end'], expected: 'ok', stable: true, tempHp: 0 },
   { name: 'quiet-stable-ended', inputs: [...inputs.slice(0, 17), 'attack bard', 'd20 15', 'dice 1', 'd20 1', 'end'], expected: 'ok', stable: true, tempHp: 0 },
   { name: 'unstable-unsuccessful-third', inputs: [...failedThird, 'd20 9'], expected: 'ok', stable: false, tempHp: 3 },
@@ -43,9 +48,11 @@ const files = [fileURLToPath(import.meta.url), fixture, engine, engineStamp, nat
   ...fs.readdirSync(path.join(formal, 'Dnd'), { recursive: true }).filter(name => name.endsWith('.lean')).map(name => path.join(formal, 'Dnd', name)),
 ];
 const hashes = () => Object.fromEntries([...new Set(files)].map(filename => [filename, hash(filename)]));
-const receipt = { purpose: 'Stable scheduler diagnostic and matched controls; no model repair or production defect claim',
+const receipt = { purpose: 'Stable scheduler qualification and matched controls; no production defect claim',
+  expectation, expectedNativeSha256,
   sourceRevision: revision(process.env.DND_REPO), formalRevision: revision(formal), engine, native, node: process.version,
   before: hashes(), cases: [], limits: ['Quint MBT and MCP play not replaced or run by this probe',
+    'Agreement uses the existing declared comparator normalizations, not raw pending-state parity',
     'Native public state does not expose Death Save counters or internal turn dispatch counts',
     'Quiet-state parity does not prove native visited the Stable Initiative slot',
     'Willing same-party Heroism target is an explicit caller premise, not inferred from Unconscious',
@@ -140,13 +147,32 @@ try {
     record.openingComparison = compareCase({ ...testCase, inputs: [] }, { log: [record.opening] }, { log: [record.native.log[0]] });
     assert.equal(record.openingComparison.status, 'ok');
     assert.equal(record.comparison.status, spec.expected, record.comparison.text ?? record.comparison.error);
-    if (spec.expected === 'DIFF') {
+    if (expectation === 'repaired') {
+      const last = record.native.log.at(-1).state;
+      assert.equal(last.creatures.fighter.hp, spec.revived ? 1 : 0);
+      assert.equal(last.creatures.fighter.tempHp, spec.tempHp);
+      assert.equal(last.actor, spec.revived ? 'fighter' : 'friend');
+      assert.equal(last.ask.kind, 'command');
+      assert.equal(last.round, 4);
+    }
+    if (spec.name === 'stable-heroism-exact18') {
       assert.deepEqual(testCase, frozen);
       record.prefixComparison = compareCase({ ...testCase, inputs: testCase.inputs.slice(0, -1) },
         { log: record.sdk.log.slice(0, -1) }, { log: record.native.log.slice(0, -1) });
       assert.equal(record.prefixComparison.status, 'ok');
-      assert.equal(record.comparison.text, 'at input 18 "end": TS [fighter.tempHp: 0 -> 3] Lean []');
-      assert.equal(record.native.log.at(-1).state.creatures.fighter.tempHp, 0);
+      if (expectation === 'gap') {
+        assert.equal(record.comparison.text, 'at input 18 "end": TS [fighter.tempHp: 0 -> 3] Lean []');
+        assert.equal(record.native.log.at(-1).state.creatures.fighter.tempHp, 0);
+      } else {
+        const before = record.native.log.at(-2).state, after = record.native.log.at(-1).state;
+        assert.equal(before.creatures.fighter.tempHp, 0);
+        assert.equal(after.creatures.fighter.tempHp, 3);
+        assert.equal(after.creatures.fighter.life, 'dying');
+        assert.equal(before.actor, 'hostile');
+        assert.equal(before.creatures.bard.concentrating, true);
+        assert.equal(after.creatures.bard.concentrating, true);
+        assert.deepEqual(after.creatures.bard.slots, [1]);
+      }
     }
     for (const refused of record.refusals) {
       const index = refused.inputIndex; assert.equal(record.native.log[index + 1].result, 'rejected');
@@ -168,7 +194,8 @@ try {
     record.acceptedLedgers = plain(battle.acceptedFold.value); record.status = 'PASS';
     write(spec.name + '.json', record);
   }
-  receipt.status = 'PASS_DIAGNOSTIC_WITH_REPRODUCED_FORMAL_GAP';
+  receipt.status = expectation === 'repaired' ? 'PASS_REPAIRED_NATIVE_WITH_MATCHED_CONTROLS'
+    : 'PASS_DIAGNOSTIC_WITH_REPRODUCED_FORMAL_GAP';
 } catch (error) {
   receipt.status = 'BLOCKED'; receipt.error = { message: error.message, stack: error.stack }; process.exitCode = 1;
 } finally {
@@ -181,7 +208,7 @@ try {
     fullStateRefusalRetryControls: receipt.cases.reduce((sum, record) => sum + record.refusals.length, 0),
     completedBattles: 0, productionDefects: 0, repairs: 0, proofChanges: 0, mbtRuns: 0, mcpCalls: 0 };
   write('receipt.json', receipt);
-  const summary = { status: receipt.status, sourceRevision: receipt.sourceRevision, engineSha256: hash(engine), nativeSha256: hash(native),
+  const summary = { status: receipt.status, expectation, expectedNativeSha256, sourceRevision: receipt.sourceRevision, engineSha256: hash(engine), nativeSha256: hash(native),
     fixtureSha256: hash(fixture), counts: receipt.counts,
     cases: receipt.cases.map(record => ({ name: record.name, status: record.status ?? 'BLOCKED', inputs: record.testCase.inputs.length,
       comparison: record.comparison?.status, text: record.comparison?.text, actualDeathSaves: record.actualDeathSaves?.length, deathSaveAnswerAttempts: record.deathSaveRequests.length })), error: receipt.error };

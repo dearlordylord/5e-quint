@@ -1,3 +1,9 @@
+import { Result } from "effect";
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   battleFrontierInterruptDecisionForState,
@@ -1153,6 +1159,102 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     expect(
       requireCombatant(resolved.state, spellCasterId).concentration,
     ).toBeNull();
+  });
+
+  test("a pending transaction keeps each partial Warding Bond Concentration save", () => {
+    const base = damageSpellTurnSession(magicMissileUnitId, [
+      { spellLevel: 2, count: 1 },
+      { spellLevel: 1, count: 1 },
+    ]);
+    const initial = battleRuntimeSessionForTest({
+      ...base,
+      state: withTargetConcentration(withCasterConcentration(base.state)),
+    });
+    const act = spellAct({
+      session: initial,
+      spellId: magicMissileUnitId,
+      slotLevel: 1,
+    });
+    let session = initial;
+    let transaction: Parameters<
+      typeof settleBattleRuntimeTransaction
+    >[0]["transaction"] = null;
+    const step = (fills: readonly BattleFill[]) => {
+      const result = settleBattleRuntimeTransaction({
+        session,
+        transaction,
+        operation: { kind: "ordinarySubject", subject: act.subject, fills },
+      });
+      if (result.tag === "needsHoles") {
+        session = result.resolution.session;
+        transaction = result.transaction;
+      } else if (result.tag === "settled") {
+        session = result.session;
+        transaction = null;
+      } else throw new Error(`Expected a valid answer, got ${result.tag}.`);
+      return result;
+    };
+    const allocation = spellTargetAllocationFill(
+      requireHole(act.initialHoles, "spellTargetAllocation"),
+      [{ targetId: spellTargetId, count: 3 }],
+      act.subject.procedureRef,
+    );
+    const allocated = step([allocation]);
+    if (
+      allocated.tag !== "needsHoles" ||
+      allocated.resolution.envelope.frontier.kind !== "holes"
+    )
+      throw new Error("Expected Magic Missile damage.");
+    const damage = damageRollFillWithGroups(
+      requireHole(allocated.resolution.envelope.frontier.holes, "rolledDice"),
+      [[1, 1, 1]],
+    );
+    let result = step([damage]);
+    const saves: BattleFill[] = [];
+    for (let saveIndex = 0; saveIndex < 2; saveIndex += 1) {
+      if (result.tag !== "needsHoles")
+        throw new Error("Expected both Concentration saves.");
+      const frontier = result.resolution.envelope.frontier;
+      if (frontier.kind !== "holes")
+        throw new Error("Expected Concentration saves.");
+      const hole = requireHole(frontier.holes, "concentrationSavingThrow");
+      const fill = concentrationSavingThrowFill(
+        hole,
+        hole.combatantId === spellTargetId,
+      );
+      saves.push(fill);
+      result = step([fill]);
+      const retained = retainBattleRuntimeContinuation(session, transaction);
+      if (Result.isFailure(retained)) throw new Error(retained.failure);
+      const restored = restoreBattleRuntimeContinuation(
+        structuredClone(retained.success),
+      );
+      if (Result.isFailure(restored)) throw new Error(restored.failure);
+      session = restored.success.session;
+      transaction = restored.success.transaction;
+    }
+    expect(result.tag).toBe("settled");
+    expect(saves).toHaveLength(2);
+    expect(requireCombatant(session.state, spellTargetId).hp).toBe(9);
+    expect(requireCombatant(session.state, spellCasterId).hp).toBe(9);
+    expect(
+      requireCombatant(session.state, spellTargetId).concentration,
+    ).not.toBeNull();
+    expect(
+      requireCombatant(session.state, spellCasterId).concentration,
+    ).toBeNull();
+    const batched = settleBattleRuntimeTransaction({
+      session: initial,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: [allocation, damage, ...saves],
+      },
+    });
+    expect(batched.tag).toBe("settled");
+    if (batched.tag === "settled")
+      expect(batched.session.state).toEqual(session.state);
   });
 
   test("repeated allocation spell damage asks for a zero-hit-point disposition", () => {

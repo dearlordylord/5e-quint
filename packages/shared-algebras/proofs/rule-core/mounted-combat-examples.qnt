@@ -17,6 +17,7 @@ module mountedCombatExamples {
       compelled: false,
       mistyCloud: false,
       enclosed: false,
+      beast: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -74,6 +75,22 @@ module mountedCombatExamples {
       assert(not(mistyRider.rider.prone)),
       assert(not(canMount(ON_FOOT.withMount({ ...ON_FOOT.mount, mistyCloud: true }), 5))),
       assert(not(canMount(ON_FOOT.withRider({ ...ON_FOOT.rider, mistyCloud: true }), 5))),
+    }
+  }
+
+  run test_a_mount_that_is_a_beast_carries_nobody_until_it_turns_back = {
+    val small = RIDING.withRider({ ...RIDING.rider, size: 2 })
+    // A Medium Beast, still larger than its Small rider.
+    val beast = afterMountBecomesBeast(small, 3, 50)
+    val back = afterMountTurnsBack(beast, 4, 60)
+    all {
+      assert(beast.mount.size > beast.rider.size),
+      assert(not(isMounted(beast))),
+      assert(not(fallOffSaveIsDue(beast))),
+      assert(not(beast.rider.prone)),
+      assert(not(canMount(beast, 5))),
+      assert(not(isMounted(back))),
+      assert(canMount(back, 5)),
     }
   }
 
