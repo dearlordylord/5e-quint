@@ -15,6 +15,8 @@ import {
 } from "./battle-runtime-protocol.ts";
 import {
   battleMovementBudgetForActor,
+  combatantCanMoveWithBudget,
+  creatureIsHeldInPlace,
   effectiveMovementSpeed,
   effectiveWalkSpeed,
   halfSpeedRoundedDown,
@@ -199,9 +201,31 @@ export function readiedMovementBudgetForActor(
   speedKind: BattleMovementSpeedKind = "walk",
 ): MovementFeet {
   const actor = state.combatants.get(actorId);
-  return actor === undefined || creatureIsEnclosed(actor)
+  return actor === undefined || creatureIsHeldInPlace(state, actor)
     ? movementFeet(0)
     : effectiveMovementSpeed(state, actor, speedKind);
+}
+
+/**
+ * Whether the creature can choose "to move up to your Speed in response" to a
+ * trigger (SRD 5.2.1 rules-glossary.md, "Ready"). It moves in another turn, so
+ * the movement that it has left in this one doesn't matter.
+ */
+export function combatantCanReadyMovement(
+  state: BattleState,
+  actorId: CombatantId,
+): boolean {
+  const actor = state.combatants.get(actorId);
+  return (
+    actor !== undefined &&
+    representedMovementSpeedKinds(state, actor).some((kind) =>
+      combatantCanMoveWithBudget(
+        state,
+        actorId,
+        readiedMovementBudgetForActor(state, actorId, kind),
+      ),
+    )
+  );
 }
 
 /** The roll an enclosed creature can give its barrier now, or null if it can't. */

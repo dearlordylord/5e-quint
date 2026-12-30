@@ -783,6 +783,7 @@ function interruptLifecycleExecution(
         continuation,
         handledInterruptOccurrence,
         moveDamageRoute,
+        battleObserverSenses,
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,

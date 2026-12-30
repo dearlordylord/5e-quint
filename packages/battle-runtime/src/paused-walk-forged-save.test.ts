@@ -387,11 +387,14 @@ describe.each(SCENES)("%s saved %s", (walk, pause) => {
       },
     ],
     [
-      "the rest costs less once the spikes are gone",
+      "the rest goes over plain ground",
       (rest) => {
         rest.legs = rest.legs.map((leg) => ({
           ...leg,
-          plainCostFeet: movementFeet(0),
+          path: leg.path.map((segment) => ({
+            ...segment,
+            difficultTerrain: "none" as const,
+          })),
         }));
       },
     ],

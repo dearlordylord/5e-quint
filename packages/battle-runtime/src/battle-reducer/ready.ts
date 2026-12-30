@@ -22,7 +22,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
-import { combatantCanMoveInState } from "./movement-speed.ts";
+import { combatantCanReadyMovement } from "./movement-holes.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
@@ -84,7 +84,7 @@ export function readyResponseChoices(
       ? []
       : [{ kind: "action", subject: actionSubject }];
   });
-  const withMovement = combatantCanMoveInState(state, actorId)
+  const withMovement = combatantCanReadyMovement(state, actorId)
     ? [{ kind: "movement" as const }, ...responses]
     : responses;
   return withMovement.filter(

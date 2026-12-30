@@ -2875,6 +2875,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
       completion: { kind: "afterDamageSequence", ...damageBefore },
     },
     handledInterruptTrigger: input.handledInterruptTrigger,
+    battleObserverSenses: input.battleObserverSenses,
   });
 }
 
@@ -2890,6 +2891,7 @@ function resolveWalkAfterSpellDamage({
   readonly subject: BattleSubject;
   readonly movement: BattleMovementBeforeAfterDamage;
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   const walked = resolveMoveAfterMovement({
     ...walk,

@@ -31,6 +31,7 @@ import { describe, expect, test } from "vitest";
 import {
   admittedWeaponMasteryUnitRef,
   testLibraryWeaponAttack,
+  triggeredUseDecisionFill,
   characterBattleFeatureInitForTest,
   rageResource,
   wizardSpellcasting,
@@ -861,6 +862,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
       t.take(attackerId, "opportunityAttack");
       t.roll(18);
       t.damage([1]);
+      t.answer(triggeredUseDecisionFill(t.hole("triggeredUseDecision"), "use"));
       while (t.asks() === RAY_OFFER) t.pass(C);
     };
 

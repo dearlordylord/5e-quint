@@ -120,15 +120,11 @@ export const MIST_CLOUD_MOVEMENT_PATH_MESSAGE =
  * one such segment. The same holds for moving closer through a directional
  * persistent area and its `directionalPersistentAreaMovement` fact. A dragged
  * creature must be Grappled by the mover.
- *
- * It prices the path up to the foot where `stretch` stops, all of it unless said
- * otherwise.
  */
 export function priceBattleMovementPath(
   state: BattleState,
   mover: BattleCreatureState,
   value: BattleMovementFillValueCommon,
-  stretch: BattleMovementPathStretch = WHOLE_PATH,
 ): BattleMovementPathCostResult {
   const segments = value.path;
   for (const segment of segments) {
@@ -160,57 +156,112 @@ export function priceBattleMovementPath(
   if (directional.tag === "invalid") {
     return directional;
   }
-  const travelled = travelledSegments(segments, stretch);
+  return pricedSegments(state, mover, segments, value.speedKind, directional);
+}
+
+/** The segments of the path from one foot of it to another. */
+export function pathBetweenFeet(
+  path: BattleMovementPath,
+  fromFoot: number,
+  toFoot: number,
+): readonly BattleMovementPathSegment[] {
+  let foot = 0;
+  return path.flatMap((segment) => {
+    const starts = Math.max(foot, fromFoot);
+    foot += Number(segment.distanceFeet);
+    const distanceFeet = Math.min(foot, toFoot) - starts;
+    return distanceFeet > 0
+      ? [{ ...segment, distanceFeet: movementFeet(distanceFeet) }]
+      : [];
+  });
+}
+
+/**
+ * What these feet of an admitted path cost in the battle as it is now. A
+ * creature that isn't grappled any more is not dragged, and an area that is over
+ * costs nothing extra.
+ */
+export function pathCostNowFeet(
+  state: BattleState,
+  mover: BattleCreatureState,
+  movement: Pick<
+    BattleMovementFillValueCommon,
+    "speedKind" | "directionalPersistentAreaMovement"
+  >,
+  path: readonly BattleMovementPathSegment[],
+  areaGround: "difficult" | "plain",
+): MovementFeet {
+  const effect =
+    movement.directionalPersistentAreaMovement === undefined
+      ? null
+      : directionalPersistentAreaForMovementFact(
+          state,
+          movement.directionalPersistentAreaMovement,
+        );
+  const priced = pricedSegments(
+    state,
+    mover,
+    path.map((segment) => ({
+      ...segment,
+      difficultTerrain:
+        areaGround === "plain" &&
+        segment.difficultTerrain === "areaDifficultTerrain"
+          ? ("none" as const)
+          : segment.difficultTerrain,
+      draggedGrappledTargetIds: segment.draggedGrappledTargetIds.filter(
+        (targetId) => isDraggedBy(state, mover, targetId),
+      ),
+    })),
+    movement.speedKind,
+    effect === null ? { tag: "notApplicable" } : { tag: "ok", effect },
+  );
+  /* v8 ignore next -- @preserve -- Internal invariant: the declared path was admitted, and only creatures still grappled are left in it. */
+  return priced.tag === "ok"
+    ? battleMovementPathCostFeet(priced)
+    : movementFeet(0);
+}
+
+function pricedSegments(
+  state: BattleState,
+  mover: BattleCreatureState,
+  segments: readonly BattleMovementPathSegment[],
+  speedKind: BattleMovementSpeedKind,
+  directional: Exclude<
+    DirectionalPersistentAreaMovementFactResult,
+    { readonly tag: "invalid" }
+  >,
+): BattleMovementPathCostResult {
   let extraCostFeet = 0;
-  for (const segment of travelled) {
+  for (const segment of segments) {
     const priced = priceBattleMovementPathSegment(
       state,
       mover,
       segment,
-      value.speedKind,
+      speedKind,
       directional,
     );
     if (priced.tag === "invalid") return priced;
     extraCostFeet += Number(priced.extraCostFeet);
   }
   return emanationAuraPricedPath(state, mover, {
-    distanceFeet: sumFeet(travelled, (segment) => segment.distanceFeet),
+    distanceFeet: sumFeet(segments, (segment) => segment.distanceFeet),
     extraCostFeet: movementFeet(extraCostFeet),
   });
 }
 
-/** The first feet of a path, and whether its areas' terrain is counted. */
-export type BattleMovementPathStretch = {
-  readonly stopsAtFoot: number;
-  readonly areaGround: "difficult" | "plain";
-};
-
-const WHOLE_PATH: BattleMovementPathStretch = {
-  stopsAtFoot: Number.POSITIVE_INFINITY,
-  areaGround: "difficult",
-};
-
-function travelledSegments(
-  path: readonly BattleMovementPathSegment[],
-  { stopsAtFoot, areaGround }: BattleMovementPathStretch,
-): readonly BattleMovementPathSegment[] {
-  let feetLeft = stopsAtFoot;
-  return path.flatMap((segment) => {
-    const distanceFeet = Math.min(Number(segment.distanceFeet), feetLeft);
-    feetLeft -= distanceFeet;
-    if (distanceFeet <= 0) return [];
-    return [
-      {
-        ...segment,
-        distanceFeet: movementFeet(distanceFeet),
-        difficultTerrain:
-          areaGround === "plain" &&
-          segment.difficultTerrain === "areaDifficultTerrain"
-            ? ("none" as const)
-            : segment.difficultTerrain,
-      },
-    ];
-  });
+function isDraggedBy(
+  state: BattleState,
+  mover: BattleCreatureState,
+  targetId: CombatantId,
+): boolean {
+  return (
+    state.combatants.has(targetId) &&
+    state.grapples.some(
+      (grapple) =>
+        grapple.grapplerId === mover.combatantId &&
+        grapple.targetId === targetId,
+    )
+  );
 }
 
 /** The foot of the path where the mover has travelled so far in spell areas. */

@@ -162,6 +162,21 @@ function remainingMovementFeet(
   );
 }
 
+/**
+ * Whether the creature can't move whatever its Speed. An attached monster moves
+ * only once it has detached (ASSUMPTIONS A154), and a creature in a barrier of
+ * its own size has no room to move (A175).
+ */
+export function creatureIsHeldInPlace(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): boolean {
+  return (
+    attachmentsOf(state, combatant.combatantId).length > 0 ||
+    creatureIsEnclosed(combatant)
+  );
+}
+
 export function battleMovementBudget(
   state: BattleState,
   combatant: BattleCreatureState | undefined,
@@ -186,11 +201,7 @@ export function battleMovementBudget(
     };
   }
   const speedFeet = effectiveMovementSpeed(state, combatant, speedKind);
-  // An attached monster moves only once it has detached (ASSUMPTIONS A154), and
-  // a creature in a barrier of its own size has no room to move (A175).
-  const isHeldInPlace =
-    attachmentsOf(state, combatant.combatantId).length > 0 ||
-    creatureIsEnclosed(combatant);
+  const isHeldInPlace = creatureIsHeldInPlace(state, combatant);
   const remainingFeetAtSpeed = (speed: MovementFeet) =>
     isHeldInPlace
       ? movementFeet(0)

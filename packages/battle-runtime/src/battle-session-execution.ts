@@ -18,6 +18,7 @@ import { battleObserverSensesForContext } from "./creature-perception-communicat
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { afterWalkOf } from "./battle-reducer/after-walk.ts";
+import { goesAnotherWay } from "./battle-reducer/another-way.ts";
 import {
   asksOfPausedWalk,
   resolveMoveAfterMovement,
@@ -1315,7 +1316,7 @@ function resolveSubjectMechanicalContinuation(input: {
   // the movement, which are used up: only the later ones belong to its effects.
   // A Reaction on the way leaves behind those that its walked legs used too.
   const movementIndex = input.input.fills.findIndex(
-    ({ kind }) => kind === "movement",
+    (fill) => fill.kind === "movement" && !goesAnotherWay(fill),
   );
   const effectInput = {
     ...input.input,
@@ -1338,6 +1339,7 @@ function resolveSubjectMechanicalContinuation(input: {
       remainingFills: admitted.fills,
       moveDamageRoute: input.moveDamageRoute.of(phase.subject),
       afterWalk: afterWalkOf(phase.subject),
+      battleObserverSenses: input.input.battleObserverSenses,
     });
     // Keep the admitted path while asking for its remaining answers.
     // A Reaction to the completed movement owns its own next question.

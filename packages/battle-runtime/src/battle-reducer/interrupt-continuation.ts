@@ -62,6 +62,7 @@ import {
   battleMovementCanStillBeMade,
   movementOwesTravelledFeet,
   walkedMovementCostFeet,
+  wholeMovementCostNowFeet,
 } from "./battle-movement.ts";
 import {
   attackDamageEventAmountForTarget,
@@ -98,6 +99,7 @@ import {
   stateAfterCanceledMovement,
 } from "./movement-procedures.ts";
 import { afterWalkOf } from "./after-walk.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import type { MoveDamageRoute } from "../move-damage-deployment.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -603,7 +605,8 @@ function declaredMovementStillFits(
       halfCurrentSpeedMovementBudget(state, movement.moverId).speedKinds.some(
         ({ kind, movementBudgetFeet }) =>
           kind === movement.speedKind &&
-          Number(movement.movementCostFeet) <= Number(movementBudgetFeet),
+          Number(wholeMovementCostNowFeet(state, movement)) <=
+            Number(movementBudgetFeet),
       ))
   );
 }
@@ -613,32 +616,37 @@ function resumeMovementContinuation(input: {
   readonly continuation: MovementContinuation;
   readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   readonly moveDamageRoute: MoveDamageRoute;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   const { continuation } = input;
   const state = stateForSubjectContinuation(input.state, continuation);
   const { subject, movement } = continuation;
   const afterWalk = afterWalkOf(subject);
+  const goesOn =
+    movementOwesTravelledFeet(movement) ||
+    declaredMovementStillFits(state, continuation);
+  // A walk that a spell compels goes on another way. The first one of any other
+  // that hasn't begun is canceled.
   if (
-    !movementOwesTravelledFeet(movement) &&
-    !declaredMovementStillFits(state, continuation)
-  ) {
-    // A walk that has begun ends where a Reaction leaves it, and tells how far.
-    // The damage before a walk that a spell compels is still to be answered.
-    return Number(walkedMovementCostFeet(movement)) > 0 ||
-      ("completion" in movement &&
-        movement.completion.kind === "afterDamageSequence")
-      ? resolveMoveCutShort({ state, subject, movement, afterWalk })
-      : resolvedResult(stateAfterCanceledMovement(state, subject));
-  }
-  const result = resolveMoveAfterMovement({
-    state,
-    subject: continuation.subject,
-    movement: continuation.movement,
-    remainingFills: [],
-    // The Reaction left no answers, so this only asks for the damage roll.
-    moveDamageRoute: input.moveDamageRoute.of(continuation.subject),
-    afterWalk,
-  });
+    !goesOn &&
+    Number(walkedMovementCostFeet(movement)) === 0 &&
+    !(
+      "completion" in movement &&
+      movement.completion.kind === "afterDamageSequence"
+    )
+  )
+    return resolvedResult(stateAfterCanceledMovement(state, subject));
+  const { battleObserverSenses } = input;
+  const walk = { state, subject, movement, afterWalk, battleObserverSenses };
+  // A walk that has begun ends where a Reaction leaves it, and tells how far.
+  const result = goesOn
+    ? resolveMoveAfterMovement({
+        ...walk,
+        remainingFills: [],
+        // The Reaction left no answers, so this only asks for the next one.
+        moveDamageRoute: input.moveDamageRoute.of(subject),
+      })
+    : resolveMoveCutShort(walk);
   return !asksOfPausedWalk(result)
     ? result
     : {
@@ -1134,6 +1142,7 @@ export function resolveInterruptContinuation(input: {
   readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   readonly execution: InterruptContinuationExecution;
   readonly moveDamageRoute: MoveDamageRoute;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   const { continuation } = input;
   if (continuation.kind === "movement")

@@ -3294,9 +3294,10 @@ export type BattleMovementHurt = {
 };
 /** A part of a movement, up to the next feet that hurt somebody or to its end. */
 export type BattleMovementLeg = {
+  /** What it was declared to cost. */
   readonly costFeet: MovementFeet;
-  /** What it costs once its areas' Difficult Terrain is gone. */
-  readonly plainCostFeet: MovementFeet;
+  /** Its way, to price again; none where the movement is paid at once. */
+  readonly path: readonly BattleMovementPathSegment[];
   readonly hurts: readonly BattleMovementHurt[];
 };
 export type BattleResolvedMovement = {
@@ -3314,6 +3315,8 @@ export type BattleResolvedMovement = {
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
   readonly spendsTurnMovement: boolean;
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
+  /** The Line that the path moves closer through, whose cost ends with it. */
+  readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
@@ -3370,7 +3373,10 @@ export type BattleDivineSenseOutcome = {
 
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
-  "carriedCreaturePlacement" | "legs" | "answeredHoleIds"
+  | "carriedCreaturePlacement"
+  | "legs"
+  | "answeredHoleIds"
+  | "directionalPersistentAreaMovement"
 > & {
   readonly carriedCreature?: BattleCarriedCreaturePlacement & {
     readonly provokesOpportunityAttacks: false;

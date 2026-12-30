@@ -21,7 +21,7 @@ import {
   sameDifficultTerrainArea,
 } from "./movement-areas.ts";
 import { readiedMovementBudgetForActor } from "./movement-holes.ts";
-import { plainStepMovementActivity } from "./movement-path.ts";
+import { pathCostNowFeet, plainStepMovementActivity } from "./movement-path.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveWithBudget,
@@ -40,7 +40,8 @@ export function battleMovementCanStillBeMade(
 }
 
 /**
- * What a leg costs now. SRD 5.2.1 spells.md, "Spike Growth": "The area becomes
+ * What a leg costs now, since a Reaction can end what made its feet cost more: a
+ * grapple, an Emanation, or an area. SRD 5.2.1 spells.md, "Spike Growth": "The area becomes
  * Difficult Terrain for the duration", so a leg whose areas are all over is
  * plain ground.
  */
@@ -49,6 +50,8 @@ function legCostFeet(
   movement: BattleResolvedMovement,
   leg: BattleMovementLeg,
 ): MovementFeet {
+  const mover = state.combatants.get(movement.moverId);
+  if (leg.path.length === 0 || mover === undefined) return leg.costFeet;
   const hurt = leg.hurts.find(({ targetId }) => targetId === movement.moverId);
   // The feet before an area hurts the mover lie in it, and not in another area
   // that hurts for its own feet. Any other area may cover them too.
@@ -59,12 +62,18 @@ function legCostFeet(
       effectRef === hurt.effectRef,
   );
   const standing = areaDifficultTerrainAreas(state);
-  return areas.length > 0 &&
+  const areasAreOver =
+    areas.length > 0 &&
     !areas.some((area) =>
       standing.some((candidate) => sameDifficultTerrainArea(candidate, area)),
-    )
-    ? leg.plainCostFeet
-    : leg.costFeet;
+    );
+  return pathCostNowFeet(
+    state,
+    mover,
+    movement,
+    leg.path,
+    areasAreOver ? "plain" : "difficult",
+  );
 }
 
 /** What the legs walked so far have cost: nothing before the first of them. */
@@ -76,6 +85,17 @@ export function walkedMovementCostFeet(
       (feet, { costFeet }) => feet - Number(costFeet),
       Number(movement.movementCostFeet),
     ),
+  );
+}
+
+/** What the whole movement costs now: the walked feet and the ones still to go. */
+export function wholeMovementCostNowFeet(
+  state: BattleState,
+  movement: BattleResolvedMovement,
+): MovementFeet {
+  return movementFeet(
+    Number(walkedMovementCostFeet(movement)) +
+      Number(remainingMovementCostFeet(state, movement)),
   );
 }
 
