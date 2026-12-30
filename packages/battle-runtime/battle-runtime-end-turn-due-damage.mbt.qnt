@@ -1,7 +1,7 @@
 // -*- mode: Bluespec; -*-
 
-// What each damage due at the end of a creature's turn asks and does, once a
-// save or an earlier damage has changed the battle.
+// What is due at the end of a creature's turn asks and does, once a save or an
+// earlier damage has changed the battle, and whose turn comes next.
 //
 // RAW trace:
 // - .references/srd-5.2.1/spells.md:271, "Acid Arrow": "On a hit, the target
@@ -20,6 +20,25 @@
 // - .references/srd-5.2.1/playing-the-game.md, "Damage at 0 Hit Points": "If
 //   you take any damage while you have 0 Hit Points, you suffer a Death Saving
 //   Throw failure."
+// - .references/srd-5.2.1/spells.md:2526, "Flaming Sphere": "Any creature that ends
+//   its turn within 5 feet of the sphere makes a Dexterity saving throw, taking 2d6
+//   Fire damage on a failed save or half as much damage on a successful one."
+//   :3976, "Moonbeam", asks its save of a creature that "ends its turn there".
+//   :2902, "Grease": "A creature that [...] ends its turn there must also succeed on
+//   that save or fall Prone."
+// - .references/srd-5.2.1/spells.md:254, "Combining Spell Effects": "the effects of
+//   the same spell cast multiple times don't combine."
+// - .references/srd-5.2.1/spells.md:2297, "Find Familiar": "When the familiar drops
+//   to 0 Hit Points, it disappears."
+// - .references/srd-5.2.1/rules-glossary.md:1297, "Simultaneous Effects": the person
+//   whose turn it is "decides the order in which those things happen."
+// - .references/srd-5.2.1/playing-the-game.md:889: "Each participant in the battle
+//   takes a turn in Initiative order. When everyone involved in the combat has had a
+//   turn, the round ends."
+//
+// The areas that hold the creature come first, in the order that person picks. The
+// table knows which ones do, so it reports each, and End Turn says that no other
+// area does.
 //
 // One creature ends its turn with one or two Acid Arrows on it. The Runtime
 // takes one lawful order without asking for it: the turn's own save, then the
@@ -27,8 +46,9 @@
 // damage. The model takes the Runtime's: the spell's save, Concentration, then
 // the trait.
 //
-// Out of scope: another order of the save and the damage, Massive Damage (the
-// Hit Point maximum is out of the dice's reach), and shared damage.
+// Out of scope: another order of the save and the damage, or of the areas and the
+// two of them, Massive Damage (the Hit Point maximum is out of the dice's reach),
+// shared damage, and a creature in an area that has something to lose but Hit Points.
 module battleRuntimeEndTurnDueDamageMbt {
   // Hideous Laughter gives the Incapacitated condition, so a creature under it
   // holds no Concentration of its own.
@@ -36,11 +56,17 @@ module battleRuntimeEndTurnDueDamageMbt {
 
   // The turn's own save and all the dice are one question.
   type Question =
+    | AreasDue
     | TurnRolls
     | LaughterSave
     | ConcentrationSave
     | Endurance
     | TurnOver
+
+  type Area = GreasePatch | FirstSphere | SecondSphere | Moonbeam
+
+  // A familiar leaves the battle at 0 Hit Points.
+  type EndingCreature = Hero | Familiar
 
   type Creature = {
     hitPoints: int,
@@ -49,12 +75,19 @@ module battleRuntimeEndTurnDueDamageMbt {
     deathFailures: int,
     // The damage still due, the next one first.
     due: List[int],
+    prone: bool,
+    gone: bool,
   }
 
   type Scene = {
     // What the scenes of this trace start with.
     startsWith: Affliction,
     arrows: int,
+    // Its turn is the last of the round.
+    lastInRound: bool,
+    ending: EndingCreature,
+    // The areas on the battlefield that can still act on it as its turn ends.
+    areas: Set[Area],
     creature: Creature,
     question: Question,
   }
@@ -92,6 +125,8 @@ module battleRuntimeEndTurnDueDamageMbt {
       canEndure: creature.canEndure and not(endures),
       deathFailures: creature.deathFailures + (if (creature.hitPoints == 0) 1 else 0),
       due: creature.due.tail(),
+      prone: creature.prone or hitPoints == 0,
+      gone: creature.gone,
     }
   }
 
@@ -123,8 +158,76 @@ module battleRuntimeEndTurnDueDamageMbt {
       canEndure: canEndure,
       deathFailures: 0,
       due: [],
+      prone: false,
+      gone: false,
     },
     question: TurnRolls,
+    lastInRound: false,
+    ending: Hero,
+    areas: Set(),
+  }
+
+  pure val AREAS: Set[Area] = Set(GreasePatch, FirstSphere, SecondSphere, Moonbeam)
+  pure val SPHERES: Set[Area] = Set(FirstSphere, SecondSphere)
+
+  // The two Spheres are castings of one spell, so they act as one.
+  pure def actsAsOneWith(area: Area): Set[Area] =
+    if (SPHERES.contains(area)) SPHERES else Set(area)
+
+  pure def inAreas(
+    ending: EndingCreature, hitPoints: int, areas: Set[Area], arrows: int, lastInRound: bool
+  ): Scene = {
+    ...sceneStarts(Unafflicted, hitPoints, false, arrows),
+    ending: ending,
+    areas: areas,
+    lastInRound: lastInRound,
+    question: AreasDue,
+  }
+
+  // A creature at 0 Hit Points is Unconscious, and so Prone.
+  pure def afterArea(
+    creature: Creature, ending: EndingCreature, area: Area, succeeded: bool, rolled: int
+  ): Creature =
+    if (area == GreasePatch)
+      { ...creature, prone: creature.prone or not(succeeded) }
+    else {
+      val left = takesNext(
+        { ...creature, due: [if (succeeded) rolled / 2 else rolled] }, false
+      )
+      { ...left, gone: ending == Familiar and left.hitPoints == 0 }
+    }
+
+  // The turn's own saves and damage come once no area is left.
+  pure def onceNoAreaIsLeft(scene: Scene): Scene =
+    if (scene.areas != Set()) scene
+    else {
+      ...scene,
+      question: if (scene.creature.gone or scene.arrows == 0) TurnOver else TurnRolls,
+    }
+
+  // rules-glossary.md, "Unconscious": "You automatically fail Strength and Dexterity
+  // saving throws." Moonbeam's is a Constitution save.
+  pure def savesOf(creature: Creature, area: Area): Set[bool] =
+    if (creature.hitPoints == 0 and area != Moonbeam) Set(false) else Set(true, false)
+
+  pure def areaActs(scene: Scene, area: Area, succeeded: bool, rolled: int): Scene = {
+    val creature = afterArea(scene.creature, scene.ending, area, succeeded, rolled)
+    onceNoAreaIsLeft({
+      ...scene,
+      creature: creature,
+      areas: if (creature.gone) Set() else scene.areas.exclude(actsAsOneWith(area)),
+    })
+  }
+
+  action startsInAreas = {
+    nondet familiar = Set(true, false).oneOf()
+    nondet hitPoints = 1.to(24).oneOf()
+    nondet areas = AREAS.powerset().exclude(Set(Set())).oneOf()
+    nondet arrows = Set(0, 1).oneOf()
+    nondet lastInRound = Set(true, false).oneOf()
+    qScene' =
+      if (familiar) inAreas(Familiar, 1, areas, 0, lastInRound)
+      else inAreas(Hero, hitPoints, areas, arrows, lastInRound)
   }
 
   action startsScene(startsWith: Affliction): bool = {
@@ -137,6 +240,22 @@ module battleRuntimeEndTurnDueDamageMbt {
   action initLaughing = startsScene(Laughing)
   action initConcentrating = startsScene(Concentrating)
   action initUnafflicted = startsScene(Unafflicted)
+  action initInAreas = startsInAreas
+
+  // The table reports that this area holds the creature.
+  action doAreaActs = all {
+    qScene.question == AreasDue,
+    nondet area = qScene.areas.oneOf()
+    nondet succeeded = savesOf(qScene.creature, area).oneOf()
+    nondet rolled = 2.to(12).oneOf()
+    qScene' = areaActs(qScene, area, succeeded, rolled),
+  }
+
+  // The table says that no other area holds it.
+  action doNoOtherArea = all {
+    qScene.question == AreasDue,
+    qScene' = onceNoAreaIsLeft({ ...qScene, areas: Set() }),
+  }
 
   action doTurnRolls = all {
     qScene.question == TurnRolls,
@@ -179,6 +298,20 @@ module battleRuntimeEndTurnDueDamageMbt {
   action doNextScene = all {
     qScene.question == TurnOver,
     startsScene(qScene.startsWith),
+  }
+
+  action doNextSceneInAreas = all {
+    qScene.question == TurnOver,
+    startsInAreas,
+  }
+
+  action stepInAreas = any {
+    doAreaActs,
+    doAreaActs,
+    doAreaActs,
+    doNoOtherArea,
+    doTurnRolls,
+    doNextSceneInAreas,
   }
 
   action step = any {
@@ -248,6 +381,57 @@ module battleRuntimeEndTurnDueDamageMbt {
     all {
       assert(over.question == TurnOver),
       assert(over.creature.deathFailures == 1),
+    }
+  }
+
+  run test_areas_of_two_spells_both_act = {
+    val sphere = areaActs(
+      inAreas(Hero, 24, Set(FirstSphere, Moonbeam), 0, false), FirstSphere, false, 8
+    )
+    val both = areaActs(sphere, Moonbeam, true, 9)
+    all {
+      assert(sphere.question == AreasDue),
+      assert(sphere.areas == Set(Moonbeam)),
+      assert(both.question == TurnOver),
+      assert(both.creature.hitPoints == 12),
+    }
+  }
+
+  run test_two_castings_of_one_spell_act_once = {
+    val once = areaActs(inAreas(Hero, 24, SPHERES, 0, false), SecondSphere, false, 8)
+    all {
+      assert(once.question == TurnOver),
+      assert(once.creature.hitPoints == 16),
+    }
+  }
+
+  run test_an_area_acts_on_a_creature_that_another_dropped = {
+    val dropped = areaActs(
+      inAreas(Hero, 5, Set(FirstSphere, Moonbeam), 0, false), FirstSphere, false, 8
+    )
+    val failed = areaActs(dropped, Moonbeam, false, 8)
+    all {
+      assert(dropped.areas == Set(Moonbeam)),
+      assert(failed.creature.deathFailures == 1),
+    }
+  }
+
+  run test_a_familiar_that_is_gone_is_asked_nothing = {
+    val fallen = areaActs(inAreas(Familiar, 1, AREAS, 0, false), GreasePatch, false, 2)
+    val gone = areaActs(fallen, Moonbeam, true, 2)
+    all {
+      assert(fallen.question == AreasDue),
+      assert(fallen.creature.prone),
+      assert(gone.creature.gone),
+      assert(gone.question == TurnOver),
+    }
+  }
+
+  run test_the_turns_own_damage_comes_after_the_areas = {
+    val rolls = areaActs(inAreas(Hero, 24, Set(Moonbeam), 1, false), Moonbeam, false, 8)
+    all {
+      assert(rolls.question == TurnRolls),
+      assert(turnRolled(rolls, false, [2]).creature.hitPoints == 14),
     }
   }
 }

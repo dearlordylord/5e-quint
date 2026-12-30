@@ -1,7 +1,9 @@
 // RAW trace: .references/srd-5.2.1/spells.md, "Acid Arrow" and "Hideous
 // Laughter"; rules-glossary.md, "Concentration"; character-origins.md,
-// "Relentless Endurance". The model says what each damage due at the end of a
-// turn asks; the driver ends the turn through the battle's own act.
+// "Relentless Endurance"; for the areas, spells.md, "Flaming Sphere", "Moonbeam",
+// "Grease", "Combining Spell Effects" and "Find Familiar", and rules-glossary.md,
+// "Simultaneous Effects". The model says what is due at the end of a turn and whose
+// turn comes next; the driver ends the turn through the battle's own acts.
 import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
@@ -21,12 +23,14 @@ import {
   openedPlay,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   defineDriver,
   mbtPickSchemas,
   numberFromQuintInt,
   quintRecordField,
+  quintSet,
   quintStateRecord,
   quintVariantTag,
   stateCheck,
@@ -55,10 +59,15 @@ import {
   play,
   saves,
 } from "./hunt-concentration-table.test-support.ts";
-import { combatantId, type CombatantId } from "./identity.ts";
+import { conditionsOf, withCat } from "./hunt-areas-table.test-support.ts";
+import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
 import type { BattleFill, BattleHole } from "./index.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  flamingSphereAreaFill,
+  moonbeamAreaFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 // In Initiative order.
@@ -169,28 +178,215 @@ function openingPlay(
       }).session;
     session = endTurn(session).session;
   }
-  const opened = openedPlay(session);
-  const act = commandAct(opened, "endTurn");
-  if (act === undefined) throw new Error("Expected End Turn to be offered.");
-  return begun(opened, act);
+  return endTurnBegun(openedPlay(session));
 }
 
-/** 2d4 that add up to the total. */
-const twoDice = (total: number) => {
-  const low = Math.max(1, total - 4);
+/** Two dice, d4 unless said, that add up to the total. */
+const twoDice = (total: number, sides = 4) => {
+  const low = Math.max(1, total - sides);
   return [low, total - low];
 };
+
+type AreaTag = "GreasePatch" | "FirstSphere" | "SecondSphere" | "Moonbeam";
+type AreaScene = {
+  readonly familiar: boolean;
+  readonly hitPoints: number;
+  readonly areas: unknown;
+  readonly arrows: number;
+  readonly lastInRound: boolean;
+};
+
+const follower = combatantId("follower");
+const secondWizard = combatantId("second-wizard");
+const druid = combatantId("druid");
+// In the order in which they can be cast: one a turn, two rounds.
+const LAID: Readonly<
+  Record<AreaTag, { readonly casterId: CombatantId; readonly spellId: string }>
+> = {
+  GreasePatch: { casterId: jester, spellId: "grease" },
+  SecondSphere: { casterId: secondWizard, spellId: "flaming_sphere" },
+  Moonbeam: { casterId: druid, spellId: "moonbeam" },
+  FirstSphere: { casterId: jester, spellId: "flaming_sphere" },
+};
+const AREA_TAGS: readonly AreaTag[] = [
+  "GreasePatch",
+  "SecondSphere",
+  "Moonbeam",
+  "FirstSphere",
+];
+
+/** The turn of a creature that these areas hold, before it ends. */
+function playInAreas(scene: AreaScene): BattlePlay {
+  const { familiar, hitPoints, arrows, lastInRound } = scene;
+  const areas = quintAreas(scene.areas);
+  const archer = archers[0]!;
+  const owner = combatantId("owner");
+  const opened = startBattleSessionRight({
+    battleId: battleId("end-turn-in-areas"),
+    combatants: [
+      casterOf(jester, 30, ["grease", "flaming_sphere"]),
+      casterOf(secondWizard, 28, ["flaming_sphere"]),
+      casterOf(druid, 26, ["moonbeam"]),
+      casterOf(archer, 24, ["acid_arrow"]),
+      casterOf(owner, 22, []),
+      casterOf(follower, lastInRound ? 21 : 5, []),
+      ...(familiar
+        ? []
+        : [
+            casterOf(burning, 10, [], {
+              currentHp: hitPoints + arrows * ARROW_HIT.length,
+            }),
+          ]),
+    ],
+  });
+  let session = familiar ? withCat(opened, owner, burning, 10) : opened;
+  for (const area of AREA_TAGS)
+    if (areas.includes(area)) session = laid(session, area);
+  if (arrows > 0) {
+    session = turnOf(session, archer);
+    session = play(session, cast(session, "acid_arrow"), {
+      targetChoice: (hole) => targetFill(hole, burning),
+      attackRoll: (hole) => attack(hole, 15),
+      rolledDice: (hole) => dice(hole, ARROW_HIT),
+    }).session;
+    // It burns at the end of this turn.
+    session = endTurn(session).session;
+  }
+  return openedPlay(turnOf(session, burning));
+}
+
+const quintArea = (raw: unknown): AreaTag => {
+  const tag = quintVariantTag(raw, "area");
+  const area = AREA_TAGS.find((candidate) => candidate === tag);
+  if (area === undefined) throw new Error(`Unknown area ${tag}.`);
+  return area;
+};
+const quintAreas = (raw: unknown) => quintSet(raw, "areas").map(quintArea);
+
+const casterOf = (
+  id: CombatantId,
+  initiative: number,
+  spells: readonly string[],
+  rest: Partial<Parameters<typeof characterSeed>[0]> = {},
+) =>
+  caster(id, initiative, "bless", {
+    spellcasting: wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: spells.map(spellRecord),
+      spellSlots: [
+        { spellLevel: 1, count: 2 },
+        { spellLevel: 2, count: 2 },
+      ],
+    }),
+    ...rest,
+  });
+
+const turnOf = (initial: BattleRuntimeSession, id: CombatantId) => {
+  let session = initial;
+  while (currentActorId(session.state) !== id)
+    session = endTurn(session).session;
+  return session;
+};
+
+const areaIdOf = (area: AreaTag) => battleAreaId(`area:${area}`);
+
+function laid(initial: BattleRuntimeSession, area: AreaTag) {
+  const { casterId, spellId } = LAID[area];
+  const session = turnOf(initial, casterId);
+  const areaId = areaIdOf(area);
+  return endTurn(
+    play(session, cast(session, spellId), {
+      spellAreaChoice: (hole) =>
+        (area === "Moonbeam" ? moonbeamAreaFill : flamingSphereAreaFill)(
+          hole,
+          areaId,
+        ),
+      savingThrowOutcome: (hole) => ({
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: {
+          area: {
+            kind: "persistentAreaSaveConditionArea",
+            areaId,
+            originAnchorId: casterId,
+            affectedTargetIds: [],
+          },
+          outcomes: [],
+        },
+      }),
+    }).session,
+  ).session;
+}
+
+/** The reports that an area holds the creature as its turn ends. */
+const areaReports = ({ session }: BattlePlay) =>
+  discoverBattleActs(session).flatMap((act) => {
+    const { subject } = act;
+    const area =
+      subject.actorId === burning &&
+      "trigger" in subject &&
+      "areaId" in subject &&
+      (subject.trigger === "endsTurnInArea" ||
+        subject.trigger === "endsTurnWithinFiveFeetOfSphere")
+        ? AREA_TAGS.find((tag) => areaIdOf(tag) === subject.areaId)
+        : undefined;
+    return area === undefined ? [] : [{ area, act }];
+  });
+
+function afterArea(
+  before: BattlePlay,
+  answers: {
+    readonly area: AreaTag;
+    readonly succeeded: boolean;
+    readonly rolled: number;
+  },
+): BattlePlay {
+  const report = areaReports(before).find(({ area }) => area === answers.area);
+  if (report === undefined)
+    throw new Error(`Expected ${answers.area} to be reported.`);
+  let current = begun(before, report.act);
+  current = answered(
+    current,
+    saves(onlyHole(current), [
+      { targetId: burning, succeeded: answers.succeeded },
+    ]),
+  );
+  return answers.area === "GreasePatch"
+    ? current
+    : answered(current, dice(onlyHole(current), twoDice(answers.rolled, 6)));
+}
+
+function endTurnBegun(play: BattlePlay): BattlePlay {
+  const act = commandAct(play, "endTurn");
+  if (act === undefined) throw new Error("Expected End Turn to be offered.");
+  return begun(play, act);
+}
 
 const start = {
   hitPoints: mbtPickSchemas.int,
   canEndure: mbtPickSchemas.bool,
   arrows: mbtPickSchemas.int,
 };
+const startInAreas = {
+  familiar: mbtPickSchemas.bool,
+  hitPoints: mbtPickSchemas.int,
+  areas: mbtPickSchemas.unknown,
+  arrows: mbtPickSchemas.int,
+  lastInRound: mbtPickSchemas.bool,
+};
 const driverSchema = {
   initLaughing: start,
   initConcentrating: start,
   initUnafflicted: start,
+  initInAreas: startInAreas,
   doNextScene: start,
+  doNextSceneInAreas: startInAreas,
+  doAreaActs: {
+    area: mbtPickSchemas.unknown,
+    succeeded: mbtPickSchemas.bool,
+    rolled: mbtPickSchemas.int,
+  },
+  doNoOtherArea: {},
   doTurnRolls: {
     succeeded: mbtPickSchemas.bool,
     first: mbtPickSchemas.int,
@@ -200,10 +396,14 @@ const driverSchema = {
   doAnswerEndurance: { endures: mbtPickSchemas.bool },
 } as const;
 
+const roundOf = ({ session }: BattlePlay) =>
+  Number(session.state.initiative.round);
+
 const createDriver = () =>
   defineDriver(driverSchema, () => {
     let startsWith: Affliction = "Unafflicted";
     let current: BattlePlay | undefined;
+    let endingRound = 0;
     const battle = () => {
       if (current === undefined) throw new Error("Expected an opened battle.");
       return current;
@@ -211,12 +411,31 @@ const createDriver = () =>
     const opens = (affliction: Affliction) => (scene: SceneStart) => {
       startsWith = affliction;
       current = openingPlay(affliction, scene);
+      endingRound = roundOf(current);
     };
     return {
       initLaughing: opens("Laughing"),
       initConcentrating: opens("Concentrating"),
       initUnafflicted: opens("Unafflicted"),
       doNextScene: (scene) => opens(startsWith)(scene),
+      initInAreas: (scene) => {
+        current = playInAreas(scene);
+        endingRound = roundOf(current);
+      },
+      doNextSceneInAreas: (scene) => {
+        current = playInAreas(scene);
+        endingRound = roundOf(current);
+      },
+      doAreaActs: ({ area, succeeded, rolled }) => {
+        current = afterArea(battle(), {
+          area: quintArea(area),
+          succeeded,
+          rolled,
+        });
+      },
+      doNoOtherArea: () => {
+        current = endTurnBegun(battle());
+      },
       doTurnRolls: ({ succeeded, first, second }) => {
         const rolls = [first, second];
         for (const hole of battle().pending?.holes ?? [])
@@ -240,7 +459,7 @@ const createDriver = () =>
           throw new Error("Expected the trait to be offered and declinable.");
         current = answered(battle(), attackDamageDispositionFill(hole, choice));
       },
-      getState: () => projection(battle()),
+      getState: () => projection(battle(), endingRound),
     };
   });
 
@@ -261,20 +480,43 @@ function turnRoll(
 type Projection =
   | { readonly asks: readonly string[] }
   | {
-      readonly hitPoints: number;
-      readonly deathSaves: HitPointState["deathSaves"];
-      readonly laughs: boolean;
-      readonly concentrates: boolean;
+      /** Whose turn it is: the ending creature's, or the next one's. */
+      readonly turn: "ending" | "next";
+      /** The rounds since the ending creature's turn. */
+      readonly laterRounds: number;
+      /** The areas that can still be reported as this turn ends. */
+      readonly areas: readonly AreaTag[];
+      /** Null once the creature has left the battle. */
+      readonly creature: {
+        readonly hitPoints: number;
+        readonly deathSaves: HitPointState["deathSaves"];
+        readonly prone: boolean;
+        readonly laughs: boolean;
+        readonly concentrates: boolean;
+      } | null;
     };
 
-function projection({ session, pending }: BattlePlay): Projection {
+function projection(play: BattlePlay, endingRound: number): Projection {
+  const { session, pending } = play;
   if (pending !== null) return { asks: pending.holes.map(({ kind }) => kind) };
+  const { combatants, initiative } = session.state;
+  const areas = areaReports(play).map(({ area }) => area);
+  return {
+    turn: currentActorId(session.state) === burning ? "ending" : "next",
+    laterRounds: Number(initiative.round) - endingRound,
+    areas: AREA_TAGS.filter((area) => areas.includes(area)),
+    creature: combatants.has(burning) ? creatureOf(session) : null,
+  };
+}
+
+function creatureOf(session: BattleRuntimeSession) {
   const { hitPoints, deathSaves } = hitPointState(
     requireCombatant(session.state, burning),
   );
   return {
     hitPoints,
     deathSaves,
+    prone: conditionsOf(session, burning).includes("prone"),
     laughs: concentrates(session, jester),
     concentrates: concentrates(session, burning),
   };
@@ -302,34 +544,55 @@ function quintProjection(raw: unknown): Projection {
         ),
       ],
     };
-  if (question === "TurnOver")
+  if (question === "TurnOver" || question === "AreasDue") {
+    const over = question === "TurnOver";
+    const areas = over ? [] : quintAreas(scene["areas"]);
     return {
-      hitPoints: int("hitPoints"),
-      deathSaves: { successes: 0, failures: int("deathFailures") },
-      laughs: affliction === "Laughing",
-      concentrates: affliction === "Concentrating",
+      turn: over ? "next" : "ending",
+      laterRounds: over && scene["lastInRound"] === true ? 1 : 0,
+      areas: AREA_TAGS.filter((area) => areas.includes(area)),
+      creature:
+        creature["gone"] === true
+          ? null
+          : {
+              hitPoints: int("hitPoints"),
+              deathSaves: { successes: 0, failures: int("deathFailures") },
+              // Hideous Laughter leaves the creature Prone, also after it ends.
+              prone:
+                creature["prone"] === true ||
+                quintVariantTag(scene["startsWith"], "startsWith") ===
+                  "Laughing",
+              laughs: affliction === "Laughing",
+              concentrates: affliction === "Concentrating",
+            },
     };
+  }
   const kind = HOLE_KIND_BY_QUESTION[question];
   if (kind === undefined) throw new Error(`Unknown question ${question}.`);
   return { asks: [kind] };
 }
 
 it.each([
-  ["a creature under Hideous Laughter", "initLaughing"],
-  ["a concentrating creature", "initConcentrating"],
-  ["a creature with nothing to lose but Hit Points", "initUnafflicted"],
+  ["acids on a creature under Hideous Laughter", "initLaughing", "step"],
+  ["acids on a concentrating creature", "initConcentrating", "step"],
+  [
+    "acids on a creature with nothing to lose but Hit Points",
+    "initUnafflicted",
+    "step",
+  ],
+  ["areas, then an acid", "initInAreas", "stepInAreas"],
 ])(
-  "each acid at the end of a turn follows the model for %s",
-  async (_who, init) => {
+  "the end of a turn follows the model for %s",
+  async (_what, init, step) => {
     await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-end-turn-due-damage.mbt.qnt",
       ),
       init,
-      step: "step",
+      step,
       driver: createDriver(),
-      // Each scene takes 2 to 8 steps.
+      // Each scene takes 2 to 8 steps, and 2 to 5 in areas.
       maxSteps: 32,
       stateCheck: stateCheck(quintProjection, (quint, runtime) => {
         expect(runtime).toEqual(quint);
