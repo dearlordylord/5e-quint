@@ -510,9 +510,15 @@ function projection(play: BattlePlay, endingRound: number): Projection {
 }
 
 function creatureOf(session: BattleRuntimeSession) {
-  const { hitPoints, deathSaves } = hitPointState(
-    requireCombatant(session.state, burning),
-  );
+  const creature = requireCombatant(session.state, burning);
+  // A Cat makes no Death Saving Throws, so it can't fail any.
+  const { hitPoints, deathSaves } =
+    creature.origin.kind === "statBlock"
+      ? {
+          hitPoints: Number(creature.hp),
+          deathSaves: { successes: 0, failures: 0 },
+        }
+      : hitPointState(creature);
   return {
     hitPoints,
     deathSaves,
@@ -557,11 +563,8 @@ function quintProjection(raw: unknown): Projection {
           : {
               hitPoints: int("hitPoints"),
               deathSaves: { successes: 0, failures: int("deathFailures") },
-              // Hideous Laughter leaves the creature Prone, also after it ends.
-              prone:
-                creature["prone"] === true ||
-                quintVariantTag(scene["startsWith"], "startsWith") ===
-                  "Laughing",
+              // spells.md:3188, "Hideous Laughter": Prone "for the duration".
+              prone: creature["prone"] === true || affliction === "Laughing",
               laughs: affliction === "Laughing",
               concentrates: affliction === "Concentrating",
             },
