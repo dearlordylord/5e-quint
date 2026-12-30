@@ -191,13 +191,12 @@ describe("a Staff of Fire", () => {
       enemy: wizard("fireball"),
     });
     const enemyTurn = endTurn(session);
-    // Half of 8 is as much as the holder has left.
     const fallen = settle(enemyTurn, ownCasting(enemyTurn).subject, [
       failedSaveOf(holderId),
       eightOnes,
       takesOrdinaryDamage,
     ]);
-    expect(lostHp(enemyTurn, fallen, holderId)).toBe(4);
+    expect(Number(requireCombatant(fallen.state, holderId).hp)).toBe(0);
     expect(resisted(enemyTurn)).toEqual(["fire"]);
     expect(resisted(fallen)).toEqual([]);
   });
