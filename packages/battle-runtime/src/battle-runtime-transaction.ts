@@ -3225,25 +3225,32 @@ function resolveOperation(
     });
   return input.isReplay === true
     ? resolution
-    : (unaskedFactRefusal(input, resolution) ?? resolution);
+    : (unaskedAnswerRefusal(input, resolution) ?? resolution);
 }
 
 /**
- * Refuses an operation that says a fact of the table which its question, as it
- * was asked, doesn't ask for. The question stays open. An answer that is wrong
- * in another way keeps its own refusal, and only those before it are checked. A
- * saved game is replayed without this check: its answers were taken before.
+ * Refuses an operation that answers what no open question asks: a fact of the
+ * table, or a Concentration save that is already made. The question stays open.
+ * An answer that is wrong in another way keeps its own refusal, and only those
+ * before it are checked. A saved game is replayed without this check: its
+ * answers were taken before.
  */
-function unaskedFactRefusal(
+function unaskedAnswerRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
-  for (const [index, fill] of answersOf(input.operation).entries()) {
-    if (tableFactsSaidBy(fill).length === 0) continue;
+  const answers = [...answersOf(input.operation).entries()].filter(
+    ([, fill]) =>
+      fill.kind === "concentrationSavingThrow" ||
+      tableFactsSaidBy(fill).length > 0,
+  );
+  for (const [index, fill] of answers) {
     const asked = questionsForAnswer(input, index);
     // After a Reaction window that the answers before it open, nobody has asked yet.
     if (asked === null) return null;
+    const unaskedSave = unaskedConcentrationSaveIssue(asked.holes, fill);
     if (
+      unaskedSave === null &&
       resolution.tag === "invalid" &&
       resolveOperationAnswers({
         ...input,
@@ -3251,7 +3258,7 @@ function unaskedFactRefusal(
       }).tag === "invalid"
     )
       return null;
-    const message = unaskedFactIssue(input, asked.holes, fill);
+    const message = unaskedSave ?? unaskedFactIssue(input, asked.holes, fill);
     if (message !== null)
       return {
         ...invalidTransactionRetryResolution(input.session, input.transaction, {
@@ -3262,6 +3269,19 @@ function unaskedFactRefusal(
       };
   }
   return null;
+}
+
+function unaskedConcentrationSaveIssue(
+  holes: readonly BattleHole[],
+  fill: BattleFill,
+): string | null {
+  return fill.kind === "concentrationSavingThrow" &&
+    !holes.some(
+      (hole) =>
+        hole.holeId === fill.holeId && battleHoleAcceptsFill(hole, fill),
+    )
+    ? "No open question asks for this Concentration Saving Throw. Answer the current question."
+    : null;
 }
 
 function unaskedFactIssue(

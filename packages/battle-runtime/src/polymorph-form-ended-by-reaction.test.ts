@@ -28,6 +28,7 @@ import {
   characterSeed,
   concentrationSavingThrowFill,
   movementFill,
+  readyDeclarationFillForTest,
   requireCharacterSpellProcedureRefForTest,
   requireResolved,
   resolveReadySpellForTest,
@@ -142,7 +143,6 @@ function almostOutOfForm(state: BattleState): BattleState {
     combatants: new Map(state.combatants).set(attackerId, {
       ...beast,
       tempHp: Hp(1),
-      trueForm: { ...beast.trueForm, formTemporaryHitPoints: Hp(1) },
     }),
   };
 }
@@ -267,6 +267,82 @@ describe("a Beast that a Reaction to its hit turns back", () => {
     );
     expect(formOf({ state: end }, attackerId)).toBeNull();
   });
+
+  test.each(
+    (["character", "monster"] as const).flatMap((creature) =>
+      ENDS.map((end) => ({ creature, ...end })),
+    ),
+  )(
+    "finishes its released Readied attack when a $creature $ends",
+    ({ creature, rayAt }) => {
+      const start = beastsTurn(creature, POLAR_BEAR);
+      const [rend] = attackActionOptionsForActor(start.state, attackerId);
+      if (rend === undefined) throw new Error("Expected the Bear's Rend.");
+      const own: Answers["own"] = (question) => {
+        if (question.kind !== "readyDeclaration") return undefined;
+        const response = question.responseChoices.find(
+          (choice) =>
+            choice.kind === "attack" &&
+            choice.selection.procedureRef === rend.procedureRef,
+        );
+        if (response === undefined) throw new Error("Expected to ready Rend.");
+        return readyDeclarationFillForTest(
+          question,
+          "the creature signals",
+          response,
+        );
+      };
+      const releasedAfter = (declines?: CombatantId) =>
+        played({
+          session: battleRuntimeSessionWithState(
+            start,
+            almostOutOfForm(start.state),
+          ),
+          acts: [
+            () => ({ tag: "action", actorId: attackerId, action: "ready" }),
+            () => ({
+              tag: "runtimeCommand",
+              actorId: attackerId,
+              command: "endTurn",
+            }),
+            () => ({
+              tag: "runtimeCommand",
+              actorId: targetId,
+              command: "reportReadyTrigger",
+              readiedActorId: attackerId,
+            }),
+          ],
+          answers: answersWithRayAt(rayAt, own),
+          reactions: "taken",
+          declines,
+          savedAtQuestions: true,
+        });
+
+      const unreacted = releasedAfter(allyId);
+      const { end, offered } = releasedAfter();
+
+      expect(offered).toEqual([attackerId, allyId]);
+      expect(formOf({ state: unreacted.end }, attackerId)).toBe(POLAR_BEAR);
+      const hitPoints = (state: BattleState) =>
+        Number(creatureOf({ state }, targetId).hp);
+      expect(hitPoints(end)).toBeLessThan(HIT_POINTS);
+      expect(hitPoints(end)).toBe(hitPoints(unreacted.end));
+      expect(formOf({ state: end }, attackerId)).not.toBe(POLAR_BEAR);
+      expect(creatureOf({ state: end }, attackerId)).toMatchObject({
+        origin: creatureOf(start, attackerId).trueForm?.origin,
+        tempHp: 0,
+      });
+      expect(creatureOf({ state: end }, attackerId).trueForm).toBeUndefined();
+      expect(end.readiedResponses.has(attackerId)).toBe(false);
+      expect(end.interruptStack).toEqual([]);
+      const later = untilTurnOf(
+        battleRuntimeSessionWithState(start, end),
+        attackerId,
+      );
+      expect(currentActorId(later.state)).toBe(attackerId);
+      expect(() => takes("attack")(later)).not.toThrow();
+    },
+  );
 
   test("finishes its Opportunity Attack", () => {
     const session = turnEnded(beastsTurn("character", POLAR_BEAR));

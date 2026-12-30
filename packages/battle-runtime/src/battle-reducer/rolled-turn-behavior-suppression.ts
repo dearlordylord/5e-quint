@@ -104,6 +104,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   pickUpWeaponToCarry: "action",
   changeWeaponAfterAttack: "weaponChange",
   consumeHeldPotion: "action",
+  endMistCloudFormWithBonusAction: "action",
   activateHeldItemCharge: "action",
   // The item rolls, not the creature.
   rollHeldItemDestruction: "neither",

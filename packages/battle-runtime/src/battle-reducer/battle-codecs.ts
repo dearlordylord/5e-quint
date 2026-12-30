@@ -11541,6 +11541,7 @@ function serializedRuntimeCommandReferencePolicy(
       grantedAreaSaveDamageAction: actorOwned,
       endConcentration: actorOwned,
       endOngoingFeature: actorOwned,
+      endMistCloudFormWithBonusAction: actorOwned,
       startSpellCasting: actorOwned,
       continueSpellCasting: actorOwned,
       startTurn: actorOwned,

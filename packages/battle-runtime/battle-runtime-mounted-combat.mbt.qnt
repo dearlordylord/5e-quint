@@ -8,10 +8,11 @@ module battleRuntimeMountedCombatMbt {
   // and spells.md, "Find Steed": the steed "functions as a controlled mount
   // while you ride it".
   //
-  // A Medium caster under Blink beside its Large steed. On each of its turns a second
+  // A Small caster under Blink beside its Large steed. On each of its turns a second
   // spellcaster shoves one of them, pushes both with a spell, commands the steed
   // to halt, turns the rider or its steed into a misty cloud, encloses one of
-  // them in a sphere, or teleports away with one of them. The caster can ready a
+  // them in a sphere, turns the steed into a Beast, or teleports away with one
+  // of them. The caster can ready a
   // movement and release it on any turn before its next, and may vanish at the
   // end of its turn. The turns go round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
@@ -44,8 +45,13 @@ module battleRuntimeMountedCombatMbt {
 
   var qState: MountedCombatWitnessState
 
+  pure val SMALL = 1
   pure val MEDIUM = 2
   pure val LARGE = 3
+  pure val STEED_SPEED_FEET = 60
+  // A Hyena: larger than the Small rider, so that its size alone would carry it.
+  pure val BEAST_SIZE = MEDIUM
+  pure val BEAST_SPEED_FEET = 50
   pure val BESIDE_FEET = 5
 
   // No other act is offered before a save that is owed.
@@ -96,17 +102,18 @@ module battleRuntimeMountedCombatMbt {
 
   // The caster has spent its action on Blink.
   action init = goesOnWith({
-    rider: { size: MEDIUM, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false, vanished: false },
+    rider: { size: SMALL, speedFeet: 30, movementLeftFeet: 30, prone: false, incapacitated: false, mistyCloud: false, enclosed: false, vanished: false },
     mount: {
       size: LARGE,
-      speedFeet: 60,
-      movementLeftFeet: 60,
+      speedFeet: STEED_SPEED_FEET,
+      movementLeftFeet: STEED_SPEED_FEET,
       prone: false,
       dodging: false,
       disengaged: false,
       compelled: false,
       mistyCloud: false,
       enclosed: false,
+      beast: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -206,12 +213,15 @@ module battleRuntimeMountedCombatMbt {
   }
 
   // Nothing of the foe's gets through a barrier (spells.md, "Resilient Sphere").
+  // The damage could take the Beast's last Temporary Hit Point, which is another
+  // model's to say.
   action doPushBoth =
     onFoesTurn(
       and {
         not(qState.qPair.rider.vanished),
         not(qState.qPair.rider.enclosed),
         not(qState.qPair.mount.enclosed),
+        not(qState.qPair.mount.beast),
       },
       afterRiderAndMountMoved(qState.qPair),
     )
@@ -229,6 +239,13 @@ module battleRuntimeMountedCombatMbt {
       else afterMountEnclosed(qState.qPair),
     )
   }
+
+  // Only while it rides, for the same reason.
+  action doMountBecomesBeast =
+    onFoesTurn(
+      isMounted(qState.qPair),
+      afterMountBecomesBeast(qState.qPair, BEAST_SIZE, BEAST_SPEED_FEET),
+    )
 
   // Only while it rides, and only a creature that isn't Prone, whose condition
   // the form would suppress.
@@ -257,6 +274,17 @@ module battleRuntimeMountedCombatMbt {
     nothingIsOwed,
     qState.qPair.rider.enclosed or qState.qPair.mount.enclosed,
     goesOn(afterBarrierEnds(qState.qPair), FoesTurn, qState.qFoeActed),
+  }
+
+  action doMountTurnsBack = all {
+    qState.qTurn == FoesTurn,
+    nothingIsOwed,
+    qState.qPair.mount.beast,
+    goesOn(
+      afterMountTurnsBack(qState.qPair, LARGE, STEED_SPEED_FEET),
+      FoesTurn,
+      qState.qFoeActed,
+    ),
   }
 
   action doMountDropsProne = all {
@@ -308,6 +336,8 @@ module battleRuntimeMountedCombatMbt {
     doBecomeMistyCloud,
     doEnclose,
     doEndEnclosure,
+    doMountBecomesBeast,
+    doMountTurnsBack,
     doTeleportAlong,
     doReadyMovement,
     doReleaseMovement,

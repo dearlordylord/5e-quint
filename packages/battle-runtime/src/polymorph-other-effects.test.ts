@@ -4,7 +4,6 @@
 // other spells, holds, features, and creatures that come and go. ASSUMPTIONS.md
 // A221.
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { Hp } from "@dnd/shared/types";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
@@ -17,6 +16,7 @@ import {
   begun,
   commandAct,
   openedPlay,
+  playedThrough,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import {
@@ -26,6 +26,9 @@ import {
   rageResource,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { offered } from "./mounted-combat.test-support.ts";
+import { creatureReturnedToTrueForm } from "./active-effect/assumed-form.ts";
+import { applyTemporaryHitPoints } from "./battle-reducer/damage-apply.ts";
 import { heldCreaturesSharingDamage } from "./battle-reducer/monster-holds.ts";
 import { characterUnitProcedureBindings } from "./character-execution-queries.ts";
 import {
@@ -70,6 +73,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   characterCreature,
+  requireHole,
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -83,7 +87,9 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
+const DEER = "stat_block_deer";
 const DIRE_WOLF = "stat_block_dire_wolf";
+const GIANT_CRAB = "stat_block_giant_crab";
 const RAT = "stat_block_rat";
 
 const reopened = (session: BattleRuntimeSession) =>
@@ -143,6 +149,17 @@ describe("a creature that leaves the battle", () => {
     expect(formOf(left)).toBeNull();
     expect(creatureOf(left)).toMatchObject({ hp: 40, tempHp: 0 });
     expect(creatureOf(left).trueForm).toBeUndefined();
+    expect(reopened(left)).toBe(true);
+  });
+
+  test("takes along the grapple of a Beast's own attack", () => {
+    const battle = polymorphBattle({ extraTargetIds: [polymorphBystanderId] });
+    const crab = untilTurnOf(polymorphed(battle, GIANT_CRAB), spellTargetId);
+    const holding = settled(hitWith(crab, polymorphBystanderId, [[1]]));
+    expect(holding.state.grapples).toHaveLength(1);
+    const left = without(holding, spellCasterId);
+    expect(formOf(left)).toBeNull();
+    expect(left.state.grapples).toEqual([]);
     expect(reopened(left)).toBe(true);
   });
 
@@ -488,20 +505,65 @@ test("a Beast isn't offered a grapple, as in Wild Shape", () => {
   expect(offersGrapple(wolf)).toBe(false);
 });
 
-test("Temporary Hit Points gained as a Beast stay when the spell ends", () => {
-  const wolf = polymorphed(polymorphBattle(), DIRE_WOLF);
-  const more = withCombatants(wolf, (state) => ({
-    ...state,
-    combatants: new Map(state.combatants).set(spellTargetId, {
-      ...creatureOf(wolf),
-      tempHp: Hp(30),
-    }),
-  }));
-  const later = untilTurnOf(more, spellCasterId);
-  const back = acted(later, commandAct(openedPlay(later), "endConcentration"));
-  expect(formOf(back)).toBeNull();
-  expect(creatureOf(back)).toMatchObject({ hp: 40, tempHp: 30 });
-});
+// Heroism gives a caster of level 1 with this ability 3 at the start of a turn.
+test.each([
+  ["more than the form's", RAT, 1],
+  ["as many as the form's", "stat_block_jackal", 3],
+  ["fewer than the form's", DEER, 4],
+])(
+  "Temporary Hit Points that replace the form's stay when the spell ends: %s",
+  (_name, form, formHas) => {
+    const battle = polymorphBattle({
+      extraTargetIds: [polymorphBystanderId],
+      extraTargetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord("heroism")],
+        spellSlots: [{ spellLevel: 1, count: 1 }],
+      }),
+    });
+    const beast = untilTurnOf(polymorphed(battle, form), polymorphBystanderId);
+    const heroic = settled(
+      playedThrough(
+        openedPlay(beast),
+        spellAct({ session: beast, spellId: "heroism" }),
+        (hole) =>
+          knownWillingSpellTargetFill(
+            requireHole([hole], "targetChoice"),
+            "heroism",
+            polymorphBystanderId,
+            spellTargetId,
+          ),
+      ),
+    );
+    const casters = openedPlay(untilTurnOf(heroic, spellCasterId));
+    expect(creatureOf(casters.session)).toMatchObject({ tempHp: formHas });
+    const asked = begun(casters, offered(casters, "endTurn"));
+    const { kind, holeId } = askedHole(asked, "temporaryHitPointChoice");
+    const chosen = settled(
+      answered(asked, { kind, holeId, value: "replaceWithGranted" }),
+    );
+    expect(formOf(chosen)).toBe(form);
+    const later = untilTurnOf(chosen, spellCasterId);
+    const back = acted(
+      later,
+      commandAct(openedPlay(later), "endConcentration"),
+    );
+    expect(formOf(back)).toBeNull();
+    expect(creatureOf(back)).toMatchObject({ hp: 40, tempHp: 3 });
+  },
+);
+
+test.each([
+  ["more", 10, 10],
+  ["fewer", 1, 0],
+])(
+  "a gift of %s Temporary Hit Points than the form's, which nobody is asked about",
+  (_name, amount, left) => {
+    const deer = polymorphed(polymorphBattle(), DEER);
+    const gifted = applyTemporaryHitPoints(creatureOf(deer), amount);
+    expect(gifted.tempHp).toBe(Math.max(4, amount));
+    expect(creatureReturnedToTrueForm(gifted).tempHp).toBe(left);
+  },
+);
 
 describe("the hit that ends the form", () => {
   const armed = { attack: zeroAbilityWeaponAttack("weapon_longsword") };

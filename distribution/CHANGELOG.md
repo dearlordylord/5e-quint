@@ -20,6 +20,13 @@
   effect `reduce_speed_to_zero`, a condition's `duration` can be
   `start_of_source_next_turn`, and a named Multiattack's `count` can be
   `half_spell_level`, with `anyOf` for a choice of attacks.
+- Potion of Gaseous Form runs in battle. A character that owns it can drink it or
+  administer it with a Bonus Action. The creature has the effect of the Gaseous
+  Form spell for an hour without Concentration, and ends it with a Bonus Action:
+  the new `runtimeCommand` command `endMistCloudFormWithBonusAction`, offered next
+  to the `endMistCloudForm` Magic action, which ends only a casting's form.
+  `end_misty_form` runs both. A creature kept from shape-shifting isn't among the
+  potion's recipients, and Dispel Magic doesn't end what the potion gave.
 - The GM can give a character a magic item over MCP: the operation
   `giveMagicItem` with the result `magicItemGiven`, and the ChatGPT tool
   `give_magic_item`. It takes every published magic item except ammunition,
@@ -129,9 +136,9 @@
   ASSUMPTIONS A221. A character needs the Stat Blocks to choose from: pass
   `statBlockCatalog` with its sheet, or `shapeShiftStatBlocks` with its battle
   entry, or the spell isn't offered. Not covered yet: Readying it, casting it from
-  a Stat Block or a Wand of Polymorph, a grapple by the Beast, a later action of a
-  spell that the creature cast before, and Antimagic Field, which the table
-  settles.
+  a Stat Block or a Wand of Polymorph, a grapple by the Beast, a later attack with
+  a spell that the creature cast before, riding a steed that is a Beast, and
+  Antimagic Field, which the table settles.
 - Breaking: `BattleState` can hold `shapeShiftForms`, a creature can hold
   `trueForm`, and a Stat Block creature's `mechanics` gains `challengeRating`, so
   battles saved before this change no longer open.

@@ -101,6 +101,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 - **Dimension Door:** Whoever it brings, the caster or the creature with it, arrives in a space of its own. A rider or a steed that goes along is parted from the other without a saving throw, also when the rider brings its own steed.
 - **Carried by a Monk:** A creature that a Monk moves with it by Step of the Wind (Heightened Focus) is willing. A rider that is carried is off its steed without a saving throw, and a steed that is carried takes its rider along.
 - **Misty cloud:** While Gaseous Form makes the steed or the rider a misty cloud, the steed can't carry it: the rider is off without a saving throw, and can't mount.
+- **Polymorph:** A steed that Polymorph makes a Beast carries nobody, whatever its size: the rider is off without a saving throw, and can't mount (A221).
 - **Resilient Sphere:** A sphere around the steed or the rider encloses that one creature, so it parts them: the rider is off without a saving throw, and can't mount.
 - **Blink and Banishment:** A rider that vanishes from the battlefield leaves its steed behind, without a saving throw, and is on foot when it returns. The steed's place comes after the roll that Blink makes at the end of its rider's turn, so the steed then takes its ordinary turn, unless it has moved or acted on its rider's.
 - **Areas:** When the steed moves through an area that deals damage for the distance a creature travels, such as Spike Growth, the steed takes it and its rider, carried above the ground, doesn't.

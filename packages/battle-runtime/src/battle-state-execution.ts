@@ -6336,11 +6336,8 @@ export type BattleCreatureTrueForm = Pick<
   BattleCreatureStateCommon,
   "origin" | "armorClass" | "size" | "ammunitionStocks" | "inLights"
 > & {
-  /**
-   * How many of its Temporary Hit Points came with the form and vanish with it.
-   * Null once the creature holds others instead.
-   */
-  readonly formTemporaryHitPoints: Hp | null;
+  /** Whether its Temporary Hit Points came with the form and vanish with it. */
+  readonly formGaveTemporaryHitPoints: boolean;
 };
 
 /** A Beast that a spell can turn a creature into, ready for any creature to take. */
@@ -6556,7 +6553,10 @@ export type BattleActSource = {
 export type BattleActForm = {
   /** The creature that the spell put in the form. */
   readonly creatureId: CombatantId;
-  readonly statistics: Omit<BattleCreatureTrueForm, "formTemporaryHitPoints">;
+  readonly statistics: Omit<
+    BattleCreatureTrueForm,
+    "formGaveTemporaryHitPoints"
+  >;
   readonly effect: Extract<
     BattleActiveEffect,
     { readonly kind: "spellShapeShiftedForm" }
@@ -12719,6 +12719,16 @@ export type EndMistCloudFormBattleResolutionInput =
     Extract<
       BattleSubject,
       { readonly tag: "action"; readonly action: "endMistCloudForm" }
+    >
+  >;
+export type EndMistCloudFormWithBonusActionBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      {
+        readonly tag: "runtimeCommand";
+        readonly command: "endMistCloudFormWithBonusAction";
+      }
     >
   >;
 export type RollEnclosingBarrierBattleResolutionInput =

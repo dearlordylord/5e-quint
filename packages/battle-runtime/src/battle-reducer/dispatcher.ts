@@ -10,7 +10,10 @@ import {
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
 import { mistCloudFormSubjectIssue } from "./mist-cloud-form.ts";
-import { resolveEndMistCloudForm } from "./mist-cloud-form-action.ts";
+import {
+  resolveEndMistCloudForm,
+  resolveEndMistCloudFormWithBonusAction,
+} from "./mist-cloud-form-action.ts";
 import {
   enclosingBarrierFillIssue,
   enclosingBarrierSubjectIssue,
@@ -362,7 +365,8 @@ type ResolveBattleSubjectInternalOptions = {
 
 type OwnEffectEndingCommandSubject =
   | Parameters<typeof resolveEndConcentrationCommand>[0]["subject"]
-  | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"];
+  | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"]
+  | Parameters<typeof resolveEndMistCloudFormWithBonusAction>[0]["subject"];
 
 /**
  * The fills whose modifiers a cast records for its casting: a weapon attack's
@@ -375,14 +379,18 @@ function spellOwnDamageRollFills(
   return fills.filter((fill) => !answersWeaponAttackDamageRollHole(fill));
 }
 
-/** A creature ending its own Concentration or ongoing feature, with no action. */
+/**
+ * A creature ending its own Concentration or ongoing feature with no action, or
+ * the form a potion gave it with a Bonus Action.
+ */
 function isOwnEffectEndingCommandSubject(
   subject: BattleSubject,
 ): subject is OwnEffectEndingCommandSubject {
   return (
     subject.tag === "runtimeCommand" &&
     (subject.command === "endConcentration" ||
-      subject.command === "endOngoingFeature")
+      subject.command === "endOngoingFeature" ||
+      subject.command === "endMistCloudFormWithBonusAction")
   );
 }
 
@@ -429,6 +437,9 @@ function resolveOwnEffectEndingCommand(
     ),
     Match.when({ command: "endOngoingFeature" }, (endOngoingFeature) =>
       resolveEndOngoingFeatureCommand({ ...input, subject: endOngoingFeature }),
+    ),
+    Match.when({ command: "endMistCloudFormWithBonusAction" }, (endForm) =>
+      resolveEndMistCloudFormWithBonusAction({ ...input, subject: endForm }),
     ),
     Match.exhaustive,
   );

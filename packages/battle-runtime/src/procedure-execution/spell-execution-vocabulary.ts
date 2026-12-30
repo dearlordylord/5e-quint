@@ -28,7 +28,7 @@ import type {
   BattleActiveEffect,
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
-  MistCloudFormEffect,
+  MistCloudFormOfCasting,
   SpellConditionEscape,
   SpellDemiplaneTransport,
   SpellTurnStartDamage,
@@ -498,12 +498,17 @@ export type UnhinderedMovementEffectTemplates = {
   >;
 };
 
-type WhileMistCloudForm = Pick<MistCloudFormEffect, "expiresAt">;
+type WhileMistCloudForm = {
+  readonly expiresAt: Extract<
+    MistCloudFormOfCasting["expiresAt"],
+    { readonly kind: "concentration" }
+  >;
+};
 
 /** What each target of a spell that turns it into a misty cloud gets. */
 export type MistCloudFormEffectTemplates = {
   readonly form: BattleSpellActiveEffectTemplate<
-    Omit<MistCloudFormEffect, "sourceSpellLevel">
+    Omit<MistCloudFormOfCasting, "sourceSpellLevel">
   >;
   readonly flySpeed: BattleSpellActiveEffectTemplate<
     Extract<
