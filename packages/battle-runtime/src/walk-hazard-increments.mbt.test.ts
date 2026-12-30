@@ -27,7 +27,11 @@ import {
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { commandOffered, E } from "./walk-hazard.test-support.ts";
+import {
+  awayFromTheSource,
+  commandOffered,
+  E,
+} from "./walk-hazard.test-support.ts";
 import {
   A,
   B,
@@ -220,10 +224,7 @@ function createDriver() {
         ...fill,
         value: {
           ...fill.value,
-          compelledFlee: {
-            kind: "compelledFleeFastestAvailableRouteAwayFromSource",
-            canGoNoFarther: true,
-          },
+          ...awayFromTheSource(t()),
         },
       });
     },

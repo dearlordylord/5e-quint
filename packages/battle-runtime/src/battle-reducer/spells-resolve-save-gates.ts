@@ -180,6 +180,7 @@ import {
   type BattleFill,
   type BattleOrdinaryHole,
   type BattleHoleId,
+  type BattleMovementBeforeAfterDamage,
   type BattleObjectDamageOutcome,
   type BattleCompelledBehaviorOption,
   type BattleObjectIgnitionOutcome,
@@ -2866,36 +2867,49 @@ function resolveFailedSaveForcedReactionMovement(input: {
     handledInterruptTrigger: input.handledInterruptTrigger,
   });
   if (reactionWindow !== null) return reactionWindow;
-  const admittedMovement = {
-    ...parsedMovement.movement,
-    completion: { kind: "afterDamageSequence" as const, ...damageBefore },
-  };
-  const walked = resolveMoveAfterMovement({
+  return resolveWalkAfterSpellDamage({
     state: stateAfterReactionSpend,
     subject: input.subject,
-    movement: admittedMovement,
+    movement: {
+      ...parsedMovement.movement,
+      completion: { kind: "afterDamageSequence", ...damageBefore },
+    },
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
+}
+
+/**
+ * The walk that the spell sends its target on. The spell is cast by now, so the
+ * walk asks its questions by itself.
+ */
+function resolveWalkAfterSpellDamage({
+  handledInterruptTrigger,
+  ...walk
+}: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly movement: BattleMovementBeforeAfterDamage;
+  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+}): BattleResolutionResult {
+  const walked = resolveMoveAfterMovement({
+    ...walk,
     remainingFills: [],
     moveDamageRoute: MoveDamageRoute.native,
   });
-  // The spell is cast by now, so the walk asks its questions by itself.
-  return asksOfPausedWalk(walked)
-    ? {
-        ...walked,
-        state: {
-          ...walked.state,
-          subjectResolutionPhase: {
-            kind: "subjectContinuation",
-            subject: walked.frontier.replaySubject,
-            ...optionalProperty(
-              "handledInterruptTrigger",
-              input.handledInterruptTrigger,
-            ),
-            admittedMovement,
-          },
-        },
-        checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
-      }
-    : walked;
+  if (!asksOfPausedWalk(walked)) return walked;
+  return {
+    ...walked,
+    state: {
+      ...walked.state,
+      subjectResolutionPhase: {
+        kind: "subjectContinuation",
+        subject: walked.frontier.replaySubject,
+        ...optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
+        admittedMovement: walk.movement,
+      },
+    },
+    checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+  };
 }
 
 export function resolveSaveGateConditionSpellAct(input: {

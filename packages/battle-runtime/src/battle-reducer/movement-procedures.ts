@@ -1464,17 +1464,6 @@ function checkAreaMovementDistanceDamage(input: {
   };
 }
 
-type MovementEffectsAfterMovementResult =
-  | {
-      readonly tag: "resolved";
-      readonly state: BattleState;
-      readonly remainingFills: readonly BattleFill[];
-      readonly damageResults: readonly BattleDamageResult[];
-      /** The movement as far as it was made. */
-      readonly movement: BattleResolvedMovement;
-    }
-  | Extract<BattleResolutionResult, { readonly tag: "invalid" | "needsHoles" }>;
-
 /** The first fill for each hole that no earlier damage has consumed. */
 function unconsumedMovementFills<Fill extends BattleFill>(
   fills: readonly Fill[],
@@ -1764,38 +1753,6 @@ function walkToNextDamage(
   }
 }
 
-/** The effects of a movement whose damage lets nobody react. */
-export function resolveMovementEffectsAfterMovement(
-  input: MovementEffectsInput,
-): MovementEffectsAfterMovementResult {
-  const consumedFills = new Set<BattleFill>();
-  const damageResults: BattleDamageResult[] = [];
-  const { state, movement } = input;
-  let position: MovementPosition = { state, movement, owedHurts: [] };
-  for (;;) {
-    const progress = walkToNextDamage(input, position, consumedFills);
-    if (progress.tag === "needsHoles" || progress.tag === "invalid")
-      return progress;
-    if (progress.tag === "over")
-      return finishMovementDamage({
-        state: input.state,
-        nextState: progress.state,
-        movement: progress.movement,
-        extraFills: input.extraFills,
-        consumedFills,
-        damageResults,
-      });
-    const applied = progress.damage.apply();
-    if (applied.damageResult !== undefined)
-      damageResults.push(applied.damageResult);
-    position = {
-      state: applied.state,
-      movement: progress.movement,
-      owedHurts: progress.owedHurts,
-    };
-  }
-}
-
 /** One damage of the movement with all its answers, or the next question. */
 function answeredMovementDamage(
   input: MovementEffectsInput,
@@ -1963,30 +1920,6 @@ function repeatedFillIssue(
     : undefined;
 }
 
-function finishMovementDamage(input: {
-  readonly state: BattleState;
-  readonly nextState: BattleState;
-  readonly movement: BattleResolvedMovement;
-  readonly extraFills: readonly BattleFill[];
-  readonly consumedFills: ReadonlySet<BattleFill>;
-  readonly damageResults: readonly BattleDamageResult[];
-}): MovementEffectsAfterMovementResult {
-  const remainingFills = fillsLeftOver(input.extraFills, input.consumedFills);
-  const issue = repeatedFillIssue(
-    input.state,
-    remainingFills,
-    input.consumedFills,
-  );
-  if (issue !== undefined) return issue;
-  return {
-    tag: "resolved",
-    state: input.nextState,
-    movement: input.movement,
-    remainingFills,
-    damageResults: input.damageResults,
-  };
-}
-
 type Walk = Extract<
   BattleInterruptedProcedure,
   { readonly kind: "movement" }
@@ -2034,6 +1967,7 @@ export function resolveMoveAfterMovement({
   const callee = moveDamageRoute.selected?.callee;
   const move = { ...started, state: before ?? started.state };
   const { walk, completion } = walkAndItsCompletion(move.movement);
+  const finish = afterWalk ?? endWithTheWalk(move.subject);
   const input = { ...move, movement: walk, extraFills: move.remainingFills };
   const consumedFills = new Set<BattleFill>();
   const goOnFrom = (
@@ -2048,19 +1982,13 @@ export function resolveMoveAfterMovement({
     if (progress.tag === "over")
       return (
         repeatedFillIssue(move.state, remainingFills, consumedFills) ??
-        (afterWalk === undefined
-          ? endedMoveResult(
-              { ...move, movement, remainingFills },
-              progress.state,
-              completion,
-            )
-          : afterWalk({
-              before: move.state,
-              state: progress.state,
-              movement,
-              completion,
-              remainingFills,
-            }))
+        finish({
+          before: move.state,
+          state: progress.state,
+          movement,
+          completion,
+          remainingFills,
+        })
       );
     const respond = ({
       state,
@@ -2123,64 +2051,57 @@ function walkWithCompletion(
   );
 }
 
-/** The end of a walk, with what the walk itself kept to come after it. */
-function endedMoveResult(
-  { state: initial, subject, movement, remainingFills }: MoveAfterMovement,
-  state: BattleState,
-  completion: WalkCompletion | undefined,
-): BattleResolutionResult {
-  const walked = settledMoveResult({
-    state: initial,
-    movementEffects: { state, movement, remainingFills },
-  });
-  if (
-    walked.tag !== "resolved" ||
-    completion === undefined ||
-    completion.kind === "compelledApproach"
-  )
-    return walked;
-  if (completion.kind === "afterDamageSequence") {
-    const { kind: _afterTheWalk, ...damageBefore } = completion;
-    return openAfterDamageSequenceInterruptWindow({
-      ...damageBefore,
-      state: walked.state,
-      subject,
-      ...optionalProperty("completedMovement", walked.movements?.[0]),
-      handledInterruptTrigger: undefined,
+/** The end of a step that is over with its walk and what the walk itself kept. */
+const endWithTheWalk =
+  (subject: BattleSubject): AfterWalk =>
+  ({ before, state, movement, completion, remainingFills }) => {
+    const walked = settledMoveResult({
+      state: before,
+      movementEffects: { state, movement, remainingFills },
     });
-  }
-  const healed = finishBonusActionHealingMovement(
-    walked.state,
-    subject,
-    completion,
-  );
-  return healed.tag === "resolved"
-    ? { ...healed, ...optionalProperty("movements", walked.movements) }
-    : healed;
-}
+    if (
+      walked.tag !== "resolved" ||
+      completion === undefined ||
+      completion.kind === "compelledApproach"
+    )
+      return walked;
+    if (completion.kind === "afterDamageSequence") {
+      const { kind: _afterTheWalk, ...damageBefore } = completion;
+      return openAfterDamageSequenceInterruptWindow({
+        ...damageBefore,
+        state: walked.state,
+        subject,
+        ...optionalProperty("completedMovement", walked.movements?.[0]),
+        handledInterruptTrigger: undefined,
+      });
+    }
+    const healed = finishBonusActionHealingMovement(
+      walked.state,
+      subject,
+      completion,
+    );
+    return healed.tag === "resolved"
+      ? { ...healed, ...optionalProperty("movements", walked.movements) }
+      : healed;
+  };
 
 /** The end of a walk whose rest a Reaction on the way left impossible. */
 export function resolveMoveCutShort({
   afterWalk,
-  ...move
+  state,
+  subject,
+  movement,
 }: Omit<MoveAfterMovement, "remainingFills" | "before"> & {
   readonly afterWalk: AfterWalk | undefined;
 }): BattleResolutionResult {
-  const { state } = move;
-  const { walk, completion } = walkAndItsCompletion(move.movement);
-  return afterWalk === undefined
-    ? endedMoveResult(
-        { ...move, movement: walk, remainingFills: [] },
-        state,
-        completion,
-      )
-    : afterWalk({
-        before: state,
-        state,
-        movement: walk,
-        completion,
-        remainingFills: [],
-      });
+  const { walk, completion } = walkAndItsCompletion(movement);
+  return (afterWalk ?? endWithTheWalk(subject))({
+    before: state,
+    state,
+    movement: walk,
+    completion,
+    remainingFills: [],
+  });
 }
 
 /**
@@ -2434,7 +2355,7 @@ function singleSourcedMovementDamageEvent(
 export function settledMoveResult(input: {
   readonly state: BattleState;
   readonly movementEffects: Pick<
-    Extract<MovementEffectsAfterMovementResult, { readonly tag: "resolved" }>,
+    EndedWalk,
     "state" | "remainingFills" | "movement"
   >;
 }): BattleResolutionResult {

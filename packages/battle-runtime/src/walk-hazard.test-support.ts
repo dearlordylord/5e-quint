@@ -4,11 +4,12 @@ import { movementFeet } from "@dnd/shared/types";
 import { expect } from "vitest";
 import {
   battleId,
-  heightenedStepOfTheWindCarryFillsForTest,
   monksFocusResource,
   movementFill,
   startBattleSessionRight,
   supportedBattleUnitRef,
+  targetFill,
+  unitFeatureDecisionFill,
   testMovementPath,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -27,9 +28,15 @@ import {
   battleAreaId,
   battleTablePositionId,
   combatantId,
+  type BattleLineDirectionId,
   type CombatantId,
 } from "./identity.ts";
-import { spikeGrowthAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  executeCompelledApproachMovementFill,
+  executeCompelledFleeMovementFill,
+  executeDirectedMoveMovementFill,
+  spikeGrowthAreaFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 export const E = combatantId("E");
@@ -249,13 +256,9 @@ export const carriesB = (
     )?.subject;
   if (wind?.tag !== "monkFocusOption")
     throw new Error("Expected the Step of the Wind.");
-  t.begin(
-    wind,
-    ...heightenedStepOfTheWindCarryFillsForTest(
-      { state: t.state(), subject: wind },
-      B,
-    ),
-  );
+  t.begin(wind);
+  t.answer(unitFeatureDecisionFill(t.hole("unitFeatureDecision"), "use"));
+  t.answer(targetFill(t.hole("targetChoice"), B));
   t.begin(moveOf(A));
   const [source, ...more] = crossing(t, areas.carried).sources;
   if (source === undefined) throw new Error("Expected the spikes.");
@@ -295,4 +298,30 @@ export const casterOf = (spellId: string, spellLevel: 3 | 4): Traits => ({
     preparedSpells: [spellRecord(spellId)],
     spellSlots: [{ spellLevel, count: 1 }],
   }),
+});
+
+/** What the table says of a route beside its feet, as its question asks it. */
+export const awayFromTheSource = (t: HuntTable) => ({
+  compelledFlee: executeCompelledFleeMovementFill(t.hole("movement"), {
+    distanceFeet: 5,
+    canGoNoFarther: true,
+    provokedOpportunityAttacks: [],
+  }).value.compelledFlee,
+});
+export const towardTheSource = (t: HuntTable, comesBeside: boolean) => ({
+  compelledApproach: executeCompelledApproachMovementFill(t.hole("movement"), {
+    distanceFeet: 5,
+    movedWithinFiveFeetOfCaster: comesBeside,
+    provokedOpportunityAttacks: [],
+  }).value.compelledApproach,
+});
+export const inTheDirection = (
+  t: HuntTable,
+  directionId: BattleLineDirectionId,
+) => ({
+  directedMove: executeDirectedMoveMovementFill(t.hole("movement"), {
+    distanceFeet: 5,
+    directionId,
+    provokedOpportunityAttacks: [],
+  }).value.directedMove,
 });

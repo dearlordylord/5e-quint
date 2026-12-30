@@ -432,9 +432,9 @@ export function huntTable(
     answer,
     refusal,
     session: () => session,
-    /** The act that waits for an answer, as a save keeps it. */
+    /** The battle with the act that waits for an answer, as a save keeps it. */
     pending: () => {
-      if (transaction === null) throw new Error("Nothing waits.");
+      if (transaction === null) throw new Error("Nothing waits for an answer.");
       return { session, transaction };
     },
     state: () => session.state,

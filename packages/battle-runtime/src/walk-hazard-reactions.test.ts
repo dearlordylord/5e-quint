@@ -62,6 +62,9 @@ import {
 import { classLevel } from "./unit-profile-admission.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
+  awayFromTheSource,
+  inTheDirection,
+  towardTheSource,
   among,
   carriesB,
   casterOf,
@@ -275,20 +278,11 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     };
     const flees = (t: HuntTable, feet: number) => {
       t.begin(commandOffered(t, "executeCompelledFlee"));
-      goesOn(t, feet, {
-        compelledFlee: {
-          kind: "compelledFleeFastestAvailableRouteAwayFromSource",
-        },
-      });
+      goesOn(t, feet, awayFromTheSource(t));
     };
     const approaches = (t: HuntTable, feet: number, beside: boolean) => {
       t.begin(commandOffered(t, "executeCompelledApproach"));
-      goesOn(t, feet, {
-        compelledApproach: {
-          kind: "compelledApproachShortestDirectRouteTowardSource",
-          movedWithinFiveFeetOfSource: beside,
-        },
-      });
+      goesOn(t, feet, towardTheSource(t, beside));
     };
 
     test("Flee: C may answer each 5 feet, and then the turn ends", () => {
@@ -408,11 +402,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     };
     const flees = (t: HuntTable, feet: number) => {
       t.begin(commandOffered(t, "executeCompelledFlee"));
-      goesOn(t, feet, {
-        compelledFlee: {
-          kind: "compelledFleeFastestAvailableRouteAwayFromSource",
-        },
-      });
+      goesOn(t, feet, awayFromTheSource(t));
     };
 
     test("C may answer each 5 feet, and the turn goes on", () => {
@@ -521,11 +511,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     };
     const flees = (t: HuntTable, feet: number) => {
       t.begin(commandOffered(t, "executeCompelledFlee"));
-      goesOn(t, feet, {
-        compelledFlee: {
-          kind: "compelledFleeFastestAvailableRouteAwayFromSource",
-        },
-      });
+      goesOn(t, feet, awayFromTheSource(t));
     };
 
     test("the spikes free it, and it still finishes its route", () => {
@@ -583,12 +569,7 @@ describe.each(PLAYS)("%s", (_play, saved) => {
     };
     const goesNorth = (t: HuntTable, feet: number) => {
       t.begin(commandOffered(t, "executeDirectedMove"));
-      goesOn(t, feet, {
-        directedMove: {
-          kind: "directedMoveSafestRouteInDirection",
-          directionId: north,
-        },
-      });
+      goesOn(t, feet, inTheDirection(t, north));
     };
 
     test("C may answer each 5 feet, and then A saves", () => {
