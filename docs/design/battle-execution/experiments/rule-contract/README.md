@@ -14,6 +14,8 @@ Two prototypes each solved half of the problem. The [attack contract](../attack-
 
 "You can" names the creature that decides and the price. The rule never asks, pays, writes the world or states its place among other rules. Core does all of that.
 
+**Since then.** [A third consultation](consilium-3/README.md) decides to build on this contract only as a kernel without state, adds a sixth statement `can` for what a player may start, and replaces the overturn condition that this meets.
+
 ## Where the three agree
 
 - A rule is published data. Neither closures nor generators can be saved or written in Surface.
