@@ -26,7 +26,7 @@ import {
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
-import { linkedDefenseResistanceDamageShareSeparationFactsHole } from "./battle-reducer/linked-defense-damage-share.ts";
+import { fallingCreatureReactionRequestsField } from "./battle-reducer/falling-creature-reaction-requests.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
 import type { CombatantId } from "./identity.ts";
 import {
@@ -97,6 +97,17 @@ export const damageSourceFacts = (hole: BattleHole): Facts =>
         }),
       )
     : [];
+
+/** The two creatures of a linked effect stand 65 feet apart. */
+function farApart(
+  separationRequest: Extract<
+    HoleOf<"targetSpatialFacts">,
+    { readonly linkedEffectSeparation: unknown }
+  >["linkedEffectSeparation"],
+): Facts {
+  const { maxDistanceFeet: _limit, ...request } = separationRequest;
+  return [{ ...request, distanceFeet: movementFeet(65) }];
+}
 
 export function openTable(
   initial: BattleRuntimeSession,
@@ -297,39 +308,28 @@ export function openTable(
       !("linkedEffectSeparation" in hole)
     )
       return [];
-    const { maxDistanceFeet: _limit, ...fact } = (
-      hole as ReturnType<
-        typeof linkedDefenseResistanceDamageShareSeparationFactsHole
-      >
-    ).linkedEffectSeparation;
     return [
       {
         kind: "targetSpatialFacts",
         holeId: hole.holeId,
-        spatialFacts: [{ ...fact, distanceFeet: movementFeet(65) }],
+        spatialFacts: farApart(hole.linkedEffectSeparation),
       },
     ];
   };
   /** The table reports one fall, and every creature that somebody could catch. */
   function fall(who: CreatureId, falling: readonly CreatureId[]) {
-    const facts = [...session.context.characters].flatMap(
-      ([reactorId, { spellPresentationSources }]) =>
-        spellPresentationSources.flatMap(({ procedureRef }) => {
-          const invocation = invocationOf(reactorId, procedureRef);
-          return invocation?.spellId === "feather_fall" &&
-            invocation.tag === "spellSlot"
-            ? falling.map((creature) => ({
-                kind: "fallingCreatureMitigationTrigger" as const,
-                reactorId,
-                sourceProcedureRef: procedureRef,
-                witness: {
-                  kind: "visibleCreatureFalls" as const,
-                  fallingCreatureId: id(creature),
-                  distanceFeet: movementFeet(30),
-                },
-              }))
-            : [];
-        }),
+    const { fallingCreatureReactionRequests = [] } =
+      fallingCreatureReactionRequestsField(session.state, id(who));
+    const facts = fallingCreatureReactionRequests.flatMap(
+      ({ rangeFeet: _range, ...request }) =>
+        falling.map((creature) => ({
+          ...request,
+          witness: {
+            kind: "visibleCreatureFalls" as const,
+            fallingCreatureId: id(creature),
+            distanceFeet: movementFeet(30),
+          },
+        })),
     );
     const issue = take(
       settleCreatureFallsRuntimeTransaction({
@@ -368,13 +368,11 @@ export function openTable(
       return attackTargetFill(hole, id(by), id(at), undefined, [
         ...damageSourceFacts(hole),
         ...("unseen" in current && current.unseen === true
-          ? [
-              {
-                kind: "attackTargetCannotSeeAttacker" as const,
-                attackerId: id(by),
-                targetId: id(at),
-              },
-            ]
+          ? (hole.attack.factRequests ?? []).flatMap((request) =>
+              request.kind === "attackTargetCannotSeeAttacker"
+                ? [{ ...request, attackerId: id(by), targetId: id(at) }]
+                : [],
+            )
           : []),
       ]);
     }

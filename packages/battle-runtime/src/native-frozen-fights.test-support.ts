@@ -21,7 +21,6 @@ import {
   attackRollFill,
   attackTargetDistanceSpatialFact,
   battleId,
-  battleProcedureExecutionRefForSpellHoleForTest,
   combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
@@ -841,6 +840,10 @@ export function playFrozenFight(
           (step): step is ChoiceStep =>
             isChoice(step) && step.id === "featherFall.targets",
         );
+        const request =
+          "targetSpatialFactRequest" in hole
+            ? hole.targetSpatialFactRequest
+            : undefined;
         const caught = (found?.step.answer.split(", ") ?? []).map((who) =>
           combatantId(who),
         );
@@ -857,14 +860,10 @@ export function playFrozenFight(
             kind: "spellTargetList",
             holeId: hole.holeId,
             value: { targetIds: caught },
-            spatialFacts: caught.map((targetId) => ({
-              kind: "fallingCreatureTargetWithinRange" as const,
-              casterId: combatantId("wizard"),
-              targetId,
-              sourceProcedureRef:
-                battleProcedureExecutionRefForSpellHoleForTest(hole),
-              rangeFeet: movementFeet(60),
-            })),
+            spatialFacts:
+              request === undefined
+                ? []
+                : caught.map((targetId) => ({ ...request, targetId })),
           }),
         };
       }

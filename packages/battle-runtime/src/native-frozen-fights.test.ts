@@ -157,7 +157,11 @@ describe("control: one changed value turns the scene red", () => {
     const changed = withOneWrongValue(scene);
     const samples = [
       changed.find(({ what }) => what.startsWith("end ")),
-      changed.find(({ what }) => !what.startsWith("end ")),
+      changed.find(
+        ({ what }) =>
+          !what.startsWith("end ") &&
+          !known.has(NEVER_ASKED(what.split(" ")[0] ?? "")),
+      ),
     ].filter((sample) => sample !== undefined);
     expect(samples).not.toEqual([]);
     for (const sample of samples)
