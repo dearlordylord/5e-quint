@@ -469,6 +469,19 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
     },
   );
 
+  test.each(Object.entries(ORDERS))(
+    "Fireball, %s, asks no second save once the first fails (A229)",
+    (_order, caught) => {
+      const { asked, after } = played(fireball(caught, 100), caught, {
+        saves: [false],
+        endures: true,
+      });
+
+      expect(ofKind(asked, "concentrationSavingThrow")).toHaveLength(1);
+      expect(requireCombatant(after, orcId).concentration).toBeNull();
+    },
+  );
+
   test.each(inTurn)(
     "%s, %s, asks once when either would drop it to 0, for it endures once",
     (_name, _order, { damage, on }, caught) => {

@@ -123,8 +123,8 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     blessDie: if (isUnder(battle, creature, Bless)) AddsBlessDie else NoBlessDie,
   }
 
-  // rules-glossary.md:459: at 0 Hit Points the creature is Unconscious, and its
-  // Concentration ends without a save.
+  // playing-the-game.md:1229: at 0 Hit Points the creature is Unconscious, and
+  // rules-glossary.md:459 ends its Concentration without a save.
   pure def keepsConcentrationThrough(
     battle: ConcentrationBattle,
     creature: Creature,

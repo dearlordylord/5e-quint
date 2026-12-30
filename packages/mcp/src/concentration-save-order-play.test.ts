@@ -107,6 +107,16 @@ const SaveSchema = Schema.Struct({
   targetBonuses: Schema.Array(Schema.Unknown),
 });
 
+/** The Cleric's Bless adds 1d4 to the save. */
+const BlessDieSchema = Schema.Struct({
+  sourceCombatantId: Schema.Literal(CLERIC),
+  delta: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(4),
+    sign: Schema.Literal("+"),
+  }),
+});
+
 type Asked = { readonly saver: string; readonly blessDie: boolean };
 
 /** Saves as told, and notes each save as it is asked. */
@@ -119,7 +129,10 @@ const saves = (
       if (hole.kind !== "concentrationSavingThrow") return undefined;
       const { combatantId: saver, targetBonuses } =
         Schema.decodeUnknownSync(SaveSchema)(hole);
-      asked.push({ saver, blessDie: targetBonuses.length > 0 });
+      asked.push({
+        saver,
+        blessDie: targetBonuses.some(Schema.is(BlessDieSchema)),
+      });
       return {
         value: { succeeded: succeeds[saver] ?? true, withoutRoll: true },
       };
@@ -258,25 +271,63 @@ describe.each(SURFACES)(
             CancellationSchema,
           )((await table.call("read_battle_state", {})).json).operation.result;
           expect(actionCancellation).toEqual({ kind: "unavailable" });
+          const cancelled = await table.call("cancel_battle_action", {
+            expectedSelectionId: "battle-action-selection:3",
+          });
+          expect(cancelled.refused).toBe(true);
+          expect(cancelled.text).toContain(
+            "BATTLE_ACTION_CANCELLATION_UNAVAILABLE",
+          );
           const asked: Asked[] = [];
           const answers = saves({ [CLERIC]: false }, asked);
           const [clericSave] = holes;
           if (clericSave === undefined) throw new Error("Expected a save.");
-          await table.settle(
-            await table.answer(
-              open.operation.result.envelope.frontier.replaySubject,
-              {
-                kind: clericSave.kind,
-                holeId: clericSave.holeId,
-                ...answers(clericSave),
-              },
-            ),
-            [answers],
+          const clericFill = {
+            kind: clericSave.kind,
+            holeId: clericSave.holeId,
+            ...answers(clericSave),
+          };
+          const afterCleric = await table.answer(
+            open.operation.result.envelope.frontier.replaySubject,
+            clericFill,
           );
+          const twice = await table.tries(clericFill);
+          expect(twice.refused).toBe(true);
+          expect(twice.text).toContain(
+            "Battle fill does not match the current Hole frontier.",
+          );
+          await table.settle(afterCleric, [answers]);
           expect(asked).toEqual([
             { saver: CLERIC, blessDie: true },
             { saver: WIZARD, blessDie: false },
           ]);
+          await table.goesOn();
+        },
+      );
+    });
+
+    it("refuses a save of the Cleric that dropped to 0, and the battle goes on", async () => {
+      await Table.play(
+        surface,
+        createdBattle([CLERIC, WIZARD, SORCERER], { currentHp: { cleric: 5 } }),
+        async (table) => {
+          await expect(
+            fireballOnBoth(table, [dealsOrdinaryDamage]),
+          ).rejects.toThrow("Nobody answers");
+          const fallen = await table.tries({
+            kind: "concentrationSavingThrow",
+            holeId: `battle:concentration:saving-throw:${CLERIC}`,
+            value: { succeeded: true, withoutRoll: true },
+          });
+          expect(fallen.refused).toBe(true);
+          expect(fallen.text).toContain(
+            "Battle fill does not match the current Hole frontier.",
+          );
+          const asked: Asked[] = [];
+          await table.settle(await table.played("read_battle_state", {}), [
+            saves({}, asked),
+          ]);
+          expect(asked).toEqual([{ saver: WIZARD, blessDie: false }]);
           await table.goesOn();
         },
       );

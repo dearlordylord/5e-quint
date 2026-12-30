@@ -168,10 +168,17 @@ function concentrationSaves(play: BattlePlay): readonly ConcentrationHole[] {
   });
 }
 
+const isBlessDie = (bonus: ConcentrationHole["targetBonuses"][number]) =>
+  "sourceCombatantId" in bonus &&
+  bonus.sourceCombatantId === blessCaster &&
+  "delta" in bonus &&
+  JSON.stringify(bonus.delta) ===
+    JSON.stringify({ dice: 1, dieSize: 4, sign: "+" });
+
 const asked = (play: BattlePlay) =>
   concentrationSaves(play).map(({ combatantId: saver, targetBonuses }) => ({
     saver,
-    blessDie: targetBonuses.length > 0,
+    blessDie: targetBonuses.some(isBlessDie),
   }));
 
 function saveOf(play: BattlePlay, saver: CombatantId): ConcentrationHole {

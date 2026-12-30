@@ -214,7 +214,10 @@ import {
 } from "./spell-end-target-state.ts";
 import { battleStateWithoutSpellGrantedActionsEndedSince } from "./spell-granted-action-resource.ts";
 import { battleStateWithReconciledCurrentActorTurnConstraint } from "./save-gated-turn-constraint-turn-resources.ts";
-import { enemyZeroHitPointTemporaryHitPointsAwards } from "./enemy-zero-hit-point-temporary-hit-points.ts";
+import {
+  enemyZeroHitPointTemporaryHitPointsAwards,
+  enemyZeroHitPointTemporaryHitPointsProcedures,
+} from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import {
   concentrationSavingThrowFillThatStands,
   savingThrowOutcomesThatStand,
@@ -1086,13 +1089,7 @@ export function orderedConcentrationSavingThrowHoles(input: {
     failed: [],
     unanswered: [],
   };
-  const base = input.damages
-    .filter((damage) => concentrationEndsAtZeroHitPoints(input, damage))
-    .reduce(
-      (battle, { target }) =>
-        battleWithoutConcentration(battle, target.combatantId),
-      input.state,
-    );
+  const base = battleWithoutConcentrationOfTheDropped(input);
   for (const damage of input.damages) {
     for (const baseHole of concentrationHolesIn(base, damage)) {
       if (order.holes.some(({ holeId }) => holeId === baseHole.holeId))
@@ -1118,14 +1115,14 @@ function takeConcentrationSave(
   baseHole: BattleConcentrationSavingThrowHole,
 ): void {
   const saver = baseHole.combatantId;
+  if (order.failed.includes(saver)) return;
   const holeAfter = (ended: readonly CombatantId[]) =>
     concentrationHolesIn(
-      ended
-        .filter((id) => id !== saver)
-        .reduce(battleWithoutConcentration, base),
+      ended.reduce(battleWithoutConcentration, base),
       damage,
     ).find(({ holeId }) => holeId === baseHole.holeId);
-  const hole = holeAfter(order.failed) ?? baseHole;
+  const hole = holeAfter(order.failed);
+  if (hole === undefined) return;
   order.holes.push(hole);
   const fill = fills.find(({ holeId }) => holeId === hole.holeId);
   if (fill !== undefined) {
@@ -1133,41 +1130,71 @@ function takeConcentrationSave(
       order.failed.push(saver);
     return;
   }
-  if (
-    order.unanswered.every((id) => id === saver) ||
-    sameConcentrationSave(
-      hole,
-      holeAfter([...order.failed, ...order.unanswered]),
-    )
-  )
-    order.asked.push(hole);
+  if (saveIsAskedNow(order, saver, hole, holeAfter)) order.asked.push(hole);
   order.unanswered.push(saver);
 }
 
-function concentrationEndsAtZeroHitPoints(
-  input: {
-    readonly state: BattleState;
-    readonly damageDispositions: ReadonlyMap<
-      CombatantId,
-      BattleAttackDamageDisposition
-    >;
-  },
-  { target, damageAmount, damageTypes }: OrderedConcentrationDamage,
+/** No earlier save without an answer can change this save, alone or with all the others. */
+function saveIsAskedNow(
+  order: ConcentrationSaveOrder,
+  saver: CombatantId,
+  hole: BattleConcentrationSavingThrowHole,
+  holeAfter: (
+    ended: readonly CombatantId[],
+  ) => BattleConcentrationSavingThrowHole | undefined,
 ): boolean {
   return (
-    target.concentration !== null &&
-    damageAmount > 0 &&
-    resolveHpDamage({
+    !order.unanswered.includes(saver) &&
+    [...order.unanswered.map((id) => [id]), order.unanswered].every((ended) =>
+      sameConcentrationSave(hole, holeAfter([...order.failed, ...ended])),
+    )
+  );
+}
+
+/**
+ * The battle with the Concentration of each creature that the damage drops to
+ * 0 Hit Points ended. A creature that could gain Temporary Hit Points as an
+ * earlier creature drops keeps its save.
+ */
+function battleWithoutConcentrationOfTheDropped(input: {
+  readonly state: BattleState;
+  readonly damages: readonly OrderedConcentrationDamage[];
+  readonly damageDispositions: ReadonlyMap<
+    CombatantId,
+    BattleAttackDamageDisposition
+  >;
+}): BattleState {
+  let battle = input.state;
+  let earlierDrop = false;
+  for (const damage of input.damages) {
+    const { damaged, targetReducedToZeroHitPoints } = resolveHpDamage({
       state: input.state,
-      target,
-      damageAmount,
-      damageTypes,
+      target: damage.target,
+      damageAmount: damage.damageAmount,
+      damageTypes: damage.damageTypes,
       deathFailuresAtZeroHp: 1,
       ...optionalProperty(
         "damageDisposition",
-        input.damageDispositions.get(target.combatantId),
+        input.damageDispositions.get(damage.target.combatantId),
       ),
-    }).damaged.concentration === null
+    });
+    if (
+      damage.target.concentration !== null &&
+      damaged.concentration === null &&
+      !(earlierDrop && mayGainTemporaryHitPointsAsAnEnemyDrops(damage.target))
+    )
+      battle = battleWithoutConcentration(battle, damage.target.combatantId);
+    earlierDrop = earlierDrop || targetReducedToZeroHitPoints;
+  }
+  return battle;
+}
+
+function mayGainTemporaryHitPointsAsAnEnemyDrops(
+  creature: BattleCreatureState,
+): boolean {
+  return (
+    isCharacterBattleCreatureState(creature) &&
+    enemyZeroHitPointTemporaryHitPointsProcedures(creature).length > 0
   );
 }
 
