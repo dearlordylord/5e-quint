@@ -81,6 +81,8 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         expect(hitPointsOf(killed, CASTER)).toBe(0);
         expect(reactionIsAvailable(killed, SECOND_CASTER)).toBe(false);
         expect(reactionIsAvailable(killed, THIRD_CASTER)).toBe(true);
+        // The Sorcerer died on its turn, so the next creature's begins.
+        await table.act(({ summary }) => summary === "Use Start Turn.", []);
         await table.goesOn();
       },
     );
