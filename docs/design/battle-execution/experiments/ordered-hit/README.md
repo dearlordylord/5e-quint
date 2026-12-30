@@ -38,13 +38,13 @@ would make Topple available after death. Rediscovering every item at the point
 of use would lose Holy Aura's already-owed save. The trial captures the item at
 the outcome point and puts the liveness check in Topple's own procedure.
 
-| Misuse                       | What catches it and what remains possible                                                                                                                                                                                                                                                                                              |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC before Shield             | The shared attack reads AC by target identity again after the Reaction. A deliberately captured creature record still reports a hit despite AC 20. Both queries typecheck.                                                                                                                                                             |
-| HP before intervening damage | `heal` uses HP at the time of healing and produces 18 from 22 − 8 + 4. The earlier `update` accepted a closure that kept HP 22 and healed to 22. The effect update now excludes Hit Points.                                                                                                                                            |
-| Repeated damage              | `applyDamage` rejects another application with the same occurrence ID for both a hit and a retaliation. A second ID still admits another application.                                                                                                                                                                                  |
-| Choice from a different hit  | Brutal Strike's contribution is local to the attack generator. Trip is local to the current damage contribution and the turn records only Sneak Attack use. The same-turn and next-turn cases exercise those lifetimes. A rule can still capture values in its own closure and the scripted driver has no independent answer identity. |
-| Identical replacement        | Cleanup for E1 leaves E2 in place, and it clears the link when E1 still occupies it. The lookup requires the exact occurrence. This fixture relies on distinct IDs supplied by the caller and has no per-target binding lifecycle.                                                                                                     |
+| Misuse                       | What catches it and what remains possible                                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC before Shield             | The shared attack reads AC by target identity again after the Reaction. A deliberately captured creature record still reports a hit despite AC 20. Both queries typecheck.                                                                                                                                                                         |
+| HP before intervening damage | `heal` uses HP at the time of healing and produces 18 from 22 − 8 + 4. The earlier `update` accepted a closure that kept HP 22 and healed to 22. The effect update now excludes Hit Points.                                                                                                                                                        |
+| Repeated damage              | The [admission owner](../admitted-step-boundary/spark-admission/README.md) does not run a finished admission again. The trial returns to the maul from a save at every question and after it ends. Its 17 damage and the 5 damage of the retaliation each happen once. `applyDamage` itself checks no ID, so calling `run` again deals new damage. |
+| Choice from a different hit  | Brutal Strike's contribution is local to the attack generator. Trip is local to the current damage contribution and the turn records only Sneak Attack use. The same-turn and next-turn cases exercise those lifetimes. A rule can still capture values in its own closure and the scripted driver has no independent answer identity.             |
+| Identical replacement        | Cleanup for E1 leaves E2 in place, and it clears the link when E1 still occupies it. The lookup requires the exact occurrence. This fixture relies on distinct IDs supplied by the caller and has no per-target binding lifecycle.                                                                                                                 |
 
 The independent [synthetic damage rule](rules.ts) adds a named 2d8 pool. It
 uses one existing candidate field and needs one fixture registration. Neither
@@ -98,10 +98,10 @@ Rule code can call named damage and healing procedures, use sanctioned effect
 updates, and mark Sneak Attack use for the current turn. The fixture's rule
 hooks still omit a declaration of the effects their procedures may yield.
 
-The second Spark in the authority trial supplies a fresh ID for the same
-4-damage input and reduces the caster from 18 to 14 HP. The driver can reject
-an exact duplicate ID but cannot tell whether two caller-supplied IDs have the
-same cause. The trial grants rule code access to damage and healing amounts
+The second Spark in the authority trial is another application of the same
+4-damage input and reduces the caster from 18 to 14 HP. An ID is a label, so
+Core neither rejects an equal one nor treats a new one as a new cause. The
+admission owner decides what is a repeat. The trial grants rule code access to damage and healing amounts
 and assumes it runs trusted TypeScript. It covers the fixture HP and instant
 death calculation. Damage defenses, death save failures, and general damage
 responses to non-attack damage are outside this check.

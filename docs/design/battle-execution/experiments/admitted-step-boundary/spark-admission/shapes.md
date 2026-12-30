@@ -6,9 +6,9 @@ Three shapes were compared before implementation. They are type sketches. The [e
 
 ```ts
 type Battle = Readonly<{
-  world: World; // before the waiting admission, if there is one
+  world: World; // what the players see now
   settled: number; // admissions are numbered from 1 and settle in order
-  waiting?: { answers: readonly unknown[] };
+  waiting?: { from: World; answers: readonly unknown[] }; // where a rebuild starts
 }>;
 type Question = Readonly<{ admission: Admission; index: number; prompt: string }>;
 
@@ -42,6 +42,8 @@ This also separates equal payloads. Every rule must accept, forward and avoid re
 
 ## Choice
 
-A. It is the only one of the three where the author has nothing to name, forward or forge, and where a pause inside a response needs no special case. It removes the label check from Core and adds no check in its place. The save grows by one number and the accepted answers.
+A. It is the only one of the three where the author has nothing to name, forward or forge, and where a pause inside a response needs no special case. It removes the label check from Core and adds no check in its place. The save grows by one number, the accepted answers and, while an admission waits, the world it started from.
 
-The cost is that restoring a waiting admission executes its rules again on a discarded copy of the world. A rule that acts outside the fixture world would act again. The caller must also supply the same procedure, since a fixture procedure is a function and cannot be saved.
+The first version of A kept only that starting world, under the name `world`. While Spark waited for Rebuke, the save said 22 HP and the player saw 18. A refused answer then returned the 22. Naming both worlds removes the wrong reading. It also gives the owner something to compare a rebuild with.
+
+The cost is that restoring a waiting admission executes its rules again on a discarded copy of the world. A rule that acts outside the fixture world would act again. The caller must also supply the same procedure, since a fixture procedure is a function and cannot be saved. The owner stops a return that misses the owed question or reaches it in another visible position.

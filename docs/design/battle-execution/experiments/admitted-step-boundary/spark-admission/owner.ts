@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   play,
   type FixtureOptions,
@@ -8,26 +9,22 @@ import {
 declare const issued: unique symbol;
 export type Admission = number & { readonly [issued]: true };
 
-export type Question = Readonly<{
-  admission: Admission;
-  index: number;
-  prompt: string;
-}>;
+export type QuestionId = Readonly<{ admission: Admission; index: number }>;
+export type Question = QuestionId & Readonly<{ prompt: string }>;
 
-// While an admission waits, `world` is the one it was admitted to.
+type Waiting = Readonly<{ from: World; answers: readonly unknown[] }>;
+
+/** `world` is always what the players see, also while an admission waits. */
 export type Battle = Readonly<{
   world: World;
   settled: number;
-  waiting?: Readonly<{ answers: readonly unknown[] }>;
+  waiting?: Waiting;
 }>;
 
-type Turn<A> = Readonly<{ battle: Battle; world: World }> &
-  (
-    | { kind: "waiting"; admission: Admission; question: Question }
-    | { kind: "finished"; admission: Admission; result: A }
-    | { kind: "settled" }
-    | { kind: "refused" }
-  );
+type Played<A> = Readonly<{ battle: Battle; admission: Admission }> &
+  ({ kind: "waiting"; question: Question } | { kind: "finished"; result: A });
+type Unchanged<Kind> = Readonly<{ kind: Kind; battle: Battle }>;
+export type Turn<A> = Played<A> | Unchanged<"settled"> | Unchanged<"refused">;
 
 export function openBattle(world: World): Battle {
   return { world, settled: 0 };
@@ -39,19 +36,18 @@ function nextAdmission({ settled }: Battle) {
 
 function advance<A>(
   battle: Battle,
-  answers: readonly unknown[],
+  { from, answers }: Waiting,
   procedure: Procedure<A>,
   options?: FixtureOptions,
-): Turn<A> {
+): Played<A> {
   const admission = nextAdmission(battle);
-  const played = play(procedure, battle.world, answers, options);
+  const played = play(procedure, from, answers, options);
   const { world } = played;
   if (played.kind === "waiting") {
     const { prompt } = played;
     return {
       kind: "waiting",
-      battle: { ...battle, waiting: { answers } },
-      world,
+      battle: { ...battle, world, waiting: { from, answers } },
       admission,
       question: { admission, index: answers.length, prompt },
     };
@@ -59,10 +55,43 @@ function advance<A>(
   return {
     kind: "finished",
     battle: { world, settled: admission },
-    world,
     admission,
     result: played.result,
   };
+}
+
+// Labels may change between saves, so the losses recorded under them may too.
+function position(world: World): unknown {
+  return JSON.parse(JSON.stringify({ ...world, losses: undefined }));
+}
+
+/** Rebuilds a waiting admission up to its question, then adds any answer. */
+function resume<A>(
+  battle: Battle,
+  { from, answers }: Waiting,
+  added: readonly unknown[],
+  procedure: Procedure<A>,
+  options?: FixtureOptions,
+) {
+  let returned = false;
+  const played = advance(
+    battle,
+    { from, answers: [...answers, ...added] },
+    procedure,
+    {
+      ...options,
+      observeQuestion(prompt, world, index) {
+        if (index === answers.length)
+          returned = isDeepStrictEqual(position(world), position(battle.world));
+        options?.observeQuestion?.(prompt, world, index);
+      },
+    },
+  );
+  if (!returned)
+    throw new Error(
+      `Admission ${nextAdmission(battle)} did not return to its question`,
+    );
+  return played;
 }
 
 export function admit<A>(
@@ -71,7 +100,12 @@ export function admit<A>(
   options?: FixtureOptions,
 ) {
   if (battle.waiting) throw new Error("An earlier admission is still waiting");
-  return advance(battle, [], procedure, options);
+  return advance(
+    battle,
+    { from: battle.world, answers: [] },
+    procedure,
+    options,
+  );
 }
 
 export function revisit<A>(
@@ -79,27 +113,28 @@ export function revisit<A>(
   admission: Admission,
   procedure: Procedure<A>,
   options?: FixtureOptions,
-): Turn<A> {
-  if (admission <= battle.settled)
-    return { kind: "settled", battle, world: battle.world };
-  if (!battle.waiting || admission !== nextAdmission(battle))
+): Played<A> | Unchanged<"settled"> {
+  const { waiting, settled } = battle;
+  const last = waiting ? nextAdmission(battle) : settled;
+  if (!Number.isInteger(admission) || admission < 1 || admission > last)
     throw new Error(`Admission ${admission} was never issued`);
-  return advance(battle, battle.waiting.answers, procedure, options);
+  if (!waiting || admission <= settled) return { kind: "settled", battle };
+  return resume(battle, waiting, [], procedure, options);
 }
 
 export function answer<A>(
   battle: Battle,
-  { admission, index }: Question,
+  { admission, index }: QuestionId,
   value: unknown,
   procedure: Procedure<A>,
   options?: FixtureOptions,
-): Turn<A> {
+): Played<A> | Unchanged<"refused"> {
   const { waiting } = battle;
   if (
-    admission !== nextAdmission(battle) ||
     !waiting ||
+    admission !== nextAdmission(battle) ||
     index !== waiting.answers.length
   )
-    return { kind: "refused", battle, world: battle.world };
-  return advance(battle, [...waiting.answers, value], procedure, options);
+    return { kind: "refused", battle };
+  return resume(battle, waiting, [value], procedure, options);
 }

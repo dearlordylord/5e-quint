@@ -19,6 +19,7 @@ import {
   revisit,
   type Admission,
   type Battle,
+  type Turn,
 } from "./spark-admission/owner";
 
 const initial: World = {
@@ -71,7 +72,7 @@ function playWithSaves<A>(
   answers: readonly (readonly [prompt: string, value: unknown, hp: number])[],
   options: FixtureOptions = {},
 ) {
-  let turn = admit(start, procedure(), options);
+  let turn: Turn<A> = admit(start, procedure(), options);
   for (const [prompt, value, hp] of answers) {
     assert.equal(turn.kind, "waiting");
     turn = revisit(
@@ -82,7 +83,7 @@ function playWithSaves<A>(
     );
     assert.equal(turn.kind, "waiting");
     assert.equal(turn.question.prompt, prompt);
-    assert.equal(turn.world.creatures.target.hp, hp, `HP at ${prompt}`);
+    assert.equal(turn.battle.world.creatures.target.hp, hp, `HP at ${prompt}`);
     turn = answer(turn.battle, turn.question, value, procedure(), options);
   }
   assert.equal(turn.kind, "finished");
@@ -93,7 +94,7 @@ function settledSpark() {
   const { seen, options } = watch();
   const first = admit(openBattle(initial), applyDamage(spark), options);
   assert.equal(first.kind, "finished");
-  assert.equal(first.world.creatures.target.hp, 18);
+  assert.equal(first.battle.world.creatures.target.hp, 18);
   assert.deepEqual(seen, [sparkReceipt]);
   return { first, seen, options };
 }
@@ -106,7 +107,7 @@ function sameAdmissionNewLabel() {
     applyDamage(renamedSpark),
     options,
   );
-  assert.equal(again.world.creatures.target.hp, 18);
+  assert.equal(again.battle.world.creatures.target.hp, 18);
   assert.equal(again.kind, "settled");
   assert.equal(seen.length, 1, "notifications after the revisit");
 }
@@ -118,7 +119,7 @@ function newAdmissionSameLabel() {
       [`${shot.id} attack`, [8], 18],
       [`${shot.id} damage Cold`, [4], 18],
     ]);
-    assert.equal(second.world.creatures.target.hp, 14);
+    assert.equal(second.battle.world.creatures.target.hp, 14);
     assert.equal((second.result as Hit).total, 16);
   }
   // One uninterrupted run counts the notifications without a rebuilt prefix.
@@ -141,7 +142,7 @@ function newAdmissionSameLabel() {
     attack(sameLabelRay),
     options,
   );
-  assert.equal(hit.world.creatures.target.hp, 14);
+  assert.equal(hit.battle.world.creatures.target.hp, 14);
   assert.deepEqual(seen, [rayReceipt]);
 }
 
@@ -155,7 +156,7 @@ function pauseInsideResponse() {
   const offered = admit(openBattle(initial), applyDamage(spark), rules);
   assert.equal(offered.kind, "waiting");
   assert.equal(offered.question.prompt, "Spark Hellish Rebuke?");
-  assert.equal(offered.world.creatures.target.hp, 18);
+  assert.equal(offered.battle.world.creatures.target.hp, 18);
   assert.deepEqual(seen, [sparkReceipt]);
 
   const restored = revisit(
@@ -169,8 +170,8 @@ function pauseInsideResponse() {
     ...offered.question,
     prompt: "Sparkle Hellish Rebuke?",
   });
-  assert.deepEqual(restored.world, {
-    ...offered.world,
+  assert.deepEqual(restored.battle.world, {
+    ...offered.battle.world,
     losses: { Sparkle: 4 },
   });
   // Each run holds one application. This array lies outside the world, so the
@@ -187,7 +188,7 @@ function pauseInsideResponse() {
     ],
     rebuke,
   );
-  const { striker, target } = ended.world.creatures;
+  const { striker, target } = ended.battle.world.creatures;
   assert.equal(striker.hp, 16);
   assert.deepEqual(target, {
     ...initial.creatures.target,
@@ -219,20 +220,20 @@ function twoApplicationsInOneParent() {
     [sparkThenRay, mixed],
     [sparkTwice, twins],
   ] as const) {
-    assert.equal(ended.world.creatures.target.hp, 14);
-    assert.deepEqual(ended.world.losses, { Spark: 8 });
+    assert.equal(ended.battle.world.creatures.target.hp, 14);
+    assert.deepEqual(ended.battle.world.losses, { Spark: 8 });
     const again = revisit(
       throughSave(ended.battle),
       ended.admission,
       parent(),
       options,
     );
-    assert.equal(again.world.creatures.target.hp, 14);
+    assert.equal(again.battle.world.creatures.target.hp, 14);
   }
   assert.equal(seen.length, 2, "notifications after both revisits");
 
   seen.length = 0;
-  let turn = admit(openBattle(initial), sparkThenRay(), options);
+  let turn: Turn<void> = admit(openBattle(initial), sparkThenRay(), options);
   assert.equal(turn.kind, "waiting");
   assert.deepEqual(seen, [sparkReceipt]);
   turn = answer(turn.battle, turn.question, [8], sparkThenRay(), options);
@@ -240,7 +241,7 @@ function twoApplicationsInOneParent() {
   assert.deepEqual(seen, [sparkReceipt, sparkReceipt]);
   turn = answer(turn.battle, turn.question, [4], sparkThenRay(), options);
   assert.equal(turn.kind, "finished");
-  assert.equal(turn.world.creatures.target.hp, 14);
+  assert.equal(turn.battle.world.creatures.target.hp, 14);
   assert.deepEqual(seen, [
     sparkReceipt,
     sparkReceipt,
@@ -251,7 +252,11 @@ function twoApplicationsInOneParent() {
 
 function sameAnswerTwice() {
   const procedure = () => applyDamage(spark);
-  let turn = admit(openBattle(initial), procedure(), rebuke);
+  let turn: Turn<DamageResult> = admit(
+    openBattle(initial),
+    procedure(),
+    rebuke,
+  );
   for (const value of [true, true, [7, 5]]) {
     assert.equal(turn.kind, "waiting");
     const { question } = turn;
@@ -259,16 +264,15 @@ function sameAnswerTwice() {
     for (const battle of [accepted.battle, throughSave(accepted.battle)]) {
       const second = answer(battle, question, value, procedure(), rebuke);
       assert.equal(second.kind, "refused", `second ${question.prompt}`);
-      assert.deepEqual(second.battle, accepted.battle);
-      const { target } = second.world.creatures;
+      const { target } = second.battle.world.creatures;
       assert.equal(target.hp, 18, "HP shown with the refusal");
-      assert.deepEqual(second.world, accepted.world);
+      assert.deepEqual(second.battle, accepted.battle);
     }
     turn = accepted;
   }
   assert.equal(turn.kind, "finished");
-  assert.equal(turn.world.creatures.target.hp, 18);
-  assert.equal(turn.world.creatures.striker.hp, 16);
+  assert.equal(turn.battle.world.creatures.target.hp, 18);
+  assert.equal(turn.battle.world.creatures.striker.hp, 16);
 }
 
 function neverIssued() {
@@ -300,7 +304,7 @@ function olderStepWhileAnotherWaits() {
   );
   assert.equal(declined.kind, "finished");
   const waiting = sparkOffersRebuke(declined.battle);
-  assert.deepEqual(waiting.world.creatures, {
+  assert.deepEqual(waiting.battle.world.creatures, {
     ...initial.creatures,
     target: { ...initial.creatures.target, hp: 14, dead: false },
   });
@@ -313,10 +317,8 @@ function olderStepWhileAnotherWaits() {
   assert.throws(() => admit(saved, applyDamage(spark), rebuke), {
     message: "An earlier admission is still waiting",
   });
-  for (const turn of [late, again]) {
+  for (const turn of [late, again])
     assert.deepEqual(turn.battle, waiting.battle);
-    assert.deepEqual(turn.world, waiting.world);
-  }
   const owed = revisit(saved, waiting.admission, applyDamage(spark), rebuke);
   assert.equal(owed.kind, "waiting");
   assert.deepEqual(owed.question, waiting.question);
@@ -364,7 +366,7 @@ function differentProcedureOnReturn() {
   assert.deepEqual(saved, throughSave(offered.battle));
   const again = revisit(saved, offered.admission, applyDamage(spark), rebuke);
   assert.equal(again.kind, "waiting");
-  assert.equal(again.world.creatures.target.hp, 18);
+  assert.equal(again.battle.world.creatures.target.hp, 18);
 }
 
 function labelIsNotTheQuestion() {
@@ -389,7 +391,7 @@ function labelIsNotTheQuestion() {
     accepted.question.prompt,
     "Sparkle Hellish Rebuke save succeeds",
   );
-  assert.equal(accepted.world.creatures.target.hp, 18);
+  assert.equal(accepted.battle.world.creatures.target.hp, 18);
 }
 
 function pauseAfterAnEffectEnds() {
@@ -409,7 +411,7 @@ function pauseAfterAnEffectEnds() {
     ],
     { rules: [holyAura, ...rebuke.rules] },
   );
-  const { striker, target } = ended.world.creatures;
+  const { striker, target } = ended.battle.world.creatures;
   assert.equal(striker.hp, 22);
   assert.equal(target.hp, 18);
   assert.equal(target.aura, undefined);

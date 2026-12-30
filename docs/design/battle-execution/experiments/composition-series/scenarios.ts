@@ -6,7 +6,6 @@ import {
   resolveAttack,
   roll,
   roundDown,
-  run,
   update,
   yesNo,
 } from "../ordered-hit/core";
@@ -17,6 +16,11 @@ import type {
   Rules,
   World,
 } from "../ordered-hit/core";
+import {
+  admit,
+  openBattle,
+  revisit,
+} from "../admitted-step-boundary/spark-admission/owner";
 import { cunningStrikeTrip } from "../ordered-hit/cunning-strike-trip";
 import { firesBurn } from "../ordered-hit/fires-burn";
 import {
@@ -625,8 +629,12 @@ export function replayedSpark(distinct: boolean): Scenario {
     target: "target",
     amount: 4,
   };
-  const first = run(applyDamage(sparkle), world(), []);
-  const restored: World = JSON.parse(JSON.stringify(first.world));
+  const first = admit(openBattle(world()), applyDamage(sparkle));
+  const revisited = revisit(
+    JSON.parse(JSON.stringify(first.battle)),
+    first.admission,
+    applyDamage({ ...sparkle, id: "Spark renamed" }),
+  );
   const ray: Attack = {
     ...attack,
     id: "ray",
@@ -636,22 +644,24 @@ export function replayedSpark(distinct: boolean): Scenario {
     id: distinct ? "admission+attack" : "admission",
     owner: distinct ? "ordered-hit" : "fixture primitives",
     mechanics: distinct ? ["admission", "attack"] : ["admission"],
-    engaged: distinct ? ["attack"] : [],
+    engaged: distinct ? ["attack"] : ["admission"],
     registration: [],
-    world: restored,
+    world: revisited.battle.world,
     questions: distinct
       ? [
           ["ray attack", [8]],
           ["ray damage Ray", [4]],
         ]
       : [],
-    known: "author rename repeats damage after reload",
-    execute: () =>
-      distinct
-        ? resolveAttack(ray, [], () => undefined)
-        : applyDamage({ ...sparkle, id: "Spark renamed" }),
+    *execute() {
+      if (distinct) yield* resolveAttack(ray, [], () => undefined);
+    },
     verify(after, _result, equal) {
-      equal("initial Spark HP loss", first.world.creatures.target.hp, 18);
+      equal(
+        "initial Spark HP loss",
+        first.battle.world.creatures.target.hp,
+        18,
+      );
       if (distinct) {
         equal(
           "second independently invoked Ray",
@@ -666,6 +676,7 @@ export function replayedSpark(distinct: boolean): Scenario {
           18,
         );
       }
+      equal("revisited Spark", revisited.kind, "settled");
     },
   };
 }
