@@ -1,8 +1,17 @@
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  answered,
+  askedHole,
+  begun,
+  openedPlay,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-object-contact-damage
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HEAT_METAL_OBJECT_CONTACT_LIFECYCLE
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { Hp } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,6 +19,7 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
+  mbtPickSchemas,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
@@ -19,9 +29,8 @@ import {
 import {
   damageRollFillWithGroups,
   requireCombatant,
-  requireHole,
-  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { statBlockCatalog } from "./battle-runtime.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
@@ -30,6 +39,7 @@ import {
   spellAct,
   spellManufacturedMetalObjectTargetFill,
   spellObjectContactTargetsFill,
+  withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
@@ -59,6 +69,7 @@ const initialTargetHp = 40;
 type HeatMetalTurnRole = "caster" | "target";
 type HeatMetalLastResult =
   | "init"
+  | "targetWarded"
   | "castNoContact"
   | "castContactDamage"
   | "repeatBlocked"
@@ -70,6 +81,7 @@ const HEAT_METAL_OBJECT_CONTACT_SCENARIO_OUTCOME_BY_TAG: Readonly<
   Record<string, HeatMetalLastResult>
 > = {
   Init: "init",
+  TargetWarded: "targetWarded",
   CastNoContact: "castNoContact",
   CastContactDamage: "castContactDamage",
   RepeatBlocked: "repeatBlocked",
@@ -88,6 +100,10 @@ type HeatMetalObjectContactState = {
   readonly objectContactEffectActive: boolean;
   readonly casterConcentrating: boolean;
   readonly targetHp: number;
+  readonly targetWarded: boolean;
+  readonly wardUsedThisTurn: boolean;
+  readonly targetResistsFire: boolean;
+  readonly targetVulnerableToFire: boolean;
   readonly lastResult: HeatMetalLastResult;
 };
 
@@ -99,12 +115,17 @@ type HeatMetalRuntimeState = {
 
 const driverSchema = {
   init: {},
+  doWardTarget: {
+    usedThisTurn: mbtPickSchemas.bool,
+    resistsFire: mbtPickSchemas.bool,
+    vulnerableToFire: mbtPickSchemas.bool,
+  },
   doCastNoContact: {},
-  doCastContactDamage: {},
+  doCastContactDamage: { resistanceDie: mbtPickSchemas.int },
   doTrySameTurnRepeatBlocked: {},
   doEndCasterTurn: {},
   doEndTargetTurn: {},
-  doRepeatContactDamage: {},
+  doRepeatContactDamage: { resistanceDie: mbtPickSchemas.int },
   doBreakConcentration: {},
 } as const;
 
@@ -115,11 +136,14 @@ function createHeatMetalObjectContactDriver() {
       init: () => {
         state = initialRuntimeState();
       },
+      doWardTarget: (ward) => {
+        state = wardedTarget(ward);
+      },
       doCastNoContact: () => {
         state = castHeatMetal(state, { contactTarget: false });
       },
-      doCastContactDamage: () => {
-        state = castHeatMetal(state, { contactTarget: true });
+      doCastContactDamage: ({ resistanceDie }) => {
+        state = castHeatMetal(state, { contactTarget: true, resistanceDie });
       },
       doTrySameTurnRepeatBlocked: () => {
         state = trySameTurnRepeat(state);
@@ -130,8 +154,8 @@ function createHeatMetalObjectContactDriver() {
       doEndTargetTurn: () => {
         state = endTargetTurn(state);
       },
-      doRepeatContactDamage: () => {
-        state = repeatHeatMetalDamage(state);
+      doRepeatContactDamage: ({ resistanceDie }) => {
+        state = repeatHeatMetalDamage(state, resistanceDie);
       },
       doBreakConcentration: () => {
         state = breakHeatMetalConcentration(state);
@@ -145,6 +169,12 @@ const heatMetalStateCheck = stateCheck(
   normalizeHeatMetalQuintState,
   compareHeatMetalStates,
 );
+
+const NEW_WARD: FireWard = {
+  usedThisTurn: false,
+  resistsFire: false,
+  vulnerableToFire: false,
+};
 
 describe("Heat Metal object-contact MBT parity", () => {
   it("records an object-contact effect without damage when no creature is in contact", () => {
@@ -180,6 +210,50 @@ describe("Heat Metal object-contact MBT parity", () => {
     });
   });
 
+  it("lowers the damage by the ward's die once per turn", () => {
+    const warded = wardedTarget(NEW_WARD);
+    const cast = castHeatMetal(warded, {
+      contactTarget: true,
+      resistanceDie: 3,
+    });
+    expect(heatMetalProjection(cast)).toMatchObject({
+      targetHp: initialTargetHp - heatMetalCastDamage + 3,
+      wardUsedThisTurn: true,
+    });
+    const nextTurn = endTargetTurn(endCasterTurn(cast));
+    expect(heatMetalProjection(nextTurn).wardUsedThisTurn).toBe(false);
+    expect(
+      heatMetalProjection(repeatHeatMetalDamage(nextTurn, 2)).targetHp,
+    ).toBe(
+      initialTargetHp - heatMetalCastDamage + 3 - heatMetalRepeatDamage + 2,
+    );
+    const usedEarlier = castHeatMetal(
+      wardedTarget({ ...NEW_WARD, usedThisTurn: true }),
+      {
+        contactTarget: true,
+      },
+    );
+    expect(heatMetalProjection(usedEarlier).targetHp).toBe(
+      initialTargetHp - heatMetalCastDamage,
+    );
+  });
+
+  it.each([
+    { resistsFire: true, vulnerableToFire: false, taken: 3 },
+    { resistsFire: false, vulnerableToFire: true, taken: 12 },
+    { resistsFire: true, vulnerableToFire: true, taken: 6 },
+  ])(
+    "takes the ward's die off before the target's own defenses: $taken",
+    ({ taken, ...defenses }) => {
+      // 7 less 1, then the target's defenses. The other order takes 2, 13 and 5.
+      const cast = castHeatMetal(wardedTarget({ ...NEW_WARD, ...defenses }), {
+        contactTarget: true,
+        resistanceDie: 1,
+      });
+      expect(heatMetalProjection(cast).targetHp).toBe(initialTargetHp - taken);
+    },
+  );
+
   it("cleans up the object-contact effect when Concentration breaks", () => {
     const cast = castHeatMetal(initialRuntimeState(), { contactTarget: false });
     const broken = breakHeatMetalConcentration(cast);
@@ -191,6 +265,26 @@ describe("Heat Metal object-contact MBT parity", () => {
       lastResult: "concentrationBroken",
     });
   });
+
+  it(
+    "takes a ward's die off both damages of a warded target in every trace",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-heat-metal-object-contact.mbt.qnt",
+        ),
+        init: "init",
+        step: "wardedDamageStep",
+        driver: createHeatMetalObjectContactDriver(),
+        // The ward, the cast, the end of two turns, and the Bonus Action.
+        maxSteps: 5,
+        needsAllSteps: true,
+        stateCheck: heatMetalStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 
   it(
     "matches the TS reducer slice against bounded random MBT traces",
@@ -211,11 +305,16 @@ describe("Heat Metal object-contact MBT parity", () => {
   );
 });
 
+const heatMetalBattle = (target: Parameters<typeof spellBattle>[0]) =>
+  spellBattle({
+    preparedSpells: [spellRecord(heatMetalUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    ...target,
+  });
+
 function initialRuntimeState(): HeatMetalRuntimeState {
   return {
-    session: spellBattle({
-      preparedSpells: [spellRecord(heatMetalUnitId)],
-      spellSlots: [{ spellLevel: 2, count: 1 }],
+    session: heatMetalBattle({
       targetHp: initialTargetHp,
       targetMaxHp: initialTargetHp,
     }),
@@ -224,80 +323,117 @@ function initialRuntimeState(): HeatMetalRuntimeState {
   };
 }
 
+type FireWard = {
+  readonly usedThisTurn: boolean;
+  readonly resistsFire: boolean;
+  readonly vulnerableToFire: boolean;
+};
+
+/** An Ogre has neither of these defenses of its own. */
+function ogreWithFireDefenses({ resistsFire, vulnerableToFire }: FireWard) {
+  const ogre = assertStatBlockForTest(
+    statBlockCatalog,
+    statBlockId("stat_block_ogre"),
+  );
+  const fire = { kind: "fixed", damageTypes: ["fire"] } as const;
+  return {
+    ...ogre,
+    statBlock: {
+      ...ogre.statBlock,
+      ...(resistsFire ? { resistances: fire } : {}),
+      ...(vulnerableToFire ? { vulnerabilities: fire } : {}),
+    },
+  };
+}
+
+/** The battle from its start, before the cast, with a target like this. */
+function wardedTarget(ward: FireWard): HeatMetalRuntimeState {
+  const session = heatMetalBattle({
+    targetStatBlock: ogreWithFireDefenses(ward),
+  });
+  const { state } = session;
+  const target = requireCombatant(state, spellTargetId);
+  return {
+    session: battleRuntimeSessionForTest({
+      ...session,
+      state: withResistanceEffect(
+        {
+          ...state,
+          combatants: new Map(state.combatants).set(
+            spellTargetId,
+            Object.assign({ ...target }, { hp: Hp(initialTargetHp) }),
+          ),
+        },
+        spellTargetId,
+        "fire",
+        ward.usedThisTurn,
+      ),
+    }),
+    currentTurnRole: "caster",
+    lastResult: "targetWarded",
+  };
+}
+
+/** The object's damage, and the Resistance die only where the battle asks it. */
+function damaged(
+  asked: BattlePlay,
+  damage: readonly number[],
+  resistanceDie: number | undefined,
+): BattlePlay {
+  const rolled = answered(
+    asked,
+    damageRollFillWithGroups(askedHole(asked, "rolledDice"), [damage]),
+  );
+  if (rolled.pending === null) return rolled;
+  const die = askedHole(rolled, "rolledDice");
+  if (!("spellDamageReduction" in die) || resistanceDie === undefined)
+    throw new Error(`Unexpected question ${die.label}.`);
+  return answered(rolled, damageRollFillWithGroups(die, [[resistanceDie]]));
+}
+
+/** The session once the act has asked everything. */
+function settledSession({ session, pending }: BattlePlay) {
+  expect(pending).toBeNull();
+  return session;
+}
+
 function castHeatMetal(
   state: HeatMetalRuntimeState,
-  input: { readonly contactTarget: boolean },
+  input: {
+    readonly contactTarget: boolean;
+    readonly resistanceDie?: number;
+  },
 ): HeatMetalRuntimeState {
   const act = spellAct({
     session: state.session,
     spellId: heatMetalUnitId,
     slotLevel: 2,
   });
-  const objectFill = spellManufacturedMetalObjectTargetFill({
-    hole: requireHole(act.initialHoles, "objectTargetChoice"),
-    objectId: heatMetalObjectId,
-    spellId: heatMetalUnitId,
-    casterId: spellCasterId,
-  });
-  const contactHole = requireResultHole(
-    resolveBattleSubject({
-      state: state.session.state,
-      subject: act.subject,
-      fills: [objectFill],
+  const cast = begun(openedPlay(state.session), act);
+  const heated = answered(
+    cast,
+    spellManufacturedMetalObjectTargetFill({
+      hole: askedHole(cast, "objectTargetChoice"),
+      objectId: heatMetalObjectId,
+      spellId: heatMetalUnitId,
+      casterId: spellCasterId,
     }),
-    "objectContactTargets",
   );
-  const contactFill = spellObjectContactTargetsFill({
-    hole: contactHole,
-    targetIds: input.contactTarget ? [spellTargetId] : [],
-  });
-
-  if (!input.contactTarget) {
-    const result = requireResolved(
-      resolveBattleSubject({
-        state: state.session.state,
-        subject: act.subject,
-        fills: [objectFill, contactFill],
-      }),
-      "Expected no-contact Heat Metal cast to resolve.",
-    );
-    return {
-      session: battleRuntimeSessionForTest({
-        ...state.session,
-        state: result.state,
-      }),
-      currentTurnRole: "caster",
-      lastResult: "castNoContact",
-    };
-  }
-
-  const damageHole = requireResultHole(
-    resolveBattleSubject({
-      state: state.session.state,
-      subject: act.subject,
-      fills: [objectFill, contactFill],
+  const touched = answered(
+    heated,
+    spellObjectContactTargetsFill({
+      hole: askedHole(heated, "objectContactTargets"),
+      targetIds: input.contactTarget ? [spellTargetId] : [],
     }),
-    "rolledDice",
-  );
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: state.session.state,
-      subject: act.subject,
-      fills: [
-        objectFill,
-        contactFill,
-        damageRollFillWithGroups(damageHole, [[3, 4]]),
-      ],
-    }),
-    "Expected contact Heat Metal cast to resolve.",
   );
   return {
-    session: battleRuntimeSessionForTest({
-      ...state.session,
-      state: result.state,
-    }),
+    session: settledSession(
+      input.contactTarget
+        ? damaged(touched, [3, 4], input.resistanceDie)
+        : touched,
+    ),
     currentTurnRole: "caster",
-    lastResult: "castContactDamage",
+    lastResult: input.contactTarget ? "castContactDamage" : "castNoContact",
   };
 }
 
@@ -342,36 +478,22 @@ function endTargetTurn(state: HeatMetalRuntimeState): HeatMetalRuntimeState {
 
 function repeatHeatMetalDamage(
   state: HeatMetalRuntimeState,
+  resistanceDie?: number,
 ): HeatMetalRuntimeState {
   const act = bonusSpellAct({
     session: state.session,
     spellId: heatMetalUnitId,
   });
-  const contactFill = spellObjectContactTargetsFill({
-    hole: requireHole(act.initialHoles, "objectContactTargets"),
-    targetIds: [spellTargetId],
-  });
-  const damageHole = requireResultHole(
-    resolveBattleSubject({
-      state: state.session.state,
-      subject: act.subject,
-      fills: [contactFill],
+  const repeated = begun(openedPlay(state.session), act);
+  const touched = answered(
+    repeated,
+    spellObjectContactTargetsFill({
+      hole: askedHole(repeated, "objectContactTargets"),
+      targetIds: [spellTargetId],
     }),
-    "rolledDice",
-  );
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: state.session.state,
-      subject: act.subject,
-      fills: [contactFill, damageRollFillWithGroups(damageHole, [[2, 3]])],
-    }),
-    "Expected Heat Metal repeat damage to resolve.",
   );
   return {
-    session: battleRuntimeSessionForTest({
-      ...state.session,
-      state: result.state,
-    }),
+    session: settledSession(damaged(touched, [2, 3], resistanceDie)),
     currentTurnRole: "caster",
     lastResult: "repeatContactDamage",
   };
@@ -401,6 +523,12 @@ function heatMetalProjection(
       candidate.sourceCombatantId === spellCasterId &&
       candidate.objectId === heatMetalObjectId,
   );
+  const wards = target.activeEffects.filter(
+    (candidate) => candidate.kind === "spellDamageReduction",
+  );
+  const hasFire = (defense: "resistances" | "vulnerabilities") =>
+    target.origin.kind === "statBlock" &&
+    target.origin.mechanics[defense].includes("fire");
   const projection = {
     currentTurnRole: state.currentTurnRole,
     actionAvailable: canSpendAction(
@@ -426,6 +554,10 @@ function heatMetalProjection(
       caster.concentration?.sourceProcedureRef === effect.sourceProcedureRef &&
       caster.concentration.effectKind === "spellEffect",
     targetHp: Number(target.hp),
+    targetWarded: wards.length > 0,
+    wardUsedThisTurn: wards.some(({ usedThisTurn }) => usedThisTurn),
+    targetResistsFire: hasFire("resistances"),
+    targetVulnerableToFire: hasFire("vulnerabilities"),
     lastResult: state.lastResult,
   };
   expect(projection.casterConcentrating).toBe(
@@ -465,6 +597,10 @@ function normalizeHeatMetalQuintState(
     ),
     casterConcentrating: booleanField(state, "qCasterConcentrating"),
     targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
+    targetWarded: booleanField(state, "qTargetWarded"),
+    wardUsedThisTurn: booleanField(state, "qWardUsedThisTurn"),
+    targetResistsFire: booleanField(state, "qTargetResistsFire"),
+    targetVulnerableToFire: booleanField(state, "qTargetVulnerableToFire"),
     lastResult: scenarioResult,
   };
 }

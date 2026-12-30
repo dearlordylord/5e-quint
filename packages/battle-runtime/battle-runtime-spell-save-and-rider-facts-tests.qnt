@@ -22,6 +22,33 @@ module battleRuntimeSpellSaveAndRiderFactsTests {
   import battleRuntimeMarkedRiders.* from "./battle-runtime-marked-riders"
   import battleRuntimeWeaponHitSpellRiders.* from "./battle-runtime-weapon-hit-spell-riders"
 
+  // A Fireball for 20 less Ray's 4, halved by the save, less the Resistance
+  // spell's 3 is 5. Taken off after the target's defenses, the 3 would leave 1
+  // under Resistance, 13 under Vulnerability and 5 under both.
+  run test_resistance_spell_die_comes_before_target_defenses = {
+    pure def fireDamage(resistances: Set[DamageType], vulnerabilities: Set[DamageType], immunities: Set[DamageType]): int =
+      saveGatedDamageAfterRayPenaltyResistanceSpellReduction(
+        FireballSaveGate,
+        Set(RayOfEnfeeblementDamageRollPenalty({ source: Fighter, durationTicks: 10 })),
+        Set(ResistanceDamageReduction({ damageType: Fire, usedThisTurn: false })),
+        Fighter,
+        20,
+        4,
+        true,
+        resistances,
+        vulnerabilities,
+        immunities,
+        3,
+      )
+    all {
+      assert(fireDamage(Set(), Set(), Set()) == 5),
+      assert(fireDamage(Set(Fire), Set(), Set()) == 2),
+      assert(fireDamage(Set(), Set(Fire), Set()) == 10),
+      assert(fireDamage(Set(Fire), Set(Fire), Set()) == 4),
+      assert(fireDamage(Set(), Set(), Set(Fire)) == 0),
+    }
+  }
+
   run test_spell_save_and_rider_facts = all {
 {
 
@@ -225,7 +252,7 @@ module battleRuntimeSpellSaveAndRiderFactsTests {
           assert(damageAfterRayOfEnfeeblementDamageRollPenalty(rayFailure.goblin.activeEffects, Fighter, 6, 4) == 2),
           assert(damageAfterRayOfEnfeeblementDamageRollPenalty(rayFailure.goblin.activeEffects, Fighter, 3, 8) == 0),
           assert(damageAfterRayOfEnfeeblementDamageRollPenalty(rayFailure.goblin.activeEffects, Goblin, 6, 4) == 6),
-          assert(rayPenaltyResistedReducedTarget.hp == 9),
+          assert(rayPenaltyResistedReducedTarget.hp == 8),
           assert(not(rayPenaltyResistedReducedTarget.concentrating)),
           assert(not(rayAfterRepeatSaveEffects.contains(RayOfEnfeeblementD20Lifecycle({ source: Fighter, durationTicks: rayOfEnfeeblementD20LifecycleDurationTicks })))),
           assert(not(rayAfterRepeatSaveEffects.contains(RayOfEnfeeblementDamageRollPenalty({ source: Fighter, durationTicks: rayOfEnfeeblementD20LifecycleDurationTicks })))),

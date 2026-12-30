@@ -336,7 +336,7 @@
     "packages/battle-runtime/src/frightened.test-support.ts": 1,
     "packages/battle-runtime/src/gust-of-wind-line-lifecycle.mbt.test.ts": 2,
     "packages/battle-runtime/src/healing-stabilization-route.mbt.test.ts": 1,
-    "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts": 2,
+    "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts": 1,
     "packages/battle-runtime/src/held-weapon-pickup-hand-custody.test.ts": 1,
     "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts": 2,
     "packages/battle-runtime/src/heroic-inspiration-d20-tests.test.ts": 2,

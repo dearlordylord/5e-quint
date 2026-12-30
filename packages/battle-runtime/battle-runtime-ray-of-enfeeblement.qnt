@@ -77,27 +77,9 @@ module battleRuntimeRayOfEnfeeblement {
       if (rolledDamage - penaltyRoll < 0) 0 else rolledDamage - penaltyRoll
     else
       rolledDamage
-  pure def saveGatedDamageAfterRayPenaltyAndTargetAdjustments(
-    invocation: SaveGatedDamageInvocation,
-    sourceEffects: Set[ActiveEffect],
-    source: Actor,
-    rolledDamage: int,
-    penaltyRoll: int,
-    savingThrowSucceeded: bool,
-    resistances: Set[DamageType],
-    vulnerabilities: Set[DamageType],
-    immunities: Set[DamageType],
-  ): int = {
-    val sourceAdjustedDamage =
-      damageAfterRayOfEnfeeblementDamageRollPenalty(sourceEffects, source, rolledDamage, penaltyRoll)
-    damageAfterAdjustments(
-      saveGatedDamageAmount(invocation, sourceAdjustedDamage, savingThrowSucceeded),
-      saveGatedDamageType(invocation),
-      resistances,
-      vulnerabilities,
-      immunities,
-    )
-  }
+  // .references/srd-5.2.1/playing-the-game.md:1191: "adjustments such as bonuses,
+  // penalties, or multipliers are applied first; Resistance is applied second; and
+  // Vulnerability is applied third." The die of the Resistance spell is an adjustment.
   pure def saveGatedDamageAfterRayPenaltyResistanceSpellReduction(
     invocation: SaveGatedDamageInvocation,
     sourceEffects: Set[ActiveEffect],
@@ -110,23 +92,18 @@ module battleRuntimeRayOfEnfeeblement {
     vulnerabilities: Set[DamageType],
     immunities: Set[DamageType],
     reductionRoll: int,
-  ): int =
-    damageAfterResistanceSpellReduction(
-      saveGatedDamageAfterRayPenaltyAndTargetAdjustments(
-        invocation,
-        sourceEffects,
-        source,
-        rolledDamage,
-        penaltyRoll,
-        savingThrowSucceeded,
-        resistances,
-        vulnerabilities,
-        immunities,
-      ),
-      saveGatedDamageType(invocation),
+  ): int = {
+    val damageType = saveGatedDamageType(invocation)
+    val penalizedDamage =
+      damageAfterRayOfEnfeeblementDamageRollPenalty(sourceEffects, source, rolledDamage, penaltyRoll)
+    val reducedDamage = damageAfterResistanceSpellReduction(
+      saveGatedDamageAmount(invocation, penalizedDamage, savingThrowSucceeded),
+      damageType,
       targetEffects,
       reductionRoll,
     )
+    damageAfterAdjustments(reducedDamage, damageType, resistances, vulnerabilities, immunities)
+  }
   pure def rayOfEnfeeblementD20LifecycleAttackRollMode(
     effects: Set[ActiveEffect],
     attackAbility: Ability,
