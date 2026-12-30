@@ -6,7 +6,7 @@ module battleRuntimeTriggeredDamageUseStageMbt {
   pure val point: OutcomePoint = { attackRoll: "attack", outcome: "hit" }
   pure def use(ref: str, timing: UseTiming): OfferedUse = {
     point: point, useRef: ref, optional: true, timing: timing,
-    choices: Set("use", DECLINE), followUpSteps: Set(),
+    choices: Set("use", DECLINE), followUpSteps: Set(), spendsBonusAction: false,
   }
   pure def bodyPresent(s: int): bool = s >= 2 and s <= 12
   pure def riderPresent(s: int): bool = s <= 10 or s == 13

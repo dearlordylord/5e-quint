@@ -1599,29 +1599,37 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
 
   test("a hit takes only one spell cast with the attacker's one Bonus Action", () => {
     const { state, subject, fills } = twoSpellsHit();
-    const ensnaring = withAttackHitEffectSpellUse({
-      state: state.state,
-      subject,
-      fills,
-    });
-    const ensnared = [...ensnaring.fills, failedSave(ensnaring.result)];
-    const atDamage = resolveBattleSubject({
-      state: state.state,
-      subject,
-      fills: ensnared,
-    });
-    // The smite was offered with the hit, before Ensnaring Strike spent the
-    // turn's one Bonus Action that its casting also needs.
-    const [smite] = attackDamageSpellUseHoles(atDamage);
-    if (smite === undefined) {
-      throw new Error("Expected Searing Smite offered with the damage.");
-    }
-    expect(
+    const resolve = (more: readonly BattleFill[]) =>
       resolveBattleSubject({
         state: state.state,
         subject,
-        fills: [...ensnared, triggeredUseDecisionFill(smite, "use")],
-      }),
+        fills: [...fills, ...more],
+      });
+    // Ensnaring Strike comes before the damage. Declined, it leaves the Bonus
+    // Action to the smite.
+    const order = simultaneousEffectOrderFill(
+      requireResultHole(resolve([]), "simultaneousEffectOrder"),
+      [ATTACK_HIT_EFFECT_SPELL_USE_LABEL, "The attack's damage"],
+    );
+    const ensnaring = requireResultHole(
+      resolve([order]),
+      "triggeredUseDecision",
+    );
+    const [smite] = attackDamageSpellUseHoles(
+      resolve([order, triggeredUseDecisionFill(ensnaring, "decline")]),
+    );
+    if (smite === undefined) {
+      throw new Error("Expected Searing Smite offered with the damage.");
+    }
+    // Cast, it spends the turn's one Bonus Action that the smite's casting also
+    // needs, so nobody is asked about the smite.
+    const cast = [order, triggeredUseDecisionFill(ensnaring, "use")];
+    const ensnared = [...cast, failedSave(resolve(cast))];
+    const atDamage = resolve(ensnared);
+    expect(attackDamageSpellUseHoles(atDamage)).toEqual([]);
+    expect(requireResultHole(atDamage, "rolledDice")).toBeDefined();
+    expect(
+      resolve([...ensnared, triggeredUseDecisionFill(smite, "use")]),
     ).toMatchObject({
       tag: "invalid",
       message:
@@ -1721,7 +1729,6 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
         { kind: "decline", responderId: spellTargetId },
       ),
     });
-    const decision = requireResultHole(declined, "triggeredUseDecision");
     if (declined.tag === "invalid") {
       throw new Error("Expected the Reaction window declined.");
     }
@@ -1731,17 +1738,21 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
       damaged,
       rebukeWindow,
       declined,
-      decision,
       smiteRef: smiteHole.useRef,
     };
   }
 
-  test("ordered after the damage, once a smite cast with the damage spent the Bonus Action, it is refused before its casting begins", () => {
-    const { subject, damaged, declined, decision } =
+  test("ordered after the damage, once a smite cast with the damage spent the Bonus Action, it isn't asked about, and is refused", () => {
+    const { state, subject, damaged, declined } =
       ensnaringAfterARebukeWindow(true);
+    expect(declined.tag).toBe("resolved");
+    // Where the smite is declined, the hit does ask about it: that question
+    // gives the fill which takes it all the same.
+    const { declined: asking } = ensnaringAfterARebukeWindow(false);
+    const decision = requireResultHole(asking, "triggeredUseDecision");
     expect(
       resolveBattleSubject({
-        state: declined.state,
+        state: state.state,
         subject,
         fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
       }),
@@ -1753,8 +1764,8 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
   });
 
   test("ordered after the damage, once a spell in a Reaction window expended this turn's Spell Slot, it is refused for that Spell Slot", () => {
-    const { subject, damaged, declined, decision } =
-      ensnaringAfterARebukeWindow(false);
+    const { subject, damaged, declined } = ensnaringAfterARebukeWindow(false);
+    const decision = requireResultHole(declined, "triggeredUseDecision");
     // The attacker cast a spell with a Spell Slot in the window on the damage
     // (Counterspell on Hellish Rebuke, say): its Bonus Action is still free.
     const slotSpent = {
@@ -1780,8 +1791,8 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
   });
 
   test("ordered after the damage, once its Spell Slot is gone, it is refused for that slot", () => {
-    const { subject, damaged, declined, decision } =
-      ensnaringAfterARebukeWindow(false);
+    const { subject, damaged, declined } = ensnaringAfterARebukeWindow(false);
+    const decision = requireResultHole(declined, "triggeredUseDecision");
     const slotsGone = structuredClone(declined.state);
     const attacker = requireCombatant(slotsGone, spellCasterId);
     if (attacker.origin.kind !== "character") {
@@ -1841,8 +1852,9 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
   });
 
   test("resumed after the damage, its casting's Reaction facts are taken once", () => {
-    const { state, subject, damaged, declined, decision } =
+    const { state, subject, damaged, declined } =
       ensnaringAfterARebukeWindow(false);
+    const decision = requireResultHole(declined, "triggeredUseDecision");
     expect(
       resolveBattleSubject({
         state: declined.state,

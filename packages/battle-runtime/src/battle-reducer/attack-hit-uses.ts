@@ -28,8 +28,15 @@ import {
 } from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./attack-damage-use-label.ts";
-import { ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE } from "./attack-hit-bonus-action-spell-caster.ts";
-import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
+import {
+  attackHitBonusActionSpellCastingRefusal,
+  ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
+} from "./attack-hit-bonus-action-spell-caster.ts";
+import { attackHitDamageSpellInvocation } from "./attack-hit-damage-spells.ts";
+import {
+  attackHitEffectSpellInvocation,
+  attackHitEffectSpellUseEntries,
+} from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
@@ -226,17 +233,22 @@ function attackDamageRiderUseChoices(
 
 /** The things a hit offers to join its damage that its attacker can take, as uses. */
 function offeredAttackDamageUses(
-  offers: AttackHitDamageUseOffers,
-  attackerId: CombatantId,
-  targetId: CombatantId,
+  offers: AttackHitUsesInput & AttackHitDamageUseOffers,
+  point: BattleAttackOutcomePoint,
 ): readonly OfferedTriggeredUse[] {
+  const attackerId = offers.attacker.combatantId;
+  const targetId = offers.target.combatantId;
   return [
     ...offeredAttackDamageRiderUses(offers.damageRiders, targetId),
     ...offers.weaponDamageDiceRollChoices.map((procedureRef) =>
       offeredAttackDamageUse(procedureRef, attackerId, targetId),
     ),
     ...offers.damageSpellUses.map((procedureRef) =>
-      offeredAttackDamageUse(procedureRef, attackerId, targetId),
+      asBonusActionSpell(
+        offers,
+        point,
+        offeredAttackDamageUse(procedureRef, attackerId, targetId),
+      ),
     ),
   ];
 }
@@ -371,11 +383,7 @@ export function resolveAttackHitUses<
     fills: input.fills,
     point,
     entries: attackHitUseEntries(input, point),
-    damageUses: offeredAttackDamageUses(
-      input,
-      input.attacker.combatantId,
-      input.target.combatantId,
-    ),
+    damageUses: offeredAttackDamageUses(input, point),
     reactionWindows: input.order.reactionWindows,
   };
   const result = resolveAttackHitOrderFrom(stage, input.order.resumedAfter);
@@ -437,18 +445,20 @@ function resolveAttackHitOrderFrom<Window extends TriggeredUseReactionWindow>(
       );
 }
 
-/**
- * Two spells taken at one hit, refused: each of them (a smite, Ensnaring
- * Strike) is cast with the attacker's one Bonus Action. A spell ordered after
- * the damage, taken once a smite was cast with the damage, is refused where it
- * is cast, its Bonus Action already spent.
- */
-function hitBonusActionSpellsIssue(
-  input: Pick<AttackHitUsesInput, "fills" | "hitEffectSpellUses"> &
-    Pick<AttackHitDamageUseOffers, "damageSpellUses">,
+/** The spells a hit offers to cast, with what the hit's fills decide. */
+type HitBonusActionSpells = Pick<
+  AttackHitUsesInput,
+  "attacker" | "fills" | "hitEffectSpellUses"
+> &
+  // Once the damage is dealt, a smite cast with it has spent the Bonus Action.
+  Partial<Pick<AttackHitDamageUseOffers, "damageSpellUses">>;
+
+/** The spells offered at the hit (a smite, Ensnaring Strike) its fills take. */
+function hitBonusActionSpellsTaken(
+  input: HitBonusActionSpells,
   point: BattleAttackOutcomePoint,
-): { readonly tag: "invalid"; readonly message: string } | null {
-  const taken = [...input.damageSpellUses, ...input.hitEffectSpellUses].filter(
+): readonly BattleProcedureExecutionRef[] {
+  return [...(input.damageSpellUses ?? []), ...input.hitEffectSpellUses].filter(
     (useRef) =>
       input.fills.decisions.some(
         (fill) =>
@@ -456,12 +466,55 @@ function hitBonusActionSpellsIssue(
           fill.value !== "decline",
       ),
   );
-  return taken.length > 1
+}
+
+/**
+ * Two spells taken at one hit, refused: each of them is cast with the
+ * attacker's one Bonus Action. A spell ordered after the damage, taken once a
+ * smite was cast with the damage, is refused where it is cast, its Bonus Action
+ * already spent.
+ */
+function hitBonusActionSpellsIssue(
+  input: HitBonusActionSpells,
+  point: BattleAttackOutcomePoint,
+): { readonly tag: "invalid"; readonly message: string } | null {
+  return hitBonusActionSpellsTaken(input, point).length > 1
     ? {
         tag: "invalid",
         message: ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
       }
     : null;
+}
+
+/**
+ * The use, which casts a spell with the attacker's one Bonus Action: it can't
+ * be taken once another spell is taken at the hit, or once its casting would be
+ * refused. "You can take only one Bonus Action on your turn" (SRD 5.2.1
+ * playing-the-game.md:687).
+ */
+function asBonusActionSpell(
+  input: HitBonusActionSpells,
+  point: BattleAttackOutcomePoint,
+  use: OfferedTriggeredUse,
+): OfferedTriggeredUse {
+  const casterId = input.attacker.combatantId;
+  return {
+    ...use,
+    canStillBeTaken: (state) => {
+      const invocation =
+        attackHitDamageSpellInvocation(state, casterId, use.useRef) ??
+        attackHitEffectSpellInvocation(state, casterId, use.useRef);
+      return (
+        invocation !== null &&
+        hitBonusActionSpellsTaken(input, point).length === 0 &&
+        attackHitBonusActionSpellCastingRefusal({
+          state,
+          casterId,
+          invocation,
+        }) === null
+      );
+    },
+  };
 }
 
 /**
@@ -556,7 +609,7 @@ function attackHitPoint(
 }
 
 function attackHitUseEntries(
-  input: AttackHitUsesInput,
+  input: AttackHitUsesInput & HitBonusActionSpells,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseEntry[] {
   const classFeatureInput = {
@@ -614,7 +667,10 @@ function attackHitUseEntries(
         spellCastResume: input.spellCastResume,
       },
       point,
-    ),
+    ).map((entry) => ({
+      ...entry,
+      offered: asBonusActionSpell(input, point, entry.offered),
+    })),
     statBlockAttackHitSaveEntry(
       {
         attack: input.attack,

@@ -22,6 +22,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set({ choice: "use", step: "save" }),
+    spendsBonusAction: false,
   }
   pure val sap: OfferedUse = {
     point: hit,
@@ -30,6 +31,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: Set(),
     followUpSteps: Set(),
+    spendsBonusAction: false,
   }
   pure val slow: OfferedUse = {
     point: damageDealt,
@@ -38,6 +40,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set(),
+    spendsBonusAction: false,
   }
   // Open Hand Technique: the owner imposes one of three effects or declines;
   // Push and Topple ask for a save, Addle does not.
@@ -48,6 +51,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: Set("addle", "push", "topple", DECLINE),
     followUpSteps: Set({ choice: "push", step: "save" }, { choice: "topple", step: "save" }),
+    spendsBonusAction: false,
   }
 
   run anOptionalUseWaitsForItsOwnersDecision = all {
@@ -153,6 +157,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: Set(),
     followUpSteps: Set({ choice: JUST_HAPPENS, step: "save" }),
+    spendsBonusAction: false,
   }
 
   run aFollowUpBelongsToAUseThatJustHappens = all {
@@ -178,6 +183,7 @@ module triggeredUseStageCoreExamples {
     timing: IndependentEffect,
     choices: useOrDecline,
     followUpSteps: Set(),
+    spendsBonusAction: false,
   }
 
   pure val noDamage: Set[OutcomePoint] = Set()
@@ -322,6 +328,7 @@ module triggeredUseStageCoreExamples {
     timing: AttackDamageModifier,
     choices: useOrDecline,
     followUpSteps: Set(),
+    spendsBonusAction: false,
   }
   pure val savageAttacker: OfferedUse = { ...sneakAttack, useRef: "savageAttacker" }
 
@@ -368,5 +375,31 @@ module triggeredUseStageCoreExamples {
     assert(nextAwaitedDecision(hit, Set(sneakAttack, push, topple), noDamage,
       Set(pushThenTopple), Set({ point: hit, useRef: "push", choice: DECLINE },
         { point: hit, useRef: "topple", choice: DECLINE }), false) == Set("sneakAttack")),
+  }
+
+  pure val searingSmite: OfferedUse = {
+    ...savageAttacker, useRef: "searingSmite", spendsBonusAction: true,
+  }
+  pure val divineSmite: OfferedUse = { ...searingSmite, useRef: "divineSmite" }
+  pure val ensnaringStrike: OfferedUse = {
+    ...topple, useRef: "ensnaringStrike", spendsBonusAction: true,
+  }
+
+  // One Bonus Action pays for one of them. A use of another cost is still
+  // asked about, and a declined smite leaves the rest open.
+  run theBonusActionPaysForOneUseOfAHit = {
+    val offered = Set(searingSmite, divineSmite, savageAttacker, ensnaringStrike)
+    pure def takes(ref: str): UseDecision = { point: hit, useRef: ref, choice: "use" }
+    all {
+      assert(awaitingDecision(hit, offered, Set(takes("divineSmite"))) == Set("savageAttacker")),
+      assert(awaitingDecision(hit, offered, Set(takes("ensnaringStrike"))) == Set("savageAttacker")),
+      assert(awaitingDecision(hit, offered, Set(takes("savageAttacker")))
+        == Set("searingSmite", "divineSmite", "ensnaringStrike")),
+      assert(awaitingDecision(hit, offered,
+        Set({ point: hit, useRef: "divineSmite", choice: DECLINE }))
+        == Set("searingSmite", "savageAttacker", "ensnaringStrike")),
+      assert(decisionsValid(hit, offered, Set(takes("divineSmite"), takes("savageAttacker")))),
+      assert(not(decisionsValid(hit, offered, Set(takes("divineSmite"), takes("ensnaringStrike"))))),
+    }
   }
 }

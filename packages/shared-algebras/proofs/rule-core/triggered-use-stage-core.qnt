@@ -59,6 +59,9 @@ module triggeredUseStageCore {
   // "can" use it. choices: the answers its decision offers, decline among
   // them ("use", or one of its effects). followUpSteps: the steps each
   // choice's effect asks for (JUST_HAPPENS's, for a use that just happens).
+  // spendsBonusAction: whether using it takes the attacker's Bonus Action, as
+  // casting a smite does (.references/srd-5.2.1/spells.md "Divine Smite":
+  // "Bonus Action, which you take immediately after hitting a target").
   type OfferedUse = {
     point: OutcomePoint,
     useRef: str,
@@ -66,6 +69,7 @@ module triggeredUseStageCore {
     timing: UseTiming,
     choices: Set[str],
     followUpSteps: Set[ChoiceStep],
+    spendsBonusAction: bool,
   }
 
   // The owner's answer for one offered use: one of its choices.
@@ -89,10 +93,24 @@ module triggeredUseStageCore {
   pure def offeredAt(point: OutcomePoint, offered: Set[OfferedUse]): Set[OfferedUse] =
     offered.filter(u => u.point == point)
 
+  // The uses taken at the point that spend the attacker's Bonus Action.
+  pure def bonusActionUsesTaken(
+    point: OutcomePoint,
+    offered: Set[OfferedUse],
+    decisions: Set[UseDecision],
+  ): Set[OfferedUse] =
+    offeredAt(point, offered)
+      .filter(u => u.spendsBonusAction)
+      .filter(u => decisionsAt(point, decisions).exists(d =>
+        d.useRef == u.useRef and d.choice != DECLINE
+      ))
+
   // A decision is valid only for an optional use its trigger offered at that
   // point, with one of the choices that use offers, and each such use has at
   // most one decision. A decision for a use the point did not offer would run a
-  // use where its trigger did not fire.
+  // use where its trigger did not fire. "You can take only one Bonus Action on
+  // your turn" (.references/srd-5.2.1/playing-the-game.md "Bonus Actions"), so
+  // at most one use that spends it is taken.
   pure def decisionsValid(
     point: OutcomePoint,
     offered: Set[OfferedUse],
@@ -108,9 +126,11 @@ module triggeredUseStageCore {
         d1.useRef == d2.useRef implies d1 == d2
       )
     ),
+    bonusActionUsesTaken(point, offered, decisions).size() <= 1,
   }
 
-  // The optional uses still waiting for their owner's decision.
+  // The optional uses still waiting for their owner's decision. Once a use took
+  // the Bonus Action, the other uses that need it have nothing left to decide.
   pure def awaitingDecision(
     point: OutcomePoint,
     offered: Set[OfferedUse],
@@ -119,6 +139,9 @@ module triggeredUseStageCore {
     offeredAt(point, offered)
       .filter(u => u.optional)
       .filter(u => not(decisionsAt(point, decisions).exists(d => d.useRef == u.useRef)))
+      .filter(u => not(
+        u.spendsBonusAction and bonusActionUsesTaken(point, offered, decisions) != Set()
+      ))
       .map(u => u.useRef)
 
   // The uses whose effects happen at the point: every use that just happens,

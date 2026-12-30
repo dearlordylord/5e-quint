@@ -128,7 +128,19 @@ export type OfferedTriggeredUse<
    * if its actor is dead by then.
    */
   readonly afterAttackDamage?: true;
+  /**
+   * Set for a use that something else at the hit can rule out (a spell cast
+   * with the attacker's one Bonus Action): whether its owner can still take it
+   * on the battle as its turn comes. Its owner isn't asked about one it can't
+   * take, which is then not taken.
+   */
+  readonly canStillBeTaken?: (state: BattleState) => boolean;
 };
+
+/** Whether a use's owner has nothing left to decide about it. */
+function isRuledOut(use: OfferedTriggeredUse, state: BattleState): boolean {
+  return use.canStillBeTaken?.(state) === false;
+}
 
 /** A use with one body, which its owner takes or declines. */
 export function offeredTriggeredUse(
@@ -648,6 +660,7 @@ function runUsesThenDamageUses<Window extends TriggeredUseReactionWindow>(
   );
   if (result.tag !== "ok") return result;
   const damageUses = attackDamageUsesDecided(
+    result.state,
     input.fills.decisions,
     input.point,
     input.damageUses,
@@ -868,6 +881,7 @@ export type ChosenAttackDamageUse = {
  * together when the damage's turn comes.
  */
 function attackDamageUsesDecided(
+  state: BattleState,
   decisions: readonly BattleTriggeredUseDecisionFill[],
   point: BattleAttackOutcomePoint,
   damageUses: readonly OfferedTriggeredUse[],
@@ -882,7 +896,8 @@ function attackDamageUsesDecided(
   for (const use of damageUses) {
     const decision = triggeredUseDecision(decisions, point, use);
     if (decision.tag === "invalid") return decision;
-    if (decision.tag === "needsDecision") holes.push(decision.hole);
+    if (decision.tag === "needsDecision" && !isRuledOut(use, state))
+      holes.push(decision.hole);
     if (decision.tag === "chosen")
       chosen.push({ useRef: use.useRef, choice: decision.choice });
   }
@@ -1412,6 +1427,7 @@ function runUseBodies<Window extends TriggeredUseReactionWindow>(
     );
     if (issue !== null) return { tag: "invalid", message: issue };
     if (decision.tag === "needsDecision") {
+      if (isRuledOut(entry.offered, done.state)) continue;
       return { tag: "needsHoles", holes: [decision.hole] };
     }
     if (decision.tag !== "chosen") continue;
