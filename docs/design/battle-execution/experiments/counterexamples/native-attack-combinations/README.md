@@ -85,9 +85,9 @@ damage 1d8                       what the battle asks instead
 
 The answer about the push holds only a distance and a place. It has no field for
 an area, no later act reports the crossing, and no message says that the damage
-was left out. The table loses 7 Hit Points of damage on average for each 5 feet
-and learns nothing. The same happens after a Shove and after a grappler walks 5
-feet along the edge and drags the target through the spikes.
+was left out. The target keeps 5 Hit Points too many on average for each 5 feet,
+and the table learns nothing. The same happens after a Shove and after a
+grappler walks 5 feet along the edge and drags the target through the spikes.
 
 Does "moves" include a creature that is moved? The SRD never defines the word
 for areas. Three things favor yes. Spike Growth has no word such as "willingly",
