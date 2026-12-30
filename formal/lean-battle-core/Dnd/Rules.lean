@@ -1259,6 +1259,13 @@ private theorem adjacent_advance {rs : RuleSet} {s : State} {p : Nat}
   obtain ⟨why,hvisit⟩ := adjacent_visit hrs hwf ho hp ha
   simp only [StablePublic.advance,hs,he,hw,and_self,ite_true,hps,StablePublic.scan,hvisit]
 
+theorem StablePublic.advance_adjacent {rs : RuleSet} {s : State} {p : Nat}
+    (hrs : rs.WF) (hwf : s.WF) (ho : s.outcome? = none)
+    (hs : s.stack = []) (he : s.ending = true) (hw : s.winner = none)
+    (hp : s.AdjacentTurn p) (ha : s.actsAt p = true) :
+    (StablePublic.advance rs s).state = nextTurn rs s :=
+  adjacent_advance hrs hwf ho hs he hw hp ha
+
 /-- With nothing due at its end, and nobody who could take a legendary action, the turn passes at
 once, visiting quiet turns up to the next question or living actor. -/
 theorem endTurn_passes (hw : s.winner = none) (ho : s.outcome? = none) (hs : s.stack = [])
