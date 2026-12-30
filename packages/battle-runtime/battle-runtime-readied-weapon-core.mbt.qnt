@@ -24,10 +24,27 @@ module battleRuntimeReadiedWeaponCoreMbt {
   pure def canRoll(b: Battle): bool = b.question == "attackRoll"
   pure def rollHit(b: Battle): Battle = { ...b, question: "attackHit", total: 14 }
 
+  pure def canShield(b: Battle): bool =
+    b.question == "attackHit" and b.defenderReaction
+  pure def shield(b: Battle): Battle = {
+    ...b,
+    question: "done",
+    slotsSpent: 1,
+    defenderReaction: false,
+    readyHeld: false,
+  }
+
   action init = battle' = initial
   action doRollHit = all { canRoll(battle), battle' = rollHit(battle) }
-  action step = doRollHit
+  action doShield = all { canShield(battle), battle' = shield(battle) }
+  action step = any { doRollHit, doShield }
 
   val hitWasOffered = battle.question == "attackHit"
-  val noPrematurePayment = battle.hp == 30 and battle.slotsSpent == 0
+  val shieldPreventedDamage = battle.question == "done"
+  val lawfulOutcome = all {
+    battle.hp == 30,
+    battle.slotsSpent == (if (battle.question == "done") 1 else 0),
+    battle.defenderReaction == (battle.question != "done"),
+    battle.readyHeld == (battle.question != "done"),
+  }
 }

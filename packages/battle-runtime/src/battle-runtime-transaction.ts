@@ -2341,7 +2341,9 @@ function replayPendingTransaction(input: {
           );
     if (step.tag !== "needsHoles")
       return Result.fail(
-        "Saved pending Battle transaction does not replay to an input frontier.",
+        "message" in step.resolution
+          ? step.resolution.message
+          : "Saved pending Battle transaction does not replay to an input frontier.",
       );
     session = step.resolution.session;
     transaction = step.transaction;

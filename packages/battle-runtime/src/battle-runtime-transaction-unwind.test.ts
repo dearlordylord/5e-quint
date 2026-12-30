@@ -2350,7 +2350,7 @@ describe("battle runtime transaction completion unwind", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure:
-        "The saved transaction no longer has a derivable input frontier; deployment investigation is required.",
+        "Saved pending Battle transaction differs from its replayed predecessor.",
     });
     const restoredNested = savedFrontier(nested);
     const originalNext = settledByDeclining(nested, secondSkeletonId);
