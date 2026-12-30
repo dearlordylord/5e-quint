@@ -435,8 +435,43 @@ export function resolveInterruptLifecycleDecision(input: {
       ),
     );
   }
+  if (
+    leavesStrayAnswers(choice, admittedChoice.selection.fills, interruptResult)
+  ) {
+    return withInterruptRoute(
+      invalidResult(
+        input.state,
+        "invalidFill",
+        "Fills sent with this Reaction must answer its questions.",
+      ),
+    );
+  }
   return withInterruptRoute(
     completeResolvedActiveInterruptIfPending(interruptResult, input.execution),
+  );
+}
+
+/**
+ * Whether a Reaction still asks one of its choice's own questions while a roll
+ * sent with the choice answers none of them. A transaction would keep that
+ * roll and refuse every right answer after it.
+ */
+function leavesStrayAnswers(
+  choice: Extract<
+    BattleInterruptProcedureChoice,
+    { readonly kind: "nestedProcedure" }
+  >,
+  fills: readonly BattleFill[],
+  result: BattleResolutionResult,
+): boolean {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes")
+    return false;
+  const questions = new Set(choice.initialHoles.map(({ holeId }) => holeId));
+  return (
+    result.frontier.holes.some(({ holeId }) => questions.has(holeId)) &&
+    fills.some(
+      (fill) => fill.kind === "rolledDice" && !questions.has(fill.holeId),
+    )
   );
 }
 
