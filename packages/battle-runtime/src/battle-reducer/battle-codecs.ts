@@ -6778,6 +6778,11 @@ export function battleInterruptDecisionFillSchema() {
             fills: Schema.Array(BattleFillSchema),
           }),
           Schema.Struct({
+            kind: Schema.Literal("retaliationDamage"),
+            procedureRef: BattleProcedureExecutionRef,
+            fills: Schema.Array(BattleFillSchema),
+          }),
+          Schema.Struct({
             kind: Schema.Literal("reactionRollOrDamageReduction"),
             procedureRef: BattleProcedureExecutionRef,
             modifierKind: Schema.Literals([
@@ -11596,6 +11601,7 @@ function serializedRuntimeCommandReferencePolicy(
         targetId: command.targetId,
         procedureRef: command.procedureRef,
       }),
+      retaliationDamage: (command) => combatantOwned(command.reactorId),
       persistentAreaSaveCompositeSave: actorOwned,
       standFromProne: actorOwned,
       dropProne: actorOwned,
@@ -12903,6 +12909,7 @@ function serializedReadiedInterruptChoiceOwnsResponse(
       castTriggeredReactionSpell: () => true,
       opportunityAttack: () => true,
       retaliationAttack: () => true,
+      retaliationDamage: () => true,
     }),
   );
 }
@@ -13623,6 +13630,7 @@ function serializedInterruptChoiceMatchesTrigger(
               trigger === "creatureFalls",
             opportunityAttack: () => trigger === "opportunityAttack",
             retaliationAttack: () => trigger === "afterDamage",
+            retaliationDamage: () => trigger === "afterDamage",
           }),
         ),
       reactionModifier: ({ modifier }) =>

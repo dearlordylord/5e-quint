@@ -1574,6 +1574,14 @@ function sameInterruptProcedureChoice(
           decision.selection,
         ),
     ),
+    Match.when(
+      { kind: "retaliationDamage" },
+      (decision) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.command === "retaliationDamage" &&
+        choice.subject.reactorId === responderId &&
+        choice.subject.procedureRef === decision.procedureRef,
+    ),
     Match.exhaustive,
   );
 }

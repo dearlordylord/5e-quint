@@ -134,6 +134,11 @@ function readyNestedSelection(
         targetId: _targetId,
         ...selection
       }) => ({ kind: command, selection, fills: [] as const }),
+      retaliationDamage: ({ command, procedureRef }) => ({
+        kind: command,
+        procedureRef,
+        fills: [] as const,
+      }),
     }),
   );
 }

@@ -16358,7 +16358,18 @@
                 },
                 {
                   "id": "storms_thunder",
-                  "displayName": "Storm's Thunder"
+                  "displayName": "Storm's Thunder",
+                  "retaliation": {
+                    "trigger": "reaction_when_you_take_damage_from_a_creature",
+                    "rangeFeet": 60,
+                    "damage": {
+                      "dice": {
+                        "dice": 1,
+                        "dieSize": 8
+                      },
+                      "damageType": "thunder"
+                    }
+                  }
                 }
               ]
             },

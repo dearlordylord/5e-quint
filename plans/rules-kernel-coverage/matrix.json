@@ -575,7 +575,8 @@
         "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -15487,6 +15488,10 @@
       "profileId": "unit-feature.giant-ancestry-damage-taken"
     },
     {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.giant-ancestry-retaliatory-damage"
+    },
+    {
       "obligationIds": [
         "BATTLE.SPELL.CREATURE_SUMMONING",
         "BATTLE.MOVEMENT.MOUNTED_COMBAT",
@@ -21010,6 +21015,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt is the covered obligation QNT owner carrying Storm's Thunder: uses equal to the Proficiency Bonus and a Long Rest refill, one Reaction a round on damage from a creature within 60 feet, and a 1d8 roll of Thunder damage to that creature, halved by Resistance, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.giant-ancestry-retaliatory-damage"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt is assessed generator-readiness proofOnly example evidence for Storm's Thunder.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "The turn rules that Insect Plague, Sleet Storm and Web share: who can save now, once per turn, and what a foot in the area costs.",
       "obligationIds": [
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
@@ -24301,6 +24324,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
       "role": "semantic-core"
     },
@@ -25139,6 +25172,16 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.giant-ancestry-retaliatory-damage",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -26068,7 +26111,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -26118,7 +26162,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
         "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/storms-thunder-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -34084,6 +34129,7 @@
     "unit-feature.first-attack-roll-reckless-advantage",
     "unit-feature.giant-ancestry-after-hit",
     "unit-feature.giant-ancestry-damage-taken",
+    "unit-feature.giant-ancestry-retaliatory-damage",
     "unit-feature.grappler",
     "unit-feature.hide-action-obscurement-permission",
     "unit-feature.hunters-prey",

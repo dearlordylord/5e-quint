@@ -29,6 +29,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   move: defineChatGptBattleTool("move"),
   multiattack: defineChatGptBattleTool("multiattack"),
   ready_action: defineChatGptBattleTool("ready_action"),
+  deal_reaction_damage: defineChatGptBattleTool("deal_reaction_damage"),
   reduce_ability_check: defineChatGptBattleTool("reduce_ability_check"),
   reduce_attack_damage: defineChatGptBattleTool("reduce_attack_damage"),
   reduce_attack_roll: defineChatGptBattleTool("reduce_attack_roll"),

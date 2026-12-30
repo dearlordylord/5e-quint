@@ -251,6 +251,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "releaseGrapple",
   "opportunityAttack",
   "retaliationAttack",
+  "retaliationDamage",
   "persistentAreaSaveConditionSave",
   "persistentAreaSaveConditionEscapeSave",
   "persistentAreaSaveCompositeSave",
@@ -1011,6 +1012,17 @@ const BattleInterruptRetaliationAttackSubjectSchema =
     targetId: CombatantId,
   });
 
+// A Reaction that deals damage back to the creature that damaged the reactor,
+// such as Storm's Thunder (SRD 5.2.1 character-origins.md, Goliath).
+const BattleInterruptRetaliationDamageSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("retaliationDamage"),
+  reactorId: CombatantId,
+  targetId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+});
+
 export const BattleInterruptSubjectSchema = Schema.Union([
   BattleInterruptReleaseReadiedSpellSubjectSchema,
   BattleInterruptReleaseReadiedMovementSubjectSchema,
@@ -1019,6 +1031,7 @@ export const BattleInterruptSubjectSchema = Schema.Union([
   BattleInterruptCastTriggeredReactionSpellSubjectSchema,
   BattleInterruptOpportunityAttackSubjectSchema,
   BattleInterruptRetaliationAttackSubjectSchema,
+  BattleInterruptRetaliationDamageSubjectSchema,
 ]);
 export type BattleInterruptSubject = typeof BattleInterruptSubjectSchema.Type;
 
@@ -1684,6 +1697,7 @@ export const BattleSubjectSchema = Schema.Union([
   }),
   BattleInterruptOpportunityAttackSubjectSchema,
   BattleInterruptRetaliationAttackSubjectSchema,
+  BattleInterruptRetaliationDamageSubjectSchema,
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
@@ -2174,6 +2188,7 @@ function battleRuntimeCommandProcedureRefs(
       releaseGrapple: noProcedureExecutionReferences,
       opportunityAttack: (value) => [value.procedureRef],
       retaliationAttack: (value) => [value.procedureRef],
+      retaliationDamage: (value) => [value.procedureRef],
       persistentAreaSaveConditionSave: noProcedureExecutionReferences,
       persistentAreaSaveConditionEscapeSave: noProcedureExecutionReferences,
       persistentAreaSaveCompositeSave: noProcedureExecutionReferences,
@@ -2301,6 +2316,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         releaseGrapple: (v) => v.actorId,
         opportunityAttack: (v) => v.reactorId,
         retaliationAttack: (v) => v.reactorId,
+        retaliationDamage: (v) => v.reactorId,
         persistentAreaSaveConditionSave: (v) => v.actorId,
         persistentAreaSaveConditionEscapeSave: (v) => v.actorId,
         persistentAreaSaveCompositeSave: (v) => v.actorId,
@@ -2546,6 +2562,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       releaseGrapple: noBoundExecutionReferences,
       opportunityAttack: noBoundExecutionReferences,
       retaliationAttack: noBoundExecutionReferences,
+      retaliationDamage: noBoundExecutionReferences,
       persistentAreaSaveConditionSave: activeEffectOccurrence,
       persistentAreaSaveConditionEscapeSave: activeEffectOccurrence,
       persistentAreaSaveCompositeSave: (value) =>

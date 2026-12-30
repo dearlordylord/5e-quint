@@ -80,6 +80,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "opportunityAttack":
     case "releaseReadiedAction":
     case "releaseReadiedAttack":
+    case "retaliationDamage":
       return "runtimeReaction";
     case "retaliationAttack":
       return "runtimeCommandRetaliationAttack";

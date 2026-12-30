@@ -1659,6 +1659,7 @@ export function interruptChoiceResponderId(
             castTriggeredReactionSpell: (value) => value.reactorId,
             opportunityAttack: (value) => value.reactorId,
             retaliationAttack: (value) => value.reactorId,
+            retaliationDamage: (value) => value.reactorId,
           }),
         ),
       reactionModifier: ({ responderId }) => responderId,
@@ -1701,6 +1702,10 @@ export type BattleInterruptProcedureSelection = {
   | {
       readonly kind: "retaliationAttack";
       readonly selection: BattleInterruptAttackExecutionSelection;
+    }
+  | {
+      readonly kind: "retaliationDamage";
+      readonly procedureRef: BattleProcedureExecutionRef;
     }
   | {
       readonly kind: "reactionRollOrDamageReduction";

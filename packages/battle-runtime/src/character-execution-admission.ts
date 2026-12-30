@@ -2136,6 +2136,12 @@ export function unitSupportProcedureExecution(
         name: value.name,
         reduction: value.reduction,
       }),
+      giantAncestryRetaliatoryDamage: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        trigger: value.trigger,
+        damage: value.damage,
+      }),
       d20TestNaturalOneReroll: (value) => ({
         kind: value.kind,
         reroll: value.reroll,

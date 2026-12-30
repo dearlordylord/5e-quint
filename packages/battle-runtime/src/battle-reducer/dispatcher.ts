@@ -159,6 +159,8 @@ import {
   resolveInterruptLifecycleDecision,
 } from "./interrupt-lifecycle.ts";
 import { resolveCastTriggeredReactionSpellCommand } from "./triggered-reaction-spell-procedures.ts";
+import { resolveRetaliationDamage } from "./storms-thunder.ts";
+import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   resolveControlledVerticalSuspensionAltitudeControlCommand,
   resolveReplaceSelfTransformationModeCommand,
@@ -906,6 +908,7 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   castTriggeredReactionSpell: true,
   opportunityAttack: true,
   retaliationAttack: true,
+  retaliationDamage: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
 
 // Table reports: facts the table tells the battle, which settle at once.
@@ -925,6 +928,49 @@ type TableReportSubject = Extract<
     readonly command: (typeof TABLE_REPORT_COMMANDS)[number];
   }
 >;
+
+// Reactions with their own resolver, which take the checkpoint's trigger.
+const OWN_REACTION_COMMANDS = [
+  "castTriggeredReactionSpell",
+  "retaliationDamage",
+] as const;
+
+type OwnReactionSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof OWN_REACTION_COMMANDS)[number];
+  }
+>;
+
+function isOwnReactionSubject(
+  subject: BattleSubject,
+): subject is OwnReactionSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    OWN_REACTION_COMMANDS.some((command) => command === subject.command)
+  );
+}
+
+function resolveOwnReaction(
+  input: Omit<AdmittedBattleResolutionInput, "subject"> & {
+    readonly subject: OwnReactionSubject;
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  },
+  executionRegistry: SpellProcedureExecutionRegistry,
+): BattleResolutionResult {
+  return Match.value(input.subject).pipe(
+    Match.discriminatorsExhaustive("command")({
+      castTriggeredReactionSpell: (subject) =>
+        resolveCastTriggeredReactionSpellCommand(
+          { ...input, subject },
+          executionRegistry,
+        ),
+      retaliationDamage: (subject) =>
+        resolveRetaliationDamage({ ...input, subject }),
+    }),
+  );
+}
 
 function isTableReportSubject(
   subject: BattleSubject,
@@ -2132,13 +2178,9 @@ function resolveBattleSubjectAfterD20TestRerolls(
           subject,
         });
       }
-      if (subject.command === "castTriggeredReactionSpell") {
-        return resolveCastTriggeredReactionSpellCommand(
-          {
-            ...input,
-            subject,
-            ...handledInterruptRouteOption,
-          },
+      if (isOwnReactionSubject(subject)) {
+        return resolveOwnReaction(
+          { ...input, subject, ...handledInterruptRouteOption },
           options.executionRegistry,
         );
       }

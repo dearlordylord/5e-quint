@@ -222,6 +222,7 @@ const CANCELLABLE_COMMANDS = {
   releaseReadiedMovement: false,
   releaseReadiedSpell: false,
   retaliationAttack: false,
+  retaliationDamage: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
 type CancellableCommand = {
