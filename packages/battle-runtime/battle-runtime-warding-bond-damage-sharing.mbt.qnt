@@ -57,6 +57,21 @@ module battleRuntimeWardingBondDamageSharingMbt {
     }
   }
 
+  // Everybody can take a few hits, and the source has bonded with the ward.
+  action initWarded = {
+    nondet sourceHitPoints = 30.to(40).oneOf()
+    nondet rivalHitPoints = 30.to(40).oneOf()
+    nondet wardHitPoints = 30.to(40).oneOf()
+    all {
+      qSourceHitPoints' = sourceHitPoints,
+      qRivalHitPoints' = rivalHitPoints,
+      qWardHitPoints' = wardHitPoints,
+      qSourceBondPresent' = true,
+      qRivalBondPresent' = false,
+      qHitsOnDownedWard' = 0,
+    }
+  }
+
   // An incoming damage of 0 is an attack that misses.
   action doDamageWard = {
     nondet incomingDamage = 0.to(POISON_SPRAY_DIE).oneOf()
@@ -83,10 +98,10 @@ module battleRuntimeWardingBondDamageSharingMbt {
   // whoever wears the other ring.
   action doStrikeAndPush = {
     nondet damage = 4.to(11).oneOf()
-    nondet pushes = Set(true, false).oneOf()
     nondet pushFirst = Set(true, false).oneOf()
-    nondet apartFeet = Set(15, 60, 61, 65).oneOf()
-    val separated = pushes and apartFeet > CONNECTION_RANGE_FEET
+    // 0 feet: the attacker declines the push.
+    nondet apartFeet = Set(0, 60, 61, 65).oneOf()
+    val separated = apartFeet > CONNECTION_RANGE_FEET
     val fill = { incomingDamage: damage }
     def struck(bond: WardingBondDamageSharingState): WardingBondDamageSharingState =
       if (pushFirst)
@@ -148,6 +163,12 @@ module battleRuntimeWardingBondDamageSharingMbt {
     doDamageWard,
     doStrikeAndPush,
     doMeasureDistance,
+    doRivalCast,
+  }
+
+  // Few of `step`'s short traces push a warded creature too far. These do.
+  action stepPushes = any {
+    doStrikeAndPush,
     doRivalCast,
   }
 }

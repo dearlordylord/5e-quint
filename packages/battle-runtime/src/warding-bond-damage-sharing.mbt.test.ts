@@ -107,9 +107,8 @@ const ATTACK_DAMAGE = "The attack's damage";
 
 type Strike = {
   readonly damage: number;
-  readonly pushes: boolean;
   readonly pushFirst: boolean;
-  /** How far the push leaves the ward from whoever wears the other ring. */
+  /** How far the push leaves the ward from the other ring, or 0 to decline it. */
   readonly apartFeet: number;
 };
 
@@ -127,10 +126,14 @@ const driverSchema = {
     wardHitPoints: mbtPickSchemas.int,
     bondPresent: mbtPickSchemas.bool,
   },
+  initWarded: {
+    sourceHitPoints: mbtPickSchemas.int,
+    rivalHitPoints: mbtPickSchemas.int,
+    wardHitPoints: mbtPickSchemas.int,
+  },
   doDamageWard: { incomingDamage: mbtPickSchemas.int },
   doStrikeAndPush: {
     damage: mbtPickSchemas.int,
-    pushes: mbtPickSchemas.bool,
     pushFirst: mbtPickSchemas.bool,
     apartFeet: mbtPickSchemas.int,
   },
@@ -150,6 +153,9 @@ function createWardingBondDriver() {
     return {
       init: (opening) => {
         play = openedBattle(opening);
+      },
+      initWarded: (hitPoints) => {
+        play = openedBattle({ ...hitPoints, bondPresent: true });
       },
       doDamageWard: ({ incomingDamage }) => {
         play = afterPoisonSprayOnWard(current(), incomingDamage);
@@ -310,7 +316,10 @@ function strikeFill(hole: BattleHole, strike: Strike): BattleFill {
           : [ATTACK_DAMAGE, USE_PUSH],
       );
     case "triggeredUseDecision":
-      return triggeredUseDecisionFill(hole, strike.pushes ? "use" : "decline");
+      return triggeredUseDecisionFill(
+        hole,
+        strike.apartFeet > 0 ? "use" : "decline",
+      );
     case "rolledDice":
       return damageRollFillWithGroups(hole, [
         [strike.damage - WARHAMMER_MODIFIER],
@@ -519,7 +528,7 @@ describe("Warding Bond damage-sharing MBT parity", () => {
   ])(
     "a hit for 11 whose push comes first ($pushFirst) and leaves $apartFeet feet",
     ({ pushFirst, apartFeet, ward, source, casters }) => {
-      const strike = { damage: 11, pushes: true, pushFirst, apartFeet };
+      const strike = { damage: 11, pushFirst, apartFeet };
       expect(projection(afterWarhammerOnWard(bonded(), strike))).toEqual({
         sourceHitPoints: source,
         rivalHitPoints: 12,
@@ -545,16 +554,19 @@ describe("Warding Bond damage-sharing MBT parity", () => {
     },
   );
 
-  it(
-    "matches production battles against bounded random MBT traces",
-    async () => {
+  it.each([
+    ["every step", "init", "step"],
+    ["pushes and casts on a warded creature", "initWarded", "stepPushes"],
+  ])(
+    "matches production battles against bounded random MBT traces of %s",
+    async (_steps, init, step) => {
       await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-warding-bond-damage-sharing.mbt.qnt",
         ),
-        init: "init",
-        step: "step",
+        init,
+        step,
         driver: createWardingBondDriver(),
         maxSteps: MAX_STEPS,
         stateCheck: stateCheck(quintProjection, (runtime, quint) => {
