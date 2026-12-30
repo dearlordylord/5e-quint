@@ -96,7 +96,7 @@ import {
   type DeathSaveCount,
 } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-import { Match, Result } from "effect";
+import { Match } from "effect";
 import {
   applyStatBlockRechargeRolls,
   unavailableStatBlockRechargePoolRefs,
