@@ -84,7 +84,7 @@ export function guardianProtection(guardian: string, wearer: string): Rules {
 }
 
 // spells.md:1877 "Bonus Action, which you take immediately after hitting a target
-// with a Melee weapon or an Unarmed Strike"; :1883 "The target takes an extra 2d8
+// with a Melee weapon or an Unarmed Strike"; :1882 "The target takes an extra 2d8
 // Radiant damage from the attack."
 export function divineSmite(paladin: string): Rules {
   return {
@@ -123,7 +123,7 @@ export const bardicInspiration: Rules = {
         : undefined,
 };
 
-// spells.md:866 "For the duration, any creature has Disadvantage on attack rolls
+// spells.md:865 "For the duration, any creature has Disadvantage on attack rolls
 // against you."
 export const blur: Rules = {
   modifier:
@@ -134,7 +134,7 @@ export const blur: Rules = {
         : undefined,
 };
 
-// spells.md:3916 "Each time a creature hits you with an attack roll during the
+// spells.md:3915 "Each time a creature hits you with an attack roll during the
 // spell's duration, roll a d6 for each of your remaining duplicates. If any of the
 // d6s rolls a 3 or higher, one of the duplicates is hit instead of you, and the
 // duplicate is destroyed."

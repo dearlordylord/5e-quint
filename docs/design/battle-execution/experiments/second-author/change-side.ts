@@ -17,8 +17,8 @@ import type {
   World,
 } from "../change-lifecycle/core";
 
-// spells.md:2473 "The warm shield grants you Resistance to Cold damage, and the
-// chill shield grants you Resistance to Fire damage."; :2475 "whenever a creature
+// spells.md:2470 "The warm shield grants you Resistance to Cold damage, and the
+// chill shield grants you Resistance to Fire damage."; :2472 "whenever a creature
 // within 5 feet of you hits you with a melee attack roll, the shield erupts with
 // flame. The attacker takes 2d8 Fire damage from a warm shield or 2d8 Cold damage
 // from a chill shield."
@@ -48,7 +48,7 @@ export const fireShieldWrong: Rule<Shield> = {
   },
 };
 
-// spells.md:3234 "when a Fiend or an Undead hits an affected creature with a melee
+// spells.md:3229 "when a Fiend or an Undead hits an affected creature with a melee
 // attack roll, the attacker must succeed on a Constitution saving throw or have
 // the Blinded condition until the end of its next turn."
 export const blinded: Rule = { label: "Blinded" };
@@ -70,7 +70,7 @@ export const holyAuraWrong: Rule = {
   },
 };
 
-// spells.md:4712 "The spell ends if the warded creature makes an attack roll,
+// spells.md:4709 "The spell ends if the warded creature makes an attack roll,
 // casts a spell, or deals damage."
 export const sanctuary: Rule = {
   label: "Sanctuary",
@@ -81,7 +81,7 @@ export const sanctuary: Rule = {
       happened.amount > 0),
 };
 
-// spells.md:5165 "whenever the Emanation enters a creature's space and whenever a
+// spells.md:5160 "whenever the Emanation enters a creature's space and whenever a
 // creature enters the Emanation or ends its turn there, the creature must make a
 // Wisdom saving throw. On a failed save, the creature takes 3d8 Radiant damage
 // [...] On a successful save, the creature takes half as much damage. A creature
@@ -142,7 +142,7 @@ export function spiritGuardians(
   };
 }
 
-// spells.md:1670 "The first time the target would drop to 0 Hit Points before the
+// spells.md:1667 "The first time the target would drop to 0 Hit Points before the
 // spell ends, the target instead drops to 1 Hit Point, and the spell ends."
 export const deathWard: Rule = {
   label: "Death Ward",
@@ -165,7 +165,7 @@ export const protectionFromEnergy: Rule<Readonly<{ type: Energy }>> = {
   gives: ({ facts }) => ({ resistance: [facts.type] }),
 };
 
-// spells.md:698 "Whenever a target that fails this save makes an attack roll or a
+// spells.md:697 "Whenever a target that fails this save makes an attack roll or a
 // saving throw before the spell ends, the target must subtract 1d4 from the attack
 // roll or save."
 export const bane: Rule = {
