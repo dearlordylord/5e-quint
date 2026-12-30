@@ -10039,6 +10039,14 @@ function serializedBattleHoleExecutionReferences(
         ? [source(request.sourceProcedureRef, request.casterId)]
         : [],
     );
+  const linkedEffectReferences = ({
+    linkedEffectFactRequests = [],
+    pushRequest,
+  }: Extract<EncodedBattleHole, { readonly kind: "targetChoice" }>) =>
+    [
+      ...linkedEffectFactRequests,
+      ...(pushRequest?.linkedEffectDistanceRequests ?? []),
+    ].map((request) => source(request.sourceProcedureRef, request.casterId));
   const attackOptionReferences = (
     attack: Extract<
       EncodedBattleHole,
@@ -10610,12 +10618,7 @@ function serializedBattleHoleExecutionReferences(
               ),
             ]),
         ...spellAttackRequestReferences(value.spellAttackFactRequests),
-        ...[
-          ...(value.linkedEffectFactRequests ?? []),
-          ...(value.pushRequest?.linkedEffectDistanceRequests ?? []),
-        ].map((request) =>
-          source(request.sourceProcedureRef, request.casterId),
-        ),
+        ...linkedEffectReferences(value),
         ...(value.attack === undefined
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),

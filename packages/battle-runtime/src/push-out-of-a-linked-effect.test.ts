@@ -35,6 +35,7 @@ import {
   shoved,
   uses,
 } from "./native-movement.test-support.ts";
+import type { BattleLinkedEffectDistanceRequest } from "./battle-state-execution.ts";
 import type { BattleHole, CombatantId } from "./index.ts";
 
 const cleric = second;
@@ -400,14 +401,20 @@ describe("Repelling Blast", () => {
   );
 });
 
+function sixtyFiveFeetApart(
+  separationRequest: BattleLinkedEffectDistanceRequest,
+): Facts {
+  const { maxDistanceFeet: _limit, ...request } = separationRequest;
+  return [{ ...request, distanceFeet: movementFeet(65) }];
+}
+
 /** The table's report after an act that has moved the two apart. */
 const farApart = answer("targetSpatialFacts", (hole) => {
   if (!("linkedEffectSeparation" in hole)) throw new Error("Expected a Bond.");
-  const { maxDistanceFeet: _limit, ...link } = hole.linkedEffectSeparation;
   return {
     kind: "targetSpatialFacts",
     holeId: hole.holeId,
-    spatialFacts: [{ ...link, distanceFeet: movementFeet(65) }],
+    spatialFacts: sixtyFiveFeetApart(hole.linkedEffectSeparation),
   };
 });
 

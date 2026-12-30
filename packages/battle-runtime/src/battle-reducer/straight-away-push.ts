@@ -223,18 +223,10 @@ function statedPush(
     return `${push.name} takes one attackForcedMovement fact for its user and the creature hit.`;
   }
   const { disposition } = fact;
-  if (disposition.kind === "pulled") {
-    return `${push.name} pushes the creature straight away; it can't pull it.`;
-  }
-  if (disposition.distanceFeet > push.upToFeet) {
-    return `${push.name} pushes the creature at most ${push.upToFeet} feet.`;
-  }
-  if (disposition.kind === "blocked" && disposition.distanceFeet > 0) {
-    return `${push.name}: a creature that something stops sooner is pushed the feet it moved; blocked is for a creature that doesn't move.`;
-  }
   const ranges = (fill.spatialFacts ?? []).filter(isGrappleRange);
   const distances = (fill.spatialFacts ?? []).filter(isLinkDistance);
   return (
+    dispositionIssue(push, disposition) ??
     grappleRangeIssue(push, asked.grapples, disposition, ranges) ??
     linkDistanceIssue(push, asked.linkedEffects, disposition, distances) ?? {
       disposition,
@@ -242,6 +234,22 @@ function statedPush(
       distances,
     }
   );
+}
+
+/** Why the use can't move the creature this way, if it can't. */
+function dispositionIssue(
+  push: StraightAwayPush,
+  disposition: BattleForcedMovementDisposition,
+): string | null {
+  if (disposition.kind === "pulled") {
+    return `${push.name} pushes the creature straight away; it can't pull it.`;
+  }
+  if (disposition.distanceFeet > push.upToFeet) {
+    return `${push.name} pushes the creature at most ${push.upToFeet} feet.`;
+  }
+  return disposition.kind === "blocked" && disposition.distanceFeet > 0
+    ? `${push.name}: a creature that something stops sooner is pushed the feet it moved; blocked is for a creature that doesn't move.`
+    : null;
 }
 
 /** Why the fill's grapple ranges don't answer the question, if they don't. */

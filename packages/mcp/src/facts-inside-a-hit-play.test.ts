@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { attacks } from "./attack-facts-answers.test-support.ts";
 import { bonds } from "./cancelled-battle-action.test-support.ts";
 import type { CharacterWishes } from "./character-over-tools.test-support.ts";
 import {
@@ -63,10 +64,6 @@ const rogue = {
     "weapon_shortsword",
   ],
 } as const satisfies CharacterWishes;
-
-const unseenBy = (targetId: string) => (): readonly Json[] => [
-  { kind: "attackTargetCannotSeeAttacker", attackerId: "bear", targetId },
-];
 
 /** A Cleric 5 wards a Berserker 10, whom a Fighter 10 with Tactical Master hits. */
 const wardedBerserker = () =>
@@ -164,7 +161,7 @@ describe.each(SURFACES)("inside one hit on the %s surface", (surface) => {
         await takes(
           table,
           "Take the Attack action with Bite (roll damage).",
-          attacksFrom("rogue", 5, unseenBy("rogue")),
+          attacks("rogue", { targetSeesAttacker: false }),
           d20(14),
           dice([5]),
         );

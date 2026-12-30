@@ -27,6 +27,7 @@ import {
 } from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
+  admitSelectedWeaponMasteryForCharacterSeed,
   admittedWeaponMasteryUnitRef,
   attackDamageDispositionFill,
   attackTargetFill,
@@ -98,6 +99,7 @@ const warhammer = (() => {
   if (unit.kind !== "weapon") throw new Error("Expected the Warhammer.");
   return unit;
 })();
+const WARHAMMER_MASTERY = [{ weaponUnitId: warhammer.id }];
 /** The Strength modifier that the Warhammer adds to its 1d8. */
 const WARHAMMER_MODIFIER = 3;
 const USE_PUSH = "Use Push";
@@ -180,12 +182,15 @@ function openedBattle(opening: Opening): BattlePlay {
       targetHp: opening.wardHitPoints,
       targetMaxHp: HIT_POINT_MAXIMUM,
       extraTargetIds: [rivalId, attackerId, bystanderId],
-      extraTargetAttack: testLibraryWeaponAttack("weapon_warhammer"),
+      extraTargetAttack: admitSelectedWeaponMasteryForCharacterSeed(
+        testLibraryWeaponAttack(warhammer.id),
+        WARHAMMER_MASTERY,
+      ),
       extraTargetMastery: {
         characterUnitRefs: [
           admittedWeaponMasteryUnitRef(warhammer.masteryUnitId),
         ],
-        weaponMasteries: [{ weaponUnitId: warhammer.id }],
+        weaponMasteries: WARHAMMER_MASTERY,
       },
       extraTargetHp: opening.rivalHitPoints,
       extraTargetMaxHp: HIT_POINT_MAXIMUM,
