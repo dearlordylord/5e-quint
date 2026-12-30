@@ -192,6 +192,7 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A207](docs/assumptions/spells-items-weapons-and-classes.md#a207-when-and-how-a-phantasm-deals-its-damage): When and how a phantasm deals its damage
 - [A218](docs/assumptions/spells-items-weapons-and-classes.md#a218-the-table-shows-major-image-and-says-whom-physical-interaction-reveals-it-to): The table shows Major Image, and says whom physical interaction reveals it to
 - [A221](docs/assumptions/spells-items-weapons-and-classes.md#a221-what-a-creature-that-polymorph-turns-into-a-beast-keeps-and-what-ends): What a creature that Polymorph turns into a Beast keeps, and what ends
+- [A227](docs/assumptions/spells-items-weapons-and-classes.md#a227-the-damage-roll-of-dragons-breath-is-its-casters-not-the-exhaling-creatures): The damage roll of Dragon's Breath is its caster's, not the exhaling creature's
 
 ### Magic Items, Potions, and Wands
 
