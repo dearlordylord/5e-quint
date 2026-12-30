@@ -230,6 +230,7 @@ import {
 import { resolveDealPhantasmDamage } from "./phantasm.ts";
 import { resolveStudyPhantasm } from "./study-phantasm.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
+import { resolveTendFallenCreature } from "./tend-fallen-creature.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
   statBlockBonusActionOptionBindings,
@@ -409,10 +410,11 @@ function resolveOwnEffectEndingCommand(
   );
 }
 
-/** Help's two options, Assist an Attack Roll and Assist an Ability Check. */
+/** Help's two options, and first aid, since stabilizing a creature takes Help. */
 const HELP_ACTIONS = [
   "helpAttack",
   "helpAbilityCheck",
+  "tendFallenCreature",
 ] as const satisfies readonly BattleSubjectAction[];
 
 type HelpActionSubject = Extract<
@@ -442,6 +444,9 @@ function resolveHelpAction(
     ),
     Match.when({ action: "helpAbilityCheck" }, (helpAbilityCheck) =>
       resolveHelpAbilityCheck({ ...input, subject: helpAbilityCheck }),
+    ),
+    Match.when({ action: "tendFallenCreature" }, (tending) =>
+      resolveTendFallenCreature({ ...input, subject: tending }),
     ),
     Match.exhaustive,
   );

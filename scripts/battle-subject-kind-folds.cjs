@@ -170,6 +170,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
           return "actionAvoidance";
         case "helpAttack":
         case "helpAbilityCheck":
+        case "tendFallenCreature":
           return "actionSupport";
         case "hide":
         case "search":

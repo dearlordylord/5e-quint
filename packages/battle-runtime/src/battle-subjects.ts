@@ -94,6 +94,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "dodge",
   "helpAttack",
   "helpAbilityCheck",
+  "tendFallenCreature",
   "hide",
   "multiattack",
   "ready",
@@ -1115,6 +1116,12 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("action"),
     actorId: CombatantId,
+    action: Schema.Literal("tendFallenCreature"),
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
     action: Schema.Literal("hide"),
   }),
   Schema.Struct({
@@ -1997,6 +2004,7 @@ function battleActionSubjectProcedureRefs(
       dodge: noProcedureExecutionReferences,
       helpAttack: noProcedureExecutionReferences,
       helpAbilityCheck: noProcedureExecutionReferences,
+      tendFallenCreature: noProcedureExecutionReferences,
       hide: noProcedureExecutionReferences,
       multiattack: (value) => [value.procedureRef],
       ready: noProcedureExecutionReferences,
@@ -2301,6 +2309,7 @@ function battleActionSubjectBoundExecutionReferences(
       dodge: noBoundExecutionReferences,
       helpAttack: noBoundExecutionReferences,
       helpAbilityCheck: noBoundExecutionReferences,
+      tendFallenCreature: noBoundExecutionReferences,
       hide: noBoundExecutionReferences,
       multiattack: noBoundExecutionReferences,
       ready: noBoundExecutionReferences,
@@ -2825,6 +2834,16 @@ function battleSubjectKey(subject: BattleSubject): string {
           ),
           Match.when({ tag: "action", action: "helpAbilityCheck" }, (action) =>
             JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when(
+            { tag: "action", action: "tendFallenCreature" },
+            (action) =>
+              JSON.stringify([
+                action.tag,
+                action.actorId,
+                action.action,
+                action.targetId,
+              ]),
           ),
           Match.when({ tag: "action", action: "hide" }, (action) =>
             JSON.stringify([action.tag, action.actorId, action.action]),

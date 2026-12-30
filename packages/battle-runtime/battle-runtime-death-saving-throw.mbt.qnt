@@ -37,6 +37,9 @@ module battleRuntimeDeathSavingThrowMbt {
     protocol: WitnessProtocol[Hole],
     // The faces that everyFaceStep has not rolled yet. The driver does not see them.
     facesLeft: Set[int],
+    // The first aid that firstAidStep has not given yet, as the target's Hit Points
+    // and the check's total. The driver does not see it.
+    firstAidLeft: Set[(int, int)],
   }
 
   var qState: DeathSavingThrowWitnessState
@@ -47,6 +50,10 @@ module battleRuntimeDeathSavingThrowMbt {
   // SRD 5.2.1 "Death Saving Throws": both sides of each edge between natural 1
   // (two failures), 2-9 (failure), 10-19 (success), and natural 20 (1 HP).
   pure val deathSavingThrowFaces: Set[int] = Set(1, 2, 9, 10, 19, 20)
+
+  // SRD 5.2.1 playing-the-game.md, "Stabilizing a Character" and "Knocking Out a
+  // Creature": a DC 10 Wisdom (Medicine) check. Both sides of its edge.
+  pure val firstAidCheckTotals: Set[int] = Set(9, 10)
 
   pure val initialDeathSavingThrowState: DeathSavingThrowWitnessState = {
     currentTurnRole: actorTurnRole,
@@ -60,6 +67,7 @@ module battleRuntimeDeathSavingThrowMbt {
     frontier: NoHoleFrontier,
     protocol: witnessInit(DeathSavingThrow),
     facesLeft: deathSavingThrowFaces,
+    firstAidLeft: tuples(Set(0, 1), firstAidCheckTotals),
   }
 
   pure def deathSavingThrowFilledState(
@@ -101,6 +109,30 @@ module battleRuntimeDeathSavingThrowMbt {
         .with("targetDeathFailures", 0)
     else
       state.with("protocol", witnessInvalid(DeathSavingThrow, WInvalidFill))
+  }
+
+  // The target knocked out instead: Unconscious at 1 Hit Point, so it makes no
+  // Death Saving Throws.
+  pure val knockedOutTargetState: DeathSavingThrowWitnessState =
+    initialDeathSavingThrowState
+      .with("targetHp", 1)
+      .with("targetDeathSuccesses", 0)
+      .with("targetDeathFailures", 0)
+
+  // A failed check changes nothing. A successful one makes the dying target
+  // Stable, still Unconscious at 0 Hit Points, and wakes the knocked-out one.
+  pure def firstAidState(
+    state: DeathSavingThrowWitnessState,
+    total: int,
+  ): DeathSavingThrowWitnessState = {
+    val resolved = state.with("protocol", witnessResolved(DeathSavingThrow))
+    if (total < 10) resolved
+    else if (state.targetHp == 0)
+      resolved
+        .with("targetStable", true)
+        .with("targetDeathSuccesses", 0)
+        .with("targetDeathFailures", 0)
+    else resolved.with("targetUnconscious", false)
   }
 
   action init = all {
@@ -200,6 +232,50 @@ module battleRuntimeDeathSavingThrowMbt {
     doStartNextBattle,
     doStartActorTurnAfterDeath,
     doEndTurnPastDeadTarget,
+  }
+
+  // The actor gives the target first aid, then ends its turn. The next turn asks
+  // for a Death Saving Throw only if the target is still dying. One battle for
+  // each target and total, so that every trace plays all four.
+  action doKnockOutTargetInstead = all {
+    qState.protocol.result == WInit,
+    qState.targetHp == 0,
+    qState.firstAidLeft.exists(((targetHp, _)) => targetHp == 1),
+    qState' = knockedOutTargetState.with("firstAidLeft", qState.firstAidLeft),
+  }
+  action doGiveFirstAid = {
+    val totalsLeft =
+      firstAidCheckTotals.filter(total => qState.firstAidLeft.contains((qState.targetHp, total)))
+    nondet total = totalsLeft.oneOf()
+    all {
+      qState.protocol.result == WInit,
+      qState' = firstAidState(qState, total)
+        .with("firstAidLeft", qState.firstAidLeft.exclude(Set((qState.targetHp, total)))),
+    }
+  }
+  action doEndTurnBeforeDyingTarget = all {
+    qState.protocol.result == WResolved,
+    qState.targetHp == 0,
+    not(qState.targetStable),
+    doDiscoverEndTurnDeathSavingThrow,
+  }
+  action doEndTurnWithoutDeathSavingThrow = all {
+    qState.protocol.result == WResolved,
+    qState.currentTurnRole == actorTurnRole,
+    qState.targetHp > 0 or qState.targetStable,
+    qState' = qState.with("currentTurnRole", targetTurnRole),
+  }
+  action doStartNextFirstAidBattle = all {
+    qState.currentTurnRole == targetTurnRole or qState.protocol.result == WNeedsHoles,
+    qState.firstAidLeft != Set(),
+    qState' = initialDeathSavingThrowState.with("firstAidLeft", qState.firstAidLeft),
+  }
+  action firstAidStep = any {
+    doKnockOutTargetInstead,
+    doGiveFirstAid,
+    doEndTurnBeforeDyingTarget,
+    doEndTurnWithoutDeathSavingThrow,
+    doStartNextFirstAidBattle,
   }
 
   action doRetryDiscover = all {

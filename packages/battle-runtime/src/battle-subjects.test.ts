@@ -413,6 +413,7 @@ describe("BattleSubject identity", () => {
       dodge: {},
       helpAttack: {},
       helpAbilityCheck: {},
+      tendFallenCreature: { targetId },
       hide: {},
       multiattack: { procedureRef: statBlockProcedureRef },
       ready: {},

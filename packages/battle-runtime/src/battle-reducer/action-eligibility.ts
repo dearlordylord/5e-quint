@@ -400,6 +400,7 @@ function actionSubjectEligibilityFacts(
     Match.when("dodge", () => standard("dodge")),
     Match.when("helpAttack", () => standard("help")),
     Match.when("helpAbilityCheck", () => standard("help")),
+    Match.when("tendFallenCreature", () => standard("help")),
     Match.when("hide", () => standard("hide")),
     Match.when(
       "multiattack",

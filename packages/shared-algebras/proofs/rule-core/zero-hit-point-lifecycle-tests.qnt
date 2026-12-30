@@ -211,4 +211,38 @@ module zeroHitPointLifecycleTests {
     ))),
   }
 
+  run test_a_ten_on_the_stabilizing_check_makes_a_dying_creature_stable = {
+    val vitals = zeroHitPointVitalsWithTemporaryHitPoints(0)
+    val dying = Dying({ successes: 1, failures: 2 })
+    val failed = applyStabilizingCheck(vitals, dying, 9)
+    val succeeded = applyStabilizingCheck(vitals, dying, 10)
+    val rolled = resolveStartTurnDeathSavingThrow(
+      succeeded.vitals, succeeded.deathSavingThrows, unmodifiedDeathSavingThrowRoll(1)
+    )
+    val damaged = applyDamageToZeroHitPointCreature(
+      succeeded.vitals, succeeded.deathSavingThrows, 1, false
+    )
+    all {
+      assert(failed.vitals == vitals),
+      assert(failed.deathSavingThrows == dying),
+      assert(succeeded.vitals == vitals),
+      assert(succeeded.deathSavingThrows == Stable),
+      assert(legalPlayerCharacterDeathSavingThrowState(succeeded.vitals, succeeded.deathSavingThrows)),
+      // It makes no Death Saving Throw until damage starts them again, from none.
+      assert(rolled.deathSavingThrows == Stable),
+      assert(damaged.deathSavingThrows == Dying({ successes: 0, failures: 1 })),
+    }
+  }
+
+  run test_the_stabilizing_check_does_nothing_for_an_awake_or_a_dead_creature = {
+    val awake = zeroHitPointVitalsWithTemporaryHitPoints(0)
+      .with("hitPoints", 1)
+      .with("unconscious", false)
+    val dead = zeroHitPointVitalsWithTemporaryHitPoints(0).with("dead", true)
+    all {
+      assert(applyStabilizingCheck(awake, resetDeathSavingThrowLifecycle, 20).deathSavingThrows
+        == resetDeathSavingThrowLifecycle),
+      assert(applyStabilizingCheck(dead, Dead, 20).deathSavingThrows == Dead),
+    }
+  }
 }
