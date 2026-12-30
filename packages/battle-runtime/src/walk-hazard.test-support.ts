@@ -301,27 +301,37 @@ export const casterOf = (spellId: string, spellLevel: 3 | 4): Traits => ({
 });
 
 /** What the table says of a route beside its feet, as its question asks it. */
+const told = <Fact>(fact: Fact | undefined): Fact => {
+  if (fact === undefined) throw new Error("Expected the table's word.");
+  return fact;
+};
 export const awayFromTheSource = (t: HuntTable) => ({
-  compelledFlee: executeCompelledFleeMovementFill(t.hole("movement"), {
-    distanceFeet: 5,
-    canGoNoFarther: true,
-    provokedOpportunityAttacks: [],
-  }).value.compelledFlee,
+  compelledFlee: told(
+    executeCompelledFleeMovementFill(t.hole("movement"), {
+      distanceFeet: 5,
+      canGoNoFarther: true,
+      provokedOpportunityAttacks: [],
+    }).value.compelledFlee,
+  ),
 });
 export const towardTheSource = (t: HuntTable, comesBeside: boolean) => ({
-  compelledApproach: executeCompelledApproachMovementFill(t.hole("movement"), {
-    distanceFeet: 5,
-    movedWithinFiveFeetOfCaster: comesBeside,
-    provokedOpportunityAttacks: [],
-  }).value.compelledApproach,
+  compelledApproach: told(
+    executeCompelledApproachMovementFill(t.hole("movement"), {
+      distanceFeet: 5,
+      movedWithinFiveFeetOfCaster: comesBeside,
+      provokedOpportunityAttacks: [],
+    }).value.compelledApproach,
+  ),
 });
 export const inTheDirection = (
   t: HuntTable,
   directionId: BattleLineDirectionId,
 ) => ({
-  directedMove: executeDirectedMoveMovementFill(t.hole("movement"), {
-    distanceFeet: 5,
-    directionId,
-    provokedOpportunityAttacks: [],
-  }).value.directedMove,
+  directedMove: told(
+    executeDirectedMoveMovementFill(t.hole("movement"), {
+      distanceFeet: 5,
+      directionId,
+      provokedOpportunityAttacks: [],
+    }).value.directedMove,
+  ),
 });

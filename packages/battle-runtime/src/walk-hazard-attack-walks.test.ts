@@ -4,11 +4,13 @@
 // spells.md:5145), and none of them says otherwise. They are the attacker's own
 // moves, and not forced ones. The steps of an attack have no place yet where such
 // a walk could wait for its dice, so the scenes stand here as known failures.
+import { classLevel } from "@dnd/shared/types";
 import { beforeEach, describe, expect, test } from "vitest";
 import {
   attackRollFill,
   attackTargetFill,
   characterAttackSubjectForTest,
+  characterBattleFeatureInitForTest,
   cunningStrikeFeature,
   cunningStrikeUnitRefs,
   recklessAttackFeature,
@@ -172,6 +174,12 @@ describe.each([
       traits: {
         ...longsword,
         classLevels: [{ className: "fighter", level: 3 }],
+        unitFeatures: [
+          characterBattleFeatureInitForTest(
+            unitLibrary.requireUnit("fighter_remarkable_athlete"),
+            [{ className: "fighter", level: classLevel(3) }],
+          ),
+        ],
         characterUnitRefs: [
           supportedBattleUnitRef(
             unitLibrary.requireUnit("fighter_remarkable_athlete"),
